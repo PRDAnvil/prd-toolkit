@@ -183,7 +183,8 @@ def sources_findings(repo_root: Path, rng: str, text: str) -> list[str]:
 
     def hunks_of(path: str) -> list[tuple[int, int]]:
         if path not in hunks:
-            d = _git(repo_root, "diff", "-U0", "--no-color", "--no-renames", base, head, "--", path)
+            d = _git(repo_root, "--literal-pathspecs", "diff", "-U0", "--no-color", "--no-renames",
+                     base, head, "--", path)
             if d.returncode != 0:
                 raise RuntimeError(f"git diff {path} failed: {(d.stderr.strip().splitlines() or ['?'])[0]}")
             found = []
