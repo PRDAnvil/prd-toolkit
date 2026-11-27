@@ -68,10 +68,10 @@ def _first_line(text: str) -> str:
 
 def plugin_dir(repo_root: Path, rev: str) -> str | None:
     """The one directory at `rev` holding the prd-toolkit plugin (its plugin.json and scripts/prd_hooks.py); None for zero or several."""
-    p = _git(repo_root, "ls-tree", "-r", "--name-only", rev)
+    p = _git(repo_root, "ls-tree", "-r", "-z", "--name-only", rev)  # -z: names unquoted, so a non-ASCII folder is found
     if p.returncode != 0:
         raise ToolError(f"git ls-tree {rev}: {_first_line(p.stderr)}")
-    names = set(p.stdout.split("\n"))
+    names = set(filter(None, p.stdout.split("\0")))
     found = []
     for name in sorted(names):
         if name != MANIFEST and not name.endswith("/" + MANIFEST):
