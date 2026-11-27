@@ -191,15 +191,10 @@ def test_vendored_edit_two_plugins(scratch):
     assert r.stdout.splitlines() == [VENDORED_EXTRA], r.stdout
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-066")
 @given_steps("TP0", "BU0", "BU2")
 def test_plugin_under_non_ascii_folder(scratch):
-    """@prd T-191.3 known-failing E-066"""
+    """@prd T-191.3"""
     r = run(scratch, "python CHECK docs/prd/orders --diff base..HEAD")
-    # The symptom: the check prints exactly the one line below and exits 1.
-    symptom = [".prd-toolkit/prd_lint.py: the builder may not edit the vendored .prd-toolkit/ copy"]
-    if r.exit == 1 and r.stdout.splitlines() == symptom:
-        raise KnownFailure("E-066: " + symptom[0])
     _each([r], 0, stdout="", stderr="")
 
 
