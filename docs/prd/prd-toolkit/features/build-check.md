@@ -82,7 +82,7 @@ Tests: T-190.1 [integration], T-190.2 [integration], T-190.3 [integration]  (tes
 Traces: cli:prd_build_check; FR-074
 
 ### FR-191 Fail an edit of the vendored copy where the repository holds no one plugin
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:163 @2caf953
 Acceptance (EARS):
 - AC-191.1 When the range changes a path that is `.prd-toolkit` or lies under `.prd-toolkit/`, and `<head>`'s
@@ -100,7 +100,7 @@ Tests: T-191.1 [integration], T-191.2 [integration], T-191.3 [integration]  (tes
 Traces: cli:prd_build_check
 
 ### FR-192 Accept only an exact refresh of the vendored copy where the repository holds the plugin
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:159 @2caf953
 Acceptance (EARS):
 - AC-192.1 When the range changes a path under `.prd-toolkit/` and `<head>`'s tree holds exactly one plugin
