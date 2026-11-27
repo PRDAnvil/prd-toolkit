@@ -122,7 +122,7 @@ Tests: T-192.1 [integration], T-192.2 [integration], T-192.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-193 Hold SOURCES lines to the round's hunks
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:172 @2caf953
 Acceptance (EARS):
 - AC-193.1 When `--diff <base>..<head> --sources <file>` runs, the check shall read each non-blank line of the

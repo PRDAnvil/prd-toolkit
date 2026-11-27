@@ -339,7 +339,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-190 | Fail a round that edits the PRD folder | live | features/build-check.md | 9.7.0 |
 | FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | approved | features/build-check.md |  |
 | FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | approved | features/build-check.md |  |
-| FR-193 | Hold SOURCES lines to the round's hunks | approved | features/build-check.md |  |
+| FR-193 | Hold SOURCES lines to the round's hunks | verified | features/build-check.md |  |
 | FR-194 | Check a tester report's RESULTS block | live | features/build-check.md | 9.7.0 |
 | FR-195 | List the dispatched T-ids whose test case changed after their test | live | features/build-check.md | 9.7.0 |
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
