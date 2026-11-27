@@ -308,15 +308,11 @@ def test_sources_path_not_changed(scratch):
     ], r.stdout
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-065")
 @given_steps("TP0", "BS3")
 def test_sources_path_read_literally(scratch):
-    """@prd T-193.5 known-failing E-065"""
+    """@prd T-193.5"""
     write_files(scratch, {"<tmp>/sources.txt": "FR-001: src/x*.py:3\n"})
     r = run(scratch, "python CHECK docs/prd/orders --diff base..HEAD --sources sources.txt")
-    # The symptom: no `sources:` line for `FR-001: src/x*.py:3`, the file's one line, and exit 0.
-    if r.exit == 0 and not any(line.startswith("sources:") for line in r.stdout.splitlines()):
-        raise KnownFailure("E-065: no sources: line for FR-001: src/x*.py:3, exit 0")
     _each([r], 1, stderr="")
     assert r.stdout.splitlines() == [
         "sources: FR-001: src/x*.py:3 is outside the round's changes (hunks 1-1)"], r.stdout
