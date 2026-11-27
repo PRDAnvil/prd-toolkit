@@ -125,18 +125,13 @@ def test_judged_case_with_output(lint_case):
     )
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-055")
 @pytest.mark.parametrize(
     "lint_case", [{"setup": [("replace", IMPORT, 46, T["rubric_inner_space"])]}], indirect=True
 )
 def test_judged_rubric_repeat_by_inner_space(lint_case):
-    """@prd T-157.7 known-failing E-055"""
-    run = lint_case[0]
-    # The symptom of E-055: the exit code is 0 and stdout is empty.
-    if run.exit == 0 and run.stdout == "":
-        raise KnownFailure("E-055: exit 0 and empty stdout")
+    """@prd T-157.7"""
     check(
-        run,
+        lint_case[0],
         {
             "exit": 1,
             "stdout_contains_line": f"{F}:46: judged-case: T-001.3: rubric item 2 repeats item 1",
