@@ -1160,8 +1160,6 @@ T-142.5:
     errors: []
     leaks: none
 T-143.1:
-  known-failing: E-053
-  symptom: "stdout holds the line docs/prd/orders/operations.md:40: drift-rows: check 'schema': schema drift arrives in prd-toolkit 0.6"
   ac: AC-143.1
   level: integration
   target: cli:prd_lint
