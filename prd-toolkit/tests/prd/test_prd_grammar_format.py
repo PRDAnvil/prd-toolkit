@@ -74,8 +74,12 @@ def test_lint_output_forms():
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_lint_output_names_no_single_warn_rule():
     """@prd T-307.2 known-failing E-101"""
-    text = flat(SECTION(REF("prd-format.md"), "Lint output"))
-    if "(`platform-word` is the one warn rule)" in text:
-        raise KnownFailure("E-101: the section holds (`platform-word` is the one warn rule)")
+    ref = REF("prd-format.md")
+    n = H2(ref).count("Lint output")
+    assert n == 1, f"prd-format.md has {n} '## Lint output' sections, not one"
+    text = flat(SECTION(ref, "Lint output"))
+    symptom = "(`platform-word` is the one warn rule)"
+    if symptom in text:
+        raise KnownFailure(f"E-101: the section holds {symptom}")
     assert "`prd_lint.py --list-rules` prints each rule's severity" in text
     assert "the one warn rule" not in text

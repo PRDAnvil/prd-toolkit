@@ -266,18 +266,19 @@ def test_errors_md_empty_ledger():
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_errors_md_entry_line_order():
     """@prd T-301.2 known-failing E-100"""
+    # line 2, every parenthesized part (a space, `(`, the text and `)`) removed
     ln = re.sub(r" \([^)]*\)", "", line(TPL("errors.md"), 2))
     marker = "Entry lines in order: "
-    assert marker in ln, ln
+    assert ln.count(marker) == 1, f"line 2 holds {ln.count(marker)} copies of {marker!r}, not one: {ln!r}"
     rest = ln[ln.index(marker) + len(marker):]
-    assert "." in rest, rest
+    assert "." in rest, f"no '.' after {marker!r}: {rest!r}"
     got = rest[: rest.rindex(".")].split(", ")
-    symptom = ["Detected", "Classification", "Confirmed", "Touches", "Evidence", "Diagnosis", "Resolution",
-               "Recurrence of"]
-    if got == symptom:
-        raise KnownFailure(f"E-100: the list reads {got}")
+    # symptom: the list read is exactly this one, with no Reopened, URL or Explanation
+    if got == ["Detected", "Classification", "Confirmed", "Touches", "Evidence", "Diagnosis", "Resolution",
+               "Recurrence of"]:
+        raise KnownFailure(f"E-100: the list read is {got}")
     assert got == ["Detected", "Classification", "Reopened", "Confirmed", "Touches", "URL", "Evidence",
-                   "Explanation", "Diagnosis", "Resolution", "Recurrence of"]
+                   "Explanation", "Diagnosis", "Resolution", "Recurrence of"], got
 
 
 def test_yaml_contracts():
