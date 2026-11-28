@@ -1320,6 +1320,7 @@ Recurrence of: -
 ### E-108 scripts/ci-local.sh fails test-unit and test-integration locally while GitHub CI and the direct harness runs pass
 Detected: 2026-11-28, user report (/prd-toolkit:prd-error)
 Classification: code bug
+Confirmed: 2026-11-28, "Confirm the class (form)"
 Evidence: scripts/ci-local.sh on prd/adopt-prd-grammar (2026-11-28), and the same set on a clean origin/main worktree:
   ci-local: prd-lint pass
   ci-local: prd-trace pass
