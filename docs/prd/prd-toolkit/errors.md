@@ -1316,3 +1316,23 @@ Touches: FR-308
 Diagnosis: read from the code, not reproduced: The example §7 row gives the validator `python3 -c "import sys; sys.exit(0)"`, which exits 0 on any input. Ten lines later the same section (contract-types.md:426-427) requires "a validator that fails on a real defect (prove it can fail)", and the pack section repeats the rule (contract-types.md:334). The example breaks the rule its own section states.
 Resolution: open, intended: The custom-type example uses a validator that can fail on a defective file.
 Recurrence of: -
+
+### E-108 scripts/ci-local.sh fails test-unit and test-integration locally while GitHub CI and the direct harness runs pass
+Detected: 2026-11-28, user report (/prd-toolkit:prd-error)
+Classification: unclassified
+Evidence: scripts/ci-local.sh on prd/adopt-prd-grammar (2026-11-28), and the same set on a clean origin/main worktree:
+  ci-local: prd-lint pass
+  ci-local: prd-trace pass
+  ci-local: standards-1 pass
+  ci-local: standards-2 pass
+  ci-local: test-unit fail (46 failed, 13 errors)
+  ci-local: test-integration fail (3 failed, 1435 passed, 23 xfailed)
+  FAILED tests/test_deploy_repo.py::test_failing_check_fails_staging
+  FAILED tests/test_doc_repo.py::test_approved_and_built_lint_clean_with_the_guide_area[approved]
+  FAILED tests/prd/test_eval_scaffolds_build.py::test_ready_commits_what_install_wrote_and_leaves_a_clean_tree
+  A common trace: evals/scaffolds/doc_repo.py line 532 commit(...) -> tests/legacy.py line 23 git(repo, "commit", "-q", "-m", message)
+  subprocess.CalledProcessError: Command '['git', '-c', 'user.name=Legacy Dev', '-c', 'user.email=legacy@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'Add the files install wrote ...']' returned non-zero exit status 1.
+  The same tests pass when run directly with the Levels harness commands, and GitHub CI passed test-unit and test-integration on PRs #88 and #89.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
