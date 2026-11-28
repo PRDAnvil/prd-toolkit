@@ -195,7 +195,14 @@ def git_env() -> dict:
 
 
 def git_ls_files(path: str) -> list[str]:
-    r = subprocess.run(["git", "-C", str(REPO), "ls-files", path], capture_output=True, env=git_env())
+    """`git -C <repo> ls-files <path>` as T-295.1 writes it (no `-z`), with the Subprocess environment minus the
+    git variables and an empty standard input; its stdout lines, read as bytes and decoded as UTF-8, unsorted."""
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "ls-files", path],
+        capture_output=True,
+        stdin=subprocess.DEVNULL,
+        env=git_env(),
+    )
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
     return r.stdout.decode("utf-8").splitlines()
 

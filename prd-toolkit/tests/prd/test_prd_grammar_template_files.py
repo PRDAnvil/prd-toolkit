@@ -29,7 +29,8 @@ def test_template_folder_files():
     """@prd T-295.1"""
     prefix = "prd-toolkit/templates/prd/"
     listed = git_ls_files("prd-toolkit/templates/prd")
-    assert all(p.startswith(prefix) for p in listed), listed
+    not_prefixed = [p for p in listed if not p.startswith(prefix)]
+    assert not_prefixed == [], f"ls-files lines without the prefix {prefix}: {not_prefixed}"
     got = sorted(p[len(prefix):] for p in listed)
     assert got == [
         "contracts/config.yaml", "contracts/data-classification.yaml", "contracts/dependencies/.gitkeep",
@@ -38,7 +39,10 @@ def test_template_folder_files():
         "contracts/permissions.yaml", "contracts/schema.sql", "errors.md", "features/core.md", "nfr.md",
         "operations.md", "practices.md", "prd.md", "test-cases/core.yaml", "testing.md",
     ]
-    sizes = {p: (TEMPLATES / p).stat().st_size for p in got if p.endswith(".gitkeep")}
+    gitkeeps = [p for p in got if p.rsplit("/", 1)[-1] == ".gitkeep"]
+    absent = [p for p in gitkeeps if not (TEMPLATES / p).is_file()]
+    assert absent == [], f"listed .gitkeep files missing from the working tree: {absent}"
+    sizes = {p: (TEMPLATES / p).stat().st_size for p in gitkeeps}
     assert sizes == {"contracts/dependencies/.gitkeep": 0, "contracts/fixtures/.gitkeep": 0}
 
 
