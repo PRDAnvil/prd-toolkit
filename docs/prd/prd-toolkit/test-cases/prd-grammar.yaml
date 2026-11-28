@@ -31,6 +31,7 @@
 #   events_marker_lines = the number of lines of the file read that hold the %NC% text; rows = an integer is the
 #   number of a table's data rows (the lines after its header and separator), a list is those rows' cells in order;
 #   first_cell = the first cell of each data row, in order, an item `starts with <x>` meaning the cell starts with <x>;
+#   first_cells = the first cells of the data rows, equal to the list, in order;
 #   every_cell_starts_with = every cell of every data row starts with the text; count_per_section = the number of
 #   lines read in each named section. Any other key means the value its name says, compared as its key and value say.
 
