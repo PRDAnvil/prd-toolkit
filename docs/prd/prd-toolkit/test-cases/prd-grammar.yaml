@@ -37,7 +37,10 @@
 #   with its string, in order; count_each_once = each listed string occurs exactly once in the text read;
 #   events_marker_lines = the number of lines of the file read that hold the %NC% text; rows = an integer is the
 #   number of a table's data rows (the lines after its header and separator), a list is those rows' cells in order;
-#   first_cell = the first cell of each data row, in order, an item `starts with <x>` meaning the cell starts with <x>;
+#   first_cell = the first cell of each data row, in order; in any expected list of cells (first_cell, rows), an item
+#   `starts with <x>` means the cell starts with <x>, and any other item is the exact cell;
+#   a row's cells ("split into cells") = the line stripped, its leading and trailing `|` dropped, split on `|`, each
+#   cell stripped; a cell keeps any backticks it holds;
 #   first_cells = the first cells of the data rows, equal to the list, in order;
 #   every_cell_starts_with = every cell of every data row starts with the text; each_value_starts_with = the text
 #   after each bullet's label starts with the text; count_per_section = the number of
@@ -429,7 +432,7 @@ T-302.4:
   identity: none
   preconditions: []
   known-failing: E-106
-  symptom: "line 2 says `x-prd-ids` (FR ids), naming no UJ, NFR or AC ids"
+  symptom: "line 2 holds `` `x-prd-ids` (FR ids) ``, naming no UJ, NFR or AC ids"
   input:
     read: "line 2 of LINES(TPL(contracts/openapi.yaml))"
   expect:
@@ -1036,7 +1039,7 @@ T-312.6:
   identity: none
   preconditions: []
   known-failing: E-105
-  symptom: "the emphasis table's unit row says `target: code:<function>` (unit level only)"
+  symptom: "the data row whose first cell is `unit`, in the first table of SECTION(REF(test-levels.md), 'Fields each level emphasises'), holds `` `target: code:<function>` (unit level only) ``"
   input:
     read: "flat(REF(test-levels.md))"
   expect:
