@@ -16,7 +16,8 @@
 #   "Every template file" (T-296.2, T-304.2) and FILL's copy are every regular file under
 #   <repo>/prd-toolkit/templates/prd in the working tree; T-295.1 alone reads the tracked set.
 #   T-296.2 applies its regex to each line on its own, a match taking that line's number; T-304.2 applies its regex
-#   to a file's whole text, so a name that wraps still counts, a match taking the line of its first character.
+#   to a file's whole text, a match taking the line of its first character, and compares each captured name exactly
+#   as written (a line break inside a name is not folded away).
 #   T-304.2 checks only that each named section exists; T-304.1 pins the names, so a file naming none is not a
 #   T-304.2 failure.
 #   LINT(<dir>) = run `python <repo>/prd-toolkit/scripts/prd_lint.py <dir>` from cwd <tmp> as a subprocess, with
@@ -29,7 +30,7 @@
 #   expect.output keys: equals = the exact value read; holds = substrings of the text read; lacks = strings, or
 #   "re:"-prefixed Python regexes (re.search), none of which occurs; lines = {line number: exact line};
 #   holds_lines = "re:" patterns each matching at least one stdout line; holds_in_order = a list of items, each found
-#   in the value read, after the one before it, with other items allowed between and after them;
+#   in the value read, after the one before it, with other items allowed before, between and after them;
 #   relations = statements in plain words relating the values read, each asserted as written; exit_not = an exit
 #   code the command must not end with; each_lacks = as lacks, for each of the texts read; first_table_levels_include
 #   = a Level the first cells read must hold.

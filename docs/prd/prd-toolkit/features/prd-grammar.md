@@ -331,7 +331,7 @@ Status: approved
 Source: prd-toolkit/references/test-levels.md:6 @ef6ef52
 Acceptance (EARS):
 - AC-312.1 The file `prd-toolkit/references/test-levels.md`'s first table shall hold these rows in this order, Level,
-  Owner and Reads code?, with other rows allowed between and after them: unit, builder, yes; integration, tester, no;
+  Owner and Reads code?, with other rows allowed before, between and after them: unit, builder, yes; integration, tester, no;
   component, tester, no; system, tester, no; e2e, tester, no; acceptance,
   ``tester writes scripts from `steps:`; people sign``, no.
 - AC-312.2 The test-levels.md "Fields each level emphasises" table shall have one row for each level of the file's
