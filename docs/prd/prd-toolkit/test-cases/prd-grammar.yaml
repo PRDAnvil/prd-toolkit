@@ -352,7 +352,7 @@ T-301.2:
   identity: none
   preconditions: []
   known-failing: E-100
-  symptom: "the list reads Detected, Classification, Confirmed, Touches, Evidence, Diagnosis, Resolution, Recurrence of, with no Reopened, URL or Explanation"
+  symptom: "the list read is exactly `Detected, Classification, Confirmed, Touches, Evidence, Diagnosis, Resolution, Recurrence of`, with no Reopened, URL or Explanation"
   input:
     read: "line 2 of LINES(TPL(errors.md)) with every parenthesized part (a space, `(`, the text and `)`) removed, then the text after `Entry lines in order: ` up to its last `.`, split on `, `"
   expect:
@@ -671,7 +671,7 @@ T-307.2:
   identity: none
   preconditions: []
   known-failing: E-101
-  symptom: "the section holds `(`platform-word` is the one warn rule)`"
+  symptom: "the section holds ``(`platform-word` is the one warn rule)``"
   input:
     read: "flat(SECTION(REF(prd-format.md), 'Lint output'))"
   expect:
