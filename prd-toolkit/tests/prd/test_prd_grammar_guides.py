@@ -13,6 +13,7 @@ from prd_grammar_support import (
     REF,
     SECTION,
     KnownFailure,
+    cells,
     data_rows,
     flat,
     lacks,
@@ -206,8 +207,18 @@ def test_references_count_eight_sufficiency_elements():
 def test_test_levels_no_code_target_limit():
     """@prd T-312.6 known-failing E-105"""
     text = REF("test-levels.md")
-    emphasis = tables(SECTION(text, "Fields each level emphasises"))
-    unit_rows = ["|".join(r) for t in emphasis[:1] for r in data_rows(t) if r and r[0] == "unit"]
-    if any("target: code:<function>" in r and "(unit level only)" in r for r in unit_rows):
-        raise KnownFailure("E-105: the emphasis table's unit row says `target: code:<function>` (unit level only)")
+    section = "Fields each level emphasises"
+    n = H2(text).count(section)
+    assert n == 1, f"test-levels.md has {n} '## {section}' sections, not one"
+    emphasis = tables(SECTION(text, section))
+    assert emphasis, f"the section '{section}' holds no table"
+    first = emphasis[0]
+    assert len(first) >= 2, f"the first table of '{section}' has no header and separator: {first!r}"
+    unit_rows = [ln for ln in first[2:] if cells(ln)[0] == "unit"]
+    assert len(unit_rows) == 1, f"the first table of '{section}' has {len(unit_rows)} data rows whose first cell is unit"
+    # symptom: that row, as written, holds "`target: code:<function>` (unit level only)" (the text between the
+    # double backticks, one space inside them dropped).
+    symptom = "`target: code:<function>` (unit level only)"
+    if symptom in unit_rows[0]:
+        raise KnownFailure(f"E-105: the unit row holds {symptom}")
     assert "unit level only" not in flat(text)

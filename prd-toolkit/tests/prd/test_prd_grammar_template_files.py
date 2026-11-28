@@ -328,7 +328,9 @@ def test_readmes():
 def test_openapi_ids_comment():
     """@prd T-302.4 known-failing E-106"""
     ln = line(TPL("contracts/openapi.yaml"), 2)
-    if "x-prd-ids" in ln and "(FR ids)" in ln and not any(w in ln for w in ("UJ", "NFR", "AC")):
+    # symptom: line 2 holds "`x-prd-ids` (FR ids)" (the text between the double backticks, one space inside
+    # them dropped), and it names no UJ, NFR or AC ids; every clause must hold.
+    if "`x-prd-ids` (FR ids)" in ln and not any(w in ln for w in ("UJ", "NFR", "AC")):
         raise KnownFailure(f"E-106: line 2 reads {ln!r}")
     for h in ["x-prd-ids", "UJ", "FR", "NFR", "AC"]:
         assert h in ln, (h, ln)
