@@ -1252,3 +1252,67 @@ Evidence: On fix/commands-e095-e097, after the E-096 and E-097 fixes were built 
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-100 The errors.md template's list of entry lines leaves out Reopened, URL and Explanation
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/errors.md:2 @ef6ef52)
+Classification: unclassified
+Touches: FR-301
+Diagnosis: read from the code, not reproduced: The comment on line 2 of the template gives the entry lines in order as Detected, Classification, Confirmed, Touches, Evidence, Diagnosis, Resolution, Recurrence of. The grammar it points to, prd-format.md:746-759, has three more optional lines: `Reopened:` before `Confirmed:`, `URL:` after `Touches:` and `Explanation:` before `Diagnosis:`. The comment dates from 4d75d2e (2026-11-01). `URL:` came in 5b01d52 (2026-11-16) and `Reopened:` and `Explanation:` in 3710578 (2026-11-23), and the template was never updated, so the comment is out of date with its own reference.
+Resolution: open, intended: The errors.md template's comment lists every entry line in grammar order, the optional Reopened, URL and Explanation lines included.
+Recurrence of: -
+
+### E-101 prd-format.md calls platform-word the one warn rule, but test-refs and judged-case also warn
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/prd-format.md:275 @ef6ef52)
+Classification: unclassified
+Touches: FR-307
+Diagnosis: read from the code, not reproduced: The Lint output section says "(`platform-word` is the one warn rule)". The same file at line 392 says a `known-failing:` case with no `symptom:` is a `test-refs` finding of severity warn. The lint code emits warn findings from test-refs (scripts/prdlint/rules/testcases.py:473) and from judged-case (testcases.py:385), not only from platform-word (rules/packs.py:40). The sentence came in 871889d (2026-11-03). The test-refs finding came in da9276f (2026-11-05) without the sentence being changed.
+Resolution: open, intended: The Lint output section names no single warn rule; it points to prd_lint.py --list-rules for each rule's severity.
+Recurrence of: -
+
+### E-102 test-levels.md says a case can carry six levels; the template and the grammar add smoke
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:3 @ef6ef52)
+Classification: unclassified
+Touches: FR-312
+Diagnosis: read from the code, not reproduced: test-levels.md:3 says "The six levels a test case can carry in `level:`", and that a level must be a row of the testing.md Levels table. The template's Levels table (templates/prd/testing.md:15) has a seventh row, `smoke`. prd-format.md:707 makes smoke an ordinary deploy-gate level whose cases are T-ids. test-levels.md:21-24 itself names `judged` and `checks` levels from the document pack. The count contradicts the sibling files and its own later section.
+Resolution: open, intended: test-levels.md doesn't fix the number of levels; a level is any row of the PRD's Levels table, and smoke is described beside the others.
+Recurrence of: -
+
+### E-103 One quality-checklist item is a statement, not a yes-or-no question
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/quality-checklist.md:27 @ef6ef52)
+Classification: unclassified
+Touches: FR-311
+Diagnosis: read from the code, not reproduced: Line 6 says to answer each item yes or no, and every other item in the file is a question ending in `?`. Line 27, "- [ ] The Leaks slot says how a failure's traceback is kept free of test values.", is a statement, and blank lines on both sides cut it off from its section's list. Commit 421421d (2026-11-05) added it in that form.
+Resolution: open, intended: The Leaks item is a yes-or-no question ending in ?, in its section's list.
+Recurrence of: -
+
+### E-104 The references disagree on how many sufficiency elements a case has
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:31 @ef6ef52)
+Classification: unclassified
+Touches: FR-312
+Diagnosis: read from the code, not reproduced: prd-format.md:354 and contract-types.md:427 say a case has seven sufficiency elements, and the example lists `ac:` beside seven others. test-levels.md:31 calls eight fields, `ac` included, "the sufficiency fields". The `sufficiency` rule's description (scripts/prdlint/rules/testcases.py:297) says "the eight sufficiency elements". Whether `ac` is one of them is stated two ways.
+Resolution: open, intended: Every reference says eight sufficiency elements, ac included.
+Recurrence of: -
+
+### E-105 test-levels.md limits code: targets to the unit level, but the grammar and this PRD's own cases do not
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:36 @ef6ef52)
+Classification: unclassified
+Touches: FR-312
+Diagnosis: read from the code, not reproduced: The emphasis table's unit row says "`target: code:<function>` (unit level only)". prd-format.md:337-338 (decision 4) lists `code` among the target kinds with no level limit. This PRD's own integration cases target `code:` paths and lint clean, for example docs/prd/prd-toolkit/test-cases/commands.yaml T-281.1 (`level: integration`, `target: code:prd-toolkit/commands`). The sibling grammar and the PRD's practice contradict the restriction.
+Resolution: open, intended: test-levels.md puts no level limit on code: targets, matching prd-format.md and this PRD's own integration cases.
+Recurrence of: -
+
+### E-106 The openapi template says x-prd-ids holds FR ids; contract-types.md allows UJ, FR, NFR and AC ids
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/contracts/openapi.yaml:2 @ef6ef52)
+Classification: unclassified
+Touches: FR-302
+Diagnosis: read from the code, not reproduced: The template's comment gives "`x-prd-ids` (FR ids)". The reference it points to, contract-types.md:23, says each item is a defined `UJ-`, `FR-`, `NFR-` or `AC-` id. The reference's own example, contract-types.md:55, lists `FR-002, AC-002.1, AC-002.2`. The template narrows what its reference allows.
+Resolution: open, intended: The openapi template's comment says x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does.
+Recurrence of: -
+
+### E-107 contract-types.md's custom-type example validator can never fail
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/contract-types.md:416 @ef6ef52)
+Classification: unclassified
+Touches: FR-308
+Diagnosis: read from the code, not reproduced: The example §7 row gives the validator `python3 -c "import sys; sys.exit(0)"`, which exits 0 on any input. Ten lines later the same section (contract-types.md:426-427) requires "a validator that fails on a real defect (prove it can fail)", and the pack section repeats the rule (contract-types.md:334). The example breaks the rule its own section states.
+Resolution: open, intended: The custom-type example uses a validator that can fail on a defective file.
+Recurrence of: -

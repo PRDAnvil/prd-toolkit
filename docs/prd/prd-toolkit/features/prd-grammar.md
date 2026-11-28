@@ -1,0 +1,350 @@
+<!-- Format: references/prd-format.md, "Requirement blocks". -->
+
+# prd-grammar: the PRD grammar references and the PRD folder template
+
+The six reference files under `prd-toolkit/references/` (prd-format.md, contract-types.md, ears.md,
+clarify-categories.md, quality-checklist.md and test-levels.md) state the PRD grammar that skills and agents read,
+and `prd-toolkit/templates/prd/` is the PRD folder a new PRD is copied from. The requirements of this area pin only
+those files' headings, tables and load-bearing sentences; a grammar statement's behaviour belongs to the lint area
+whose code implements it (the owner's answer, 2026-11-27).
+
+### FR-295 The PRD template folder holds nineteen tracked files
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/prd.md:1 @ef6ef52
+Acceptance (EARS):
+- AC-295.1 The folder `prd-toolkit/templates/prd/` shall hold exactly nineteen tracked files: `contracts/config.yaml`,
+  `contracts/data-classification.yaml`, `contracts/dependencies/.gitkeep`, `contracts/dependencies/README.md`,
+  `contracts/errors.yaml`, `contracts/events.md`, `contracts/fixtures/.gitkeep`, `contracts/fixtures/README.md`,
+  `contracts/openapi.yaml`, `contracts/permissions.yaml`, `contracts/schema.sql`, `errors.md`, `features/core.md`,
+  `nfr.md`, `operations.md`, `practices.md`, `prd.md`, `test-cases/core.yaml` and `testing.md`, and both `.gitkeep`
+  files shall be empty.
+Errors: -
+Edge cases: the template has no `adoption.md`, `links.md` or `contracts/asyncapi.yaml`
+Tests: T-295.1 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd`
+
+### FR-296 The template's prd.md frontmatter and its four fill slots
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/prd.md:1 @ef6ef52
+Acceptance (EARS):
+- AC-296.1 The template `prd.md` shall start with these nine lines, in order: `---`, `format: 1`, `prd: {{project}}`,
+  `version: 0.1.0`, `status: Draft`, `owner: {{owner}}`, `updated: {{date}}`, `sql-dialect: {{sql_dialect}}`, `---`.
+- AC-296.2 The template files shall hold no `{{<name>}}` slot other than `{{project}}` (prd.md lines 3 and 14),
+  `{{owner}}` (line 6), `{{date}}` (lines 7 and 112) and `{{sql_dialect}}` (line 8).
+Errors: -
+Edge cases: line 14 is the title `# {{project}}`; `format: 1` is the format prd-format.md says this toolkit reads (prd-format.md:84)
+Tests: T-296.1 [integration], T-296.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd/prd.md`; FR-305
+
+### FR-297 A filled copy of the template lints clean as a Draft and keeps its markers
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/prd.md:5 @ef6ef52
+Acceptance (EARS):
+- AC-297.1 When the template is copied to `docs/prd/sample/` with every slot replaced in every file but the `.gitkeep`
+  files (`{{project}}` by `sample`, `{{owner}}` by `Sample Owner`, `{{date}}` by `2026-10-29`, `{{sql_dialect}}` by
+  `postgres`), `prd_lint.py docs/prd/sample` shall exit 0 and print nothing.
+- AC-297.2 When the filled copy's `status: Draft` line becomes `status: Approved`, `prd_lint.py docs/prd/sample` shall
+  exit 1 and report `open-questions-empty` in prd.md and `markers-open` on lines 8, 9 and 10 of
+  `contracts/data-classification.yaml`, line 6 of `contracts/openapi.yaml`, line 4 of `contracts/schema.sql` and each
+  of lines 27 to 41 of `testing.md`.
+- AC-297.3 If the template is copied with no slot replaced, `prd_lint.py` on the copy shall report a `frontmatter`
+  finding in prd.md.
+Errors: -
+Edge cases: lines 27 to 41 of testing.md are the fifteen Harness slots (FR-299); line 33, Layout, holds two markers; the four sample values stand for any values: the requirement is that a filled copy lints clean (the owner's answer, 2026-11-27)
+Tests: T-297.1 [integration], T-297.2 [integration], T-297.3 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd`; `cli:prd_lint`
+
+### FR-298 The template's prd.md holds the fourteen sections and their tables
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/prd.md:16 @ef6ef52
+Acceptance (EARS):
+- AC-298.1 The template prd.md's level-2 headings shall be, in order, `## 1. Metadata & stack`, `## 2. Summary & goals`,
+  `## 3. Glossary`, `## 4. Architecture`, `## 5. Standards registry`, `## 6. Skills registry`, `## 7. Contract types`,
+  `## 8. Adoption map`, `## 9. Versioning`, `## 10. Design & UI`, `## 11. Requirement index`,
+  `## 12. Assumptions index`, `## 13. Open questions` and `## 14. Changelog`.
+- AC-298.2 The template prd.md's section 7 shall hold the header `| Type | Files (glob) | Validator |` and nine rows,
+  each with the Validator `built-in`: openapi `contracts/openapi.yaml`, schema `contracts/schema.sql`, events
+  `contracts/events.md`, errors `contracts/errors.yaml`, permissions `contracts/permissions.yaml`, config
+  `contracts/config.yaml`, classification `contracts/data-classification.yaml`, dependencies
+  `contracts/dependencies/*.yaml` and fixtures `contracts/fixtures/**`.
+- AC-298.3 The template prd.md shall give sections 11 and 12 a header row (`| ID | Title | Status | File | Since |`,
+  `| ID | Assumption | Status |`) and a separator with no data row, section 13 the one line
+  `- Q-01 [NEEDS CLARIFICATION: what is the first question to settle with the owner]`, and section 14 the header
+  `| Version | Date | Change | IDs |` and the one row `| 0.1.0 | {{date}} | Draft started | none |`.
+- AC-298.4 The template prd.md's section 1 shall hold six bullets labelled `Language:`, `Framework:`, `Database:`,
+  `Hosting:`, `Repository:` and `Not used:`, each value a `[NEEDS CLARIFICATION: …]` marker, and no `- Pack:`,
+  `- Output language:` or `- Not applicable:` line outside an HTML comment.
+Errors: -
+Edge cases: the §1 hint about `Pack:` and `Output language:` sits in an HTML comment (line 24); §8 is one marker line
+Tests: T-298.1 [integration], T-298.2 [integration], T-298.3 [integration], T-298.4 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd/prd.md`; FR-306
+
+### FR-299 The template's testing.md holds the Levels, the fifteen Harness slots and the four other tables
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/testing.md:7 @ef6ef52
+Acceptance (EARS):
+- AC-299.1 The template testing.md's `## Levels` table shall hold the header
+  `| Level | Harness command | Environment | Gate |` and seven rows, Level and Gate: unit build, integration build,
+  component build, system deploy, e2e deploy, acceptance deploy and smoke deploy; each Harness command cell shall be a
+  marker, and the Environment cell shall be `production` for smoke and a marker for the other six.
+- AC-299.2 The template testing.md's `## Harness` section shall hold fifteen bullets, in the order Lifecycle,
+  Environment switch, Database access, Tools on the runner, Clean state, Persistent environments, Layout, HTTP
+  requests, Fixtures, Browser identity, Assertions, Waits, Effects, Leaks and Acceptance, each line starting
+  `- **<slot>.** [NEEDS CLARIFICATION:`, and the Layout bullet's one line shall end with
+  `Test roots: [NEEDS CLARIFICATION: the test directories, each in backticks]`.
+- AC-299.3 The template testing.md's level-2 headings shall be, in order, Levels, Harness, Environments, Leak checks,
+  Fixtures and Sign-offs, with the headers `| Environment | Purpose | Access | Base URL | Database | Logs |` (two rows,
+  the first's Environment a marker and the second's `production`), `| Sink | Read from | Scanned for |` (the rows
+  `application logs` and `error bodies`), `| Fixture | Creates | Load | Teardown |` (one row of markers) and
+  `| T-id | Owner | Date | Result |` (no row).
+Errors: -
+Edge cases: the Levels table has no Timeout or One test column; the Harness is preceded by an HTML comment; smoke and component stay default rows (the owner's answer, 2026-11-27)
+Tests: T-299.1 [integration], T-299.2 [integration], T-299.3 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd/testing.md`; FR-306
+
+### FR-300 The template's operations.md holds two environments and a three-step runbook
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/operations.md:5 @ef6ef52
+Acceptance (EARS):
+- AC-300.1 The template operations.md's level-2 headings shall be, in order, Environments, Runbook and Secrets, and its
+  Environments table shall hold the header `| Environment | URL | Production |` and two rows: a marker environment
+  with a marker URL and `no`, and `production` with a marker URL and `yes`.
+- AC-300.2 The template operations.md's runbook shall hold three numbered steps: step 1 `(actor: agent)` with a marker
+  env and the indented lines `Run:`, `Check:` and `Rollback:`, each a marker; step 2 `(actor: agent)` with a marker env
+  and the indented line `Run: tests system`; step 3 `(actor: human) (env: production)` with the indented lines `Do:`
+  and `Check:`, each a marker; and `## Secrets` shall hold one bullet, a marker.
+Errors: -
+Edge cases: step 3, the first step on production, is a human step
+Tests: T-300.1 [integration], T-300.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd/operations.md`
+
+### FR-301 The template's errors.md is an empty ledger with one placeholder line
+Status: approved
+Source: prd-toolkit/templates/prd/errors.md:6 @ef6ef52
+Acceptance (EARS):
+- AC-301.1 The template errors.md shall hold `# Error ledger` on line 4 and, on line 6, exactly
+  ``No entries yet. Add `### E-001 <title>` when the first error is diagnosed.``, and no line that starts with `### E-`.
+- AC-301.2 The template errors.md's comment on lines 1 and 2 shall list the entry lines in the order of prd-format.md's
+  errors.md entry shape, the optional ones included: Detected, Classification, Reopened, Confirmed, Touches, URL,
+  Evidence, Explanation, Diagnosis, Resolution and Recurrence of.
+Errors: -
+Edge cases: today the comment leaves out Reopened, URL and Explanation (E-100)
+Tests: T-301.1 [integration], T-301.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd/errors.md`
+
+### FR-302 The template's contract files are empty shapes with markers
+Status: approved
+Source: prd-toolkit/templates/prd/contracts/errors.yaml:2 @ef6ef52
+Acceptance (EARS):
+- AC-302.1 The template's YAML contracts, each parsed with `yaml.safe_load`, shall be: `errors.yaml` `{}`;
+  `config.yaml` `{settings: {}}`; `permissions.yaml` `{roles: {}, operations: {}}`; `data-classification.yaml`
+  `{tables: {}, masking: {logs, errors, fixtures}}` with the masking values
+  `[NEEDS CLARIFICATION: what is never written to logs]`, `[NEEDS CLARIFICATION: what error bodies may carry]` and
+  `[NEEDS CLARIFICATION: how fixtures avoid real personal data]`; and `openapi.yaml`
+  `{openapi: "3.1.0", info: {title: "[NEEDS CLARIFICATION: API title]", version: "0.1.0"}, paths: {}}`.
+- AC-302.2 The template's `contracts/schema.sql` shall be four lines, each starting `-- `, the fourth
+  `-- [NEEDS CLARIFICATION: first table; COMMENT ON every table and column]`, and `contracts/events.md` shall hold the
+  heading `# Events and jobs`, one marker line and no line starting `### `.
+- AC-302.3 The template's `contracts/dependencies/README.md` shall hold the heading `# Dependencies` and name the keys
+  `sends`, `expects`, `auth`, `limits`, `mock` and `failures`, and `contracts/fixtures/README.md` shall hold the
+  heading `# Fixtures` and say that data is synthetic only and that every fixture is listed in `testing.md` under
+  Fixtures.
+- AC-302.4 The template's `contracts/openapi.yaml` comment on line 2 shall say that `x-prd-ids` holds UJ, FR, NFR or
+  AC ids, as contract-types.md's openapi section does.
+Errors: -
+Edge cases: comment lines above the YAML data state the required content; today openapi's names FR ids only (E-106)
+Tests: T-302.1 [integration], T-302.2 [integration], T-302.3 [integration], T-302.4 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd/contracts`
+
+### FR-303 The template's features, NFR, test-case and practices files hold no requirement, case or row
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/features/core.md:24 @ef6ef52
+Acceptance (EARS):
+- AC-303.1 The template `features/core.md` shall hold `# Core features` on line 3, an HTML comment on lines 5 to 22,
+  and on line 24 the marker
+  ``[NEEDS CLARIFICATION: add `### UJ-01 title` and `### FR-001 title` blocks here, then list them in prd.md section 11]``,
+  and no line starting `### ` outside lines 5 to 22.
+- AC-303.2 The template `nfr.md` shall hold `# Non-functional requirements` (line 3), a marker (line 5),
+  `## Observability` (line 7), a marker (line 9), the header `| Metric | Error code | Alert threshold |` (line 11) and
+  one row of three markers (line 13).
+- AC-303.3 The template `test-cases/core.yaml` shall parse with `yaml.safe_load` to an empty mapping, its last line
+  `{}` and every line before it starting with `#`.
+- AC-303.4 The template `practices.md` shall hold `# Practices`, `## Sources` with the header
+  `| ID | Title | Location | Covers | Read | Decision |` and no row, and `## Practices` with the header
+  `| ID | Source | Object (glob) | Applies to | Practice |` and no row.
+Errors: -
+Edge cases: the features comment shows an FR block's shape inside a code fence
+Tests: T-303.1 [integration], T-303.2 [integration], T-303.3 [integration], T-303.4 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd`
+
+### FR-304 Each template file names the reference section it follows
+Status: live (since 14.2.0)
+Source: prd-toolkit/templates/prd/testing.md:1 @ef6ef52
+Acceptance (EARS):
+- AC-304.1 The template files shall each name a reference section on their first line (prd.md on line 11):
+  `references/prd-format.md, "Contract YAML shapes"` for contracts/config.yaml, contracts/data-classification.yaml,
+  contracts/errors.yaml, contracts/permissions.yaml, contracts/dependencies/README.md and contracts/events.md;
+  `references/contract-types.md, "openapi"` for contracts/openapi.yaml; `references/contract-types.md, "schema"` for
+  contracts/schema.sql; `references/prd-format.md, "Test cases"` for contracts/fixtures/README.md and
+  test-cases/core.yaml; `references/prd-format.md, "errors.md"` for errors.md;
+  `references/prd-format.md, "Requirement blocks"` for features/core.md and nfr.md;
+  `references/prd-format.md, "operations.md"` for operations.md; `references/prd-format.md, "practices.md"` for
+  practices.md; `references/prd-format.md, "testing.md"` for testing.md; and
+  `references/prd-format.md, "prd.md sections"` for prd.md.
+- AC-304.2 The sections the template files name in the form `<reference>.md, "<section>"` shall each be a level-2
+  heading of that reference file, outside its code fences.
+Errors: -
+Edge cases: contracts/fixtures/README.md also names `"testing.md"`; the `.gitkeep` files are empty
+Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
+
+### FR-305 prd-format.md's sections and frontmatter keys
+Status: live (since 14.2.0)
+Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
+Acceptance (EARS):
+- AC-305.1 The file `prd-toolkit/references/prd-format.md` shall have these level-2 headings outside code fences, in
+  order: Folder, Tasks, prd.md frontmatter, prd.md sections, Target profiles, Language tables, Lint output,
+  Requirement blocks, Test cases, Judged cases, links.md, practices.md, testing.md, operations.md, errors.md,
+  Contract YAML shapes, Not parsed.
+- AC-305.2 The prd-format.md "prd.md frontmatter" section's key table shall list, in order, the keys `prd`, `version`,
+  `status`, `owner`, `updated`, `sql-dialect`, `language` and `format`, and the file shall state
+  `this toolkit reads format 1`.
+Errors: -
+Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
+Tests: T-305.1 [integration], T-305.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296
+
+### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
+Status: live (since 14.2.0)
+Source: prd-toolkit/references/prd-format.md:96 @ef6ef52
+Acceptance (EARS):
+- AC-306.1 The prd-format.md "prd.md sections" code block shall name each of the fourteen headings of AC-298.1 exactly
+  once.
+- AC-306.2 The prd-format.md "testing.md" section shall name the Harness slots in the order Lifecycle, Environment
+  switch, Database access, Tools on the runner, Clean state, Persistent environments, Layout, HTTP requests, Fixtures,
+  Browser identity, Assertions, Waits, Effects, Leaks, Acceptance.
+- AC-306.3 The file prd-format.md shall hold, with white space normalized, the sentence ``Test roots:` and its whole
+  list sit on the Layout bullet's first line: a wrapped continuation line is not read.`, the phrase
+  `lists no backticked directory`, the headers `| Environment | Purpose | Access | Base URL | Database | Logs |` and
+  `| Sink | Read from | Scanned for |`, the heading text `## Leak checks`, the shape
+  `roles: {<r>: {identity, secret}}` and the phrase ``the type's `.yaml` files under `contracts/```.
+Errors: -
+Edge cases: the slot order matches the template's (AC-299.2)
+Tests: T-306.1 [integration], T-306.2 [integration], T-306.3 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-298; FR-299
+
+### FR-307 prd-format.md states the lint output line forms
+Status: approved
+Source: prd-toolkit/references/prd-format.md:274 @ef6ef52
+Acceptance (EARS):
+- AC-307.1 The prd-format.md "Lint output" section shall state ``One line per finding: `<file>:<line>: <rule>: <message>`.``,
+  ``A rule of severity `warn` prints `<file>:<line>: warn: <rule>: <message>` `` and
+  `The exit code counts errors only, so a warning never fails a gate.`
+- AC-307.2 The prd-format.md "Lint output" section shall name no rule as the one warn rule, and shall point to
+  `prd_lint.py --list-rules` for each rule's severity.
+Errors: -
+Edge cases: today the section calls platform-word the one warn rule (E-101)
+Tests: T-307.1 [integration], T-307.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`
+
+### FR-308 contract-types.md's examples are lint-valid and its sections cover each type
+Status: approved
+Source: prd-toolkit/references/contract-types.md:10 @ef6ef52
+Acceptance (EARS):
+- AC-308.1 The file `prd-toolkit/references/contract-types.md` shall hold, in this order, fenced examples whose first
+  line names a contract file (`# file: `, `-- file: ` or `<!-- file: … -->`): `contracts/openapi.yaml`,
+  `contracts/schema.sql`, `contracts/events.md`, `contracts/errors.yaml`, `contracts/permissions.yaml`,
+  `contracts/config.yaml`, `contracts/data-classification.yaml`, `contracts/dependencies/geocoder.yaml` and
+  `contracts/outline.yaml`.
+- AC-308.2 When each example of AC-308.1, in that order, is written over the same path of the orders PRD folder of
+  fixture lint-cli/orders and `prd_lint.py` runs after each write, the lint shall report no `contracts-valid` finding.
+- AC-308.3 If the errors.yaml example, with its line `  metric: orders_not_found_total` removed, is written over the
+  orders folder's `contracts/errors.yaml`, `prd_lint.py` shall report a `contracts-valid` finding.
+- AC-308.4 The file contract-types.md shall have these level-2 headings outside code fences, in order: openapi,
+  schema, events, errors, permissions, config, classification, dependencies, fixtures, pack, outline, components,
+  custom, Observability.
+- AC-308.5 The contract-types.md "custom" section shall hold, with white space normalized,
+  ``A row whose glob matches no file is a `contracts-valid` violation.``, `only top-level keys count`, `` `view.field` ``
+  and ``.yaml` files under `contracts/``, and shall not hold `is skipped`.
+- AC-308.6 When the Validator command of the contract-types.md "custom" section's example row runs from a directory
+  holding only `contracts/custom/broken.lkml`, whose one line is `this is not lookml`, with that file's path appended
+  as its argument, it shall exit with a code other than 0.
+Errors: -
+Edge cases: the outline example belongs to the document pack and the orders folder declares no outline type; today the custom example's validator exits 0 on any input (E-107)
+Tests: T-308.1 [integration], T-308.2 [integration], T-308.3 [integration], T-308.4 [integration], T-308.5 [integration], T-308.6 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/contract-types.md`; `cli:prd_lint`
+
+### FR-309 ears.md gives the five EARS patterns and what ac-ears checks
+Status: live (since 14.2.0)
+Source: prd-toolkit/references/ears.md:9 @ef6ef52
+Acceptance (EARS):
+- AC-309.1 The file `prd-toolkit/references/ears.md` shall hold a pattern table of five rows, Pattern and Form:
+  Ubiquitous ``The `<system>` shall `<response>`.``, Event ``When `<trigger>`, the `<system>` shall `<response>`.``,
+  State ``While `<state>`, the `<system>` shall `<response>`.``, Unwanted
+  ``If `<condition>`, then the `<system>` shall `<response>`.`` and Optional
+  ``Where `<feature is present>`, the `<system>` shall `<response>`.``, and five examples AC-012.1 to AC-012.5,
+  labelled Ubiquitous, Event, State, Unwanted and Optional.
+- AC-309.2 The ears.md section "What the `ac-ears` rule checks" shall state that every `- AC-nnn.n` item starts with
+  `When`, `While`, `If` or `Where`, or with `The <thing> shall`, and contains the word `shall`.
+Errors: -
+Edge cases: the vague-word paragraph says a number on the line silences the rule
+Tests: T-309.1 [integration], T-309.2 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/ears.md`
+
+### FR-310 clarify-categories.md gives thirteen categories, three scores and a round of at most five questions
+Status: live (since 14.2.0)
+Source: prd-toolkit/references/clarify-categories.md:8 @ef6ef52
+Acceptance (EARS):
+- AC-310.1 The file `prd-toolkit/references/clarify-categories.md` shall list thirteen numbered categories, named in
+  order Stack, Data model, Flows, Error and empty states, Edge cases, Integrations, Permissions, Configuration, Data
+  classification, NFR bounds, Terminology, Done signals and Packaging.
+- AC-310.2 The clarify-categories.md "Scoring" section shall have a table of three scores, Clear, Partial and Missing,
+  and state ``Exit phase 3 when no `[NEEDS CLARIFICATION]` marker remains and every category is Clear.``
+- AC-310.3 The clarify-categories.md "A round" section shall list five numbered steps, the first starting
+  `Ask at most five questions.` and the second starting `Make each question multiple choice, two to four options`.
+Errors: -
+Edge cases: the last line says to ask nothing the repo, its notes or a lookup can answer
+Tests: T-310.1 [integration], T-310.2 [integration], T-310.3 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/clarify-categories.md`
+
+### FR-311 quality-checklist.md's sections and yes-or-no questions
+Status: approved
+Source: prd-toolkit/references/quality-checklist.md:5 @ef6ef52
+Acceptance (EARS):
+- AC-311.1 The file `prd-toolkit/references/quality-checklist.md` shall have the level-2 headings Requirements, Data
+  and contracts, Flows and people, Scope and honesty and The PRD's own practices, in that order, and state
+  ``Run this after `prd_lint.py` exits 0 (authoring phase 5).``
+- AC-311.2 The quality-checklist.md sections Requirements, Flows and people and Scope and honesty shall each hold
+  four item lines, each starting `- [ ] ` and ending with `?`.
+- AC-311.3 The quality-checklist.md "The PRD's own practices" section shall state, with white space normalized, that
+  each practice with Applies to `prd` is one more question of the checklist, listed with
+  `prd practices docs/prd/<slug>`, and ``A `code` practice is not asked here: the builder answers it.``
+- AC-311.4 The lines of quality-checklist.md that start with `- [ ] ` shall each end with `?`, and within each
+  section the lines from its first such line to its last shall all start with `- [ ] `.
+Errors: -
+Edge cases: the Data and contracts items are not counted; today its Leaks item is a statement set apart by a blank line (E-103)
+Tests: T-311.1 [integration], T-311.2 [integration], T-311.3 [integration], T-311.4 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/quality-checklist.md`
+
+### FR-312 test-levels.md's level table, emphasis table and rules
+Status: approved
+Source: prd-toolkit/references/test-levels.md:6 @ef6ef52
+Acceptance (EARS):
+- AC-312.1 The file `prd-toolkit/references/test-levels.md`'s first table shall hold these rows in this order, Level,
+  Owner and Reads code?, with other rows allowed between and after them: unit, builder, yes; integration, tester, no;
+  component, tester, no; system, tester, no; e2e, tester, no; acceptance,
+  ``tester writes scripts from `steps:`; people sign``, no.
+- AC-312.2 The test-levels.md "Fields each level emphasises" table shall have one row for each level of the file's
+  first table, in the same order.
+- AC-312.3 The test-levels.md Rules list shall hold, with white space normalized,
+  ``Lint rule `sufficiency` fails without them.``, ``Its `expect.effects` is `[]`;``,
+  ``Tests never call production third parties. Use `mock:<service>`.`` and ``Keep it on every case.``
+- AC-312.4 The file test-levels.md shall state no number of levels a case can carry, shall say that a level is a row of
+  the PRD's testing.md Levels table, and its first table shall hold a row whose Level is `smoke`.
+- AC-312.5 The references prd-format.md, contract-types.md and test-levels.md shall each count eight sufficiency
+  elements, `ac` included, wherever they count them.
+- AC-312.6 The file test-levels.md shall set no level limit on a `code:` target, as prd-format.md sets none.
+Errors: -
+Edge cases: today test-levels.md counts six levels and has no smoke row (E-102), and prd-format.md and contract-types.md count seven sufficiency elements (E-104); and its emphasis table calls a `code:` target unit level only (E-105)
+Tests: T-312.1 [integration], T-312.2 [integration], T-312.3 [integration], T-312.4 [integration], T-312.5 [integration], T-312.6 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/test-levels.md`

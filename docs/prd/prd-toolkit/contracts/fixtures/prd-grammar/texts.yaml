@@ -1,0 +1,5 @@
+# Fixture prd-grammar/texts: the texts the prd-grammar cases write as %NC%, %LB% and %RB%, kept under
+# contracts/fixtures/ because lint reads a clarification marker or a template slot anywhere else in the PRD folder.
+nc: "[NEEDS CLARIFICATION"
+lb: "{{"
+rb: "}}"

@@ -2,7 +2,7 @@
 prd: prd-toolkit
 format: 1
 version: 14.1.0
-status: Approved
+status: In review
 owner: Ivan Histand
 updated: 2026-11-27
 ---
@@ -441,6 +441,24 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-292 | The prd-publish command loads publishing-prds first and keeps the page out of the PRD folder and git | live | features/commands.md | 14.1.0 |
 | FR-293 | The prd-practices command reads the practices procedure first and installs nothing before approval | live | features/commands.md | 14.1.0 |
 | FR-294 | The prd-pack command reads the pack procedure first and takes two PRD folders | live | features/commands.md | 14.1.0 |
+| FR-295 | The PRD template folder holds nineteen tracked files | live | features/prd-grammar.md | 14.2.0 |
+| FR-296 | The template's prd.md frontmatter and its four fill slots | live | features/prd-grammar.md | 14.2.0 |
+| FR-297 | A filled copy of the template lints clean as a Draft and keeps its markers | live | features/prd-grammar.md | 14.2.0 |
+| FR-298 | The template's prd.md holds the fourteen sections and their tables | live | features/prd-grammar.md | 14.2.0 |
+| FR-299 | The template's testing.md holds the Levels, the fifteen Harness slots and the four other tables | live | features/prd-grammar.md | 14.2.0 |
+| FR-300 | The template's operations.md holds two environments and a three-step runbook | live | features/prd-grammar.md | 14.2.0 |
+| FR-301 | The template's errors.md is an empty ledger with one placeholder line | approved | features/prd-grammar.md |  |
+| FR-302 | The template's contract files are empty shapes with markers | approved | features/prd-grammar.md |  |
+| FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
+| FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
+| FR-305 | prd-format.md's sections and frontmatter keys | live | features/prd-grammar.md | 14.2.0 |
+| FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
+| FR-307 | prd-format.md states the lint output line forms | approved | features/prd-grammar.md |  |
+| FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | approved | features/prd-grammar.md |  |
+| FR-309 | ears.md gives the five EARS patterns and what ac-ears checks | live | features/prd-grammar.md | 14.2.0 |
+| FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
+| FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
+| FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |
 
 ## 12. Assumptions index
 
