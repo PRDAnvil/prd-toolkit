@@ -799,7 +799,7 @@ T-311.4:
   input: {read: REF(quality-checklist.md)}
   expect:
     output:
-      lacks: ['re:^- \[ \] .*[^?]$', 're:^- \[ \] .*\n\n- \[ \] ']
+      lacks: ['re:^- \[ \] .*[^?\n]$', 're:^- \[ \] .*\n\n- \[ \] ']
     effects: []
     errors: []
     leaks: none
