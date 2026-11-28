@@ -47,6 +47,14 @@ def test_ears_rule_statement():
     ])
 
 
+def test_ears_combine_while_first():
+    """@prd T-309.3"""
+    holds_flat(REF("ears.md"), [
+        "Combine patterns when a criterion needs both (`While` plus `When`), with the `While` clause first, but keep"
+        " one response per criterion so one test case proves it.",
+    ])
+
+
 def test_clarify_categories():
     """@prd T-310.1"""
     prefix_block(REF("clarify-categories.md"), [
