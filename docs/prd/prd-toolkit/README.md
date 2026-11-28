@@ -5,7 +5,7 @@ This folder is the living PRD for **prd-toolkit**: the requirements that say wha
 step with the code. The code implements this PRD, and a change in behaviour starts here, not in
 the code. It is maintained with prd-toolkit, a Claude Code plugin (see [../README.md](../README.md) to set it up).
 
-Version 14.1.0 · Approved · Owner: Ivan Histand · Updated 2026-11-27
+Version 14.2.0 · Approved · Owner: Ivan Histand · Updated 2026-11-28
 
 ## What this PRD covers
 
@@ -40,6 +40,7 @@ Version 14.1.0 · Approved · Owner: Ivan Histand · Updated 2026-11-27
 | lint-testcases | adopted | [features/lint-testcases.md](features/lint-testcases.md) |
 | pack-authoring | adopted | [features/pack-authoring.md](features/pack-authoring.md) |
 | practices | adopted | [features/practices.md](features/practices.md) |
+| prd-grammar | adopted | [features/prd-grammar.md](features/prd-grammar.md) |
 | release | adopted | [features/release.md](features/release.md) |
 | standards-run | adopted | [features/standards-run.md](features/standards-run.md) |
 | status-next | adopted | [features/status-next.md](features/status-next.md) |

@@ -1,0 +1,898 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below:
+#   %NC%, %LB% and %RB% in any value below stand for the texts of keys nc, lb and rb of fixture prd-grammar/texts
+#   (`[NEEDS` + ` CLARIFICATION`, two left braces, two right braces), which lint does not read there; a test
+#   replaces each token by its text before it compares.
+#   <repo> is the repository root; <tmp> is the test's own tmp_path.
+#   TPL(<p>) = the text of <repo>/prd-toolkit/templates/prd/<p>; REF(<n>) = the text of <repo>/prd-toolkit/references/<n>;
+#   each is the file's bytes decoded as UTF-8, with no newline translation.
+#   LINES(x) = x.splitlines(). flat(x) = x with every run of white space replaced by one space, stripped.
+#   These cases read a file's whole text. None reads a section, a table, a cell or a code fence: every check below
+#   works on the whole text or on its whole lines.
+#   FILL = copy <repo>/prd-toolkit/templates/prd to <tmp>/docs/prd/sample and, in every copied file except the two
+#   .gitkeep files, replace {{project}} by sample, {{owner}} by Sample Owner (no quotes), {{date}} by 2026-10-29 and
+#   {{sql_dialect}} by postgres (the template's own slots, written literally here, so FILL reads no fixture).
+#   LINT(<dir>) = run `python <repo>/prd-toolkit/scripts/prd_lint.py <dir>` from cwd <tmp> as a subprocess, with
+#   PRD_PLUGINS_FILE set to the absolute path of the fixture named in preconditions; "python" is sys.executable.
+#   S0 = write each entry of fixture lint-cli/orders to <tmp>/docs/prd/orders/<key> (as in test-cases/lint-cli.yaml).
+#   EX = the fenced blocks of REF(contract-types.md) whose first line matches
+#   ^(?:#|--|<!--) file: (contracts/\S+?)(?: -->)?$ ; a fence runs from a line starting with ``` to the next line
+#   starting with ```; each block's text is every line inside the fence, its "file:" line included, each line, the
+#   last included, ending in a newline; its path is the captured group.
+#   SLOT = the Python regex \{\{[^{}\n]*\}\} .
+#   expect.output keys, each applied to the text the case's `read` names:
+#     equals = the exact value read.
+#     first_lines / last_lines = the first / last lines of LINES(text) equal the list, in order.
+#     lines_in_order = each item equals a whole line of LINES(text), and the items occur in this order; other lines
+#       may come before, between and after them.
+#     lines_in_order_prefixes = as lines_in_order, but each item is the start of its line.
+#     prefix_block = there are consecutive lines of LINES(text), as many as the list has items, the i-th starting
+#       with the i-th item; an empty item matches only an empty line, one of no characters (a line of white space is not
+#       empty). The block may sit anywhere in the file.
+#     holds / lacks = substrings the raw text must hold / must not hold; no item carries a count, so an item listed
+#       more than once is checked as if listed once. A lacks item with a "re:" prefix is a Python
+#       regex that re.search with re.MULTILINE must not find in the raw text.
+#     holds_in_order = substrings of the raw text, each found after the end of the one before it.
+#     holds_flat / lacks_flat / holds_flat_in_order = as holds / lacks / holds_in_order, on flat(text); a lacks_flat
+#       item with a "re:" prefix is a regex searched in flat(text). each_lacks_flat applies lacks_flat to each text read.
+#     findall = a Python regex (or the name SLOT); re.findall with re.MULTILINE on the raw text gives exactly
+#       `matches`, in order; with `by_file`, each named file gives its list and every other file `every_other_file`.
+#     parsed = yaml.safe_load(text) equals the value. line_count = the number of LINES(text).
+#     holds_by_file = for each file named, its text holds the string. each_of = every listed mapping holds.
+#     <file name>: <keys> = those keys applied to that file's text.
+#     each_named_section_is_a_line = for every match, LINES(REF(<name>.md)) holds the whole line `## <section>`; a file
+#       with no match adds none, and no minimum number of matches is asserted (T-304.1 pins the names).
+#   "Every template file" (T-296.2, T-304.2) = every regular file under <repo>/prd-toolkit/templates/prd in the working
+#   tree, the same set for both; T-295.1 alone reads the tracked set.
+#     exit / stdout / stderr = the run's exit code and its exact output; holds_lines = "re:" patterns each matching
+#       (re.search) at least one stdout line; exit_not = an exit code the run must not end with;
+#       after_each_write_stdout_lacks = "re:" patterns no run's stdout matches (re.search); gitkeep_sizes = byte
+#       sizes in the working tree; testing_md_marker_lines = the statement given, asserted as written.
+
+
+T-295.1:
+  ac: AC-295.1
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: []
+  refs: [testing.md#Harness, testing.md#Setup steps]
+  input: {read: 'the lines `git -C <repo> ls-files prd-toolkit/templates/prd` prints, prefix prd-toolkit/templates/prd/ removed, sorted; and the byte size of each .gitkeep'}
+  expect:
+    output:
+      equals: [contracts/config.yaml, contracts/data-classification.yaml, contracts/dependencies/.gitkeep, contracts/dependencies/README.md, contracts/errors.yaml, contracts/events.md, contracts/fixtures/.gitkeep, contracts/fixtures/README.md, contracts/openapi.yaml, contracts/permissions.yaml, contracts/schema.sql, errors.md, features/core.md, nfr.md, operations.md, practices.md, prd.md, test-cases/core.yaml, testing.md]
+      gitkeep_sizes: {contracts/dependencies/.gitkeep: 0, contracts/fixtures/.gitkeep: 0}
+    effects: []
+    errors: []
+    leaks: none
+T-296.1:
+  ac: AC-296.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/prd.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(prd.md)}
+  expect:
+    output:
+      first_lines: ['---', 'format: 1', 'prd: %LB%project%RB%', 'version: 0.1.0', 'status: Draft', 'owner: %LB%owner%RB%', 'updated: %LB%date%RB%', 'sql-dialect: %LB%sql_dialect%RB%', '---']
+    effects: []
+    errors: []
+    leaks: none
+T-296.2:
+  ac: AC-296.2
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: the text of every regular file under <repo>/prd-toolkit/templates/prd in the working tree}
+  expect:
+    output:
+      findall: SLOT
+      by_file:
+        prd.md: ['%LB%project%RB%', '%LB%owner%RB%', '%LB%date%RB%', '%LB%sql_dialect%RB%', '%LB%project%RB%', '%LB%date%RB%']
+      every_other_file: []
+    effects: []
+    errors: []
+    leaks: none
+T-297.1:
+  ac: AC-297.1
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: [lint-cli/plugins_none]
+  input:
+    setup: [FILL]
+    command: LINT(docs/prd/sample)
+  expect:
+    output: {exit: 0, stdout: '', stderr: ''}
+    effects: []
+    errors: []
+    leaks: none
+T-297.2:
+  ac: AC-297.2
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: [lint-cli/plugins_none]
+  input:
+    setup: [FILL, 'replace the one line `status: Draft` of <tmp>/docs/prd/sample/prd.md by `status: Approved`']
+    command: LINT(docs/prd/sample)
+  expect:
+    output:
+      exit: 1
+      holds_lines: ['re:^docs/prd/sample/prd\.md:\d+: open-questions-empty: ', 're:^docs/prd/sample/contracts/data-classification\.yaml:8: markers-open: ', 're:^docs/prd/sample/contracts/data-classification\.yaml:9: markers-open: ', 're:^docs/prd/sample/contracts/data-classification\.yaml:10: markers-open: ', 're:^docs/prd/sample/contracts/openapi\.yaml:6: markers-open: ', 're:^docs/prd/sample/contracts/schema\.sql:4: markers-open: ', 're:^docs/prd/sample/testing\.md:(2[7-9]|3[0-9]|4[01]): markers-open: ']
+      testing_md_marker_lines: 'every one of 27, 28, ..., 41 appears as <n> in a stdout line starting docs/prd/sample/testing.md:<n>: markers-open: '
+    effects: []
+    errors: []
+    leaks: none
+T-297.3:
+  ac: AC-297.3
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: [lint-cli/plugins_none]
+  input:
+    setup: [copy <repo>/prd-toolkit/templates/prd to <tmp>/x unchanged]
+    command: LINT(x)
+  expect:
+    output:
+      holds_lines: ['re:^x/prd\.md:\d+: frontmatter: ']
+    effects: []
+    errors: []
+    leaks: none
+T-298.1:
+  ac: AC-298.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/prd.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: TPL(prd.md)}
+  expect:
+    output:
+      lines_in_order: ['## 1. Metadata & stack', '## 2. Summary & goals', '## 3. Glossary', '## 4. Architecture', '## 5. Standards registry', '## 6. Skills registry', '## 7. Contract types', '## 8. Adoption map', '## 9. Versioning', '## 10. Design & UI', '## 11. Requirement index', '## 12. Assumptions index', '## 13. Open questions', '## 14. Changelog']
+    effects: []
+    errors: []
+    leaks: none
+T-298.2:
+  ac: AC-298.2
+  level: integration
+  target: code:prd-toolkit/templates/prd/prd.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: TPL(prd.md)}
+  expect:
+    output:
+      prefix_block: ['## 7. Contract types', '', '| Type | Files (glob) | Validator |', '|---|---|---|', '| openapi | `contracts/openapi.yaml` | built-in |', '| schema | `contracts/schema.sql` | built-in |', '| events | `contracts/events.md` | built-in |', '| errors | `contracts/errors.yaml` | built-in |', '| permissions | `contracts/permissions.yaml` | built-in |', '| config | `contracts/config.yaml` | built-in |', '| classification | `contracts/data-classification.yaml` | built-in |', '| dependencies | `contracts/dependencies/*.yaml` | built-in |', '| fixtures | `contracts/fixtures/**` | built-in |', '']
+    effects: []
+    errors: []
+    leaks: none
+T-298.3:
+  ac: AC-298.3
+  level: integration
+  target: code:prd-toolkit/templates/prd/prd.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(prd.md)}
+  expect:
+    output:
+      last_lines: ['## 11. Requirement index', '', '| ID | Title | Status | File | Since |', '|---|---|---|---|---|', '', '## 12. Assumptions index', '', '| ID | Assumption | Status |', '|---|---|---|', '', '## 13. Open questions', '', '- Q-01 %NC%: what is the first question to settle with the owner]', '', '## 14. Changelog', '', '| Version | Date | Change | IDs |', '|---|---|---|---|', '| 0.1.0 | %LB%date%RB% | Draft started | none |']
+    effects: []
+    errors: []
+    leaks: none
+T-298.4:
+  ac: AC-298.4
+  level: integration
+  target: code:prd-toolkit/templates/prd/prd.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(prd.md)}
+  expect:
+    output:
+      prefix_block: ['## 1. Metadata & stack', '', '- Language: %NC%: ', '- Framework: %NC%: ', '- Database: %NC%: ', '- Hosting: %NC%: ', '- Repository: %NC%: ', '- Not used: %NC%: ', <!--]
+      lacks: ['re:^- Pack:', 're:^- Output language:', 're:^- Not applicable:']
+    effects: []
+    errors: []
+    leaks: none
+T-299.1:
+  ac: AC-299.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/testing.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(testing.md)}
+  expect:
+    output:
+      prefix_block: ['## Levels', '', '| Level | Harness command | Environment | Gate |', '|---|---|---|---|', '| unit | %NC%: unit harness command] | %NC%: environment] | build |', '| integration | %NC%: integration harness command] | %NC%: environment] | build |', '| component | %NC%: component harness command] | %NC%: environment] | build |', '| system | %NC%: system harness command] | %NC%: environment] | deploy |', '| e2e | %NC%: e2e harness command] | %NC%: environment] | deploy |', '| acceptance | %NC%: acceptance harness command] | %NC%: environment] | deploy |', '| smoke | %NC%: smoke harness command] | production | deploy |', '']
+    effects: []
+    errors: []
+    leaks: none
+T-299.2:
+  ac: AC-299.2
+  level: integration
+  target: code:prd-toolkit/templates/prd/testing.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(testing.md)}
+  expect:
+    output:
+      prefix_block: ['', '- **Lifecycle.** %NC%:', '- **Environment switch.** %NC%:', '- **Database access.** %NC%:', '- **Tools on the runner.** %NC%:', '- **Clean state.** %NC%:', '- **Persistent environments.** %NC%:', '- **Layout.** %NC%:', '- **HTTP requests.** %NC%:', '- **Fixtures.** %NC%:', '- **Browser identity.** %NC%:', '- **Assertions.** %NC%:', '- **Waits.** %NC%:', '- **Effects.** %NC%:', '- **Leaks.** %NC%:', '- **Acceptance.** %NC%:', '']
+      holds: ['Test roots: %NC%: the test directories, each in backticks]']
+    effects: []
+    errors: []
+    leaks: none
+T-299.3:
+  ac: AC-299.3
+  level: integration
+  target: code:prd-toolkit/templates/prd/testing.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(testing.md)}
+  expect:
+    output:
+      prefix_block: ['## Environments', '', '| Environment | Purpose | Access | Base URL | Database | Logs |', '|---|---|---|---|---|---|', '| %NC%: first environment]', '| production |', '', '## Leak checks', '', '| Sink | Read from | Scanned for |', '|---|---|---|', '| application logs |', '| error bodies |', '', '## Fixtures', '', '| Fixture | Creates | Load | Teardown |', '|---|---|---|---|', '| %NC%: first fixture name, a path under contracts/fixtures/ without extension]', '', '## Sign-offs', '', '| T-id | Owner | Date | Result |', '|---|---|---|---|']
+      last_lines: ['', '| T-id | Owner | Date | Result |', '|---|---|---|---|']
+    effects: []
+    errors: []
+    leaks: none
+T-300.1:
+  ac: AC-300.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/operations.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(operations.md)}
+  expect:
+    output:
+      lines_in_order: ['## Environments', '## Runbook', '## Secrets']
+      prefix_block: ['## Environments', '', '| Environment | URL | Production |', '|---|---|---|', '| %NC%: first environment] | %NC%: URL] | no |', '| production | %NC%: production URL] | yes |', '']
+    effects: []
+    errors: []
+    leaks: none
+T-300.2:
+  ac: AC-300.2
+  level: integration
+  target: code:prd-toolkit/templates/prd/operations.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(operations.md)}
+  expect:
+    output:
+      prefix_block: ['## Runbook', '', '1. %NC%: deploy step title] (actor: agent) (env: %NC%: first environment])', '   Run: %NC%: the deploy command, one backticked command]', '   Check: %NC%: a backticked health command, then prints `<text>`]', '   Rollback: %NC%: the previous-version command, one backticked command]', '2. %NC%: system tests step title] (actor: agent) (env: %NC%: first environment])', '   Run: tests system', '3. %NC%: approval step title] (actor: human) (env: production)', '   Do: %NC%: what the owner reads and replies]', '   Check: %NC%: what the reply must say]', '']
+      last_lines: ['## Secrets', '', '- %NC%: secret names and where each is stored; never the values]']
+    effects: []
+    errors: []
+    leaks: none
+T-301.1:
+  ac: AC-301.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/errors.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: TPL(errors.md)}
+  expect:
+    output:
+      lines_in_order: ['# Error ledger', No entries yet. Add `### E-001 <title>` when the first error is diagnosed.]
+      lacks: ['re:^### E-']
+    effects: []
+    errors: []
+    leaks: none
+T-301.2:
+  ac: AC-301.2
+  level: integration
+  target: code:prd-toolkit/templates/prd/errors.md
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-100
+  symptom: the file holds `Classification, Confirmed, Touches`
+  input: {read: TPL(errors.md)}
+  expect:
+    output:
+      holds_in_order: [Detected, Classification, Reopened, Confirmed, Touches, URL, Evidence, Explanation, Diagnosis, Resolution, Recurrence of]
+    effects: []
+    errors: []
+    leaks: none
+T-302.1:
+  ac: AC-302.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/contracts
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: 'yaml.safe_load of TPL(contracts/<f>) for f in errors.yaml, config.yaml, permissions.yaml, data-classification.yaml, openapi.yaml'}
+  expect:
+    output:
+      equals:
+        errors.yaml: {}
+        config.yaml:
+          settings: {}
+        permissions.yaml:
+          roles: {}
+          operations: {}
+        data-classification.yaml:
+          tables: {}
+          masking: {logs: '%NC%: what is never written to logs]', errors: '%NC%: what error bodies may carry]', fixtures: '%NC%: how fixtures avoid real personal data]'}
+        openapi.yaml:
+          openapi: 3.1.0
+          info: {title: '%NC%: API title]', version: 0.1.0}
+          paths: {}
+    effects: []
+    errors: []
+    leaks: none
+T-302.2:
+  ac: AC-302.2
+  level: integration
+  target: code:prd-toolkit/templates/prd/contracts
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(contracts/schema.sql) and TPL(contracts/events.md)}
+  expect:
+    output:
+      schema.sql:
+        prefix_block: ['-- ', '-- ', '-- ', '-- %NC%: first table; COMMENT ON every table and column]']
+        line_count: 4
+      events.md:
+        lines_in_order: ['# Events and jobs', '%NC%: add `### <name>` per event or job, with Trigger, Payload, Delivery, Retries and Failure lines]']
+        lacks: ['re:^### ']
+    effects: []
+    errors: []
+    leaks: none
+T-302.3:
+  ac: AC-302.3
+  level: integration
+  target: code:prd-toolkit/templates/prd/contracts
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(TPL(contracts/dependencies/README.md)) and flat(TPL(contracts/fixtures/README.md))}
+  expect:
+    output:
+      contracts/dependencies/README.md:
+        holds_flat: ['# Dependencies', '`sends`', '`expects`', '`auth`', '`limits`', '`mock`', '`failures`']
+      contracts/fixtures/README.md:
+        holds_flat: ['# Fixtures', Data is synthetic only, Every fixture is also listed in `testing.md` under Fixtures]
+    effects: []
+    errors: []
+    leaks: none
+T-302.4:
+  ac: AC-302.4
+  level: integration
+  target: code:prd-toolkit/templates/prd/contracts/openapi.yaml
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-106
+  symptom: the file holds `` `x-prd-ids` (FR ids) ``
+  input: {read: TPL(contracts/openapi.yaml)}
+  expect:
+    output:
+      holds: ['`x-prd-ids`', UJ, NFR, AC]
+      lacks: ['`x-prd-ids` (FR ids)']
+    effects: []
+    errors: []
+    leaks: none
+T-303.1:
+  ac: AC-303.1
+  level: integration
+  target: code:prd-toolkit/templates/prd/features/core.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(features/core.md)}
+  expect:
+    output:
+      lines_in_order: ['# Core features', '%NC%: add `### UJ-01 title` and `### FR-001 title` blocks here, then list them in prd.md section 11]']
+      findall: ^### .*$
+      matches: ['### FR-001 <title>']
+    effects: []
+    errors: []
+    leaks: none
+T-303.2:
+  ac: AC-303.2
+  level: integration
+  target: code:prd-toolkit/templates/prd/nfr.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: TPL(nfr.md)}
+  expect:
+    output:
+      prefix_block: ['# Non-functional requirements', '', '%NC%: add `### NFR-nnn <title>` blocks, each with a measurable bound, a unit and a test]', '', '## Observability', '', '%NC%: log fields on every line, and what must never be logged]', '', '| Metric | Error code | Alert threshold |', '|---|---|---|', '| %NC%: first metric] | %NC%: error code] | %NC%: threshold] |']
+    effects: []
+    errors: []
+    leaks: none
+T-303.3:
+  ac: AC-303.3
+  level: integration
+  target: code:prd-toolkit/templates/prd/test-cases/core.yaml
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: TPL(test-cases/core.yaml)}
+  expect:
+    output:
+      parsed: {}
+      findall: ^(?!#).+$
+      matches: ['{}']
+    effects: []
+    errors: []
+    leaks: none
+T-303.4:
+  ac: AC-303.4
+  level: integration
+  target: code:prd-toolkit/templates/prd/practices.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: TPL(practices.md)}
+  expect:
+    output:
+      last_lines: ['# Practices', '', '## Sources', '', '| ID | Title | Location | Covers | Read | Decision |', '|---|---|---|---|---|---|', '', '## Practices', '', '| ID | Source | Object (glob) | Applies to | Practice |', '|---|---|---|---|---|']
+    effects: []
+    errors: []
+    leaks: none
+T-304.1:
+  ac: AC-304.1
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: the text of each template file named below}
+  expect:
+    output:
+      holds_by_file: {contracts/config.yaml: 'references/prd-format.md, "Contract YAML shapes"', contracts/data-classification.yaml: 'references/prd-format.md, "Contract YAML shapes"', contracts/errors.yaml: 'references/prd-format.md, "Contract YAML shapes"', contracts/permissions.yaml: 'references/prd-format.md, "Contract YAML shapes"', contracts/dependencies/README.md: 'references/prd-format.md, "Contract YAML shapes"', contracts/events.md: 'references/prd-format.md, "Contract YAML shapes"', contracts/openapi.yaml: 'references/contract-types.md, "openapi"', contracts/schema.sql: 'references/contract-types.md, "schema"', contracts/fixtures/README.md: 'references/prd-format.md, "Test cases"', test-cases/core.yaml: 'references/prd-format.md, "Test cases"', errors.md: 'references/prd-format.md, "errors.md"', features/core.md: 'references/prd-format.md, "Requirement blocks"', nfr.md: 'references/prd-format.md, "Requirement blocks"', operations.md: 'references/prd-format.md, "operations.md"', practices.md: 'references/prd-format.md, "practices.md"', testing.md: 'references/prd-format.md, "testing.md"', prd.md: 'references/prd-format.md, "prd.md sections"'}
+    effects: []
+    errors: []
+    leaks: none
+T-304.2:
+  ac: AC-304.2
+  level: integration
+  target: code:prd-toolkit/templates/prd
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: 'every match of the regex (prd-format|contract-types)\.md, "([^"]+)" in the text of every template file, and LINES(REF(<name>.md)) for each name matched'}
+  expect:
+    output: {each_named_section_is_a_line: '## <section>'}
+    effects: []
+    errors: []
+    leaks: none
+T-305.1:
+  ac: AC-305.1
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      lines_in_order: ['## Folder', '## Tasks', '## prd.md frontmatter', '## prd.md sections', '## Target profiles', '## Language tables', '## Lint output', '## Requirement blocks', '## Test cases', '## Judged cases', '## links.md', '## practices.md', '## testing.md', '## operations.md', '## errors.md', '## Contract YAML shapes', '## Not parsed']
+    effects: []
+    errors: []
+    leaks: none
+T-305.2:
+  ac: AC-305.2
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      prefix_block: ['| `prd` |', '| `version` |', '| `status` |', '| `owner` |', '| `updated` |', '| `sql-dialect` |', '| `language` |', '| `format` |']
+      holds_flat: [this toolkit reads format 1]
+    effects: []
+    errors: []
+    leaks: none
+T-306.1:
+  ac: AC-306.1
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds: ['## 1. Metadata & stack', '## 2. Summary & goals', '## 3. Glossary', '## 4. Architecture', '## 5. Standards registry', '## 6. Skills registry', '## 7. Contract types', '## 8. Adoption map', '## 9. Versioning', '## 10. Design & UI', '## 11. Requirement index', '## 12. Assumptions index', '## 13. Open questions', '## 14. Changelog']
+    effects: []
+    errors: []
+    leaks: none
+T-306.2:
+  ac: AC-306.2
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(prd-format.md))}
+  expect:
+    output:
+      holds_flat_in_order: [Lifecycle, Environment switch, Database access, Tools on the runner, Clean state, Persistent environments, Layout, HTTP requests, Fixtures, Browser identity, Assertions, Waits, Effects, Leaks, Acceptance]
+    effects: []
+    errors: []
+    leaks: none
+T-306.3:
+  ac: AC-306.3
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: flat(REF(prd-format.md))}
+  expect:
+    output:
+      holds_flat: ['`Test roots:` and its whole list sit on the Layout bullet''s first line: a wrapped continuation line is not read.', lists no backticked directory, '| Environment | Purpose | Access | Base URL | Database | Logs |', '| Sink | Read from | Scanned for |', '## Leak checks', 'roles: {<r>: {identity, secret%RB%', the type's `.yaml` files under `contracts/`]
+    effects: []
+    errors: []
+    leaks: none
+T-307.1:
+  ac: AC-307.1
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(prd-format.md))}
+  expect:
+    output:
+      holds_flat: ['One line per finding: `<file>:<line>: <rule>: <message>`.', 'A rule of severity `warn` prints `<file>:<line>: warn: <rule>: <message>`', 'The exit code counts errors only, so a warning never fails a gate.']
+    effects: []
+    errors: []
+    leaks: none
+T-307.2:
+  ac: AC-307.2
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-101
+  symptom: flat(REF(prd-format.md)) holds ``(`platform-word` is the one warn rule)``
+  input: {read: flat(REF(prd-format.md))}
+  expect:
+    output:
+      holds_flat: ['`prd_lint.py --list-rules` prints each rule''s severity']
+      lacks_flat: [the one warn rule]
+    effects: []
+    errors: []
+    leaks: none
+T-308.1:
+  ac: AC-308.1
+  level: integration
+  target: code:prd-toolkit/references/contract-types.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(contract-types.md)}
+  expect:
+    output:
+      lines_in_order: ['# file: contracts/openapi.yaml', '-- file: contracts/schema.sql', '<!-- file: contracts/events.md -->', '# file: contracts/errors.yaml', '# file: contracts/permissions.yaml', '# file: contracts/config.yaml', '# file: contracts/data-classification.yaml', '# file: contracts/dependencies/geocoder.yaml', '# file: contracts/outline.yaml']
+    effects: []
+    errors: []
+    leaks: none
+T-308.2:
+  ac: AC-308.2
+  level: integration
+  target: code:prd-toolkit/references/contract-types.md
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0]
+    steps: 'for each block of EX in document order: write its text to <tmp>/docs/prd/orders/<path> (creating folders; earlier writes stay), then LINT(docs/prd/orders)'
+  expect:
+    output:
+      after_each_write_stdout_lacks: ['re:(?m)^\S+:\d+: contracts-valid: ']
+    effects: []
+    errors: []
+    leaks: none
+T-308.3:
+  ac: AC-308.3
+  level: integration
+  target: code:prd-toolkit/references/contract-types.md
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0]
+    steps: 'write the text of the EX block for contracts/errors.yaml, with its one line `  metric: orders_not_found_total` removed, to <tmp>/docs/prd/orders/contracts/errors.yaml; then LINT(docs/prd/orders)'
+  expect:
+    output:
+      exit: 1
+      holds_lines: ['re:^docs/prd/orders/contracts/errors\.yaml:\d+: contracts-valid: ']
+    effects: []
+    errors: []
+    leaks: none
+T-308.4:
+  ac: AC-308.4
+  level: integration
+  target: code:prd-toolkit/references/contract-types.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(contract-types.md)}
+  expect:
+    output:
+      lines_in_order: ['## openapi', '## schema', '## events', '## errors', '## permissions', '## config', '## classification', '## dependencies', '## fixtures', '## pack', '## outline', '## components', '## custom', '## Observability']
+    effects: []
+    errors: []
+    leaks: none
+T-308.5:
+  ac: AC-308.5
+  level: integration
+  target: code:prd-toolkit/references/contract-types.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(contract-types.md))}
+  expect:
+    output:
+      holds_flat: [A row whose glob matches no file is a `contracts-valid` violation., only top-level keys count, '`view.field`', '`.yaml` files under `contracts/`']
+      lacks_flat: [is skipped]
+    effects: []
+    errors: []
+    leaks: none
+T-308.6:
+  ac: AC-308.6
+  level: integration
+  target: code:prd-toolkit/references/contract-types.md
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-107
+  symptom: the file holds `` `python3 -c "import sys; sys.exit(0)"` ``
+  input: {read: REF(contract-types.md)}
+  expect:
+    output:
+      lacks: ['`python3 -c "import sys; sys.exit(0)"`']
+    effects: []
+    errors: []
+    leaks: none
+T-309.1:
+  ac: AC-309.1
+  level: integration
+  target: code:prd-toolkit/references/ears.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(ears.md)}
+  expect:
+    output:
+      prefix_block: ['| Pattern | Form |', '|---', '| Ubiquitous | The `<system>` shall `<response>`. |', '| Event | When `<trigger>`, the `<system>` shall `<response>`. |', '| State | While `<state>`, the `<system>` shall `<response>`. |', '| Unwanted | If `<condition>`, then the `<system>` shall `<response>`. |', '| Optional | Where `<feature is present>`, the `<system>` shall `<response>`. |']
+      lines_in_order_prefixes: ['- Ubiquitous: AC-012.1', '- Event: AC-012.2', '- State: AC-012.3', '- Unwanted: AC-012.4', '- Optional: AC-012.5']
+    effects: []
+    errors: []
+    leaks: none
+T-309.2:
+  ac: AC-309.2
+  level: integration
+  target: code:prd-toolkit/references/ears.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(ears.md))}
+  expect:
+    output:
+      holds_flat: ['Every `- AC-nnn.n` item must:', 'start with `When`, `While`, `If` or `Where`, or with `The <thing> shall`; and', contain the word `shall`.]
+    effects: []
+    errors: []
+    leaks: none
+T-310.1:
+  ac: AC-310.1
+  level: integration
+  target: code:prd-toolkit/references/clarify-categories.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(clarify-categories.md)}
+  expect:
+    output:
+      prefix_block: ['1. Stack:', '2. Data model:', '3. Flows:', '4. Error and empty states:', '5. Edge cases:', '6. Integrations:', '7. Permissions:', '8. Configuration:', '9. Data classification:', '10. NFR bounds:', '11. Terminology:', '12. Done signals:', '13. Packaging:']
+    effects: []
+    errors: []
+    leaks: none
+T-310.2:
+  ac: AC-310.2
+  level: integration
+  target: code:prd-toolkit/references/clarify-categories.md
+  environment: local
+  identity: none
+  preconditions: [prd-grammar/texts]
+  input: {read: REF(clarify-categories.md)}
+  expect:
+    output:
+      prefix_block: ['| Score | Meaning |', '|---', '| Clear |', '| Partial |', '| Missing |']
+      holds_flat: ['Exit phase 3 when no `%NC%]` marker remains and every category is Clear.']
+    effects: []
+    errors: []
+    leaks: none
+T-310.3:
+  ac: AC-310.3
+  level: integration
+  target: code:prd-toolkit/references/clarify-categories.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(clarify-categories.md)}
+  expect:
+    output:
+      prefix_block: [1. Ask at most five questions., '2. Make each question multiple choice, two to four options', '3. ', '4. ', '5. ']
+    effects: []
+    errors: []
+    leaks: none
+T-311.1:
+  ac: AC-311.1
+  level: integration
+  target: code:prd-toolkit/references/quality-checklist.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(quality-checklist.md)}
+  expect:
+    output:
+      lines_in_order: ['## Requirements', '## Data and contracts', '## Flows and people', '## Scope and honesty', '## The PRD''s own practices']
+      holds_flat: [Run this after `prd_lint.py` exits 0 (authoring phase 5).]
+    effects: []
+    errors: []
+    leaks: none
+T-311.2:
+  ac: AC-311.2
+  level: integration
+  target: code:prd-toolkit/references/quality-checklist.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(quality-checklist.md)}
+  expect:
+    output:
+      each_of:
+      - prefix_block: ['## Requirements', '', '- [ ] ', '- [ ] ', '- [ ] ', '- [ ] ', '']
+      - prefix_block: ['## Flows and people', '', '- [ ] ', '- [ ] ', '- [ ] ', '- [ ] ', '']
+      - prefix_block: ['## Scope and honesty', '', '- [ ] ', '- [ ] ', '- [ ] ', '- [ ] ', '']
+    effects: []
+    errors: []
+    leaks: none
+T-311.3:
+  ac: AC-311.3
+  level: integration
+  target: code:prd-toolkit/references/quality-checklist.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(quality-checklist.md))}
+  expect:
+    output:
+      holds_flat: [each practice there with Applies to `prd` is one more question of this checklist, '`prd practices docs/prd/<slug>`', 'A `code` practice is not asked here: the builder answers it.']
+    effects: []
+    errors: []
+    leaks: none
+T-311.4:
+  ac: AC-311.4
+  level: integration
+  target: code:prd-toolkit/references/quality-checklist.md
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-103
+  symptom: the file holds the line `- [ ] The Leaks slot says how a failure's traceback is kept free of test values.`
+  input: {read: REF(quality-checklist.md)}
+  expect:
+    output:
+      lacks: ['re:^- \[ \] .*[^?\n]$', 're:^- \[ \] .*\n\n- \[ \] ']
+    effects: []
+    errors: []
+    leaks: none
+T-312.1:
+  ac: AC-312.1
+  level: integration
+  target: code:prd-toolkit/references/test-levels.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(test-levels.md)}
+  expect:
+    output:
+      lines_in_order_prefixes: ['| unit |', '| integration |', '| component |', '| system |', '| e2e |', '| acceptance |']
+      holds: ['| builder | yes |', '| tester | no |', '| tester | no |', '| tester | no |', '| tester | no |', '| tester writes scripts from `steps:`; people sign | no |']
+    effects: []
+    errors: []
+    leaks: none
+T-312.2:
+  ac: AC-312.2
+  level: integration
+  target: code:prd-toolkit/references/test-levels.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(test-levels.md)}
+  expect:
+    output:
+      lines_in_order_prefixes: ['## Fields each level emphasises', '| unit |', '| integration |', '| component |', '| system |', '| e2e |', '| acceptance |']
+    effects: []
+    errors: []
+    leaks: none
+T-312.3:
+  ac: AC-312.3
+  level: integration
+  target: code:prd-toolkit/references/test-levels.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(test-levels.md))}
+  expect:
+    output:
+      holds_flat: [Lint rule `sufficiency` fails without them., 'Its `expect.effects` is `[]`;', 'Tests never call production third parties. Use `mock:<service>`.', Keep it on every case.]
+    effects: []
+    errors: []
+    leaks: none
+T-312.4:
+  ac: AC-312.4
+  level: integration
+  target: code:prd-toolkit/references/test-levels.md
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-102
+  symptom: flat(REF(test-levels.md)) holds `The six levels a test case can carry`
+  input: {read: REF(test-levels.md)}
+  expect:
+    output:
+      lacks_flat: ['re:\b(?:six|seven|eight|nine) levels\b']
+      holds_flat: [row of the Levels table]
+      lines_in_order_prefixes: ['| smoke |']
+    effects: []
+    errors: []
+    leaks: none
+T-312.5:
+  ac: AC-312.5
+  level: integration
+  target: code:prd-toolkit/references
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-104
+  symptom: flat(REF(prd-format.md)) holds `has all seven sufficiency elements` and flat(REF(contract-types.md)) holds `the seven sufficiency elements`
+  input: {read: 'flat(REF(prd-format.md)), flat(REF(contract-types.md)) and flat(REF(test-levels.md))'}
+  expect:
+    output:
+      each_lacks_flat: [seven sufficiency elements]
+    effects: []
+    errors: []
+    leaks: none
+T-312.6:
+  ac: AC-312.6
+  level: integration
+  target: code:prd-toolkit/references/test-levels.md
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-105
+  symptom: 'flat(REF(test-levels.md)) holds `` `target: code:<function>` (unit level only) ``'
+  input: {read: flat(REF(test-levels.md))}
+  expect:
+    output:
+      lacks_flat: [unit level only]
+    effects: []
+    errors: []
+    leaks: none
