@@ -279,7 +279,7 @@ Tests: T-308.1 [integration], T-308.2 [integration], T-308.3 [integration], T-30
 Traces: `code:prd-toolkit/references/contract-types.md`; `cli:prd_lint`
 
 ### FR-309 ears.md gives the five EARS patterns and what ac-ears checks
-Status: live (since 14.2.0)
+Status: approved
 Source: prd-toolkit/references/ears.md:9 @ef6ef52
 Acceptance (EARS):
 - AC-309.1 The file `prd-toolkit/references/ears.md` shall hold a pattern table of five rows, Pattern and Form:
@@ -290,9 +290,11 @@ Acceptance (EARS):
   labelled Ubiquitous, Event, State, Unwanted and Optional.
 - AC-309.2 The file ears.md shall state that every `- AC-nnn.n` item starts with `When`, `While`, `If` or `Where`, or
   with `The <thing> shall`, and contains the word `shall`.
+- AC-309.3 The file ears.md shall hold the sentence ``Combine patterns when a criterion needs both (`While` plus
+  `When`), with the `While` clause first, but keep one response per criterion so one test case proves it.``
 Errors: -
 Edge cases: the vague-word paragraph says a number on the line silences the rule
-Tests: T-309.1 [integration], T-309.2 [integration]  (test-cases/prd-grammar.yaml)
+Tests: T-309.1 [integration], T-309.2 [integration], T-309.3 [integration]  (test-cases/prd-grammar.yaml)
 Traces: `code:prd-toolkit/references/ears.md`
 
 ### FR-310 clarify-categories.md gives thirteen categories, three scores and a round of at most five questions

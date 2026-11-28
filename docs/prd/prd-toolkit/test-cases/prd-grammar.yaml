@@ -698,6 +698,20 @@ T-309.2:
     effects: []
     errors: []
     leaks: none
+T-309.3:
+  ac: AC-309.3
+  level: integration
+  target: code:prd-toolkit/references/ears.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: flat(REF(ears.md))}
+  expect:
+    output:
+      holds_flat: ['Combine patterns when a criterion needs both (`While` plus `When`), with the `While` clause first, but keep one response per criterion so one test case proves it.']
+    effects: []
+    errors: []
+    leaks: none
 T-310.1:
   ac: AC-310.1
   level: integration
