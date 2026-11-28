@@ -336,7 +336,8 @@ Acceptance (EARS):
   ``tester writes scripts from `steps:`; people sign``, no.
 - AC-312.2 The test-levels.md "Fields each level emphasises" table shall have one row for each level of the file's
   first table, in the same order.
-- AC-312.3 The test-levels.md Rules list shall hold, with white space normalized,
+- AC-312.3 The test-levels.md "Fields each level emphasises" section, which holds the file's Rules list, shall hold,
+  with white space normalized,
   ``Lint rule `sufficiency` fails without them.``, ``Its `expect.effects` is `[]`;``,
   ``Tests never call production third parties. Use `mock:<service>`.`` and ``Keep it on every case.``
 - AC-312.4 The file test-levels.md shall state no number of levels a case can carry, shall say that a level is a row of
