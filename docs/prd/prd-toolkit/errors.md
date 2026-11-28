@@ -1244,6 +1244,7 @@ Recurrence of: -
 ### E-099 prd error replay runs every test of the file that cites the T-id, so an earlier fix cannot be proven once a later entry's regression test in the same file is un-marked
 Detected: 2026-11-27, prd error replay E-096 (/prd-toolkit:prd-error)
 Classification: invalid requirement
+Confirmed: 2026-11-28, "Confirm the class (form)"
 Touches: FR-076
 Evidence: On fix/commands-e095-e097, after the E-096 and E-097 fixes were built and verified:
   .prd-toolkit/prd error resolve docs/prd/prd-toolkit E-096 --t T-284.5 --version 14.1.0 --commit 695c7d9 -> E-096 resolved code bug
