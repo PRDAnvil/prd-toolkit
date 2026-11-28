@@ -22,8 +22,7 @@ Examples in the FR-012 domain, the duplicate order import:
 - Unwanted: AC-012.4 If the import file is empty, then the importer shall finish with status `empty` and insert no rows.
 - Optional: AC-012.5 Where the `IMPORT_DRY_RUN` setting is on, the importer shall report counts and write no rows.
 
-Combine patterns when a criterion needs both (`While` plus `When`), but keep one response per
-criterion so one test case proves it.
+Combine patterns when a criterion needs both (`While` plus `When`), with the `While` clause first, but keep one response per criterion so one test case proves it.
 
 ## What the `ac-ears` rule checks
 
