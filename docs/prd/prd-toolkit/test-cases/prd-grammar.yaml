@@ -28,7 +28,8 @@
 #     lines_in_order_prefixes = as lines_in_order, but each item is the start of its line.
 #     prefix_block = there are consecutive lines of LINES(text), as many as the list has items, the i-th starting
 #       with the i-th item; an empty item matches only an empty line. The block may sit anywhere in the file.
-#     holds / lacks = substrings the raw text must hold / must not hold. A lacks item with a "re:" prefix is a Python
+#     holds / lacks = substrings the raw text must hold / must not hold; no item carries a count, so an item listed
+#       more than once is checked as if listed once. A lacks item with a "re:" prefix is a Python
 #       regex that re.search with re.MULTILINE must not find in the raw text.
 #     holds_in_order = substrings of the raw text, each found after the end of the one before it.
 #     holds_flat / lacks_flat / holds_flat_in_order = as holds / lacks / holds_in_order, on flat(text); a lacks_flat
