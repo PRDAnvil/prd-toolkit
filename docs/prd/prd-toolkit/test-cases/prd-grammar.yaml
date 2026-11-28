@@ -11,8 +11,8 @@
 #   SECTION(x, h) = the lines of x after the H2 line h, up to the next H2 line or the end.
 #   flat(x) = x with every run of white space replaced by one space, stripped.
 #   FILL = copy <repo>/prd-toolkit/templates/prd to <tmp>/docs/prd/sample and, in every copied file except the two
-#   .gitkeep files, replace %LB%project%RB% by sample, %LB%owner%RB% by Sample Owner (no quotes), %LB%date%RB% by 2026-10-29 and
-#   %LB%sql_dialect%RB% by postgres.
+#   .gitkeep files, replace {{project}} by sample, {{owner}} by Sample Owner (no quotes), {{date}} by 2026-10-29 and
+#   {{sql_dialect}} by postgres (the template's own slots, written literally here, so FILL reads no fixture).
 #   "Every template file" (T-296.2, T-304.2) and FILL's copy are every regular file under
 #   <repo>/prd-toolkit/templates/prd in the working tree; T-295.1 alone reads the tracked set.
 #   T-296.2 applies its regex to each line on its own, a match taking that line's number; T-304.2 applies its regex
