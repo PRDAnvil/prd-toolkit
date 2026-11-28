@@ -38,7 +38,10 @@
 #     parsed = yaml.safe_load(text) equals the value. line_count = the number of LINES(text).
 #     holds_by_file = for each file named, its text holds the string. each_of = every listed mapping holds.
 #     <file name>: <keys> = those keys applied to that file's text.
-#     each_named_section_is_a_line = for every match, LINES(REF(<name>.md)) holds the whole line `## <section>`.
+#     each_named_section_is_a_line = for every match, LINES(REF(<name>.md)) holds the whole line `## <section>`; a file
+#       with no match adds none, and no minimum number of matches is asserted (T-304.1 pins the names).
+#   "Every template file" (T-296.2, T-304.2) = every regular file under <repo>/prd-toolkit/templates/prd in the working
+#   tree, the same set for both; T-295.1 alone reads the tracked set.
 #     exit / stdout / stderr = the run's exit code and its exact output; holds_lines = "re:" patterns each matching
 #       (re.search) at least one stdout line; exit_not = an exit code the run must not end with;
 #       after_each_write_stdout_lacks = "re:" patterns no run's stdout matches (re.search); gitkeep_sizes = byte
