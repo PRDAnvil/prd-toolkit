@@ -11,14 +11,21 @@
 #   SECTION(x, h) = the lines of x after the H2 line h, up to the next H2 line or the end.
 #   flat(x) = x with every run of white space replaced by one space, stripped.
 #   FILL = copy <repo>/prd-toolkit/templates/prd to <tmp>/docs/prd/sample and, in every copied file except the two
-#   .gitkeep files, replace %LB%project%RB% by sample, %LB%owner%RB% by "Sample Owner", %LB%date%RB% by 2026-10-29 and
+#   .gitkeep files, replace %LB%project%RB% by sample, %LB%owner%RB% by Sample Owner (no quotes), %LB%date%RB% by 2026-10-29 and
 #   %LB%sql_dialect%RB% by postgres.
+#   "Every template file" (T-296.2, T-304.2) and FILL's copy are every regular file under
+#   <repo>/prd-toolkit/templates/prd in the working tree; T-295.1 alone reads the tracked set.
+#   T-296.2 applies its regex to each line on its own, a match taking that line's number; T-304.2 applies its regex
+#   to a file's whole text, so a name that wraps still counts, a match taking the line of its first character.
+#   T-304.2 checks only that each named section exists; T-304.1 pins the names, so a file naming none is not a
+#   T-304.2 failure.
 #   LINT(<dir>) = run `python <repo>/prd-toolkit/scripts/prd_lint.py <dir>` from cwd <tmp> as a subprocess, with
 #   PRD_PLUGINS_FILE set to the absolute path of the fixture named in preconditions; "python" is sys.executable.
 #   S0 = write each entry of fixture lint-cli/orders to <tmp>/docs/prd/orders/<key> (as in test-cases/lint-cli.yaml).
 #   EX = the fenced blocks of REF(contract-types.md) whose first line matches
 #   ^(?:#|--|<!--) file: (contracts/\S+?)(?: -->)?$ ; each block's text is every line inside the fence, its
-#   "file:" line included; its path is the captured group.
+#   "file:" line included, each line, the last included, ending in a newline; its path is the captured group. An EX
+#   fence runs from a line starting with ``` to the next line starting with ```.
 #   expect.output keys: equals = the exact value read; holds = substrings of the text read; lacks = strings, or
 #   "re:"-prefixed Python regexes (re.search), none of which occurs; lines = {line number: exact line};
 #   holds_lines = "re:" patterns each matching at least one stdout line; holds_in_order = a list of items, each found
@@ -32,7 +39,8 @@
 #   number of a table's data rows (the lines after its header and separator), a list is those rows' cells in order;
 #   first_cell = the first cell of each data row, in order, an item `starts with <x>` meaning the cell starts with <x>;
 #   first_cells = the first cells of the data rows, equal to the list, in order;
-#   every_cell_starts_with = every cell of every data row starts with the text; count_per_section = the number of
+#   every_cell_starts_with = every cell of every data row starts with the text; each_value_starts_with = the text
+#   after each bullet's label starts with the text; count_per_section = the number of
 #   lines read in each named section. Any other key means the value its name says, compared as its key and value say.
 
 T-295.1:
