@@ -455,7 +455,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | approved | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | approved | features/prd-grammar.md |  |
-| FR-309 | ears.md gives the five EARS patterns and what ac-ears checks | approved | features/prd-grammar.md |  |
+| FR-309 | ears.md gives the five EARS patterns and what ac-ears checks | verified | features/prd-grammar.md |  |
 | FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
 | FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
 | FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |

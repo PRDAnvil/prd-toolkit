@@ -279,7 +279,7 @@ Tests: T-308.1 [integration], T-308.2 [integration], T-308.3 [integration], T-30
 Traces: `code:prd-toolkit/references/contract-types.md`; `cli:prd_lint`
 
 ### FR-309 ears.md gives the five EARS patterns and what ac-ears checks
-Status: approved
+Status: verified
 Source: prd-toolkit/references/ears.md:9 @ef6ef52
 Acceptance (EARS):
 - AC-309.1 The file `prd-toolkit/references/ears.md` shall hold a pattern table of five rows, Pattern and Form:
