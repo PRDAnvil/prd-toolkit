@@ -104,7 +104,7 @@ def test_quality_checklist_every_item_a_question():
     # symptom: the file holds the line `- [ ] The Leaks slot says how a failure's traceback is kept free of test
     # values.` (checked as a substring of the file, as testing.md's prd-grammar paragraph says)
     symptom = ["- [ ] The Leaks slot says how a failure's traceback is kept free of test values." in text]
-    check_known(lambda: lacks(text, [r"re:^- \[ \] .*[^?]$", r"re:^- \[ \] .*\n\n- \[ \] "]), symptom, "E-103")
+    check_known(lambda: lacks(text, [r"re:^- \[ \] .*[^?\n]$", r"re:^- \[ \] .*\n\n- \[ \] "]), symptom, "E-103")
 
 
 def test_test_levels_table():
