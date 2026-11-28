@@ -41,6 +41,7 @@ T-295.1:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Harness", "testing.md#Setup steps"]
   input:
     read: "the lines `git -C <repo> ls-files prd-toolkit/templates/prd` prints, prefix prd-toolkit/templates/prd/ removed, sorted; and the byte size of each .gitkeep"
   expect:
