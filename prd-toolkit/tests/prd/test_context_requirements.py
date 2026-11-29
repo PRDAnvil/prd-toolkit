@@ -129,14 +129,14 @@ def test_glossary_part(scratch: Scratch):
     assert part(r3.out, "Glossary") == ["## Glossary", "", "None.", ""]
 
 
-REPORTS_ROW = "| reports | The report command's output | none |"
+AREA_ROW = "| area | The feature file a block belongs to | none |"
 
 
-def _reports_term(s: Scratch) -> None:
-    insert_after(s.orders / "prd.md", ORDER_ROW, [REPORTS_ROW])
+def _area_term(s: Scratch) -> None:
+    insert_after(s.orders / "prd.md", ORDER_ROW, [AREA_ROW])
 
 
-@given(N0, _reports_term)
+@given(N0, _area_term)
 def test_glossary_ignores_the_area_label(scratch: Scratch):
     """@prd T-209.2"""
     r = run(scratch, "python CTX docs/prd/orders --area import --req FR-007")
