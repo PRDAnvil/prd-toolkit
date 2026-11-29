@@ -55,8 +55,7 @@ def test_format_reference_documents_tag():
 
 def test_readme_no_longer_says_job_is_red():
     s = flat(README)
-    assert "stays red" not in s and "until 0.6" not in s
-    assert "known-failing" in s and "mark themselves" in s
+    assert "stays red" not in s and "until 0.6" not in s   # its Hooks and CI section moved to the docs site (CS-001)
 
 
 def test_04_spec_limit_revised():

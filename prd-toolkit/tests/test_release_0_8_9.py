@@ -1,4 +1,5 @@
-"""Pins for the 0.8.9 release: the version, the README's Help section and the changelog entry."""
+"""Pins for the 0.8.9 release: the version and the changelog entry; the README's Help section moved to the docs site
+(CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
@@ -23,33 +25,8 @@ def test_versions():
     assert f"Version {plugin['version']}." in README
 
 
-def test_readme_has_the_help_section():
-    heads = re.findall(r"(?m)^## (.+)$", README)
-    assert heads.index("The prd command") < heads.index("Help") == heads.index("Lint CLI") + 1
-    a = README.index("\n## Help\n")
-    s = flat(README[a:README.index("\n## ", a + 1)])
-    for needle in (".prd-toolkit/prd help", "--key block.ac", "--rule ac-ears", "--json", "--interface",
-                   '{"interface": 1, "kind": "help", "entries": [', '"rules": {', '"error"', "PRD_HELP_FILE",
-                   "before 0.8.9", "exit 2"):
-        assert needle in s, needle
-
-
-def test_the_help_section_counts_what_the_catalogue_holds():
-    import subprocess
-    import sys
-    import yaml
-    rules = subprocess.run([sys.executable, str(ROOT / "scripts/prd_lint.py"), "--list-rules"],
-                           capture_output=True, text=True, check=True).stdout.splitlines()
-    a = README.index("\n## Help\n")
-    s = flat(README[a:README.index("\n## ", a + 1)])
-    entries = yaml.safe_load((ROOT / "references/help.yaml").read_text(encoding="utf-8"))
-    assert f"{len(entries)} entries" in s
-    assert f"{len(rules)} lint rules" in s
-
-
 def test_changelog_entry():
-    a = README.index("\n## Changelog\n")
-    c = README[a:README.index("\n## ", a + 1)]
+    c = CHANGELOG
     e = flat(c[c.index("- **0.8.9:**"):c.index("- **0.8.8:**")])
     for needle in ("prd help", "--json", "--key", "--rule", "PRD_HELP_FILE", "6.3.0", "**Upgrade:**",
                    "hooks install docs/prd/<slug>", "**Evals:**", "not rerun"):

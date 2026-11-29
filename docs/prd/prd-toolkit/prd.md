@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 13.3.0
+version: 16.1.1
 status: Approved
 owner: Ivan Histand
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -18,7 +18,7 @@ updated: 2026-11-26
 - Framework: a Claude Code plugin (skills, agents, slash commands, a plugin hook) in the `prdanvil` marketplace; script libraries pyyaml, sqlglot, openapi-spec-validator and markdown-it-py; pytest for the tests.
 - Database: none.
 - Hosting: the plugin is installed from the `prdanvil` marketplace into each user's Claude Code; a target repository runs a vendored copy of the scripts under `.prd-toolkit/` from its git hooks and CI, through the vendored launcher `.prd-toolkit/prd`.
-- Repository: https://github.com/PRDAnvil/prd-toolkit, folder `prd-toolkit/`. This PRD covers `prd-toolkit/`, and from the release area the repository root's `prdanvil` marketplace file (`.claude-plugin/marketplace.json`) and root README; the root also holds the MIT LICENSE and this PRD. Until 2026-11-10 the toolkit lived in `ihistand/claude-plugins`; its history moved here with it.
+- Repository: https://github.com/PRDAnvil/prd-toolkit, folder `prd-toolkit/`. This PRD covers `prd-toolkit/`, and from the release area the repository root's `prdanvil` marketplace file (`.claude-plugin/marketplace.json`) and root README, and from the site-docs area the repository script `scripts/site_docs.py`, which writes the docs site's reference pages into a PRDAnvil/prdanvil_com checkout and is not part of the plugin; the root also holds the MIT LICENSE and this PRD. Until 2026-11-10 the toolkit lived in `ihistand/claude-plugins`; its history moved here with it.
 - Not used: a network service, a database, a published Python package (target repositories run the vendored copy).
 - Packaging: no build backend (`prd-toolkit/pyproject.toml` has `[tool.uv] package = false` and serves only the tests); the layout is `prd-toolkit/` with `scripts/` (the CLI scripts and the `prdlint` package), `skills/`, `agents/`, `commands/`, `hooks/`, `templates/` and `references/`; the entry points are the launcher `prd-toolkit/scripts/prd` (`prd <command>`) and the CLI scripts behind it, each of which also runs as `uv run --script prd-toolkit/scripts/prd_<name>.py`; the install command is `/plugin install prd-toolkit@prdanvil` after `/plugin marketplace add PRDAnvil/prd-toolkit`, and in a target repository `prd_hooks.py install docs/prd/<slug>` vendors the scripts.
 - Not applicable: `contracts/openapi.yaml` — no HTTP API
@@ -130,7 +130,7 @@ See adoption.md.
 - Breaking for the schema: a change that makes a PRD folder that linted clean fail lint, or drops a field or file the format accepted.
 - Breaking for events: Not applicable: no events.
 - Compatibility window: an old form keeps working, with a finding that names its replacement, for at least one minor version of the plugin.
-- Migration rule: every format change has an upgrade note in the README changelog; a breaking one also has a lint finding that says how to fix the PRD.
+- Migration rule: every format change has an upgrade note in the plugin changelog (`prd-toolkit/CHANGELOG.md`); a breaking one also has a lint finding that says how to fix the PRD.
 
 ## 10. Design & UI
 
@@ -408,17 +408,17 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
 | FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
 | FR-261 | Move a PRD to a new version of its pack | live | features/change.md | 10.2.0 |
-| FR-262 | The checks before an approval | approved | features/change.md |  |
-| FR-263 | The approval commit | live | features/change.md | 10.2.0 |
+| FR-262 | The checks before an approval | verified | features/change.md |  |
+| FR-263 | The approval commit | verified | features/change.md |  |
 | FR-264 | A standards row says how its command takes files | verified | features/standards-run.md |  |
 | FR-265 | Print the technical view | verified | features/trd.md |  |
 | FR-266 | Map the areas and the requirements to the code | verified | features/trd.md |  |
 | FR-267 | Keep the view out of the PRD | verified | features/trd.md |  |
 | FR-268 | The marketplace manifest lists one plugin, prd-toolkit, from ./prd-toolkit | live | features/release.md | 13.1.0 |
 | FR-269 | The plugin manifest names the plugin, its license and its skills and commands folders | live | features/release.md | 13.1.0 |
-| FR-270 | The release version agrees in both manifests and the plugin README | live | features/release.md | 13.1.0 |
+| FR-270 | The release version agrees in both manifests, the plugin README and the plugin changelog | verified | features/release.md |  |
 | FR-271 | One description in both manifests names every command of the plugin | verified | features/release.md |  |
-| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | live | features/release.md | 13.1.0 |
+| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | verified | features/release.md |  |
 | FR-273 | The READMEs install and update the plugin by the manifests' names and describe its commands as they are | verified | features/release.md |  |
 | FR-274 | The root README's prd shell function picks the vendored launcher or the newest installed plugin's | verified | features/release.md |  |
 | FR-275 | The plugin ships the MIT license and a notice of the projects it adapts | live | features/release.md | 13.1.0 |
@@ -427,6 +427,47 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-278 | Remind once per session when an edit lands where nothing is approved | verified | features/edit-hook.md |  |
 | FR-279 | Report lint's new findings at Stop for the PRD folders the session edited | verified | features/edit-hook.md |  |
 | FR-280 | The plugin wires the edit hook in both tiers | verified | features/edit-hook.md |  |
+| FR-281 | The commands folder holds twelve command files of one shape | live | features/commands.md | 14.1.0 |
+| FR-282 | The prd-status and prd-context commands share one Which script paragraph | live | features/commands.md | 14.1.0 |
+| FR-283 | The prd-status command runs prd status once, unfiltered, and prints the report as it is | verified | features/commands.md |  |
+| FR-284 | The prd-context command maps its arguments to prd context options and prints the pack as it is | verified | features/commands.md |  |
+| FR-285 | The prd-new command hands the run to authoring-prds with the project slug | live | features/commands.md | 14.1.0 |
+| FR-286 | The prd-adopt command hands the run to adopting-prds with the area | live | features/commands.md | 14.1.0 |
+| FR-287 | The prd-change command runs changing-prds, or review mode on --review | live | features/commands.md | 14.1.0 |
+| FR-288 | The prd-build command reads the build procedure first and maps its arguments to one --req | verified | features/commands.md |  |
+| FR-289 | The prd-change-set command reads the change-set procedure first and enters a record by its Status | live | features/commands.md | 14.1.0 |
+| FR-290 | The prd-deploy command reads the deploy procedure first and passes --until or a run id | live | features/commands.md | 14.1.0 |
+| FR-291 | The prd-error command reads the error procedure first and enters an entry by its state | live | features/commands.md | 14.1.0 |
+| FR-292 | The prd-publish command loads publishing-prds first and keeps the page out of the PRD folder and git | live | features/commands.md | 14.1.0 |
+| FR-293 | The prd-practices command reads the practices procedure first and installs nothing before approval | live | features/commands.md | 14.1.0 |
+| FR-294 | The prd-pack command reads the pack procedure first and takes two PRD folders | live | features/commands.md | 14.1.0 |
+| FR-295 | The PRD template folder holds nineteen tracked files | live | features/prd-grammar.md | 14.2.0 |
+| FR-296 | The template's prd.md frontmatter and its four fill slots | live | features/prd-grammar.md | 14.2.0 |
+| FR-297 | A filled copy of the template lints clean as a Draft and keeps its markers | live | features/prd-grammar.md | 14.2.0 |
+| FR-298 | The template's prd.md holds the fourteen sections and their tables | live | features/prd-grammar.md | 14.2.0 |
+| FR-299 | The template's testing.md holds the Levels, the fifteen Harness slots and the four other tables | live | features/prd-grammar.md | 14.2.0 |
+| FR-300 | The template's operations.md holds two environments and a three-step runbook | live | features/prd-grammar.md | 14.2.0 |
+| FR-301 | The template's errors.md is an empty ledger with one placeholder line | approved | features/prd-grammar.md |  |
+| FR-302 | The template's contract files are empty shapes with markers | approved | features/prd-grammar.md |  |
+| FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
+| FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
+| FR-305 | prd-format.md's sections and frontmatter keys | live | features/prd-grammar.md | 14.2.0 |
+| FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
+| FR-307 | prd-format.md states the lint output line forms | approved | features/prd-grammar.md |  |
+| FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | approved | features/prd-grammar.md |  |
+| FR-309 | ears.md gives the five EARS patterns and what ac-ears checks | verified | features/prd-grammar.md |  |
+| FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
+| FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
+| FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |
+| FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
+| FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
+| FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | verified | features/site-docs.md |  |
+| FR-317 | The Settings and Error codes pages render config.yaml and errors.yaml | verified | features/site-docs.md |  |
+| FR-318 | The PRD fields and Lint rules pages render the help catalogue | verified | features/site-docs.md |  |
+| FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
+| FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
+| FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
 
 ## 12. Assumptions index
 
@@ -497,3 +538,12 @@ None.
 | 13.1.0 | 2026-11-25 | release area adopted: the marketplace and plugin manifests, the version, description and rule count they and the READMEs state, the install, update and prd-function text of the READMEs, LICENSE and NOTICE, README links, and the test environment of pyproject.toml and uv.lock (FR-268 to FR-277; section 1 widened to the root marketplace file and README; testing.md gains the release paragraph); suite T-268.1, T-268.2, T-269.1, T-269.2, T-270.1, T-270.2, T-270.3, T-271.1, T-271.2, T-272.1, T-273.1, T-273.2, T-273.3, T-273.4, T-274.1, T-274.2, T-275.1, T-275.2, T-275.3, T-276.1, T-277.1, T-277.2, T-277.3 pass, T-271.3 known-failing E-087, T-273.5 known-failing E-089, T-273.6 known-failing E-088, T-273.7 known-failing E-091, T-274.3 known-failing E-090, T-276.2 known-failing E-092; minor because the area adds behaviour to the PRD and changes none; dry run T-268.1 to T-277.3 (all 29), 0 open questions, 2 dismissed by quote (nine rounds: 39 wording gaps in the cases, the ACs and the testing.md release paragraph fixed over rounds 1 to 8, the ninth clean) | FR-268, FR-269, FR-270, FR-271, FR-272, FR-273, FR-274, FR-275, FR-276, FR-277, AC-268.1, AC-268.2, AC-269.1, AC-269.2, AC-270.1, AC-270.2, AC-270.3, AC-271.1, AC-271.2, AC-271.3, AC-272.1, AC-273.1, AC-273.2, AC-273.3, AC-273.4, AC-273.5, AC-273.6, AC-273.7, AC-274.1, AC-274.2, AC-274.3, AC-275.1, AC-275.2, AC-275.3, AC-276.1, AC-276.2, AC-277.1, AC-277.2, AC-277.3, T-268.1, T-268.2, T-269.1, T-269.2, T-270.1, T-270.2, T-270.3, T-271.1, T-271.2, T-271.3, T-272.1, T-273.1, T-273.2, T-273.3, T-273.4, T-273.5, T-273.6, T-273.7, T-274.1, T-274.2, T-274.3, T-275.1, T-275.2, T-275.3, T-276.1, T-276.2, T-277.1, T-277.2, T-277.3 |
 | 13.2.0 | 2026-11-26 | edit-hook area written before its code: a Claude Code plugin hook in two tiers, an edit tier that reminds once per session and area when an edit lands in an adopted area with no block approved at HEAD, and a Stop tier that runs lint on each PRD folder the session edited and reports only findings the session has not been told of (FR-278, FR-279), wired in hooks/hooks.json (FR-280); the prd.md frontmatter key format, malformed reported and a newer format reported as the only finding (FR-020); this PRD gains format: 1, testing.md the stdin convention, the edit-hook Setup steps and fixture edit-hook/texts, contracts/cli.yaml prd_edit_hook and the format messages, adoption.md the edit-hook row; dry run T-020.15, T-020.16, T-020.17, T-278.1, T-278.2, T-278.3, T-278.4, T-278.5, T-278.6, T-278.7, T-278.8, T-279.1, T-279.2, T-279.3, T-279.4, T-279.5, T-279.6, T-279.7, T-279.8, T-280.1, T-280.2, 0 open questions, 0 dismissed by quote (three runs; the five questions of the first two were answered by testing.md fixes and the round run again) | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-278, FR-279, FR-280, AC-020.7, AC-020.8, AC-020.9, AC-278.1, AC-278.2, AC-278.3, AC-278.4, AC-278.5, AC-278.6, AC-278.7, AC-279.1, AC-279.2, AC-279.3, AC-279.4, AC-279.5, AC-279.6, AC-279.7, AC-280.1, AC-280.2, T-020.15, T-020.16, T-020.17, T-278.1, T-278.2, T-278.3, T-278.4, T-278.5, T-278.6, T-278.7, T-278.8, T-279.1, T-279.2, T-279.3, T-279.4, T-279.5, T-279.6, T-279.7, T-279.8, T-280.1, T-280.2 |
 | 13.3.0 | 2026-11-26 | best-practice sources and practices for the release area: S-01 to S-03, P-01 to P-05, and an enforced marketplace validate row in section 5; no dry run (wording only) | - |
+| 14.0.0 | 2026-11-26 | approve keeps the generated CI files current, for E-093: AC-263.6 rewrites a stale .github/workflows/prd-toolkit.yml or .gitlab/prd-toolkit.yml before the approval commit, AC-263.3 stages it and AC-263.5 puts it back on a failed commit, and AC-262.11 refuses while a CI file has uncommitted changes (AC-262.8 runs it last); contracts/cli.yaml approve_refusals gains that refusal; new cases T-262.13, T-263.8 to T-263.11 and setup steps GY and GZ, which the testing.md change paragraph now names; FR-263 returns to approved; major because approve now refuses, or commits a CI file, where it committed the PRD alone; dry run T-262.13, T-263.8, T-263.9, T-263.10, T-263.11, 0 open questions, 1 dismissed by quote (two rounds: 2 testing.md wording gaps fixed after the first) | FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, AC-262.8, AC-262.11, AC-263.3, AC-263.5, AC-263.6, T-262.13, T-263.8, T-263.9, T-263.10, T-263.11 |
+| 14.1.0 | 2026-11-27 | commands area adopted; suite T-281.1 to T-294.4 pass (50), T-283.4 known-failing E-095, T-284.5 known-failing E-096, T-284.6 and T-288.7 known-failing E-097; dry run T-281.1, T-282.1, T-283.4, T-284.6, T-285.2, T-288.7, T-289.3, T-292.3, 0 open questions | FR-281, FR-282, FR-283, FR-284, FR-285, FR-286, FR-287, FR-288, FR-289, FR-290, FR-291, FR-292, FR-293, FR-294, AC-281.1, AC-281.2, AC-281.3, AC-281.4, AC-281.5, AC-282.1, AC-282.2, AC-282.3, AC-282.4, AC-283.1, AC-283.2, AC-283.3, AC-283.4, AC-284.1, AC-284.2, AC-284.3, AC-284.4, AC-284.5, AC-284.6, AC-285.2, AC-286.2, AC-287.2, AC-287.3, AC-288.1, AC-288.2, AC-288.3, AC-288.4, AC-288.5, AC-288.6, AC-288.7, AC-289.1, AC-289.2, AC-289.3, AC-289.4, AC-290.1, AC-290.2, AC-290.3, AC-290.4, AC-291.1, AC-291.2, AC-291.3, AC-291.4, AC-292.1, AC-292.2, AC-292.3, AC-292.4, AC-293.1, AC-293.2, AC-293.3, AC-293.4, AC-294.1, AC-294.2, AC-294.3, AC-294.4, T-281.1, T-281.2, T-281.3, T-281.4, T-281.5, T-282.1, T-282.2, T-282.3, T-282.4, T-283.1, T-283.2, T-283.3, T-283.4, T-284.1, T-284.2, T-284.3, T-284.4, T-284.5, T-284.6, T-285.2, T-286.2, T-287.2, T-287.3, T-288.1, T-288.2, T-288.3, T-288.4, T-288.5, T-288.6, T-288.7, T-289.1, T-289.2, T-289.3, T-289.4, T-290.1, T-290.2, T-290.3, T-290.4, T-291.1, T-291.2, T-291.3, T-291.4, T-292.1, T-292.2, T-292.3, T-292.4, T-293.1, T-293.2, T-293.3, T-293.4, T-294.1, T-294.2, T-294.3, T-294.4 |
+| 14.2.0 | 2026-11-28 | prd-grammar area adopted; suite T-295.1 to T-312.6 pass (47), T-301.2 known-failing E-100, T-302.4 known-failing E-106, T-307.2 known-failing E-101, T-308.6 known-failing E-107, T-311.4 known-failing E-103, T-312.4 known-failing E-102, T-312.5 known-failing E-104, T-312.6 known-failing E-105; dry run T-298.2, T-298.3, T-303.2, T-304.1, T-308.4, T-310.1, T-311.4, T-312.4, 0 open questions | FR-295, FR-296, FR-297, FR-298, FR-299, FR-300, FR-301, FR-302, FR-303, FR-304, FR-305, FR-306, FR-307, FR-308, FR-309, FR-310, FR-311, FR-312, AC-295.1, AC-296.1, AC-296.2, AC-297.1, AC-297.2, AC-297.3, AC-298.1, AC-298.2, AC-298.3, AC-298.4, AC-299.1, AC-299.2, AC-299.3, AC-300.1, AC-300.2, AC-301.1, AC-301.2, AC-302.1, AC-302.2, AC-302.3, AC-302.4, AC-303.1, AC-303.2, AC-303.3, AC-303.4, AC-304.1, AC-304.2, AC-305.1, AC-305.2, AC-306.1, AC-306.2, AC-306.3, AC-307.1, AC-307.2, AC-308.1, AC-308.2, AC-308.3, AC-308.4, AC-308.5, AC-308.6, AC-309.1, AC-309.2, AC-310.1, AC-310.2, AC-310.3, AC-311.1, AC-311.2, AC-311.3, AC-311.4, AC-312.1, AC-312.2, AC-312.3, AC-312.4, AC-312.5, AC-312.6, T-295.1, T-296.1, T-296.2, T-297.1, T-297.2, T-297.3, T-298.1, T-298.2, T-298.3, T-298.4, T-299.1, T-299.2, T-299.3, T-300.1, T-300.2, T-301.1, T-301.2, T-302.1, T-302.2, T-302.3, T-302.4, T-303.1, T-303.2, T-303.3, T-303.4, T-304.1, T-304.2, T-305.1, T-305.2, T-306.1, T-306.2, T-306.3, T-307.1, T-307.2, T-308.1, T-308.2, T-308.3, T-308.4, T-308.5, T-308.6, T-309.1, T-309.2, T-310.1, T-310.2, T-310.3, T-311.1, T-311.2, T-311.3, T-311.4, T-312.1, T-312.2, T-312.3, T-312.4, T-312.5, T-312.6 |
+| 14.3.0 | 2026-11-28 | best-practice sources S-04 to S-06 and practices P-06 to P-13 for the prd-grammar Markdown files and EARS syntax; AC-060.7 puts its While clause first; no dry run (wording only) | FR-060, AC-060.7 |
+| 14.4.0 | 2026-11-28 | ears.md states that a criterion combining While and When puts the While clause first (practice P-11); dry run T-309.3, 0 open questions, 0 dismissed by quote | FR-309, AC-309.3, T-309.3 |
+| 15.0.0 | 2026-11-28 | invalid requirement E-099 (error-replay): the replay of a fix with a T-id takes its cited files and test roots from the proof commit, the first commit from the fix on whose tests cite the T-id without tagging it known-failing on the entry, not from the resolving commit, so a later entry's test in the same file no longer stops an earlier proof; dry run T-076.1, T-076.2, T-076.10, 0 open questions, 0 dismissed by quote | FR-076, AC-076.1, AC-076.5, T-076.1, T-076.2, T-076.10 |
+| 16.0.0 | 2026-11-28 | CS-001: the new area site-docs, scripts/site_docs.py writing the docs site reference pages and What s new into a PRDAnvil/prdanvil_com checkout (FR-313 to FR-321, a cli.yaml site_docs item, testing.md site-docs steps); the plugin changelog moves from the README to prd-toolkit/CHANGELOG.md (AC-270.3, section 9 migration rule, release Boundary); the plugin README keeps Install, Commands and skills, Tests and evals, License and Credits and links the docs site and CHANGELOG.md (AC-273.8, AC-273.9), so AC-272.1 drops its Lint CLI phrase; links.md names the consumer prdanvil-com; major because AC-270.3, AC-272.1, T-270.3 and T-272.1 change; dry run T-270.3, T-272.1, T-273.8, T-273.9, T-313.1 to T-321.5 (all 35), 0 open questions, 4 dismissed by quote (four rounds: 21 gaps in the area notes, the ACs, the cases and testing.md fixed over rounds 1 to 3, the fourth clean) | FR-270, FR-272, FR-273, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-319, FR-320, FR-321, AC-270.3, AC-272.1, AC-273.8, AC-273.9, AC-313.1, AC-313.2, AC-313.3, AC-313.4, AC-314.1, AC-314.2, AC-314.3, AC-314.4, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.1, AC-318.2, AC-319.1, AC-319.2, AC-320.1, AC-321.1, AC-321.2, AC-321.3, T-270.3, T-272.1, T-273.8, T-273.9, T-313.1, T-313.2, T-313.3, T-313.4, T-314.1, T-314.2, T-314.3, T-314.4, T-315.1, T-315.2, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.1, T-318.2, T-319.1, T-319.2, T-319.3, T-320.1, T-320.2, T-321.1, T-321.2, T-321.3, T-321.4, T-321.5 |
+| 16.1.0 | 2026-11-28 | CS-001 amendment: the unit tests that read the plugin README follow its move: a release changelog check reads prd-toolkit/CHANGELOG.md (T-270.4), and a check of a guide section that left the README leaves with it, its text being the docs site (T-273.10); minor because two unit cases add expectations under unchanged ACs; no dry run (unit only) | FR-270, FR-273, T-270.4, T-273.10 |
+| 16.1.1 | 2026-11-29 | CS-001 amendment: testing.md step DC also copies prd-toolkit/.claude-plugin/plugin.json, without which prd_help.py reads the copy as a vendored one and its help run exits 2; patch because no AC, case or contract changes; no dry run (harness step only) | - |

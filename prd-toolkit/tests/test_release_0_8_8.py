@@ -90,35 +90,19 @@ def test_the_launcher_is_named_where_a_vendored_copy_is_checked():
     assert "vendored `.prd-toolkit/prd_links.py`" not in rules
 
 
-def _readme_without_past_records() -> str:
-    """README.md minus the `## Changelog` and `## Known limits (...)` sections, which record past releases."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    kept = []
-    for section in re.split(r"(?m)^(?=## )", text):
-        if section.startswith("## Changelog") or section.startswith("## Known limits ("):
-            continue
-        kept.append(section)
-    return "".join(kept)
-
-
 def test_readme_runs_the_vendored_copy_through_the_launcher():
-    full = (ROOT / "README.md").read_text(encoding="utf-8")
-    text = _readme_without_past_records()
-    assert len(text) < len(full)          # the helper removed the past-record sections
-    assert ".prd-toolkit/prd " in text    # and the examples are still there
+    text = (ROOT / "README.md").read_text(encoding="utf-8")   # the past records are CHANGELOG.md's (CS-001)
+    assert ".prd-toolkit/prd " in text    # the examples are still there
     assert [l for l in text.splitlines() if re.search(r"uv run --script \S*\.prd-toolkit/", l)] == []
 
 
 def test_readme_says_how_to_run_the_vendored_copy():
-    text = _readme_without_past_records()
-    assert ".prd-toolkit/prd <command>" in text
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert ".prd-toolkit/<script>.py" not in text
 
 
 def _entry(ver: str, nxt: str) -> str:
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    a = text.index("\n## Changelog\n")
-    c = text[a:text.index("\n## ", a + 1)]
+    c = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     return c[c.index(f"- **{ver}:**"):c.index(f"- **{nxt}:**")]
 
 
@@ -139,13 +123,3 @@ def test_changelog_has_the_upgrade_note():
                    ".prd-toolkit/prd hooks install docs/prd/<slug>", "core.hooksPath", "environments-v2", "6.2.3",
                    "**Known limits:**", "E-019", "**Evals and proof:**"):
         assert needle in e, needle
-
-
-def test_readme_has_the_prd_command_section():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    heads = re.findall(r"(?m)^## (.+)$", text)
-    assert heads.index("The prd command") == heads.index("Lint CLI") - 1
-    s = text[text.index("\n## The prd command\n"):text.index("\n## Lint CLI\n")]
-    for needle in ("prd --help", "prd --version", ".prd-toolkit/prd", "publish", "sh .prd-toolkit/prd"):
-        assert needle in s, needle
-    assert len(s.strip().splitlines()) <= 20

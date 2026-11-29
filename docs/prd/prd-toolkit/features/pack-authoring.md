@@ -234,7 +234,7 @@ Acceptance (EARS):
 - AC-060.6 When run without `--lift`, the change command shall move a pack's version as it did before
   this area, with the same output, record and refusals, among them
   `refused: no Pack: or Target: pack line names <name>` for a PRD that names no such pack.
-- AC-060.7 When a PRD that AC-060.1 lifted is linted while its pack resolves, the lint command shall
+- AC-060.7 While the pack of a PRD that AC-060.1 lifted resolves, when that PRD is linted, the lint command shall
   print the findings it printed for the PRD before the lift, each finding at a line of `prd.md` below
   the inserted `Pack:` line with its line number one higher, and beside them only the `platform-word`
   findings that the words of the pack's `vocabulary` draw, none when the `vocabulary` is empty, and

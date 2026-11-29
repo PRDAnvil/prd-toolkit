@@ -9,8 +9,11 @@
 # CI parity: each job gets its own fresh empty HOME (so nothing under the real ~/.claude
 # or other dotfiles leaks in, and nothing one job writes there reaches the next)
 # and a clean environment. Only PATH, TMPDIR, LANG,
-# UV_CACHE_DIR (default $HOME/.cache/uv) and npm_config_cache (default ~/.npm)
-# of the real environment are kept, so runs stay fast.
+# UV_CACHE_DIR (default $HOME/.cache/uv), UV_PYTHON_INSTALL_DIR (default
+# $HOME/.local/share/uv/python) and npm_config_cache (default ~/.npm)
+# of the real environment are kept, so runs stay fast. uv's managed Pythons stay
+# visible so a job picks the kind of Python CI's uv uses, not whatever else is on
+# PATH (E-108).
 #
 # `${{ github.event.pull_request.base.sha }}` becomes `git merge-base <base> HEAD`;
 # <base> defaults to origin/main.
@@ -31,6 +34,7 @@ base_sha=$(git merge-base "$base" HEAD)
 
 real_home=$HOME
 uv_cache=${UV_CACHE_DIR:-$real_home/.cache/uv}
+uv_python=${UV_PYTHON_INSTALL_DIR:-$real_home/.local/share/uv/python}
 npm_cache=${npm_config_cache:-$real_home/.npm}
 
 work=$(mktemp -d)
@@ -84,7 +88,7 @@ while IFS= read -r job; do
   echo "ci-local: $job running"
   home=$(mktemp -d "$work/home.XXXXXX")
   if env -i HOME="$home" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-en_US.UTF-8}" \
-       UV_CACHE_DIR="$uv_cache" npm_config_cache="$npm_cache" \
+       UV_CACHE_DIR="$uv_cache" UV_PYTHON_INSTALL_DIR="$uv_python" npm_config_cache="$npm_cache" \
        bash "$work/jobs/$job.sh" </dev/null; then
     results+=("ci-local: $job pass")
   else

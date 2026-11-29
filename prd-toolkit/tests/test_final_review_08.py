@@ -24,7 +24,6 @@ TESTER = ROOT / "agents/prd-tester.md"
 ERRORS = SKILLS / "handling-errors/SKILL.md"
 DOCUMENT = ROOT / "packs/document"
 SPEC = REPO / "docs/superpowers/specs/2026-11-03-prd-toolkit-0.8.0-design.md"
-README = ROOT / "README.md"
 FORMAT = ROOT / "references/prd-format.md"
 CONTRACT_TYPES = ROOT / "references/contract-types.md"
 MISSING_JUDGE = "`<T-id>: fail: environment: <the missing file> is missing; run prd_hooks.py install`"
@@ -124,23 +123,12 @@ def test_document_clarify_asks_the_parsing_standard_up_front():
     assert "the Harness Assertions slot" in s
 
 
-def test_outline_and_readme_describe_a_section():
+def test_outline_describes_a_section():   # the README's Packs section moved to the docs site (CS-001)
     assert "A section is a level-2 heading whose text equals a `sections` entry" in section(CONTRACT_TYPES, "## outline")
     assert "CommonMark 0.31.2 after NFC normalization" in section(CONTRACT_TYPES, "## outline")
-    assert "CommonMark 0.31.2 after NFC normalization" in flat(README)
 
 
 # ---------------------------------------------------------------- minors
-
-def test_readme_known_limits_08():
-    s = section(README, "## Known limits (0.8.0)")
-    assert ("An `es` NFR states its bound with an English unit for now (`200 ms`, `5 minutes`, not `5 minutos`): "
-            "units move to the language table in 0.8.1.") in s
-    assert "field labels stay English" in s and "; labels stay English" not in s
-    assert ("A headless `claude -p` run of the skills needs Bash permission rules for `echo` (every gate echoes its exit "
-            "code), `mktemp`, `GIT_INDEX_FILE=` and `sort` (the tester's state snapshot), and `--add-dir` for the user "
-            "temp directory") in s
-
 
 def test_toolkit_operators_are_documented_and_named_in_the_error(tmp_path):
     s = section(CONTRACT_TYPES, "## pack")
@@ -219,10 +207,6 @@ def test_default_grader_gets_no_tool_live(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- Important 1b and the broken vendored pack, in the docs
 
-def test_docs_describe_the_source_record_and_the_vendored_listing():
-    s = flat(README)
-    assert ("Run from a vendored copy, `--list-packs` lists the packs vendored in `.prd-toolkit/packs/` in place of the "
-            "built-ins, each with the source `.prd-toolkit/pack-sources.json` records, and a line on stderr says so") in s
-    assert "records each one's source in `.prd-toolkit/pack-sources.json`" in s
+def test_docs_describe_the_source_record_and_the_vendored_listing():   # the README's part left it in CS-001
     assert "records each one's source in `.prd-toolkit/pack-sources.json`" in section(CONTRACT_TYPES, "## pack")
     assert "| `vendored <name> has no pack.yaml; run prd_hooks.py install` |" in FORMAT.read_text(encoding="utf-8")
