@@ -459,15 +459,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
 | FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
 | FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |
-| FR-313 | Find the site checkout, and refuse to run without it | built | features/site-docs.md |  |
-| FR-314 | Write each page, keeping the front matter the site gave it | built | features/site-docs.md |  |
-| FR-315 | --check names each page that differs and writes nothing | built | features/site-docs.md |  |
-| FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | built | features/site-docs.md |  |
-| FR-317 | The Settings and Error codes pages render config.yaml and errors.yaml | built | features/site-docs.md |  |
-| FR-318 | The PRD fields and Lint rules pages render the help catalogue | built | features/site-docs.md |  |
-| FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | built | features/site-docs.md |  |
-| FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | built | features/site-docs.md |  |
-| FR-321 | A source that cannot be read stops the run before any page is written | built | features/site-docs.md |  |
+| FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
+| FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
+| FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | verified | features/site-docs.md |  |
+| FR-317 | The Settings and Error codes pages render config.yaml and errors.yaml | verified | features/site-docs.md |  |
+| FR-318 | The PRD fields and Lint rules pages render the help catalogue | verified | features/site-docs.md |  |
+| FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
+| FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
+| FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
 
 ## 12. Assumptions index
 
