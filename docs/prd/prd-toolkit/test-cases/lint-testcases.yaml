@@ -947,8 +947,6 @@ T-157.6:
     errors: []
     leaks: none
 T-157.7:
-  known-failing: E-055
-  symptom: "the exit code is 0 and stdout is empty"
   ac: AC-157.3
   level: integration
   target: cli:prd_lint
