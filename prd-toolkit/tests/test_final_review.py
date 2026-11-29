@@ -12,7 +12,6 @@ ADOPTING = SKILLS / "adopting-prds/SKILL.md"
 README = ROOT / "README.md"
 
 PLUGIN_PATH = "~/.claude/plugins/cache/prdanvil/prd-toolkit/<version>/scripts"  # R22: a shell does not set CLAUDE_PLUGIN_ROOT
-INSTALL = f"uv run --script {PLUGIN_PATH}/prd_hooks.py install docs/prd/<slug>"  # the README: no Bash tool there
 CI = f"uv run --script {PLUGIN_PATH}/prd_hooks.py ci --github docs/prd/<slug>"
 SKILL_INSTALL = "<scripts>/prd hooks install docs/prd/<slug>"  # skills: R21
 
@@ -26,21 +25,7 @@ def between(text: str, start: str, end: str) -> str:
     return text[a:text.index(end, a)]
 
 
-# --- R38 (a): the README's Hooks and CI section ---
-
-def test_readme_hooks_and_ci_section():
-    t = README.read_text(encoding="utf-8")
-    s = " ".join(between(t, "## Hooks and CI", "\n## ", ).split()) if t.count("## Hooks and CI") == 1 else ""
-    assert s, "README needs one '## Hooks and CI' section"
-    assert INSTALL in s and "commit `.prd-toolkit/`" in s
-    assert ".prd-toolkit/prd hooks install docs/prd/<slug>" in s  # per clone
-    assert "ci --github" in s and "ci --gitlab" in s and "include:" in s
-    assert f"{PLUGIN_PATH}/prd_hooks.py check docs/prd/<slug>" in s and "After a plugin upgrade" in s
-    assert "uninstall" in s
-    assert "uv" in s and "bare runner" in s
-    assert "known-failing" in s and "mark themselves" in s  # R37
-    assert "commit --amend" in s and "commit-refs" in s  # minor 10
-
+# --- R38 (a): the README's Hooks and CI section moved to the docs site (CS-001) ---
 
 # --- R38 (c) and minor 13: authoring phase 7 and adopting step 5 offer, and ask the Gate ---
 

@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
@@ -21,7 +22,7 @@ def test_versions():
 
 
 def test_changelog_entry():
-    c = README[README.index("\n## Changelog\n"):]
+    c = CHANGELOG
     assert c.index("- **0.7.3:**") < c.index("- **0.7.2:**")
     e = flat(c[c.index("- **0.7.3:**"):c.index("- **0.7.2:**")])
     for needle in ("E-001", "E-006", "linked worktree", "GIT_DIR", "GIT_WORK_TREE", "prd_hooks.py install",

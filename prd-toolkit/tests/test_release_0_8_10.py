@@ -1,4 +1,5 @@
-"""Pins for the 0.8.10 release: the version, the README's Status section and the changelog entry."""
+"""Pins for the 0.8.10 release: the version and the changelog entry; the README's Status section moved to the docs
+site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
@@ -23,24 +25,8 @@ def test_versions():
     assert f"Version {plugin['version']}." in README
 
 
-def test_readme_has_the_status_section():
-    import yaml
-    contract = yaml.safe_load((REPO / "docs/prd/prd-toolkit/contracts/cli.yaml").read_text(encoding="utf-8"))
-    wanted = contract["prd_status"]["next_kinds"]
-    heads = re.findall(r"(?m)^## (.+)$", README)
-    assert heads.index("Status") == heads.index("Help") + 1
-    a = README.index("\n## Status\n")
-    s = flat(README[a:README.index("\n## ", a + 1)])
-    for needle in (".prd-toolkit/prd status docs/prd/<slug>", "## Next", "run: ", "--json", '"part": "Next"', '"kind"', '"ids"',
-                   '"area"', '"command"', '"waits_on"', "Broken", "Waiting on you", "Work", "selects the Header by `part`"):
-        assert needle in s, needle
-    kinds = [k for k in re.findall(r"`([a-z-]+)`", s) if k in set(wanted)]
-    assert list(dict.fromkeys(kinds)) == wanted   # every kind, named in the contract's order
-
-
 def test_changelog_entry():
-    a = README.index("\n## Changelog\n")
-    c = README[a:README.index("\n## ", a + 1)]
+    c = CHANGELOG
     e = flat(c[c.index("- **0.8.10:**"):c.index("- **0.8.9:**")])
     for needle in ("Next", "prd status", "--json", "no longer", "Header", "6.4.0", "**Upgrade:**",
                    "hooks install docs/prd/<slug>", "**Evals:**"):
