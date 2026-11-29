@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 16.1.1
+version: 17.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-11-29
@@ -224,10 +224,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
 | FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
-| FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
+| FR-078 | What the replay prints and how it exits | approved | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
-| FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
+| FR-081 | Check a red run, and the older forms as before | approved | features/error-replay.md |  |
 | FR-082 | Report a test that cites a T-id no live requirement owns | live | features/trace.md | 9.1.0 |
 | FR-083 | Read citations under the test roots | live | features/trace.md | 9.1.0 |
 | FR-084 | Report a T-id that no test cites | live | features/trace.md | 9.1.0 |
@@ -468,6 +468,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
 | FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
 | FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
+| FR-322 | Resolve, replay and check a fix proven by trace | approved | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
@@ -547,3 +548,4 @@ None.
 | 16.0.0 | 2026-11-28 | CS-001: the new area site-docs, scripts/site_docs.py writing the docs site reference pages and What s new into a PRDAnvil/prdanvil_com checkout (FR-313 to FR-321, a cli.yaml site_docs item, testing.md site-docs steps); the plugin changelog moves from the README to prd-toolkit/CHANGELOG.md (AC-270.3, section 9 migration rule, release Boundary); the plugin README keeps Install, Commands and skills, Tests and evals, License and Credits and links the docs site and CHANGELOG.md (AC-273.8, AC-273.9), so AC-272.1 drops its Lint CLI phrase; links.md names the consumer prdanvil-com; major because AC-270.3, AC-272.1, T-270.3 and T-272.1 change; dry run T-270.3, T-272.1, T-273.8, T-273.9, T-313.1 to T-321.5 (all 35), 0 open questions, 4 dismissed by quote (four rounds: 21 gaps in the area notes, the ACs, the cases and testing.md fixed over rounds 1 to 3, the fourth clean) | FR-270, FR-272, FR-273, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-319, FR-320, FR-321, AC-270.3, AC-272.1, AC-273.8, AC-273.9, AC-313.1, AC-313.2, AC-313.3, AC-313.4, AC-314.1, AC-314.2, AC-314.3, AC-314.4, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.1, AC-318.2, AC-319.1, AC-319.2, AC-320.1, AC-321.1, AC-321.2, AC-321.3, T-270.3, T-272.1, T-273.8, T-273.9, T-313.1, T-313.2, T-313.3, T-313.4, T-314.1, T-314.2, T-314.3, T-314.4, T-315.1, T-315.2, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.1, T-318.2, T-319.1, T-319.2, T-319.3, T-320.1, T-320.2, T-321.1, T-321.2, T-321.3, T-321.4, T-321.5 |
 | 16.1.0 | 2026-11-28 | CS-001 amendment: the unit tests that read the plugin README follow its move: a release changelog check reads prd-toolkit/CHANGELOG.md (T-270.4), and a check of a guide section that left the README leaves with it, its text being the docs site (T-273.10); minor because two unit cases add expectations under unchanged ACs; no dry run (unit only) | FR-270, FR-273, T-270.4, T-273.10 |
 | 16.1.1 | 2026-11-29 | CS-001 amendment: testing.md step DC also copies prd-toolkit/.claude-plugin/plugin.json, without which prd_help.py reads the copy as a vendored one and its help run exits 2; patch because no AC, case or contract changes; no dry run (harness step only) | - |
+| 17.0.0 | 2026-11-29 | spec gap E-111 (error-replay): a fifth Resolution form, the trace fix (trace, PRD X.Y.Z, fixed in sha), closes a code bug that a removal round fixed; prd error resolve --trace --commit sha --version X.Y.Z writes it only when trace prints a stale citation on sha^ and passes on sha and the commit changes only paths under a test root, prd error replay makes the same two trace runs, and prd error check reads it with no run; the no-form finding now says five forms; dry run T-078.3, T-078.26, T-081.6, T-322.1 to T-322.21, 0 open questions, 0 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, AC-078.2, AC-078.7, AC-081.2, AC-322.1, AC-322.2, AC-322.3, AC-322.4, AC-322.5, AC-322.6, AC-322.7, AC-322.8, AC-322.9, AC-322.10, AC-322.11, AC-322.12, T-078.3, T-078.26, T-081.6, T-322.1, T-322.2, T-322.3, T-322.4, T-322.5, T-322.6, T-322.7, T-322.8, T-322.9, T-322.10, T-322.11, T-322.12, T-322.13, T-322.14, T-322.15, T-322.16, T-322.17, T-322.18, T-322.19, T-322.20, T-322.21 |

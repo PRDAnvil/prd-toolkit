@@ -7,7 +7,7 @@
 #   and the case's cwd as its working directory.
 #   ERROR = <repo>/prd-toolkit/scripts/prd_error.py, LINT = <repo>/prd-toolkit/scripts/prd_lint.py,
 #   HELP = <repo>/prd-toolkit/scripts/prd_help.py.
-#   input.resolution is the Resolution line steps RE and REU write. <bug>, <test>, <fix>, <merge>, <many>,
+#   input.resolution is the Resolution line steps RE and REU write. <bug>, <test>, <fix>, <merge>, <removal>, <many>,
 #   FULL(<rev>) and HEAD7 are as the error-replay steps define them, taken after the case's last step, and are
 #   replaced the same way in the commands and in every expected value.
 #   LEFT_AS_IT_WAS for a run is the effect: `git worktree list --porcelain` and `git status --porcelain`, each
@@ -760,7 +760,7 @@ T-078.3:
     output:
       each_run:
         exit: 1
-        stdout: "E-001: resolution is not one of the four forms\n"
+        stdout: "E-001: resolution is not one of the five forms\n"
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
@@ -1512,6 +1512,35 @@ T-078.25:
       each_run:
         exit: 0
         stdout: "skipped: E-001: resolved by an environment run\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-078.26:
+  ac: AC-078.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RE]
+    resolution: "trace, PRD 1.0.0, fixed in 0000000"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "a trace fix has no level, so no level check is made; 0000000 names no commit"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: 0000000 names no commit\n"
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
@@ -2442,7 +2471,7 @@ T-081.6:
     output:
       each_run:
         exit: 1
-        stdout: "errors.md: E-001: resolution is not one of the four forms\n"
+        stdout: "errors.md: E-001: resolution is not one of the five forms\n"
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
@@ -3016,6 +3045,628 @@ T-081.26:
         stdout_contains:
         - "`-, PRD <X.Y.Z>, CI run <url>` (environment, standard)"
         - "`<T-id or ->, PRD <X.Y.Z>, run <run id>`"
+        - "`fixed in <commit>, red run <test id> [<level>]` (code bug)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-322.1:
+  ac: AC-322.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "RRS commits a test that cites T-006.9, which the scratch PRD does not hold, and RRM the removal round that deletes it: trace prints the stale citation on <removal>^ and passes on <removal>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001 resolved code bug\n"
+        stderr: ""
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is the text files.ledger_open with its line `Resolution: -` replaced by the line `Resolution: trace, PRD 1.0.0, fixed in <removal>`, every other line as it was"
+    - "`git worktree list --porcelain` in <tmp>/repo prints the same text just before and just after run_1, and <tmp>/scratch holds no entry after run_1"
+    errors: []
+    leaks: none
+
+T-322.2:
+  ac: AC-322.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0 --t T-006.1
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0 --not-a-defect gone
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal>
+    - python ERROR resolve docs/prd/orders E-001 --trace --version 1.0.0
+    - python ERROR resolve docs/prd/orders E-001 --trace --red-run tests/test_stale.py --commit <removal> --level integration
+    note: "the last run gives --red-run its --commit and --level and no --version, so AC-080.2 does not apply and the --trace line is printed"
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --trace takes --commit and --version, and no --t, --run, --red-run, --level, --ci-run or --not-a-defect\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-322.3:
+  ac: AC-322.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --level integration --commit <removal> --version 1.0.0
+    - python ERROR resolve docs/prd/orders E-001 --trace --ci-run https://ci.example.com/orders/runs/42 --commit <removal> --version 1.0.0
+    note: "--level without --red-run is AC-080.2's, and --ci-run with --commit is AC-081.7's; each comes before the --trace line"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --red-run takes --commit and --level, and no --t, --version, --run or --not-a-defect\n"
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --ci-run takes --version, and no --t, --commit, --run, --red-run, --level or --not-a-defect\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-322.4:
+  ac: AC-322.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit ABCDEF1 --version 1.0.0
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: commit must be 7 to 40 lowercase hex digits; got 'ABCDEF1'\n"
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: version must be X.Y.Z; got '1.0'\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-322.5:
+  ac: AC-322.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-009 --trace --commit <removal> --version 1.0.0
+    note: "files.ledger_open holds E-001 and no E-009"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-009 is not an entry\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-322.6:
+  ac: AC-322.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RP]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "files.ledger_proposed's E-001 is proposed and not confirmed"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is not confirmed\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_proposed"
+    errors: []
+    leaks: none
+
+T-322.7:
+  ac: AC-322.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RE]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is already resolved\n"
+    effects:
+    - "docs/prd/orders/errors.md holds the same bytes just before and just after run_1"
+    errors: []
+    leaks: none
+
+T-322.8:
+  ac: AC-322.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RG]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "files.ledger_spec's E-001 is a confirmed spec gap"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is classed spec gap; a trace fix resolves a code bug only\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_spec"
+    errors: []
+    leaks: none
+
+T-322.9:
+  ac: AC-322.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRX, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "RRX's commit deletes the stale test and also changes src/calc.py, which git diff --name-only lists first; trace alone would pass on it"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: <removal> changes src/calc.py, which lies under no test root; a trace fix changes tests only\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-322.10:
+  ac: AC-322.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRT, RRM, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "RRT commits the stale test twice, as tests/test_stale.py and tests/test_old.py; RRM deletes only the first, so trace still prints the second's stale citation on <removal>"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001: trace fails on <removal>: tests/test_old.py:1: test-cites-live: cites T-006.9, which does not exist in the PRD\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    - "`git worktree list --porcelain` in <tmp>/repo prints the same text just before and just after run_1, and <tmp>/scratch holds no entry after run_1"
+    errors: []
+    leaks: none
+
+T-322.11:
+  ac: AC-322.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RL, RRL, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "RRL's commit deletes tests/test_later.py, which cites nothing: trace passes on <removal>^ and on <removal>"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001: trace finds no stale citation on <removal>^; <removal> did not turn it green\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-322.12:
+  ac: AC-322.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRX, RG]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --trace --commit <removal> --version 1.0.0
+    note: "a spec gap whose commit also changes src/calc.py: the class is refused before the paths"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is classed spec gap; a trace fix resolves a code bug only\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte files.ledger_spec"
+    errors: []
+    leaks: none
+
+T-322.13:
+  ac: AC-322.8
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RE]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: trace fails on <removal>^ and passes on <removal>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.14:
+  ac: AC-322.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RE, RRW]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "RRW leaves the stale test uncommitted at tests/test_wip.py: trace on the working tree would print it, but each trace run takes its tree as committed"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: trace fails on <removal>^ and passes on <removal>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.15:
+  ac: AC-322.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRT, RRM, RE]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "the removal leaves tests/test_old.py, which still cites T-006.9"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: trace fails on <removal>: tests/test_old.py:1: test-cites-live: cites T-006.9, which does not exist in the PRD\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.16:
+  ac: AC-322.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RL, RRL, RE]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "the commit deletes a test that cites nothing: trace passes on both trees"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: trace finds no stale citation on <removal>^; <removal> did not turn it green\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.17:
+  ac: AC-322.10
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RE]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001 --json
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          subject: trace
+          reason: null
+          findings: []
+          runs.0.commit: "FULL(removal^)"
+          runs.0.when: before
+          runs.0.argument: docs/prd/orders
+          runs.0.exit: 1
+          runs.0.timed_out: false
+          runs.1.commit: "FULL(removal)"
+          runs.1.when: after
+          runs.1.argument: docs/prd/orders
+          runs.1.exit: 0
+          runs.1.timed_out: false
+        stderr: ""
+      relations:
+      - "the list at the key `runs` of run_1's document holds exactly two entries"
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.18:
+  ac: AC-322.11
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRM, RK, RE]
+    resolution: "trace, PRD 1.0.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR check docs/prd/orders start..HEAD
+    note: "a code bug; 1.0.0 has a changelog row; <removal> is an ancestor of HEAD and changes only tests/test_stale.py"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.19:
+  ac: AC-322.11
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RK, REC]
+    resolution: "trace, PRD 2.0.0, fixed in 0000000"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR check docs/prd/orders start..HEAD
+    note: "files.ledger_ci's E-001 is an environment entry; 0000000 names no commit, so there are no paths to check; the scratch PRD's version at HEAD is 1.0.0"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "errors.md: E-001: a trace fix resolves a code bug only\nerrors.md: E-001: commit 0000000 is not an ancestor of HEAD\nerrors.md: E-001: PRD 2.0.0 is above the PRD version 1.0.0\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.20:
+  ac: AC-322.11
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RRS, RRX, RK, RE]
+    resolution: "trace, PRD 0.9.0, fixed in <removal>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR check docs/prd/orders start..HEAD
+    note: "a code bug; the scratch PRD's section 14 has the one row 1.0.0; <removal> also changes src/calc.py"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "errors.md: E-001: PRD 0.9.0 has no changelog row\nerrors.md: E-001: commit <removal> changes src/calc.py, which lies under no test root\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-322.21:
+  ac: AC-322.12
+  level: integration
+  target: "cli:prd_help"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: "<tmp>"
+    runs:
+    - python HELP --key kind.E
+    note: "no step and no repository; PRD_HELP_FILE unset: the shipped catalogue"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        stdout_contains:
+        - "`trace, PRD <X.Y.Z>, fixed in <commit>` (code bug)"
+        - "`-, PRD <X.Y.Z>, CI run <url>` (environment, standard)"
         - "`fixed in <commit>, red run <test id> [<level>]` (code bug)"
     effects: []
     errors: []
