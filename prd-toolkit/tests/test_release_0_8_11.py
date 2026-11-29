@@ -1,4 +1,5 @@
-"""Pins for the 0.8.11 release: the version, the README's Practices section and the changelog entry."""
+"""Pins for the 0.8.11 release: the version and the changelog entry; the README's Practices section moved to the docs
+site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
@@ -36,20 +38,8 @@ def test_readme_counts_what_the_plugin_holds():
         assert f"`/prd-toolkit:{name}" in table, name
 
 
-def test_readme_has_the_practices_section():
-    heads = re.findall(r"(?m)^## (.+)$", README)
-    assert heads.index("Practices") == heads.index("Status") + 1
-    a = README.index("\n## Practices\n")
-    s = flat(README[a:README.index("\n## ", a + 1)])
-    for needle in ("practices.md", "`S-nn`", "`P-nn`", "approved", "declined", "proposed", ".prd-toolkit/prd practices docs/prd/<slug>",
-                   "--paths", "--json", '{"interface": 1, "kind": "practices", "sources": [', "/prd-toolkit:prd-practices",
-                   "`practices`", "`P-nn: followed`", "`P-nn: not followed (<why>)`", "sources", "before 0.8.11"):
-        assert needle in s, needle
-
-
 def test_changelog_entry():
-    a = README.index("\n## Changelog\n")
-    c = README[a:README.index("\n## ", a + 1)]
+    c = CHANGELOG
     e = flat(c[c.index("- **0.8.11:**"):c.index("- **0.8.10:**")])
     for needle in ("practices.md", "prd practices", "/prd-toolkit:prd-practices", "41", "7.0.0", "**Upgrade:**",
                    "hooks install docs/prd/<slug>", "**Known limits:**", "E-022", "**Evals and proof:**"):

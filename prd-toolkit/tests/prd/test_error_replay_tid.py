@@ -111,3 +111,25 @@ def test_uncommitted_resolution_takes_head_tests(case):
     res = case.run(REPLAY)
     case.expect(res, exit=0, stdout=HOLDS, stderr="")
     assert_left_as_it_was(res)
+
+
+@given("R0", "R2T", "R2F", "R2U", "R2G", "RE", resolution=FIX)
+def test_proof_commit_skips_a_tagged_fix(case):
+    """@prd T-076.10"""
+    # The fix commit tags T-006.1 known-failing, so the proof commit is the commit un-mark; the resolving
+    # commit's tests (fix 2) would fail on <fix>, whose mean is still wrong.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "runs.0.argument": "tests/test_two.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_two.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+    })
+    assert_left_as_it_was(run_2)

@@ -138,17 +138,34 @@ T-270.2:
 T-270.3:
   ac: AC-270.3
   level: integration
-  target: "code:prd-toolkit/README.md"
+  target: "code:prd-toolkit/CHANGELOG.md"
   environment: local
   identity: none
   preconditions: []
   input:
-    read: "the lines of section Changelog of PREADME that match ^- \\*\\*([0-9]+)\\.([0-9]+)\\.([0-9]+):\\*\\*, in file order, and <v>"
+    read: "the lines of <repo>/prd-toolkit/CHANGELOG.md that match ^- \\*\\*([0-9]+)\\.([0-9]+)\\.([0-9]+):\\*\\*, in file order, and <v>"
   expect:
     output:
       first_version: "<v>"
       order: "each line's version tuple is greater than the next line's"
       last_version: "0.1.0"
+    effects: []
+    errors: []
+    leaks: none
+
+T-270.4:
+  ac: AC-270.3
+  level: unit
+  target: "code:prd-toolkit/CHANGELOG.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "every unit test under prd-toolkit/tests/ (outside tests/prd/) that checks a release's changelog entry, such as each tests/test_release_<version>.py"
+  expect:
+    output:
+      reads: "the entry from prd-toolkit/CHANGELOG.md, found by its line that starts with - **<version>:**, and never from a section of prd-toolkit/README.md"
+      entry_text: "the same entry text the test checked before the changelog moved (CS-001)"
     effects: []
     errors: []
     leaks: none
@@ -212,7 +229,7 @@ T-272.1:
   input:
     command: "python <repo>/prd-toolkit/scripts/prd_lint.py --list-rules"
     cwd: "<tmp>"
-    read: "flat(PLUGIN[\"description\"]), flat(intro of PREADME), flat(intro of RREADME), flat(RREADME), flat(section Lint CLI of PREADME): every text flattened, as AC-272.1 says"
+    read: "flat(PLUGIN[\"description\"]), flat(intro of PREADME), flat(intro of RREADME), flat(RREADME): every text flattened, as AC-272.1 says"
   expect:
     output:
       exit: 0
@@ -221,7 +238,6 @@ T-272.1:
       preadme_intro_holds: "a 41-rule linter"
       rreadme_intro_holds: "a 41-rule linter"
       rreadme_holds: "checks 41 rules"
-      preadme_lint_cli_holds: "prints the 41 rules"
     effects: []
     errors: []
     leaks: none
@@ -342,6 +358,56 @@ T-273.7:
   expect:
     output:
       holds: ["the main skills", "the plugin README lists all eleven", "](./prd-toolkit/README.md"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-273.8:
+  ac: AC-273.8
+  level: integration
+  target: "code:prd-toolkit/README.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "the lines of PREADME that start with \"## \", each with its line ending removed, in file order; and the intro of PREADME"
+  expect:
+    output:
+      heading_lines: ["## Install", "## Commands and skills", "## Tests and evals", "## License", "## Credits"]
+      intro_holds: ["](https://prdanvil.com/prd-toolkit/docs/)", "](./CHANGELOG.md)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-273.9:
+  ac: AC-273.9
+  level: integration
+  target: "code:prd-toolkit/README.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "the fenced blocks of PREADME that lie inside section Install of PREADME"
+  expect:
+    output:
+      one_block_has_a_line_holding: "prd_hooks.py install docs/prd/<slug>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-273.10:
+  ac: AC-273.8
+  level: unit
+  target: "code:prd-toolkit/README.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "every unit test under prd-toolkit/tests/ (outside tests/prd/) that reads a section of prd-toolkit/README.md, its intro or its whole text"
+  expect:
+    output:
+      sections_read: "only Install, Commands and skills, Tests and evals, License and Credits, and the intro"
+      removed: "each check of the text of a guide section that left the README (The prd command to the Known limits sections, Assumption status, CLAUDE.md block, READMEs and the Overview tab, Folder layout) is removed with the section, since that text is the docs site's and prdanvil-com tests it (CS-001)"
     effects: []
     errors: []
     leaks: none

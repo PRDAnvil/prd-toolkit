@@ -1,5 +1,6 @@
-"""Pins for the 0.8.15 release, an error class settled on a run: the version, the README sections for the
-explanation, the sixth class, `reopen` and the card's question answer, and the changelog entry."""
+"""Pins for the 0.8.15 release, an error class settled on a run: the version and the changelog entry; the README
+sections for the explanation, the sixth class, `reopen` and the card's question answer moved to the docs site
+(CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -7,19 +8,15 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
     return " ".join(s.split())
 
 
-def section(title: str) -> str:
-    a = README.index(f"\n## {title}\n")
-    return README[a:README.index("\n## ", a + 1)]
-
-
 def entry(version: str, before: str) -> str:
-    c = section("Changelog")
+    c = CHANGELOG
     return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
 
 
@@ -40,39 +37,6 @@ def test_the_plugin_holds_what_it_held():
     skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
     assert len(skills) == 11 and len(commands) == 12
-
-
-def test_readme_the_loop_rests_on_a_run():
-    s = flat(section("Handling errors"))
-    for needle in ("A code reading is not a reproduction", "`propose --class unclassified`",
-                   "or since 0.8.15 `not a defect`", "with `--explanation`",
-                   "A reply that doubts or asks is not a confirmation",
-                   '[--explanation "<plain words>"]',
-                   '.prd-toolkit/prd error reopen docs/prd/<slug> E-nnn --reason "<why>"'):
-        assert needle in s, needle
-
-
-def test_readme_a_class_settled_on_a_run():
-    s = flat(section("Handling errors"))
-    for needle in ("**A class settled on a run (0.8.15).**",
-                   "`Reopened: 2026-11-23, \"the reply was unsure\"; was Confirmed: 2026-11-22, \"I guess, sure?\"`",
-                   "`E-001 proposed code bug`", "`refused: E-001 is not confirmed`", "`refused: E-001 is resolved`",
-                   "`prd_error: the reason is empty`", "`Reopened: changed`", "`Reopened: added without its Confirmed:`",
-                   "`E-001: Reopened: must be '<YYYY-MM-DD>, \"<reason>\"; was Confirmed: <YYYY-MM-DD>, \"<reply>\"'`",
-                   "environment, standard, not a defect, unclassified", "`resolve --not-a-defect`",
-                   "prints `E-nnn unclassified` and opens no `error-class` gate",
-                   "never resolved by a commit made without it",
-                   "since 0.8.15 they skip `Reopened:` lines too"):
-        assert needle in s, needle
-
-
-def test_readme_the_question_on_an_error_card():
-    s = flat(section("Decision inbox"))
-    for needle in ("**A question on an error card (0.8.15).**", "Ask a question", "`choice` `question`",
-                   "writes nothing to `errors.md` and commits nothing",
-                   "`prd gates answer <prd_dir> error-class:E-nnn --choice question --reply '<words>'`",
-                   "`recorded a question for error-class:E-nnn`", "behind a disclosure"):
-        assert needle in s, needle
 
 
 def test_changelog_entry():

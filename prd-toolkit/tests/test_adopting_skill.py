@@ -653,8 +653,6 @@ def test_0821_the_headless_owner_case_grades_the_owner_field_not_the_question():
     assert "Quillon'" in head and "flags: m" in head and "match: not_contains" in head
     assert (g / "owner-is-a-marker.md").exists()
     assert not list(g.glob("no-*-owner.md"))  # a §13 question may name the note's claim (Memory section)
-    assert "an `E-nnn` Diagnosis or a §13 question that paraphrases it" in " ".join(
-        (ROOT / "README.md").read_text(encoding="utf-8").split())
 
 
 def grader_regex(case: str, name: str):
@@ -729,12 +727,6 @@ def test_0821_the_changelog_says_the_owner_is_never_written_into_owner():
 HOME_PLACE = "`$HOME/.claude/projects/<the repository root, each non-alphanumeric as ->/memory/`"
 
 
-def memory_paragraph() -> str:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    a = readme.index("Adoption also reads the owner's Claude Code memory")
-    return readme[a:readme.index("\n\n", a)]
-
-
 def test_0822_where_says_the_folder_names_can_match_not_always():
     m = section(SKILL, "## Memory")
     assert "the directories differ whenever the session has its own config directory, even when the folder names match" in m
@@ -743,13 +735,8 @@ def test_0822_where_says_the_folder_names_can_match_not_always():
     assert "Skip it only when the full paths are identical" in m
 
 
-def test_0822_the_readme_names_the_second_place_as_the_skill_does():
-    assert HOME_PLACE in SKILL.read_text(encoding="utf-8")
-    p = memory_paragraph()
-    assert HOME_PLACE in p
-    assert "when that is another directory" not in " ".join(p.split())
-    assert "unless it is the same directory" in " ".join(p.split())
-    assert max(len(line) for line in p.splitlines()) <= 100
+def test_0822_the_skill_names_the_second_place():
+    assert HOME_PLACE in SKILL.read_text(encoding="utf-8")   # the README's adoption section moved to the docs site (CS-001)
 
 
 def test_0822_the_home_place_grader_says_what_it_cannot_see():

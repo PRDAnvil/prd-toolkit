@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 COMMANDS = ("new", "adopt", "change-set", "change", "build", "error", "deploy", "status", "context", "publish")
 BARE = re.compile(r"(?<![:A-Za-z0-9_-])/prd-(" + "|".join(COMMANDS) + r")\b")
 # What the plugin writes or tells a reader to type. Past records keep their words: the evals' baselines and
@@ -21,8 +22,7 @@ def flat(s: str) -> str:
 
 
 def entry(ver: str, nxt: str) -> str:
-    a = README.index("\n## Changelog\n")
-    c = README[a:README.index("\n## ", a + 1)]
+    c = CHANGELOG
     return c[c.index(f"- **{ver}:**"):c.index(f"- **{nxt}:**")]
 
 

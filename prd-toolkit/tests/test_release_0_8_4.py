@@ -1,4 +1,5 @@
-"""Pins for the 0.8.4 release text: versions, the README's part on the PRD READMEs and the Overview tab, the upgrade note and the changelog entry."""
+"""Pins for the 0.8.4 release text: versions and the changelog entry; the README's part on the PRD READMEs and the
+Overview tab, its testing guide and its 0.8.4 limits moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 SPEC_REL = "docs/superpowers/specs/2026-11-04-prd-toolkit-0.8.4-prd-readmes-design.md"
 
 
@@ -13,15 +15,8 @@ def flat(s: str) -> str:
     return " ".join(s.split())
 
 
-def section(text: str, title: str) -> str:
-    assert text.count(f"\n## {title}\n") == 1, title
-    a = text.index(f"\n## {title}\n") + 1
-    b = text.find("\n## ", a + 1)
-    return text[a:b if b > 0 else len(text)]
-
-
 def entry() -> str:
-    c = section(README, "Changelog")
+    c = CHANGELOG
     assert c.index("- **0.8.4:**") < c.index("- **0.8.3:**")
     return flat(c[c.index("- **0.8.4:**"):c.index("- **0.8.3:**")])
 
@@ -32,30 +27,8 @@ def test_versions():
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [p["version"] for p in market["plugins"] if p["name"] == "prd-toolkit"] == [plugin["version"]]
     assert re.search(r"Version \d+\.\d+\.\d+\.", README)
-    assert f"`{SPEC_REL}`" in README and (REPO / SPEC_REL).is_file()
+    assert f"`{SPEC_REL}`" in CHANGELOG and (REPO / SPEC_REL).is_file()
     assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == plugin["version"]
-
-
-def test_readme_part_names_the_readmes_and_the_tab():
-    s = flat(section(README, "READMEs and the Overview tab"))
-    for needle in ("docs/prd/<slug>/README.md", "docs/prd/README.md", "<!-- prd-toolkit:start -->",
-                   "<!-- prd-toolkit:end -->", "prd_block.py", "check --ci", "stale: <file>; run prd_block.py docs/prd/<slug>",
-                   "Overview", "Principles:", "Getting started:", "optional", "never edited by hand",
-                   "CLAUDE.md", "prd_hooks.py install"):
-        assert needle in s, needle
-
-
-def test_upgrade_watch_item_and_known_limit():
-    s = flat(section(README, "READMEs and the Overview tab"))
-    assert "hand-edited" in s and "fails `check --ci` until" in s
-    k = flat(section(README, "Known limits (0.8.4)"))
-    assert "Two branches" in k and "prd_block.py" in k
-    assert README.index("## Known limits (0.8.4)") < README.index("## Known limits (0.8.2)")
-
-
-def test_guard_list_names_the_checked_grep():
-    t = flat(section(README, "Testing from the PRD"))
-    assert "a checked `grep`" in t and "`ls`, `mkdir`" in t
 
 
 def test_changelog_entry():
@@ -77,5 +50,5 @@ def test_changelog_entry():
         "PR #18", "5.0.0", "first ships to installs in 0.8.4",  # 10
     ):
         assert needle in e, needle
-    assert "The fixes from the 0.8.2 proof" in flat(section(README, "Changelog"))  # the 0.8.3 entry stays
-    assert "a directory or broken link named `<name>.yaml`" in flat(section(README, "Changelog"))
+    assert "The fixes from the 0.8.2 proof" in flat(CHANGELOG)  # the 0.8.3 entry stays
+    assert "a directory or broken link named `<name>.yaml`" in flat(CHANGELOG)

@@ -307,7 +307,7 @@ prd_change:
     pack_refusals: "pack: <v> is not a version X.Y.Z (exit 2) | refused: no Pack: or Target: pack line names <name> | the lines naming <name> disagree on its version or source | every line naming <name> already names <X.Y.Z> | <rel> has uncommitted changes; commit or set them aside first | <the resolver's message> (FR-261)"
     approve_line: "stdout: approved <folder name> <version> <short sha> (FR-263)"
     approve_json: '{"interface": 1, "kind": "change.approve", "commit": <full sha>} (FR-263)'
-    approve_refusals: "refused: the owner's reply is empty | the dry-run record is pending; give the record or \"no dry run (<why>)\" | the dry-run record must be one non-empty line without | | there is no .prd-review.json; run the review first | .prd-review.json is not valid JSON | the review is not ready[: <blockers>] | the PRD changed after its review; review it again | lint exits <code>; fix it first | the change adds or revises a non-unit test (<T-ids>) and has no dry-run record | a first approval is authoring's, not a change's | the last §14 row is not recorded and pending; run record first | CLAUDE.md has uncommitted changes; commit or set them aside first | git add failed: <msg> | git commit failed: <msg> (FR-262, FR-263)"
+    approve_refusals: "refused: the owner's reply is empty | the dry-run record is pending; give the record or \"no dry run (<why>)\" | the dry-run record must be one non-empty line without | | there is no .prd-review.json; run the review first | .prd-review.json is not valid JSON | the review is not ready[: <blockers>] | the PRD changed after its review; review it again | lint exits <code>; fix it first | the change adds or revises a non-unit test (<T-ids>) and has no dry-run record | a first approval is authoring's, not a change's | the last §14 row is not recorded and pending; run record first | CLAUDE.md has uncommitted changes; commit or set them aside first | <CI file> has uncommitted changes; commit or set them aside first | git add failed: <msg> | git commit failed: <msg> (FR-262, FR-263)"
     approve_refs_usage: "stderr: approve: --refs must be one line (FR-263)"
     approve_commit: "docs(prd): approve <folder name> <version>, blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
   exit_codes:
@@ -796,3 +796,25 @@ prd_edit_hook:
   exit_codes:
     0: "every run with post or stop, whatever it printed (FR-278, FR-279)"
     2: "no argument, or one other than post and stop (FR-280)"
+site_docs:
+  # The repository script scripts/site_docs.py (area site-docs): it writes the docs site's reference pages into a
+  # PRDAnvil/prdanvil_com checkout. It is not shipped in the plugin, not vendored and no command of the prd dispatcher.
+  invocation: "uv run --script scripts/site_docs.py [--site PATH] [--check] (FR-313)"
+  arguments:
+    "--site PATH": "the site checkout, resolved against the working directory; omitted, <repo>/../prdanvil_com (FR-313)"
+    "--check": "write nothing; name each page that is missing or differs (FR-315)"
+    "-h, --help": "print the usage to stdout (FR-313)"
+  pages: "reference/cli.md, reference/settings.md, reference/error-codes.md, reference/prd-fields.md, reference/lint-rules.md, reference/prd-format.md, reference/contract-types.md and whats-new.md under <site>/docs-site/src/content/docs, in that order (FR-314)"
+  output:
+    wrote: "stdout: wrote docs-site/src/content/docs/<page>, one line per page written, in the pages' order (FR-314)"
+    missing: "stdout, --check: missing docs-site/src/content/docs/<page> (FR-315)"
+    differs: "stdout, --check: differs docs-site/src/content/docs/<page> (FR-315)"
+    no_site: "stderr: site_docs: <docs>: not a folder; clone PRDAnvil/prdanvil_com beside this repository or pass --site (FR-313)"
+    bad_source: "stderr: site_docs: <source>: not found | not UTF-8 | not YAML | not a mapping (FR-321)"
+    help_failed: "stderr: site_docs: prd-toolkit/scripts/prd_help.py --json: exited <n> | printed no catalogue (FR-321)"
+    no_changelog: "stderr: site_docs: prd-toolkit/CHANGELOG.md: no version entry (FR-321)"
+    usage: "stderr: argparse's usage, its first line starting usage: site_docs.py, then site_docs.py: error: <argparse message> (FR-313)"
+  exit_codes:
+    0: "pages written or already current; --check with every page current; --help (FR-314, FR-315, FR-313)"
+    1: "--check with a page missing or differing (FR-315)"
+    2: "no site folder, a source that cannot be read, a failed help run, a changelog with no version entry, or a usage error (FR-313, FR-321)"

@@ -1156,3 +1156,237 @@ Explanation: I ran the release test for the plugin README's links to the design 
 Diagnosis: Run at 3e9bd32: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_release_readmes.py tests/prd/test_release_prd_function.py --runxfail --tb=line -rf`. T-276.2 (`test_one_spec_link`) expected the link targets that start with `../docs/superpowers/specs/` to be `[../docs/superpowers/specs/]` and printed `assert [../docs/superpowers/specs/2026-10-29-prd-toolkit-design.md, ...] == [../docs/superpowers/specs/]` with `Left contains 27 more items`. AC-276.2: `The plugin README prd-toolkit/README.md shall hold exactly one Markdown link whose target starts with ../docs/superpowers/specs/, and that target shall be ../docs/superpowers/specs/`. Root cause: `prd-toolkit/README.md:11` to 31 and the changelog entries link each release's spec file (`grep -c` of the prefix prints 28); unit tests such as `tests/test_release_0_5.py` pin some of those links.
 Resolution: T-276.2 [integration], PRD 13.1.0, fixed in 07792ba
 Recurrence of: -
+
+### E-093 a PRD change that adds an enforced section 5 standards row leaves the generated CI workflow stale, and neither the change procedure nor `prd change approve` catches it before the push
+Detected: 2026-11-26, user report (/prd-toolkit:prd-error), PR #80
+Classification: spec gap
+Confirmed: 2026-11-26, "Confirm the class (form)"
+Touches: FR-262, FR-263
+URL: https://github.com/PRDAnvil/prd-toolkit/actions/runs/45910377365/job/140217032152
+Evidence: Owner's report (2026-11-26), after PR #80 (PRD 13.3.0, release-area practices):
+  The change added an enforced section 5 standards row for .claude-plugin/marketplace.json.
+  prd change approve committed c4b77f9 (docs(prd): approve prd-toolkit 13.3.0) with lint exit 0.
+  On PR #80, CI job prd-lint failed on its second step, sh .prd-toolkit/prd hooks check --ci docs/prd/prd-toolkit:
+  stale: .github/workflows/prd-toolkit.yml: re-run prd_hooks.py ci --github --force
+  Regenerating added a standards-2 job (plugin validate . on .claude-plugin/marketplace.json); fixed by b76a27b.
+  changing-prds step 5's close says a generated CI include is stale when the change touched testing.md or operations.md;
+  it does not name a section 5 standards row, and neither lint nor approve reported the stale workflow before the push.
+Explanation: In a copy of the repository at the approval commit of PRD 13.3.0, the PRD lint CI runs passed, but the CI staleness check CI also runs said the generated workflow was stale and failed. On that same tree the approval command had approved the change without a word, and the change procedure only says to regenerate the workflow when testing.md or operations.md changed, so the stale file reached the pull request and failed its merge gate. The PRD lists every check the approval makes (the reply, the review, lint, the dry-run record, the pending row and CLAUDE.md) and says nothing about the generated CI files, so the code does what the PRD says and the PRD is silent: a spec gap, not a code bug. The question for you: do you want the approval to bring the generated CI files up to date itself and commit them with the approval, as it already does for the CLAUDE.md block, or to refuse while they are stale and name the command that regenerates them, or only the change skill told to run the staleness check before asking for approval? The first two are a PRD change to FR-262 or FR-263, built in the change area; the third changes only the skill text, which no adopted area covers.
+Diagnosis: Probe in a scratch clone at c4b77f9 (docs(prd): approve prd-toolkit 13.3.0): `sh .prd-toolkit/prd lint --ci docs/prd/prd-toolkit` printed nothing, `lint-exit=0`; `sh .prd-toolkit/prd hooks check --ci docs/prd/prd-toolkit` printed `stale: .github/workflows/prd-toolkit.yml: re-run prd_hooks.py ci --github --force`, `check-ci-exit=1`. On the same tree, uncommitted, `prd change approve docs/prd/prd-toolkit --reply Approved --dry-run no dry run (wording only)` printed `approved prd-toolkit 13.3.0 c4b77f9` and exit 0. Root cause: the 13.3.0 change added the enforced section 5 row for `.claude-plugin/marketplace.json`, and `prd_hooks.py ci` writes one standards-N job per enforced row, so the workflow needed a standards-2 job (b76a27b added it). FR-262 lists the checks approve makes, AC-262.1 to AC-262.7 and AC-262.8 `shall run the checks of AC-262.1 to AC-262.7 in that order before it writes anything`; none names the generated CI files, and FR-263 AC-263.3 stages the PRD folder, the README, CLAUDE.md and vendored packs but no CI file. Sections searched and silent on CI staleness at approval: FR-262, FR-263 (change area). The skill text changing-prds SKILL.md step 5 says `when the change touched testing.md or operations.md, a generated CI include is stale`, which leaves out a section 5 standards row; that file is in the skills area (not started), outside every adopted Boundary.
+Resolution: T-263.8 [integration], PRD 14.0.0, fixed in bbdec9e
+Recurrence of: -
+
+### E-094 test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real failed once under the parallel unit run and passed alone
+Detected: 2026-11-26, unit harness run, 0.8.23 release tree (fix/ci-stale-standards)
+Classification: unclassified
+Evidence: Seen 2026-11-27 on branch fix/ci-stale-standards (the 0.8.23 release tree), by the unit Levels harness command:
+  uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
+    run 1 (before the 0.8.23 edits, at 77c0997): 4123 passed, 1 skipped
+    run 2 (with the 0.8.23 edits): FAILED tests/test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real
+        1 failed, 4126 passed, 1 skipped in 302.37s
+  The same test alone, right after run 2:
+  uv run --directory prd-toolkit pytest -q "tests/test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real"
+    1 passed in 2.13s
+  The failure's own traceback was not kept (the run's output was cut to its last lines).
+Diagnosis: not reproduced: on HEAD 7f38c23 (0.8.24), `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` printed `106 passed in 16.79s`, and the full unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` printed `4132 passed, 1 skipped in 290.34s`, the test passing in both; the one failure (run 2 of 2026-11-27) kept no traceback, so which of its two assertions failed (the publish exit and stderr, or the count of drawn diagrams) is unknown; what would reproduce it is the failure output of the next run where it fails, kept whole (the run written to a file, never cut to its tail)
+Resolution: -
+Recurrence of: -
+
+### E-095 The prd-status command says exit 2 means a wrong path with nothing printed, but prd status also exits 2 with output and for other causes
+Detected: 2026-11-27, adoption extract of commands (prd-toolkit/commands/prd-status.md:37 @2b082aa)
+Classification: code bug
+Confirmed: 2026-11-27, "Confirm the class (form)"
+Touches: FR-283
+Explanation: I ran prd status two ways. With --json on a wrong path it exited 2 and still printed a JSON error document; on an unmigrated PRD at the right path it exited 2 with a message to move the adoption map. The PRD says the prd-status command should tell the agent, on exit 2, to read what was printed and act on its cause: a wrong path, an unmigrated PRD or an internal error. The command instead says nothing was printed and the path is wrong, so an agent keeps "fixing" a correct path. This is a code bug, not an invalid requirement: you confirmed the intended sentence at adoption, and the command file is what falls short of it.
+Diagnosis: AC-283.4 says: "When the prd-status command runs, its instructions shall tell the agent, on `prd-status-exit=2`, to read what the script printed and act on its cause: a wrong path (fix the path), an unmigrated PRD or an internal error; and shall not say that nothing was printed (E-095)." Step 4 of prd-toolkit/commands/prd-status.md says `On prd-status-exit=2, the call was wrong and nothing printed: fix the path.` Runs on HEAD ef6ef52: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_commands_status.py` reported T-283.4 XFAIL `known failure seen: flat(STEP(prd-status, 4)) holds the call was wrong and nothing printed: fix the path`. In a scratch clone, `.prd-toolkit/prd status docs/prd/nope --json` printed `{"interface": 1, "kind": "status", "error": "…/docs/prd/nope: no prd.md"}` and exited `2` (expected per AC-283.4: output to read); with adoption.md removed and a table in section 8, `.prd-toolkit/prd status docs/prd/prd-toolkit` printed `prd_status: …/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; …` and exited `2` on the right path. prd_status.py also exits 2 on `internal error` (its catch-all). Root cause: the command file's step 4 sentence; the script is right.
+Resolution: T-283.4 [integration], PRD 14.1.0, fixed in c649a64
+Recurrence of: -
+
+### E-096 The prd-context command says exit 2 means the arguments were wrong, but prd context also exits 2 for an internal error or an unmigrated PRD
+Detected: 2026-11-27, adoption extract of commands (prd-toolkit/commands/prd-context.md:42 @2b082aa)
+Classification: code bug
+Confirmed: 2026-11-27, "Confirm the class (form)"
+Touches: FR-284
+Explanation: I ran prd context on an unmigrated PRD at the right path, with right arguments: it exited 2 with a message to move the adoption map. The PRD says the prd-context command should tell the agent, on exit 2, to read what was printed and act on its cause: wrong arguments, an unmigrated PRD or an internal error. The command instead says nothing was printed and the arguments are wrong, so an agent changes arguments that were never the problem. This is a code bug, not an invalid requirement: you confirmed the intended sentence at adoption, and the command file falls short of it. It is the same fault as E-095, in the sibling command.
+Diagnosis: AC-284.5 says: "When the prd-context command runs, its instructions shall tell the agent, on `prd-context-exit=2`, to read what the script printed and act on its cause: wrong arguments (fix them), an unmigrated PRD or an internal error; and shall not say that nothing was printed (E-096)." Step 5 of prd-toolkit/commands/prd-context.md says `On prd-context-exit=2, the call was wrong and nothing printed: fix the arguments.` Runs on HEAD ef6ef52: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_commands_context.py` reported T-284.5 XFAIL `known failure seen: flat(STEP(prd-context, 5)) holds the call was wrong and nothing printed: fix the arguments`. In a scratch clone with adoption.md removed and a table in section 8, `.prd-toolkit/prd context docs/prd/prd-toolkit --area commands` printed `prd_context: …/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; …` and exited `2`, its arguments right. prd_context.py also exits 2 on `prd_context: internal error: …` (its catch-all). Root cause: the command file's step 5 sentence; the script is right.
+Resolution: T-284.5 [integration], PRD 14.1.0, fixed in 695c7d9
+Recurrence of: -
+
+### E-097 The prd-context and prd-build commands send the agent to the repo pack to find an ID's area, but the repo pack lists no requirement IDs
+Detected: 2026-11-27, confirmation of FR-284 (Q-57; prd-toolkit/commands/prd-context.md:32 @2b082aa)
+Classification: code bug
+Confirmed: 2026-11-27, "Confirm the class (form)"
+Touches: FR-284, FR-288
+Explanation: I printed the repo pack, which prd-context and prd-build tell the agent to use to find an ID's area when no area is given: its 93 lines hold no requirement ID at all, so the area cannot be found there. Asking prd context for FR-283 with no area exits 2 with "--req needs --area". A search of the features files for the FR-283 heading found its area, commands, at once. The PRD says both commands should tell the agent to find the area from the features file that holds the ID's heading, or ask, and not name the repo pack. This is a code bug, not an invalid requirement: you chose that sentence when you answered Q-57, and the command files still send the agent to the repo pack.
+Diagnosis: AC-284.6 says: "When the prd-context command is given IDs and no area, its instructions shall tell the agent to find each ID's area from the `features/<area>.md` file that holds the ID's `### <ID>` heading, or to ask; and shall not name the repo pack as that source (E-097)." AC-288.7 says the same of prd-build. Step 2 of prd-toolkit/commands/prd-context.md and step 4 of prd-toolkit/commands/prd-build.md say `find the area each ID's block lives in from the repo pack, or ask`. Runs on HEAD ef6ef52: the pytest run of tests/prd/test_commands_context.py and tests/prd/test_commands_build.py reported T-284.6 and T-288.7 XFAIL `known failure seen: … holds find the area each ID's block lives in from the repo pack, or ask`. In a scratch clone, `.prd-toolkit/prd context docs/prd/prd-toolkit` printed 93 lines with `0` matching `(FR|NFR|UJ)-[0-9]` (its Areas line reads `- commands (adopted; Boundary: prd-toolkit/commands/**)`); `.prd-toolkit/prd context docs/prd/prd-toolkit --req FR-283` printed `prd_context: --req needs --area` and exited `2`; `grep -ln "^### FR-283 " docs/prd/prd-toolkit/features/*.md` printed `docs/prd/prd-toolkit/features/commands.md`. Root cause: the sentence in both command files.
+Resolution: T-284.6 [integration], PRD 14.1.0, fixed in 6138d21
+Recurrence of: -
+
+### E-098 The unit test test_command_maps_arguments asserts the prd-context exit-2 sentence that E-096 removed, so the fix fails the unit level
+Detected: 2026-11-27, build commands FR-284 --fixes E-096
+Classification: code bug
+Confirmed: 2026-11-27, "Confirm the class (form)"
+Touches: FR-284
+Evidence: Build commands FR-284 --fixes E-096, step 7 full run, unit level:
+  uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
+  FAILED tests/test_context_routing.py::test_command_maps_arguments - Assertion...
+  1 failed, 4135 passed, 1 skipped in 398.36s (0:06:38)
+  Run alone, uv run --directory prd-toolkit pytest -q tests/test_context_routing.py::test_command_maps_arguments:
+  >       assert "On `prd-context-exit=2`" in t and "nothing printed" in t
+  E       AssertionError: assert ('On `prd-context-exit=2`' in '--- description: Print the focused context pack for one PRD task (prd-toolkit) --- Print the prd-toolkit context pack... act on its cause: wrong arguments (fix them), an unmigrated PRD (the message says what to move) or an internal error.' and 'nothing printed' in '...')
+  tests/test_context_routing.py:79: AssertionError
+  The test cites no T-id.
+Explanation: I ran the unit tests after the E-096 fix: one failed, an old unit test that checks the words of the prd-context command. Its last check requires the exit-2 sentence to say "nothing printed", which is the exact wording E-096 removed. The PRD now says the command shall not say that nothing was printed. So the command is right and this one test still pins the old, wrong sentence. It is a code bug in the test, not in the command and not in the PRD. The test sits outside every adopted area, so the fix is mine to make: change that one check to look for the sentence the PRD asks for, with no check dropped, then prove it with a red run.
+Diagnosis: AC-284.5 says the prd-context command shall tell the agent, on `prd-context-exit=2`, to read what the script printed and act on its cause, "and shall not say that nothing was printed (E-096)". prd-toolkit/tests/test_context_routing.py:79 (test_command_maps_arguments, which cites no T-id) asserts `"On \`prd-context-exit=2\`" in t and "nothing printed" in t`. Run on 695c7d9 (the E-096 fix): `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` printed `1 failed, 4135 passed, 1 skipped`; alone, `uv run --directory prd-toolkit pytest -q tests/test_context_routing.py::test_command_maps_arguments` failed at line 79 with `AssertionError` on `nothing printed`. The file lies under no adopted Boundary of adoption.md (context covers only prd_context.py and prdlint/context.py). Root cause: the test pins the pre-E-096 wording; the faulty code is the test, and its fix replaces `"nothing printed" in t` with checks for the AC-284.5 wording (`read what the script printed`, `an unmigrated PRD`, `an internal error`).
+Resolution: fixed in 38d34f9e104efc74eb8d4fcb0646931c076ba358, red run prd-toolkit/tests/test_context_routing.py::test_command_maps_arguments [unit]
+Recurrence of: -
+
+### E-099 prd error replay runs every test of the file that cites the T-id, so an earlier fix cannot be proven once a later entry's regression test in the same file is un-marked
+Detected: 2026-11-27, prd error replay E-096 (/prd-toolkit:prd-error)
+Classification: invalid requirement
+Confirmed: 2026-11-28, "Confirm the class (form)"
+Touches: FR-076
+Evidence: On fix/commands-e095-e097, after the E-096 and E-097 fixes were built and verified:
+  .prd-toolkit/prd error resolve docs/prd/prd-toolkit E-096 --t T-284.5 --version 14.1.0 --commit 695c7d9 -> E-096 resolved code bug
+  .prd-toolkit/prd error replay docs/prd/prd-toolkit E-096 -> E-096: T-284.5 fails on 695c7d9: prd-toolkit/tests/prd/test_commands_context.py (exit 1)
+  At 695c7d9 the E-096 fix is in, so T-284.5's own test passes there; the same file also holds T-284.6 (E-097's regression test, un-marked later), which fails at 695c7d9 because E-097 was fixed afterwards in 6138d21.
+  The E-097 replay over the same file held: E-097: T-284.6 fails on 6138d21^ and passes on 6138d21.
+Explanation: I replayed E-096's fix in a scratch copy of the repository, as its close would. The replay failed: it says the fix commit still fails its test file. Then I ran that file test by test at the fix commit: E-096's own test passed, and the one failure was E-097's test, which sits in the same file and whose fix came one commit later. The PRD says the replay runs each test file that cites the T-id as a whole, before and after the fix, and fails the proof if the file fails after; it even notes that two entries whose tests share a file share one proof. The code does exactly that, so this is not a code bug. I propose invalid requirement: the rule makes a real fix unprovable whenever a later entry's test lands in the same file and is fixed by a later commit, and no allowed route then closes E-096 (resolving it with another commit to make the proof hold is forbidden). Do you want the replay to judge only the tests that cite the T-id, so each fix is proven on its own, or to keep whole-file runs, where E-096 stays open, or is closed as not a defect for the replay? The first makes it an invalid requirement, fixed in the PRD and then the code; the second makes it not a defect.
+Diagnosis: AC-076.1 says the replay `shall take as the cited files each file under a test root, in the resolving commit's tree, whose text cites the T-id, and shall make one run per cited file ... with the file's path from the repository root as its one argument`, and AC-076.3: `if a cited file fails on <sha>, it shall print the finding <E-id>: <T-id> fails on <sha>: <file>`; FR-076's Edge cases add `two entries whose tests share a file share one proof, since the proof is per file`. prdlint/errorreplay.py does this (_cited_files, then _runs with the whole file as argument). Runs, in a scratch clone of 3562438: `prd error resolve docs/prd/prd-toolkit E-096 --t T-284.5 --version 14.1.0 --commit 695c7d9` printed `E-096 resolved code bug`; `prd error replay docs/prd/prd-toolkit E-096 --json` exited 1 with `E-096: T-284.5 fails on 695c7d9: prd-toolkit/tests/prd/test_commands_context.py` (the file exit 1 on 6d83113 and exit 1 on 695c7d9). At 695c7d9 with the tests of 3562438, `uv run --project prd-toolkit pytest -q -p no:xdist -rA prd-toolkit/tests/prd/test_commands_context.py` printed `PASSED ...::test_context_step_5_reads_exit_2_by_cause` (T-284.5) and `FAILED ...::test_context_step_2_finds_area_from_features_file` (T-284.6, E-097, fixed later in 6138d21): `1 failed, 5 passed`. Root cause: the AC's unit of proof is the cited file, not the tests that cite the T-id, so a later entry's un-marked test in the same file fails the earlier fix's after-run. A per-test proof needs the One test command to take a test id (the red run already passes `the path or id its test ran with`) and a way to name the tests that cite the T-id.
+Resolution: T-076.10 [integration], PRD 15.0.0, fixed in 03467cc
+Recurrence of: -
+
+### E-100 The errors.md template's list of entry lines leaves out Reopened, URL and Explanation
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/errors.md:2 @ef6ef52)
+Classification: unclassified
+Touches: FR-301
+Diagnosis: read from the code, not reproduced: The comment on line 2 of the template gives the entry lines in order as Detected, Classification, Confirmed, Touches, Evidence, Diagnosis, Resolution, Recurrence of. The grammar it points to, prd-format.md:746-759, has three more optional lines: `Reopened:` before `Confirmed:`, `URL:` after `Touches:` and `Explanation:` before `Diagnosis:`. The comment dates from 4d75d2e (2026-11-01). `URL:` came in 5b01d52 (2026-11-16) and `Reopened:` and `Explanation:` in 3710578 (2026-11-23), and the template was never updated, so the comment is out of date with its own reference.
+Resolution: open, intended: The errors.md template's comment lists every entry line in grammar order, the optional Reopened, URL and Explanation lines included.
+Recurrence of: -
+
+### E-101 prd-format.md calls platform-word the one warn rule, but test-refs and judged-case also warn
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/prd-format.md:275 @ef6ef52)
+Classification: unclassified
+Touches: FR-307
+Diagnosis: read from the code, not reproduced: The Lint output section says "(`platform-word` is the one warn rule)". The same file at line 392 says a `known-failing:` case with no `symptom:` is a `test-refs` finding of severity warn. The lint code emits warn findings from test-refs (scripts/prdlint/rules/testcases.py:473) and from judged-case (testcases.py:385), not only from platform-word (rules/packs.py:40). The sentence came in 871889d (2026-11-03). The test-refs finding came in da9276f (2026-11-05) without the sentence being changed.
+Resolution: open, intended: The Lint output section names no single warn rule; it points to prd_lint.py --list-rules for each rule's severity.
+Recurrence of: -
+
+### E-102 test-levels.md says a case can carry six levels; the template and the grammar add smoke
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:3 @ef6ef52)
+Classification: unclassified
+Touches: FR-312
+Diagnosis: read from the code, not reproduced: test-levels.md:3 says "The six levels a test case can carry in `level:`", and that a level must be a row of the testing.md Levels table. The template's Levels table (templates/prd/testing.md:15) has a seventh row, `smoke`. prd-format.md:707 makes smoke an ordinary deploy-gate level whose cases are T-ids. test-levels.md:21-24 itself names `judged` and `checks` levels from the document pack. The count contradicts the sibling files and its own later section.
+Resolution: open, intended: test-levels.md doesn't fix the number of levels; a level is any row of the PRD's Levels table, and smoke is described beside the others.
+Recurrence of: -
+
+### E-103 One quality-checklist item is a statement, not a yes-or-no question
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/quality-checklist.md:27 @ef6ef52)
+Classification: unclassified
+Touches: FR-311
+Diagnosis: read from the code, not reproduced: Line 6 says to answer each item yes or no, and every other item in the file is a question ending in `?`. Line 27, "- [ ] The Leaks slot says how a failure's traceback is kept free of test values.", is a statement, and blank lines on both sides cut it off from its section's list. Commit 421421d (2026-11-05) added it in that form.
+Resolution: open, intended: The Leaks item is a yes-or-no question ending in ?, in its section's list.
+Recurrence of: -
+
+### E-104 The references disagree on how many sufficiency elements a case has
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:31 @ef6ef52)
+Classification: unclassified
+Touches: FR-312
+Diagnosis: read from the code, not reproduced: prd-format.md:354 and contract-types.md:427 say a case has seven sufficiency elements, and the example lists `ac:` beside seven others. test-levels.md:31 calls eight fields, `ac` included, "the sufficiency fields". The `sufficiency` rule's description (scripts/prdlint/rules/testcases.py:297) says "the eight sufficiency elements". Whether `ac` is one of them is stated two ways.
+Resolution: open, intended: Every reference says eight sufficiency elements, ac included.
+Recurrence of: -
+
+### E-105 test-levels.md limits code: targets to the unit level, but the grammar and this PRD's own cases do not
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:36 @ef6ef52)
+Classification: unclassified
+Touches: FR-312
+Diagnosis: read from the code, not reproduced: The emphasis table's unit row says "`target: code:<function>` (unit level only)". prd-format.md:337-338 (decision 4) lists `code` among the target kinds with no level limit. This PRD's own integration cases target `code:` paths and lint clean, for example docs/prd/prd-toolkit/test-cases/commands.yaml T-281.1 (`level: integration`, `target: code:prd-toolkit/commands`). The sibling grammar and the PRD's practice contradict the restriction.
+Resolution: open, intended: test-levels.md puts no level limit on code: targets, matching prd-format.md and this PRD's own integration cases.
+Recurrence of: -
+
+### E-106 The openapi template says x-prd-ids holds FR ids; contract-types.md allows UJ, FR, NFR and AC ids
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/contracts/openapi.yaml:2 @ef6ef52)
+Classification: unclassified
+Touches: FR-302
+Diagnosis: read from the code, not reproduced: The template's comment gives "`x-prd-ids` (FR ids)". The reference it points to, contract-types.md:23, says each item is a defined `UJ-`, `FR-`, `NFR-` or `AC-` id. The reference's own example, contract-types.md:55, lists `FR-002, AC-002.1, AC-002.2`. The template narrows what its reference allows.
+Resolution: open, intended: The openapi template's comment says x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does.
+Recurrence of: -
+
+### E-107 contract-types.md's custom-type example validator can never fail
+Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/contract-types.md:416 @ef6ef52)
+Classification: unclassified
+Touches: FR-308
+Diagnosis: read from the code, not reproduced: The example §7 row gives the validator `python3 -c "import sys; sys.exit(0)"`, which exits 0 on any input. Ten lines later the same section (contract-types.md:426-427) requires "a validator that fails on a real defect (prove it can fail)", and the pack section repeats the rule (contract-types.md:334). The example breaks the rule its own section states.
+Resolution: open, intended: The custom-type example uses a validator that can fail on a defective file.
+Recurrence of: -
+
+### E-108 scripts/ci-local.sh fails test-unit and test-integration locally while GitHub CI and the direct harness runs pass
+Detected: 2026-11-28, user report (/prd-toolkit:prd-error)
+Classification: code bug
+Confirmed: 2026-11-28, "Confirm the class (form)"
+Evidence: scripts/ci-local.sh on prd/adopt-prd-grammar (2026-11-28), and the same set on a clean origin/main worktree:
+  ci-local: prd-lint pass
+  ci-local: prd-trace pass
+  ci-local: standards-1 pass
+  ci-local: standards-2 pass
+  ci-local: test-unit fail (46 failed, 13 errors)
+  ci-local: test-integration fail (3 failed, 1435 passed, 23 xfailed)
+  FAILED tests/test_deploy_repo.py::test_failing_check_fails_staging
+  FAILED tests/test_doc_repo.py::test_approved_and_built_lint_clean_with_the_guide_area[approved]
+  FAILED tests/prd/test_eval_scaffolds_build.py::test_ready_commits_what_install_wrote_and_leaves_a_clean_tree
+  A common trace: evals/scaffolds/doc_repo.py line 532 commit(...) -> tests/legacy.py line 23 git(repo, "commit", "-q", "-m", message)
+  subprocess.CalledProcessError: Command '['git', '-c', 'user.name=Legacy Dev', '-c', 'user.email=legacy@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'Add the files install wrote ...']' returned non-zero exit status 1.
+  The same tests pass when run directly with the Levels harness commands, and GitHub CI passed test-unit and test-integration on PRs #88 and #89.
+Explanation: What was run: one failing integration test (T-073.1), first in the stripped environment that ci-local gives each job (an empty HOME, only PATH, TMPDIR, LANG and the uv cache kept), and then the eval scaffold it drives, in a scratch clone in that same environment. What it printed: the test fails because a git commit inside the scaffold repository exits 1. That commit runs the repository's prd-toolkit git hooks, which start the prd launcher. With an empty HOME, uv cannot see the Python 3.11 it manages under your home folder, so the launcher picks Homebrew's Python 3.15 from PATH. One library (pydantic-core) has no ready-made package for 3.15, so uv tries to compile it. That needs Rust, and Rust has no default toolchain under an empty HOME, so the environment cannot be built, the hook fails and the commit fails. With your real HOME, the same launcher picks Python 3.11 and every test passes, and GitHub CI passes both jobs. What should happen: ci-local.sh says it runs the PR workflow's jobs locally, the way CI does, keeping only what makes runs fast. Here it removes the one thing (uv's own Pythons) that makes the local run pick the same kind of Python CI uses. Why this class: no PRD line covers ci-local.sh (no adopted area includes it), so its own account is the yardstick, and the script does not do what that account says. The fix would be in ci-local.sh (keep uv's Python folder, as it keeps uv's cache), with a failing test first. The nearest other class is environment: the machine has a Python 3.15 on PATH and no Rust default, and you could instead treat that as the thing to change. Do you want ci-local.sh to keep uv's managed Pythons so it matches CI on this machine, or to leave the script as it is and treat the Python 3.15 on PATH as this machine's environment? The first makes it a code bug fixed in ci-local.sh; the second an environment entry, fixed outside the repository.
+Diagnosis: Root cause: `scripts/ci-local.sh` runs each job under `env -i HOME=<empty dir> PATH=... TMPDIR=... LANG=... UV_CACHE_DIR=... npm_config_cache=...`, so uv's managed Pythons under `$HOME/.local/share/uv/python` are invisible. The vendored launcher `.prd-toolkit/prd` line 7 then runs `uv python find --system ">=3.11"`, which prints `/opt/homebrew/opt/python@3.15/bin/python3.15` under the empty HOME (and `/Users/ivan/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11` with the real HOME). Building the launcher environment for 3.15 fails: `error: Failed to build pydantic-core==2.46.5` ... `rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured.` (pydantic-core comes from openapi-spec-validator 0.9.0). So the scaffold repository's commit-msg and pre-commit hooks fail and `git commit` exits 1. Runs: (1) `env -i HOME=<tmp> PATH="$PATH" TMPDIR=... LANG=... UV_CACHE_DIR="$HOME/.cache/uv" uv run --directory prd-toolkit pytest -q -x -p no:cacheprovider tests/prd/test_eval_scaffolds_build.py -k test_ready_commits_what_install_wrote_and_leaves_a_clean_tree` expected `1 passed`, printed `1 failed, 3 deselected` with `subprocess.CalledProcessError: Command [git ... commit -q -m Add the files install wrote ...] returned non-zero exit status 1`. (2) In a scratch clone, the same env, `uv run --directory prd-toolkit python -B evals/scaffolds/deploy_repo.py <dst> ready` printed `scaffold-exit=1` and the pydantic-core build failure above; a probe `git commit` in `<dst>` printed `commit-exit=1`. (3) `uv python find --system ">=3.11"` with the real HOME printed the uv-managed 3.11. The account quoted in place of an AC, from the head of `scripts/ci-local.sh`: `run the PR workflow's jobs locally, the way CI does.` and `Only PATH, TMPDIR, LANG, UV_CACHE_DIR (default $HOME/.cache/uv) and npm_config_cache (default ~/.npm) of the real environment are kept, so runs stay fast.` No adopted Boundary matches `scripts/ci-local.sh`, so the fix takes Code no area covers.
+Resolution: fixed in 6c9a3768eb6453dc7f5a3ddd8f63c6fdc9deec99, red run prd-toolkit/tests/test_ci_local_uv_python.py [unit]
+Recurrence of: -
+
+### E-109 test_no_old_marketplace_names fails once the changelog moves to prd-toolkit/CHANGELOG.md, which it does not skip as it skips README.md
+Detected: 2026-11-28, build release FR-270,FR-272,FR-273
+Classification: code bug
+Confirmed: 2026-11-28, "I confirm with your recommendation"
+Touches: FR-270
+Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd (step 7, at 5728d6d):
+  FAILED tests/test_release_0_8_6.py::test_no_old_marketplace_names - Assertion...
+  1 failed, 4092 passed, 1 skipped in 229.33s (0:03:49)
+  E       AssertionError: assert ['CHANGELOG.m...aude-plugins'] == []
+  E         Left contains 2 more items, first extra item: 'CHANGELOG.md: prd-toolkit@ihistand'
+  tests/test_release_0_8_6.py:87: AssertionError
+  The test cites no T-id. It skips README.md (rel == "README.md") when it scans the tracked files for the old marketplace names, and prd-toolkit/CHANGELOG.md, tracked since eef56a5, now holds the changelog entries that named them.
+Explanation: I ran the one release test file that failed: one of its seven tests fails. That test checks that the old marketplace names no longer appear in the plugin files, but it lets them stay in the changelog, because old release entries mention them and history is kept as written. It found them in the new changelog file. The PRD says the changelog moves with its entry lines unchanged, so those old names are meant to be there. The test still lets them through only where the changelog used to live, inside the README. So the PRD and the new changelog are right, and the test is wrong: it never learned that the changelog moved. That is a code bug, not an invalid requirement. The fix is one line in the test, which no adopted area covers.
+Diagnosis: tests/test_release_0_8_6.py::test_no_old_marketplace_names scans every file `git ls-files` lists under prd-toolkit/ for `prd-toolkit@ihistand`, `cache/ihistand` and `ihistand/claude-plugins`, and skips only `README.md` and `tests/`; its last assert, `outside = README.replace(c, "")`, shows its own account: the old names may stand inside the changelog and nowhere else. eef56a5 moved the changelog to prd-toolkit/CHANGELOG.md, entry lines unchanged as AC-270.3 states ("The first line of the plugin changelog `prd-toolkit/CHANGELOG.md` that matches …", Edge cases: "entry lines unchanged"), but kept the skip at `README.md`. Run `uv run --directory prd-toolkit pytest -q tests/test_release_0_8_6.py` at 5ad7140: expected `7 passed`, printed `1 failed, 6 passed` with `CHANGELOG.md: prd-toolkit@ihistand` among the hits. It passed in the builder round only because CHANGELOG.md was not yet tracked when it ran. The faulty code is the test itself, outside every adopted Boundary (no row of adoption.md covers prd-toolkit/tests/); the fix is to skip `CHANGELOG.md` beside `README.md`.
+Resolution: fixed in 9e3cc601d6eade7dfa458f9ef3614912502ea201, red run prd-toolkit/tests/test_release_0_8_6.py::test_no_old_marketplace_names [unit]
+Recurrence of: -
+
+### E-110 no route deletes the tests that cite T-ids a PRD change removed, so trace test-cites-live fails every later build
+Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
+Classification: code bug
+Confirmed: 2026-11-29, "Confirm the class (form)"
+Evidence: Reported from prdanvil-com's E-008 (confirmed code bug there), through the CS-001 coordinator session:
+  prdanvil-com's site build stopped: trace's test-cites-live (AC-082.2) fails on 27 tests that cite T-ids a PRD change removed.
+  changing-prds says, for a removed test case, "delete it; drop its T-id from Tests:", and no step removes the test that cites it.
+  prd-tester write writes only the T-ids it is given; Rewrite: needs a current case; Misread: needs a quote.
+  building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id.
+  The code-no-area route forbids editing a file that cites a T-id.
+  So no route of the toolkit deletes such a test, and every later build of that PRD stops at trace or closes built at best.
+Explanation: I ran the consumer site's trace check, which only reads, and it failed with 27 findings, each a test that cites a test case a past PRD change removed. The toolkit's own rules say every test cites a live case, and its change procedure says to delete a removed test case. But no step of the toolkit then deletes the test that cites it: the tester only writes tests for cases it is given, the builder and the caller may not touch the tester's tests, and so every later build of that PRD stops at this check. The PRD is right that such tests must go; the procedures in the skills and the tester agent leave no way to remove them. That is a code bug in the skills, not a gap in the PRD: no adopted area covers the skills or the agent, so the fix is to the skills themselves, test first.
+Diagnosis: Run: `prdanvil_com/.prd-toolkit/prd trace docs/prd/prdanvil-com` (read-only) printed 27 lines such as `tests/integration/test_assets.py:478: test-cites-live: cites T-030.3, which does not exist in the PRD` and `prd-trace-exit=1`; a clean trace prints nothing and exits 0. Root cause: skills/changing-prds/SKILL.md says, of a removed test case, `delete it; drop its T-id from Tests:`, and a grep of skills/, agents/ and commands/ finds no step that removes a test citing a removed T-id; testing-from-prds gives the tester only write, suite, Misread: and Rewrite: (each needs a live case), and building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id. Paths a fix needs, each checked against the adopted Boundaries of adoption.md: skills/changing-prds/SKILL.md, skills/building-from-prds/SKILL.md and running-a-build.md, skills/testing-from-prds/SKILL.md and dispatching.md, agents/prd-tester.md, tests/test_testing_skill.py (all under prd-toolkit/): no adopted Boundary matches any of them; trace (AC-082.2) and tester-paths stay unchanged.
+Resolution: fixed in 7428650, red run prd-toolkit/tests/test_remove_route.py [unit]
+Recurrence of: -
+
+### E-111 no resolve form closes an entry that a removal round fixed, so its trace proof cannot be recorded
+Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
+Classification: unclassified
+Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real removal round:
+  prdanvil-com's E-008 (confirmed code bug: 27 test-cites-live findings) was fixed by a removal round, commit eefc4ee.
+  prd trace exited 1 with 27 findings before eefc4ee and prd-trace-exit=0 after it.
+  No prd error resolve form fits that proof:
+  --t/--version/--commit and --run need a regression T-id; a removal round has none.
+  --red-run is for code no adopted area covers, with a test committed alone and run red.
+  --ci-run is for environment or standard entries only; --not-a-defect would misrecord a real defect.
+  running-a-build.md's removal round says nothing about the errors.md entry's Resolution.
+  So E-008 stays confirmed with its fix in, and no route closes it.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
