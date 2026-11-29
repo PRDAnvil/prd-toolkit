@@ -135,10 +135,9 @@ def test_tests_level_marker_harness_command(case):
     assert_stderr(r, "")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, replace("operations.md", 40, "| production | schema | `true` |"))
 def test_drift_check_schema(case):
-    """@prd T-143.1 known-failing E-053"""
+    """@prd T-143.1"""
     r = case.lint()
     symptom = "docs/prd/orders/operations.md:40: drift-rows: check 'schema': schema drift arrives in prd-toolkit 0.6"
     if symptom in r.lines:
