@@ -681,7 +681,7 @@ Touches: FR-143
 Evidence: prd-toolkit/scripts/prdlint/rules/registries.py:264 reports a `## Drift` row whose Check is `schema` with `check 'schema': schema drift arrives in prd-toolkit 0.6`.
   prd-toolkit/.claude-plugin/plugin.json holds version 0.8.14, and the toolkit has no schema drift check.
 Diagnosis: A `## Drift` row whose Check cell is `schema` gets its own message, `check 'schema': schema drift arrives in prd-toolkit 0.6`. The toolkit is at 0.8.14 and no release brought a schema drift check, so the message promises what did not happen; the format reference repeats the wording. The owner answered Q-24 on 2026-11-22 that such a row is to be reported as `check 'schema' is not version or config`, like any other unknown check, with no release named, and AC-143.1 now says so; the code does not. Not reproduced by a run: read from the code during the adoption of the area lint-registries.
-Resolution: -
+Resolution: T-143.1 [integration], PRD 13.3.0, fixed in b81295dc4e4a1ad8221c952d90ca10c91e63f1c5
 Recurrence of: -
 
 ### E-054 A refs entry cannot name a heading that holds a code span
