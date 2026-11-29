@@ -822,8 +822,10 @@ fail, and on `<sha>`, where it must pass, each run in a git clone of its own und
 temporary folder (`git clone --shared --no-checkout`, then a checkout of the commit, `HEAD`
 detached), which it removes; it writes nothing in the repository's git folder and adds no
 worktree to it. For a fix with a T-id it runs each file under a test root
-that cites the T-id in the resolving commit (the first commit whose `errors.md` holds the entry's
-Resolution line, else `HEAD`), each tree's test roots replaced by that commit's; for a
+that cites the T-id in the proof commit (the first commit from the fix on whose tests cite the T-id
+without tagging it known-failing on the entry, up to the resolving commit, the first commit whose
+`errors.md` holds the entry's Resolution line, else `HEAD`), each tree's test roots replaced by the
+proof commit's; for a
 red run it runs the test id on each tree as committed. It prints
 `<E-id>: <T-id or test id> fails on <sha>^ and passes on <sha>` and exits 0 when the proof holds,
 a `skipped: <E-id>: <reason>` line and exit 0 for an environment run (a CI run among them), not

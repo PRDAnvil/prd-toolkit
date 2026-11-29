@@ -663,10 +663,12 @@ worktree, as in a sandboxed session. A test it runs has the command's environmen
 working tree, so it replays a resolution that is written and not yet committed.
 
 - **A fix with a T-id** (`<T-id> [<level>], PRD <X.Y.Z>, fixed in <sha>`): it runs, one by one, each file
-  under a test root that cites the T-id (`@prd <T-id>`) in the resolving commit, the first commit whose
-  `errors.md` holds the entry's Resolution line (`HEAD` while the line is not committed). Each tree's
-  test roots are replaced, whole, by the resolving commit's, so a regression test committed after its
-  fix still proves it, and the run on `<sha>^` runs the old code. At least one cited file must fail on
+  under a test root that cites the T-id (`@prd <T-id>`) in the proof commit, the first commit from the
+  fix on whose tests cite the T-id without tagging it known-failing on the entry, up to the resolving
+  commit, the first commit whose `errors.md` holds the entry's Resolution line (`HEAD` while the line is
+  not committed). Each tree's test roots are replaced, whole, by the proof commit's, so a regression
+  test committed after its fix still proves it, a later entry's test un-marked after the proof does not
+  stop it, and the run on `<sha>^` runs the old code. At least one cited file must fail on
   `<sha>^`, and every one must pass on `<sha>`.
 - **A red run** (`fixed in <sha>, red run <test id> [<level>]`, below): it runs the test id on each tree
   as committed.
@@ -1451,7 +1453,7 @@ Commit SHAs in entries dated before 2026-11-10 resolve in `ihistand/claude-plugi
     - The replay removes its clones on SIGINT (exit 130), but SIGTERM is not handled: a replay killed that way leaves its folder under the system temporary folder and its running test behind (remove the folder). A Ctrl-C that arrives while the replay removes one run's clone is lost; press it again in the next run.
     - The test a replay runs has the environment the command was started with: git's own commands in the replay ignore `GIT_INDEX_FILE`, `GIT_DIR` and `GIT_WORK_TREE`, but a test that calls git sees them. Do not start a replay from inside a git hook.
     - `resolve --red-run=` with an empty test id is refused as `resolution is not one of the four forms`, not with the test id's own refusal.
-    - A fix that lies inside a test root cannot be proven by a T-id replay (both trees get the resolving commit's test roots), and a tree older than something the `One test` command needs fails both runs: of the toolkit's own 34 resolved entries, the replay proves 23, skips 2 that are not defects and cannot prove 9 old ones for those two reasons and the per-file proof.
+    - A fix that lies inside a test root cannot be proven by a T-id replay (both trees get the proof commit's test roots), and a tree older than something the `One test` command needs fails both runs: of the toolkit's own 34 resolved entries, the replay proves 23, skips 2 that are not defects and cannot prove 9 old ones for those two reasons and the per-file proof.
     - A clone has the repository's commits and none of its local configuration, its hooks or the checkouts of its other refs: a test that relied on its tree being a linked worktree of the repository does not find them.
     - E-034 is open (a confirmed `code bug`, left open for this release by the owner): the unit test `test_done_right_after_the_last_answer_is_accepted` fails now and then in a whole parallel run and passes alone, because it acts on the panel a fixed 300 ms after opening it; run its file again alone. The red-run route cannot close it as written: the faulty test passes when run alone, so it has no red run to give.
     - No replay runs in CI, and an agent that skips the skill's replay step is not caught for an entry with a T-id; for the fourth form `resolve --red-run` itself replays, but a red run typed into `errors.md` by hand is never replayed and passes `check`.
