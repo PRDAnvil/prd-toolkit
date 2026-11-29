@@ -1341,3 +1341,18 @@ Explanation: What was run: one failing integration test (T-073.1), first in the 
 Diagnosis: Root cause: `scripts/ci-local.sh` runs each job under `env -i HOME=<empty dir> PATH=... TMPDIR=... LANG=... UV_CACHE_DIR=... npm_config_cache=...`, so uv's managed Pythons under `$HOME/.local/share/uv/python` are invisible. The vendored launcher `.prd-toolkit/prd` line 7 then runs `uv python find --system ">=3.11"`, which prints `/opt/homebrew/opt/python@3.15/bin/python3.15` under the empty HOME (and `/Users/ivan/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11` with the real HOME). Building the launcher environment for 3.15 fails: `error: Failed to build pydantic-core==2.46.5` ... `rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured.` (pydantic-core comes from openapi-spec-validator 0.9.0). So the scaffold repository's commit-msg and pre-commit hooks fail and `git commit` exits 1. Runs: (1) `env -i HOME=<tmp> PATH="$PATH" TMPDIR=... LANG=... UV_CACHE_DIR="$HOME/.cache/uv" uv run --directory prd-toolkit pytest -q -x -p no:cacheprovider tests/prd/test_eval_scaffolds_build.py -k test_ready_commits_what_install_wrote_and_leaves_a_clean_tree` expected `1 passed`, printed `1 failed, 3 deselected` with `subprocess.CalledProcessError: Command [git ... commit -q -m Add the files install wrote ...] returned non-zero exit status 1`. (2) In a scratch clone, the same env, `uv run --directory prd-toolkit python -B evals/scaffolds/deploy_repo.py <dst> ready` printed `scaffold-exit=1` and the pydantic-core build failure above; a probe `git commit` in `<dst>` printed `commit-exit=1`. (3) `uv python find --system ">=3.11"` with the real HOME printed the uv-managed 3.11. The account quoted in place of an AC, from the head of `scripts/ci-local.sh`: `run the PR workflow's jobs locally, the way CI does.` and `Only PATH, TMPDIR, LANG, UV_CACHE_DIR (default $HOME/.cache/uv) and npm_config_cache (default ~/.npm) of the real environment are kept, so runs stay fast.` No adopted Boundary matches `scripts/ci-local.sh`, so the fix takes Code no area covers.
 Resolution: fixed in 6c9a3768eb6453dc7f5a3ddd8f63c6fdc9deec99, red run prd-toolkit/tests/test_ci_local_uv_python.py [unit]
 Recurrence of: -
+
+### E-109 test_no_old_marketplace_names fails once the changelog moves to prd-toolkit/CHANGELOG.md, which it does not skip as it skips README.md
+Detected: 2026-11-28, build release FR-270,FR-272,FR-273
+Classification: unclassified
+Touches: FR-270, FR-273
+Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd (step 7, at 5728d6d):
+  FAILED tests/test_release_0_8_6.py::test_no_old_marketplace_names - Assertion...
+  1 failed, 4092 passed, 1 skipped in 229.33s (0:03:49)
+  E       AssertionError: assert ['CHANGELOG.m...aude-plugins'] == []
+  E         Left contains 2 more items, first extra item: 'CHANGELOG.md: prd-toolkit@ihistand'
+  tests/test_release_0_8_6.py:87: AssertionError
+  The test cites no T-id. It skips README.md (rel == "README.md") when it scans the tracked files for the old marketplace names, and prd-toolkit/CHANGELOG.md, tracked since eef56a5, now holds the changelog entries that named them.
+Diagnosis: -
+Resolution: -
+Recurrence of: -

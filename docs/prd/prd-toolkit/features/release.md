@@ -40,7 +40,7 @@ Tests: T-269.1 [integration], T-269.2 [integration]  (test-cases/release.yaml)
 Traces: `code:prd-toolkit/.claude-plugin/plugin.json`; FR-268
 
 ### FR-270 The release version agrees in both manifests, the plugin README and the plugin changelog
-Status: approved
+Status: built
 Source: prd-toolkit/.claude-plugin/plugin.json:3 @05ae956
 Acceptance (EARS):
 - AC-270.1 The plugin manifest's `version` and the marketplace manifest's one plugin entry's `version` shall be the
@@ -72,7 +72,7 @@ Tests: T-271.1 [integration], T-271.2 [integration], T-271.3 [integration]  (tes
 Traces: `code:.claude-plugin/marketplace.json`; E-087
 
 ### FR-272 The rule count the manifests and READMEs name is the number of registered lint rules
-Status: approved
+Status: built
 Source: prd-toolkit/.claude-plugin/plugin.json:4 @05ae956
 Acceptance (EARS):
 - AC-272.1 The plugin manifest's `description`, with every run of white space in it and in each text below replaced
@@ -85,7 +85,7 @@ Tests: T-272.1 [integration]  (test-cases/release.yaml)
 Traces: `cli:prd_lint`; FR-003
 
 ### FR-273 The READMEs install and update the plugin by the manifests' names and describe its commands as they are
-Status: approved
+Status: built
 Source: README.md:26 @05ae956
 Acceptance (EARS):
 - AC-273.1 The `## Install` section of `README.md` and the `## Install` section of `prd-toolkit/README.md` shall each
