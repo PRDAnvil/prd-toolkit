@@ -1,8 +1,6 @@
 """The parent README block and its install line (FR-242, FR-243; test-cases/status.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from status_support import (  # noqa: F401 (H and repo are fixtures)
     PARENT_V, H, KnownFailure, absent, assert_lines_in_order, block, file_lines, repo, steps,
 )
@@ -68,10 +66,9 @@ def test_t242_4_parent_not_prd(repo):
         "The PRD at `docs/requirements/orders` (version 1.0.0) is the authority."])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps("N0", "SV0", "SS8")
 def test_t242_5_placeholder_in_covers(repo):
-    """@prd T-242.5 known-failing E-069"""
+    """@prd T-242.5"""
     r = block(repo, "python VBLOCK docs/prd/orders")
     parent = repo / "docs/prd/README.md"
     if parent.exists() and \
