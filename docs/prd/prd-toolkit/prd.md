@@ -354,8 +354,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-205 | The Stack part | live | features/context.md | 9.8.0 |
 | FR-206 | Which blocks an area pack selects | live | features/context.md | 9.8.0 |
 | FR-207 | An errors.md entry in --req | live | features/context.md | 9.8.0 |
-| FR-208 | The Requirements part | approved | features/context.md |  |
-| FR-209 | The Glossary part | approved | features/context.md |  |
+| FR-208 | The Requirements part | built | features/context.md |  |
+| FR-209 | The Glossary part | built | features/context.md |  |
 | FR-210 | The Cited part | live | features/context.md | 9.8.0 |
 | FR-211 | The Upstream contracts part | live | features/context.md | 9.8.0 |
 | FR-212 | The Known defects part | live | features/context.md | 9.8.0 |

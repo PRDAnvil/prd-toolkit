@@ -186,8 +186,8 @@ Tests: T-207.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context; FR-062
 
 ### FR-208 The Requirements part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:87 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:87 @0b9a172e
 Acceptance (EARS):
 - AC-208.1 The context command shall print each selected block as one item of the Requirements part: its
   heading line as written, with ` (area: <other>)` added for a block of `features/<other>.md` whose `<other>`
@@ -199,7 +199,7 @@ Tests: T-208.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-209 The Glossary part
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/context.py:157 @f5d2b4c
 Acceptance (EARS):
 - AC-209.1 The context command shall print in the Glossary part one item: the header and separator lines of
