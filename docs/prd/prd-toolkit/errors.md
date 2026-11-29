@@ -1362,6 +1362,7 @@ Recurrence of: -
 ### E-110 no route deletes the tests that cite T-ids a PRD change removed, so trace test-cites-live fails every later build
 Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
 Classification: code bug
+Confirmed: 2026-11-29, "Confirm the class (form)"
 Evidence: Reported from prdanvil-com's E-008 (confirmed code bug there), through the CS-001 coordinator session:
   prdanvil-com's site build stopped: trace's test-cites-live (AC-082.2) fails on 27 tests that cite T-ids a PRD change removed.
   changing-prds says, for a removed test case, "delete it; drop its T-id from Tests:", and no step removes the test that cites it.
