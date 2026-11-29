@@ -39,6 +39,7 @@ def test_changelog_entry():
     e = entry("0.8.28", "0.8.27")
     for needle in ("CS-001", "https://prdanvil.com/prd-toolkit/docs/", "`CHANGELOG.md`", "`scripts/site_docs.py`",
                    "`--check`", "`prd_hooks.py install docs/prd/<slug>`", "`links.md`", "16.1.1",
-                   "The lint rule count stays 41", "**Upgrade:**", "only its `VERSION` changes", "A PRD needs no change"):
+                   "The lint rule count stays 41", "**Upgrade:**", "(E-110)",
+                   "`Remove: <T-ids> (removed in <X.Y.Z>)`", "`test-cites-live`", "only its `VERSION` changes", "A PRD needs no change"):
         assert needle in e, needle
     assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
