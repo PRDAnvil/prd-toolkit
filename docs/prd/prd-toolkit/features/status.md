@@ -232,11 +232,11 @@ Tests: T-234.1 [integration], T-234.2 [integration], T-234.3 [integration], T-23
 Traces: cli:prd_status; FR-090
 
 ### FR-235 The CLAUDE.md block
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:110 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:111 @cc54c2a6
   prd-toolkit/templates/claude-block.md:1 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:74 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:84 @3a70ba0
+  prd-toolkit/scripts/prd_block.py:75 @cc54c2a6
+  prd-toolkit/scripts/prd_block.py:85 @cc54c2a6
 Acceptance (EARS):
 - AC-235.1 When run on a PRD folder, the block command shall write in `CLAUDE.md` the block of 26 lines that test
   case T-235.1 gives, from the start marker to the end marker, filled in as follows:
@@ -357,8 +357,8 @@ Tests: T-240.1 [integration], T-240.2 [integration], T-240.3 [integration], T-24
 Traces: cli:prd_block; FR-111
 
 ### FR-241 The PRD folder's README block
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:217 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:219 @cc54c2a6
   prd-toolkit/templates/readme-prd.md:1 @3a70ba0
 Acceptance (EARS):
 - AC-241.1 When run, the block command shall write in the PRD folder's `README.md` the block that test case
@@ -397,9 +397,9 @@ Tests: T-241.1 [integration], T-241.2 [integration], T-241.3 [integration], T-24
 Traces: cli:prd_block; FR-015; FR-247
 
 ### FR-242 The parent README block
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:242 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:274 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:244 @cc54c2a6
+  prd-toolkit/scripts/prd_block.py:276 @cc54c2a6
   prd-toolkit/templates/readme-prds.md:1 @3a70ba0
 Acceptance (EARS):
 - AC-242.1 Where the PRD folder's parent is named `prd`, the block command shall write in the parent's `README.md`
