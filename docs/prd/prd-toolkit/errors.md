@@ -1361,7 +1361,7 @@ Recurrence of: -
 
 ### E-110 no route deletes the tests that cite T-ids a PRD change removed, so trace test-cites-live fails every later build
 Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
-Classification: unclassified
+Classification: code bug
 Evidence: Reported from prdanvil-com's E-008 (confirmed code bug there), through the CS-001 coordinator session:
   prdanvil-com's site build stopped: trace's test-cites-live (AC-082.2) fails on 27 tests that cite T-ids a PRD change removed.
   changing-prds says, for a removed test case, "delete it; drop its T-id from Tests:", and no step removes the test that cites it.
@@ -1369,6 +1369,7 @@ Evidence: Reported from prdanvil-com's E-008 (confirmed code bug there), through
   building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id.
   The code-no-area route forbids editing a file that cites a T-id.
   So no route of the toolkit deletes such a test, and every later build of that PRD stops at trace or closes built at best.
-Diagnosis: -
+Explanation: I ran the consumer site's trace check, which only reads, and it failed with 27 findings, each a test that cites a test case a past PRD change removed. The toolkit's own rules say every test cites a live case, and its change procedure says to delete a removed test case. But no step of the toolkit then deletes the test that cites it: the tester only writes tests for cases it is given, the builder and the caller may not touch the tester's tests, and so every later build of that PRD stops at this check. The PRD is right that such tests must go; the procedures in the skills and the tester agent leave no way to remove them. That is a code bug in the skills, not a gap in the PRD: no adopted area covers the skills or the agent, so the fix is to the skills themselves, test first.
+Diagnosis: Run: `prdanvil_com/.prd-toolkit/prd trace docs/prd/prdanvil-com` (read-only) printed 27 lines such as `tests/integration/test_assets.py:478: test-cites-live: cites T-030.3, which does not exist in the PRD` and `prd-trace-exit=1`; a clean trace prints nothing and exits 0. Root cause: skills/changing-prds/SKILL.md says, of a removed test case, `delete it; drop its T-id from Tests:`, and a grep of skills/, agents/ and commands/ finds no step that removes a test citing a removed T-id; testing-from-prds gives the tester only write, suite, Misread: and Rewrite: (each needs a live case), and building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id. Paths a fix needs, each checked against the adopted Boundaries of adoption.md: skills/changing-prds/SKILL.md, skills/building-from-prds/SKILL.md and running-a-build.md, skills/testing-from-prds/SKILL.md and dispatching.md, agents/prd-tester.md, tests/test_testing_skill.py (all under prd-toolkit/): no adopted Boundary matches any of them; trace (AC-082.2) and tester-paths stay unchanged.
 Resolution: -
 Recurrence of: -
