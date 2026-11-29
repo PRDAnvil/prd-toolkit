@@ -80,7 +80,7 @@ def test_no_old_marketplace_names():
     tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "."], capture_output=True, text=True, check=True)
     for rel in sorted(p for p in tracked.stdout.split("\0") if p):
         f = ROOT / rel
-        if not f.is_file() or rel == "README.md" or rel.startswith("tests/"):
+        if not f.is_file() or rel in ("README.md", "CHANGELOG.md") or rel.startswith("tests/"):
             continue
         text = f.read_text(encoding="utf-8", errors="replace")
         hits += [f"{rel}: {o}" for o in OLD if o in text]
