@@ -1,5 +1,5 @@
-"""Pins for the 0.8.16 release, a change set stopped before its first approval: the version, the Change sets section,
-the coordinating-prds text, and the changelog entry."""
+"""Pins for the 0.8.16 release, a change set stopped before its first approval: the version, the coordinating-prds text,
+and the changelog entry; the README's Change sets section moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 CHANGE_SET = (ROOT / "skills/coordinating-prds/running-a-change-set.md").read_text(encoding="utf-8")
 
 
@@ -14,13 +15,8 @@ def flat(s: str) -> str:
     return " ".join(s.split())
 
 
-def section(title: str) -> str:
-    a = README.index(f"\n## {title}\n")
-    return README[a:README.index("\n## ", a + 1)]
-
-
 def entry(version: str, before: str) -> str:
-    c = section("Changelog")
+    c = CHANGELOG
     return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
 
 
@@ -39,13 +35,6 @@ def test_the_plugin_holds_what_it_held():
     skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
     assert len(skills) == 11 and len(commands) == 12
-
-
-def test_readme_a_stop_before_the_approval():
-    s = flat(section("Change sets"))
-    for needle in ("A blocker in step 2", "with `changeset stop`, before any approval",
-                   "(`changeset approve`, no `--amendment`)", "No State can be set while the record has no `Approval:` line"):
-        assert needle in s, needle
 
 
 def test_the_skill_clears_a_stop_with_the_one_approval():

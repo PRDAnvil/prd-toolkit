@@ -35,17 +35,26 @@ def test_plugin_readme_names_version():
 def test_changelog_versions_descend():
     """@prd T-270.3"""
     v = plugin()["version"]
+    # <repo>/prd-toolkit/CHANGELOG.md, read as UTF-8; a missing file (or one that is not a
+    # regular file) is a test failure (testing.md, the release cases' paragraph).
+    path = REPO / "prd-toolkit" / "CHANGELOG.md"
+    assert path.is_file() and not path.is_symlink(), "prd-toolkit/CHANGELOG.md is not a regular file"
     pat = re.compile(r"^- \*\*([0-9]+)\.([0-9]+)\.([0-9]+):\*\*")
-    versions = []
-    for line in section(preadme(), "Changelog").splitlines():
+    # The lines that match the pattern, in file order: each as its version text (the three
+    # groups as written, joined by ".") and its version tuple (the groups as integers).
+    matched = []
+    for line in _file_lines(path.read_text(encoding="utf-8")):
         m = pat.match(line)
         if m:
-            versions.append(tuple(int(g) for g in m.groups()))
-    assert versions, "no changelog line matches the version pattern"
-    assert ".".join(map(str, versions[0])) == v
-    for a, b in zip(versions, versions[1:]):
-        assert a > b, f"{a} is not greater than {b}"
-    assert ".".join(map(str, versions[-1])) == "0.1.0"
+            matched.append((".".join(m.groups()), tuple(int(g) for g in m.groups())))
+    assert matched, "no line of prd-toolkit/CHANGELOG.md matches the version pattern"
+    # first_version: <v>, so the first such line starts with `- **<v>:**`.
+    assert matched[0][0] == v, f"first changelog version {matched[0][0]!r}, plugin.json version {v!r}"
+    # order: each line's version tuple is greater than the next line's.
+    for (ta, a), (tb, b) in zip(matched, matched[1:]):
+        assert a > b, f"{ta} is not greater than {tb}"
+    # last_version: 0.1.0
+    assert matched[-1][0] == "0.1.0", f"last changelog version {matched[-1][0]!r}"
 
 
 def test_root_readme_slash_commands():
@@ -80,7 +89,6 @@ def test_rule_count(tmp_path):
     assert "a 41-rule linter" in flat(intro(preadme())), "intro of prd-toolkit/README.md"
     assert "a 41-rule linter" in flat(intro(rreadme())), "intro of README.md"
     assert "checks 41 rules" in flat(rreadme()), "README.md"
-    assert "prints the 41 rules" in flat(section(preadme(), "Lint CLI")), "section Lint CLI of prd-toolkit/README.md"
 
 
 def _file_lines(text):
@@ -235,6 +243,34 @@ def test_features_list():
     # holds: each listed string is a substring of the flattened text.
     for s in ["the main skills", "the plugin README lists all eleven", "](./prd-toolkit/README.md"]:
         assert s in text, f"the Features list does not hold {s!r}"
+
+
+def test_plugin_readme_sections_and_intro_links():
+    """@prd T-273.8"""
+    text = preadme()
+    # heading_lines: the lines of PREADME that start with "## " ("starts with" on the line as
+    # written), each with its line ending removed, in file order, compared as a list in order.
+    headings = [line for line in _file_lines(text) if line.startswith("## ")]
+    assert headings == ["## Install", "## Commands and skills", "## Tests and evals", "## License", "## Credits"]
+    # intro_holds: each string a substring of the intro of PREADME.
+    head = intro(text)
+    for s in ["](https://prdanvil.com/prd-toolkit/docs/)", "](./CHANGELOG.md)"]:
+        assert s in head, f"the intro of prd-toolkit/README.md does not hold {s!r}"
+
+
+def test_plugin_readme_install_hooks_line():
+    """@prd T-273.9"""
+    lines = _file_lines(preadme())
+    # Fences pair over the whole file; an odd count leaves a block whose closing fence never
+    # comes, a shape no case reads, so it fails the test (testing.md, the release cases' paragraph).
+    fences = [i for i, line in enumerate(lines) if line.lstrip().startswith("```")]
+    assert len(fences) % 2 == 0, f"prd-toolkit/README.md has an unclosed fenced block (fence on line {fences[-1] + 1})"
+    # one_block_has_a_line_holding: some line of a block inside section Install holds the text.
+    want = "prd_hooks.py install docs/prd/<slug>"
+    blocks = _section_blocks(lines, "Install")
+    assert any(want in line for block in blocks for line in block), (
+        f"no fenced block of section Install of prd-toolkit/README.md has a line holding {want!r}"
+    )
 
 
 def test_relative_links_resolve():

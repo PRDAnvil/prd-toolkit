@@ -1,5 +1,5 @@
-"""Pins for the 0.8.20 release, memory in adoption: the version, the README's adoption section and the
-changelog entry."""
+"""Pins for the 0.8.20 release, memory in adoption: the version and the changelog entry; the README's adoption
+section moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -7,19 +7,15 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
     return " ".join(s.split())
 
 
-def section(title: str) -> str:
-    a = README.index(f"\n## {title}\n")
-    return README[a:README.index("\n## ", a + 1)]
-
-
 def entry(version: str, before: str) -> str:
-    c = section("Changelog")
+    c = CHANGELOG
     return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
 
 
@@ -38,13 +34,6 @@ def test_the_plugin_holds_what_it_held():
     skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
     assert len(skills) == 11 and len(commands) == 12
-
-
-def test_the_adoption_section_names_memory():
-    s = flat(section("Adopting an existing repo"))
-    for needle in ("Claude Code memory", "`MEMORY.md`", "never confirms", "never a `Source:`",
-                   "Nothing from a note is committed"):
-        assert needle in s, needle
 
 
 def test_changelog_entry():

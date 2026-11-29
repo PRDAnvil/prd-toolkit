@@ -1341,3 +1341,52 @@ Explanation: What was run: one failing integration test (T-073.1), first in the 
 Diagnosis: Root cause: `scripts/ci-local.sh` runs each job under `env -i HOME=<empty dir> PATH=... TMPDIR=... LANG=... UV_CACHE_DIR=... npm_config_cache=...`, so uv's managed Pythons under `$HOME/.local/share/uv/python` are invisible. The vendored launcher `.prd-toolkit/prd` line 7 then runs `uv python find --system ">=3.11"`, which prints `/opt/homebrew/opt/python@3.15/bin/python3.15` under the empty HOME (and `/Users/ivan/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11` with the real HOME). Building the launcher environment for 3.15 fails: `error: Failed to build pydantic-core==2.46.5` ... `rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured.` (pydantic-core comes from openapi-spec-validator 0.9.0). So the scaffold repository's commit-msg and pre-commit hooks fail and `git commit` exits 1. Runs: (1) `env -i HOME=<tmp> PATH="$PATH" TMPDIR=... LANG=... UV_CACHE_DIR="$HOME/.cache/uv" uv run --directory prd-toolkit pytest -q -x -p no:cacheprovider tests/prd/test_eval_scaffolds_build.py -k test_ready_commits_what_install_wrote_and_leaves_a_clean_tree` expected `1 passed`, printed `1 failed, 3 deselected` with `subprocess.CalledProcessError: Command [git ... commit -q -m Add the files install wrote ...] returned non-zero exit status 1`. (2) In a scratch clone, the same env, `uv run --directory prd-toolkit python -B evals/scaffolds/deploy_repo.py <dst> ready` printed `scaffold-exit=1` and the pydantic-core build failure above; a probe `git commit` in `<dst>` printed `commit-exit=1`. (3) `uv python find --system ">=3.11"` with the real HOME printed the uv-managed 3.11. The account quoted in place of an AC, from the head of `scripts/ci-local.sh`: `run the PR workflow's jobs locally, the way CI does.` and `Only PATH, TMPDIR, LANG, UV_CACHE_DIR (default $HOME/.cache/uv) and npm_config_cache (default ~/.npm) of the real environment are kept, so runs stay fast.` No adopted Boundary matches `scripts/ci-local.sh`, so the fix takes Code no area covers.
 Resolution: fixed in 6c9a3768eb6453dc7f5a3ddd8f63c6fdc9deec99, red run prd-toolkit/tests/test_ci_local_uv_python.py [unit]
 Recurrence of: -
+
+### E-109 test_no_old_marketplace_names fails once the changelog moves to prd-toolkit/CHANGELOG.md, which it does not skip as it skips README.md
+Detected: 2026-11-28, build release FR-270,FR-272,FR-273
+Classification: code bug
+Confirmed: 2026-11-28, "I confirm with your recommendation"
+Touches: FR-270
+Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd (step 7, at 5728d6d):
+  FAILED tests/test_release_0_8_6.py::test_no_old_marketplace_names - Assertion...
+  1 failed, 4092 passed, 1 skipped in 229.33s (0:03:49)
+  E       AssertionError: assert ['CHANGELOG.m...aude-plugins'] == []
+  E         Left contains 2 more items, first extra item: 'CHANGELOG.md: prd-toolkit@ihistand'
+  tests/test_release_0_8_6.py:87: AssertionError
+  The test cites no T-id. It skips README.md (rel == "README.md") when it scans the tracked files for the old marketplace names, and prd-toolkit/CHANGELOG.md, tracked since eef56a5, now holds the changelog entries that named them.
+Explanation: I ran the one release test file that failed: one of its seven tests fails. That test checks that the old marketplace names no longer appear in the plugin files, but it lets them stay in the changelog, because old release entries mention them and history is kept as written. It found them in the new changelog file. The PRD says the changelog moves with its entry lines unchanged, so those old names are meant to be there. The test still lets them through only where the changelog used to live, inside the README. So the PRD and the new changelog are right, and the test is wrong: it never learned that the changelog moved. That is a code bug, not an invalid requirement. The fix is one line in the test, which no adopted area covers.
+Diagnosis: tests/test_release_0_8_6.py::test_no_old_marketplace_names scans every file `git ls-files` lists under prd-toolkit/ for `prd-toolkit@ihistand`, `cache/ihistand` and `ihistand/claude-plugins`, and skips only `README.md` and `tests/`; its last assert, `outside = README.replace(c, "")`, shows its own account: the old names may stand inside the changelog and nowhere else. eef56a5 moved the changelog to prd-toolkit/CHANGELOG.md, entry lines unchanged as AC-270.3 states ("The first line of the plugin changelog `prd-toolkit/CHANGELOG.md` that matches …", Edge cases: "entry lines unchanged"), but kept the skip at `README.md`. Run `uv run --directory prd-toolkit pytest -q tests/test_release_0_8_6.py` at 5ad7140: expected `7 passed`, printed `1 failed, 6 passed` with `CHANGELOG.md: prd-toolkit@ihistand` among the hits. It passed in the builder round only because CHANGELOG.md was not yet tracked when it ran. The faulty code is the test itself, outside every adopted Boundary (no row of adoption.md covers prd-toolkit/tests/); the fix is to skip `CHANGELOG.md` beside `README.md`.
+Resolution: fixed in 9e3cc601d6eade7dfa458f9ef3614912502ea201, red run prd-toolkit/tests/test_release_0_8_6.py::test_no_old_marketplace_names [unit]
+Recurrence of: -
+
+### E-110 no route deletes the tests that cite T-ids a PRD change removed, so trace test-cites-live fails every later build
+Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
+Classification: code bug
+Confirmed: 2026-11-29, "Confirm the class (form)"
+Evidence: Reported from prdanvil-com's E-008 (confirmed code bug there), through the CS-001 coordinator session:
+  prdanvil-com's site build stopped: trace's test-cites-live (AC-082.2) fails on 27 tests that cite T-ids a PRD change removed.
+  changing-prds says, for a removed test case, "delete it; drop its T-id from Tests:", and no step removes the test that cites it.
+  prd-tester write writes only the T-ids it is given; Rewrite: needs a current case; Misread: needs a quote.
+  building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id.
+  The code-no-area route forbids editing a file that cites a T-id.
+  So no route of the toolkit deletes such a test, and every later build of that PRD stops at trace or closes built at best.
+Explanation: I ran the consumer site's trace check, which only reads, and it failed with 27 findings, each a test that cites a test case a past PRD change removed. The toolkit's own rules say every test cites a live case, and its change procedure says to delete a removed test case. But no step of the toolkit then deletes the test that cites it: the tester only writes tests for cases it is given, the builder and the caller may not touch the tester's tests, and so every later build of that PRD stops at this check. The PRD is right that such tests must go; the procedures in the skills and the tester agent leave no way to remove them. That is a code bug in the skills, not a gap in the PRD: no adopted area covers the skills or the agent, so the fix is to the skills themselves, test first.
+Diagnosis: Run: `prdanvil_com/.prd-toolkit/prd trace docs/prd/prdanvil-com` (read-only) printed 27 lines such as `tests/integration/test_assets.py:478: test-cites-live: cites T-030.3, which does not exist in the PRD` and `prd-trace-exit=1`; a clean trace prints nothing and exits 0. Root cause: skills/changing-prds/SKILL.md says, of a removed test case, `delete it; drop its T-id from Tests:`, and a grep of skills/, agents/ and commands/ finds no step that removes a test citing a removed T-id; testing-from-prds gives the tester only write, suite, Misread: and Rewrite: (each needs a live case), and building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id. Paths a fix needs, each checked against the adopted Boundaries of adoption.md: skills/changing-prds/SKILL.md, skills/building-from-prds/SKILL.md and running-a-build.md, skills/testing-from-prds/SKILL.md and dispatching.md, agents/prd-tester.md, tests/test_testing_skill.py (all under prd-toolkit/): no adopted Boundary matches any of them; trace (AC-082.2) and tester-paths stay unchanged.
+Resolution: fixed in 7428650, red run prd-toolkit/tests/test_remove_route.py [unit]
+Recurrence of: -
+
+### E-111 no resolve form closes an entry that a removal round fixed, so its trace proof cannot be recorded
+Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
+Classification: unclassified
+Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real removal round:
+  prdanvil-com's E-008 (confirmed code bug: 27 test-cites-live findings) was fixed by a removal round, commit eefc4ee.
+  prd trace exited 1 with 27 findings before eefc4ee and prd-trace-exit=0 after it.
+  No prd error resolve form fits that proof:
+  --t/--version/--commit and --run need a regression T-id; a removal round has none.
+  --red-run is for code no adopted area covers, with a test committed alone and run red.
+  --ci-run is for environment or standard entries only; --not-a-defect would misrecord a real defect.
+  running-a-build.md's removal round says nothing about the errors.md entry's Resolution.
+  So E-008 stays confirmed with its fix in, and no route closes it.
+Diagnosis: -
+Resolution: -
+Recurrence of: -

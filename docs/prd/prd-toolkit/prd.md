@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 15.0.0
+version: 16.1.1
 status: Approved
 owner: Ivan Histand
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -18,7 +18,7 @@ updated: 2026-11-28
 - Framework: a Claude Code plugin (skills, agents, slash commands, a plugin hook) in the `prdanvil` marketplace; script libraries pyyaml, sqlglot, openapi-spec-validator and markdown-it-py; pytest for the tests.
 - Database: none.
 - Hosting: the plugin is installed from the `prdanvil` marketplace into each user's Claude Code; a target repository runs a vendored copy of the scripts under `.prd-toolkit/` from its git hooks and CI, through the vendored launcher `.prd-toolkit/prd`.
-- Repository: https://github.com/PRDAnvil/prd-toolkit, folder `prd-toolkit/`. This PRD covers `prd-toolkit/`, and from the release area the repository root's `prdanvil` marketplace file (`.claude-plugin/marketplace.json`) and root README; the root also holds the MIT LICENSE and this PRD. Until 2026-11-10 the toolkit lived in `ihistand/claude-plugins`; its history moved here with it.
+- Repository: https://github.com/PRDAnvil/prd-toolkit, folder `prd-toolkit/`. This PRD covers `prd-toolkit/`, and from the release area the repository root's `prdanvil` marketplace file (`.claude-plugin/marketplace.json`) and root README, and from the site-docs area the repository script `scripts/site_docs.py`, which writes the docs site's reference pages into a PRDAnvil/prdanvil_com checkout and is not part of the plugin; the root also holds the MIT LICENSE and this PRD. Until 2026-11-10 the toolkit lived in `ihistand/claude-plugins`; its history moved here with it.
 - Not used: a network service, a database, a published Python package (target repositories run the vendored copy).
 - Packaging: no build backend (`prd-toolkit/pyproject.toml` has `[tool.uv] package = false` and serves only the tests); the layout is `prd-toolkit/` with `scripts/` (the CLI scripts and the `prdlint` package), `skills/`, `agents/`, `commands/`, `hooks/`, `templates/` and `references/`; the entry points are the launcher `prd-toolkit/scripts/prd` (`prd <command>`) and the CLI scripts behind it, each of which also runs as `uv run --script prd-toolkit/scripts/prd_<name>.py`; the install command is `/plugin install prd-toolkit@prdanvil` after `/plugin marketplace add PRDAnvil/prd-toolkit`, and in a target repository `prd_hooks.py install docs/prd/<slug>` vendors the scripts.
 - Not applicable: `contracts/openapi.yaml` — no HTTP API
@@ -130,7 +130,7 @@ See adoption.md.
 - Breaking for the schema: a change that makes a PRD folder that linted clean fail lint, or drops a field or file the format accepted.
 - Breaking for events: Not applicable: no events.
 - Compatibility window: an old form keeps working, with a finding that names its replacement, for at least one minor version of the plugin.
-- Migration rule: every format change has an upgrade note in the README changelog; a breaking one also has a lint finding that says how to fix the PRD.
+- Migration rule: every format change has an upgrade note in the plugin changelog (`prd-toolkit/CHANGELOG.md`); a breaking one also has a lint finding that says how to fix the PRD.
 
 ## 10. Design & UI
 
@@ -416,9 +416,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-267 | Keep the view out of the PRD | verified | features/trd.md |  |
 | FR-268 | The marketplace manifest lists one plugin, prd-toolkit, from ./prd-toolkit | live | features/release.md | 13.1.0 |
 | FR-269 | The plugin manifest names the plugin, its license and its skills and commands folders | live | features/release.md | 13.1.0 |
-| FR-270 | The release version agrees in both manifests and the plugin README | live | features/release.md | 13.1.0 |
+| FR-270 | The release version agrees in both manifests, the plugin README and the plugin changelog | verified | features/release.md |  |
 | FR-271 | One description in both manifests names every command of the plugin | verified | features/release.md |  |
-| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | live | features/release.md | 13.1.0 |
+| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | verified | features/release.md |  |
 | FR-273 | The READMEs install and update the plugin by the manifests' names and describe its commands as they are | verified | features/release.md |  |
 | FR-274 | The root README's prd shell function picks the vendored launcher or the newest installed plugin's | verified | features/release.md |  |
 | FR-275 | The plugin ships the MIT license and a notice of the projects it adapts | live | features/release.md | 13.1.0 |
@@ -459,6 +459,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
 | FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
 | FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |
+| FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
+| FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
+| FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | verified | features/site-docs.md |  |
+| FR-317 | The Settings and Error codes pages render config.yaml and errors.yaml | verified | features/site-docs.md |  |
+| FR-318 | The PRD fields and Lint rules pages render the help catalogue | verified | features/site-docs.md |  |
+| FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
+| FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
+| FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
 
 ## 12. Assumptions index
 
@@ -535,3 +544,6 @@ None.
 | 14.3.0 | 2026-11-28 | best-practice sources S-04 to S-06 and practices P-06 to P-13 for the prd-grammar Markdown files and EARS syntax; AC-060.7 puts its While clause first; no dry run (wording only) | FR-060, AC-060.7 |
 | 14.4.0 | 2026-11-28 | ears.md states that a criterion combining While and When puts the While clause first (practice P-11); dry run T-309.3, 0 open questions, 0 dismissed by quote | FR-309, AC-309.3, T-309.3 |
 | 15.0.0 | 2026-11-28 | invalid requirement E-099 (error-replay): the replay of a fix with a T-id takes its cited files and test roots from the proof commit, the first commit from the fix on whose tests cite the T-id without tagging it known-failing on the entry, not from the resolving commit, so a later entry's test in the same file no longer stops an earlier proof; dry run T-076.1, T-076.2, T-076.10, 0 open questions, 0 dismissed by quote | FR-076, AC-076.1, AC-076.5, T-076.1, T-076.2, T-076.10 |
+| 16.0.0 | 2026-11-28 | CS-001: the new area site-docs, scripts/site_docs.py writing the docs site reference pages and What s new into a PRDAnvil/prdanvil_com checkout (FR-313 to FR-321, a cli.yaml site_docs item, testing.md site-docs steps); the plugin changelog moves from the README to prd-toolkit/CHANGELOG.md (AC-270.3, section 9 migration rule, release Boundary); the plugin README keeps Install, Commands and skills, Tests and evals, License and Credits and links the docs site and CHANGELOG.md (AC-273.8, AC-273.9), so AC-272.1 drops its Lint CLI phrase; links.md names the consumer prdanvil-com; major because AC-270.3, AC-272.1, T-270.3 and T-272.1 change; dry run T-270.3, T-272.1, T-273.8, T-273.9, T-313.1 to T-321.5 (all 35), 0 open questions, 4 dismissed by quote (four rounds: 21 gaps in the area notes, the ACs, the cases and testing.md fixed over rounds 1 to 3, the fourth clean) | FR-270, FR-272, FR-273, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-319, FR-320, FR-321, AC-270.3, AC-272.1, AC-273.8, AC-273.9, AC-313.1, AC-313.2, AC-313.3, AC-313.4, AC-314.1, AC-314.2, AC-314.3, AC-314.4, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.1, AC-318.2, AC-319.1, AC-319.2, AC-320.1, AC-321.1, AC-321.2, AC-321.3, T-270.3, T-272.1, T-273.8, T-273.9, T-313.1, T-313.2, T-313.3, T-313.4, T-314.1, T-314.2, T-314.3, T-314.4, T-315.1, T-315.2, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.1, T-318.2, T-319.1, T-319.2, T-319.3, T-320.1, T-320.2, T-321.1, T-321.2, T-321.3, T-321.4, T-321.5 |
+| 16.1.0 | 2026-11-28 | CS-001 amendment: the unit tests that read the plugin README follow its move: a release changelog check reads prd-toolkit/CHANGELOG.md (T-270.4), and a check of a guide section that left the README leaves with it, its text being the docs site (T-273.10); minor because two unit cases add expectations under unchanged ACs; no dry run (unit only) | FR-270, FR-273, T-270.4, T-273.10 |
+| 16.1.1 | 2026-11-29 | CS-001 amendment: testing.md step DC also copies prd-toolkit/.claude-plugin/plugin.json, without which prd_help.py reads the copy as a vendored one and its help run exits 2; patch because no AC, case or contract changes; no dry run (harness step only) | - |

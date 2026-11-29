@@ -1,5 +1,5 @@
-"""Pins for the 0.8.13 release, the fixes: the version, the README lines for what the fixes changed, the changelog
-entry, the earlier entries' open lines, and the priority plan's rows."""
+"""Pins for the 0.8.13 release, the fixes: the version, the changelog entry, the earlier entries' open lines, and the
+priority plan's rows; the README lines for what the fixes changed moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 FIXED = ("E-019", "E-020", "E-021", "E-022", "E-023", "E-024", "E-028", "E-030", "E-031")
 
 
@@ -20,7 +21,7 @@ def section(title: str) -> str:
 
 
 def entry(version: str, before: str) -> str:
-    c = section("Changelog")
+    c = CHANGELOG
     return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
 
 
@@ -43,25 +44,6 @@ def test_the_plugin_holds_what_it_held():
     table = section("Commands and skills")
     for name in commands:
         assert f"`/prd-toolkit:{name}" in table, name
-
-
-def test_readme_says_what_the_fixes_changed():
-    launcher = flat(section("The prd command"))
-    for needle in ('`uv python find --system ">=3.11"`', "runs on the path it prints", "`.venv`", "as before",
-                   "0.8.13"):
-        assert needle in launcher, needle
-    hooks = flat(section("Hooks and CI"))
-    for needle in ("Where `core.hooksPath` is set", "the toolkit's own", "`# prd-toolkit hook`", "0.8.13"):
-        assert needle in hooks, needle
-    inbox = flat(section("Decision inbox"))
-    for needle in ("One card for an error entry (0.8.13)", "`error-class:E-nnn`", "the first worktree",
-                   "the same title and the same `Detected:` value", "`prd gates list`"):
-        assert needle in inbox, needle
-    pack = flat(section("Writing a pack"))
-    for needle in ("the pack declares at least one contract type",
-                   "`pack <name> <X.Y.Z> declares no contract type; a lift moves a PRD onto a pack that declares its custom types`",
-                   "`platform-word` finding", "`vocabulary`"):
-        assert needle in pack, needle
 
 
 def test_changelog_entry():

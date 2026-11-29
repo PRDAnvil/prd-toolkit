@@ -36,7 +36,7 @@
 | publishing-prds | not started | `prd-toolkit/skills/publishing-prds/**` |
 | sourcing-practices | not started | `prd-toolkit/skills/sourcing-practices/**` |
 | testing-from-prds | not started | `prd-toolkit/skills/testing-from-prds/**` |
-| release | adopted | `prd-toolkit/.claude-plugin/**`, `prd-toolkit/README.md`, `prd-toolkit/LICENSE`, `prd-toolkit/NOTICE`, `prd-toolkit/pyproject.toml`, `prd-toolkit/uv.lock`, `.claude-plugin/marketplace.json`, `README.md` |
+| release | adopted | `prd-toolkit/.claude-plugin/**`, `prd-toolkit/README.md`, `prd-toolkit/CHANGELOG.md`, `prd-toolkit/LICENSE`, `prd-toolkit/NOTICE`, `prd-toolkit/pyproject.toml`, `prd-toolkit/uv.lock`, `.claude-plugin/marketplace.json`, `README.md` |
 | help | adopted | `prd-toolkit/scripts/prd_help.py`, `prd-toolkit/scripts/prdlint/helpcat.py`, `prd-toolkit/references/help.yaml` |
 | status-next | adopted | `prd-toolkit/scripts/prdlint/nextpart.py` |
 | practices | adopted | `prd-toolkit/scripts/prd_practices.py`, `prd-toolkit/scripts/prdlint/practices.py`, `prd-toolkit/scripts/prdlint/rules/practices.py` |
@@ -53,3 +53,4 @@
 | error-reopen | adopted | `prd-toolkit/scripts/prdlint/errorreopen.py` |
 | trd | adopted | `prd-toolkit/scripts/prd_trd.py`, `prd-toolkit/scripts/prdlint/trd.py` |
 | edit-hook | adopted | `prd-toolkit/scripts/prd_edit_hook.py` |
+| site-docs | adopted | `scripts/site_docs.py` |

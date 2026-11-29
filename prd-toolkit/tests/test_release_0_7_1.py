@@ -1,4 +1,5 @@
-"""Pins for the 0.7.1 release text: versions, the README's form part, known limits and changelog entry."""
+"""Pins for the 0.7.1 release text: versions and the changelog entry; the README's form part and its 0.7.1 limits moved to
+the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,18 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 SPEC_REL = "docs/superpowers/specs/2026-11-03-prd-toolkit-0.7.1-confirm-form-design.md"
 
 
 def flat(s: str) -> str:
     return " ".join(s.split())
-
-
-def section(text: str, title: str) -> str:
-    assert text.count(f"\n## {title}\n") == 1, title
-    a = text.index(f"\n## {title}\n") + 1
-    b = text.find("\n## ", a + 1)
-    return text[a:b if b > 0 else len(text)]
 
 
 def test_versions():
@@ -29,32 +24,8 @@ def test_versions():
     assert "(../docs/superpowers/specs/)" in README and (REPO / SPEC_REL).is_file()
 
 
-def test_form_part_under_adopting():
-    s = flat(section(README, "Adopting an existing repo"))
-    for needle in ("Confirming through the form", ".prd-toolkit/prd confirm serve", "--area", "--summaries", "--port",
-                   "--no-open", "--idle-minutes", ".prd-toolkit/prd confirm status", "url=http://127.0.0.1:",
-                   ".prd-confirm-<area>.json", ".git/info/exclude", "AskUserQuestion", "checklist", "headless",
-                   "extracted"):
-        assert needle in s, needle
-
-
-def test_form_exit_codes_are_pinned_as_meanings():
-    s = flat(section(README, "Adopting an existing repo"))
-    for phrase in ("`serve` ends with exit 0 when Done: every item answered and none changed since",
-                   "exit 2 for a usage error or a refusal, with `prd_confirm: <why>` on stderr",
-                   "exit 3 when stopped without Done (Ctrl-C, SIGTERM or the idle time)",
-                   "`status` prints `<answered>/<total>` and one `open <ID>` line per open item, and exits 0 when "
-                   "it prints and 2 on error",
-                   "adds the line `/.prd-confirm-*.json` to `.git/info/exclude`"):
-        assert phrase in s, phrase
-
-
-def test_known_limits_and_changelog():
-    k = flat(section(README, "Known limits (0.7.1)"))
-    for needle in ("one owner", "one machine", "plain-words", "after Done", "adoption step 3"):
-        assert needle in k, needle
-    assert README.index("## Known limits (0.7.1)") < README.index("## Known limits (0.7)")
-    c = section(README, "Changelog")
+def test_changelog_entry():
+    c = CHANGELOG
     assert c.index("- **0.7.1:**") < c.index("- **0.7.0:**")
     e = flat(c[c.index("- **0.7.1:**"):c.index("- **0.7.0:**")])
     for needle in ("prd_confirm.py", "form.html", "prd_hooks.py install", "No PRD needs an edit"):

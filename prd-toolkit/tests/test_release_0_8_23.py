@@ -7,19 +7,15 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
     return " ".join(s.split())
 
 
-def section(title: str) -> str:
-    a = README.index(f"\n## {title}\n")
-    return README[a:README.index("\n## ", a + 1)]
-
-
 def entry(version: str, before: str) -> str:
-    c = section("Changelog")
+    c = CHANGELOG
     return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
 
 
@@ -48,9 +44,3 @@ def test_changelog_entry():
                    "A PRD needs no change"):
         assert needle in e, needle
     assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
-
-
-def test_the_approve_bullet_names_the_ci_files():
-    b = flat(README[README.index("- `prd_change.py approve`"):])
-    b = b[:b.index("- `prd_change.py", 5)] if "- `prd_change.py" in b[5:] else b[:800]
-    assert "neither generated CI file" in b and "rewrites each generated CI file" in b

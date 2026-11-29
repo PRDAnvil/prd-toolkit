@@ -1,4 +1,5 @@
-"""Pins for the 0.8.2 release text: versions, the README's inbox part, known limits and changelog, and the three wording fixes."""
+"""Pins for the 0.8.2 release text: versions, the changelog and the three wording fixes; the README's inbox part and its
+0.8.2 limits moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 FORMAT = (ROOT / "references/prd-format.md").read_text(encoding="utf-8")
 CHANGE_SET = (ROOT / "skills/coordinating-prds/running-a-change-set.md").read_text(encoding="utf-8")
 TESTER = (ROOT / "agents/prd-tester.md").read_text(encoding="utf-8")
@@ -16,15 +18,8 @@ def flat(s: str) -> str:
     return " ".join(s.split())
 
 
-def section(text: str, title: str) -> str:
-    assert text.count(f"\n## {title}\n") == 1, title
-    a = text.index(f"\n## {title}\n") + 1
-    b = text.find("\n## ", a + 1)
-    return text[a:b if b > 0 else len(text)]
-
-
 def entry() -> str:
-    c = section(README, "Changelog")
+    c = CHANGELOG
     return flat(c[c.index("- **0.8.2:**"):c.index("- **0.8.1:**")])
 
 
@@ -34,36 +29,11 @@ def test_versions():
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [p["version"] for p in market["plugins"] if p["name"] == "prd-toolkit"] == [plugin["version"]]
     assert re.search(r"Version \d+\.\d+\.\d+\.", README)
-    assert f"`{SPEC_REL}`" in README
-
-
-def test_readme_commands_and_exit_codes():
-    s = flat(section(README, "Decision inbox"))
-    for needle in ("prd_gates.py serve", "--gate", "--port", "--no-open", "--idle-minutes", "url=http://127.0.0.1:",
-                   "prd_gates.py wait", "--worktree", "--timeout", "gates.outcome",
-                   "`serve` exits 3 when stopped (Ctrl-C, SIGTERM or the idle time), 1 when refused", "2 when it cannot start",
-                   "`wait` exits 0 when answered, 1 when the gate is not pending, 3 on timeout",
-                   "prd_build_check.py --stale", "--tids", "`--stale` exits 0 when nothing is stale, 1 when any is, 2 on a usage or tool error",
-                   "`Rewrite: <T-id>`",
-                   "prd_deploy.py record", "--env", "--commit", "--reply", "`record` exits 0, 1 when refused",
-                   "moves no status",
-                   "`prd-inbox-<slug>.json`", "`prd-gates-log.jsonl`", "`prd-gates-answering/`", "older than 15 minutes",
-                   "a dead pid", "`.prd-toolkit/gates/inbox.html`", "` (form)`", "an inbox is already serving at"):
-        assert needle in s, needle
-    assert README.index("## Decision inbox") < README.index("## Known limits (0.8.2)")
-
-
-def test_readme_known_limits():
-    k = flat(section(README, "Known limits (0.8.2)"))
-    for needle in ("cannot prove a person clicked", "Signing as", "up to 5 seconds", "grows without bound",
-                   "cannot start the inbox: …", "ask in the chat", "longer than 15 minutes", "`wait` exit 1",
-                   "lists the gates again"):
-        assert needle in k, needle
-    assert README.index("## Known limits (0.8.2)") < README.index("## Known limits (0.8.1)")
+    assert f"`{SPEC_REL}`" in CHANGELOG
 
 
 def test_changelog_entry():
-    c = section(README, "Changelog")
+    c = CHANGELOG
     assert c.index("- **0.8.2:**") < c.index("- **0.8.1:**")
     e = entry()
     for needle in (
@@ -107,11 +77,6 @@ def test_the_changelog_links_the_spec_its_sections_name():
     assert "(section 13)" in e
     assert f"design spec, `{SPEC_REL}`" in e
     assert e.index(f"design spec, `{SPEC_REL}`") < e.index("(section 13)")
-
-
-def test_wait_says_exit_0_always_names_the_choice():
-    row = flat(next(line for line in README.splitlines() if line.startswith("| `prd_gates.py wait` |")))
-    assert "at exit 0 `choice` is the answer's, `confirm` for a deploy step" in row
 
 
 def test_the_tester_rewrite_scaffold_header_says_what_it_builds():

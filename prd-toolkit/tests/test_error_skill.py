@@ -593,10 +593,6 @@ def test_quoted_output_goes_in_backticks_and_lint_refusal_is_fixed_by_rerun():
     assert "re-running the same command with the quoted part in backticks" in t
 
 
-def test_readme_lists_the_lint_refusal():
-    assert "the entry would fail lint" in flat(ROOT / "README.md")
-
-
 # --- F-4 (proof, R21): a deploy-gate regression T-id resolves only after a deploy ---
 
 def test_r21_prefer_a_build_gate_regression_level():

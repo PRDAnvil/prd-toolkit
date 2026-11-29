@@ -1,5 +1,5 @@
-"""Pins for the 0.8.12 release: the version, the README's pack-writing section, the cards' area and URL, and the
-changelog entry."""
+"""Pins for the 0.8.12 release: the version, the commands table and the changelog entry; the README's pack-writing
+section and its parts on the cards' area and URL moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def flat(s: str) -> str:
@@ -29,7 +30,7 @@ def test_versions():
         (plugin["version"], d)]
     assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == plugin["version"]
     assert f"Version {plugin['version']}." in README
-    assert "design spec, `docs/superpowers/specs/2026-11-15-prd-toolkit-0.8.12-pack-authoring-design.md`" in README
+    assert "design spec, `docs/superpowers/specs/2026-11-15-prd-toolkit-0.8.12-pack-authoring-design.md`" in CHANGELOG
 
 
 def test_readme_counts_what_the_plugin_holds():
@@ -43,40 +44,8 @@ def test_readme_counts_what_the_plugin_holds():
         assert f"`/prd-toolkit:{name}" in table, name
 
 
-def test_readme_has_the_pack_writing_section():
-    heads = re.findall(r"(?m)^## (.+)$", README)
-    assert heads.index("Writing a pack") == heads.index("Packs") + 1
-    s = flat(section("Writing a pack"))
-    for needle in ("/prd-toolkit:prd-pack", "`prd-toolkit:authoring-packs`",
-                   "<plugin>/scripts/prd pack compare <prd A> <prd B>",
-                   "<plugin>/scripts/prd pack check <pack dir> <prd A> <prd B>",
-                   "prd change pack docs/prd/<slug> <name> <X.Y.Z> --lift",
-                   "`both`, `A` or `B`", "Contract types", "Vocabulary",
-                   "1 when the two PRDs share no custom contract type",
-                   '{"interface": 1, "kind": "pack.compare", "a", "b", "parts"}',
-                   '{"interface": 1, "kind": "pack.check", "findings": [{"file", "message"}]}',
-                   "`pack.yaml`", "`version: 0.1.0`", "`${PACK}`", "`samples/<type>/bad.*`", "`README.md`", "to-do list",
-                   "Nothing else", "no helper code", "pushes, publishes or installs nothing",
-                   "validator fails from the pack folder",
-                   "`pack <name> <X.Y.Z> lifted; pending`", "`no dry run (pack lifted)`", "`--source <source>`",
-                   "a conversion", "before 0.8.12"):
-        assert needle in s, needle
-
-
-def test_readme_cards_say_where():
-    inbox = flat(section("Decision inbox"))
-    for needle in ("prd gates list --json", "`areas`", "`url`", "`Area: <names>`", "`Area: none`", "a new tab",
-                   "`Target:`", "`url <address>`", "`URL:`", "nothing fetches", "The text listing", "before 0.8.12"):
-        assert needle in inbox, needle
-    errors = flat(section("Handling errors"))
-    for needle in ('.prd-toolkit/prd error new docs/prd/<slug> --title "<title>" --source "<where seen>" [--url <address>]',
-                   ".prd-toolkit/prd error url docs/prd/<slug> E-nnn <address>", "`URL: <address>`", "`-` removes it",
-                   "`Target:`", "`url`", "http://", "https://"):
-        assert needle in errors, needle
-
-
 def test_changelog_entry():
-    c = section("Changelog")
+    c = CHANGELOG
     e = flat(c[c.index("- **0.8.12:**"):c.index("- **0.8.11:**")])
     for needle in ("`authoring-packs`", "/prd-toolkit:prd-pack", "`prd_pack.py`", "prd pack compare", "prd pack check",
                    "--lift", "--url", "prd error url", "`URL:`", "`Target:`", "`areas`", "`url`",
