@@ -50,7 +50,7 @@ The terms below hold for every block of this area.
   `PRD_HELP_FILE`, so it is the catalogue the toolkit ships.
 
 ### FR-313 Find the site checkout, and refuse to run without it
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-313.1 When `scripts/site_docs.py` runs with no `--site` and `<repo>/../prdanvil_com/docs-site/src/content/docs`
   is a folder, it shall take `<repo>/../prdanvil_com` as `<site>`, whatever its working directory; and with
@@ -70,7 +70,7 @@ Tests: T-313.1 [integration], T-313.2 [integration], T-313.3 [integration], T-31
 Traces: `cli:site_docs`
 
 ### FR-314 Write each page, keeping the front matter the site gave it
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-314.1 When `<docs>` is a folder and no `--check` is given, the script shall write every page whose file under
   `<docs>` is missing or does not hold, byte for byte, the page's text, creating the page's parent folders, print on
@@ -90,7 +90,7 @@ Tests: T-314.1 [integration], T-314.2 [integration], T-314.3 [integration], T-31
 Traces: `cli:site_docs`; FR-313
 
 ### FR-315 --check names each page that differs and writes nothing
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-315.1 When the script runs with `--check` and `<docs>` is a folder, it shall write nothing and print on stdout,
   in the pages' order, `missing docs-site/src/content/docs/<page>` for each page whose file does not exist and
@@ -103,7 +103,7 @@ Tests: T-315.1 [integration], T-315.2 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314; prdanvil-com's drift tests run `uv run --script <prd-toolkit>/scripts/site_docs.py --site <prdanvil_com> --check`
 
 ### FR-316 The CLI reference page renders contracts/cli.yaml, one section per script
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-316.1 The body of `reference/cli.md` shall hold, for each top-level key `<script>` of `cli.yaml` as
   `yaml.safe_load` reads it, in the file's order, the line `## <script>`, and after it, for each key `<part>` of that
@@ -125,7 +125,7 @@ Tests: T-316.1 [integration], T-316.2 [integration], T-316.3 [integration]  (tes
 Traces: `cli:site_docs`; FR-314; the custom contract type `cli` (prd.md §7); prdanvil-com's links cite each script this page names
 
 ### FR-317 The Settings and Error codes pages render config.yaml and errors.yaml
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-317.1 The body of `reference/settings.md` shall be the lines `| Setting | Type | Default | Environments | Owner |`
   and `|---|---|---|---|---|`, then one row per entry `<NAME>` of `config.yaml`'s `settings` mapping, in its order,
@@ -146,7 +146,7 @@ Tests: T-317.1 [integration], T-317.2 [integration], T-317.3 [integration]  (tes
 Traces: `cli:site_docs`; FR-314
 
 ### FR-318 The PRD fields and Lint rules pages render the help catalogue
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-318.1 The body of `reference/prd-fields.md` shall be, for each entry of the help catalogue's `entries` list in its
   order, separated by one empty line: the line `## <name>`, an empty line, the line ``` `<key>` ```, an empty line, the
@@ -162,7 +162,7 @@ Tests: T-318.1 [integration], T-318.2 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; `cli:prd_help`; FR-314
 
 ### FR-319 The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-319.1 The body of `reference/prd-format.md`, and of `reference/contract-types.md`, shall be the lines of its
   Source, as written, less its first line when that line starts with `# `, and less the empty lines at the start and
@@ -183,7 +183,7 @@ Tests: T-319.1 [integration], T-319.2 [integration], T-319.3 [integration]  (tes
 Traces: `cli:site_docs`; FR-314; area prd-grammar (the two references)
 
 ### FR-320 The What's new page copies the plugin changelog, so every release reaches the site
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-320.1 The body of `whats-new.md` shall be the lines of `prd-toolkit/CHANGELOG.md`, as written, less its first line
   when that line starts with `# `, and less the empty lines at the start and at the end of what is left, with its links
@@ -195,7 +195,7 @@ Tests: T-320.1 [integration], T-320.2 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314; FR-270 (the changelog's first entry is the release's version)
 
 ### FR-321 A source that cannot be read stops the run before any page is written
-Status: approved
+Status: built
 Acceptance (EARS):
 - AC-321.1 If a source cannot be read, the script shall print on stderr the one line `site_docs: <source>: <reason>`,
   print nothing on stdout, write nothing and exit 2, with or without `--check`, where the sources are read in the
