@@ -115,8 +115,8 @@ Tests: T-156.1 [integration], T-156.2 [integration], T-156.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint
 
 ### FR-157 Check a judged case's rubric, threshold, runs and output
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:347 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:357 @82f893e
 Acceptance (EARS):
 - AC-157.1 When a test case's `expect:` is a mapping that holds the key `rubric`, the lint command shall treat the case as judged and shall report no AC-155.4 finding for it.
 - AC-157.2 If a judged case's `rubric` is not a non-empty list whose every item is a string holding a character other than white space, the lint command shall report `judged-case` at the `rubric:` line with `<T-id>: rubric must be a non-empty list of non-empty strings`.
