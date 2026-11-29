@@ -1358,3 +1358,17 @@ Explanation: I ran the one release test file that failed: one of its seven tests
 Diagnosis: tests/test_release_0_8_6.py::test_no_old_marketplace_names scans every file `git ls-files` lists under prd-toolkit/ for `prd-toolkit@ihistand`, `cache/ihistand` and `ihistand/claude-plugins`, and skips only `README.md` and `tests/`; its last assert, `outside = README.replace(c, "")`, shows its own account: the old names may stand inside the changelog and nowhere else. eef56a5 moved the changelog to prd-toolkit/CHANGELOG.md, entry lines unchanged as AC-270.3 states ("The first line of the plugin changelog `prd-toolkit/CHANGELOG.md` that matches …", Edge cases: "entry lines unchanged"), but kept the skip at `README.md`. Run `uv run --directory prd-toolkit pytest -q tests/test_release_0_8_6.py` at 5ad7140: expected `7 passed`, printed `1 failed, 6 passed` with `CHANGELOG.md: prd-toolkit@ihistand` among the hits. It passed in the builder round only because CHANGELOG.md was not yet tracked when it ran. The faulty code is the test itself, outside every adopted Boundary (no row of adoption.md covers prd-toolkit/tests/); the fix is to skip `CHANGELOG.md` beside `README.md`.
 Resolution: fixed in 9e3cc601d6eade7dfa458f9ef3614912502ea201, red run prd-toolkit/tests/test_release_0_8_6.py::test_no_old_marketplace_names [unit]
 Recurrence of: -
+
+### E-110 no route deletes the tests that cite T-ids a PRD change removed, so trace test-cites-live fails every later build
+Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
+Classification: unclassified
+Evidence: Reported from prdanvil-com's E-008 (confirmed code bug there), through the CS-001 coordinator session:
+  prdanvil-com's site build stopped: trace's test-cites-live (AC-082.2) fails on 27 tests that cite T-ids a PRD change removed.
+  changing-prds says, for a removed test case, "delete it; drop its T-id from Tests:", and no step removes the test that cites it.
+  prd-tester write writes only the T-ids it is given; Rewrite: needs a current case; Misread: needs a quote.
+  building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id.
+  The code-no-area route forbids editing a file that cites a T-id.
+  So no route of the toolkit deletes such a test, and every later build of that PRD stops at trace or closes built at best.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
