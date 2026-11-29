@@ -67,6 +67,7 @@ calling the API's SDK.
    <T_IDS>
    Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"   (suite only, optional, one line per affected T-id)
    Rewrite: <T-id>   (suite only; one line per stale T-id)
+   Remove: <T-ids> (removed in <X.Y.Z>)   (write only, optional: non-unit T-ids a PRD change removed)
    ```
 
    Dispatch with the Agent tool; under `claude --agent` the `skills:` preload does not load.
@@ -76,6 +77,10 @@ calling the API's SDK.
    A `Misread:` line makes the dispatch a test-misread round: the tester may change that one test, only so it
    matches the quote. Add it only after you have checked the test against the PRD.
    A `Rewrite:` line lets the tester rewrite that one test from the case as it now stands. It carries no quote, and the state check allows changes to that test only.
+   A `Remove: <T-ids> (removed in <X.Y.Z>)` line lets the tester remove the tests that cite those
+   T-ids, and nothing else: name only T-ids that no case in `test-cases/` holds any more, the version
+   being the one whose §14 row removed them, and never a unit T-id (the builder's). With no other T-id
+   to write, the T-ids line is `none`.
    A dry run's T-ids are the ones `--sample-tids` printed. A suite's T-id list is every non-unit
    T-id in `test-cases/<area>.yaml`, which the caller reads; `--sample-tids` is for dry runs only.
 
@@ -95,6 +100,10 @@ calling the API's SDK.
 
    A dry run's check exempts only the run's own `.prd-dry-run-<YYYYMMDDTHHMMSS>/`: any other
    changed path, inside a test root or not, fails it. A write's and a suite's check exempt the test roots.
+   A round with a `Remove:` line also checks the removal: for each T-id it names, Grep the anchored
+   `@prd\s+<T-id>\b` (dots escaped) with each test root as the path, its own call, and no match may
+   remain; and each test file the round changed is one that TESTS names in a `removed from` line or
+   for a T-id the round wrote. Either one failing fails the run.
    Anything else changed (the PRD folder, source, config) **fails the run**, whatever the report
    says. Report the changed paths to the user and restore nothing automatically: the user decides
    what to keep.

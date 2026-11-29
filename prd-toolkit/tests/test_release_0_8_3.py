@@ -1,4 +1,5 @@
-"""Pins for the 0.8.3 release text: versions, the README's vendor row, local-testing note and changelog entry."""
+"""Pins for the 0.8.3 release text: versions, the README's local-testing note and the changelog entry; its vendor row
+moved to the docs site with the Hooks and CI section (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 SPEC_REL = "docs/superpowers/specs/2026-11-06-prd-toolkit-0.8.3-backlog-design.md"
 
 
@@ -21,7 +23,7 @@ def section(text: str, title: str) -> str:
 
 
 def entry() -> str:
-    c = section(README, "Changelog")
+    c = CHANGELOG
     return flat(c[c.index("- **0.8.3:**"):c.index("- **0.8.2:**")])
 
 
@@ -31,12 +33,12 @@ def test_versions():
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [p["version"] for p in market["plugins"] if p["name"] == "prd-toolkit"] == [plugin["version"]]
     assert re.search(r"Version \d+\.\d+\.\d+\.", README)
-    assert f"`{SPEC_REL}`" in README
+    assert f"`{SPEC_REL}`" in CHANGELOG
     assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == plugin["version"]
 
 
 def test_changelog_entry():
-    c = section(README, "Changelog")
+    c = CHANGELOG
     assert c.index("- **0.8.3:**") < c.index("- **0.8.2:**")
     e = entry()
     for needle in (
@@ -53,14 +55,6 @@ def test_changelog_entry():
     assert f"design spec, `{SPEC_REL}`" in e
 
 
-def test_script_table_and_upgrade_name_vendor():
-    row = next(line for line in README.splitlines() if line.startswith("| `prd_hooks.py vendor` |"))
-    assert "`.prd-toolkit/`" in row and "install" in row
-    hooks = flat(section(README, "Hooks and CI"))
-    assert "prd_hooks.py vendor docs/prd/<slug>" in hooks and "This repository" in hooks
-
-
 def test_local_testing_note():
     t = flat(section(README, "Tests and evals"))
     assert "claude --plugin-dir" in t and "`/prd-toolkit:prd-change`" in t and "bare `/prd-change`" in t
-

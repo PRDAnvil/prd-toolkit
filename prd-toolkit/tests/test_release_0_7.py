@@ -1,4 +1,5 @@
-"""Pins for the 0.7.0 release text: versions, the README's Links and Change sets sections, the format reference and the spec's Revisions."""
+"""Pins for the 0.7.0 release text: versions, the upgrade note, the format reference and the spec's Revisions; the README's
+Links and Change sets sections moved to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 FORMAT = (ROOT / "references/prd-format.md").read_text(encoding="utf-8")
 BASE_SPEC = (REPO / "docs/superpowers/specs/2026-10-29-prd-toolkit-design.md").read_text(encoding="utf-8")
 SPEC_07 = "docs/superpowers/specs/2026-11-02-prd-toolkit-0.7-design.md"
@@ -39,24 +41,12 @@ def test_readme_version_spec_link_and_rules():
     from prdlint.registry import RULES
 
     n = len(RULES)
-    assert f"a {n}-rule linter" in flat(README) and f"prints the {n} rules" in flat(README)
-    assert "- **0.7.0:**" in README
-
-
-def test_links_and_change_sets_sections():
-    s = flat(section(README, "Links"))
-    for needle in ("links.md", ".prd-toolkit/prd links add", "sync", "check", "impact", "contracts/upstream/", "Needs",
-                   "<kind>:<prd>/<name>", "check --ci", "exit 3", "git URL", "asyncapi"):
-        assert needle in s, needle
-    c = flat(section(README, "Change sets"))
-    for needle in ("/prd-toolkit:prd-change-set", "changes/CS-nnn.md", "prd_links.py changeset", "one approval", "Merge order",
-                   "Change-set:", "cs-<nnn>-<slug>", "nothing is pushed", "resume"):
-        assert needle in c or needle.lower() in c.lower(), needle
+    assert f"a {n}-rule linter" in flat(README)
+    assert "- **0.7.0:**" in CHANGELOG
 
 
 def test_headless_note_and_upgrade_note():
-    s = flat(README)
-    assert "A headless run registers only `prd-toolkit:<command>`" in s
+    s = flat(CHANGELOG)
     assert "Upgrading from 0.6:" in s
     up = s.split("Upgrading from 0.6:", 1)[1]
     assert "re-run `prd_hooks.py install`" in up and "`prd_hooks.py ci`" in up

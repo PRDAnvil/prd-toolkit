@@ -255,19 +255,13 @@ def test_item8_r23_the_same_lines_on_a_confirmed_entry_are_findings(prd):
     assert got == {'E-002: Detected: must be "<YYYY-MM-DD>, <source>"', "E-002: Recurrence of: E-001 (same cause) is not an entry"}
 
 
-# --- items 2-4: the README and the error procedure say what the scripts now do ---
+# --- items 2-4: the error procedure says what the scripts now do (the README's part left it in CS-001) ---
 
 README = ROOT / "README.md"
+CHANGELOG = ROOT / "CHANGELOG.md"
 
 
-def test_items2_4_readme_and_procedure_name_the_new_refusals():
-    r = flat(README)
-    assert ("Outside a git checkout `check --ci` exits 2 (`prd_hooks: <path> is not inside a git checkout`), "
-            "and `/prd-toolkit:prd-status`'s CI part says the same.") in r
-    assert ("`new`, `propose`, `confirm` and `resolve`: a value that would open a code fence (an `Evidence:` line, "
-            "or a title, diagnosis, reply or reason, whose first non-space characters are") in r
-    assert "`refused: Evidence: line <n> would open a code fence; drop it or put text before it`" in r
-    assert "Lint's prose rules skip `Evidence:` and `Confirmed:` lines, and `schema-refs` skips `errors.md`" in r
+def test_items2_4_procedure_names_the_new_refusals():
     e = flat(ERROR_RUN)
     assert "never a code fence (a line that starts with three backticks or tildes)" in e and "so `new` refuses one" in e
 
@@ -316,23 +310,6 @@ def test_item6_rules_3_and_8_and_the_agent_make_the_fixes_entry_the_target():
     assert "`Fixes:` line" in a.split("The prompt gives", 1)[1]
 
 
-# --- item 7: the README's Handling errors section ---
-
-def _readme_errors() -> str:
-    t = README.read_text(encoding="utf-8")
-    return " ".join(between(t, "\n## Handling errors\n", "\n## Publishing\n").split())
-
-
-def test_item7_readme_handling_errors_is_accurate():
-    s = _readme_errors()
-    assert "(`code bug`, `spec gap`, `invalid requirement`, `environment` or `standard`)" in s
-    assert "`prd gap`" not in s and "`test defect`" not in s
-    assert "the commit-msg hook and `prd_error.py check` refuse a code commit that cites an unconfirmed one" in s
-    assert "the commit hook and the trace refuse" not in s
-    assert "a reproduction that cannot run stays in `Evidence:`" not in s
-    assert "an error that does not reproduce gets a diagnosis that starts `not reproduced:`" in s
-
-
 # --- item 8: the upgrade from 0.5 ---
 
 WHICH_SCRIPT = [SKILLS / "building-from-prds/running-a-build.md", SKILLS / "building-from-prds/SKILL.md",
@@ -352,7 +329,7 @@ def test_item8_every_which_script_rule_stops_on_a_pre_06_copy():
 
 
 def test_item8_upgrade_note_names_the_working_routes():
-    note = between(flat(README), "Upgrading from 0.5:", "- **0.5.0:**")
+    note = between(flat(CHANGELOG), "Upgrading from 0.5:", "- **0.5.0:**")
     assert "a tester-only round adds the marker and the tag" not in note
     assert ("An existing `known-failing` case needs a tagged citation: the trace's `known-failing-tags` reports it "
             "until `/prd-error E-nnn` takes its entry to the code-bug route, whose tester round marks the test a "
@@ -398,12 +375,6 @@ def test_minor_recover_then_rollback_restores_the_previous_install():
             "even when the killed step installed nothing, so say so when you ask") in d
 
 
-def test_minor_readme_names_resolves_exit_2():
-    s = _readme_errors()
-    two = s.split("Exit 2 (usage error, nothing written)", 1)[1]
-    assert "a fix without its T-id, level or commit (`a fix needs a T-id, its level and a commit`)" in two
-
-
 def test_minor_spec_revisions_note_recover_without_a_log():
     rev = between(flat(SPEC), "> **Revisions.**", "## 1. Scope")
     assert "`recover` on a run with no log exits 2 (`no log for run <id>`)" in rev
@@ -418,10 +389,6 @@ def test_r26_publish_goes_to_the_repository_root():
     c = flat(PUBLISH_CMD)
     assert "the page goes to `./<project>-prd-<version>.html` in the repository root, untracked" in c
     assert "git-common-dir" not in c
-    readme = flat(README)
-    assert "(default `./<project>-prd-<version>.html` in the repository root, untracked;" in readme
-    assert "move it out of the repository or delete it first" in readme
-    assert "<git-common-dir>/prd-toolkit/publish" not in readme
 
 
 def test_minor_r24_render_creates_the_publish_directory(prd, tmp_path):

@@ -475,6 +475,31 @@ class Case:
         _write(root / "tests/test_later.py", files("test_later"))
         self._commit(root, "later")
 
+    # the shared-file case (T-076.10): one test file, tests/test_two.py, in three states
+
+    def _step_R2T(self, root: Path, resolution) -> None:
+        """Both tests of tests/test_two.py tagged known-failing (on E-001 and E-002), with the code of two bugs."""
+        _write(root / "src/calc.py", files("calc2_bug"))
+        _write(root / "tests/test_two.py", files("test_two_marked"))
+        self._commit(root, "two bugs")
+
+    def _step_R2F(self, root: Path, resolution) -> None:
+        """E-001's fix: the total right and the mean still wrong."""
+        _write(root / "src/calc.py", files("calc2_fix1"))
+        self._commit(root, "fix")
+        self._tag(root, "fix")
+
+    def _step_R2U(self, root: Path, resolution) -> None:
+        """T-006.1 un-marked, T-008.1 still tagged known-failing on E-002."""
+        _write(root / "tests/test_two.py", files("test_two"))
+        self._commit(root, "un-mark")
+
+    def _step_R2G(self, root: Path, resolution) -> None:
+        """E-002's later fix, both tests un-marked."""
+        _write(root / "src/calc.py", files("calc2_fix2"))
+        _write(root / "tests/test_two.py", files("test_two_done"))
+        self._commit(root, "fix 2")
+
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")
 

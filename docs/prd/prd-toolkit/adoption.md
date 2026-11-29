@@ -22,8 +22,21 @@
 | change | adopted | `prd-toolkit/scripts/prd_change.py`, `prd-toolkit/scripts/prdlint/change.py`, `prd-toolkit/scripts/prdlint/change_approve.py` |
 | judge | not started | `prd-toolkit/scripts/prd_judge.py`, `prd-toolkit/scripts/prdlint/judge.py` |
 | packs | not started | `prd-toolkit/scripts/prdlint/packs.py`, `prd-toolkit/scripts/prdlint/languages.py`, `prd-toolkit/scripts/prdlint/rules/packs.py` |
-| skills | not started | `prd-toolkit/skills/**`, `prd-toolkit/agents/**`, `prd-toolkit/commands/**`, `prd-toolkit/references/clarify-categories.md`, `prd-toolkit/references/contract-types.md`, `prd-toolkit/references/ears.md`, `prd-toolkit/references/quality-checklist.md`, `prd-toolkit/references/test-levels.md`, `prd-toolkit/references/prd-format.md`, `prd-toolkit/templates/prd/**` |
-| release | adopted | `prd-toolkit/.claude-plugin/**`, `prd-toolkit/README.md`, `prd-toolkit/LICENSE`, `prd-toolkit/NOTICE`, `prd-toolkit/pyproject.toml`, `prd-toolkit/uv.lock`, `.claude-plugin/marketplace.json`, `README.md` |
+| commands | adopted | `prd-toolkit/commands/**` |
+| agents | not started | `prd-toolkit/agents/**` |
+| prd-grammar | adopted | `prd-toolkit/references/clarify-categories.md`, `prd-toolkit/references/contract-types.md`, `prd-toolkit/references/ears.md`, `prd-toolkit/references/quality-checklist.md`, `prd-toolkit/references/test-levels.md`, `prd-toolkit/references/prd-format.md`, `prd-toolkit/templates/prd/**` |
+| adopting-prds | not started | `prd-toolkit/skills/adopting-prds/**` |
+| authoring-packs | not started | `prd-toolkit/skills/authoring-packs/**` |
+| authoring-prds | not started | `prd-toolkit/skills/authoring-prds/**` |
+| building-from-prds | not started | `prd-toolkit/skills/building-from-prds/**` |
+| changing-prds | not started | `prd-toolkit/skills/changing-prds/**` |
+| coordinating-prds | not started | `prd-toolkit/skills/coordinating-prds/**` |
+| deploying-from-prds | not started | `prd-toolkit/skills/deploying-from-prds/**` |
+| handling-errors | not started | `prd-toolkit/skills/handling-errors/**` |
+| publishing-prds | not started | `prd-toolkit/skills/publishing-prds/**` |
+| sourcing-practices | not started | `prd-toolkit/skills/sourcing-practices/**` |
+| testing-from-prds | not started | `prd-toolkit/skills/testing-from-prds/**` |
+| release | adopted | `prd-toolkit/.claude-plugin/**`, `prd-toolkit/README.md`, `prd-toolkit/CHANGELOG.md`, `prd-toolkit/LICENSE`, `prd-toolkit/NOTICE`, `prd-toolkit/pyproject.toml`, `prd-toolkit/uv.lock`, `.claude-plugin/marketplace.json`, `README.md` |
 | help | adopted | `prd-toolkit/scripts/prd_help.py`, `prd-toolkit/scripts/prdlint/helpcat.py`, `prd-toolkit/references/help.yaml` |
 | status-next | adopted | `prd-toolkit/scripts/prdlint/nextpart.py` |
 | practices | adopted | `prd-toolkit/scripts/prd_practices.py`, `prd-toolkit/scripts/prdlint/practices.py`, `prd-toolkit/scripts/prdlint/rules/practices.py` |
@@ -40,3 +53,4 @@
 | error-reopen | adopted | `prd-toolkit/scripts/prdlint/errorreopen.py` |
 | trd | adopted | `prd-toolkit/scripts/prd_trd.py`, `prd-toolkit/scripts/prdlint/trd.py` |
 | edit-hook | adopted | `prd-toolkit/scripts/prd_edit_hook.py` |
+| site-docs | adopted | `scripts/site_docs.py` |

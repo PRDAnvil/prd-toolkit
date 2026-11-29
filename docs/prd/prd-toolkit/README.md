@@ -5,7 +5,7 @@ This folder is the living PRD for **prd-toolkit**: the requirements that say wha
 step with the code. The code implements this PRD, and a change in behaviour starts here, not in
 the code. It is maintained with prd-toolkit, a Claude Code plugin (see [../README.md](../README.md) to set it up).
 
-Version 13.3.0 · Approved · Owner: Ivan Histand · Updated 2026-11-26
+Version 16.1.1 · Approved · Owner: Ivan Histand · Updated 2026-11-29
 
 ## What this PRD covers
 
@@ -20,6 +20,7 @@ Version 13.3.0 · Approved · Owner: Ivan Histand · Updated 2026-11-26
 | build-check | adopted | [features/build-check.md](features/build-check.md) |
 | card-context | adopted | [features/card-context.md](features/card-context.md) |
 | change | adopted | [features/change.md](features/change.md) |
+| commands | adopted | [features/commands.md](features/commands.md) |
 | context-notes | adopted | [features/context-notes.md](features/context-notes.md) |
 | context | adopted | [features/context.md](features/context.md) |
 | edit-hook | adopted | [features/edit-hook.md](features/edit-hook.md) |
@@ -39,7 +40,9 @@ Version 13.3.0 · Approved · Owner: Ivan Histand · Updated 2026-11-26
 | lint-testcases | adopted | [features/lint-testcases.md](features/lint-testcases.md) |
 | pack-authoring | adopted | [features/pack-authoring.md](features/pack-authoring.md) |
 | practices | adopted | [features/practices.md](features/practices.md) |
+| prd-grammar | adopted | [features/prd-grammar.md](features/prd-grammar.md) |
 | release | adopted | [features/release.md](features/release.md) |
+| site-docs | adopted | [features/site-docs.md](features/site-docs.md) |
 | standards-run | adopted | [features/standards-run.md](features/standards-run.md) |
 | status-next | adopted | [features/status-next.md](features/status-next.md) |
 | status | adopted | [features/status.md](features/status.md) |
@@ -60,6 +63,17 @@ Version 13.3.0 · Approved · Owner: Ivan Histand · Updated 2026-11-26
 | `operations.md` | Environments and the deploy runbook |
 | `nfr.md` | Non-functional requirements (`NFR-nnn`) |
 | `adoption.md` | Which areas of the existing code are under this PRD, and their state |
+| `links.md` | The PRDs whose contracts this one uses or provides |
+
+## Linked PRDs
+
+**Upstreams**
+
+- none
+
+**Consumers**
+
+- [../prdanvil_com](../prdanvil_com)
 
 ## Reading and changing it
 

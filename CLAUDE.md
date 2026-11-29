@@ -75,13 +75,14 @@ Omit needless words, use the active voice, and be specific.
 <!-- prd-toolkit:start -->
 ## Product requirements (by prd_block.py; do not edit)
 
-The PRD at `docs/prd/prd-toolkit` (version 13.3.0) is the authority.
+The PRD at `docs/prd/prd-toolkit` (version 16.1.1) is the authority.
 
 - To learn what an area does, run `/prd-toolkit:prd-context <area>` and work from its pack; read
   whole PRD files only to edit them. Build an approved change with
   `/prd-toolkit:prd-build <area> <IDs>`. Code implements the PRD; it never defines behaviour the PRD
   lacks.
-- Every behaviour change in an adopted area starts with `/prd-toolkit:prd-change`, before code.
+- Every behaviour change in an adopted area starts with `/prd-toolkit:prd-change`, before code; one
+  to a cited item, with `/prd-toolkit:prd-change-set`.
 - Gap rule: if the PRD is silent on what you need, stop and raise it with
   `/prd-toolkit:prd-change`. Do not guess or read the code to fill the gap.
 - Deploy with `/prd-toolkit:prd-deploy`; never run a runbook command yourself.
@@ -101,5 +102,5 @@ Required skills:
 - `superpowers:verification-before-completion` for a claim that work is done
 - `superpowers:writing-plans` for planning a change
 
-Adopted areas: lint-cli, lint-structure, lint-ids, lint-testcases, lint-contracts, lint-registries, trace, hooks-install, context, status, build-check, change, release, help, status-next, practices, pack-authoring, card-context, standards-run, launcher, hook-shims, inbox-cards, context-notes, eval-scaffolds, tester-paths, error-replay, error-reopen, trd, edit-hook
+Adopted areas: lint-cli, lint-structure, lint-ids, lint-testcases, lint-contracts, lint-registries, trace, hooks-install, context, status, build-check, change, commands, prd-grammar, release, help, status-next, practices, pack-authoring, card-context, standards-run, launcher, hook-shims, inbox-cards, context-notes, eval-scaffolds, tester-paths, error-replay, error-reopen, trd, edit-hook, site-docs
 <!-- prd-toolkit:end -->

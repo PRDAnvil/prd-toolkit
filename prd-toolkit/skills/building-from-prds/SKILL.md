@@ -139,6 +139,10 @@ its implementation starts, by this report's SOURCES rule.
    run from the builder's own worktree so it vendors your changed scripts; commit the
    `.prd-toolkit/` changes in the same commit as the change. Never an edit under `.prd-toolkit/` by
    hand, and never prd_hooks.py install.
+   A prompt line `Remove: <T-ids> (removed in <X.Y.Z>)` names unit T-ids a PRD change removed:
+   delete the unit tests that cite them, each whole test and nothing else, and list each under
+   CHANGES as `<path>: removed <test> (<T-id>)`. A T-id on it that still has a case in `test-cases/`
+   is a QUESTION. A test that cites a non-unit T-id stays the tester's, removed by its own line.
 5. **Standards and required skills.** For each `enforced` row of the Standards registry whose
    glob matches a file you changed, run its linter command on those files, each its own Bash
    call, and fix what it reports. For each `required` row of the Skills registry whose object or

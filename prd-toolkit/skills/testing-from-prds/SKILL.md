@@ -44,6 +44,27 @@ caller fails a `write` round whose report holds RESULTS. A suite after a write f
 written and runs them; it revises one only on a test-misread round: a `Mode: suite` dispatch whose prompt carries a
 `Misread:` line for that T-id (rule 2), and rewrites one on a `Rewrite:` line for that T-id.
 
+### A removal round
+
+A `write` prompt may carry the line `Remove: <T-ids> (removed in <X.Y.Z>)`: non-unit T-ids whose test
+cases a PRD change deleted. A test that still cites one fails trace's `test-cites-live` on every later
+build, and no other line lets you touch it. Unit T-ids are the builder's and are never on this line. For
+each T-id it names:
+
+1. Check `test-cases/` (Grep the anchored key, `^T-002\.1:`, with the path `docs/prd/<slug>/test-cases/`):
+   a T-id that still has a case in `test-cases/` is a QUESTION, and you remove nothing for it.
+2. Find every test under the test roots that cites it (Grep `@prd\s+T-002\.1\b`, dots escaped, with
+   each test root as the path).
+3. Remove each such test with Edit: the whole test function or class that holds the citation, and
+   nothing else, never a test that also cites a T-id the line does not name (name it under QUESTIONS),
+   and never a helper, fixture or import another test still uses. A file left with no test keeps what
+   is left: you delete no file.
+4. Report under TESTS one line per test removed, `<T-id>: removed from <path> (<test>)`, or
+   `<T-id>: no citing test` when none cites it.
+
+A prompt whose T-ids line is `none` and that carries only `Remove:` lines is a removal round alone:
+you write no new test. Every other rule stands: you never touch a test that cites a live T-id.
+
 A dry run tests the PRD: can a stranger write every test from it alone? Running those tests
 against the system would test the code instead, and its output would leak the code's answers
 into your report.

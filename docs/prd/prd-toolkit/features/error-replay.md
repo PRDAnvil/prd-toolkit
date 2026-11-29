@@ -23,6 +23,13 @@ check of it), `references/help.yaml` (`kind.E` names it), `references/prd-format
 forms) and `skills/handling-errors/running-an-error.md` (area `skills`: step 6 resolves such a fix with
 `--ci-run`); what each edit does is stated here.
 
+The tests a replay with a T-id runs come from the entry's proof commit, not its resolving commit (E-099).
+The same build edits `prd-toolkit/README.md` (area `release`) and `references/prd-format.md` (area
+`prd-grammar`): where each says that the replay of a fix with a T-id takes the cited files and the test
+roots from the resolving commit, it says it takes them from the proof commit, the first commit from the
+fix on whose tests cite the T-id without tagging it known-failing on the entry; what each edit does is
+stated here.
+
 Words used below.
 
 - A **Resolution line** is the text after `Resolution:` in an entry, the white space around it removed. It
@@ -51,11 +58,20 @@ Words used below.
   working tree, less the white space around it and every `/` at its end; with no such list the one test
   root is `tests`. A path **lies under** a root when it equals the root or starts with the root and `/`. A
   text **cites** a T-id when one of its lines holds `@prd`, white space and the T-id, as trace reads a
-  citation.
+  citation. A line **tags** a T-id known-failing on an E-id when it holds `@prd`, white space, the T-id,
+  white space, `known-failing`, an optional `:`, white space and the E-id, as trace reads a known-failing
+  tag.
 - The **resolving commit** of an entry is the first commit, in the order
   `git rev-list --topo-order --reverse HEAD` prints them, whose PRD folder's `errors.md` holds the entry
   with the same Resolution line as `errors.md` in the working tree; when no commit does, it is `HEAD`.
   `<resolving commit>` in an output is the first 7 hex digits of its SHA.
+- The **proof commit** of an entry whose Resolution line is a fix with a T-id is the first commit, of the
+  commit `<sha>` names and then the commits
+  `git rev-list --topo-order --reverse --ancestry-path <sha>..<resolving commit>` prints, in that order,
+  whose tree holds a file under a test root that cites
+  the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id;
+  when no commit does, it is the resolving commit. It is the state of the tests just after the fix was
+  proven, before a later entry's fix un-marked another test of the same file (E-099).
 - A **run** starts the level's One test command with one more word appended, its argument, without a
   shell, from the root of a clone, with the environment the command itself has without the variables
   `git rev-parse --local-env-vars` lists, in a process group of its own, so a test that calls git finds
@@ -122,19 +138,19 @@ Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:167 @a070396
-Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit and the
-      files under the test roots there that cite its T-id → 3. run each file on the tree of `<sha>^`, its
-      test roots replaced by the resolving commit's → 4. run each file on the tree of `<sha>`, the roots
-      replaced the same way → 5. print what the runs show
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:173 @249afbe
+Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
+      proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
+      tree of `<sha>^`, its test roots replaced by the proof commit's → 4. run each file on the tree of
+      `<sha>`, the roots replaced the same way → 5. print what the runs show
 Acceptance (EARS):
 - AC-076.1 When `prd_error.py replay <prd_dir> <E-id>` is run on an entry whose Resolution line is a fix
   with a T-id, whose level is a row of the Levels table with Gate `build` and a One test command, and whose
   `<sha>` names one commit that has a parent, the error command shall take as the cited files each file
-  under a test root, in the resolving commit's tree, whose text cites the T-id, and shall make one run per
+  under a test root, in the proof commit's tree, whose text cites the T-id, and shall make one run per
   cited file, in the sorted order of their paths, with the file's path from the repository root as its one
   argument, on the tree of `<sha>^` and then on the tree of `<sha>`, each tree in a clone with every
-  test root replaced, whole, by that root of the resolving commit's tree and every other path as the
+  test root replaced, whole, by that root of the proof commit's tree and every other path as the
   commit holds it.
 - AC-076.2 When at least one cited file fails on `<sha>^` and every cited file passes on `<sha>`, the error
   command shall print the one stdout line `<E-id>: <T-id> fails on <sha>^ and passes on <sha>` and exit 0.
@@ -146,19 +162,23 @@ Acceptance (EARS):
   shall print the finding `<E-id>: <T-id> is cited by no test in <resolving commit>`, make no run and
   exit 1.
 - AC-076.5 While the entry's Resolution line is in `errors.md` in the working tree and in no commit that
-  `HEAD` reaches, the error command shall take the cited files and the test roots from `HEAD`'s tree,
-  never from the working tree.
+  `HEAD` reaches, the error command shall take `HEAD` as the resolving commit, and the cited files and the
+  test roots from the proof commit's tree, never from the working tree.
 Errors: -
-Edge cases: a regression test committed after its fix proves the fix, since the tests come from the
-resolving commit → AC-076.1; only the test roots are replaced, so the run on `<sha>^` runs the old code →
-AC-076.1; a cited path that holds a space is passed as one argument → AC-076.1; the fix commit is a merge:
-`<sha>^` is its first parent → AC-076.1; a test file of the resolving commit that does not cite the T-id
-is not run, though it fails on older code → AC-076.1; a harness that starts in a fresh clone and fails
-there for want of what only the repository's own checkout holds fails on `<sha>` too, so the proof never
-holds → AC-076.3; a One test program that the operating system cannot start in a fresh clone is no
-fail: the run cannot start, a finding of its own → AC-078.14; two entries whose tests share a file share
-one proof, since the proof is per file
-Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration]  (test-cases/error-replay.yaml)
+Edge cases: a regression test committed after its fix proves the fix, since the tests come from the proof
+commit, which may follow `<sha>` → AC-076.1; a commit whose tests still tag the T-id known-failing on the
+entry is no proof commit, since that test is an expected failure there and would pass on `<sha>^` →
+AC-076.1; only the test roots are replaced, so the run on `<sha>^` runs the old code → AC-076.1; a cited
+path that holds a space is passed as one argument → AC-076.1; the fix commit is a merge: `<sha>^` is its
+first parent → AC-076.1; a test file of the proof commit that does not cite the T-id is not run, though it
+fails on older code → AC-076.1; a later entry's test in a cited file, still tagged known-failing in the
+proof commit, is an expected failure on both trees and does not stop the proof (E-099) → AC-076.1; a later
+entry's test in a cited file that was already un-marked in the proof commit, because the entry's own test
+was un-marked only after the later fix, fails on `<sha>` and the proof does not hold → AC-076.3; a harness
+that starts in a fresh clone and fails there for want of what only the repository's own checkout holds
+fails on `<sha>` too, so the proof never holds → AC-076.3; a One test program that the operating system
+cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14
+Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-077 Replay an entry resolved with a red run

@@ -1,5 +1,6 @@
-"""Pins for the 0.8.0 release text: versions, the README's packs, languages and judged-case parts, the format and
-contract references, the template's profile hints and the spec's Revisions."""
+"""Pins for the 0.8.0 release text: versions, the changelog entry, the format and contract references, the template's
+profile hints and the spec's Revisions; the README's packs, languages and judged-case parts and its 0.8.0 limits moved
+to the docs site (CS-001)."""
 import json
 import re
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 REPO = ROOT.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 FORMAT = (ROOT / "references/prd-format.md").read_text(encoding="utf-8")
 SPEC_REL = "docs/superpowers/specs/2026-11-03-prd-toolkit-0.8.0-design.md"
 SPEC = (REPO / SPEC_REL).read_text(encoding="utf-8")
@@ -14,13 +16,6 @@ SPEC = (REPO / SPEC_REL).read_text(encoding="utf-8")
 
 def flat(s: str) -> str:
     return " ".join(s.split())
-
-
-def section(text: str, title: str) -> str:
-    assert text.count(f"\n## {title}\n") == 1, title
-    a = text.index(f"\n## {title}\n") + 1
-    b = text.find("\n## ", a + 1)
-    return text[a:b if b > 0 else len(text)]
 
 
 def test_versions():
@@ -48,33 +43,17 @@ def test_builtin_packs_need_toolkit_0_8_0():
         assert 'toolkit: ">=0.8.0,<0.9"' in text, name
 
 
-def test_readme_rules_and_sections():
+def test_readme_rules():
     import prdlint.rules  # noqa: F401
     from prdlint.registry import RULES
 
     assert len(RULES) == 41
-    assert "a 41-rule linter" in flat(README) and "prints the 41 rules" in flat(README)
+    assert "a 41-rule linter" in flat(README)
     assert "36-rule" not in README
-    p = flat(section(README, "Packs"))
-    for needle in ("pack.yaml", "prd_lint.py --list-packs", "<name> <version> (<source>) — <description>",
-                   "prd-packs/<name>/", ".prd-toolkit/packs/<name>/", "prd_hooks.py install", "service", "document",
-                   "Pack:", "Target:", "${PACK}", "pack-resolves", "platform-word", "output language"):
-        assert needle in p, needle
-    lang = flat(section(README, "Languages"))
-    for needle in ("language:", "en", "es", "references/languages/", "languages/", "language-table", "Cuando"):
-        assert needle in lang, needle
-    j = flat(section(README, "Judged cases"))
-    for needle in ("rubric:", "threshold:", "runs:", "prd_judge.py", "median", "quote", ".prd-judge/", "exit 2",
-                   "judged-case", "grader:", "claude -p"):
-        assert needle in j, needle
 
 
-def test_readme_known_limits_and_changelog():
-    k = flat(section(README, "Known limits (0.8.0)"))
-    for needle in ("not deterministic", "PRD_PLUGINS_FILE", "--plugin-dir", "installed_plugins.json", "Markdown only"):
-        assert needle in k, needle
-    assert README.index("## Known limits (0.8.0)") < README.index("## Known limits (0.7.1)")
-    c = section(README, "Changelog")
+def test_changelog_entry():
+    c = CHANGELOG
     assert c.index("- **0.8.0:**") < c.index("- **0.7.2:**")
     e = flat(c[c.index("- **0.8.0:**"):c.index("- **0.7.2:**")])
     for needle in ("packs", "languages", "judged", "prd_judge.py", "--list-packs", "40", "warn", "platform-word",
@@ -84,7 +63,7 @@ def test_readme_known_limits_and_changelog():
 
 def test_changelog_names_the_lint_cli_breaks():
     """0.8.0 changes the lint command's output; the owner approved the `--list-rules` break on this condition."""
-    c = section(README, "Changelog")
+    c = CHANGELOG
     e = flat(c[c.index("- **0.8.0:**"):c.index("- **0.7.3:**")])
     for needle in ("`--list-rules` now prints `<name> <severity>`", "parses it must change",
                    "built-ins first", "usage line is one line", "docs/prd/prd-toolkit", "2.0.0", "FR-013"):

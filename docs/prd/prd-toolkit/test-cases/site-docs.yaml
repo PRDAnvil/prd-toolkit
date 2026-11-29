@@ -1,0 +1,721 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below; the testing.md paragraph on the site-docs cases says how they run:
+#   <repo> is the repository root; <tmp> is the test's tmp_path, resolved; python is the test's own interpreter.
+#   SITE = <tmp>/site; DOCS = SITE/docs-site/src/content/docs. The steps D0, DS, DW, DC, DR, DD and DH are in testing.md.
+#   PAGES = the eight pages of the area notes of features/site-docs.md, in their order.
+#   WROTE = one line "wrote docs-site/src/content/docs/<page>" per page of PAGES, in that order.
+#   NOTICE(<source>) = the notice line the area notes give for that source.
+#   "the body of <page>" = the text of DOCS/<page> after its front matter, the empty line, the notice line and the
+#   empty line that follow it, less its final "\n".
+#   "the rendering AC-nnn.n gives of <source>" = the text that AC states, computed by the test itself from that source
+#   (as read from <repo>, or from <tmp>/repo after step DC), never by importing the script.
+
+T-313.1:
+  ac: AC-313.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC]
+    runs:
+      - {cwd: "<tmp>/repo/prd-toolkit", command: "python <tmp>/repo/scripts/site_docs.py"}
+      - {cwd: "<tmp>", command: "python <tmp>/repo/scripts/site_docs.py --site site"}
+  expect:
+    output:
+      run_1: {exit: 0, stdout_exact_lines: WROTE, stderr: ""}
+      run_2: {exit: 0, stdout_exact_lines: WROTE, stderr: ""}
+    effects:
+      - "after run 1, every page of PAGES exists under <tmp>/prdanvil_com/docs-site/src/content/docs"
+      - "after run 2, every page of PAGES exists under DOCS"
+    errors: []
+    leaks: none
+
+T-313.2:
+  ac: AC-313.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DS]
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site --check"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/nowhere"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "site_docs: <tmp>/site/docs-site/src/content/docs: not a folder; clone PRDAnvil/prdanvil_com beside this repository or pass --site\n"}
+      run_2: {exit: 2, stdout: "", stderr: "site_docs: <tmp>/site/docs-site/src/content/docs: not a folder; clone PRDAnvil/prdanvil_com beside this repository or pass --site\n"}
+      run_3: {exit: 2, stdout: "", stderr: "site_docs: <tmp>/nowhere/docs-site/src/content/docs: not a folder; clone PRDAnvil/prdanvil_com beside this repository or pass --site\n"}
+    effects:
+      - "no file under <tmp> changes"
+    errors: []
+    leaks: none
+
+T-313.3:
+  ac: AC-313.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py -h"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site --bogus"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site extra"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_contains: "usage: site_docs.py"}
+      run_2: {exit: 2, stdout: "", stderr_first_line_starts: "usage: site_docs.py", stderr_contains: "site_docs.py: error: "}
+      run_3: {exit: 2, stdout: "", stderr_first_line_starts: "usage: site_docs.py", stderr_contains: "site_docs.py: error: "}
+    effects:
+      - "no file under <tmp> changes"
+    errors: []
+    leaks: none
+
+T-313.4:
+  ac: AC-313.4
+  level: integration
+  target: "code:scripts/site_docs.py"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "the lines of <repo>/scripts/site_docs.py strictly between its first line that is `# /// script` and the next line that is `# ///` (neither fence line included), each less its leading `# `, a lone `#` read as an empty line and any other line failing the case with its text named, joined by line breaks and parsed with tomllib"
+  expect:
+    output:
+      dependencies: ["pyyaml>=6.0", "sqlglot>=25", "openapi-spec-validator>=0.7"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-314.1:
+  ac: AC-314.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+  expect:
+    output:
+      exit: 0
+      stdout_exact_lines: WROTE
+      stderr: ""
+    effects:
+      - "every page of PAGES exists under DOCS as a regular file, DOCS/reference included as a folder"
+    errors: []
+    leaks: none
+
+T-314.2:
+  ac: AC-314.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0, DW]
+    write:
+      reference/settings.md: "---\ntitle: Settings and environment\nsidebar:\n  order: 2\n---\nold body\n"
+      reference/error-codes.md: "old text, no front matter\n"
+      reference/lint-rules.md: "---\ntitle: Never closed\nold body\n"
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+  expect:
+    output:
+      exit: 0
+      stdout_exact_lines: WROTE
+    effects:
+      - "the first 8 lines of DOCS/reference/settings.md are ---, title: Settings and environment, sidebar:, two spaces then order: 2, ---, an empty line, NOTICE(docs/prd/prd-toolkit/contracts/config.yaml) and an empty line"
+      - "the first 6 lines of DOCS/reference/error-codes.md are ---, title: Error codes, ---, an empty line, NOTICE(docs/prd/prd-toolkit/contracts/errors.yaml) and an empty line"
+      - "the first 6 lines of DOCS/reference/lint-rules.md are ---, title: Lint rules, ---, an empty line, NOTICE(prd-toolkit/references/help.yaml) and an empty line"
+      - "none of the three files holds old body or old text"
+    errors: []
+    leaks: none
+
+T-314.3:
+  ac: AC-314.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0, DW]
+    write:
+      index.mdx: "---\ntitle: prd-toolkit\n---\n\nThe site's own page.\n"
+      ../../../astro.config.mjs: "export default {};\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_exact_lines: WROTE}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "DOCS/index.mdx and SITE/docs-site/astro.config.mjs hold, byte for byte, what step DW wrote"
+      - "after run 1, the paths under SITE are those after step DW plus DOCS/reference and every page of PAGES, and nothing else"
+      - "run 2 changes no file under SITE: each file's bytes and modification time are what they were after run 1"
+    errors: []
+    leaks: none
+
+T-314.4:
+  ac: AC-314.4
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+      - {cwd: "<repo>", command: "python <repo>/scripts/site_docs.py --site <tmp>/site2"}
+  expect:
+    output:
+      run_1: {exit: 0, stdout_exact_lines: WROTE}
+      run_2: {exit: 0}
+    relations:
+      - "for every page of PAGES, the file under <tmp>/site/docs-site/src/content/docs and the file under <tmp>/site2/docs-site/src/content/docs hold the same bytes"
+    effects:
+      - "the first 6 lines of DOCS/reference/cli.md are ---, title: CLI reference, ---, an empty line, NOTICE(docs/prd/prd-toolkit/contracts/cli.yaml) and an empty line"
+      - "every page of PAGES under DOCS is UTF-8, holds no \\r, ends with \\n and does not end with \\n\\n, and does not hold <tmp>"
+    errors: []
+    leaks: none
+
+T-315.1:
+  ac: AC-315.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0, DW]
+    write:
+      reference/settings.md: "---\ntitle: Settings\n---\n\nold body\n"
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines:
+        - "missing docs-site/src/content/docs/reference/cli.md"
+        - "differs docs-site/src/content/docs/reference/settings.md"
+        - "missing docs-site/src/content/docs/reference/error-codes.md"
+        - "missing docs-site/src/content/docs/reference/prd-fields.md"
+        - "missing docs-site/src/content/docs/reference/lint-rules.md"
+        - "missing docs-site/src/content/docs/reference/prd-format.md"
+        - "missing docs-site/src/content/docs/reference/contract-types.md"
+        - "missing docs-site/src/content/docs/whats-new.md"
+    effects:
+      - "no file under <tmp> changes"
+    errors: []
+    leaks: none
+
+T-315.2:
+  ac: AC-315.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0, DW]
+    write:
+      reference/settings.md: "---\ntitle: Settings and environment\nsidebar:\n  order: 2\n---\nold body\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_exact_lines: WROTE}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "run 2 changes no file under SITE"
+    errors: []
+    leaks: none
+
+T-316.1:
+  ac: AC-316.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the lines of the body of reference/cli.md that start with ## (two number signs and a space) or ### ; and <repo>/docs/prd/prd-toolkit/contracts/cli.yaml read with yaml.safe_load"
+  expect:
+    output:
+      exit: 0
+      heading_lines: "for each top-level key <script> of cli.yaml in order, ## <script>, then ### <part> for each key of its mapping in order, each key written as AC-316.2 writes it, and no other such line"
+      holds_line: "## site_docs"
+    effects: []
+    errors: []
+    leaks: none
+
+T-316.2:
+  ac: AC-316.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: "tool_a:\n  invocation: \"tool_a <file> [--x]\"\n  arguments:\n    \"<file>\": \"the input | a path, see `a<b>`\"\n    0: \"zero\"\n  notes: [\"one <item>\", \"two\"]\n  summary: \"prints <n> lines\"\ntool_b: \"a script with no parts <here>\"\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/cli.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "## tool_a"
+        - ""
+        - "### invocation"
+        - ""
+        - "```text"
+        - "tool_a <file> [--x]"
+        - "```"
+        - ""
+        - "### arguments"
+        - ""
+        - "| Key | Value |"
+        - "|---|---|"
+        - "| `<file>` | the input \\| a path, see `a<b>` |"
+        - "| `0` | zero |"
+        - ""
+        - "### notes"
+        - ""
+        - "- one &lt;item>"
+        - "- two"
+        - ""
+        - "### summary"
+        - ""
+        - "prints &lt;n> lines"
+        - ""
+        - "## tool_b"
+        - ""
+        - "a script with no parts &lt;here>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-316.3:
+  ac: AC-316.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/cli.md"
+  expect:
+    output:
+      exit: 0
+      body: "the rendering AC-316.2 gives of <repo>/docs/prd/prd-toolkit/contracts/cli.yaml"
+    effects: []
+    errors: []
+    leaks: none
+
+T-317.1:
+  ac: AC-317.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/config.yaml: "settings:\n  ALPHA:\n    type: string\n    default: unset\n    environments: {local: unset, production: \"1\"}\n    owner: \"Sam <owner> | team\"\n  BETA:\n    type: integer\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/settings.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "| Setting | Type | Default | Environments | Owner |"
+        - "|---|---|---|---|---|"
+        - "| `ALPHA` | string | unset | local: unset, production: 1 | Sam &lt;owner> \\| team |"
+        - "| `BETA` | integer |  |  |  |"
+    effects: []
+    errors: []
+    leaks: none
+
+T-317.2:
+  ac: AC-317.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/errors.yaml: "# no codes\n{}\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/error-codes.md"
+  expect:
+    output:
+      exit: 0
+      body: "prd-toolkit defines no error codes: every script reports a failure as an exit code and a line on stderr, which the [CLI reference](../cli/) lists for each script."
+    effects: []
+    errors: []
+    leaks: none
+
+T-317.3:
+  ac: AC-317.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/errors.yaml: "IMPORT_DUPLICATE: {meaning: \"a row's key exists\", when: an import, status: 409, message: \"duplicate <key>\", log_level: warn, retryable: false, metric: import_duplicate_total}\nIMPORT_EMPTY: {meaning: the file is empty, status: 422}\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/error-codes.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "| Code | Meaning | When | Status | Message | Log level | Retryable | Metric |"
+        - "|---|---|---|---|---|---|---|---|"
+        - "| `IMPORT_DUPLICATE` | a row's key exists | an import | 409 | duplicate &lt;key> | warn | False | import_duplicate_total |"
+        - "| `IMPORT_EMPTY` | the file is empty |  | 422 |  |  |  |  |"
+    effects: []
+    errors: []
+    leaks: none
+
+T-318.1:
+  ac: AC-318.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DH]
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/prd-fields.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "## Acceptance criterion"
+        - ""
+        - "`block.ac`"
+        - ""
+        - "One testable statement of what the system does."
+        - ""
+        - "Each criterion gets a test case."
+        - ""
+        - "- `- AC-nnn.n <text>`, where nnn is the requirement's number."
+        - "- The text starts with an EARS opener."
+        - ""
+        - "Checked by: `ac-ears`, `platform-word`."
+        - ""
+        - "See: Requirement blocks"
+        - ""
+        - "## Requirement"
+        - ""
+        - "`kind.FR`"
+        - ""
+        - "One thing the system does."
+        - ""
+        - "A build is verified against it."
+        - ""
+        - "## Assumption marker"
+        - ""
+        - "`marker.assumption`"
+        - ""
+        - "A guess the author made — written where it applies."
+        - ""
+        - "An open assumption blocks approval."
+        - ""
+        - "Checked by: `ac-ears`."
+    effects: []
+    errors: []
+    leaks: none
+
+T-318.2:
+  ac: AC-318.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/lint-rules.md; and the help catalogue, the stdout of python <repo>/prd-toolkit/scripts/prd_help.py --json run with <repo> as its working directory, parsed with json.loads"
+  expect:
+    output:
+      exit: 0
+      heading_lines: "## <rule> for each key of the catalogue's rules mapping, in Python's sorted order, and no other line that starts with ## "
+      body: "the rendering AC-318.2 gives of the catalogue"
+      holds_line: "Severity: error"
+    effects: []
+    errors: []
+    leaks: none
+
+T-319.1:
+  ac: AC-319.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      prd-toolkit/references/prd-format.md: "# PRD format reference\n\n\nFirst line, a <slot> kept as written.\n\n## Part\nText `<x>` stays.\n"
+      prd-toolkit/references/contract-types.md: "No heading here.\n# Not the first line\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the bodies of reference/prd-format.md and reference/contract-types.md, each split into lines"
+  expect:
+    output:
+      exit: 0
+      prd_format_lines: ["First line, a <slot> kept as written.", "", "## Part", "Text `<x>` stays."]
+      contract_types_lines: ["No heading here.", "# Not the first line"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-319.2:
+  ac: AC-319.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      prd-toolkit/references/contract-types.md: "# Contract types\n\nLinks:\n[a](prd-format.md#links-md) [b](../README.md) [c](https://x.example/y) [d](#local) [e](mailto:a@b.example)\n[f](sub/x.md#frag) [g](contract-types.md) [h](../../docs/prd/prd-toolkit/prd.md)\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/contract-types.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "Links:"
+        - "[a](../prd-format/#links-md) [b](https://github.com/PRDAnvil/prd-toolkit/blob/main/prd-toolkit/README.md) [c](https://x.example/y) [d](#local) [e](mailto:a@b.example)"
+        - "[f](https://github.com/PRDAnvil/prd-toolkit/blob/main/prd-toolkit/references/sub/x.md#frag) [g](../contract-types/) [h](https://github.com/PRDAnvil/prd-toolkit/blob/main/docs/prd/prd-toolkit/prd.md)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-319.3:
+  ac: AC-319.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the bodies of reference/prd-format.md and reference/contract-types.md"
+  expect:
+    output:
+      exit: 0
+      prd_format_body: "the rendering AC-319.1 and AC-319.2 give of <repo>/prd-toolkit/references/prd-format.md"
+      contract_types_body: "the rendering AC-319.1 and AC-319.2 give of <repo>/prd-toolkit/references/contract-types.md"
+    effects: []
+    errors: []
+    leaks: none
+
+T-320.1:
+  ac: AC-320.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      prd-toolkit/CHANGELOG.md: "# Changelog\n\n\n- **0.9.0:** see [the plan](../docs/superpowers/plans/p.md) and [PRD format](references/prd-format.md#links-md).\n- **0.1.0:** first.\n\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of whats-new.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "- **0.9.0:** see [the plan](https://github.com/PRDAnvil/prd-toolkit/blob/main/docs/superpowers/plans/p.md) and [PRD format](../reference/prd-format/#links-md)."
+        - "- **0.1.0:** first."
+    effects:
+      - "the first 6 lines of DOCS/whats-new.md are ---, title: What's new, ---, an empty line, NOTICE(prd-toolkit/CHANGELOG.md) and an empty line"
+    errors: []
+    leaks: none
+
+T-320.2:
+  ac: AC-320.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of whats-new.md; and the first line of <repo>/prd-toolkit/CHANGELOG.md that matches ^- \\*\\*[0-9]+\\.[0-9]+\\.[0-9]+:\\*\\*"
+  expect:
+    output:
+      exit: 0
+      body: "the rendering AC-320.1 gives of <repo>/prd-toolkit/CHANGELOG.md"
+      holds_line: "that first changelog line, its links rewritten as AC-319.2 says"
+    effects: []
+    errors: []
+    leaks: none
+
+T-321.1:
+  ac: AC-321.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DD]
+    delete: [docs/prd/prd-toolkit/contracts/cli.yaml, prd-toolkit/CHANGELOG.md]
+    cwd: "<tmp>"
+    runs:
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "site_docs: docs/prd/prd-toolkit/contracts/cli.yaml: not found\n"}
+      run_2: {exit: 2, stdout: "", stderr: "site_docs: docs/prd/prd-toolkit/contracts/cli.yaml: not found\n"}
+    effects:
+      - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
+    errors: []
+    leaks: none
+
+T-321.2:
+  ac: AC-321.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/config.yaml: "settings: [unclosed\n"
+      docs/prd/prd-toolkit/contracts/errors.yaml: "[1, 2]\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr: "site_docs: docs/prd/prd-toolkit/contracts/config.yaml: not YAML\n"
+    effects:
+      - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
+    errors: []
+    leaks: none
+
+T-321.3:
+  ac: AC-321.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/errors.yaml: "[1, 2]\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr: "site_docs: docs/prd/prd-toolkit/contracts/errors.yaml: not a mapping\n"
+    effects:
+      - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
+    errors: []
+    leaks: none
+
+T-321.4:
+  ac: AC-321.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DD]
+    delete: [prd-toolkit/scripts/prd_help.py]
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr: "site_docs: prd-toolkit/scripts/prd_help.py --json: exited 2\n"
+    effects:
+      - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
+    errors: []
+    leaks: none
+
+T-321.5:
+  ac: AC-321.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [DC, DR]
+    replace:
+      prd-toolkit/CHANGELOG.md: "# Changelog\n\nNo entries yet; - **0.1:** is not one.\n- **0.1:** nor this.\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "site_docs: prd-toolkit/CHANGELOG.md: no version entry\n"}
+    effects:
+      - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
+    errors: []
+    leaks: none
