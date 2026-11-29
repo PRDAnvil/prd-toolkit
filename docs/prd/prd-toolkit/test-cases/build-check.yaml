@@ -408,8 +408,6 @@ T-191.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-066
-  symptom: "the check prints exactly the one line `.prd-toolkit/prd_lint.py: the builder may not edit the vendored .prd-toolkit/ copy` and exits 1"
   input:
     setup: [TP0, BU0, BU2]
     cwd: "<tmp>"
@@ -654,8 +652,6 @@ T-193.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-065
-  symptom: "the check prints no `sources:` line for `FR-001: src/x*.py:3` and exits 0"
   input:
     setup: [TP0, BS3]
     files:

@@ -191,15 +191,10 @@ def test_vendored_edit_two_plugins(scratch):
     assert r.stdout.splitlines() == [VENDORED_EXTRA], r.stdout
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-066")
 @given_steps("TP0", "BU0", "BU2")
 def test_plugin_under_non_ascii_folder(scratch):
-    """@prd T-191.3 known-failing E-066"""
+    """@prd T-191.3"""
     r = run(scratch, "python CHECK docs/prd/orders --diff base..HEAD")
-    # The symptom: the check prints exactly the one line below and exits 1.
-    symptom = [".prd-toolkit/prd_lint.py: the builder may not edit the vendored .prd-toolkit/ copy"]
-    if r.exit == 1 and r.stdout.splitlines() == symptom:
-        raise KnownFailure("E-066: " + symptom[0])
     _each([r], 0, stdout="", stderr="")
 
 
@@ -308,15 +303,11 @@ def test_sources_path_not_changed(scratch):
     ], r.stdout
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-065")
 @given_steps("TP0", "BS3")
 def test_sources_path_read_literally(scratch):
-    """@prd T-193.5 known-failing E-065"""
+    """@prd T-193.5"""
     write_files(scratch, {"<tmp>/sources.txt": "FR-001: src/x*.py:3\n"})
     r = run(scratch, "python CHECK docs/prd/orders --diff base..HEAD --sources sources.txt")
-    # The symptom: no `sources:` line for `FR-001: src/x*.py:3`, the file's one line, and exit 0.
-    if r.exit == 0 and not any(line.startswith("sources:") for line in r.stdout.splitlines()):
-        raise KnownFailure("E-065: no sources: line for FR-001: src/x*.py:3, exit 0")
     _each([r], 1, stderr="")
     assert r.stdout.splitlines() == [
         "sources: FR-001: src/x*.py:3 is outside the round's changes (hunks 1-1)"], r.stdout
