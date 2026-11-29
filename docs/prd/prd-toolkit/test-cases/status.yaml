@@ -1222,8 +1222,6 @@ T-235.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-069
-  symptom: "<tmp>/CLAUDE.md holds the line ``- `superpowers:test-driven-development` for a change to all (new project)``"
   input: {setup: [N0, SR8], runs: ["python BLOCK docs/prd/orders"]}
   expect:
     output:
@@ -1851,8 +1849,6 @@ T-241.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-069
-  symptom: "the line after `## What this PRD covers` and its empty line in <tmp>/docs/prd/orders/README.md starts `> See | Area | Adoption | File |`"
   input: {setup: [N0, SS7], runs: ["python BLOCK docs/prd/orders"]}
   expect:
     output:
@@ -1977,8 +1973,6 @@ T-242.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps", "testing.md#Fixtures"]
-  known-failing: E-069
-  symptom: "<tmp>/docs/prd/README.md holds the line `| [orders](orders/) | 1.0.0 | Approved | Prints https://example.com/toolkit as text. |`"
   input: {setup: [N0, SV0, SS8], runs: ["python VBLOCK docs/prd/orders"]}
   expect:
     output:
