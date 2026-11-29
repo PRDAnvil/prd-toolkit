@@ -252,7 +252,7 @@ so you count instead of it.
 | Requirement block | revise it; `Status: approved` | `Status: removed (since X.Y.Z)`; keep the block and its ACs |
 | Index row (§11) | written by `record` from the block's `Status:` | written by `record`: status `removed` |
 | AC | revise its text, same ID | `- AC-001.3 (removed in 2.0.0) <original text>` |
-| Test case | revise `expect` and inputs | delete it; drop its T-id from `Tests:` |
+| Test case | revise `expect` and inputs | delete it; drop its T-id from `Tests:`; the test that cites it leaves through the build's `Remove:` line (`running-a-build.md`) |
 | Contract items | revise | delete only what nothing else cites (`error-codes` checks) |
 | `errors.md` ledger | existing entries stay as written | existing entries stay as written |
 

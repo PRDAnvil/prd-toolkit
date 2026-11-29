@@ -121,6 +121,22 @@ call, the tester's paths typed out from its TESTS and HARNESS CHOICES, the IDs b
 `/prd-toolkit:prd-deploy` runs them. A block at `approved` or `built` takes the full build instead,
 whose step 3 writes its deploy-gate tests.
 
+**A removal round.** A test that cites a T-id a PRD change removed fails trace's `test-cites-live`
+check on every later build, and only a `Remove:` line lets an agent delete it. When the change being
+built removed T-ids (its §14 row's IDs cell names T-ids that no case in `test-cases/` holds any
+more), the tester's `write` in step 3 carries `Remove: <T-ids> (removed in <X.Y.Z>)` for the
+non-unit ones, and the builder prompt carries the same line for the unit ones: unit T-ids a change
+removed go to the builder, as every unit test does. When `test-cites-live` names removed T-ids that
+no build carries (an older change deleted their cases, and every build of the area now stops on them
+at trace), run a removal round for them: step 1, step 2's snapshot, then `prd-toolkit:prd-tester`
+alone, `Mode: write`, its T-ids line `none` and the `Remove:` line with the non-unit ones, each
+version the one whose §14 row deleted it (one line per version); unit ones take a builder round with
+the same line. Check it as `dispatching.md` step 4 says, its removal check included, then run each
+line as its own call, the paths typed out from TESTS: `git add <each path TESTS names>`, then `git
+commit -m "test(<area>): remove the tests of <T-ids>" -m "Refs: <E-nnn>"` when an `errors.md` entry
+records the stale citations, else `-m "Refs: none (no behaviour change)"`. No status changes and
+steps 5 to 8 are skipped: the next build's trace finds the citations gone.
+
 **On a change-set branch.** A build on a branch `cs-<nnn>-<slug>` is one row of a change set
 (`prd-toolkit:coordinating-prds`), whose record `changes/CS-<nnn>.md` lives in the starting
 repository (`running-a-change-set.md` **Where to enter** finds it); its PRD slug is
@@ -263,6 +279,10 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    first, as every unit test, so it is not on that line. On a `--fixes` build the builder prompt
    adds `Fixes: E-nnn (regression T-ids: <T-ids>)`: step 1's regression T-ids, and any unit T-id
    the §14 row `regression test for E-nnn` names. Its rules make that entry the builder's target.
+
+   When the change being built removed T-ids, the tester's `write` prompt carries one more line,
+   `Remove: <T-ids> (removed in <X.Y.Z>)`, with the removed non-unit T-ids, and the builder
+   prompt the same line with the removed unit T-ids (**A removal round**, above).
 
    With no non-unit T-ids, dispatch the builder alone: the tester has no `write`. When every
    non-unit T-id is deploy-gate, dispatch the tester all the same: it writes their tests, and
@@ -611,6 +631,9 @@ T-ids (one per line, each with its test-case file):
 ```
 
 A `--fixes` build's `write` adds, after the T-ids, `Un-mark: <T-ids> (known-failing <E-nnn>)`.
+A build whose change removed non-unit T-ids adds, after the T-ids (and any `Un-mark:` line),
+`Remove: <T-ids> (removed in <X.Y.Z>)`; the builder prompt adds the same line, after its other
+lines, for the removed unit T-ids.
 
 A test-misread round is `Mode: suite` with one
 `Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"` line per
