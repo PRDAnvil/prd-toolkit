@@ -303,7 +303,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-154 | Require a case's scalar elements and a known target kind | live | features/lint-testcases.md | 9.5.0 |
 | FR-155 | Require preconditions, input and expect in their forms | live | features/lint-testcases.md | 9.5.0 |
 | FR-156 | Give an acceptance case its steps and sign-off | live | features/lint-testcases.md | 9.5.0 |
-| FR-157 | Check a judged case's rubric, threshold, runs and output | approved | features/lint-testcases.md |  |
+| FR-157 | Check a judged case's rubric, threshold, runs and output | verified | features/lint-testcases.md |  |
 | FR-158 | Warn when a judged threshold below 1.0 needs every rubric item | live | features/lint-testcases.md | 9.5.0 |
 | FR-159 | Point each case's ac at its own requirement | live | features/lint-testcases.md | 9.5.0 |
 | FR-160 | Resolve each case's preconditions and input file | live | features/lint-testcases.md | 9.5.0 |
