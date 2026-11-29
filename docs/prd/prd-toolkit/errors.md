@@ -1344,8 +1344,8 @@ Recurrence of: -
 
 ### E-109 test_no_old_marketplace_names fails once the changelog moves to prd-toolkit/CHANGELOG.md, which it does not skip as it skips README.md
 Detected: 2026-11-28, build release FR-270,FR-272,FR-273
-Classification: unclassified
-Touches: FR-270, FR-273
+Classification: code bug
+Touches: FR-270
 Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd (step 7, at 5728d6d):
   FAILED tests/test_release_0_8_6.py::test_no_old_marketplace_names - Assertion...
   1 failed, 4092 passed, 1 skipped in 229.33s (0:03:49)
@@ -1353,6 +1353,7 @@ Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/
   E         Left contains 2 more items, first extra item: 'CHANGELOG.md: prd-toolkit@ihistand'
   tests/test_release_0_8_6.py:87: AssertionError
   The test cites no T-id. It skips README.md (rel == "README.md") when it scans the tracked files for the old marketplace names, and prd-toolkit/CHANGELOG.md, tracked since eef56a5, now holds the changelog entries that named them.
-Diagnosis: -
+Explanation: I ran the one release test file that failed: one of its seven tests fails. That test checks that the old marketplace names no longer appear in the plugin files, but it lets them stay in the changelog, because old release entries mention them and history is kept as written. It found them in the new changelog file. The PRD says the changelog moves with its entry lines unchanged, so those old names are meant to be there. The test still lets them through only where the changelog used to live, inside the README. So the PRD and the new changelog are right, and the test is wrong: it never learned that the changelog moved. That is a code bug, not an invalid requirement. The fix is one line in the test, which no adopted area covers.
+Diagnosis: tests/test_release_0_8_6.py::test_no_old_marketplace_names scans every file `git ls-files` lists under prd-toolkit/ for `prd-toolkit@ihistand`, `cache/ihistand` and `ihistand/claude-plugins`, and skips only `README.md` and `tests/`; its last assert, `outside = README.replace(c, "")`, shows its own account: the old names may stand inside the changelog and nowhere else. eef56a5 moved the changelog to prd-toolkit/CHANGELOG.md, entry lines unchanged as AC-270.3 states ("The first line of the plugin changelog `prd-toolkit/CHANGELOG.md` that matches …", Edge cases: "entry lines unchanged"), but kept the skip at `README.md`. Run `uv run --directory prd-toolkit pytest -q tests/test_release_0_8_6.py` at 5ad7140: expected `7 passed`, printed `1 failed, 6 passed` with `CHANGELOG.md: prd-toolkit@ihistand` among the hits. It passed in the builder round only because CHANGELOG.md was not yet tracked when it ran. The faulty code is the test itself, outside every adopted Boundary (no row of adoption.md covers prd-toolkit/tests/); the fix is to skip `CHANGELOG.md` beside `README.md`.
 Resolution: -
 Recurrence of: -
