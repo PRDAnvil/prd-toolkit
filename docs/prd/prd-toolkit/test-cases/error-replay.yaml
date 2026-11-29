@@ -179,7 +179,7 @@ T-076.1:
     cwd: "<tmp>/repo"
     runs:
     - python ERROR replay docs/prd/orders E-001
-    note: "the one cited file is tests/test_total.py; tests/test_later.py, which the resolving commit holds and which fails on every tree, cites nothing and is not run; the run on <fix>^ fails because only the test roots are replaced and src/calc.py there still holds the bug"
+    note: "the one cited file is tests/test_total.py; the proof commit is <fix>, whose tests cite T-006.1 untagged; tests/test_later.py, which the resolving commit holds and which fails on every tree, is not in it, cites nothing and is not run; the run on <fix>^ fails because only the test roots are replaced and src/calc.py there still holds the bug"
   expect:
     output:
       each_run:
@@ -208,7 +208,7 @@ T-076.2:
     cwd: "<tmp>/repo"
     runs:
     - python ERROR replay docs/prd/orders E-001
-    note: "the regression test is committed after its fix: neither <fix>^ nor <fix> holds tests/test_total.py, and the resolving commit (the commit resolve) supplies it"
+    note: "the regression test is committed after its fix: neither <fix>^ nor <fix> holds tests/test_total.py, and the proof commit, the commit test, the first from <fix> on whose tests cite T-006.1, supplies it"
   expect:
     output:
       each_run:
@@ -453,6 +453,47 @@ T-076.9:
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.10:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, R2T, R2F, R2U, R2G, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-099: tests/test_two.py holds T-006.1 and T-008.1. <fix> tags T-006.1 known-failing on E-001, so it is no proof commit; the commit un-mark is: T-006.1 untagged, T-008.1 still tagged known-failing on E-002. With its tests, the file fails on <fix>^ (the total is wrong) and passes on <fix> (the total right, the mean still wrong, as T-008.1 expects). The resolving commit's tests (fix 2, both untagged) would fail on <fix>, whose mean is still wrong"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          runs.0.argument: "tests/test_two.py"
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.argument: "tests/test_two.py"
+          runs.1.when: after
+          runs.1.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
     errors: []
     leaks: none
 

@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 14.4.0
+version: 15.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-11-28
@@ -534,3 +534,4 @@ None.
 | 14.2.0 | 2026-11-28 | prd-grammar area adopted; suite T-295.1 to T-312.6 pass (47), T-301.2 known-failing E-100, T-302.4 known-failing E-106, T-307.2 known-failing E-101, T-308.6 known-failing E-107, T-311.4 known-failing E-103, T-312.4 known-failing E-102, T-312.5 known-failing E-104, T-312.6 known-failing E-105; dry run T-298.2, T-298.3, T-303.2, T-304.1, T-308.4, T-310.1, T-311.4, T-312.4, 0 open questions | FR-295, FR-296, FR-297, FR-298, FR-299, FR-300, FR-301, FR-302, FR-303, FR-304, FR-305, FR-306, FR-307, FR-308, FR-309, FR-310, FR-311, FR-312, AC-295.1, AC-296.1, AC-296.2, AC-297.1, AC-297.2, AC-297.3, AC-298.1, AC-298.2, AC-298.3, AC-298.4, AC-299.1, AC-299.2, AC-299.3, AC-300.1, AC-300.2, AC-301.1, AC-301.2, AC-302.1, AC-302.2, AC-302.3, AC-302.4, AC-303.1, AC-303.2, AC-303.3, AC-303.4, AC-304.1, AC-304.2, AC-305.1, AC-305.2, AC-306.1, AC-306.2, AC-306.3, AC-307.1, AC-307.2, AC-308.1, AC-308.2, AC-308.3, AC-308.4, AC-308.5, AC-308.6, AC-309.1, AC-309.2, AC-310.1, AC-310.2, AC-310.3, AC-311.1, AC-311.2, AC-311.3, AC-311.4, AC-312.1, AC-312.2, AC-312.3, AC-312.4, AC-312.5, AC-312.6, T-295.1, T-296.1, T-296.2, T-297.1, T-297.2, T-297.3, T-298.1, T-298.2, T-298.3, T-298.4, T-299.1, T-299.2, T-299.3, T-300.1, T-300.2, T-301.1, T-301.2, T-302.1, T-302.2, T-302.3, T-302.4, T-303.1, T-303.2, T-303.3, T-303.4, T-304.1, T-304.2, T-305.1, T-305.2, T-306.1, T-306.2, T-306.3, T-307.1, T-307.2, T-308.1, T-308.2, T-308.3, T-308.4, T-308.5, T-308.6, T-309.1, T-309.2, T-310.1, T-310.2, T-310.3, T-311.1, T-311.2, T-311.3, T-311.4, T-312.1, T-312.2, T-312.3, T-312.4, T-312.5, T-312.6 |
 | 14.3.0 | 2026-11-28 | best-practice sources S-04 to S-06 and practices P-06 to P-13 for the prd-grammar Markdown files and EARS syntax; AC-060.7 puts its While clause first; no dry run (wording only) | FR-060, AC-060.7 |
 | 14.4.0 | 2026-11-28 | ears.md states that a criterion combining While and When puts the While clause first (practice P-11); dry run T-309.3, 0 open questions, 0 dismissed by quote | FR-309, AC-309.3, T-309.3 |
+| 15.0.0 | 2026-11-28 | invalid requirement E-099 (error-replay): the replay of a fix with a T-id takes its cited files and test roots from the proof commit, the first commit from the fix on whose tests cite the T-id without tagging it known-failing on the entry, not from the resolving commit, so a later entry's test in the same file no longer stops an earlier proof; dry run T-076.1, T-076.2, T-076.10, 0 open questions, 0 dismissed by quote | FR-076, AC-076.1, AC-076.5, T-076.1, T-076.2, T-076.10 |

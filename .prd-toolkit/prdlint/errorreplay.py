@@ -208,8 +208,8 @@ def _under(path: str, roots: list[str]) -> bool:
     return any(path == r or path.startswith(r + "/") for r in roots)
 
 
-def _cited_files(repo_root: Path, commit: str, roots: list[str], tid: str) -> list[str]:
-    """Each file under a test root in `commit`'s tree whose text cites `tid`, sorted by path."""
+def _root_blobs(repo_root: Path, commit: str, roots: list[str]) -> dict[str, str]:
+    """Path -> blob of each file under a test root in `commit`'s tree."""
     listing = _git(repo_root, "ls-tree", "-r", "-z", "--full-tree", commit).stdout.decode("utf-8", "surrogateescape")
     files = {}
     for item in filter(None, listing.split("\0")):
@@ -217,8 +217,33 @@ def _cited_files(repo_root: Path, commit: str, roots: list[str], tid: str) -> li
         mode, kind, blob = meta.split()
         if kind == "blob" and mode in ("100644", "100755") and _under(path, roots):
             files[path] = blob
+    return files
+
+
+def _cited_files(repo_root: Path, commit: str, roots: list[str], tid: str) -> list[str]:
+    """Each file under a test root in `commit`'s tree whose text cites `tid`, sorted by path."""
+    files = _root_blobs(repo_root, commit, roots)
     texts = _blobs(repo_root, list(files.values()))
     return sorted(p for p, b in files.items() if tid in trace.cited_tids(texts.get(b, b"").decode("utf-8", "replace")))
+
+
+def _proof_commit(repo_root: Path, commit: str, resolving: str, roots: list[str], tid: str, eid: str) -> str:
+    """AC-076.1 (E-099): the first commit, of `commit` and then those `git rev-list --topo-order --reverse
+    --ancestry-path <commit>..<resolving>` prints, whose tree holds a file under a test root that cites `tid` and no
+    file under a test root with a line that tags `tid` known-failing on `eid`; the resolving commit when none does."""
+    later = _git(repo_root, "rev-list", "--topo-order", "--reverse", "--ancestry-path",
+                 f"{commit}..{resolving}").stdout.decode().split()
+    seen: dict[str, tuple[bool, bool]] = {}  # blob -> (cites tid, tags tid known-failing on eid)
+    for rev in [commit, *later]:
+        blobs = set(_root_blobs(repo_root, rev, roots).values())
+        texts = _blobs(repo_root, [b for b in blobs if b not in seen])
+        for b, raw in texts.items():
+            text = raw.decode("utf-8", "replace")
+            seen[b] = (tid in trace.cited_tids(text),
+                       any(m.groups() == (tid, eid) for _, m in trace._line_matches(text, trace.TAG)))
+        if any(seen.get(b, (False, False))[0] for b in blobs) and not any(seen.get(b, (False, False))[1] for b in blobs):
+            return rev
+    return resolving
 
 
 class _Clones:
@@ -269,8 +294,8 @@ def _remove(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
-def _replace_roots(wt: Path, resolving: str, roots: list[str]) -> None:
-    """Every test root of the clone replaced, whole, by that root of the resolving commit's tree."""
+def _replace_roots(wt: Path, proof: str, roots: list[str]) -> None:
+    """Every test root of the clone replaced, whole, by that root of the proof commit's tree (AC-076.1)."""
     for root in roots:
         _git(wt, "rm", "-r", "-q", "--ignore-unmatch", "--", root)
         p = wt / root
@@ -278,8 +303,8 @@ def _replace_roots(wt: Path, resolving: str, roots: list[str]) -> None:
             shutil.rmtree(p, ignore_errors=True)
         elif p.exists() or p.is_symlink():
             p.unlink()
-        if _git(wt, "cat-file", "-e", f"{resolving}:{root}", check=False).returncode == 0:
-            _git(wt, "checkout", resolving, "--", root)
+        if _git(wt, "cat-file", "-e", f"{proof}:{root}", check=False).returncode == 0:
+            _git(wt, "checkout", proof, "--", root)
 
 
 def _kill(proc: subprocess.Popen) -> None:
@@ -326,7 +351,7 @@ def _quiet_cleanup(fn) -> None:
 
 
 def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str], arguments: list[str],
-          timeout: int, resolving: str | None, roots: list[str]) -> None:
+          timeout: int, proof: str | None, roots: list[str]) -> None:
     """Every run on <sha>^, then every run on <sha>, each in its own clone; then the findings (AC-078.8)."""
     before = _parent(repo_root, commit)
     trees = _Clones(repo_root)
@@ -335,8 +360,8 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
             for arg in arguments:
                 wt = trees.add(rev)
                 try:
-                    if resolving is not None:
-                        _replace_roots(wt, resolving, roots)
+                    if proof is not None:
+                        _replace_roots(wt, proof, roots)
                     code, seconds, timed_out, cannot_start = _execute(command + [arg], wt, timeout)
                 finally:
                     _quiet_cleanup(lambda: trees.drop(wt))
@@ -392,15 +417,16 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
     if commit is None:
         rep.findings = [f"{eid}: {sha} {why}"]
         return rep
-    resolving, roots, arguments = None, [], [subject]
+    proof, roots, arguments = None, [], [subject]
     if fix:
         roots = replay_roots(prd)
         resolving = _resolving_commit(prd, repo_root, eid, line)
-        arguments = _cited_files(repo_root, resolving, roots, subject)
-        if not arguments:
+        if not _cited_files(repo_root, resolving, roots, subject):
             rep.findings = [f"{eid}: {subject} is cited by no test in {resolving[:7]}"]
             return rep
-    _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), resolving, roots)
+        proof = _proof_commit(repo_root, commit, resolving, roots, subject, eid)
+        arguments = _cited_files(repo_root, proof, roots, subject)
+    _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots)
     return rep
 
 
