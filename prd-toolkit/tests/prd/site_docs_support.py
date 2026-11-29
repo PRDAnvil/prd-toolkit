@@ -186,6 +186,8 @@ _DC_FILES = (
     "docs/prd/prd-toolkit/contracts/config.yaml",
     "docs/prd/prd-toolkit/contracts/errors.yaml",
     "prd-toolkit/CHANGELOG.md",
+    # by which prd_help.py knows it runs in the plugin, not in a vendored copy (testing.md step DC)
+    "prd-toolkit/.claude-plugin/plugin.json",
 )
 _DC_TREES = ("prd-toolkit/scripts", "prd-toolkit/references")
 
