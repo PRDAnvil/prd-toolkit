@@ -1374,3 +1374,19 @@ Explanation: I ran the consumer site's trace check, which only reads, and it fai
 Diagnosis: Run: `prdanvil_com/.prd-toolkit/prd trace docs/prd/prdanvil-com` (read-only) printed 27 lines such as `tests/integration/test_assets.py:478: test-cites-live: cites T-030.3, which does not exist in the PRD` and `prd-trace-exit=1`; a clean trace prints nothing and exits 0. Root cause: skills/changing-prds/SKILL.md says, of a removed test case, `delete it; drop its T-id from Tests:`, and a grep of skills/, agents/ and commands/ finds no step that removes a test citing a removed T-id; testing-from-prds gives the tester only write, suite, Misread: and Rewrite: (each needs a live case), and building-from-prds forbids the builder and the caller to edit a test that cites a non-unit T-id. Paths a fix needs, each checked against the adopted Boundaries of adoption.md: skills/changing-prds/SKILL.md, skills/building-from-prds/SKILL.md and running-a-build.md, skills/testing-from-prds/SKILL.md and dispatching.md, agents/prd-tester.md, tests/test_testing_skill.py (all under prd-toolkit/): no adopted Boundary matches any of them; trace (AC-082.2) and tester-paths stay unchanged.
 Resolution: fixed in 7428650, red run prd-toolkit/tests/test_remove_route.py [unit]
 Recurrence of: -
+
+### E-111 no resolve form closes an entry that a removal round fixed, so its trace proof cannot be recorded
+Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
+Classification: unclassified
+Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real removal round:
+  prdanvil-com's E-008 (confirmed code bug: 27 test-cites-live findings) was fixed by a removal round, commit eefc4ee.
+  prd trace exited 1 with 27 findings before eefc4ee and prd-trace-exit=0 after it.
+  No prd error resolve form fits that proof:
+  --t/--version/--commit and --run need a regression T-id; a removal round has none.
+  --red-run is for code no adopted area covers, with a test committed alone and run red.
+  --ci-run is for environment or standard entries only; --not-a-defect would misrecord a real defect.
+  running-a-build.md's removal round says nothing about the errors.md entry's Resolution.
+  So E-008 stays confirmed with its fix in, and no route closes it.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
