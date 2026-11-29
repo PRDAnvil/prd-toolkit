@@ -1,0 +1,427 @@
+# The command catalogue: one entry per command a person types after `prd`, and one per internal piece.
+# prd help prints it and the docs site renders it. The exact formats live in docs/prd/prd-toolkit/contracts/cli.yaml;
+# each entry's `covers` names the cli.yaml keys it describes, as <script>.<key>, or a whole <script> for an
+# internal entry. Text is plain sentences for a person: no FR or AC IDs, placeholders only inside backticks.
+
+commands:
+
+  # --- The launcher -------------------------------------------------------------------------------------------
+
+  - command: prd
+    stage: inspect
+    what: The one command that runs every prd-toolkit script, as `prd <command> [arguments]`.
+    when: >-
+      Any time you use the toolkit from a shell. In a repository whose hooks are installed, run the vendored copy
+      `.prd-toolkit/prd`; before the first install, run the plugin's `scripts/prd`.
+    usage: prd <command> [arguments] | prd --help | prd --version
+    covers: [prd_dispatch.invocation, prd_dispatch.commands, prd_dispatch.script, prd_dispatch.plugin_only,
+             prd_dispatch.output, prd_dispatch.exit_codes]
+
+  # --- Inspect ------------------------------------------------------------------------------------------------
+
+  - command: lint
+    stage: inspect
+    what: Checks a PRD folder against the PRD grammar and prints one line per problem it finds.
+    when: >-
+      After every edit to the PRD, and before any commit that touches it; the pre-commit hook and the CI job run it
+      too. Each finding names its rule: look the rule up on the Findings page or with `prd help --rule <rule>`.
+    usage: prd lint [--json] [--ci] <prd folder> | prd lint --list-rules | prd lint --list-packs | prd lint <prd folder> --sample-tids N
+    covers: [prd_lint.invocation, prd_lint.arguments, prd_lint.output, prd_lint.encoding, prd_lint.exit_codes,
+             prd_lint.structure_findings, prd_lint.registries_findings, prd_lint.testcases_findings,
+             prd_lint.contracts_findings]
+
+  - command: status
+    stage: inspect
+    what: Prints where the PRD stands and what it needs next, waiting on you or on an agent.
+    when: When you come back to a PRD, or want to know what to do next; the first part, Next, is the to-do list.
+    usage: prd status [--json] <prd folder>
+    covers: [prd_status.invocation, prd_status.arguments, prd_status.encoding, prd_status.next_text_line,
+             prd_status.next_run_line, prd_status.next_item, prd_status.next_kinds, prd_status.output,
+             prd_status.exit_codes]
+
+  - command: help
+    stage: inspect
+    what: Explains a field of the PRD grammar or a lint rule, offline, from the catalogue the toolkit ships.
+    when: When a finding names a rule you do not know, or you need to know what a PRD field is for.
+    usage: prd help | prd help --key <key> | prd help --rule <rule> [--json]
+    covers: [prd_help.invocation, prd_help.arguments, prd_help.output, prd_help.keys, prd_help.encoding,
+             prd_help.exit_codes]
+
+  - command: trace
+    stage: inspect
+    what: Checks the PRD against the repository's tests and commits, so every requirement's tests exist and every commit cites what it changes.
+    when: Before a merge; the CI job runs it on the merge request's range.
+    usage: prd trace [--range BASE..HEAD] [--json] <prd folder>
+    covers: [prd_trace.invocation, prd_trace.arguments, prd_trace.output, prd_trace.exit_codes]
+
+  - command: trd
+    stage: inspect
+    what: Prints the PRD's technical view, its stack, architecture and contracts beside the code, for a person to read.
+    when: When you want the engineering picture of a PRD in one page; nothing checks it and it is never part of the PRD.
+    usage: prd trd <prd folder> [--out FILE]
+    covers: [prd_trd.invocation, prd_trd.arguments, prd_trd.output, prd_trd.exit_codes]
+
+  - command: publish
+    stage: inspect
+    what: Renders the PRD as one self-contained HTML page to share with people who do not read the repository.
+    when: To show the PRD to the business or a reviewer. It runs only from the plugin, not from a vendored copy.
+    usage: prd publish <prd folder> [arguments]
+    covers: [prd_publish.invocation, prd_publish.output, prd_publish.exit_codes]
+
+  # --- Author -------------------------------------------------------------------------------------------------
+
+  - command: practices
+    stage: author
+    what: Lists the best-practice sources and practices of the PRD's practices.md, optionally only those that apply to given paths.
+    when: When writing or reviewing code, to see which approved practices cover the files you touch.
+    usage: prd practices [--paths PATH ...] [--json] <prd folder>
+    covers: [prd_practices.invocation, prd_practices.arguments, prd_practices.output, prd_practices.encoding,
+             prd_practices.lint_findings, prd_practices.exit_codes]
+
+  - command: pack
+    stage: author
+    what: Compares two PRDs to find what a shared pack could hold, and checks a pack written from them.
+    when: When two or more PRDs declare the same custom contract types and you want to write a pack for them.
+    usage: prd pack compare <prd A> <prd B> [--json] | prd pack check <pack folder> <prd A> <prd B> [--json]
+    covers: [prd_pack.invocation, prd_pack.arguments, prd_pack.output, prd_pack.encoding, prd_pack.exit_codes]
+
+  - command: pack compare
+    stage: author
+    what: Prints, part by part, what two PRDs share and where they differ, for the parts a pack can hold.
+    when: Before writing a pack, to see what the two PRDs have in common.
+    usage: prd pack compare <prd A> <prd B> [--json]
+    covers: []
+
+  - command: pack check
+    stage: author
+    what: Checks a pack folder against the two PRDs it was written from, including that each sample it carries is refused.
+    when: After writing or changing a pack, before you lift a PRD onto it.
+    usage: prd pack check <pack folder> <prd A> <prd B> [--json]
+    covers: []
+
+  - command: confirm
+    stage: author
+    what: Confirms an adopted area with its owner, through a form in the browser or one answer at a time.
+    when: During adoption, once an area's requirements have been extracted from the code and need the owner's word.
+    usage: prd confirm serve | status | answer | done | open …
+    covers: []
+
+  # --- Change -------------------------------------------------------------------------------------------------
+
+  - command: change
+    stage: change
+    what: Keeps the books of a PRD change, the next free IDs, the version bump, the changelog row and the approval commit, so no one counts or types them.
+    when: During every PRD change; /prd-toolkit:prd-change runs it for you, one subcommand per step.
+    usage: prd change ids next | digest | bump | record | pack | approve …
+    covers: [prd_change.invocation, prd_change.kinds, prd_change.arguments, prd_change.output, prd_change.exit_codes]
+
+  - command: change ids next
+    stage: change
+    what: Prints the next free ID of a kind, counting removed IDs and the changelog, so an ID is never reused.
+    when: Whenever a change adds a requirement, an acceptance criterion, a test case, a journey, a source or a practice.
+    usage: prd change ids next <prd folder> <kind>
+    covers: []
+
+  - command: change digest
+    stage: change
+    what: Prints a fingerprint of the PRD folder, so an approval can prove it approves the text that was reviewed.
+    when: The review records it; you rarely run it by hand.
+    usage: prd change digest <prd folder>
+    covers: []
+
+  - command: change bump
+    stage: change
+    what: Compares the PRD with a base and says which version level the change needs, item by item.
+    when: After editing the PRD and before recording the change.
+    usage: prd change bump <prd folder> --base <ref>
+    covers: []
+
+  - command: change record
+    stage: change
+    what: Writes the new version, the updated date and the changelog row for the change.
+    when: After bump, once every item it left to judgment is decided.
+    usage: prd change record <prd folder> --base <ref> --bump patch|minor|major --change <text>
+    covers: []
+
+  - command: change pack
+    stage: change
+    what: Moves the PRD to a new version of its pack, or lifts a PRD that names no pack onto one written from its own contract types.
+    when: When a pack release is out (a version move), or after writing a pack for this PRD (a lift, with --lift).
+    usage: prd change pack <prd folder> <name> <X.Y.Z> [--lift [--source SOURCE]] [--json]
+    covers: [prd_change_pack_lift.invocation, prd_change_pack_lift.arguments, prd_change_pack_lift.output,
+             prd_change_pack_lift.exit_codes]
+
+  - command: change approve
+    stage: change
+    what: Makes the approval commit of a reviewed change, with the owner's reply and the dry-run record.
+    when: Once the owner has approved the change, in the chat or in the decision inbox.
+    usage: prd change approve <prd folder> --reply <reply> --dry-run <record> [--refs <ids>]
+    covers: []
+
+  - command: gates
+    stage: change
+    what: Lists the decisions waiting on the PRD's owner, passes one reply on, waits for one, or serves the decision inbox.
+    when: When a change, an error class, a deploy step, an adoption or a sign-off waits on a person.
+    usage: prd gates list | answer | wait | serve <prd folder> …
+    covers: [prd_gates.output, prd_gates.card_keys, prd_gates.gate_areas, prd_gates.gate_url, prd_gates.exit_codes]
+
+  - command: gates list
+    stage: change
+    what: Prints every pending decision of the PRD, one line each.
+    when: To see what waits on the owner.
+    usage: prd gates list <prd folder> [--worktrees] [--json]
+    covers: [prd_gates.invocation]
+
+  - command: gates answer
+    stage: change
+    what: Passes one reply for one decision to the script that owns it.
+    when: When the owner answers in the chat rather than in the inbox.
+    usage: prd gates answer <prd folder> <gate id> --reply <words> [--choice CHOICE] [--class CLASS]
+    covers: [prd_gates.answer_invocation, prd_gates.answer_output]
+
+  - command: gates wait
+    stage: change
+    what: Waits until the owner answers one decision, then prints the outcome.
+    when: After asking the owner a question in the inbox, so the session picks up the answer as soon as it is given.
+    usage: prd gates wait <prd folder> <gate id>
+    covers: [prd_gates.wait_invocation]
+
+  - command: gates serve
+    stage: change
+    what: Serves the decision inbox, a local web page with every pending decision of the PRD across its worktrees.
+    when: When the owner prefers to answer in a browser.
+    usage: prd gates serve <prd folder>
+    covers: [prd_gates.serve_invocation, prd_gates.listing, prd_gates.inbox_answer]
+
+  # --- Build --------------------------------------------------------------------------------------------------
+
+  - command: context
+    stage: build
+    what: Prints the slice of a PRD a task needs, its requirements, cited code and history, as one context pack.
+    when: Before deciding or implementing anything in an area; the build and change skills run it first.
+    usage: prd context [--area AREA] [--req IDS] [--for decide|implement] [--json] <prd folder>
+    covers: [prd_context.invocation, prd_context.implement_parts, prd_context.practices_item, prd_context.json_document,
+             prd_context.area_notes_part, prd_context.arguments, prd_context.output, prd_context.encoding,
+             prd_context.exit_codes]
+
+  - command: build-check
+    stage: build
+    what: The build's mechanical checks, that the builder kept out of the tester's tests and the PRD, and that every dispatched test reported.
+    when: The build runs it after each round; you run it by hand only to repeat a check.
+    usage: prd build-check <prd folder> --diff <base>..<head> [--sources FILE] | --results REPORT --tids IDS | --stale --tids IDS
+    covers: [prd_build_check.invocation, prd_build_check.usage, prd_build_check.tester_test, prd_build_check.prd_folder,
+             prd_build_check.vendored_copy, prd_build_check.refresh, prd_build_check.sources, prd_build_check.results,
+             prd_build_check.stale, prd_build_check.errors_stderr, prd_build_check.exit_codes]
+
+  - command: judge
+    stage: test
+    what: Grades a built output against a judged test case's rubric with a model grader, several times, and compares the median score with the case's threshold.
+    when: When a judged test case runs; the test harness calls it.
+    usage: prd judge <prd folder> <T-id> <output file> [--runs N] [--model MODEL] [--record-dir DIR]
+    covers: []
+
+  # --- Deploy -------------------------------------------------------------------------------------------------
+
+  - command: deploy
+    stage: deploy
+    what: Plans and runs the PRD's deploy runbook, step by step, stopping at every human step and every failure.
+    when: To deploy a verified PRD; /prd-toolkit:prd-deploy runs it for you.
+    usage: prd deploy plan | run | resume | confirm | rollback | recover | record | check …
+    covers: []
+
+  - command: drift
+    stage: deploy
+    what: Compares what each environment runs with what the PRD's Drift table says it should run.
+    when: To check that production and staging run the version and configuration the PRD expects.
+    usage: prd drift [--env ENV] <prd folder>
+    covers: []
+
+  # --- Errors -------------------------------------------------------------------------------------------------
+
+  - command: error
+    stage: errors
+    what: Writes and checks the PRD's errors.md ledger, so every error is recorded, classed by its owner and closed by a proof.
+    when: Whenever something goes wrong; /prd-toolkit:prd-error runs it for you, one subcommand per step.
+    usage: prd error new | list | url | propose | confirm | reopen | replay | resolve | check …
+    covers: [prd_error.invocation, prd_error.arguments, prd_error.output, prd_error.lint_findings, prd_error.exit_codes]
+
+  - command: error new
+    stage: errors
+    what: Records a new error entry and prints its ID.
+    when: First, before any diagnosis or fix.
+    usage: prd error new <prd folder> --title T --source S [--touches IDS] [--evidence-file F] [--url ADDRESS]
+    covers: []
+
+  - command: error list
+    stage: errors
+    what: Lists the entries of errors.md, one line each, optionally only the open ones.
+    when: To see what is open.
+    usage: prd error list <prd folder> [--open]
+    covers: []
+
+  - command: error url
+    stage: errors
+    what: Sets, replaces or removes the address an entry points to, where the trouble shows.
+    when: When the report gives an address, or it changes.
+    usage: prd error url <prd folder> <E-id> <address or ->
+    covers: []
+
+  - command: error propose
+    stage: errors
+    what: Writes the diagnosis and the proposed class of an entry, and opens the owner's decision on it.
+    when: After a run has reproduced the error and found its cause.
+    usage: prd error propose <prd folder> <E-id> --class CLASS --diagnosis D [--explanation X] [--touches IDS] [--recurrence E-ID]
+    covers: [prd_error.propose_invocation, prd_error.propose_arguments, prd_error.propose_output]
+
+  - command: error confirm
+    stage: errors
+    what: Records the owner's reply that confirms an entry's class, or corrects it.
+    when: When the owner answers in the chat; the decision inbox writes the same line.
+    usage: prd error confirm <prd folder> <E-id> --reply <reply> [--class CLASS]
+    covers: [prd_error.confirm_arguments]
+
+  - command: error reopen
+    stage: errors
+    what: Takes back a confirmed class, keeping the reply on record, so the entry can be proposed again.
+    when: When the owner's confirmation was doubtful, or a new run no longer reproduces the error or points to another class.
+    usage: prd error reopen <prd folder> <E-id> --reason <why>
+    covers: [prd_error.reopen_invocation, prd_error.reopen_output]
+
+  - command: error replay
+    stage: errors
+    what: Proves a resolved entry's fix again, running its test on the commit before the fix, where it must fail, and on the fix, where it must pass.
+    when: The resolve step runs it; run it by hand to check an old resolution still holds.
+    usage: prd error replay <prd folder> <E-id> [--timeout SECONDS] [--json]
+    covers: [prd_error.replay_invocation, prd_error.replay_arguments, prd_error.replay_output, prd_error.replay_exit_codes]
+
+  - command: error resolve
+    stage: errors
+    what: Closes an entry once its fix is proven, writing its Resolution line.
+    when: After the fix is committed and its proof holds; a red run replays before it writes.
+    usage: prd error resolve <prd folder> <E-id> (--commit <sha> --red-run <test id> --level <level> | --ci-run <url> --version <X.Y.Z> | --t <T-id> --version <X.Y.Z> (--commit <sha> | --run <run id>) | --not-a-defect <why>)
+    covers: [prd_error.resolve_red_run_invocation, prd_error.resolve_ci_run_invocation, prd_error.resolve_arguments,
+             prd_error.resolve_output, prd_error.resolve_exit_codes]
+
+  - command: error check
+    stage: errors
+    what: Checks every change to errors.md in a range of commits, so no entry was written by hand or closed without its proof.
+    when: At the end of every error loop, over the range from the commit before it started.
+    usage: prd error check <prd folder> <base>..<head>
+    covers: [prd_error.check_invocation, prd_error.check_findings, prd_error.check_reopen_findings,
+             prd_error.check_exit_codes]
+
+  # --- Links --------------------------------------------------------------------------------------------------
+
+  - command: links
+    stage: links
+    what: Links PRDs in different repositories, so a consumer's PRD cites an upstream's contract items and both sides see a change coming.
+    when: When one repository's PRD depends on another's contracts, and when a change crosses them.
+    usage: prd links add | sync | check | impact | changeset …
+    covers: []
+
+  # --- Hooks --------------------------------------------------------------------------------------------------
+
+  - command: hooks
+    stage: hooks
+    what: Vendors the toolkit into a repository as .prd-toolkit/ and manages its git hooks and CI file.
+    when: Once when a repository adopts a PRD, and again after every toolkit upgrade.
+    usage: prd hooks install | check | uninstall | vendor <prd folder> | prd hooks ci --github|--gitlab [--force] <prd folder>
+    covers: [prd_hooks.full_invocation, prd_hooks.usage_errors, prd_hooks.hook_line, prd_hooks.vendored_files,
+             prd_hooks.gitignore_lines, prd_hooks.all_exit_codes]
+
+  - command: hooks install
+    stage: hooks
+    what: Vendors the toolkit, writes the commit-msg and pre-commit hooks, and refreshes the managed blocks of CLAUDE.md and the READMEs.
+    when: When a repository adopts a PRD, and after every toolkit upgrade.
+    usage: prd hooks install <prd folder>
+    covers: [prd_hooks.hooks_invocation, prd_hooks.hook_written, prd_hooks.hook_left_alone, prd_hooks.install_output]
+
+  - command: hooks check
+    stage: hooks
+    what: Checks that the vendored copy, its packs, the hooks, the managed blocks and the CI file are current, writing nothing.
+    when: After an upgrade, or when the CI job's check fails; run it from the plugin.
+    usage: prd hooks check [--ci] <prd folder>
+    covers: [prd_hooks.hook_stale, prd_hooks.check_output]
+
+  - command: hooks uninstall
+    stage: hooks
+    what: Removes the toolkit's own git hooks, leaving any hook of yours alone.
+    when: When a repository stops using the toolkit's hooks.
+    usage: prd hooks uninstall <prd folder>
+    covers: [prd_hooks.uninstall_output]
+
+  - command: hooks vendor
+    stage: hooks
+    what: Refreshes .prd-toolkit/ alone, from the plugin, without touching the hooks.
+    when: When the vendored copy is stale but the hooks are fine, such as after a build-check refresh line.
+    usage: prd hooks vendor <prd folder>
+    covers: [prd_hooks.vendor_output]
+
+  - command: hooks ci
+    stage: hooks
+    what: Writes the merge-gate CI file for GitHub or GitLab, which runs lint, trace and the build-gate tests on every merge request.
+    when: Once per repository, and again when the check reports the CI file stale.
+    usage: prd hooks ci --github|--gitlab [--force] <prd folder>
+    covers: [prd_hooks.invocation, prd_hooks.output, prd_hooks.exit_codes, prd_hooks.ci_output, prd_hooks.ci_files,
+             prd_hooks.ci_jobs]
+
+  - command: block
+    stage: hooks
+    what: Writes or refreshes the managed prd-toolkit block in CLAUDE.md and the PRD's READMEs, which tells agents where the PRD is and how to work with it.
+    when: Install runs it; run it by hand when check reports a block stale.
+    usage: prd block [--claude-md FILE] [--check] <prd folder>
+    covers: [prd_block.invocation, prd_block.arguments, prd_block.files, prd_block.output, prd_block.encoding,
+             prd_block.exit_codes]
+
+  # --- Internals: described once, on the Internals page ---------------------------------------------------------
+
+  - command: git-hook
+    internal: true
+    what: >-
+      The logic of the commit-msg and pre-commit hooks. The hooks install writes call it through the vendored
+      launcher: commit-msg checks the Refs line, and pre-commit runs the PRD's enforced linters on the staged paths.
+    covers: [prd_git_hook]
+
+  - command: hook shims
+    internal: true
+    what: >-
+      The two small sh files install writes into the git hooks folder. Each finds the vendored launcher and runs
+      `prd git-hook`, or skips with one line when the branch has no .prd-toolkit/ or no PRD folder.
+    covers: [git_hook_shims]
+
+  - command: launcher
+    internal: true
+    what: >-
+      The sh file `prd` itself, plugin and vendored copy alike. It asks uv for a system Python and runs the
+      dispatcher in one shared environment per requirements list.
+    covers: [prd_launcher]
+
+  - command: implement pack lines
+    internal: true
+    what: >-
+      The lines of `prd context --for implement` that name an area's pack: the Header's version, Target and size
+      lines, the Stack part and the Harness defaults part. A lift changes them.
+    covers: [prd_context_profile]
+
+  - command: edit hook
+    internal: true
+    what: >-
+      The Claude Code plugin hook. After an edit in an area with no approved block it reminds the session to start
+      with /prd-toolkit:prd-change; at the end of a session it reports any lint error the session's PRD edits left.
+    covers: [prd_edit_hook]
+
+  - command: eval scaffolds
+    internal: true
+    what: >-
+      The scripts that build the start states of the toolkit's own eval cases. They are not shipped behaviour of
+      any prd command.
+    covers: [eval_scaffolds]
+
+  - command: site docs
+    internal: true
+    what: >-
+      The prd-toolkit repository script that writes the docs site's reference pages into a prdanvil_com checkout,
+      and checks them. It is not shipped in the plugin.
+    covers: [site_docs]
+
+settings: {}
