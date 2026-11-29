@@ -1,10 +1,8 @@
 """Which blocks a pack selects, the Requirements part and the Glossary part (features/context.md FR-206 to FR-209)."""
 from __future__ import annotations
 
-import pytest
-
 from context_support import (
-    CXA, CXR, N0, KnownFailure, Scratch, assert_json_at, given, headings, in_dir, insert_after, part,
+    CXA, CXR, N0, Scratch, assert_json_at, given, headings, in_dir, insert_after, part,
     replace_line, run, scratch, write_lines,  # noqa: F401  (scratch is the fixture)
 )
 
@@ -138,17 +136,10 @@ def _reports_term(s: Scratch) -> None:
     insert_after(s.orders / "prd.md", ORDER_ROW, [REPORTS_ROW])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-067")
 @given(N0, _reports_term)
 def test_glossary_ignores_the_area_label(scratch: Scratch):
-    """@prd T-209.2 known-failing E-067"""
+    """@prd T-209.2"""
     r = run(scratch, "python CTX docs/prd/orders --area import --req FR-007")
-    lines = r.out.splitlines()
-    if "## Glossary" in lines:
-        start = lines.index("## Glossary")
-        end = next((j for j in range(start + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
-        if REPORTS_ROW in lines[start:end]:
-            raise KnownFailure(f"the Glossary part holds the row {REPORTS_ROW}")
     assert r.exit == 0
     assert r.err_b == b""
     assert part(r.out, "Glossary") == ["## Glossary", "", "None.", ""]
