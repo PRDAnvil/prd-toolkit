@@ -1378,6 +1378,7 @@ Recurrence of: -
 ### E-111 no resolve form closes an entry that a removal round fixed, so its trace proof cannot be recorded
 Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
 Classification: spec gap
+Confirmed: 2026-11-29, "Confirm the class (form)"
 Touches: FR-081, FR-080
 Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real removal round:
   prdanvil-com's E-008 (confirmed code bug: 27 test-cites-live findings) was fixed by a removal round, commit eefc4ee.
