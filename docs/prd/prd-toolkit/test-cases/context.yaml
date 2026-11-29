@@ -738,8 +738,6 @@ T-209.2:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-067
-  symptom: "the Glossary part holds the row `| area | The feature file a block belongs to | none |`"
   input:
     setup: [N0, "in prd.md insert `| area | The feature file a block belongs to | none |` directly after the line `| order | A customer's request for goods, stored once per order key | purchase |`"]
     runs:
