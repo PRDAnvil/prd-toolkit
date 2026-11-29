@@ -292,6 +292,76 @@ test_later: |
 
   sys.exit(1)
 
+# src/calc.py for the shared-file case (T-076.10, E-099), with two bugs: the total leaves out the first value,
+# and the mean divides by 2 whatever the count.
+calc2_bug: |
+  def total(values):
+      return sum(values[1:])
+
+
+  def mean(values):
+      return sum(values) // 2
+
+# src/calc.py with the total fixed (E-001's fix) and the mean still wrong.
+calc2_fix1: |
+  def total(values):
+      return sum(values)
+
+
+  def mean(values):
+      return sum(values) // 2
+
+# src/calc.py with both fixed (E-002's fix, a later commit).
+calc2_fix2: |
+  def total(values):
+      return sum(values)
+
+
+  def mean(values):
+      return sum(values) // len(values)
+
+# One test file that holds two tests: T-006.1 (the total) and T-008.1 (the mean), each tagged known-failing on
+# its own entry, E-001 and E-002. A tagged test is a strict expected failure: the file exits 0 when both checks
+# fail, and 1 otherwise.
+test_two_marked: |
+  # @prd T-006.1 known-failing E-001
+  # @prd T-008.1 known-failing E-002
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  mean_ok = calc.mean([2, 4, 6]) == 4
+  sys.exit(0 if not total_ok and not mean_ok else 1)
+
+# The same file with T-006.1 un-marked and T-008.1 still tagged known-failing on E-002: it exits 0 when the
+# total is right and the mean is wrong, and 1 otherwise.
+test_two: |
+  # @prd T-006.1
+  # @prd T-008.1 known-failing E-002
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  mean_ok = calc.mean([2, 4, 6]) == 4
+  sys.exit(0 if total_ok and not mean_ok else 1)
+
+# The same file with both un-marked: it exits 0 when the total and the mean are right, and 1 otherwise.
+test_two_done: |
+  # @prd T-006.1
+  # @prd T-008.1
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  mean_ok = calc.mean([2, 4, 6]) == 4
+  sys.exit(0 if total_ok and mean_ok else 1)
+
 # docs/prd/orders/errors.md: one confirmed code bug, E-001; the steps put the case's Resolution line in place of
 # the word RESOLUTION.
 ledger: |
