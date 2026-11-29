@@ -52,7 +52,7 @@ Acceptance (EARS):
   file order, shall be in strictly descending order (compared as tuples of integers), the last of them `0.1.0`.
 Errors: -
 Edge cases: at 05ae956 the version is 0.8.19 in all three places; the PRD pins no release number, only that the three places agree: each release's `prd-toolkit/tests/test_release_<version>.py` pins the number, so a release needs no PRD edit (Q-01, owner 2026-11-25); the changelog was the plugin README's `## Changelog` section until CS-001 moved it, entry lines unchanged, to `prd-toolkit/CHANGELOG.md` → AC-270.3; `.prd-toolkit/VERSION`, the third place a release bumps, is written by `prd_hooks.py vendor` and lies outside this area
-Tests: T-270.1 [integration], T-270.2 [integration], T-270.3 [integration]  (test-cases/release.yaml)
+Tests: T-270.1 [integration], T-270.2 [integration], T-270.3 [integration], T-270.4 [unit]  (test-cases/release.yaml)
 Traces: `code:prd-toolkit/.claude-plugin/plugin.json`; `code:.claude-plugin/marketplace.json`
 
 ### FR-271 One description in both manifests names every command of the plugin
@@ -117,7 +117,7 @@ Acceptance (EARS):
   holds `prd_hooks.py install docs/prd/<slug>`, the form the skills point to as "the README's form" (CS-001).
 Errors: -
 Edge cases: the root README's slash-command line is FR-271 (E-087); the guide sections that leave the plugin README (The prd command to the Known limits sections, Assumption status, CLAUDE.md block, READMEs and the Overview tab, Folder layout) are written on the docs site by prdanvil-com, and its `## Changelog` becomes `prd-toolkit/CHANGELOG.md` (CS-001) → AC-273.8, AC-270.3; a `(see <section>)` in the Commands and skills table names a page of that site, not a README section → AC-273.8
-Tests: T-273.1 [integration], T-273.2 [integration], T-273.3 [integration], T-273.4 [integration], T-273.5 [integration], T-273.6 [integration], T-273.7 [integration], T-273.8 [integration], T-273.9 [integration]  (test-cases/release.yaml)
+Tests: T-273.1 [integration], T-273.2 [integration], T-273.3 [integration], T-273.4 [integration], T-273.5 [integration], T-273.6 [integration], T-273.7 [integration], T-273.8 [integration], T-273.9 [integration], T-273.10 [unit]  (test-cases/release.yaml)
 Traces: `code:README.md`; FR-268; E-088, E-089, E-091
 
 ### FR-274 The root README's prd shell function picks the vendored launcher or the newest installed plugin's

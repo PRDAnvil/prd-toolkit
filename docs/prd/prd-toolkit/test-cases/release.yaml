@@ -153,6 +153,23 @@ T-270.3:
     errors: []
     leaks: none
 
+T-270.4:
+  ac: AC-270.3
+  level: unit
+  target: "code:prd-toolkit/CHANGELOG.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "every unit test under prd-toolkit/tests/ (outside tests/prd/) that checks a release's changelog entry, such as each tests/test_release_<version>.py"
+  expect:
+    output:
+      reads: "the entry from prd-toolkit/CHANGELOG.md, found by its line that starts with - **<version>:**, and never from a section of prd-toolkit/README.md"
+      entry_text: "the same entry text the test checked before the changelog moved (CS-001)"
+    effects: []
+    errors: []
+    leaks: none
+
 T-271.1:
   ac: AC-271.1
   level: integration
@@ -374,6 +391,23 @@ T-273.9:
   expect:
     output:
       one_block_has_a_line_holding: "prd_hooks.py install docs/prd/<slug>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-273.10:
+  ac: AC-273.8
+  level: unit
+  target: "code:prd-toolkit/README.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "every unit test under prd-toolkit/tests/ (outside tests/prd/) that reads a section of prd-toolkit/README.md, its intro or its whole text"
+  expect:
+    output:
+      sections_read: "only Install, Commands and skills, Tests and evals, License and Credits, and the intro"
+      removed: "each check of the text of a guide section that left the README (The prd command to the Known limits sections, Assumption status, CLAUDE.md block, READMEs and the Overview tab, Folder layout) is removed with the section, since that text is the docs site's and prdanvil-com tests it (CS-001)"
     effects: []
     errors: []
     leaks: none
