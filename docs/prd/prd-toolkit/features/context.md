@@ -199,7 +199,7 @@ Tests: T-208.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-209 The Glossary part
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:157 @f5d2b4c
 Acceptance (EARS):
 - AC-209.1 The context command shall print in the Glossary part one item: the header and separator lines of
