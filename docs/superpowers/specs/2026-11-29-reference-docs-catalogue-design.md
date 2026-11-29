@@ -215,9 +215,9 @@ the anchors above exist.
 1. **One change set** (`/prd-toolkit:prd-change-set`): prd-toolkit lists prdanvil-com as a consumer, and
    prdanvil-com's `features/docs.md` pins today's addresses and titles. One record, one approval of both PRD
    diffs, builds in dependency order.
-   - **prd-toolkit PRD**, a minor change:
+   - **prd-toolkit PRD** (the bump is likely major; see "Revised during planning"):
      - help area: the catalogue folder, `--command`, the richer `--rule`, `PRD_HELP_DIR`;
-     - lint-cli area: `@rule` takes `why`;
+     - hooks-install area: the catalogue folder vendored as `.prd-toolkit/help/` (see "Revised during planning");
      - site-docs area: FR-316 (the CLI page) replaced by the Commands index, the command pages and the
        Internals page; FR-317 drops the Error codes page; FR-318 revised for the Findings page; the coverage
        check added to `--check`.
@@ -249,3 +249,20 @@ the anchors above exist.
 - **Message splitting** (section 2's rule for note keys) is heuristic over `cli.yaml`'s joined strings. If a
   rule's messages do not split cleanly, the remedy is a `cli.yaml` fix under the PRD's normal change process,
   never a looser match.
+
+## Revised during planning (2026-11-29)
+
+Three facts the code showed while the plan was written; each supersedes the section it names.
+
+1. **The rules' `why` lives in `findings.yaml`, not on `@rule`** (supersedes section 2's "Rules stay on `@rule`").
+   `prdlint/registry.py`'s `rule()` takes no `why`, so adding one edits the registry and ten rule modules: code,
+   which only a build may write. Text drafted and reviewed before the build needs a home that is data. Each rule
+   key of `findings.yaml` holds `why:` (required) and `notes:` (optional); `description=` stays on `@rule`
+   (FR-038). The coverage check requires a `why` for every registered rule, and finds a rule key in
+   `findings.yaml` that is not a registered rule.
+2. **The catalogue is vendored** (adds to Delivery's prd-toolkit change). Today `help.yaml` is vendored as
+   `.prd-toolkit/help.yaml` (AC-098.1, `cli.yaml` `prd_hooks.vendored_files`) and a vendored copy answers
+   `prd help` byte for byte as the plugin does (FR-039). The hooks-install area moves that to `.prd-toolkit/help/`,
+   and FR-039 extends to `--command` and the richer `--rule`.
+3. **The prd-toolkit bump is likely major** (corrects Delivery's "a minor change"). FR-316 is removed and
+   AC-037.1 and AC-037.2 change meaning with `PRD_HELP_DIR`; `prd change bump` and the version table decide.
