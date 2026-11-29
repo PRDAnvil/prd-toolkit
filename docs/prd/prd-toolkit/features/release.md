@@ -4,7 +4,7 @@
 
 What a user installs and reads: the `prdanvil` marketplace manifest at the repository root, the plugin
 manifest, the plugin's LICENSE and NOTICE, its `pyproject.toml` and `uv.lock` (the test environment), the
-plugin README and the root README. Behaviour that reads these files (the dispatcher's `prd --version`,
+plugin README, the plugin changelog `prd-toolkit/CHANGELOG.md` and the root README. Behaviour that reads these files (the dispatcher's `prd --version`,
 `prd_hooks.py vendor` writing `.prd-toolkit/VERSION` and `.prd-toolkit/LICENSE`) belongs to the areas that
 read them.
 
@@ -39,19 +39,19 @@ Edge cases: the manifest declares no `agents` or `hooks` key; `prd-toolkit/agent
 Tests: T-269.1 [integration], T-269.2 [integration]  (test-cases/release.yaml)
 Traces: `code:prd-toolkit/.claude-plugin/plugin.json`; FR-268
 
-### FR-270 The release version agrees in both manifests and the plugin README
-Status: live (since 13.1.0)
+### FR-270 The release version agrees in both manifests, the plugin README and the plugin changelog
+Status: approved
 Source: prd-toolkit/.claude-plugin/plugin.json:3 @05ae956
 Acceptance (EARS):
 - AC-270.1 The plugin manifest's `version` and the marketplace manifest's one plugin entry's `version` shall be the
   same string, and that string shall match `^[0-9]+\.[0-9]+\.[0-9]+$`.
 - AC-270.2 The text of `prd-toolkit/README.md` before its first line that starts with `## `, with each run of white
   space replaced by one space, shall hold `Version <v>.`, `<v>` the plugin manifest's `version`.
-- AC-270.3 The first line of the plugin README's `## Changelog` section that matches `^- \*\*[0-9]+\.[0-9]+\.[0-9]+:\*\*`
-  shall start with `- **<v>:**`, `<v>` the plugin manifest's `version`, and the versions of all such lines, read in
+- AC-270.3 The first line of the plugin changelog `prd-toolkit/CHANGELOG.md` that matches
+  `^- \*\*[0-9]+\.[0-9]+\.[0-9]+:\*\*` shall start with `- **<v>:**`, `<v>` the plugin manifest's `version`, and the versions of all such lines, read in
   file order, shall be in strictly descending order (compared as tuples of integers), the last of them `0.1.0`.
 Errors: -
-Edge cases: at 05ae956 the version is 0.8.19 in all three places; the PRD pins no release number, only that the three places agree: each release's `prd-toolkit/tests/test_release_<version>.py` pins the number, so a release needs no PRD edit (Q-01, owner 2026-11-25); `.prd-toolkit/VERSION`, the third place a release bumps, is written by `prd_hooks.py vendor` and lies outside this area
+Edge cases: at 05ae956 the version is 0.8.19 in all three places; the PRD pins no release number, only that the three places agree: each release's `prd-toolkit/tests/test_release_<version>.py` pins the number, so a release needs no PRD edit (Q-01, owner 2026-11-25); the changelog was the plugin README's `## Changelog` section until CS-001 moved it, entry lines unchanged, to `prd-toolkit/CHANGELOG.md` → AC-270.3; `.prd-toolkit/VERSION`, the third place a release bumps, is written by `prd_hooks.py vendor` and lies outside this area
 Tests: T-270.1 [integration], T-270.2 [integration], T-270.3 [integration]  (test-cases/release.yaml)
 Traces: `code:prd-toolkit/.claude-plugin/plugin.json`; `code:.claude-plugin/marketplace.json`
 
@@ -72,21 +72,20 @@ Tests: T-271.1 [integration], T-271.2 [integration], T-271.3 [integration]  (tes
 Traces: `code:.claude-plugin/marketplace.json`; E-087
 
 ### FR-272 The rule count the manifests and READMEs name is the number of registered lint rules
-Status: live (since 13.1.0)
+Status: approved
 Source: prd-toolkit/.claude-plugin/plugin.json:4 @05ae956
 Acceptance (EARS):
 - AC-272.1 The plugin manifest's `description`, with every run of white space in it and in each text below replaced
   by one space, the text of `prd-toolkit/README.md` before its first `## ` line and the text of `README.md` before its first `## `
-  line shall each hold `a 41-rule linter`, the whole of `README.md` shall hold `checks 41 rules`, the `## Lint CLI`
-  section of `prd-toolkit/README.md` shall hold `prints the 41 rules`, and `prd_lint.py --list-rules` shall exit 0 and
-  print exactly 41 lines.
+  line shall each hold `a 41-rule linter`, the whole of `README.md` shall hold `checks 41 rules`, and
+  `prd_lint.py --list-rules` shall exit 0 and print exactly 41 lines.
 Errors: -
-Edge cases: what `--list-rules` prints per line is lint-cli's (FR-003)
+Edge cases: what `--list-rules` prints per line is lint-cli's (FR-003); the plugin README's `## Lint CLI` section, which held `prints the 41 rules`, moved to the docs site (CS-001, FR-273)
 Tests: T-272.1 [integration]  (test-cases/release.yaml)
 Traces: `cli:prd_lint`; FR-003
 
 ### FR-273 The READMEs install and update the plugin by the manifests' names and describe its commands as they are
-Status: verified
+Status: approved
 Source: README.md:26 @05ae956
 Acceptance (EARS):
 - AC-273.1 The `## Install` section of `README.md` and the `## Install` section of `prd-toolkit/README.md` shall each
@@ -109,9 +108,16 @@ Acceptance (EARS):
   bare `/prd-<name>` command (E-088).
 - AC-273.7 The `**Features:**` list of `README.md` shall say that it names the main skills and that the plugin README
   lists all eleven, with a link to `./prd-toolkit/README.md` (Q-06, owner 2026-11-25; E-091).
+- AC-273.8 The lines of `prd-toolkit/README.md` that start with `## ` shall be, in this order and with no other,
+  `## Install`, `## Commands and skills`, `## Tests and evals`, `## License` and `## Credits`, and its text before its
+  first line that starts with `## ` shall hold a Markdown link whose target is `https://prdanvil.com/prd-toolkit/docs/`,
+  the docs site where the guide sections it no longer holds are read, and a Markdown link whose target is
+  `./CHANGELOG.md`, the plugin changelog (CS-001).
+- AC-273.9 The `## Install` section of `prd-toolkit/README.md` shall hold, inside one fenced code block, a line that
+  holds `prd_hooks.py install docs/prd/<slug>`, the form the skills point to as "the README's form" (CS-001).
 Errors: -
-Edge cases: the root README's slash-command line is FR-271 (E-087)
-Tests: T-273.1 [integration], T-273.2 [integration], T-273.3 [integration], T-273.4 [integration], T-273.5 [integration], T-273.6 [integration], T-273.7 [integration]  (test-cases/release.yaml)
+Edge cases: the root README's slash-command line is FR-271 (E-087); the guide sections that leave the plugin README (The prd command to the Known limits sections, Assumption status, CLAUDE.md block, READMEs and the Overview tab, Folder layout) are written on the docs site by prdanvil-com, and its `## Changelog` becomes `prd-toolkit/CHANGELOG.md` (CS-001) → AC-273.8, AC-270.3; a `(see <section>)` in the Commands and skills table names a page of that site, not a README section → AC-273.8
+Tests: T-273.1 [integration], T-273.2 [integration], T-273.3 [integration], T-273.4 [integration], T-273.5 [integration], T-273.6 [integration], T-273.7 [integration], T-273.8 [integration], T-273.9 [integration]  (test-cases/release.yaml)
 Traces: `code:README.md`; FR-268; E-088, E-089, E-091
 
 ### FR-274 The root README's prd shell function picks the vendored launcher or the newest installed plugin's
