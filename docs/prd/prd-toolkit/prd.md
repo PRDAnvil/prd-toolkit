@@ -289,7 +289,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-140 | Name a known environment on each step, Deployed row and Drift row | live | features/lint-registries.md | 9.4.0 |
 | FR-141 | Put a human step at or just before each production environment's first step | live | features/lint-registries.md | 9.4.0 |
 | FR-142 | Run only deploy-gate levels that have a Harness command | live | features/lint-registries.md | 9.4.0 |
-| FR-143 | Check each Drift row's Check | approved | features/lint-registries.md |  |
+| FR-143 | Check each Drift row's Check | verified | features/lint-registries.md |  |
 | FR-144 | Number errors.md entries from E-001 upward | verified | features/lint-registries.md |  |
 | FR-145 | Check an entry's Classification and Evidence | verified | features/lint-registries.md |  |
 | FR-146 | Check an entry's Confirmed and Reopened lines | verified | features/lint-registries.md |  |
@@ -337,9 +337,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-188 | Stop on a PRD folder that cannot be loaded | live | features/build-check.md | 9.7.0 |
 | FR-189 | Refuse a range that is not two commits | live | features/build-check.md | 9.7.0 |
 | FR-190 | Fail a round that edits the PRD folder | live | features/build-check.md | 9.7.0 |
-| FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | approved | features/build-check.md |  |
-| FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | approved | features/build-check.md |  |
-| FR-193 | Hold SOURCES lines to the round's hunks | approved | features/build-check.md |  |
+| FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | verified | features/build-check.md |  |
+| FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | verified | features/build-check.md |  |
+| FR-193 | Hold SOURCES lines to the round's hunks | verified | features/build-check.md |  |
 | FR-194 | Check a tester report's RESULTS block | live | features/build-check.md | 9.7.0 |
 | FR-195 | List the dispatched T-ids whose test case changed after their test | live | features/build-check.md | 9.7.0 |
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |

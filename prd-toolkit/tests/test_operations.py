@@ -220,7 +220,7 @@ def test_runbook_tests_command(prd):
 def test_drift_schema_row(prd):
     edit(prd, "operations.md", "| production | config | `curl -fsS https://orders.example.com/settings` |",
          "| production | config | `curl -fsS https://orders.example.com/settings` |\n| production | schema | `true` |")
-    assert ("drift-rows", "check 'schema': schema drift arrives in prd-toolkit 0.6") in msgs(prd)
+    assert ("drift-rows", "check 'schema' is not version or config") in msgs(prd)
 
 
 def test_drift_unknown_check(prd):
