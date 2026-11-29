@@ -1345,6 +1345,7 @@ Recurrence of: -
 ### E-109 test_no_old_marketplace_names fails once the changelog moves to prd-toolkit/CHANGELOG.md, which it does not skip as it skips README.md
 Detected: 2026-11-28, build release FR-270,FR-272,FR-273
 Classification: code bug
+Confirmed: 2026-11-28, "I confirm with your recommendation"
 Touches: FR-270
 Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd (step 7, at 5728d6d):
   FAILED tests/test_release_0_8_6.py::test_no_old_marketplace_names - Assertion...
