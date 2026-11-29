@@ -162,10 +162,9 @@ _UJ_MESSAGE = line_becomes("contracts/errors.yaml", 5, "  message: The import fi
                            "  message: The import file has no header line (FR-001, UJ-01).")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given(G0, _UJ_BLOCK, GC, _UJ_MESSAGE)
 def test_t260_10_ids_cell_holds_a_cited_journey(case):
-    """@prd T-260.10 known-failing E-076"""
+    """@prd T-260.10"""
     r = case.run(RECORD + " --bump patch --change 'cite a journey'")
     if r.exit == 0 and len(r.lines) >= 2 and r.lines[1] in case.today(
             "| 1.0.1 | <today> | cite a journey; pending | FR-001 |"):
