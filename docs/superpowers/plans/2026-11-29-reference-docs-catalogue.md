@@ -143,6 +143,39 @@ Work in `~/projects-ivan/prdanvil/prd-toolkit/.worktrees/reference-catalogue`, b
 Run `/prd-toolkit:prd-change-set` from a session started in `~/projects-ivan/prdanvil/prd-toolkit`. prd-tester
 must run from the PRD's own repo.
 
+**Decisions carried from Phase A.** The catalogue was written to these rules, so the change must state the
+same rules, or the coverage check it builds will refuse the finished catalogue:
+
+- **Coverage is per sub-key.**
+  - A `covers` item is `<script>.<key>`. Only an `internal: true` entry may cover a whole `<script>`.
+  - Every sub-key of every script is named exactly once.
+  - `cli.yaml` has 24 top-level keys and 185 sub-keys.
+- **Text is required for every covered sub-key**, internal entries included, except `invocation`, `*_invocation`
+  and `encoding`.
+  - Per item: mappings named `arguments`/`*_arguments` go in the entry's `arguments`, `exit_codes`/`*_exit_codes`
+    in `exit_codes`, and `output`/`*_output`/`*_findings`/`usage_errors`/`errors_stderr` in `outputs`.
+  - Any other sub-key gets one text in the entry's `details`, keyed by the sub-key's name.
+  - Exempt: `prd_lint`'s `*_findings` and every `*lint_findings`, whose text is the rules'.
+  - Extra exit codes, beyond the ones `cli.yaml` lists, are allowed.
+- **The note-matching rule.**
+  - Split a rule's `cli.yaml` value at ` | `.
+  - Split at `; ` only where it follows an `(FR-nnn)` or `(AC-n.n)` citation, or where the next piece starts with
+    a location.
+  - Then remove the trailing citation, the leading location (a file path or glob, `prd.md`, `contracts/…`, or
+    `at the …`) and a leading `warn: `.
+  - A message may itself contain `; `, as three do today.
+- **A subcommand with `covers: []` holds no groups.** Its outputs and exit codes live on its parent entry, and the
+  command page shows the parent's groups once, for the whole page.
+- **Usage lines are exempt from the no-`|` rule.** They are always rendered in a code span.
+- **Old anchors.**
+  - An old top-level key's anchor goes on its top-level command's index line, so `prd_change_pack_lift` goes on
+    `change`.
+  - `prd_dispatch` and `prd_launcher` go on `prd`, and `prd_context_profile` on `context`.
+  - Each other internal key (`prd_git_hook`, `git_hook_shims`, `prd_edit_hook`, `eval_scaffolds`, `site_docs`) gets
+    an index line linking to Internals.
+- **The catalogue names `PRD_HELP_FILE`** in `help`'s `bad_catalogue` text and in `settings`. The build that
+  renames the setting changes both texts.
+
 **What the change has to say:**
 - **prd-toolkit, help area.**
   - Revise FR-034, FR-035, FR-036, FR-037 and FR-039 for the folder (`help/fields.yaml`, `commands.yaml`,

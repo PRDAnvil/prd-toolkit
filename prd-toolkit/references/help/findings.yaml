@@ -16,7 +16,7 @@ change-sets:
   why: "A change set coordinates several repositories through its record alone. A record a script cannot read stops the next repository from knowing whether its turn has come."
 
 classified-fixtures:
-  why: "Fixtures and test inputs are committed and copied freely. A real-looking personal value in them leaks the moment the repository is shared, even when it was made up."
+  why: "Fixtures and test inputs are committed and copied freely. A value that looks like real personal data cannot be told from real data, so a real one slips in unnoticed; a synthetic form is safe on sight."
 
 contracts-valid:
   why: "Agents build and test from the contract files directly. A malformed contract makes the builder and the tester guess, and they guess differently."
@@ -97,7 +97,7 @@ runbook-steps:
   why: "The deploy script follows the runbook step by step. A step out of form cannot be run, checked or rolled back."
 
 runbook-tests:
-  why: "A deploy's test step runs a level's tests against the environment just deployed. A level without a deploy gate or a command runs nothing, and the deploy looks tested when it is not."
+  why: "A deploy's test step runs a level's tests against the environment just deployed. A build-gate level tests the code, not the environment just deployed, and a level with no command runs nothing; either way the deploy looks tested when it is not."
 
 schema-refs:
   why: "Prose that names a column the schema lacks sends the builder to a column that does not exist."
@@ -106,7 +106,7 @@ sections:
   why: "Scripts and agents find each part of the PRD by its section. A missing, repeated or misplaced section hides what they look for."
 
 snapshot-cited:
-  why: "A snapshot holds only the upstream items this PRD cites. An item nothing cites is noise, and an uncited upstream is a dependency nobody tracks."
+  why: "A snapshot holds only the upstream items this PRD cites. An item nothing cites is noise, and an Upstreams row nothing cites claims a dependency that does not exist, so its checks and change warnings mean nothing."
 
 sufficiency:
   why: "The tester writes each test from its case alone, without the code. A case missing one of its elements leaves the tester to guess."
