@@ -1561,8 +1561,6 @@ T-239.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-070
-  symptom: "the mode of <tmp>/CLAUDE.md (st_mode & 0o7777) is 0o600"
   input: {setup: [N0], runs: ["python BLOCK docs/prd/orders"], note: "the test sets its process umask to 0o022 (os.umask) just before the run and restores the old umask after it; <tmp>/CLAUDE.md does not exist before the run"}
   expect:
     output:
