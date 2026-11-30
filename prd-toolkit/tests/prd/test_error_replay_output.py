@@ -30,7 +30,7 @@ def test_open_entry(case):
 def test_free_text_resolution(case):
     """@prd T-078.3"""
     res = case.run(REPLAY)
-    case.expect(res, exit=1, stdout="E-001: resolution is not one of the four forms\n", stderr="")
+    case.expect(res, exit=1, stdout="E-001: resolution is not one of the five forms\n", stderr="")
     assert_left_as_it_was(res)
 
 
@@ -130,6 +130,14 @@ def test_deploy_gate_checked_first(case):
 @given("R0", "RT", "RF", "RE", resolution="T-007.1 [integration], PRD 1.0.0, fixed in 0000000")
 def test_commit_checked_before_citation(case):
     """@prd T-078.14"""
+    res = case.run(REPLAY)
+    case.expect(res, exit=1, stdout="E-001: 0000000 names no commit\n", stderr="")
+    assert_left_as_it_was(res)
+
+
+@given("R0", "RT", "RF", "RE", resolution="trace, PRD 1.0.0, fixed in 0000000")
+def test_trace_fix_commit_checked_with_no_level(case):
+    """@prd T-078.26"""
     res = case.run(REPLAY)
     case.expect(res, exit=1, stdout="E-001: 0000000 names no commit\n", stderr="")
     assert_left_as_it_was(res)

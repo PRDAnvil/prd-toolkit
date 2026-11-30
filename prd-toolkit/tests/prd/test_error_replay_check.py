@@ -52,10 +52,10 @@ def test_red_run_without_adoption_map(case):
 
 
 @given("R0", "RT", "RF", "RK", "RE", resolution="fixed it in the end")
-def test_none_of_the_four_forms(case):
+def test_none_of_the_five_forms(case):
     """@prd T-081.6"""
     res = case.run(CHECK)
-    case.expect(res, exit=1, stdout="errors.md: E-001: resolution is not one of the four forms\n", stderr="")
+    case.expect(res, exit=1, stdout="errors.md: E-001: resolution is not one of the five forms\n", stderr="")
     assert_left_as_it_was(res)
 
 

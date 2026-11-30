@@ -292,6 +292,14 @@ test_later: |
 
   sys.exit(1)
 
+# A stale test (E-111): it cites T-006.9, which no requirement of the scratch PRD holds, so trace prints
+# test-cites-live at its line 1; it exits 0 on every tree.
+test_stale: |
+  # @prd T-006.9
+  import sys
+
+  sys.exit(0)
+
 # src/calc.py for the shared-file case (T-076.10, E-099), with two bugs: the total leaves out the first value,
 # and the mean divides by 2 whatever the count.
 calc2_bug: |
