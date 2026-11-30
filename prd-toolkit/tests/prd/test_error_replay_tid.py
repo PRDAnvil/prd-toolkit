@@ -133,3 +133,52 @@ def test_proof_commit_skips_a_tagged_fix(case):
         "runs.1.exit": 0,
     })
     assert_left_as_it_was(run_2)
+
+
+@given("R0", "RKM", "RF", "RUW", "RCC", "RTW", "RE", resolution=FIX)
+def test_case_correction_moves_proof_to_the_rewrite(case):
+    """@prd T-076.11"""
+    # E-112: the commit correct cites E-001 and changes T-006.1's test case, so the proof commit is the commit
+    # rewrite, the first test rewrite after it, and not the commit un-mark, whose test fails on every tree.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "runs.0.argument": "tests/test_total.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_total.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+@given("R0", "RKM", "RF", "RUW", "RCX", "RTW", "RE", resolution=FIX)
+def test_case_change_not_citing_the_entry_is_no_correction(case):
+    """@prd T-076.12"""
+    # The commit correct's Refs line does not cite E-001, so the proof commit stays the commit un-mark.
+    res = case.run(REPLAY)
+    case.expect(res, exit=1, stdout="E-001: T-006.1 fails on <fix>: tests/test_total.py\n", stderr="")
+    assert_left_as_it_was(res)
+
+
+@given("R0", "RKM", "RF", "RUW", "RCC", "RTW", "RKD", "RE", resolution=FIX)
+def test_known_failing_removal_is_no_correction(case):
+    """@prd T-076.13"""
+    # The commit RKD makes cites E-001 and removes only the known-failing line, so the proof commit stays rewrite.
+    res = case.run(REPLAY)
+    case.expect(res, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(res)
+
+
+@given("R0", "RKM", "RF", "RUW", "RCC", "RE", resolution=FIX)
+def test_case_correction_with_no_rewrite_after_it(case):
+    """@prd T-076.14"""
+    # No commit after the correction changes a test file that cites T-006.1: the proof commit is the commit un-mark.
+    res = case.run(REPLAY)
+    case.expect(res, exit=1, stdout="E-001: T-006.1 fails on <fix>: tests/test_total.py\n", stderr="")
+    assert_left_as_it_was(res)
