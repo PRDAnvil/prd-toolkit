@@ -2187,8 +2187,6 @@ T-246.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-072
-  symptom: "the run exits 0 and writes <tmp>/docs/prd/orders/CLAUDE.md"
   input: {setup: [N0X], runs: ["python BLOCK docs/prd/orders"], note: "N0X writes the fixture with no git init, so <tmp> is in no git checkout"}
   expect:
     output:
