@@ -1276,9 +1276,10 @@ Recurrence of: -
 
 ### E-102 test-levels.md says a case can carry six levels; the template and the grammar add smoke
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:3 @ef6ef52)
-Classification: unclassified
+Classification: code bug
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: test-levels.md:3 says "The six levels a test case can carry in `level:`", and that a level must be a row of the testing.md Levels table. The template's Levels table (templates/prd/testing.md:15) has a seventh row, `smoke`. prd-format.md:707 makes smoke an ordinary deploy-gate level whose cases are T-ids. test-levels.md:21-24 itself names `judged` and `checks` levels from the document pack. The count contradicts the sibling files and its own later section.
+Explanation: I ran the PRD's regression test for this, T-312.4, with its expected-failure marker off. It failed because test-levels.md still says a case can carry six levels. The template's Levels table has a seventh row, smoke. The PRD says test-levels.md shall state no number of levels, shall say a level is a row of the PRD's Levels table, and shall hold a row for smoke. The PRD is right and the reference is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_level_count --tb=line`. Expected: pass. Printed: `KnownFailure: E-102: found in flat(text) what must be absent: ['re:\\b(?:six|seven|eight|nine) levels\\b']`. test-levels.md:3 reads `The six levels a test case can carry in level:`. templates/prd/testing.md:15 is a smoke row, and prd-format.md:707 makes smoke a deploy-gate level. AC-312.4: "The file test-levels.md shall state no number of levels a case can carry, shall say that a level is a row of the PRD's testing.md Levels table, and shall hold a row for the level `smoke`." Regression T-id: T-312.4, already known-failing E-102.
 Resolution: open, intended: test-levels.md doesn't fix the number of levels; a level is any row of the PRD's Levels table, and smoke is described beside the others.
 Recurrence of: -
 
