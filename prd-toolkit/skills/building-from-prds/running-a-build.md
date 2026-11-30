@@ -135,7 +135,17 @@ the same line. Check it as `dispatching.md` step 4 says, its removal check inclu
 line as its own call, the paths typed out from TESTS: `git add <each path TESTS names>`, then `git
 commit -m "test(<area>): remove the tests of <T-ids>" -m "Refs: <E-nnn>"` when an `errors.md` entry
 records the stale citations, else `-m "Refs: none (no behaviour change)"`. No status changes and
-steps 5 to 8 are skipped: the next build's trace finds the citations gone.
+steps 5 to 8 are skipped: the next build's trace finds the citations gone. When an `errors.md` entry
+records the stale citations, resolve it with the round's commit and the PRD version the round was
+made under, its own call:
+
+```bash
+<scripts>/prd error resolve docs/prd/<slug> <E-nnn> --trace --commit <sha> --version <X.Y.Z>; echo "prd-error-exit=$?"
+```
+
+Then commit `errors.md` and run `prd error check`, as `prd-toolkit:handling-errors`
+(`running-an-error.md` step 6) says. A `refused:` line writes nothing: report it, and the entry
+stays `confirmed`.
 
 **On a change-set branch.** A build on a branch `cs-<nnn>-<slug>` is one row of a change set
 (`prd-toolkit:coordinating-prds`), whose record `changes/CS-<nnn>.md` lives in the starting

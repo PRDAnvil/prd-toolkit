@@ -1393,7 +1393,9 @@ Recurrence of: -
 
 ### E-111 no resolve form closes an entry that a removal round fixed, so its trace proof cannot be recorded
 Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
-Classification: unclassified
+Classification: spec gap
+Confirmed: 2026-11-29, "Confirm the class (form)"
+Touches: FR-081, FR-080
 Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real removal round:
   prdanvil-com's E-008 (confirmed code bug: 27 test-cites-live findings) was fixed by a removal round, commit eefc4ee.
   prd trace exited 1 with 27 findings before eefc4ee and prd-trace-exit=0 after it.
@@ -1403,6 +1405,28 @@ Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real 
   --ci-run is for environment or standard entries only; --not-a-defect would misrecord a real defect.
   running-a-build.md's removal round says nothing about the errors.md entry's Resolution.
   So E-008 stays confirmed with its fix in, and no route closes it.
-Diagnosis: -
+Explanation: What was run: in a scratch copy of prdanvil-com, its trace check before and after the commit that removed the 27 stale tests, then each way the toolkit offers to close an error entry, on prdanvil-com entry E-008. What it printed: the trace check fails with 27 findings before the removal and is clean after it, so the fix is real and provable; but every close is refused: the usual fix form needs a test case for the fix (a removal leaves none), the red-run form needs a level with a single-test command and a test that fails then passes, the CI-run form takes only environment and standard entries, and not a defect would record a real defect as none. What the PRD says should happen: it lists exactly four kinds of resolution (a fix proven by a test case, an environment or CI run, not a defect, and a red run) and the check refuses anything else; it says nothing about an entry whose fix is the removal of tests, which the toolkit added in 0.8.28. This is the same kind of gap as E-075, which added the CI-run form when a CI-proven fix had no form. Why spec gap and not code bug: the code does exactly what the four forms say, so the code is not wrong; the PRD is silent on this case. It needs a fifth form for a fix proven by the trace check, or another rule that says how such an entry closes, written in the PRD first.
+Diagnosis: Root cause: the error-replay area defines four Resolution forms and no other: `It has one of four forms: a fix with a T-id ...; an environment run ..., or a CI run ...; not a defect ...; and a red run ...` (features/error-replay.md, Words used below), AC-081.2 `If a Resolution line added in the range is none of the four forms, the check command shall print errors.md: <E-id>: resolution is not one of the four forms`, and the resolve ACs (AC-081.4, AC-081.6, FR-080) write only those; the removal round (skills/building-from-prds/running-a-build.md, A removal round, from E-110, 0.8.28) leaves no T-id and no red test, and no PRD line covers its entry. Runs, in a scratch clone of prdanvil_com at c55dd2c (vendored toolkit 0.8.28): `prd trace docs/prd/prdanvil-com` at `eefc4ee^` printed 27 `test-cites-live` findings and `prd-trace-exit=1`, at `eefc4ee` printed nothing and `prd-trace-exit=0`; `prd error resolve ... E-008 --version 3.1.0 --commit eefc4ee` printed `prd_error: a fix needs a T-id, its level and a commit` (exit 2); `... --t T-006.1 --version 3.1.0 --commit eefc4ee` printed `refused: T-006.1 has no test case` (exit 1); `... --commit eefc4ee --red-run tests/integration/test_site.py --level integration` printed `refused: integration has no One test command; ...` (exit 1); `... --ci-run <url> --version 3.1.0` printed `refused: E-008 is classed code bug; a CI run resolves an environment or standard entry only` (exit 1). The scratch clone stayed clean. Not code bug: prd_error.py and errorreplay.py do what the four forms say.
+Resolution: T-322.1 [integration], PRD 17.0.0, fixed in 4254c894
+Recurrence of: E-075
+
+### E-112 prd error replay cannot prove a fix whose regression test case a later patch corrected: the proof commit holds the test from before the correction
+Detected: 2026-11-29, E-067 close (prd error replay refused after the --fixes build closed verified, PR #99)
+Classification: invalid requirement
+Confirmed: 2026-11-29, "yes, invalid requirement is right"
+Touches: FR-076
+Evidence: The E-067 close, after /prd-toolkit:prd-build context FR-208 FR-209 --fixes E-067 closed verified (PR #99):
+  .prd-toolkit/prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e
+  .prd-toolkit/prd error replay docs/prd/prd-toolkit E-067
+  E-067: T-209.2 fails on 0b9a172e86f57936e52c6addf650134baa541f01: prd-toolkit/tests/prd/test_context_requirements.py
+  prd-error-exit=1
+  errors.md was put back with git restore; E-067 stays confirmed.
+  Commits on fix/e067-glossary-area-label, in order:
+  0b9a172e fix (builder round 1); T-209.2's test still tagged known-failing E-067
+  6278d0ae tester un-marks T-209.2; its setup still inserts the pre-patch `reports` term
+  63b31c9d PRD 16.1.2 patch: T-209.2 corrected to insert `area` (test case contradicted AC-209.1)
+  a722f7e5 tester rewrites T-209.2's test with the `area` term; it passes on 0b9a172e
+Explanation: I ran the close of E-067 again on the current main: the resolve, then the replay. The replay says the T-209.2 test fails on the fix commit, so it refuses to call E-067 fixed. Yet the build that fixed E-067 ran the same test on the same code and it passed. The difference is which copy of the test the replay picks. Its rule takes the first commit after the fix whose test for T-209.2 is no longer marked as an expected failure. That commit still holds the test from before a later PRD patch corrected T-209.2, and that old test fails because the test case itself was wrong (E-067's patch). The replay never looks at the corrected test that came two commits later. The replay does what its requirement says, and the requirement is what is wrong for this case. So this is an invalid requirement, not a code bug (a code bug would mean the code breaks the rule) and not a spec gap (the PRD is not silent: its rule picks the wrong commit). It is not E-111 either: E-111 has no resolve form at all, while here the form exists and its replay picks the wrong proof.
+Diagnosis: AC-076.1 takes the cited files from the proof commit, defined as "the first commit, of the commit `<sha>` names and then the commits `git rev-list --topo-order --reverse --ancestry-path <sha>..<resolving commit>` prints, in that order, whose tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id". For E-067 (`--commit 0b9a172e`): 0b9a172e still tags `@prd T-209.2 known-failing E-067`; 6278d0ae un-marks it but its setup inserts the pre-patch `reports` row (REPORTS_ROW); 63b31c9 (PRD 16.1.2) corrects T-209.2 to insert `area`; a722f7e5 rewrites the test with AREA_ROW. The proof commit is 6278d0ae. Run on main 33ec63f plus E-112's record: `prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e` then `prd error replay docs/prd/prd-toolkit E-067`; expected `E-067: T-209.2 fails on 0b9a172e^ and passes on 0b9a172e`; printed `E-067: T-209.2 fails on 0b9a172e: prd-toolkit/tests/prd/test_context_requirements.py`, exit 1; errors.md restored. `git diff --stat 0b9a172e a722f7e5 -- prd-toolkit/scripts .prd-toolkit` prints nothing, and the build suite passed T-209.2 at a722f7e5: the corrected test passes on the fix's code. Root cause: AC-076.1 fixes the proof at the first un-marked commit, so a test case corrected later by a patch (an invalid-requirement fix of the test case, as changing-prds allows) is never the one replayed. Not E-111 (no resolve form for a removal round) and not a recurrence of E-099 (a later entry's test in the same file).
 Resolution: -
 Recurrence of: -
