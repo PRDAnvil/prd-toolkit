@@ -497,6 +497,134 @@ T-076.10:
     errors: []
     leaks: none
 
+T-076.11:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUW, RCC, RTW, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-112: <fix> tags T-006.1 known-failing on E-001; the commit un-mark is the first un-marked one, and its test, written from the case before the correction, fails on every tree; the commit correct cites E-001 in its Refs line and changes T-006.1's test case, so it is a case correction; the commit rewrite, the first test rewrite after it, is the proof commit, and its test fails on <fix>^ and passes on <fix>"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          runs.0.argument: "tests/test_total.py"
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.argument: "tests/test_total.py"
+          runs.1.when: after
+          runs.1.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.12:
+  ac: AC-076.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUW, RCX, RTW, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "the commit correct changes T-006.1's test case but its Refs line does not cite E-001, so it is no case correction; the proof commit is the first un-marked one, the commit un-mark, whose test fails on <fix>^ and on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 fails on <fix>: tests/test_total.py\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.13:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUW, RCC, RTW, RKD, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "as T-076.11, and after the commit rewrite the commit RKD makes cites E-001 and removes only the known-failing line of T-006.1's test case, so it is no case correction and the proof commit stays the commit rewrite"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.14:
+  ac: AC-076.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUW, RCC, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "the commit correct is a case correction for E-001, but no commit after it changes a test file that cites T-006.1, so there is no test rewrite after it; the proof commit is the first un-marked one, the commit un-mark, whose test fails on <fix>^ and on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 fails on <fix>: tests/test_total.py\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
 T-077.1:
   ac: AC-077.1
   level: integration
