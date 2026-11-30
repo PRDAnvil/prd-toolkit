@@ -376,8 +376,6 @@ T-302.4:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-106
-  symptom: the file holds `` `x-prd-ids` (FR ids) ``
   input: {read: TPL(contracts/openapi.yaml)}
   expect:
     output:
