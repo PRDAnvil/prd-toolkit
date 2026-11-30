@@ -857,8 +857,6 @@ T-312.4:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-102
-  symptom: flat(REF(test-levels.md)) holds `The six levels a test case can carry`
   input: {read: REF(test-levels.md)}
   expect:
     output:
