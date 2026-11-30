@@ -1,4 +1,4 @@
-"""Pins for the 0.8.29 release, the trace fix (E-111) and the fixes merged since 0.8.28:
+"""Pins for the 0.8.29 release, the trace fix (E-111) and the fixes merged since 0.8.28 (E-053 to E-072):
 the version and the changelog entry."""
 import json
 from pathlib import Path
@@ -39,7 +39,7 @@ def test_changelog_entry():
     e = entry("0.8.29", "0.8.28")
     for needle in ("(E-111)", "`prd error resolve docs/prd/<slug> <E-nnn> --trace --commit <sha> --version <X.Y.Z>`",
                    "`trace, PRD <X.Y.Z>, fixed in <sha>`", "five forms", "`test-cites-live`",
-                   "(E-053)", "(E-055)", "(E-065)", "(E-066)", "(E-067)", "17.0.0",
+                   "(E-053)", "(E-055)", "(E-065)", "(E-066)", "(E-067)", "(E-069)", "(E-070)", "(E-071)", "(E-072)", "`prd_block.py`", "`prdlint/overview.py`", "17.0.0",
                    "The lint rule count stays 41", "**Upgrade:**", "`help.yaml`", "`prdlint/errorreplay.py`",
                    "A PRD needs no change"):
         assert needle in e, needle
