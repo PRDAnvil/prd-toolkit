@@ -265,9 +265,7 @@ def runbook_tests(prd: Prd) -> Iterator[Finding]:
 @rule("drift-rows", description="Checks that each Drift row's Check is version or config, and that a config row has contracts/config.yaml. Use one of the two checks, or add the config contract.")
 def drift_rows(prd: Prd) -> Iterator[Finding]:
     for d in prd.operations.drift:
-        if d.check == "schema":
-            yield Finding("operations.md", d.line, "drift-rows", "check 'schema': schema drift arrives in prd-toolkit 0.6")
-        elif d.check not in DRIFT_CHECKS:
+        if d.check not in DRIFT_CHECKS:
             yield Finding("operations.md", d.line, "drift-rows", f"check '{d.check}' is not version or config")
         elif d.check == "config" and not (prd.root / "contracts/config.yaml").is_file():
             yield Finding("operations.md", d.line, "drift-rows", "a config drift row needs contracts/config.yaml")

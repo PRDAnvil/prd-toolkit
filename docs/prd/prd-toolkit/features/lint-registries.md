@@ -163,8 +163,8 @@ Tests: T-142.1 [integration], T-142.2 [integration], T-142.3 [integration], T-14
 Traces: UJ-01; cli:prd_lint; operations.md Runbook; testing.md Levels
 
 ### FR-143 Check each Drift row's Check
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:260 @6162689
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:265 @c0b71b3
 Acceptance (EARS):
 - AC-143.1 If a `## Drift` row's Check cell, stripped and with surrounding backticks removed, is `schema`, the lint command shall report `drift-rows` at the row with `check 'schema' is not version or config`, as AC-143.2 does for any other unknown check; the message names no release.
 - AC-143.2 If the cell is neither `version` nor `config`, the lint command shall report `drift-rows` at the row with `check '<check>' is not version or config`.

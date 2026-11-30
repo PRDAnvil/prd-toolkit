@@ -289,7 +289,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-140 | Name a known environment on each step, Deployed row and Drift row | live | features/lint-registries.md | 9.4.0 |
 | FR-141 | Put a human step at or just before each production environment's first step | live | features/lint-registries.md | 9.4.0 |
 | FR-142 | Run only deploy-gate levels that have a Harness command | live | features/lint-registries.md | 9.4.0 |
-| FR-143 | Check each Drift row's Check | approved | features/lint-registries.md |  |
+| FR-143 | Check each Drift row's Check | verified | features/lint-registries.md |  |
 | FR-144 | Number errors.md entries from E-001 upward | verified | features/lint-registries.md |  |
 | FR-145 | Check an entry's Classification and Evidence | verified | features/lint-registries.md |  |
 | FR-146 | Check an entry's Confirmed and Reopened lines | verified | features/lint-registries.md |  |
@@ -337,9 +337,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-188 | Stop on a PRD folder that cannot be loaded | live | features/build-check.md | 9.7.0 |
 | FR-189 | Refuse a range that is not two commits | live | features/build-check.md | 9.7.0 |
 | FR-190 | Fail a round that edits the PRD folder | live | features/build-check.md | 9.7.0 |
-| FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | approved | features/build-check.md |  |
-| FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | approved | features/build-check.md |  |
-| FR-193 | Hold SOURCES lines to the round's hunks | approved | features/build-check.md |  |
+| FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | verified | features/build-check.md |  |
+| FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | verified | features/build-check.md |  |
+| FR-193 | Hold SOURCES lines to the round's hunks | verified | features/build-check.md |  |
 | FR-194 | Check a tester report's RESULTS block | live | features/build-check.md | 9.7.0 |
 | FR-195 | List the dispatched T-ids whose test case changed after their test | live | features/build-check.md | 9.7.0 |
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
@@ -354,8 +354,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-205 | The Stack part | live | features/context.md | 9.8.0 |
 | FR-206 | Which blocks an area pack selects | live | features/context.md | 9.8.0 |
 | FR-207 | An errors.md entry in --req | live | features/context.md | 9.8.0 |
-| FR-208 | The Requirements part | approved | features/context.md |  |
-| FR-209 | The Glossary part | approved | features/context.md |  |
+| FR-208 | The Requirements part | verified | features/context.md |  |
+| FR-209 | The Glossary part | verified | features/context.md |  |
 | FR-210 | The Cited part | live | features/context.md | 9.8.0 |
 | FR-211 | The Upstream contracts part | live | features/context.md | 9.8.0 |
 | FR-212 | The Known defects part | live | features/context.md | 9.8.0 |
@@ -548,4 +548,5 @@ None.
 | 16.0.0 | 2026-11-28 | CS-001: the new area site-docs, scripts/site_docs.py writing the docs site reference pages and What s new into a PRDAnvil/prdanvil_com checkout (FR-313 to FR-321, a cli.yaml site_docs item, testing.md site-docs steps); the plugin changelog moves from the README to prd-toolkit/CHANGELOG.md (AC-270.3, section 9 migration rule, release Boundary); the plugin README keeps Install, Commands and skills, Tests and evals, License and Credits and links the docs site and CHANGELOG.md (AC-273.8, AC-273.9), so AC-272.1 drops its Lint CLI phrase; links.md names the consumer prdanvil-com; major because AC-270.3, AC-272.1, T-270.3 and T-272.1 change; dry run T-270.3, T-272.1, T-273.8, T-273.9, T-313.1 to T-321.5 (all 35), 0 open questions, 4 dismissed by quote (four rounds: 21 gaps in the area notes, the ACs, the cases and testing.md fixed over rounds 1 to 3, the fourth clean) | FR-270, FR-272, FR-273, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-319, FR-320, FR-321, AC-270.3, AC-272.1, AC-273.8, AC-273.9, AC-313.1, AC-313.2, AC-313.3, AC-313.4, AC-314.1, AC-314.2, AC-314.3, AC-314.4, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.1, AC-318.2, AC-319.1, AC-319.2, AC-320.1, AC-321.1, AC-321.2, AC-321.3, T-270.3, T-272.1, T-273.8, T-273.9, T-313.1, T-313.2, T-313.3, T-313.4, T-314.1, T-314.2, T-314.3, T-314.4, T-315.1, T-315.2, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.1, T-318.2, T-319.1, T-319.2, T-319.3, T-320.1, T-320.2, T-321.1, T-321.2, T-321.3, T-321.4, T-321.5 |
 | 16.1.0 | 2026-11-28 | CS-001 amendment: the unit tests that read the plugin README follow its move: a release changelog check reads prd-toolkit/CHANGELOG.md (T-270.4), and a check of a guide section that left the README leaves with it, its text being the docs site (T-273.10); minor because two unit cases add expectations under unchanged ACs; no dry run (unit only) | FR-270, FR-273, T-270.4, T-273.10 |
 | 16.1.1 | 2026-11-29 | CS-001 amendment: testing.md step DC also copies prd-toolkit/.claude-plugin/plugin.json, without which prd_help.py reads the copy as a vendored one and its help run exits 2; patch because no AC, case or contract changes; no dry run (harness step only) | - |
+| 16.1.2 | 2026-11-29 | test case corrected for E-067: T-209.2 inserts the Term area, which only the (area: reports) label holds, in place of reports, which FR-007s Tests line holds; dry run T-209.2, 0 open questions, 0 dismissed by quote | FR-209, T-209.2 |
 | 17.0.0 | 2026-11-29 | spec gap E-111 (error-replay): a fifth Resolution form, the trace fix (trace, PRD X.Y.Z, fixed in sha), closes a code bug that a removal round fixed; prd error resolve --trace --commit sha --version X.Y.Z writes it only when trace prints a stale citation on sha^ and passes on sha and the commit changes only paths under a test root, prd error replay makes the same two trace runs, and prd error check reads it with no run; the no-form finding now says five forms; dry run T-078.3, T-078.26, T-081.6, T-322.1 to T-322.21, 0 open questions, 0 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, AC-078.2, AC-078.7, AC-081.2, AC-322.1, AC-322.2, AC-322.3, AC-322.4, AC-322.5, AC-322.6, AC-322.7, AC-322.8, AC-322.9, AC-322.10, AC-322.11, AC-322.12, T-078.3, T-078.26, T-081.6, T-322.1, T-322.2, T-322.3, T-322.4, T-322.5, T-322.6, T-322.7, T-322.8, T-322.9, T-322.10, T-322.11, T-322.12, T-322.13, T-322.14, T-322.15, T-322.16, T-322.17, T-322.18, T-322.19, T-322.20, T-322.21 |
