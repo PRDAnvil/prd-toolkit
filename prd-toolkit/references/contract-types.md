@@ -413,7 +413,9 @@ A custom type is a row in `prd.md` §7 whose validator is not `built-in`:
 
 | Type | Files (glob) | Validator |
 |---|---|---|
-| lookml | `contracts/custom/*.lkml` | `python3 -c "import sys; sys.exit(0)"` |
+| lookml | `contracts/custom/*.lkml` | `python3 -c "import sys; sys.exit(any(open(p).read().count('{') != open(p).read().count('}') for p in sys.argv[1:]))"` |
+
+The example validator exits 1 when a file's braces do not balance, so it can fail.
 
 Lint-checked: the validator command runs with the matching files appended as arguments, from the
 PRD root. Exit 0 passes. Any other exit, a missing command or a run over `PRD_VALIDATOR_TIMEOUT`
