@@ -1430,3 +1430,23 @@ Explanation: I ran the close of E-067 again on the current main: the resolve, th
 Diagnosis: AC-076.1 takes the cited files from the proof commit, defined as "the first commit, of the commit `<sha>` names and then the commits `git rev-list --topo-order --reverse --ancestry-path <sha>..<resolving commit>` prints, in that order, whose tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id". For E-067 (`--commit 0b9a172e`): 0b9a172e still tags `@prd T-209.2 known-failing E-067`; 6278d0ae un-marks it but its setup inserts the pre-patch `reports` row (REPORTS_ROW); 63b31c9 (PRD 16.1.2) corrects T-209.2 to insert `area`; a722f7e5 rewrites the test with AREA_ROW. The proof commit is 6278d0ae. Run on main 33ec63f plus E-112's record: `prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e` then `prd error replay docs/prd/prd-toolkit E-067`; expected `E-067: T-209.2 fails on 0b9a172e^ and passes on 0b9a172e`; printed `E-067: T-209.2 fails on 0b9a172e: prd-toolkit/tests/prd/test_context_requirements.py`, exit 1; errors.md restored. `git diff --stat 0b9a172e a722f7e5 -- prd-toolkit/scripts .prd-toolkit` prints nothing, and the build suite passed T-209.2 at a722f7e5: the corrected test passes on the fix's code. Root cause: AC-076.1 fixes the proof at the first un-marked commit, so a test case corrected later by a patch (an invalid-requirement fix of the test case, as changing-prds allows) is never the one replayed. Not E-111 (no resolve form for a removal round) and not a recurrence of E-099 (a later entry's test in the same file).
 Resolution: -
 Recurrence of: -
+
+### E-113 prd error check reports four findings on commits of main that only rewrite tests in adoption tester rounds and cite entries not yet confirmed
+Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
+Classification: unclassified
+Evidence: Reported by the AIT-1101 session, 2026-11-29, reproduced on a2a9c96:
+  sh .prd-toolkit/prd error check docs/prd/prd-toolkit a02fa56..HEAD printed, exit 1:
+  errors.md: E-095: commit 6dd070a2 changes code and cites E-095, which was not confirmed at that commit
+  errors.md: E-096: commit 6dd070a2 changes code and cites E-096, which was not confirmed at that commit
+  errors.md: E-097: commit 6dd070a2 changes code and cites E-097, which was not confirmed at that commit
+  errors.md: E-103: commit 2c109dfb changes code and cites E-103, which was not confirmed at that commit
+  6dd070a2 "test(prd): rewrite the four known-failing commands tests from their quoted symptoms"
+  (commands adoption, prd-tester suite round 2; Refs: FR-283, FR-284, FR-288, E-095, E-096, E-097)
+  changes only prd-toolkit/tests/prd/test_commands_context.py and test_commands_status.py.
+  2c109dfb "test(prd): rewrite T-311.4 from its fixed item regex" (prd-grammar adoption;
+  Refs: FR-311, E-103) changes only prd-toolkit/tests/prd/test_prd_grammar_guides.py.
+  Neither commit is a fix: each writes or re-marks a known-failing test for an open entry.
+  Until this is settled, fix PRs check origin/main..HEAD and name the four findings in the PR body (PR #96 did).
+Diagnosis: -
+Resolution: -
+Recurrence of: -
