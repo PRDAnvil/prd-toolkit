@@ -299,8 +299,6 @@ T-301.2:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-100
-  symptom: the file holds `Classification, Confirmed, Touches`
   input: {read: TPL(errors.md)}
   expect:
     output:
@@ -378,8 +376,6 @@ T-302.4:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-106
-  symptom: the file holds `` `x-prd-ids` (FR ids) ``
   input: {read: TPL(contracts/openapi.yaml)}
   expect:
     output:
@@ -567,8 +563,6 @@ T-307.2:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-101
-  symptom: flat(REF(prd-format.md)) holds ``(`platform-word` is the one warn rule)``
   input: {read: flat(REF(prd-format.md))}
   expect:
     output:
@@ -660,8 +654,6 @@ T-308.6:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-107
-  symptom: the file holds `` `python3 -c "import sys; sys.exit(0)"` ``
   input: {read: REF(contract-types.md)}
   expect:
     output:
@@ -808,8 +800,6 @@ T-311.4:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-103
-  symptom: the file holds the line `- [ ] The Leaks slot says how a failure's traceback is kept free of test values.`
   input: {read: REF(quality-checklist.md)}
   expect:
     output:
@@ -867,8 +857,6 @@ T-312.4:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-102
-  symptom: flat(REF(test-levels.md)) holds `The six levels a test case can carry`
   input: {read: REF(test-levels.md)}
   expect:
     output:
@@ -885,8 +873,6 @@ T-312.5:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-104
-  symptom: flat(REF(prd-format.md)) holds `has all seven sufficiency elements` and flat(REF(contract-types.md)) holds `the seven sufficiency elements`
   input: {read: 'flat(REF(prd-format.md)), flat(REF(contract-types.md)) and flat(REF(test-levels.md))'}
   expect:
     output:
@@ -901,8 +887,6 @@ T-312.6:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-105
-  symptom: 'flat(REF(test-levels.md)) holds `` `target: code:<function>` (unit level only) ``'
   input: {read: flat(REF(test-levels.md))}
   expect:
     output:

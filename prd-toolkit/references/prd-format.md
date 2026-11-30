@@ -272,7 +272,7 @@ The `labels` keys are the ones in `references/languages/en.yaml`.
 ## Lint output
 
 One line per finding: `<file>:<line>: <rule>: <message>`. A rule of severity `warn` prints
-`<file>:<line>: warn: <rule>: <message>` (`platform-word` is the one warn rule). The exit code counts
+`<file>:<line>: warn: <rule>: <message>`. The exit code counts
 errors only, so a warning never fails a gate. `prd_lint.py --list-rules` prints each rule's severity.
 
 ## Requirement blocks
@@ -351,7 +351,7 @@ optional outside `as-built`.
 
 ## Test cases
 
-`test-cases/<area>.yaml` is a mapping from T-id to a case. Every case has all seven
+`test-cases/<area>.yaml` is a mapping from T-id to a case. Every case has all eight
 sufficiency elements:
 
 ```yaml
@@ -403,7 +403,7 @@ T-012.2:
 
 ## Judged cases
 
-A case is judged when its `expect` has `rubric:`. It keeps the seven sufficiency elements;
+A case is judged when its `expect` has `rubric:`. It keeps the eight sufficiency elements;
 `rubric:` and `threshold:` take the place of `output:`:
 
 ```yaml

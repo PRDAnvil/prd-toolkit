@@ -413,7 +413,9 @@ A custom type is a row in `prd.md` §7 whose validator is not `built-in`:
 
 | Type | Files (glob) | Validator |
 |---|---|---|
-| lookml | `contracts/custom/*.lkml` | `python3 -c "import sys; sys.exit(0)"` |
+| lookml | `contracts/custom/*.lkml` | `python3 -c "import sys; sys.exit(any(open(p).read().count('{') != open(p).read().count('}') for p in sys.argv[1:]))"` |
+
+The example validator exits 1 when a file's braces do not balance, so it can fail.
 
 Lint-checked: the validator command runs with the matching files appended as arguments, from the
 PRD root. Exit 0 passes. Any other exit, a missing command or a run over `PRD_VALIDATOR_TIMEOUT`
@@ -424,7 +426,7 @@ a field target therefore needs a flat key such as `view.field`, not a key nested
 A type with no such files is not resolved, and any `<name>` passes.
 
 Required, not machine-checked: the type defines a format, a validator that fails on a real defect
-(prove it can fail), and how each item supplies the seven sufficiency elements. Example: a Looker
+(prove it can fail), and how each item supplies the eight sufficiency elements. Example: a Looker
 type covers explores, fields with their SQL, dashboards with tiles and filters, and user attributes.
 
 ## Observability

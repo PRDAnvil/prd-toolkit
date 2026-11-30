@@ -81,9 +81,8 @@ def test_lint_output_forms():
     ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_lint_output_names_no_single_warn_rule():
-    """@prd T-307.2 known-failing E-101"""
+    """@prd T-307.2"""
     text = REF("prd-format.md")
     # symptom: flat(REF(prd-format.md)) holds ``(`platform-word` is the one warn rule)``
     symptom = ["(`platform-word` is the one warn rule)" in flat(text)]
