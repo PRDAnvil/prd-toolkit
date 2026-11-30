@@ -125,7 +125,7 @@ Words used below.
 
 ### UJ-07 Anyone with the repository sees whether the commit an entry names fixed it
 Status: verified
-Source: prd-toolkit/scripts/prd_error.py:182 @68d53f9
+Source: prd-toolkit/scripts/prd_error.py:240 @cd79c672
 Flow: 1. an entry is resolved, with a T-id by `/prd-toolkit:prd-build --fixes`, or with a red run by
       `prd error resolve <prd_dir> <E-id> --commit <sha> --red-run <test id> --level <level>`
       → 2. `prd error replay <prd_dir> <E-id>` runs the entry's test on `<sha>^` and on `<sha>`
@@ -232,8 +232,8 @@ Tests: T-077.1 [integration], T-077.2 [integration], T-077.3 [integration], T-07
 Traces: UJ-07; cli:prd_error
 
 ### FR-078 What the replay prints and how it exits
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:407 @8eb9a3a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:484 @cd79c672
 Flow: 1. read the entry → 2. make the checks in order, the first that matches deciding → 3. make the runs
       → 4. print one line per finding, or the one line that the proof holds or that the entry is skipped
 Acceptance (EARS):
@@ -411,7 +411,7 @@ Tests: T-080.1 [integration], T-080.2 [integration], T-080.3 [integration], T-08
 Traces: UJ-07; cli:prd_error
 
 ### FR-081 Check a red run, and the older forms as before
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:350 @682ed48
 Flow: 1. `prd error check` finds the Resolution lines added in its range → 2. a red run is checked
       against the PRD at the range's head, with no run → 3. the three older forms are checked as before
@@ -497,7 +497,8 @@ Tests: T-081.1 [integration], T-081.2 [integration], T-081.3 [integration], T-08
 Traces: UJ-07; cli:prd_error
 
 ### FR-322 Resolve, replay and check a fix proven by trace
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prd_error.py:69 @4254c894
 Flow: 1. read the flags → 2. read the entry and its class → 3. check the paths the fix commit changes →
       4. replay the line it would write: a trace run on `<sha>^`, then one on `<sha>` → 5. write the line,
       or refuse and leave `errors.md` as it was → 6. `prd error replay` makes the same two runs, and
