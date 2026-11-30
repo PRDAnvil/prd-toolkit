@@ -232,8 +232,8 @@ Tests: T-261.1 [integration], T-261.2 [integration], T-261.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-262 The checks before an approval
-Status: built
-Source: prd-toolkit/scripts/prdlint/change_approve.py:71 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change_approve.py:73 @cd94f736
 Acceptance (EARS):
 - AC-262.1 If `--reply` is empty or white space, the change command shall refuse
   `prd change approve` with `the owner's reply is empty`; if `--dry-run`, stripped, is empty or
