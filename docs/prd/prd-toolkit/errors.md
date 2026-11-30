@@ -949,7 +949,7 @@ Confirmed: 2026-11-23, "Code bug (Recommended)"
 Touches: FR-260
 Explanation: Run on a change that edits a contract item naming a user journey, record left that journey out of the changelog row while it listed the requirement named beside it. The code's own description and its design say the journey belongs there, so the code is wrong, not the PRD: a code bug.
 Diagnosis: A probe (scratchpad probe.py, in a scratch git repository built from fixture status-next/base, running prd_change.py at 169036a) added a block `### UJ-01 Import a file` to features/import.md and committed it, changed the errors.yaml message to `The import file has no header line (FR-001, UJ-01).`, and ran `prd_change.py record docs/prd/orders --base HEAD --bump patch --change 'cite a journey'`: exit 0, row `| 1.0.1 | 2026-11-23 | cite a journey; pending | FR-001 |`. FR-001 is listed and UJ-01 is not. The cause: `_CITED_BLOCK` (prdlint/change.py:602) matches `(?:UJ|FR|NFR)-\d{3}`, three digits, but a UJ ID has two (`UJ-03`: prd-format.md decision 6; `next_id` writes `UJ-{:02d}`), and `UJ-003` names no block, so the `id_ in have` filter drops it. The function's docstring says "The UJ, FR and NFR IDs a contract item cites", and the 0.8.3 design (§4 (j)) says every other item "cites each `UJ-nnn`, `FR-nnn` and `NFR-nnn` token in its text". The owner answered at confirmation that it is a bug (FR-260 corrected with AC-260.9).
-Resolution: -
+Resolution: T-260.10 [integration], PRD 16.1.1, fixed in 42f9961007dca7a63cc32bbe2f276047ef84054e
 Recurrence of: -
 
 ### E-077 record adds a second pending row when it runs again at another level
