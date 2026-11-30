@@ -2288,8 +2288,6 @@ T-247.6:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-071
-  symptom: "the return is `Intro`, fifteen spaces and `text`"
   input: {setup: [N0, SS9], call: "the return is F.summary"}
   expect:
     output:
