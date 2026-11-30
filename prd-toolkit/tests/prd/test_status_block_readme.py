@@ -1,8 +1,6 @@
 """The PRD folder's README block (FR-241; test-cases/status.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from status_support import (  # noqa: F401 (repo is a fixture)
     README_BASE, KnownFailure, assert_lines_in_order, block, file_lines, repo, steps,
 )
@@ -87,10 +85,9 @@ def test_t241_7_linked_urls(repo):
         "**Consumers**", "", "- `git@example.com:org/bi.git#docs/prd/dashboards`", "", "## Reading and changing it"])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps("N0", "SS7")
 def test_t241_8_placeholder_in_summary(repo):
-    """@prd T-241.8 known-failing E-069"""
+    """@prd T-241.8"""
     r = block(repo, "python BLOCK docs/prd/orders")
     readme = repo / "docs/prd/orders/README.md"
     if readme.exists():

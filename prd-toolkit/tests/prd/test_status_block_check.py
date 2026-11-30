@@ -2,8 +2,6 @@
 (FR-240, FR-244 to FR-246; test-cases/status.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from status_support import (  # noqa: F401 (repo is a fixture)
     CLAUDE_BASE, README_BASE, KnownFailure, absent, block, orders, repo, rtmp, snapshot, steps,
 )
@@ -143,10 +141,9 @@ def test_t246_2_claude_md_option(repo):
     assert (repo / "docs/prd/orders/README.md").read_bytes() == _b(README_BASE)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps("N0X")
 def test_t246_3_no_checkout_refused(repo):
-    """@prd T-246.3 known-failing E-072"""
+    """@prd T-246.3"""
     r = block(repo, "python BLOCK docs/prd/orders")
     if r.exit == 0 and (repo / "docs/prd/orders/CLAUDE.md").exists():
         raise KnownFailure("the run exits 0 and writes docs/prd/orders/CLAUDE.md")
