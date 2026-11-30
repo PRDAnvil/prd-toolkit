@@ -125,7 +125,7 @@ Tests: T-300.1 [integration], T-300.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd/operations.md`
 
 ### FR-301 The template's errors.md is an empty ledger with one placeholder line
-Status: approved
+Status: verified
 Source: prd-toolkit/templates/prd/errors.md:6 @ef6ef52
 Acceptance (EARS):
 - AC-301.1 The template errors.md shall hold the lines `# Error ledger` and
@@ -140,7 +140,7 @@ Tests: T-301.1 [integration], T-301.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd/errors.md`
 
 ### FR-302 The template's contract files are empty shapes with markers
-Status: approved
+Status: verified
 Source: prd-toolkit/templates/prd/contracts/errors.yaml:2 @ef6ef52
 Acceptance (EARS):
 - AC-302.1 The template's YAML contracts, each parsed with `yaml.safe_load`, shall be: `errors.yaml` `{}`;
@@ -239,7 +239,7 @@ Tests: T-306.1 [integration], T-306.2 [integration], T-306.3 [integration]  (tes
 Traces: `code:prd-toolkit/references/prd-format.md`; FR-298; FR-299
 
 ### FR-307 prd-format.md states the lint output line forms
-Status: approved
+Status: verified
 Source: prd-toolkit/references/prd-format.md:274 @ef6ef52
 Acceptance (EARS):
 - AC-307.1 The file prd-format.md shall state ``One line per finding: `<file>:<line>: <rule>: <message>`.``,
@@ -253,7 +253,7 @@ Tests: T-307.1 [integration], T-307.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/references/prd-format.md`
 
 ### FR-308 contract-types.md's examples are lint-valid and its sections cover each type
-Status: approved
+Status: verified
 Source: prd-toolkit/references/contract-types.md:10 @ef6ef52
 Acceptance (EARS):
 - AC-308.1 The file `prd-toolkit/references/contract-types.md` shall hold, in this order, one example first line
@@ -315,7 +315,7 @@ Tests: T-310.1 [integration], T-310.2 [integration], T-310.3 [integration]  (tes
 Traces: `code:prd-toolkit/references/clarify-categories.md`
 
 ### FR-311 quality-checklist.md's sections and yes-or-no questions
-Status: approved
+Status: verified
 Source: prd-toolkit/references/quality-checklist.md:5 @ef6ef52
 Acceptance (EARS):
 - AC-311.1 The file `prd-toolkit/references/quality-checklist.md` shall hold the level-2 heading lines Requirements,
@@ -334,8 +334,8 @@ Tests: T-311.1 [integration], T-311.2 [integration], T-311.3 [integration], T-31
 Traces: `code:prd-toolkit/references/quality-checklist.md`
 
 ### FR-312 test-levels.md's level table, emphasis table and rules
-Status: approved
-Source: prd-toolkit/references/test-levels.md:6 @ef6ef52
+Status: verified
+Source: prd-toolkit/references/test-levels.md:3 @90fbb5d0
 Acceptance (EARS):
 - AC-312.1 The file `prd-toolkit/references/test-levels.md` shall hold rows for the levels unit, integration,
   component, system, e2e and acceptance, in that order, with other rows allowed before, between and after them, and

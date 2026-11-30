@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import os
 
-import pytest
-
 from change_support import (
     G0, G09, G0N, GA, GC, GH, GITHUB_CI, GP, GQ, GR, GV, GY, GZ, R, KnownFailure, append, case, command, delete,
     diff, exit_is,
@@ -155,10 +153,9 @@ def test_t262_10_claude_md_with_only_the_managed_block(case):
     assert "CLAUDE.md" in show.lines, str(show)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given(R)
 def test_t262_11_no_dry_run_in_any_letter_case(case):
-    """@prd T-262.11 known-failing E-078"""
+    """@prd T-262.11"""
     before = prd_bytes(case)
     r = case.run(f"{APPROVE} --reply approved --dry-run 'No dry run (unit only)'")
     if r.exit == 0:
@@ -173,10 +170,9 @@ def test_t262_11_no_dry_run_in_any_letter_case(case):
     assert log.lines == ["base"], str(log)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given(R, write(".prd-review.json", '{"ready": false, "blockers": "lint"}'))
 def test_t262_12_string_blockers_written_whole(case):
-    """@prd T-262.12 known-failing E-079"""
+    """@prd T-262.12"""
     before = prd_bytes(case)
     r = case.run(f"{APPROVE} --reply approved --dry-run DRY")
     if r.stderr == "refused: the review is not ready: l; i; n; t\n":

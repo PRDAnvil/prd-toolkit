@@ -18,6 +18,7 @@ from pathlib import Path
 from . import deploy, errors, trace
 from .deploy import Refused
 from .model import ErrorEntry, Prd, _errors_ledger, gate_of
+from .yamlload import yaml
 
 KIND = "error-replay"
 DEFAULT_TIMEOUT = 600
@@ -232,23 +233,87 @@ def _cited_files(repo_root: Path, commit: str, roots: list[str], tid: str) -> li
     return sorted(p for p, b in files.items() if tid in trace.cited_tids(texts.get(b, b"").decode("utf-8", "replace")))
 
 
-def _proof_commit(repo_root: Path, commit: str, resolving: str, roots: list[str], tid: str, eid: str) -> str:
-    """AC-076.1 (E-099): the first commit, of `commit` and then those `git rev-list --topo-order --reverse
-    --ancestry-path <commit>..<resolving>` prints, whose tree holds a file under a test root that cites `tid` and no
-    file under a test root with a line that tags `tid` known-failing on `eid`; the resolving commit when none does."""
+def _refs(repo_root: Path, rev: str) -> list[str]:
+    """The values of the commit message's `Refs:` lines, split on commas and trimmed, as the commit rule reads them."""
+    body = _git(repo_root, "log", "-1", "--format=%B", rev, "--").stdout.decode("utf-8", "replace")
+    return [r.strip() for m in trace._REFS.finditer(body) for r in m.group(1).split(",")]
+
+
+class _Cases:
+    """The test case of one T-id in a commit (AC-076.1, E-112): the mapping at its key in a `test-cases/*.yaml` file of
+    the PRD folder in that commit's tree, its `known-failing` and `symptom` keys left out; None when no file holds it."""
+
+    def __init__(self, repo_root: Path, prefix: str, tid: str):
+        self.repo_root, self.tid = repo_root, tid
+        self.folder = "test-cases" if prefix == "." else f"{prefix}/test-cases"
+        self.parsed: dict[str, dict] = {}  # blob -> its YAML mapping
+        self.memo: dict[str, tuple | None] = {}  # commit -> ("case", the case) or None
+
+    def at(self, rev: str) -> tuple | None:
+        if rev not in self.memo:
+            self.memo[rev] = self._read(rev)
+        return self.memo[rev]
+
+    def _read(self, rev: str) -> tuple | None:
+        listing = _git(self.repo_root, "ls-tree", "-z", f"{rev}:{self.folder}", check=False)
+        if listing.returncode != 0:
+            return None
+        files = []
+        for item in filter(None, listing.stdout.decode("utf-8", "surrogateescape").split("\0")):
+            meta, name = item.split("\t", 1)
+            if meta.split()[1] == "blob" and name.endswith(".yaml"):
+                files.append((name, meta.split()[2]))
+        for blob, raw in _blobs(self.repo_root, [b for _, b in files if b not in self.parsed]).items():
+            try:
+                data = yaml.safe_load(raw.decode("utf-8", "replace"))
+            except yaml.YAMLError:
+                data = None
+            self.parsed[blob] = data if isinstance(data, dict) else {}
+        for _name, blob in sorted(files):
+            data = self.parsed.get(blob, {})
+            if self.tid in data:
+                case = data[self.tid]
+                if isinstance(case, dict):
+                    case = {k: v for k, v in case.items() if k not in ("known-failing", "symptom")}
+                return ("case", case)
+        return None
+
+
+def _proof_commit(prd: Prd, repo_root: Path, commit: str, resolving: str, roots: list[str], tid: str, eid: str) -> str:
+    """AC-076.1 (E-099, E-112): on the proof path (`commit`, then those `git rev-list --topo-order --reverse
+    --ancestry-path <commit>..<resolving>` prints), the first test rewrite after the last case correction, when there
+    is one; else the first un-marked commit, whose tree holds a file under a test root that cites `tid` and no file
+    under a test root with a line that tags `tid` known-failing on `eid`; else the resolving commit."""
     later = _git(repo_root, "rev-list", "--topo-order", "--reverse", "--ancestry-path",
                  f"{commit}..{resolving}").stdout.decode().split()
+    path = [commit, *later]
     seen: dict[str, tuple[bool, bool]] = {}  # blob -> (cites tid, tags tid known-failing on eid)
-    for rev in [commit, *later]:
-        blobs = set(_root_blobs(repo_root, rev, roots).values())
+    files_of: dict[str, dict[str, str]] = {}  # commit -> path -> blob, under the test roots
+
+    def unmarked(rev: str) -> bool:
+        if rev not in files_of:
+            files_of[rev] = _root_blobs(repo_root, rev, roots)
+        blobs = set(files_of[rev].values())
         texts = _blobs(repo_root, [b for b in blobs if b not in seen])
         for b, raw in texts.items():
             text = raw.decode("utf-8", "replace")
             seen[b] = (tid in trace.cited_tids(text),
                        any(m.groups() == (tid, eid) for _, m in trace._line_matches(text, trace.TAG)))
-        if any(seen.get(b, (False, False))[0] for b in blobs) and not any(seen.get(b, (False, False))[1] for b in blobs):
-            return rev
-    return resolving
+        return any(seen.get(b, (False, False))[0] for b in blobs) and not any(seen.get(b, (False, False))[1] for b in blobs)
+
+    def rewrites(rev: str) -> bool:
+        """A test rewrite: un-marked, and it changes a path under a test root whose file in its tree cites `tid`."""
+        return unmarked(rev) and any(_under(p, roots) and seen.get(files_of[rev].get(p, ""), (False, False))[0]
+                                     for p in changed_paths(repo_root, rev))
+
+    cases = _Cases(repo_root, deploy.prd_rel(prd, repo_root), tid)
+    corrections = [i for i, rev in enumerate(path) if i and eid in _refs(repo_root, rev)
+                   and cases.at(rev) != cases.at(_parent(repo_root, rev))]
+    if corrections:
+        rewrite = next((rev for rev in path[corrections[-1] + 1:] if rewrites(rev)), None)
+        if rewrite is not None:
+            return rewrite
+    return next((rev for rev in path if unmarked(rev)), resolving)
 
 
 class _Clones:
@@ -475,7 +540,7 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
         if not _cited_files(repo_root, resolving, roots, subject):
             rep.findings = [f"{eid}: {subject} is cited by no test in {resolving[:7]}"]
             return rep
-        proof = _proof_commit(repo_root, commit, resolving, roots, subject, eid)
+        proof = _proof_commit(prd, repo_root, commit, resolving, roots, subject, eid)
         arguments = _cited_files(repo_root, proof, roots, subject)
     _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots)
     return rep

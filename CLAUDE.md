@@ -66,7 +66,7 @@ Skills enforce discipline, not just inform:
   pull request.
 - **Commits** cite the PRD IDs they touch (`Refs: FR-012`), or `Refs: none (no behaviour change)`.
 - **Hooks:** never `--no-verify`, and never bare `git stash`.
-- **Check ranges:** `.prd-toolkit/prd error check docs/prd/prd-toolkit <range>` over a range that spans c8f48cf (the move's SHA rewrite) reports `Detected: changed` on older entries; start the range after it.
+- **Check ranges:** `.prd-toolkit/prd error check docs/prd/prd-toolkit <range>` over a range that spans c8f48cf (the move's SHA rewrite) reports `Detected: changed` on older entries; start the range after it. One that spans 6dd070a2 or 2c109dfb (adoption tester commits that cited unconfirmed entries) reports four `changes code and cites` findings for E-095, E-096, E-097 and E-103, kept by design (E-113); start it at 2c109dfb or later, or name them in the PR.
 
 ## Writing
 
@@ -75,7 +75,7 @@ Omit needless words, use the active voice, and be specific.
 <!-- prd-toolkit:start -->
 ## Product requirements (by prd_block.py; do not edit)
 
-The PRD at `docs/prd/prd-toolkit` (version 17.1.0) is the authority.
+The PRD at `docs/prd/prd-toolkit` (version 18.0.0) is the authority.
 
 - To learn what an area does, run `/prd-toolkit:prd-context <area>` and work from its pack; read
   whole PRD files only to edit them. Build an approved change with

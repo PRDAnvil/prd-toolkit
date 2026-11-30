@@ -160,7 +160,7 @@ Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-25
 Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES
 
 ### FR-260 Record a change in the version, §14 and §11
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:728 @169036a
 Acceptance (EARS):
 - AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run and no
@@ -233,7 +233,7 @@ Traces: cli:prd_change
 
 ### FR-262 The checks before an approval
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change_approve.py:71 @169036a
+Source: prd-toolkit/scripts/prdlint/change_approve.py:73 @cd94f736
 Acceptance (EARS):
 - AC-262.1 If `--reply` is empty or white space, the change command shall refuse
   `prd change approve` with `the owner's reply is empty`; if `--dry-run`, stripped, is empty or

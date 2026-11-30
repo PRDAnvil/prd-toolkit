@@ -196,9 +196,8 @@ def test_errors_md_empty_ledger():
     lacks(text, ["re:^### E-"])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_errors_md_entry_line_order():
-    """@prd T-301.2 known-failing E-100"""
+    """@prd T-301.2"""
     text = TPL("errors.md")
     # symptom: the file holds `Classification, Confirmed, Touches`
     symptom = ["Classification, Confirmed, Touches" in text]
@@ -247,9 +246,8 @@ def test_readmes():
                ["# Fixtures", "Data is synthetic only", "Every fixture is also listed in `testing.md` under Fixtures"])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_openapi_ids_comment():
-    """@prd T-302.4 known-failing E-106"""
+    """@prd T-302.4"""
     text = TPL("contracts/openapi.yaml")
     # symptom: the file holds `` `x-prd-ids` (FR ids) `` (one space just inside the double backticks dropped)
     symptom = ["`x-prd-ids` (FR ids)" in text]

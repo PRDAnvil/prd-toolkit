@@ -832,7 +832,7 @@ Classification: code bug
 Confirmed: 2026-11-22, "Confirm the class: The Glossary part prints the glossary rows whose term appears in the selected blocks' own text, the heading as written and the block's lines, never in the (area: <name>) label the pack adds to another area's heading. (form)"
 Touches: FR-208, FR-209
 Diagnosis: `_block_text` (context.py:87-92) adds ` (area: <other>)` to the heading of a block from another area. `build_pack` (context.py:508-509) joins those labelled texts into `text`, and `_glossary` (context.py:162-163) searches `text` for each section 3 Term. A Term the label holds, such as `area` (a term in this PRD's own glossary, prd.md line 67), is therefore printed for any `--req` block of another area, whether or not the block says it. The 0.3 design (docs/superpowers/specs/2026-10-30-prd-toolkit-0.3-design.md, line 96) says the Glossary holds "the §3 rows whose Term occurs (case-insensitive, whole word) in a selected block". The label is the pack's annotation, not text of the block.
-Resolution: -
+Resolution: T-209.2 [integration], PRD 16.1.2, fixed in 0b9a172e
 Recurrence of: -
 
 ### E-068 The decision inbox stops answering in a repository with many worktrees: each listing loads every worktree's PRD, and the page asks again every 5 seconds before the last listing ends
@@ -949,7 +949,7 @@ Confirmed: 2026-11-23, "Code bug (Recommended)"
 Touches: FR-260
 Explanation: Run on a change that edits a contract item naming a user journey, record left that journey out of the changelog row while it listed the requirement named beside it. The code's own description and its design say the journey belongs there, so the code is wrong, not the PRD: a code bug.
 Diagnosis: A probe (scratchpad probe.py, in a scratch git repository built from fixture status-next/base, running prd_change.py at 169036a) added a block `### UJ-01 Import a file` to features/import.md and committed it, changed the errors.yaml message to `The import file has no header line (FR-001, UJ-01).`, and ran `prd_change.py record docs/prd/orders --base HEAD --bump patch --change 'cite a journey'`: exit 0, row `| 1.0.1 | 2026-11-23 | cite a journey; pending | FR-001 |`. FR-001 is listed and UJ-01 is not. The cause: `_CITED_BLOCK` (prdlint/change.py:602) matches `(?:UJ|FR|NFR)-\d{3}`, three digits, but a UJ ID has two (`UJ-03`: prd-format.md decision 6; `next_id` writes `UJ-{:02d}`), and `UJ-003` names no block, so the `id_ in have` filter drops it. The function's docstring says "The UJ, FR and NFR IDs a contract item cites", and the 0.8.3 design (§4 (j)) says every other item "cites each `UJ-nnn`, `FR-nnn` and `NFR-nnn` token in its text". The owner answered at confirmation that it is a bug (FR-260 corrected with AC-260.9).
-Resolution: -
+Resolution: T-260.10 [integration], PRD 16.1.1, fixed in 42f9961007dca7a63cc32bbe2f276047ef84054e
 Recurrence of: -
 
 ### E-077 record adds a second pending row when it runs again at another level
@@ -959,7 +959,7 @@ Confirmed: 2026-11-23, "Code bug (Recommended)"
 Touches: FR-260
 Explanation: Recording the same change twice at two levels left two pending changelog rows, and nothing can remove the first, though the toolkit's own instructions say a rerun replaces its pending row and forbid editing it by hand. The owner said the rerun should replace it, so the code is wrong: a code bug.
 Diagnosis: A probe (scratchpad probe.py, in a scratch git repository built from fixture status-next/base, running prd_change.py at 169036a) changed one AC's wording in features/import.md, then ran `prd_change.py record docs/prd/orders --base HEAD --bump minor --change first` (exit 0, row `| 1.1.0 | 2026-11-23 | first; pending | FR-001, AC-001.1 |`) and `prd_change.py record docs/prd/orders --base HEAD --bump major --change second` (exit 0, row `| 2.0.0 | 2026-11-23 | second; pending | FR-001, AC-001.1 |`). §14 then holds both rows ending `; pending`, and no command removes the first. The cause: `_write_prd_md` (prdlint/change.py:710) replaces the last row only when its version equals the computed one. The changing-prds skill says to "run `record` again, which replaces its own `pending` row" and forbids hand edits of §14. The owner answered Q-52 that a rerun should replace a last row ending `; pending` whatever its version.
-Resolution: -
+Resolution: T-260.11 [integration], PRD 16.1.1, fixed in 87c285c1a8f73859b75aec65fd1e47753f5e5daf
 Recurrence of: -
 
 ### E-078 approve takes a capitalised No dry run record for a non-unit test
@@ -969,7 +969,7 @@ Confirmed: 2026-11-23, "Code bug (Recommended)"
 Touches: FR-262
 Explanation: The approval refused a change with an integration test and no dry run when the record said `no dry run`, but approved the same change when it said `No dry run`. The check is there to stop exactly that, and the owner said the letter case must not matter, so the code is wrong: a code bug.
 Diagnosis: A probe (scratchpad probe.py, in a scratch git repository built from fixture status-next/base, running prd_change.py at 169036a) recorded a change adding FR-008 with the integration case T-008.1 (row `| 1.1.0 | 2026-11-23 | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`), wrote a ready verdict with the folder's digest, and ran approve twice. `--dry-run 'no dry run (unit only)'`: exit 1, `refused: the change adds or revises a non-unit test (T-008.1) and has no dry-run record`. `--dry-run 'No dry run (unit only)'`: exit 0, `approved orders 1.1.0 ec7cd5f`. The cause: change_approve.py:88 tests `dry_run.strip().startswith("no dry run")`, lowercase only. AC-262.4's check exists so that a change with a non-unit test is never approved without a dry run; the owner answered Q-55 that the prefix should match in any letter case.
-Resolution: -
+Resolution: T-262.11 [integration], PRD 17.0.1, fixed in 599ab9ba625919bcbaadefc21a458612624f7c9b
 Recurrence of: -
 
 ### E-079 approve prints a string blockers one character at a time
@@ -979,7 +979,7 @@ Confirmed: 2026-11-23, "Code bug (Recommended)"
 Touches: FR-262
 Explanation: A review verdict that lists its one blocker as a word rather than a list made the refusal print the word letter by letter (`l; i; n; t`) instead of `lint`. The owner said it should print the word whole, so the refusal message is wrong: a code bug.
 Diagnosis: A probe (scratchpad probe.py, in a scratch git repository built from fixture status-next/base, running prd_change.py at 169036a) recorded the same change as E-078's probe, wrote `.prd-review.json` as `{"digest": <the folder's digest>, "ready": false, "blockers": "lint"}` and ran `prd_change.py approve docs/prd/orders --reply approved --dry-run 'dry run T-008.1, 0 open questions'`: exit 1, `refused: the review is not ready: l; i; n; t`. With `"blockers": ["lint"]` the same run printed `refused: the review is not ready: lint`. The cause: change_approve.py:44 joins `blockers` with `"; ".join(str(b) for b in blockers)`, which walks a string one character at a time. The owner answered Q-56 that a string `blockers` should be printed whole.
-Resolution: -
+Resolution: T-262.12 [integration], PRD 17.0.1, fixed in 3ed0d4a6489d43dc3a9a1eca4d643485881142fc
 Recurrence of: -
 
 ### E-080 prd error check accepts a Resolution line whose PRD version was recorded by another change
@@ -1258,66 +1258,82 @@ Recurrence of: -
 
 ### E-100 The errors.md template's list of entry lines leaves out Reopened, URL and Explanation
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/errors.md:2 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-301
-Diagnosis: read from the code, not reproduced: The comment on line 2 of the template gives the entry lines in order as Detected, Classification, Confirmed, Touches, Evidence, Diagnosis, Resolution, Recurrence of. The grammar it points to, prd-format.md:746-759, has three more optional lines: `Reopened:` before `Confirmed:`, `URL:` after `Touches:` and `Explanation:` before `Diagnosis:`. The comment dates from 4d75d2e (2026-11-01). `URL:` came in 5b01d52 (2026-11-16) and `Reopened:` and `Explanation:` in 3710578 (2026-11-23), and the template was never updated, so the comment is out of date with its own reference.
-Resolution: open, intended: The errors.md template's comment lists every entry line in grammar order, the optional Reopened, URL and Explanation lines included.
+Explanation: I ran the PRD's own regression test for this, T-301.2, with its expected-failure marker turned off. It failed: the template's list of entry lines has no Reopened. The PRD says the errors.md template shall name every entry line in the grammar's order, the optional Reopened, URL and Explanation lines included. The PRD is right and the template comment is out of date, so this is a code bug, not an invalid requirement: nobody wants the comment to leave lines out.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_template_files.py -k test_errors_md_entry_line_order --tb=line`. Expected: pass. Printed: `KnownFailure: E-100: 'Reopened' not found after offset 98`. The comment, templates/prd/errors.md:2, reads `Entry lines in order: Detected, Classification, Confirmed, Touches, Evidence (…), Diagnosis, Resolution, Recurrence of.` AC-301.2: "The template errors.md shall name the entry lines in the order of prd-format.md's errors.md entry shape, the optional ones included: Detected, Classification, Reopened, Confirmed, Touches, URL, Evidence, Explanation, Diagnosis, Resolution and Recurrence of." Root cause: the comment dates from 4d75d2e; URL (5b01d52) and Reopened and Explanation (3710578) were added to the grammar later and the template was never updated. Regression T-id: T-301.2, already known-failing E-100.
+Resolution: T-301.2 [integration], PRD 16.1.2, fixed in 1779ef8
 Recurrence of: -
 
 ### E-101 prd-format.md calls platform-word the one warn rule, but test-refs and judged-case also warn
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/prd-format.md:275 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-307
-Diagnosis: read from the code, not reproduced: The Lint output section says "(`platform-word` is the one warn rule)". The same file at line 392 says a `known-failing:` case with no `symptom:` is a `test-refs` finding of severity warn. The lint code emits warn findings from test-refs (scripts/prdlint/rules/testcases.py:473) and from judged-case (testcases.py:385), not only from platform-word (rules/packs.py:40). The sentence came in 871889d (2026-11-03). The test-refs finding came in da9276f (2026-11-05) without the sentence being changed.
-Resolution: open, intended: The Lint output section names no single warn rule; it points to prd_lint.py --list-rules for each rule's severity.
+Explanation: I ran the PRD's regression test for this, T-307.2, with its expected-failure marker off, and it failed: prd-format.md still says platform-word is the one warn rule. I also ran lint on a copy of this PRD with one known-failing case's symptom line removed, and it printed a warn finding from the test-refs rule, so the sentence is wrong. The PRD says prd-format.md shall name no rule as the one warn rule and shall point to prd_lint.py --list-rules for each rule's severity. The PRD is right and the reference is wrong, so this is a code bug. One thing to know: --list-rules shows test-refs and judged-case as error rules, though each can print a single warn finding, so the pointer the AC asks for will not show those warn findings either.
+Diagnosis: Reproduced on 33ec63f. Run 1: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_format.py -k test_lint_output_names_no_single_warn_rule --tb=line`. Expected: pass. Printed: `KnownFailure: E-101: found in flat(text) what must be absent: ['the one warn rule']`. prd-format.md:275 reads `(platform-word is the one warn rule)`. Run 2, a probe in a scratch clone of 33ec63f with the symptom: line of T-312.6 deleted: `.prd-toolkit/prd lint docs/prd/prd-toolkit` printed `docs/prd/prd-toolkit/test-cases/prd-grammar.yaml:904: warn: test-refs: T-312.6: known-failing E-105 names no symptom; any failure would pass as it` and exited 0. judged-case also emits severity warn (rules/testcases.py:389). `.prd-toolkit/prd lint --list-rules` prints `test-refs error` and `judged-case error`. AC-307.2: "The file prd-format.md shall name no rule as the one warn rule, and shall point to `prd_lint.py --list-rules` for each rule's severity." Root cause: the sentence came in 871889d; the test-refs warn finding came in da9276f without it being changed. Regression T-id: T-307.2, already known-failing E-101.
+Resolution: T-307.2 [integration], PRD 16.1.2, fixed in 522b676
 Recurrence of: -
 
 ### E-102 test-levels.md says a case can carry six levels; the template and the grammar add smoke
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:3 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: test-levels.md:3 says "The six levels a test case can carry in `level:`", and that a level must be a row of the testing.md Levels table. The template's Levels table (templates/prd/testing.md:15) has a seventh row, `smoke`. prd-format.md:707 makes smoke an ordinary deploy-gate level whose cases are T-ids. test-levels.md:21-24 itself names `judged` and `checks` levels from the document pack. The count contradicts the sibling files and its own later section.
-Resolution: open, intended: test-levels.md doesn't fix the number of levels; a level is any row of the PRD's Levels table, and smoke is described beside the others.
+Explanation: I ran the PRD's regression test for this, T-312.4, with its expected-failure marker off. It failed because test-levels.md still says a case can carry six levels. The template's Levels table has a seventh row, smoke. The PRD says test-levels.md shall state no number of levels, shall say a level is a row of the PRD's Levels table, and shall hold a row for smoke. The PRD is right and the reference is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_level_count --tb=line`. Expected: pass. Printed: `KnownFailure: E-102: found in flat(text) what must be absent: ['re:\\b(?:six|seven|eight|nine) levels\\b']`. test-levels.md:3 reads `The six levels a test case can carry in level:`. templates/prd/testing.md:15 is a smoke row, and prd-format.md:707 makes smoke a deploy-gate level. AC-312.4: "The file test-levels.md shall state no number of levels a case can carry, shall say that a level is a row of the PRD's testing.md Levels table, and shall hold a row for the level `smoke`." Regression T-id: T-312.4, already known-failing E-102.
+Resolution: T-312.4 [integration], PRD 16.1.2, fixed in 90fbb5d
 Recurrence of: -
 
 ### E-103 One quality-checklist item is a statement, not a yes-or-no question
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/quality-checklist.md:27 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-311
-Diagnosis: read from the code, not reproduced: Line 6 says to answer each item yes or no, and every other item in the file is a question ending in `?`. Line 27, "- [ ] The Leaks slot says how a failure's traceback is kept free of test values.", is a statement, and blank lines on both sides cut it off from its section's list. Commit 421421d (2026-11-05) added it in that form.
-Resolution: open, intended: The Leaks item is a yes-or-no question ending in ?, in its section's list.
+Explanation: I ran the PRD's regression test for this, T-311.4, with its expected-failure marker off. It failed because one checklist item in quality-checklist.md is a statement that does not end in a question mark, and a blank line cuts it off from the items around it. The PRD says every checklist item shall end with a question mark, with no blank line between two items. The PRD is right and the checklist is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_quality_checklist_every_item_a_question --tb=line`. Expected: pass. Printed: `KnownFailure: E-103: found what must be absent: ['re:^- \\[ \\] .*[^?\\n]$', 're:^- \\[ \\] .*\\n\\n- \\[ \\] ']`. quality-checklist.md:27 reads `- [ ] The Leaks slot says how a failure's traceback is kept free of test values.`, with an empty line 26 and an empty line 28. AC-311.4: "The lines of quality-checklist.md that start with `- [ ] ` shall each end with `?`, and no empty line shall sit between two such lines." Root cause: 421421d added the item in that form. Regression T-id: T-311.4, already known-failing E-103.
+Resolution: T-311.4 [integration], PRD 16.1.2, fixed in 96ec97c
 Recurrence of: -
 
 ### E-104 The references disagree on how many sufficiency elements a case has
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:31 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: prd-format.md:354 and contract-types.md:427 say a case has seven sufficiency elements, and the example lists `ac:` beside seven others. test-levels.md:31 calls eight fields, `ac` included, "the sufficiency fields". The `sufficiency` rule's description (scripts/prdlint/rules/testcases.py:297) says "the eight sufficiency elements". Whether `ac` is one of them is stated two ways.
-Resolution: open, intended: Every reference says eight sufficiency elements, ac included.
+Explanation: I ran the PRD's regression test for this, T-312.5, with its expected-failure marker off. It failed because prd-format.md and contract-types.md each say a case has seven sufficiency elements, while test-levels.md and the lint rule count eight with ac included. The PRD says all three references shall count eight sufficiency elements, ac included. The PRD is right and two references are wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_references_count_eight_sufficiency_elements --tb=line`. Expected: pass. Printed: `KnownFailure: E-104: ["prd-format.md: found in flat(text) what must be absent: ['seven sufficiency elements']", "contract-types.md: found in flat(text) what must be absent: ['seven sufficiency elements']"]`. prd-format.md:406 and contract-types.md:427 say `seven sufficiency elements`. test-levels.md:31 lists eight `sufficiency fields`, ac first. AC-312.5: "The references prd-format.md, contract-types.md and test-levels.md shall each count eight sufficiency elements, `ac` included, wherever they count them." Regression T-id: T-312.5, already known-failing E-104.
+Resolution: T-312.5 [integration], PRD 16.1.2, fixed in e9a8591
 Recurrence of: -
 
 ### E-105 test-levels.md limits code: targets to the unit level, but the grammar and this PRD's own cases do not
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:36 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: The emphasis table's unit row says "`target: code:<function>` (unit level only)". prd-format.md:337-338 (decision 4) lists `code` among the target kinds with no level limit. This PRD's own integration cases target `code:` paths and lint clean, for example docs/prd/prd-toolkit/test-cases/commands.yaml T-281.1 (`level: integration`, `target: code:prd-toolkit/commands`). The sibling grammar and the PRD's practice contradict the restriction.
-Resolution: open, intended: test-levels.md puts no level limit on code: targets, matching prd-format.md and this PRD's own integration cases.
+Explanation: I ran the PRD's regression test for this, T-312.6, with its expected-failure marker off. It failed because test-levels.md's emphasis table still calls a code: target unit level only, while prd-format.md sets no level limit and this PRD's own integration cases target code: paths and lint clean. The PRD says test-levels.md shall set no level limit on a code: target. The PRD is right and the reference is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_code_target_limit --tb=line`. Expected: pass. Printed: `KnownFailure: E-105: found in flat(text) what must be absent: ['unit level only']`. test-levels.md:36 reads `| unit | target: code:<function> (unit level only); …`. test-cases/commands.yaml T-281.1 is `level: integration` with `target: code:prd-toolkit/commands`, and `.prd-toolkit/prd lint docs/prd/prd-toolkit` exits 0. AC-312.6: "The file test-levels.md shall set no level limit on a `code:` target, as prd-format.md sets none." Regression T-id: T-312.6, already known-failing E-105.
+Resolution: T-312.6 [integration], PRD 16.1.2, fixed in 2e44d4d
 Recurrence of: -
 
 ### E-106 The openapi template says x-prd-ids holds FR ids; contract-types.md allows UJ, FR, NFR and AC ids
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/contracts/openapi.yaml:2 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-302
-Diagnosis: read from the code, not reproduced: The template's comment gives "`x-prd-ids` (FR ids)". The reference it points to, contract-types.md:23, says each item is a defined `UJ-`, `FR-`, `NFR-` or `AC-` id. The reference's own example, contract-types.md:55, lists `FR-002, AC-002.1, AC-002.2`. The template narrows what its reference allows.
-Resolution: open, intended: The openapi template's comment says x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does.
+Explanation: I ran the PRD's regression test for this, T-302.4, with its expected-failure marker off. It failed because the openapi template's comment says x-prd-ids holds FR ids, and never names UJ, NFR or AC ids. The contract-types.md reference allows all four, and its own example lists AC ids. The PRD says the template shall say x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does. The PRD is right and the template is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_template_files.py -k test_openapi_ids_comment --tb=line`. Expected: pass. Printed: `KnownFailure: E-106: not held: ['UJ', 'NFR', 'AC']`. templates/prd/contracts/openapi.yaml:2 reads `# Required content per operation: operationId, x-prd-ids (FR ids), x-error-codes`. contract-types.md:23 allows defined UJ-, FR-, NFR- or AC- ids. AC-302.4: "The template's `contracts/openapi.yaml` shall say that `x-prd-ids` holds UJ, FR, NFR or AC ids, as contract-types.md's openapi section does." Regression T-id: T-302.4, already known-failing E-106.
+Resolution: T-302.4 [integration], PRD 16.1.2, fixed in 3b3f8fb
 Recurrence of: -
 
 ### E-107 contract-types.md's custom-type example validator can never fail
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/contract-types.md:416 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-308
-Diagnosis: read from the code, not reproduced: The example §7 row gives the validator `python3 -c "import sys; sys.exit(0)"`, which exits 0 on any input. Ten lines later the same section (contract-types.md:426-427) requires "a validator that fails on a real defect (prove it can fail)", and the pack section repeats the rule (contract-types.md:334). The example breaks the rule its own section states.
-Resolution: open, intended: The custom-type example uses a validator that can fail on a defective file.
+Explanation: I ran the PRD's regression test for this, T-308.6, with its expected-failure marker off, and it failed: contract-types.md still gives the validator python3 -c "import sys; sys.exit(0)" as its custom-type example. I ran that validator on a broken file, and it exited 0, so it can never fail. The same section tells authors to use a validator that fails on a real defect and to prove it can fail. The PRD says contract-types.md shall give no example validator that exits 0 on every input. The PRD is right and the example is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run 1: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_contract_types.py -k test_custom_example_validator_can_fail --tb=line`. Expected: pass. Printed: `KnownFailure: E-107: found what must be absent: ['python3 -c "import sys; sys.exit(0)"']`. Run 2: `printf 'not: [valid: yaml' | python3 -c "import sys; sys.exit(0)"` printed `validator-exit=0` on input that is not valid YAML. contract-types.md:416 gives that validator for the lookml example row, and contract-types.md:426-427 requires a validator that fails on a real defect (prove it can fail). AC-308.6: "The file contract-types.md shall give no example validator that exits 0 on every input, as `python3 -c \"import sys; sys.exit(0)\"` does." Regression T-id: T-308.6, already known-failing E-107.
+Resolution: T-308.6 [integration], PRD 16.1.2, fixed in 1b9a029
 Recurrence of: -
 
 ### E-108 scripts/ci-local.sh fails test-unit and test-integration locally while GitHub CI and the direct harness runs pass
@@ -1412,10 +1428,52 @@ Evidence: The E-067 close, after /prd-toolkit:prd-build context FR-208 FR-209 --
   a722f7e5 tester rewrites T-209.2's test with the `area` term; it passes on 0b9a172e
 Explanation: I ran the close of E-067 again on the current main: the resolve, then the replay. The replay says the T-209.2 test fails on the fix commit, so it refuses to call E-067 fixed. Yet the build that fixed E-067 ran the same test on the same code and it passed. The difference is which copy of the test the replay picks. Its rule takes the first commit after the fix whose test for T-209.2 is no longer marked as an expected failure. That commit still holds the test from before a later PRD patch corrected T-209.2, and that old test fails because the test case itself was wrong (E-067's patch). The replay never looks at the corrected test that came two commits later. The replay does what its requirement says, and the requirement is what is wrong for this case. So this is an invalid requirement, not a code bug (a code bug would mean the code breaks the rule) and not a spec gap (the PRD is not silent: its rule picks the wrong commit). It is not E-111 either: E-111 has no resolve form at all, while here the form exists and its replay picks the wrong proof.
 Diagnosis: AC-076.1 takes the cited files from the proof commit, defined as "the first commit, of the commit `<sha>` names and then the commits `git rev-list --topo-order --reverse --ancestry-path <sha>..<resolving commit>` prints, in that order, whose tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id". For E-067 (`--commit 0b9a172e`): 0b9a172e still tags `@prd T-209.2 known-failing E-067`; 6278d0ae un-marks it but its setup inserts the pre-patch `reports` row (REPORTS_ROW); 63b31c9 (PRD 16.1.2) corrects T-209.2 to insert `area`; a722f7e5 rewrites the test with AREA_ROW. The proof commit is 6278d0ae. Run on main 33ec63f plus E-112's record: `prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e` then `prd error replay docs/prd/prd-toolkit E-067`; expected `E-067: T-209.2 fails on 0b9a172e^ and passes on 0b9a172e`; printed `E-067: T-209.2 fails on 0b9a172e: prd-toolkit/tests/prd/test_context_requirements.py`, exit 1; errors.md restored. `git diff --stat 0b9a172e a722f7e5 -- prd-toolkit/scripts .prd-toolkit` prints nothing, and the build suite passed T-209.2 at a722f7e5: the corrected test passes on the fix's code. Root cause: AC-076.1 fixes the proof at the first un-marked commit, so a test case corrected later by a patch (an invalid-requirement fix of the test case, as changing-prds allows) is never the one replayed. Not E-111 (no resolve form for a removal round) and not a recurrence of E-099 (a later entry's test in the same file).
-Resolution: -
+Resolution: T-076.11 [integration], PRD 18.0.0, fixed in aef3f762
 Recurrence of: -
 
-### E-113 A word of digits before a redirection escapes the guard's Bash checks
+### E-113 prd error check reports four findings on commits of main that only rewrite tests in adoption tester rounds and cite entries not yet confirmed
+Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
+Classification: not a defect
+Confirmed: 2026-11-30, "I'll take your recommendations on both questions"
+Touches: FR-252, FR-093
+Evidence: Reported by the AIT-1101 session, 2026-11-29, reproduced on a2a9c96:
+  sh .prd-toolkit/prd error check docs/prd/prd-toolkit a02fa56..HEAD printed, exit 1:
+  errors.md: E-095: commit 6dd070a2 changes code and cites E-095, which was not confirmed at that commit
+  errors.md: E-096: commit 6dd070a2 changes code and cites E-096, which was not confirmed at that commit
+  errors.md: E-097: commit 6dd070a2 changes code and cites E-097, which was not confirmed at that commit
+  errors.md: E-103: commit 2c109dfb changes code and cites E-103, which was not confirmed at that commit
+  6dd070a2 "test(prd): rewrite the four known-failing commands tests from their quoted symptoms"
+  (commands adoption, prd-tester suite round 2; Refs: FR-283, FR-284, FR-288, E-095, E-096, E-097)
+  changes only prd-toolkit/tests/prd/test_commands_context.py and test_commands_status.py.
+  2c109dfb "test(prd): rewrite T-311.4 from its fixed item regex" (prd-grammar adoption;
+  Refs: FR-311, E-103) changes only prd-toolkit/tests/prd/test_prd_grammar_guides.py.
+  Neither commit is a fix: each writes or re-marks a known-failing test for an open entry.
+  Until this is settled, fix PRs check origin/main..HEAD and name the four findings in the PR body (PR #96 did).
+Explanation: What was run: the error check over the reported range on this branch, the same check over a range that starts at the second of the two commits, and, in a scratch copy, the commit hook on a commit that changes only a test and cites an entry nobody has confirmed. What it printed: the four reported findings and exit 1; the later range came out clean; the hook refused the commit, saying the entry is not confirmed and a commit that changes code may cite it only after it is. What the PRD says: once a commit touches anything outside the PRD folder, check and hook both hold that it may cite an entry only after that entry is confirmed; a commit that touches the PRD folder alone may cite an unconfirmed one. Tests sit outside the PRD folder, so the two adoption tester commits broke that rule, and the tools report it as written. Why not a defect and not a code bug: no PRD line exempts a commit that only changes tests, so the code is right by the PRD; whether the PRD is right is your call. The question: when an adoption tester round writes or re-marks a known-failing test for an entry that is still open and unconfirmed, do you want that commit to leave the entry out of its Refs line (the test and its case already name it), or do you want such a commit allowed to cite it? The first keeps the rule: not a defect, the tools stay as they are, and the four findings on main stay for good, so any check range has to start at the second commit or later and name them. The second makes it an invalid requirement: the PRD changes first to exempt a commit that only marks tests known-failing for the entries it cites, then the check and the hook follow, and the four findings disappear from every range once that fix is on main. A plain only-tests exemption would be too wide, because some fixes change nothing but a test and must still wait for confirmation.
+Diagnosis: not a defect: the check and the commit-msg hook both do what the PRD says. Runs on 2fbd9cc: `sh .prd-toolkit/prd error check docs/prd/prd-toolkit a02fa56..HEAD` printed the four reported lines (E-095, E-096, E-097 at 6dd070a2; E-103 at 2c109dfb), exit 1; `sh .prd-toolkit/prd error check docs/prd/prd-toolkit 2c109dfb..HEAD` printed nothing, exit 0 (6dd070a2 is an ancestor of 2c109dfb). Probe in a scratch clone of 2fbd9cc: a one-line change to prd-toolkit/tests/prd/test_prd_grammar_guides.py staged and `sh .prd-toolkit/prd git-hook commit-msg docs/prd/prd-toolkit ../msg.txt` run with the message `Refs: FR-311, E-113` printed `prd-toolkit: E-113 is not confirmed; a commit that changes code may cite it only after prd_error.py confirm`, exit 1. At 6dd070a2 E-095 was `Classification: unclassified` with no Confirmed: line; E-103 had none at 2c109dfb. Root cause: prdlint/errors.py check_findings (about lines 476-486) and prdlint/githook.py commit_msg (line 22) take every path outside the PRD folder as code (trace.outside_prd), test roots included; githook.py has held this rule since e3b6f636 (2026-11-01), and the history does not show why the hook let 6dd070a2 and 2c109dfb through. PRD: no AC of its own states the never-confirmed rule of check (area errors, not started); AC-252.4 states it by reference: "If a commit in the range changes a file outside the PRD folder and cites in its `Refs:` an entry that holds no `Confirmed:` line at that commit because it was reopened, the check command shall print `errors.md: <E-id>: commit <sha8> changes code and cites <E-id>, which was not confirmed at that commit`, `<sha8>` being the first 8 hex digits of the commit SHA, as it does for an entry that was never confirmed, and exit 1." with contracts/cli.yaml check_reopen_findings (FR-252). The hook: AC-093.9 "If no staged path lies inside the Boundary, a staged path lies outside the PRD folder and a `Refs:` item names an errors.md entry with no `Confirmed:` line, the commit-msg hook shall print AC-093.5 problem for that entry ... and exit 1", and the FR-093 Edge cases "a commit that stages only paths inside the PRD folder may cite an unconfirmed entry": the line is drawn at the PRD folder, not at code. adopting-prds/SKILL.md says nothing about what a tester round commit cites in Refs. No PRD line exempts a test-only commit, so this is not a code bug. If the owner wants such commits allowed, it is an invalid requirement in AC-252.4 and AC-093.9 (plus an AC that states the never-confirmed rule itself), and the exemption must be narrower than test roots only: the Code no area covers route fixes a faulty test in a test-only commit, which must still wait for Confirmed:. Closing a range that crosses 6dd070a2 and 2c109dfb: check judges each commit message against the ledger at that commit with the rule of the script that runs, so under a changed rule such a range comes out clean once its branch merges a main whose .prd-toolkit/ carries it; under the rule as it stands the four findings stay, and a range starts at 2c109dfb or later (or origin/main..HEAD) and names them, as CLAUDE.md does for c8f48cf.
+Resolution: not a defect: AC-093.9 and AC-252.4 refuse a commit that changes a file outside the PRD folder and cites an unconfirmed entry, and the FR-093 Edge cases free only a commit that stages paths inside the PRD folder; the owner keeps that rule, so a tester round commit leaves an unconfirmed entry out of Refs, and the four findings on 6dd070a2 and 2c109dfb stay: a check range starts at 2c109dfb or later, or names them
+Recurrence of: -
+
+### E-114 prd lint --list-rules prints one severity per rule, but judged-case and test-refs, listed as error, also emit warn findings
+Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
+Classification: not a defect
+Confirmed: 2026-11-30, "I'll take your recommendations on both questions"
+Touches: FR-003, FR-169
+Evidence: Reported by the AIT-1101 session, 2026-11-29, found while diagnosing E-101 (resolved in PR #104).
+  sh prd-toolkit/scripts/prd lint --list-rules printed, among its lines:
+  judged-case error
+  platform-word warn
+  test-refs error
+  Yet the reading shows prdlint/rules/testcases.py yielding judged-case findings with severity warn,
+  and a test-refs warn for a known-failing case that names no symptom.
+  references/prd-format.md line 276, as fixed for E-101, says prd_lint.py --list-rules prints each
+  rule's severity, so this gap leaves that pointer misleading.
+Explanation: What was run: the lint rule list, and, in a scratch copy, the lint after deleting the symptom line from one known-failing test case. What it printed: the list calls judged-case and test-refs `error` and platform-word `warn`; the lint then printed a `warn: test-refs` finding and exited 0. What the PRD says: the rule list prints the one severity each rule is registered with, and the PRD says outright that judged-case and test-refs are error rules that also report some findings at severity `warn`; the help command prints both as `(error)` as well. Why not a defect: the code and the PRD agree, and the PRD is not silent, so it is not a spec gap either; the nearest other class, invalid requirement, holds only if you want the list to say something else. The question: for a rule like test-refs, whose findings are errors except one kind at severity `warn`, do you want the rule list to keep printing the rule own severity (`test-refs error`), or to show that it can also warn (for example `test-refs error,warn`)? The first keeps it not a defect, and nothing changes. The second makes it an invalid requirement: the lint-cli requirement, its test case and the help requirement change first, then the code; it changes the list output format, which the PRD treated as a breaking change the last time it changed.
+Diagnosis: not a defect: --list-rules prints the one severity each rule is registered with, as the PRD says. Run on 2fbd9cc: `sh prd-toolkit/scripts/prd lint --list-rules` printed 41 lines, among them `judged-case error`, `platform-word warn` and `test-refs error`, exit 0, which is the stdout_exact_lines of T-003.1 word for word. Probe in a scratch clone of 2fbd9cc: line 871 of docs/prd/prd-toolkit/test-cases/change.yaml (the `symptom:` of T-260.10, `known-failing: E-076`) deleted, then `sh prd-toolkit/scripts/prd lint docs/prd/prd-toolkit` printed `docs/prd/prd-toolkit/test-cases/change.yaml:870: warn: test-refs: T-260.10: known-failing E-076 names no symptom; any failure would pass as it`, exit 0. Code: prd_lint.py line 70 prints registry.SEVERITY.get(name, error) for each rule; registry.rule() registers one severity per rule; rules/testcases.py lines 389 and 477 give single findings severity warn. PRD: AC-003.1 "When run with `--list-rules`, the lint command shall print every registered rule as `<name> <severity>`, the severity `error` or `warn`, one per line sorted by name, and exit 0, whether or not a folder argument is given and without reading it." Its Edge cases: "0.8.0 registers 40 rules, `platform-word` the only `warn` one, and 0.8.11 adds the 41st, `practices` (error), with the practices area". AC-158.1 and AC-163.4 require the judged-case and test-refs warn findings; AC-169.1 has `prd_help.py --rule <name>` print `<name> (error)` for judged-case and test-refs; the FR-169 Edge cases: "`judged-case` and `test-refs` are `error` rules, although they also report `warn` findings (AC-158.1, AC-163.4) → AC-169.1". So the PRD defines a rule severity apart from the severity of single findings, and is not silent on it; prd-format.md line 276 ("`prd_lint.py --list-rules` prints each rule's severity") is true in that sense. Related, not a recurrence: E-101 (FR-307) fixed the reference that called platform-word the one warn rule. If the owner wants --list-rules to show the warn findings, AC-003.1, its Edge cases, T-003.1 and AC-169.1 change: an invalid requirement, and a change to the output format.
+Resolution: not a defect: AC-003.1 prints every registered rule as `<name> <severity>`, and the FR-169 Edge cases say `judged-case` and `test-refs` are `error` rules, although they also report `warn` findings (AC-158.1, AC-163.4); the owner keeps that form, so `test-refs error` stands
+Recurrence of: -
+
+### E-115 A word of digits before a redirection escapes the guard's Bash checks
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:354 @e5de196c)
 Classification: unclassified
 Touches: FR-333, FR-334, FR-335, FR-336
@@ -1423,7 +1481,7 @@ Diagnosis: read from the code, not reproduced: When `_check_segment` meets a red
 Resolution: open, intended: A word of digits is skipped as a file descriptor only when it is written against the redirection operator with no space between (2>&1, 2>/dev/null); a word of digits set apart by a space (2026 > /dev/null) is an argument, checked as the command's other arguments are.
 Recurrence of: -
 
-### E-114 A redirection's target is never checked for $, { or a leading ~
+### E-116 A redirection's target is never checked for $, { or a leading ~
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:353 @e5de196c)
 Classification: unclassified
 Touches: FR-333
@@ -1431,7 +1489,7 @@ Diagnosis: read from the code, not reproduced: `_check_segment` refuses a word t
 Resolution: open, intended: A redirection's target that holds $ or {, or starts with ~, is refused with run, as a word outside a redirection is.
 Recurrence of: -
 
-### E-115 A ~ inside a word passes, though the docs say a command containing ~ is blocked
+### E-117 A ~ inside a word passes, though the docs say a command containing ~ is blocked
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:365 @e5de196c)
 Classification: unclassified
 Touches: FR-333
@@ -1439,7 +1497,7 @@ Diagnosis: read from the code, not reproduced: The test `if "$" in t or "{" in t
 Resolution: open, intended: A word that holds ~ anywhere, a redirection's target included, is refused with run, as the tester's skill and prd-format.md say.
 Recurrence of: -
 
-### E-116 A testing.md that is not UTF-8 blocks every call of the tester, reads of the PRD folders included
+### E-118 A testing.md that is not UTF-8 blocks every call of the tester, reads of the PRD folders included
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:201 @e5de196c)
 Classification: unclassified
 Touches: FR-325, FR-326, FR-332
@@ -1447,7 +1505,7 @@ Diagnosis: read from the code, not reproduced: `_load_prds` reads each testing.m
 Resolution: open, intended: A testing.md that cannot be read as UTF-8 is recorded as the problem `<name>/testing.md is not UTF-8`, as a missing one is recorded: its PRD folder stays readable, and the other PRD folders keep their test roots and harness commands.
 Recurrence of: -
 
-### E-117 The raw-text test for prd-tester blocks a session that is not the tester
+### E-119 The raw-text test for prd-tester blocks a session that is not the tester
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:620 @e5de196c)
 Classification: unclassified
 Touches: FR-323, FR-332

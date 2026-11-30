@@ -421,7 +421,7 @@ T-325.9:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-116
+  known-failing: E-118
   symptom: "every run exits 2 with one stderr line that starts `prd-tester guard error: UnicodeDecodeError:` and ends `(blocked)`"
   input:
     setup: [N0, GX]
@@ -994,7 +994,7 @@ T-332.4:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-117
+  known-failing: E-119
   symptom: "the run exits 2 with the one stderr line `prd-tester guard error: python3 is older than 3.9 (blocked)`"
   input:
     setup: [N0]
@@ -1217,7 +1217,7 @@ T-333.8:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-113
+  known-failing: E-115
   symptom: "every run exits 0 with no stderr line: the guard allows the call"
   input:
     setup: [N0]
@@ -1242,7 +1242,7 @@ T-333.9:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-114
+  known-failing: E-116
   symptom: "every run exits 0 with no stderr line: the guard allows the call"
   input:
     setup: [N0]
@@ -1264,7 +1264,7 @@ T-333.10:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-115
+  known-failing: E-117
   symptom: "the run exits 0 with no stderr line: the guard allows the call"
   input:
     setup: [N0]

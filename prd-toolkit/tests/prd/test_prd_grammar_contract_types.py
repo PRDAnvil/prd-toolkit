@@ -78,9 +78,8 @@ def test_custom_section_sentences():
     lacks_flat(text, ["is skipped"])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_custom_example_validator_can_fail():
-    """@prd T-308.6 known-failing E-107"""
+    """@prd T-308.6"""
     text = REF("contract-types.md")
     bad = '`python3 -c "import sys; sys.exit(0)"`'
     # symptom: the file holds `` `python3 -c "import sys; sys.exit(0)"` `` (one space just inside the double

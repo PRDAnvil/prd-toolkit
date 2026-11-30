@@ -44,10 +44,10 @@ Edge cases: the agent type is matched as written, so `prd-tester-extra` and `xpr
   a call from another session costs no git or file read, and no cwd is needed → AC-323.1; a stdin that is not JSON and
   mentions prd-tester is blocked whatever session sent it, since its agent type cannot be read → AC-323.3
 Tests: T-323.1 [integration], T-323.2 [integration], T-323.3 [integration], T-323.4 [integration], T-323.5 [integration]  (test-cases/tester-guard.yaml)
-Traces: cli:prd_tester_guard; E-117
+Traces: cli:prd_tester_guard; E-119
 
 ### FR-324 Find the repository and its PRD folders from the session's working directory
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/scripts/prd_tester_guard.py:149 @e5de196c
   prd-toolkit/scripts/prd_tester_guard.py:177 @e5de196c
   prd-toolkit/scripts/prd_tester_guard.py:185 @e5de196c
@@ -107,7 +107,7 @@ Edge cases: `.` and `../outside` → AC-325.2; `docs/`, which holds the PRD fold
   which lies in it → AC-325.2; text after `Test roots:` that starts with no backticked item → AC-325.3; a testing.md
   that is not UTF-8 → AC-325.6; an item naming the vendored copy → AC-325.5
 Tests: T-325.1 [integration], T-325.2 [integration], T-325.3 [integration], T-325.4 [integration], T-325.5 [integration], T-325.6 [integration], T-325.7 [integration], T-325.8 [integration], T-325.9 [integration]  (test-cases/tester-guard.yaml)
-Traces: cli:prd_tester_guard; FR-025 (lint reads the same Layout line); FR-074 (tester-paths reads the same list); E-116
+Traces: cli:prd_tester_guard; FR-025 (lint reads the same Layout line); FR-074 (tester-paths reads the same list); E-118
 
 ### FR-326 Allow only reads of the PRD folders when no PRD folder yields a test root
 Status: approved
@@ -128,7 +128,7 @@ Tests: T-326.1 [integration], T-326.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-327 Name the allowed folders in a refusal's one stderr line
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/scripts/prd_tester_guard.py:266 @e5de196c
 Acceptance (EARS):
 - AC-327.1 When the guard refuses a call with a verb, it shall print nothing on stdout and exit 2, and it shall print
@@ -145,7 +145,7 @@ Tests: T-327.1 [integration], T-327.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-328 Confine the file tools to the read and write roots
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/scripts/prd_tester_guard.py:587 @e5de196c
   prd-toolkit/scripts/prd_tester_guard.py:278 @e5de196c
 Acceptance (EARS):
@@ -167,7 +167,7 @@ Tests: T-328.1 [integration], T-328.2 [integration], T-328.3 [integration], T-32
 Traces: cli:prd_tester_guard
 
 ### FR-329 Take the scratchpad from the hook input
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/scripts/prd_tester_guard.py:161 @e5de196c
 Acceptance (EARS):
 - AC-329.1 Where a tester's hook input has a `scratchpad_dir` that is a non-empty string, the guard shall take that
@@ -180,7 +180,7 @@ Tests: T-329.1 [integration], T-329.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-330 Let the tester read the vendored packs, and nothing else of .prd-toolkit
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/scripts/prd_tester_guard.py:172 @e5de196c
 Acceptance (EARS):
 - AC-330.1 Where `<root>/.prd-toolkit/packs` is a folder whose resolved path is the path itself (neither
@@ -196,7 +196,7 @@ Tests: T-330.1 [integration], T-330.2 [integration], T-330.3 [integration]  (tes
 Traces: cli:prd_tester_guard
 
 ### FR-331 Let the tester Read its own background run's output
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/scripts/prd_tester_guard.py:245 @e5de196c
   prd-toolkit/scripts/prd_tester_guard.py:166 @e5de196c
 Acceptance (EARS):
@@ -244,7 +244,7 @@ Edge cases: a path that holds the character U+0000 → AC-332.2; another session
   `prd-tester.md` passes under an older python3 → AC-332.3; a testing.md that is not UTF-8 is a recorded problem, not
   an unhandled error → AC-325.6
 Tests: T-332.1 [integration], T-332.2 [integration], T-332.3 [integration], T-332.4 [integration]  (test-cases/tester-guard.yaml)
-Traces: cli:prd_tester_guard; E-117
+Traces: cli:prd_tester_guard; E-119
 
 ### FR-333 Check every segment of a tester's Bash command
 Status: approved
@@ -279,7 +279,7 @@ Edge cases: `$(` inside single quotes is refused → AC-333.1; the Levels row `b
   AC-333.3; one forbidden segment refuses the whole command → AC-333.2; `mkdir tests/a 2026 > /dev/null` makes `2026` an
   operand of `mkdir` → AC-333.6; `ls tests > tests/${HOME:+../src/app.py}` → AC-333.7; `ls tests/a~b` → AC-333.3
 Tests: T-333.1 [integration], T-333.2 [integration], T-333.3 [integration], T-333.4 [integration], T-333.5 [integration], T-333.6 [integration], T-333.7 [integration], T-333.8 [integration], T-333.9 [integration], T-333.10 [integration]  (test-cases/tester-guard.yaml)
-Traces: cli:prd_tester_guard; E-113; E-114; E-115
+Traces: cli:prd_tester_guard; E-115; E-116; E-117
 
 ### FR-334 Allow ls, mkdir and py_compile on paths in the roots
 Status: approved
@@ -379,7 +379,7 @@ Tests: T-336.1 [integration], T-336.2 [integration], T-336.3 [integration]  (tes
 Traces: cli:prd_tester_guard
 
 ### FR-337 The plugin runs the guard before every file and shell tool
-Status: live (since 17.1.0)
+Status: live (since 18.1.0)
 Source: prd-toolkit/hooks/hooks.json:3 @e5de196c
 Acceptance (EARS):
 - AC-337.1 The plugin's `prd-toolkit/hooks/hooks.json` shall hold under `hooks` a `PreToolUse` list of exactly one
