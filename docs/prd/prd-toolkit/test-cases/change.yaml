@@ -1181,8 +1181,6 @@ T-262.11:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-078
-  symptom: "the run exits 0 and prints the one stdout line `approved orders 1.1.0 <sha>`, `<sha>` being the short SHA of the commit it made (AC-263.1)"
   input:
     setup: [R]
     command: python CHANGE approve docs/prd/orders --reply approved --dry-run 'No dry run (unit only)'
