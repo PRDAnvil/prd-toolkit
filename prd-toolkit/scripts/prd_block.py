@@ -314,12 +314,17 @@ def write(tgts: list[Target]) -> list[Path]:
 
 def _replace(real: Path, new: str) -> None:
     real.parent.mkdir(parents=True, exist_ok=True)
+    if real.exists():
+        mode = real.stat().st_mode & 0o7777
+    else:  # mkstemp makes 0o600; a created file takes what the umask gives a new file
+        mask = os.umask(0)
+        os.umask(mask)
+        mode = 0o666 & ~mask
     fd, tmp = tempfile.mkstemp(dir=real.parent, prefix=f".{real.name}.")
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(new.encode("utf-8"))
-        if real.exists():
-            os.chmod(tmp, real.stat().st_mode & 0o7777)
+        os.chmod(tmp, mode)
         os.replace(tmp, real)
     except BaseException:
         if os.path.exists(tmp):
