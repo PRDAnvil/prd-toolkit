@@ -885,8 +885,6 @@ T-260.11:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-077
-  symptom: "prd.md's §14 holds two rows ending `; pending`, `| 1.1.0 | <today> | first; pending | FR-001, AC-001.1 |` and `| 2.0.0 | <today> | second; pending | FR-001, AC-001.1 |`"
   input:
     setup: [G0, GW]
     runs:
