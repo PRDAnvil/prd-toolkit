@@ -42,10 +42,9 @@ def test_t247_5_first_sentence_question(repo, facts):
     assert as_json(facts(repo).first_sentence) == "Does it import files?"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps("N0", "SS9")
 def test_t247_6_comment_inside_line(repo, facts):
-    """@prd T-247.6 known-failing E-071"""
+    """@prd T-247.6"""
     value = as_json(facts(repo).summary)
     if value == "Intro" + " " * 15 + "text":
         raise KnownFailure("the comment's width is left as spaces")
