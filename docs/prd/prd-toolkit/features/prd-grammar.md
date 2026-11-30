@@ -140,7 +140,7 @@ Tests: T-301.1 [integration], T-301.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd/errors.md`
 
 ### FR-302 The template's contract files are empty shapes with markers
-Status: approved
+Status: verified
 Source: prd-toolkit/templates/prd/contracts/errors.yaml:2 @ef6ef52
 Acceptance (EARS):
 - AC-302.1 The template's YAML contracts, each parsed with `yaml.safe_load`, shall be: `errors.yaml` `{}`;
