@@ -1323,7 +1323,7 @@ Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-302
 Explanation: I ran the PRD's regression test for this, T-302.4, with its expected-failure marker off. It failed because the openapi template's comment says x-prd-ids holds FR ids, and never names UJ, NFR or AC ids. The contract-types.md reference allows all four, and its own example lists AC ids. The PRD says the template shall say x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does. The PRD is right and the template is wrong, so this is a code bug.
 Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_template_files.py -k test_openapi_ids_comment --tb=line`. Expected: pass. Printed: `KnownFailure: E-106: not held: ['UJ', 'NFR', 'AC']`. templates/prd/contracts/openapi.yaml:2 reads `# Required content per operation: operationId, x-prd-ids (FR ids), x-error-codes`. contract-types.md:23 allows defined UJ-, FR-, NFR- or AC- ids. AC-302.4: "The template's `contracts/openapi.yaml` shall say that `x-prd-ids` holds UJ, FR, NFR or AC ids, as contract-types.md's openapi section does." Regression T-id: T-302.4, already known-failing E-106.
-Resolution: open, intended: The openapi template's comment says x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does.
+Resolution: T-302.4 [integration], PRD 16.1.2, fixed in 3b3f8fb
 Recurrence of: -
 
 ### E-107 contract-types.md's custom-type example validator can never fail
