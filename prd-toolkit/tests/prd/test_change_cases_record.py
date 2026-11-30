@@ -1,8 +1,6 @@
 """Record a change in the version, §14 and §11 (features/change.md FR-260; test-cases/change.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from change_support import (
     G0, GA, GC, GD, GK, GN, GR, GS, GW, UNDO_GK, KnownFailure, append, case, command, exit_is, given,
     line_becomes, named, one_json_line, stderr_first_line_starts, stderr_is, stdout_is,
@@ -173,10 +171,9 @@ def test_t260_10_ids_cell_holds_a_cited_journey(case):
     assert set(r.lines) & set(case.today("| 1.0.1 | <today> | cite a journey; pending | UJ-01, FR-001 |")), str(r)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given(G0, GW)
 def test_t260_11_rerun_at_another_level_replaces_the_pending_row(case):
-    """@prd T-260.11 known-failing E-077"""
+    """@prd T-260.11"""
     r1 = case.run(RECORD + " --bump minor --change first")
     r2 = case.run(RECORD + " --bump major --change second")
     changelog = rows(prd_lines(case), "## 14. Changelog")
