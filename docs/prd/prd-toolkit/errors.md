@@ -1312,9 +1312,10 @@ Recurrence of: -
 
 ### E-106 The openapi template says x-prd-ids holds FR ids; contract-types.md allows UJ, FR, NFR and AC ids
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/contracts/openapi.yaml:2 @ef6ef52)
-Classification: unclassified
+Classification: code bug
 Touches: FR-302
-Diagnosis: read from the code, not reproduced: The template's comment gives "`x-prd-ids` (FR ids)". The reference it points to, contract-types.md:23, says each item is a defined `UJ-`, `FR-`, `NFR-` or `AC-` id. The reference's own example, contract-types.md:55, lists `FR-002, AC-002.1, AC-002.2`. The template narrows what its reference allows.
+Explanation: I ran the PRD's regression test for this, T-302.4, with its expected-failure marker off. It failed because the openapi template's comment says x-prd-ids holds FR ids, and never names UJ, NFR or AC ids. The contract-types.md reference allows all four, and its own example lists AC ids. The PRD says the template shall say x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does. The PRD is right and the template is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_template_files.py -k test_openapi_ids_comment --tb=line`. Expected: pass. Printed: `KnownFailure: E-106: not held: ['UJ', 'NFR', 'AC']`. templates/prd/contracts/openapi.yaml:2 reads `# Required content per operation: operationId, x-prd-ids (FR ids), x-error-codes`. contract-types.md:23 allows defined UJ-, FR-, NFR- or AC- ids. AC-302.4: "The template's `contracts/openapi.yaml` shall say that `x-prd-ids` holds UJ, FR, NFR or AC ids, as contract-types.md's openapi section does." Regression T-id: T-302.4, already known-failing E-106.
 Resolution: open, intended: The openapi template's comment says x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does.
 Recurrence of: -
 
