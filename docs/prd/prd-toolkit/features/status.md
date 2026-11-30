@@ -282,10 +282,10 @@ Tests: T-236.1 [integration], T-236.2 [integration], T-236.3 [integration], T-23
 Traces: cli:prd_block
 
 ### FR-237 Where each block goes in its file
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:154 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:268 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:300 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:153 @6df0bd4a
+  prd-toolkit/scripts/prd_block.py:270 @6df0bd4a
+  prd-toolkit/scripts/prd_block.py:302 @6df0bd4a
 Acceptance (EARS):
 - AC-237.1 When a target file does not exist or is empty, the block command shall write it as the block followed
   by one newline. A run that writes, or finds nothing to write, prints nothing on stdout and exits 0.
@@ -325,9 +325,9 @@ Tests: T-238.1 [integration], T-238.2 [integration], T-238.3 [integration], T-23
 Traces: cli:prd_block
 
 ### FR-239 Writing through a link, and keeping the mode
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:304 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:313 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:306 @6df0bd4a
+  prd-toolkit/scripts/prd_block.py:315 @6df0bd4a
 Acceptance (EARS):
 - AC-239.1 When a target file is a symbolic link, the block command shall write the file the link points to and
   keep the link.

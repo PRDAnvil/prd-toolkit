@@ -383,9 +383,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-234 | The Matrix part | live | features/status.md | 9.9.0 |
 | FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
-| FR-237 | Where each block goes in its file | approved | features/status.md |  |
+| FR-237 | Where each block goes in its file | verified | features/status.md |  |
 | FR-238 | What counts as a marker | live | features/status.md | 9.9.0 |
-| FR-239 | Writing through a link, and keeping the mode | approved | features/status.md |  |
+| FR-239 | Writing through a link, and keeping the mode | verified | features/status.md |  |
 | FR-240 | The --check option | live | features/status.md | 9.9.0 |
 | FR-241 | The PRD folder's README block | verified | features/status.md |  |
 | FR-242 | The parent README block | verified | features/status.md |  |
