@@ -155,10 +155,9 @@ def test_t262_10_claude_md_with_only_the_managed_block(case):
     assert "CLAUDE.md" in show.lines, str(show)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given(R)
 def test_t262_11_no_dry_run_in_any_letter_case(case):
-    """@prd T-262.11 known-failing E-078"""
+    """@prd T-262.11"""
     before = prd_bytes(case)
     r = case.run(f"{APPROVE} --reply approved --dry-run 'No dry run (unit only)'")
     if r.exit == 0:
