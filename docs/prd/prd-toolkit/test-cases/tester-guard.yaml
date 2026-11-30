@@ -1,0 +1,1717 @@
+# Format: references/prd-format.md, "Test cases". Setup steps GS to GTL and the names GUARD, <READ>, <WRITE>, <RUN>,
+# <NOPRD>: testing.md, Setup steps (tester-guard).
+T-323.1:
+  ac: AC-323.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {agent_type: ~, tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {agent_type: Explore, tool_name: Bash, tool_input: {command: cat src/app.py}}}
+      - {stdin: {agent_type: prd-tester-extra, tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {agent_type: xprd-tester, tool_name: Write, tool_input: {file_path: src/app.py, content: "x\n"}}}
+      - {stdin: {agent_type: 7, tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {agent_type: Explore, cwd: ~, tool_name: WebFetch, tool_input: {url: "https://example.com"}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-323.2:
+  ac: AC-323.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {agent_type: "prd-toolkit:prd-tester", tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {agent_type: "prd-toolkit:prd-tester", tool_name: Read, tool_input: {file_path: tests/test_orders.py}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-323.3:
+  ac: AC-323.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: '{"agent_type": "prd-tester", broken'}
+      - {stdin: "not json"}
+      - {}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester guard error: unreadable hook input (blocked)\n"}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-323.4:
+  ac: AC-323.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: "[1]"}
+      - {stdin: '"text"'}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-323.5:
+  ac: AC-323.5
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    stdin: '{"agent_type": "prd-tester", "tool_name": "Read", "tool_input": {"file_path": "src/%FF%"}, "cwd": "<tmp>", "scratchpad_dir": "<scratch>"}'
+  expect:
+    output: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-324.1:
+  ac: AC-324.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {cwd: ~, tool_name: Read, tool_input: {file_path: tests/test_orders.py}}}
+      - {stdin: {cwd: "", tool_name: Read, tool_input: {file_path: tests/test_orders.py}}}
+      - {stdin: {cwd: 7, tool_name: Read, tool_input: {file_path: tests/test_orders.py}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "prd-tester: hook input has no cwd\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-324.2:
+  ac: AC-324.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>/tests
+    command: GUARD
+    runs:
+      - {stdin: {cwd: <tmp>/tests, tool_name: Read, tool_input: {file_path: ../docs/prd/orders/prd.md}}}
+      - {stdin: {cwd: <tmp>/tests, tool_name: Write, tool_input: {file_path: new_test.py, content: "x\n"}}}
+      - {stdin: {cwd: <tmp>/tests, tool_name: Read, tool_input: {file_path: ../src/app.py}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-324.3:
+  ac: AC-324.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0X in <outside>]
+    cwd: <outside>
+    command: GUARD
+    runs:
+      - {stdin: {cwd: <outside>, tool_name: Read, tool_input: {file_path: docs/prd/orders/prd.md}}}
+      - {stdin: {cwd: <outside>, tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}}
+      - {cwd: <outside>/tests, stdin: {cwd: <outside>/tests, tool_name: Read, tool_input: {file_path: <outside>/docs/prd/orders/prd.md}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only read under: (none)<NOPRD>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-324.4:
+  ac: AC-324.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GC]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/testing.md}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd-tester may only read under: (none)<NOPRD>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-324.5:
+  ac: AC-324.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GY]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Read, tool_input: {file_path: docs/prd/sneaky/prd.md}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-324.6:
+  ac: AC-324.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, G2]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/billing/prd.md}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/billing, <tmp>/docs/prd/orders, <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md is missing)\n"}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-324.7:
+  ac: AC-324.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <outside>
+    command: GUARD
+    runs:
+      - {stdin: {cwd: <outside>, tool_name: Read, tool_input: {file_path: <tmp>/docs/prd/orders/testing.md}}}
+      - {stdin: {cwd: <outside>, tool_name: Bash, tool_input: {command: ls <tmp>/docs/prd/orders}}}
+      - {stdin: {cwd: <outside>, tool_name: Write, tool_input: {file_path: <tmp>/tests/test_new.py, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: (none)<NOPRD>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only run under: (none)<NOPRD>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none)<NOPRD>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.1:
+  ac: AC-325.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests/new_test.py, content: "x\n"}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests/unit/deep/t.py, content: "x\n"}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: src/a.py, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.2:
+  ac: AC-325.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GU]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: sub/tests/t.py, content: "x\n"}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: sub/a.py, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only write under: <scratch>, <tmp>/tests, <tmp>/sub/tests\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.3:
+  ac: AC-325.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GR3]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: docs/guide.md, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only write under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: orders/testing.md test root 'docs/' overlaps a PRD folder; orders/testing.md test root 'docs/prd/orders/tests/' overlaps a PRD folder)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.4:
+  ac: AC-325.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GR2]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md test root '.' is not inside the repo; orders/testing.md test root '../outside' is not inside the repo)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.5:
+  ac: AC-325.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GM]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.6:
+  ac: AC-325.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GR1]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md has no `Test roots:` entries)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.7:
+  ac: AC-325.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, G2]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: pytest tests/unit}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: src/a.py, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only write under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md is missing)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.8:
+  ac: AC-325.5
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GP, GV]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: .prd-toolkit/prd_lint.py, content: "x = 2\n"}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: .prd-toolkit/prd_lint.py}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: src/a.py, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only write under: <scratch>, <tmp>/tests, <tmp>/.prd-toolkit\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-325.9:
+  ac: AC-325.6
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-118
+  symptom: "every run exits 2 with one stderr line that starts `prd-tester guard error: UnicodeDecodeError:` and ends `(blocked)`"
+  input:
+    setup: [N0, GX]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/prd.md}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests/t.py, content: "x\n"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is not UTF-8)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-326.1:
+  ac: AC-326.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GM, GP, GT]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/prd.md}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "*.md", path: docs/prd/orders}}}
+      - {stdin: {tool_name: Grep, tool_input: {pattern: orders, path: docs/prd/orders}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: tests/test_orders.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <scratch>/a.txt}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: .prd-toolkit/packs/service/pack.yaml}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>/b1x9.output}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+      run_4: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-326.2:
+  ac: AC-326.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GM]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: docs/prd/orders/new.md, content: "x\n"}}}
+      - {stdin: {tool_name: Edit, tool_input: {file_path: docs/prd/orders/prd.md, old_string: a, new_string: b}}}
+      - {stdin: {tool_name: NotebookEdit, tool_input: {notebook_path: tests/n.ipynb}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: <scratch>/a.txt, content: "x\n"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls docs/prd/orders}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: grep -rn x docs/prd/orders}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: pytest tests/unit}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "prd-tester may only run under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "prd-tester may only run under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "prd-tester may only run under: (none) (testing.md is missing or has no Test roots: orders/testing.md is missing)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-327.1:
+  ac: AC-327.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GP]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: src/app.py, content: "x\n"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: cat src/app.py}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <scratch>, <tmp>/tests, <tmp>/.prd-toolkit/packs\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-327.2:
+  ac: AC-327.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {scratchpad_dir: "<tmp_path>/a\nb", tool_name: Read, tool_input: {file_path: src/app.py}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp_path>/a b, <tmp>/tests\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-328.1:
+  ac: AC-328.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/prd.md}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tmp>/tests/test_orders.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/../orders/prd.md}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <scratch>/notes.txt}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: tests}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "*.py", path: tests}}}
+      - {stdin: {tool_name: Grep, tool_input: {pattern: orders, path: docs/prd/orders}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-328.2:
+  ac: AC-328.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GS, GL]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: tests-old/secret.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders-old/secret.md}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: tests/../src/app.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/../../../src/app.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: tests/link/app.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: tests/filelink.py}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: /etc/passwd}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: ""}}}
+      - {stdin: {tool_name: Read, tool_input: {}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "**/*.py"}}}
+      - {stdin: {tool_name: Grep, tool_input: {pattern: def, path: src}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-328.3:
+  ac: AC-328.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "../src/*", path: tests}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "<tmp>/src/*", path: tests}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "~/notes/*", path: tests}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "a/../../src/*", path: tests}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-328.4:
+  ac: AC-328.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests/new.py, content: "x\n"}}}
+      - {stdin: {tool_name: Edit, tool_input: {file_path: tests/test_orders.py, old_string: a, new_string: b}}}
+      - {stdin: {tool_name: NotebookEdit, tool_input: {notebook_path: tests/n.ipynb}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: <scratch>/t.py, content: "x\n"}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-328.5:
+  ac: AC-328.5
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GP]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: docs/prd/orders/testing.md, content: "x\n"}}}
+      - {stdin: {tool_name: Edit, tool_input: {file_path: docs/prd/orders/prd.md, old_string: a, new_string: b}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: docs/prd/orders/new.md, content: "x\n"}}}
+      - {stdin: {tool_name: NotebookEdit, tool_input: {notebook_path: src/n.ipynb}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: src/app.py, content: "x\n"}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: .prd-toolkit/packs/service/new.py, content: "x\n"}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: tests-old/a.py, content: "x\n"}}}
+      - {stdin: {tool_name: Edit, tool_input: {}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-329.1:
+  ac: AC-329.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {scratchpad_dir: ../session/scratchpad, tool_name: Write, tool_input: {file_path: <scratch>/t.py, content: "x\n"}}}
+      - {stdin: {scratchpad_dir: ../session/scratchpad, tool_name: Read, tool_input: {file_path: <scratch>/n.txt}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-329.2:
+  ac: AC-329.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {scratchpad_dir: ~, tool_name: Write, tool_input: {file_path: <scratch>/t.py, content: "x\n"}}}
+      - {stdin: {scratchpad_dir: "", tool_name: Write, tool_input: {file_path: <scratch>/t.py, content: "x\n"}}}
+      - {stdin: {scratchpad_dir: /, tool_name: Write, tool_input: {file_path: <scratch>/t.py, content: "x\n"}}}
+      - {stdin: {scratchpad_dir: 7, tool_name: Write, tool_input: {file_path: <scratch>/t.py, content: "x\n"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "prd-tester may only write under: <tmp>/tests\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-330.1:
+  ac: AC-330.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GP]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: .prd-toolkit/packs/service/pack.yaml}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "*.yaml", path: .prd-toolkit/packs/service}}}
+      - {stdin: {tool_name: Grep, tool_input: {pattern: service, path: .prd-toolkit/packs}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls .prd-toolkit/packs}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: grep -rn service .prd-toolkit/packs}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-330.2:
+  ac: AC-330.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GP]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: .prd-toolkit/prd_lint.py}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls .prd-toolkit}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "*", path: .prd-toolkit}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: .prd-toolkit/packs/service/new.py, content: "x\n"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: mkdir .prd-toolkit/packs/service/sub}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls tests > .prd-toolkit/packs/out.txt}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <scratch>, <tmp>/tests, <tmp>/.prd-toolkit/packs\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <scratch>, <tmp>/tests, <tmp>/.prd-toolkit/packs\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <scratch>, <tmp>/tests, <tmp>/.prd-toolkit/packs\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-330.3:
+  ac: AC-330.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GPL]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: .prd-toolkit/packs/service/pack.yaml}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls .prd-toolkit/packs}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-331.1:
+  ac: AC-331.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GT]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>/b1x9.output}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: ../session/tasks/b1x9.output}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-331.2:
+  ac: AC-331.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GT]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>/notes.txt}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>/sub/b1x9.output}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>/l.output}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>}}}
+      - {stdin: {tool_name: Glob, tool_input: {pattern: "*", path: <tasks>}}}
+      - {stdin: {tool_name: Grep, tool_input: {pattern: passed, path: <tasks>}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls <tasks>}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ls <tasks>/b1x9.output}}}
+      - {stdin: {tool_name: Write, tool_input: {file_path: <tasks>/b1x9.output, content: "x\n"}}}
+      - {stdin: {tool_name: Edit, tool_input: {file_path: <tasks>/b1x9.output, old_string: "1", new_string: "2"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-331.3:
+  ac: AC-331.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GTX]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tasks>/b1x9.output}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: <tmp_path>/real/tasks/b1x9.output}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-331.4:
+  ac: AC-331.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Read, tool_input: {file_path: <tasks>/b1x9.output}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-331.5:
+  ac: AC-331.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GTS]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-331.6:
+  ac: AC-331.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GTS, GTL]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid2>/tasks/b1x9.output}}}
+      - {stdin: {scratchpad_dir: ~, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+      - {stdin: {scratchpad_dir: ~, session_id: "", tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+      - {stdin: {scratchpad_dir: ~, session_id: "../x", tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+      - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/notes.txt}}}
+      - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Read, tool_input: {file_path: <tmp_path>/linked/<sid>/tasks/b1x9.output}}}
+      - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Glob, tool_input: {pattern: "*", path: <sessions>/<sid>/tasks}}}
+      - {stdin: {session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_5: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_6: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_7: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-332.1:
+  ac: AC-332.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: WebFetch, tool_input: {url: "https://example.com"}}}
+      - {stdin: {tool_name: Read, tool_input: "x"}}
+      - {stdin: {tool_name: ~, tool_input: {}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester: cannot check tool 'WebFetch'\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester: cannot check tool 'Read'\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd-tester: cannot check tool None\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-332.2:
+  ac: AC-332.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Read, tool_input: {file_path: "tests/a\0b"}}
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_single_line_starts: "prd-tester guard error: ValueError: "
+      stderr_contains: " (blocked)"
+    effects: []
+    errors: []
+    leaks: none
+T-332.3:
+  ac: AC-332.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: uv run --quiet --no-project --python 3.8 python <repo>/prd-toolkit/scripts/prd_tester_guard.py
+    runs:
+      - {stdin: {tool_name: Read, tool_input: {file_path: src/app.py}}}
+      - {stdin: {agent_type: Explore, tool_name: Read, tool_input: {file_path: src/app.py}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester guard error: python3 is older than 3.9 (blocked)\n"}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-332.4:
+  ac: AC-332.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-119
+  symptom: "the run exits 2 with the one stderr line `prd-tester guard error: python3 is older than 3.9 (blocked)`"
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: uv run --quiet --no-project --python 3.8 python <repo>/prd-toolkit/scripts/prd_tester_guard.py
+    stdin: {agent_type: Explore, tool_name: Read, tool_input: {file_path: prd-toolkit/agents/prd-tester.md}}
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-333.1:
+  ac: AC-333.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests $(cat src/app.py)"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls `cat src/app.py`"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls <(cat src/app.py)"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests >(cat)"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "echo '$(x)'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: ""}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "   "}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: 7}}}
+      - {stdin: {tool_name: Bash, tool_input: {}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.2:
+  ac: AC-333.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir -p tests/a && ls tests/a; pytest tests/unit | ls tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests\nls docs/prd/orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests || ls docs/prd/orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests & ls docs/prd/orders"}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-333.3:
+  ac: AC-333.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit && cat src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests || cat src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests; cat src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests | cat src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests\ncat src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests & cat src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests |& cat src/app.py"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.4:
+  ac: AC-333.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls 'unterminated"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests/\x01"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests && (cat src/app.py)"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests <<EOF"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests <<< x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests &> tests/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls $HOME"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests/{a,b}"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls ~"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "cd tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "env ls tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "sh -c 'ls tests'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "bash -c 'ls tests'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "zsh x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "eval ls tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "exec ls tests"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.5:
+  ac: AC-333.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GB]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "bash run.sh"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-333.6:
+  ac: AC-333.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > tests/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests >> tests/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests >| tests/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > /dev/null"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests < /dev/null"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests 2>&1"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests 2>/dev/null"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests < docs/prd/orders/prd.md"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > src/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests >> src/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > docs/prd/orders/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > tests/o*.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > 'tests/o*.txt'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests < src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests >"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+      run_4: {exit: 0, stdout: "", stderr: ""}
+      run_5: {exit: 0, stdout: "", stderr: ""}
+      run_6: {exit: 0, stdout: "", stderr: ""}
+      run_7: {exit: 0, stdout: "", stderr: ""}
+      run_8: {exit: 0, stdout: "", stderr: ""}
+      run_9: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_14: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_15: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.7:
+  ac: AC-333.5
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "cat tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "head tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "find tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "python3 tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "egrep x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "/usr/bin/grep x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "GREP_OPTIONS=-R grep x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "TEST_ENV=ci pytest tests/unit"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "echo hi"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.8:
+  ac: AC-333.6
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-115
+  symptom: "every run exits 0 with no stderr line: the guard allows the call"
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir tests/a 2026 > /dev/null"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python -m py_compile tests/a.py 2026 > /dev/null"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x tests 2026 > tests/out.txt"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.9:
+  ac: AC-333.7
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-116
+  symptom: "every run exits 0 with no stderr line: the guard allows the call"
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > tests/${HOME:+../src/app.py}"}}}
+      - {stdin: {cwd: <tmp>/tests, tool_name: Bash, tool_input: {command: "ls . > ~/notes"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.10:
+  ac: AC-333.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-117
+  symptom: "the run exits 0 with no stderr line: the guard allows the call"
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    stdin: {tool_name: Bash, tool_input: {command: "ls tests/a~b"}}
+  expect:
+    output: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-334.1:
+  ac: AC-334.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests docs/prd/orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls -la tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls -- tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls <scratch>"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir -p tests/new"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir <scratch>/d"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python -m py_compile tests/a.py <scratch>/b.py"}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-334.2:
+  ac: AC-334.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls -la"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests/../src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls 'tests/*'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests/l?nk"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir src/x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir -p"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir docs/prd/orders/y"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "mkdir 'tests/[a]'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python -m py_compile src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python -m py_compile"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python -m py_compile docs/prd/orders/a.py"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-335.1:
+  ac: AC-335.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/judged"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit_other"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-335.2:
+  ac: AC-335.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GH]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "python3 tools/run.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only run under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md has no `Test roots:` entries)\n"}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-335.3:
+  ac: AC-335.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit tests/test_orders.py::test_x -x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -k 'not slow' -q -x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -k 'not slow*'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -m smoke"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -vk x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -n auto"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -n3"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --numprocesses=2"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -p no:cacheprovider"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --tb=short"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --tb short"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --maxfail 2"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --lf"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -rA"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --junitxml=tests/out.xml"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --basetemp=<scratch>/bt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -o cache_dir=tests/.cache"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -o console_output_style=classic"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -c tests/pytest.ini"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit 'tests/test_orders.py::test_x[1]'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -- tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit tests/../tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit > tests/out.txt"}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-335.4:
+  ac: AC-335.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -k s*"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit tests/*.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -k ^slow"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -k x#"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit src -k s?"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in s*)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in tests/*.py)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in ^slow)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in x#)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in s?)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-335.5:
+  ac: AC-335.4
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --pyargs prdlint"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --doctest-modules"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --doctest-glob=x.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --rootdir=.."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --confcutdir tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -p xdist"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -vpxdist"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -o addopts=-v"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -o ' ADDOPTS=-v'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --override-ini=addopts=-v"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -o=addopts=-v"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -n many"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --numprocesses=many"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -k"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --maxfail"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --pyargs is refused after a harness command)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --doctest-modules is refused after a harness command)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --doctest-glob is refused after a harness command)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --rootdir is refused after a harness command)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --confcutdir is refused after a harness command)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -p xdist is refused after a harness command)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -p xdist is refused after a harness command)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -o addopts is refused after a harness command)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -o addopts is refused after a harness command)\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --override-ini addopts is refused after a harness command)\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -o addopts is refused after a harness command)\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -n many is refused after a harness command)\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --numprocesses many is refused after a harness command)\n"}
+      run_14: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: -k is refused after a harness command)\n"}
+      run_15: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: --maxfail is refused after a harness command)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-335.6:
+  ac: AC-335.5
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit ."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit .."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit tests/../src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit src/app.py::test_x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit /etc/passwd"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --junitxml=src/out.xml"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --junitxml src/out.xml"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --basetemp=src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -c src/pytest.ini"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -csrc/x.ini"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --ignore src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -o cache_dir=src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -vo cache_dir=src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --lf=src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -- src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit '--x /../src'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit -"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit --tx popen//python=python3"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: . is not under a test root)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: .. is not under a test root)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: tests/../src/app.py is not under a test root)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src/app.py::test_x is not under a test root)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: /etc/passwd is not under a test root)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src/out.xml is not under a test root)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src/out.xml is not under a test root)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src/pytest.ini is not under a test root)\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src/x.ini is not under a test root)\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_14: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_15: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_16: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src is not under a test root)\n"}
+      run_17: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: --x /../src is not under a test root)\n"}
+      run_18: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: - is not under a test root)\n"}
+      run_19: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: popen//python=python3 is not under a test root)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-335.7:
+  ac: AC-335.6
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GU]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run --directory sub pytest tests tests/test_a.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run --directory sub pytest tests --junitxml=tests/out.xml"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run --directory sub pytest tests ../tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run --directory sub pytest tests sub/tests/test_a.py"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+      run_4: {exit: 0, stdout: "", stderr: ""}
+      run_5: {exit: 2, stdout: "", stderr: "prd-tester may only write under: <scratch>, <tmp>/tests, <tmp>/sub/tests (prd_tester_guard: sub/tests/test_a.py is not under a test root)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-336.1:
+  ac: AC-336.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn orders tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -r -n orders tests docs/prd/orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn --include='*.py' orders tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn --include=*.py --exclude='*_support.py' orders tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn -e orders tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rne orders tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -e orders -e import tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -e'orders' tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -f tests/test_orders.py docs/prd/orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rlLciwxvoqsHhEF x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -m 3 -A 2 -B1 -C4 x tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn 'orders[0-9]' tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep 'a^b' tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn -- -x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep - tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x <scratch>"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x tests > tests/out.txt"}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-336.2:
+  ac: AC-336.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -R x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rR x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep --recursive x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep --dereference-recursive x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep --exclude-dir=x y tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep --include *.py x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -P x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rZ x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -D read x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x tests -n"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep x -- tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn s* tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -e s* tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -m s* x tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep a# tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -m"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -e"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-336.3:
+  ac: AC-336.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GS, GL]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -e x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep x tests src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep x 'tests/*.py'"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep x tests/*.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x tests/../src"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x tests/link"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -f src/app.py tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep x -"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x /etc"}}}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-337.1:
+  ac: AC-337.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <repo>
+    command: python -c "import json, sys; print(json.dumps(json.load(open(sys.argv[1], encoding='utf-8'))))" prd-toolkit/hooks/hooks.json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        hooks.PreToolUse:
+          - matcher: Read|Glob|Grep|Write|Edit|NotebookEdit|Bash
+            hooks:
+              - {type: command, command: 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/prd_tester_guard.py"'}
+    effects: []
+    errors: []
+    leaks: none

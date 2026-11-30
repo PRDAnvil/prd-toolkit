@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 18.0.0
+version: 18.1.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-11-30
@@ -469,6 +469,21 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
 | FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
 | FR-322 | Resolve, replay and check a fix proven by trace | verified | features/error-replay.md |  |
+| FR-323 | Check only the prd-tester's calls | approved | features/tester-guard.md |  |
+| FR-324 | Find the repository and its PRD folders from the session's working directory | live | features/tester-guard.md | 18.1.0 |
+| FR-325 | Read each PRD folder's test roots from its testing.md | approved | features/tester-guard.md |  |
+| FR-326 | Allow only reads of the PRD folders when no PRD folder yields a test root | approved | features/tester-guard.md |  |
+| FR-327 | Name the allowed folders in a refusal's one stderr line | live | features/tester-guard.md | 18.1.0 |
+| FR-328 | Confine the file tools to the read and write roots | live | features/tester-guard.md | 18.1.0 |
+| FR-329 | Take the scratchpad from the hook input | live | features/tester-guard.md | 18.1.0 |
+| FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | live | features/tester-guard.md | 18.1.0 |
+| FR-331 | Let the tester Read its own background run's output | live | features/tester-guard.md | 18.1.0 |
+| FR-332 | Fail closed for the tester | approved | features/tester-guard.md |  |
+| FR-333 | Check every segment of a tester's Bash command | approved | features/tester-guard.md |  |
+| FR-334 | Allow ls, mkdir and py_compile on paths in the roots | approved | features/tester-guard.md |  |
+| FR-335 | Allow a Levels harness command, with the arguments added after it checked | approved | features/tester-guard.md |  |
+| FR-336 | Allow a checked grep on readable files | approved | features/tester-guard.md |  |
+| FR-337 | The plugin runs the guard before every file and shell tool | live | features/tester-guard.md | 18.1.0 |
 
 ## 12. Assumptions index
 
@@ -552,3 +567,4 @@ None.
 | 17.0.0 | 2026-11-29 | spec gap E-111 (error-replay): a fifth Resolution form, the trace fix (trace, PRD X.Y.Z, fixed in sha), closes a code bug that a removal round fixed; prd error resolve --trace --commit sha --version X.Y.Z writes it only when trace prints a stale citation on sha^ and passes on sha and the commit changes only paths under a test root, prd error replay makes the same two trace runs, and prd error check reads it with no run; the no-form finding now says five forms; dry run T-078.3, T-078.26, T-081.6, T-322.1 to T-322.21, 0 open questions, 0 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, AC-078.2, AC-078.7, AC-081.2, AC-322.1, AC-322.2, AC-322.3, AC-322.4, AC-322.5, AC-322.6, AC-322.7, AC-322.8, AC-322.9, AC-322.10, AC-322.11, AC-322.12, T-078.3, T-078.26, T-081.6, T-322.1, T-322.2, T-322.3, T-322.4, T-322.5, T-322.6, T-322.7, T-322.8, T-322.9, T-322.10, T-322.11, T-322.12, T-322.13, T-322.14, T-322.15, T-322.16, T-322.17, T-322.18, T-322.19, T-322.20, T-322.21 |
 | 17.0.1 | 2026-11-29 | regression test for E-078, E-079: FR-262 returns to approved so the --fixes builds can fix approve, whose cases T-262.11 and T-262.12 already carry known-failing: E-078 and E-079; patch because no AC, case or contract changes; dry run T-262.11, T-262.12, 0 open questions, 1 dismissed by quote | FR-262 |
 | 18.0.0 | 2026-11-30 | invalid requirement E-112 (error-replay): a later commit that cites the entry in its Refs line and corrects the test case of the T-id, other than its known-failing and symptom keys, moves the proof commit of a replay with a T-id to the first commit after the last such correction that rewrites a test citing the T-id, un-marked, so the corrected test is the one replayed; with no such correction, or no rewrite after it, the proof commit is the first un-marked one, as before; dry run T-076.11, T-076.12, T-076.13, T-076.14, 0 open questions, 0 dismissed by quote (two rounds: a step name RRW defined twice, an Edge cases arrow and a fixture comment fixed after the first; the second clean) | FR-076, T-076.11, T-076.12, T-076.13, T-076.14 |
+| 18.1.0 | 2026-11-30 | tester-guard area adopted; suite T-323.1 to T-337.1 pass (63), T-325.9 known-failing E-118, T-332.4 known-failing E-119, T-333.8 known-failing E-115, T-333.9 known-failing E-116, T-333.10 known-failing E-117; dry run T-323.1, T-325.2, T-326.2, T-327.2, T-330.3, T-331.3, T-331.6, T-333.8, T-334.2, T-336.2, 0 open questions | FR-323, FR-324, FR-325, FR-326, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-334, FR-335, FR-336, FR-337, AC-323.1, AC-323.2, AC-323.3, AC-323.4, AC-323.5, AC-324.1, AC-324.2, AC-324.3, AC-324.4, AC-325.1, AC-325.2, AC-325.3, AC-325.4, AC-325.5, AC-325.6, AC-326.1, AC-326.2, AC-327.1, AC-327.2, AC-328.1, AC-328.2, AC-328.3, AC-328.4, AC-328.5, AC-329.1, AC-329.2, AC-330.1, AC-330.2, AC-330.3, AC-331.1, AC-331.2, AC-331.3, AC-331.4, AC-332.1, AC-332.2, AC-332.3, AC-333.1, AC-333.2, AC-333.3, AC-333.4, AC-333.5, AC-333.6, AC-333.7, AC-334.1, AC-334.2, AC-335.1, AC-335.2, AC-335.3, AC-335.4, AC-335.5, AC-335.6, AC-336.1, AC-336.2, AC-336.3, AC-337.1, T-323.1, T-323.2, T-323.3, T-323.4, T-323.5, T-324.1, T-324.2, T-324.3, T-324.4, T-324.5, T-324.6, T-324.7, T-325.1, T-325.2, T-325.3, T-325.4, T-325.5, T-325.6, T-325.7, T-325.8, T-325.9, T-326.1, T-326.2, T-327.1, T-327.2, T-328.1, T-328.2, T-328.3, T-328.4, T-328.5, T-329.1, T-329.2, T-330.1, T-330.2, T-330.3, T-331.1, T-331.2, T-331.3, T-331.4, T-331.5, T-331.6, T-332.1, T-332.2, T-332.3, T-332.4, T-333.1, T-333.2, T-333.3, T-333.4, T-333.5, T-333.6, T-333.7, T-333.8, T-333.9, T-333.10, T-334.1, T-334.2, T-335.1, T-335.2, T-335.3, T-335.4, T-335.5, T-335.6, T-335.7, T-336.1, T-336.2, T-336.3, T-337.1 |

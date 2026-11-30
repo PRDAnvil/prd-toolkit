@@ -804,6 +804,43 @@ prd_edit_hook:
   exit_codes:
     0: "every run with post or stop, whatever it printed (FR-278, FR-279)"
     2: "no argument, or one other than post and stop (FR-280)"
+prd_tester_guard:
+  # The Claude Code PreToolUse hook prd-toolkit/scripts/prd_tester_guard.py, run from the plugin only, never vendored and no command of the prd dispatcher (tester-guard, FR-323 to FR-337).
+  invocation: "python3 prd-toolkit/scripts/prd_tester_guard.py, with Claude Code's PreToolUse hook input, one JSON object, on stdin; wired in prd-toolkit/hooks/hooks.json as PreToolUse, matcher Read|Glob|Grep|Write|Edit|NotebookEdit|Bash, no timeout (FR-337)"
+  input:
+    agent_type: "prd-tester, or a string ending in :prd-tester, makes the call a tester's; any other value, or none, exits 0 (FR-323)"
+    cwd: "the session's working directory: the root is git rev-parse --show-toplevel run there, else the folder itself; relative paths resolve from it (FR-324)"
+    tool_name: "Read, Glob, Grep, Write, Edit, NotebookEdit or Bash (FR-332)"
+    tool_input: "file_path (Read, Write, Edit), notebook_path (NotebookEdit), path (Glob, Grep), pattern (Glob), command (Bash) (FR-328, FR-333)"
+    scratchpad_dir: "the session's scratchpad, a read and write root; the tasks folder beside it holds background output (FR-329, FR-331)"
+    session_id: "with no scratchpad_dir, names the folder <session id>/tasks of background output (FR-331)"
+  reads:
+    prd_folders: "<root>/docs/prd/<name>/ holding prd.md (FR-324)"
+    testing_md: "each PRD folder's testing.md: the Harness Layout Test roots and the Levels Harness command cells (FR-325, FR-335)"
+    packs: "<root>/.prd-toolkit/packs/ (FR-330)"
+  harness_options:
+    path: "-c, --config-file, --basetemp, --junitxml, --junit-xml, --log-file, --ignore, --ignore-glob, --deselect; and an -o/--override-ini key holding dir, path or file (FR-335)"
+    count: "-n, --numprocesses, --maxprocesses: auto or a whole number (FR-335)"
+    text: "-k, -m, -r, --report-chars, -W, --pythonwarnings, --tb, --maxfail, --durations, --durations-min, --max-warnings, --capture, --show-capture, --color, --code-highlight, --import-mode, --verbosity, --lfnf, --last-failed-no-failures, --junit-prefix, --junitprefix, --assert, --log-level, --log-format, --log-date-format, --log-cli-level, --log-cli-format, --log-cli-date-format, --log-file-mode, --log-file-level, --log-file-format, --log-file-date-format, --log-auto-indent, --log-disable, --dist, --max-worker-restart (FR-335)"
+    plugin: "-p: only -p no:<name> passes (FR-335)"
+    ini: "-o, --override-ini: key=value; the key addopts is refused (FR-335)"
+    refused: "--pyargs, --doctest-modules, --doctest-glob, --rootdir, --confcutdir (FR-335)"
+  grep_options:
+    flags: "-r -n -l -L -c -i -w -x -v -o -q -s -H -h -E -F (FR-336)"
+    value: "-e, -f, -m, -A, -B, -C (FR-336)"
+    glob: "--include=<glob>, --exclude=<glob> (FR-336)"
+  output:
+    refusal: "stderr: prd-tester may only <read|write|run> under: <roots joined by ', ' | (none)>[ (testing.md is missing or has no Test roots: <problems joined by '; '>)][ (prd_tester_guard: <reason>)] (FR-327)"
+    problem: "<name>/testing.md is missing | <name>/testing.md has no `Test roots:` entries | <name>/testing.md test root '<item>' is not inside the repo | <name>/testing.md test root '<item>' overlaps a PRD folder | no docs/prd/*/ folder (FR-324, FR-325)"
+    reason: "<word> is not under a test root | <option> is refused after a harness command | unquoted glob in <word> (FR-335)"
+    no_cwd: "stderr: prd-tester: hook input has no cwd (FR-324)"
+    unknown_tool: "stderr: prd-tester: cannot check tool <tool_name as Python repr> (FR-332)"
+    unreadable: "stderr: prd-tester guard error: unreadable hook input (blocked) (FR-323)"
+    crash: "stderr: prd-tester guard error: <exception type>: <message, white space collapsed> (blocked) (FR-332)"
+    old_python: "stderr: prd-tester guard error: python3 is older than 3.9 (blocked) (FR-332)"
+  exit_codes:
+    0: "the call is allowed, or the input is not a tester's (FR-323)"
+    2: "the call is refused, or a tester's input cannot be checked (FR-323 to FR-336)"
 site_docs:
   # The repository script scripts/site_docs.py (area site-docs): it writes the docs site's reference pages into a
   # PRDAnvil/prdanvil_com checkout. It is not shipped in the plugin, not vendored and no command of the prd dispatcher.
