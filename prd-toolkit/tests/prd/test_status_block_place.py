@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import os
 
-import pytest
-
 from status_support import (  # noqa: F401 (H and repo are fixtures)
     CLAUDE_BASE, H, README_BASE, KnownFailure, absent, block, parent_p, repo, rtmp, snapshot, steps, write_files,
 )
@@ -166,10 +164,9 @@ def test_t239_2_mode_kept(repo):
     assert readme.stat().st_mode & 0o7777 == 0o640
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps("N0")
 def test_t239_3_mode_from_umask(repo):
-    """@prd T-239.3 known-failing E-070"""
+    """@prd T-239.3"""
     claude = repo / "CLAUDE.md"
     assert absent(claude)
     old = os.umask(0o022)

@@ -232,11 +232,11 @@ Tests: T-234.1 [integration], T-234.2 [integration], T-234.3 [integration], T-23
 Traces: cli:prd_status; FR-090
 
 ### FR-235 The CLAUDE.md block
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:110 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:111 @cc54c2a6
   prd-toolkit/templates/claude-block.md:1 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:74 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:84 @3a70ba0
+  prd-toolkit/scripts/prd_block.py:75 @cc54c2a6
+  prd-toolkit/scripts/prd_block.py:85 @cc54c2a6
 Acceptance (EARS):
 - AC-235.1 When run on a PRD folder, the block command shall write in `CLAUDE.md` the block of 26 lines that test
   case T-235.1 gives, from the start marker to the end marker, filled in as follows:
@@ -282,10 +282,10 @@ Tests: T-236.1 [integration], T-236.2 [integration], T-236.3 [integration], T-23
 Traces: cli:prd_block
 
 ### FR-237 Where each block goes in its file
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:154 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:268 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:300 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:153 @6df0bd4a
+  prd-toolkit/scripts/prd_block.py:270 @6df0bd4a
+  prd-toolkit/scripts/prd_block.py:302 @6df0bd4a
 Acceptance (EARS):
 - AC-237.1 When a target file does not exist or is empty, the block command shall write it as the block followed
   by one newline. A run that writes, or finds nothing to write, prints nothing on stdout and exits 0.
@@ -325,9 +325,9 @@ Tests: T-238.1 [integration], T-238.2 [integration], T-238.3 [integration], T-23
 Traces: cli:prd_block
 
 ### FR-239 Writing through a link, and keeping the mode
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:304 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:313 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:306 @6df0bd4a
+  prd-toolkit/scripts/prd_block.py:315 @6df0bd4a
 Acceptance (EARS):
 - AC-239.1 When a target file is a symbolic link, the block command shall write the file the link points to and
   keep the link.
@@ -357,8 +357,8 @@ Tests: T-240.1 [integration], T-240.2 [integration], T-240.3 [integration], T-24
 Traces: cli:prd_block; FR-111
 
 ### FR-241 The PRD folder's README block
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:217 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:219 @cc54c2a6
   prd-toolkit/templates/readme-prd.md:1 @3a70ba0
 Acceptance (EARS):
 - AC-241.1 When run, the block command shall write in the PRD folder's `README.md` the block that test case
@@ -397,9 +397,9 @@ Tests: T-241.1 [integration], T-241.2 [integration], T-241.3 [integration], T-24
 Traces: cli:prd_block; FR-015; FR-247
 
 ### FR-242 The parent README block
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:242 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:274 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:244 @cc54c2a6
+  prd-toolkit/scripts/prd_block.py:276 @cc54c2a6
   prd-toolkit/templates/readme-prds.md:1 @3a70ba0
 Acceptance (EARS):
 - AC-242.1 Where the PRD folder's parent is named `prd`, the block command shall write in the parent's `README.md`
@@ -464,9 +464,9 @@ Tests: T-245.1 [integration], T-245.2 [integration], T-245.3 [integration]  (tes
 Traces: cli:prd_block
 
 ### FR-246 Which CLAUDE.md it writes
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:351 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:268 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:358 @cceb9cbf
+  prd-toolkit/scripts/prd_block.py:270 @19c9d1c5
 Acceptance (EARS):
 - AC-246.1 When run without `--claude-md` on a PRD folder inside a git checkout, the block command shall write the
   block in `CLAUDE.md` at the checkout's root, whatever the working directory, the block naming the PRD folder's
@@ -483,7 +483,7 @@ Tests: T-246.1 [integration], T-246.2 [integration], T-246.3 [integration]  (tes
 Traces: cli:prd_block
 
 ### FR-247 §2's summary paragraph and first sentence
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/overview.py:77 @3a70ba0
   prd-toolkit/scripts/prdlint/overview.py:44 @3a70ba0
 Acceptance (EARS):

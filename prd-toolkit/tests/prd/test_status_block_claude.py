@@ -1,8 +1,6 @@
 """The CLAUDE.md block and its change line (FR-235, FR-236; test-cases/status.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from status_support import CLAUDE_BASE, KnownFailure, assert_lines_in_order, block, file_lines, repo, steps  # noqa: F401
 
 GAP = "- Gap rule: if the PRD is silent on what you need, stop and raise it with"
@@ -43,10 +41,9 @@ def test_t235_4_adopted_none_yet(repo):
     assert_lines_in_order(_run(repo), ["Adopted areas: none yet", "<!-- prd-toolkit:end -->"])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps("N0", "SR8")
 def test_t235_5_placeholder_in_value(repo):
-    """@prd T-235.5 known-failing E-069"""
+    """@prd T-235.5"""
     r = block(repo, "python BLOCK docs/prd/orders")
     claude = repo / "CLAUDE.md"
     if claude.exists() and \
