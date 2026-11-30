@@ -1313,7 +1313,7 @@ Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
 Explanation: I ran the PRD's regression test for this, T-312.6, with its expected-failure marker off. It failed because test-levels.md's emphasis table still calls a code: target unit level only, while prd-format.md sets no level limit and this PRD's own integration cases target code: paths and lint clean. The PRD says test-levels.md shall set no level limit on a code: target. The PRD is right and the reference is wrong, so this is a code bug.
 Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_code_target_limit --tb=line`. Expected: pass. Printed: `KnownFailure: E-105: found in flat(text) what must be absent: ['unit level only']`. test-levels.md:36 reads `| unit | target: code:<function> (unit level only); …`. test-cases/commands.yaml T-281.1 is `level: integration` with `target: code:prd-toolkit/commands`, and `.prd-toolkit/prd lint docs/prd/prd-toolkit` exits 0. AC-312.6: "The file test-levels.md shall set no level limit on a `code:` target, as prd-format.md sets none." Regression T-id: T-312.6, already known-failing E-105.
-Resolution: open, intended: test-levels.md puts no level limit on code: targets, matching prd-format.md and this PRD's own integration cases.
+Resolution: T-312.6 [integration], PRD 16.1.2, fixed in 2e44d4d
 Recurrence of: -
 
 ### E-106 The openapi template says x-prd-ids holds FR ids; contract-types.md allows UJ, FR, NFR and AC ids
