@@ -178,9 +178,8 @@ def test_references_count_eight_sufficiency_elements():
     check_known(expect, symptom, "E-104")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_test_levels_no_code_target_limit():
-    """@prd T-312.6 known-failing E-105"""
+    """@prd T-312.6"""
     text = REF("test-levels.md")
     # symptom: flat(REF(test-levels.md)) holds `` `target: code:<function>` (unit level only) `` (one space just
     # inside the double backticks dropped)
