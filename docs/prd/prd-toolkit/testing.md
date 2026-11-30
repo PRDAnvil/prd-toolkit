@@ -367,14 +367,14 @@ The tester-guard cases (`test-cases/tester-guard.yaml`) build their state with t
 
 - **Paths.** `<tmp_path>` is the test's tmp_path. `<tmp>` is `<tmp_path>/repo`, the root of the scratch repository. `<scratch>` is `<tmp_path>/session/scratchpad` and `<tasks>` is `<tmp_path>/session/tasks`, where Claude Code keeps a session's scratchpad and its background tasks' output. `<sessions>` is `<tmp_path>/sessions`. `<outside>` is `<tmp_path>/outside`, a folder in no git checkout.
 - **Before the first step.** The test creates `<tmp>`, `<scratch>` and `<outside>`, but not `<tasks>`, which only step GT makes. It then runs `git rev-parse --show-toplevel` with `<outside>` as the working directory, and ends the test as an error, not a failure, when that exits 0.
-- **Resolved paths.** Each of these paths is written resolved (`Path.resolve()`, so `/var` is `/private/var` on macOS) wherever a case writes it, an expected stderr line included.
+- **Resolved paths.** `<tmp_path>` is resolved once, before any step runs (`Path.resolve()`, so `/var` is `/private/var` on macOS), and every other name above is that resolved path joined with its parts, never resolved again: a name a step makes a symbolic link (`<tasks>` after GTX) still names the link. Each name is written so wherever a case writes it, an expected stderr line included.
 - **Borrowed steps.** A status-next step runs with `<tmp>` as its `tmp`, except that "N0X in `<outside>`" runs N0X with `<outside>` as its `tmp`. A relative path in a step is relative to `<tmp>`, and `testing.md` means `<tmp>/docs/prd/orders/testing.md`.
 - **Session ids.** `<sid>` and `<sid2>` are two session ids the test makes for the case, each `uuid.uuid4().hex`.
 - **Commands.** `GUARD` in a command stands for `python <repo>/prd-toolkit/scripts/prd_tester_guard.py`, where `<repo>` is the repository root, found as for the release cases. A command is split into words with `shlex.split` and run with no shell, its first word `python` replaced by the test's own interpreter (`sys.executable`). A run mapping with no `command:` runs the case's `command:`, and one with no `cwd:` runs in the case's `cwd:`.
 - **Environment.** Every run, and every command of a step, uses the Subprocess environment (Harness) minus `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE` and `GIT_COMMON_DIR`.
 - **A `stdin:` mapping** is completed before it is written:
   1. Each of the keys `agent_type: prd-tester`, `hook_event_name: PreToolUse`, `cwd: <tmp>` and `scratchpad_dir: <scratch>` that the mapping does not hold is added.
-  2. A key whose value is YAML null (`~`) is removed, so `cwd: ~` sends no cwd and `agent_type: ~` sends no agent type.
+  2. A key whose value is YAML null (`~`) is removed, at any depth, so `cwd: ~` sends no cwd and `agent_type: ~` sends no agent type.
   3. Every name above is replaced in every string value, at any depth. The YAML escapes `\n`, `\0` and `\x01` give a newline, U+0000 and U+0001.
   4. The mapping is written as its `json.dumps`.
 - **A `stdin:` string** is written as UTF-8 with the names replaced, except that each `%FF%` in it is written as the one byte 0xff. It is not completed.
