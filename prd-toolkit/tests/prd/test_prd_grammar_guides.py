@@ -105,9 +105,8 @@ def test_quality_checklist_practices():
     ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_quality_checklist_every_item_a_question():
-    """@prd T-311.4 known-failing E-103"""
+    """@prd T-311.4"""
     text = REF("quality-checklist.md")
     # symptom: the file holds the line `- [ ] The Leaks slot says how a failure's traceback is kept free of test
     # values.` (checked as a substring of the file, as testing.md's prd-grammar paragraph says)
