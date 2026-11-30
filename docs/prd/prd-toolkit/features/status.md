@@ -464,9 +464,9 @@ Tests: T-245.1 [integration], T-245.2 [integration], T-245.3 [integration]  (tes
 Traces: cli:prd_block
 
 ### FR-246 Which CLAUDE.md it writes
-Status: approved
-Source: prd-toolkit/scripts/prd_block.py:351 @3a70ba0
-  prd-toolkit/scripts/prd_block.py:268 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prd_block.py:358 @cceb9cbf
+  prd-toolkit/scripts/prd_block.py:270 @19c9d1c5
 Acceptance (EARS):
 - AC-246.1 When run without `--claude-md` on a PRD folder inside a git checkout, the block command shall write the
   block in `CLAUDE.md` at the checkout's root, whatever the working directory, the block naming the PRD folder's
