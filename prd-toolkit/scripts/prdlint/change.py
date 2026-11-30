@@ -707,7 +707,7 @@ def _write_prd_md(path: Path, version: str, today: str, row: str, index_rows: li
     if log is None:
         raise ChangeError("§14 has no changelog table")
     last = log.rows[-1] if log.rows else None
-    if last is not None and len(last.cells) > 2 and last.cells[0] == version and last.cells[2].endswith("; pending"):
+    if last is not None and len(last.cells) > 2 and last.cells[2].endswith("; pending"):
         lines[last.line - 1] = row
     elif last is not None:
         lines.insert(last.line, row)
