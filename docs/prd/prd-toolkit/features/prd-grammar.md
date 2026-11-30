@@ -239,7 +239,7 @@ Tests: T-306.1 [integration], T-306.2 [integration], T-306.3 [integration]  (tes
 Traces: `code:prd-toolkit/references/prd-format.md`; FR-298; FR-299
 
 ### FR-307 prd-format.md states the lint output line forms
-Status: approved
+Status: verified
 Source: prd-toolkit/references/prd-format.md:274 @ef6ef52
 Acceptance (EARS):
 - AC-307.1 The file prd-format.md shall state ``One line per finding: `<file>:<line>: <rule>: <message>`.``,
