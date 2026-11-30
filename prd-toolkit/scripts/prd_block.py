@@ -355,6 +355,9 @@ def main(argv: list[str]) -> int:
         if prd.adoption_unmigrated:
             print(f"prd_block: {prd.root.as_posix()}/prd.md: {model.UNMIGRATED}", file=sys.stderr)
             return 2
+        if not args.claude_md and model.git_toplevel(prd.root) is None:
+            print(f"prd_block: {prd.root.resolve().as_posix()}: not inside a git checkout; name the CLAUDE.md with --claude-md", file=sys.stderr)
+            return 2
         root = model.repo_root(prd.root)
         claude_md = Path(args.claude_md) if args.claude_md else root / "CLAUDE.md"
         tgts = targets(prd, root, claude_md)
