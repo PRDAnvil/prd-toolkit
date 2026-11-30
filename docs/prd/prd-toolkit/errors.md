@@ -1394,6 +1394,7 @@ Recurrence of: -
 ### E-112 prd error replay cannot prove a fix whose regression test case a later patch corrected: the proof commit holds the test from before the correction
 Detected: 2026-11-29, E-067 close (prd error replay refused after the --fixes build closed verified, PR #99)
 Classification: invalid requirement
+Confirmed: 2026-11-29, "yes, invalid requirement is right"
 Touches: FR-076
 Evidence: The E-067 close, after /prd-toolkit:prd-build context FR-208 FR-209 --fixes E-067 closed verified (PR #99):
   .prd-toolkit/prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e
