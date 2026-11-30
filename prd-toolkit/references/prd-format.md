@@ -834,7 +834,12 @@ worktree to it. For a fix with a T-id it runs each file under a test root
 that cites the T-id in the proof commit (the first commit from the fix on whose tests cite the T-id
 without tagging it known-failing on the entry, up to the resolving commit, the first commit whose
 `errors.md` holds the entry's Resolution line, else `HEAD`), each tree's test roots replaced by the
-proof commit's; for a
+proof commit's. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
+case, other than its `known-failing` and `symptom` lines (a patch that corrected the test case after
+the fix), moves the proof commit to the first commit after the last such one that changes a test file
+citing the T-id, un-marked (its tests cite the T-id without tagging it known-failing on the entry), so
+the corrected test is the one replayed; with no such commit after it, the proof commit stays the
+first un-marked one. For a
 red run it runs the test id on each tree as committed. For a trace fix it runs the replaying
 toolkit's own trace (`prd_trace.py` beside its `prd_error.py`, never the copy vendored in the clone)
 on the PRD folder, in a clone of `<sha>^` and then of `<sha>`, each as committed: trace must print a
