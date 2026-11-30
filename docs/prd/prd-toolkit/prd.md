@@ -457,7 +457,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
 | FR-309 | ears.md gives the five EARS patterns and what ac-ears checks | verified | features/prd-grammar.md |  |
 | FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
-| FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
+| FR-311 | quality-checklist.md's sections and yes-or-no questions | verified | features/prd-grammar.md |  |
 | FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
 | FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |

@@ -315,7 +315,7 @@ Tests: T-310.1 [integration], T-310.2 [integration], T-310.3 [integration]  (tes
 Traces: `code:prd-toolkit/references/clarify-categories.md`
 
 ### FR-311 quality-checklist.md's sections and yes-or-no questions
-Status: approved
+Status: verified
 Source: prd-toolkit/references/quality-checklist.md:5 @ef6ef52
 Acceptance (EARS):
 - AC-311.1 The file `prd-toolkit/references/quality-checklist.md` shall hold the level-2 heading lines Requirements,
