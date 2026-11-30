@@ -426,7 +426,7 @@ a field target therefore needs a flat key such as `view.field`, not a key nested
 A type with no such files is not resolved, and any `<name>` passes.
 
 Required, not machine-checked: the type defines a format, a validator that fails on a real defect
-(prove it can fail), and how each item supplies the seven sufficiency elements. Example: a Looker
+(prove it can fail), and how each item supplies the eight sufficiency elements. Example: a Looker
 type covers explores, fields with their SQL, dashboards with tiles and filters, and user attributes.
 
 ## Observability

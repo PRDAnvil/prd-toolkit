@@ -351,7 +351,7 @@ optional outside `as-built`.
 
 ## Test cases
 
-`test-cases/<area>.yaml` is a mapping from T-id to a case. Every case has all seven
+`test-cases/<area>.yaml` is a mapping from T-id to a case. Every case has all eight
 sufficiency elements:
 
 ```yaml
@@ -403,7 +403,7 @@ T-012.2:
 
 ## Judged cases
 
-A case is judged when its `expect` has `rubric:`. It keeps the seven sufficiency elements;
+A case is judged when its `expect` has `rubric:`. It keeps the eight sufficiency elements;
 `rubric:` and `threshold:` take the place of `output:`:
 
 ```yaml
