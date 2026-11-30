@@ -1285,9 +1285,10 @@ Recurrence of: -
 
 ### E-103 One quality-checklist item is a statement, not a yes-or-no question
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/quality-checklist.md:27 @ef6ef52)
-Classification: unclassified
+Classification: code bug
 Touches: FR-311
-Diagnosis: read from the code, not reproduced: Line 6 says to answer each item yes or no, and every other item in the file is a question ending in `?`. Line 27, "- [ ] The Leaks slot says how a failure's traceback is kept free of test values.", is a statement, and blank lines on both sides cut it off from its section's list. Commit 421421d (2026-11-05) added it in that form.
+Explanation: I ran the PRD's regression test for this, T-311.4, with its expected-failure marker off. It failed because one checklist item in quality-checklist.md is a statement that does not end in a question mark, and a blank line cuts it off from the items around it. The PRD says every checklist item shall end with a question mark, with no blank line between two items. The PRD is right and the checklist is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_quality_checklist_every_item_a_question --tb=line`. Expected: pass. Printed: `KnownFailure: E-103: found what must be absent: ['re:^- \\[ \\] .*[^?\\n]$', 're:^- \\[ \\] .*\\n\\n- \\[ \\] ']`. quality-checklist.md:27 reads `- [ ] The Leaks slot says how a failure's traceback is kept free of test values.`, with an empty line 26 and an empty line 28. AC-311.4: "The lines of quality-checklist.md that start with `- [ ] ` shall each end with `?`, and no empty line shall sit between two such lines." Root cause: 421421d added the item in that form. Regression T-id: T-311.4, already known-failing E-103.
 Resolution: open, intended: The Leaks item is a yes-or-no question ending in ?, in its section's list.
 Recurrence of: -
 
