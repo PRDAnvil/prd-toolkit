@@ -156,9 +156,8 @@ def test_test_levels_no_level_count():
     check_known(expect, symptom, "E-102")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_references_count_eight_sufficiency_elements():
-    """@prd T-312.5 known-failing E-104"""
+    """@prd T-312.5"""
     texts = {n: REF(n) for n in ("prd-format.md", "contract-types.md", "test-levels.md")}
     # symptom: flat(REF(prd-format.md)) holds `has all seven sufficiency elements` and flat(REF(contract-types.md))
     # holds `the seven sufficiency elements`; both clauses must hold.
