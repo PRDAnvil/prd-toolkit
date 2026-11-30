@@ -35,7 +35,7 @@ Every case carries the sufficiency fields (`ac`, `level`, `target`, `environment
 
 | Level | Emphasis |
 |---|---|
-| unit | `target: code:<function>` (unit level only); `environment: local`; `preconditions` often empty; exact `expect.output` |
+| unit | `target: code:<function>`; `environment: local`; `preconditions` often empty; exact `expect.output` |
 | integration | `target: op:`, `table:`, `event:` or `job:`; `preconditions` name fixtures and `mock:<service>`; `expect.effects` and `expect.errors`; `identity` for permission cases |
 | component | `target: component:<name>`; `input` sets the component state; `expect.output` is what renders, found by `data-testid` |
 | system | `target` is a job or operation; `environment` names an environment other than `local`; `expect` carries NFR numbers |
