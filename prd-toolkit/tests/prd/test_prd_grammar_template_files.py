@@ -196,9 +196,8 @@ def test_errors_md_empty_ledger():
     lacks(text, ["re:^### E-"])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_errors_md_entry_line_order():
-    """@prd T-301.2 known-failing E-100"""
+    """@prd T-301.2"""
     text = TPL("errors.md")
     # symptom: the file holds `Classification, Confirmed, Touches`
     symptom = ["Classification, Confirmed, Touches" in text]
