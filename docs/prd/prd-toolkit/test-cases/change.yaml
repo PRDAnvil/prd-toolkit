@@ -1198,8 +1198,6 @@ T-262.12:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-079
-  symptom: "the run's stderr is `refused: the review is not ready: l; i; n; t` and a newline"
   input:
     setup: [R, "write .prd-review.json with the line `{\"ready\": false, \"blockers\": \"lint\"}`"]
     command: python CHANGE approve docs/prd/orders --reply approved --dry-run DRY
