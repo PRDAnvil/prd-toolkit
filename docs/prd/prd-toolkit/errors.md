@@ -1450,3 +1450,20 @@ Evidence: Reported by the AIT-1101 session, 2026-11-29, reproduced on a2a9c96:
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-114 prd lint --list-rules prints one severity per rule, but judged-case and test-refs, listed as error, also emit warn findings
+Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
+Classification: unclassified
+Touches: FR-003
+Evidence: Reported by the AIT-1101 session, 2026-11-29, found while diagnosing E-101 (resolved in PR #104).
+  sh prd-toolkit/scripts/prd lint --list-rules printed, among its lines:
+  judged-case error
+  platform-word warn
+  test-refs error
+  Yet the reading shows prdlint/rules/testcases.py yielding judged-case findings with severity warn,
+  and a test-refs warn for a known-failing case that names no symptom.
+  references/prd-format.md line 276, as fixed for E-101, says prd_lint.py --list-rules prints each
+  rule's severity, so this gap leaves that pointer misleading.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
