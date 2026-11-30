@@ -272,7 +272,7 @@ The `labels` keys are the ones in `references/languages/en.yaml`.
 ## Lint output
 
 One line per finding: `<file>:<line>: <rule>: <message>`. A rule of severity `warn` prints
-`<file>:<line>: warn: <rule>: <message>` (`platform-word` is the one warn rule). The exit code counts
+`<file>:<line>: warn: <rule>: <message>`. The exit code counts
 errors only, so a warning never fails a gate. `prd_lint.py --list-rules` prints each rule's severity.
 
 ## Requirement blocks
