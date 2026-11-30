@@ -125,7 +125,7 @@ Tests: T-300.1 [integration], T-300.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd/operations.md`
 
 ### FR-301 The template's errors.md is an empty ledger with one placeholder line
-Status: approved
+Status: verified
 Source: prd-toolkit/templates/prd/errors.md:6 @ef6ef52
 Acceptance (EARS):
 - AC-301.1 The template errors.md shall hold the lines `# Error ledger` and

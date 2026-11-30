@@ -447,7 +447,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-298 | The template's prd.md holds the fourteen sections and their tables | live | features/prd-grammar.md | 14.2.0 |
 | FR-299 | The template's testing.md holds the Levels, the fifteen Harness slots and the four other tables | live | features/prd-grammar.md | 14.2.0 |
 | FR-300 | The template's operations.md holds two environments and a three-step runbook | live | features/prd-grammar.md | 14.2.0 |
-| FR-301 | The template's errors.md is an empty ledger with one placeholder line | approved | features/prd-grammar.md |  |
+| FR-301 | The template's errors.md is an empty ledger with one placeholder line | verified | features/prd-grammar.md |  |
 | FR-302 | The template's contract files are empty shapes with markers | approved | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
