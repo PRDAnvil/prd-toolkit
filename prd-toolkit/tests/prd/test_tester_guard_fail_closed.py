@@ -26,13 +26,13 @@ def test_t332_3_python38(guard):
 @case("T-332.4")
 @pytest.mark.xfail(strict=True, raises=KNOWN_FAILURE)
 def test_t332_4_python38_other_session(guard):
-    """@prd T-332.4 known-failing E-117"""
+    """@prd T-332.4 known-failing E-119"""
     results = guard.run_all()
     # symptom: the run exits 2 with the one stderr line
     # `prd-tester guard error: python3 is older than 3.9 (blocked)`.
     if all(r.exit == 2 and r.stderr_text.splitlines() == ["prd-tester guard error: python3 is older than 3.9 (blocked)"]
            for r in results):
-        pytest.xfail("E-117: the raw-text test blocks a session that is not the tester")
+        pytest.xfail("E-119: the raw-text test for prd-tester blocks a session that is not the tester")
     guard.assert_results(results)
 
 

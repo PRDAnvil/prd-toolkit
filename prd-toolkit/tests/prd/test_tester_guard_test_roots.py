@@ -56,12 +56,12 @@ def test_t325_8_vendored_copy_as_test_root(guard):
 @case("T-325.9")
 @pytest.mark.xfail(strict=True, raises=KNOWN_FAILURE)
 def test_t325_9_testing_md_not_utf8(guard):
-    """@prd T-325.9 known-failing E-116"""
+    """@prd T-325.9 known-failing E-118"""
     results = guard.run_all()
     # symptom: every run exits 2 with one stderr line that starts
     # `prd-tester guard error: UnicodeDecodeError:` and ends `(blocked)`.
     if all(r.exit == 2 and one_line(r) is not None
            and one_line(r).startswith("prd-tester guard error: UnicodeDecodeError:")
            and one_line(r).endswith("(blocked)") for r in results):
-        pytest.xfail("E-116: a testing.md that is not UTF-8 blocks every call")
+        pytest.xfail("E-118: a testing.md that is not UTF-8 blocks every call of the tester")
     guard.assert_results(results)
