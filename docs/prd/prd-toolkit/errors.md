@@ -877,7 +877,7 @@ Classification: code bug
 Confirmed: 2026-11-22, "code bug (Recommended)"
 Touches: FR-246
 Diagnosis: When the PRD folder is in no git checkout and `--claude-md` is not given, `main` takes the repository root from `model.repo_root(prd.root)` (prd_block.py:351), which falls back to the PRD folder itself, and writes `CLAUDE.md` there; the block names the PRD at `.` (prd_block.py:268-272). Lint then reads that `CLAUDE.md` as one of the PRD folder's files. The owner answered Q-47 that this is a defect: the command should refuse, printing `prd_block: <folder>: not inside a git checkout; name the CLAUDE.md with --claude-md`, writing nothing and exiting 2.
-Resolution: -
+Resolution: T-246.3 [integration], PRD 16.1.1, fixed in cceb9cb
 Recurrence of: -
 
 ### E-073 The generated CI workflow has no way to add a runner setup step before a job's command
