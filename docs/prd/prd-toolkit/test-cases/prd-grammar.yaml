@@ -800,8 +800,6 @@ T-311.4:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-103
-  symptom: the file holds the line `- [ ] The Leaks slot says how a failure's traceback is kept free of test values.`
   input: {read: REF(quality-checklist.md)}
   expect:
     output:
