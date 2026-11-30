@@ -41,6 +41,8 @@ def _verdict(prd_root: Path) -> dict:
         _fail(f"{REVIEW_FILE} is not valid JSON")
     if not isinstance(data, dict) or data.get("ready") is not True:
         blockers = data.get("blockers") if isinstance(data, dict) else None
+        if isinstance(blockers, str):
+            _fail(f"the review is not ready: {blockers}")
         _fail("the review is not ready" + (": " + "; ".join(str(b) for b in blockers) if blockers else ""))
     return data
 
