@@ -1,5 +1,5 @@
 <!-- Format: references/prd-format.md, "errors.md".
-Entry lines in order: Detected, Classification, Confirmed, Touches, Evidence (at most 20 lines, continuation lines indented two spaces), Diagnosis, Resolution, Recurrence of. -->
+Entry lines in order: Detected, Classification, Reopened, Confirmed, Touches, URL, Evidence (at most 20 lines, continuation lines indented two spaces), Explanation, Diagnosis, Resolution, Recurrence of. -->
 
 # Error ledger
 
