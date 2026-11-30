@@ -1457,6 +1457,7 @@ Recurrence of: -
 ### E-114 prd lint --list-rules prints one severity per rule, but judged-case and test-refs, listed as error, also emit warn findings
 Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
 Classification: not a defect
+Confirmed: 2026-11-30, "I'll take your recommendations on both questions"
 Touches: FR-003, FR-169
 Evidence: Reported by the AIT-1101 session, 2026-11-29, found while diagnosing E-101 (resolved in PR #104).
   sh prd-toolkit/scripts/prd lint --list-rules printed, among its lines:
