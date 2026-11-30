@@ -253,7 +253,7 @@ Tests: T-307.1 [integration], T-307.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/references/prd-format.md`
 
 ### FR-308 contract-types.md's examples are lint-valid and its sections cover each type
-Status: approved
+Status: verified
 Source: prd-toolkit/references/contract-types.md:10 @ef6ef52
 Acceptance (EARS):
 - AC-308.1 The file `prd-toolkit/references/contract-types.md` shall hold, in this order, one example first line
