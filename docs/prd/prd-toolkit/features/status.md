@@ -483,7 +483,7 @@ Tests: T-246.1 [integration], T-246.2 [integration], T-246.3 [integration]  (tes
 Traces: cli:prd_block
 
 ### FR-247 §2's summary paragraph and first sentence
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/overview.py:77 @3a70ba0
   prd-toolkit/scripts/prdlint/overview.py:44 @3a70ba0
 Acceptance (EARS):

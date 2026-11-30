@@ -393,7 +393,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-244 | A marker in §2 | live | features/status.md | 9.9.0 |
 | FR-245 | The block command's refusals | live | features/status.md | 9.9.0 |
 | FR-246 | Which CLAUDE.md it writes | approved | features/status.md |  |
-| FR-247 | §2's summary paragraph and first sentence | approved | features/status.md |  |
+| FR-247 | §2's summary paragraph and first sentence | verified | features/status.md |  |
 | FR-248 | §2's Principles and Getting started parts | live | features/status.md | 9.9.0 |
 | FR-249 | The areas the PRD facts list | live | features/status.md | 9.9.0 |
 | FR-250 | The other PRD facts | live | features/status.md | 9.9.0 |
