@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 17.0.1
+version: 18.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -551,3 +551,4 @@ None.
 | 16.1.2 | 2026-11-29 | test case corrected for E-067: T-209.2 inserts the Term area, which only the (area: reports) label holds, in place of reports, which FR-007s Tests line holds; dry run T-209.2, 0 open questions, 0 dismissed by quote | FR-209, T-209.2 |
 | 17.0.0 | 2026-11-29 | spec gap E-111 (error-replay): a fifth Resolution form, the trace fix (trace, PRD X.Y.Z, fixed in sha), closes a code bug that a removal round fixed; prd error resolve --trace --commit sha --version X.Y.Z writes it only when trace prints a stale citation on sha^ and passes on sha and the commit changes only paths under a test root, prd error replay makes the same two trace runs, and prd error check reads it with no run; the no-form finding now says five forms; dry run T-078.3, T-078.26, T-081.6, T-322.1 to T-322.21, 0 open questions, 0 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, AC-078.2, AC-078.7, AC-081.2, AC-322.1, AC-322.2, AC-322.3, AC-322.4, AC-322.5, AC-322.6, AC-322.7, AC-322.8, AC-322.9, AC-322.10, AC-322.11, AC-322.12, T-078.3, T-078.26, T-081.6, T-322.1, T-322.2, T-322.3, T-322.4, T-322.5, T-322.6, T-322.7, T-322.8, T-322.9, T-322.10, T-322.11, T-322.12, T-322.13, T-322.14, T-322.15, T-322.16, T-322.17, T-322.18, T-322.19, T-322.20, T-322.21 |
 | 17.0.1 | 2026-11-29 | regression test for E-078, E-079: FR-262 returns to approved so the --fixes builds can fix approve, whose cases T-262.11 and T-262.12 already carry known-failing: E-078 and E-079; patch because no AC, case or contract changes; dry run T-262.11, T-262.12, 0 open questions, 1 dismissed by quote | FR-262 |
+| 18.0.0 | 2026-11-30 | invalid requirement E-112 (error-replay): a later commit that cites the entry in its Refs line and corrects the test case of the T-id, other than its known-failing and symptom keys, moves the proof commit of a replay with a T-id to the first commit after the last such correction that rewrites a test citing the T-id, un-marked, so the corrected test is the one replayed; with no such correction, or no rewrite after it, the proof commit is the first un-marked one, as before; dry run T-076.11, T-076.12, T-076.13, T-076.14, 0 open questions, 0 dismissed by quote (two rounds: a step name RRW defined twice, an Edge cases arrow and a fixture comment fixed after the first; the second clean) | FR-076, T-076.11, T-076.12, T-076.13, T-076.14 |

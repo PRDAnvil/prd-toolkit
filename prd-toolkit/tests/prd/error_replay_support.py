@@ -159,6 +159,26 @@ def _append_line(path: Path, line: str) -> None:
     path.write_bytes((text + sep + line + "\n").encode("utf-8"))
 
 
+def _insert_after(path: Path, after: str, line: str) -> None:
+    """Insert `line` directly after the one line `after`."""
+    lines = _read_lines(path)
+    hits = [i for i, text in enumerate(lines) if text == after]
+    if len(hits) != 1:
+        raise SetupError(f"{path}: expected one line {after!r}, found {len(hits)}")
+    lines.insert(hits[0] + 1, line)
+    _write_lines(path, lines)
+
+
+def _replace_line(path: Path, old: str, new: str) -> None:
+    """The one line `old` becomes `new`."""
+    lines = _read_lines(path)
+    hits = [i for i, text in enumerate(lines) if text == old]
+    if len(hits) != 1:
+        raise SetupError(f"{path}: expected one line {old!r}, found {len(hits)}")
+    lines[hits[0]] = new
+    _write_lines(path, lines)
+
+
 def _replace_in_line(path: Path, number: int, old: str, new: str) -> None:
     lines = _read_lines(path)
     if number > len(lines) or old not in lines[number - 1]:
@@ -550,6 +570,51 @@ class Case:
         _write(root / "src/calc.py", files("calc2_fix2"))
         _write(root / "tests/test_two.py", files("test_two_done"))
         self._commit(root, "fix 2")
+
+    # the corrected-case cases (T-076.11 to T-076.14, E-112): a case correction, then a test rewrite after it
+
+    def _commit_with(self, root: Path, *messages: str) -> None:
+        """`git add -A`, then `git commit -q -m <m1> -m <m2> ...`."""
+        self._sgit(root, "add", "-A")
+        args: list[str] = []
+        for message in messages:
+            args += ["-m", message]
+        self._sgit(root, "commit", "-q", *args)
+
+    def _step_RKM(self, root: Path, resolution) -> None:
+        """T-006.1's test and its test case tagged known-failing on E-001."""
+        _write(root / "tests/test_total.py", files("test_marked"))
+        _insert_after(root / ORDERS / "test-cases" / "reports.yaml", "  ac: AC-006.1", "  known-failing: E-001")
+        self._commit(root, "test")
+        self._tag(root, "test")
+
+    def _step_RUW(self, root: Path, resolution) -> None:
+        """T-006.1's test un-marked, still written from the test case before its correction."""
+        _write(root / "tests/test_total.py", files("test_wrong"))
+        self._commit(root, "un-mark")
+
+    def _correct_case(self, root: Path, refs: str) -> None:
+        _replace_line(root / ORDERS / "test-cases" / "reports.yaml",
+                      '    output: {last_line: "total 2"}', '    output: {last_line: "total 6"}')
+        self._commit_with(root, "correct T-006.1", refs)
+
+    def _step_RCC(self, root: Path, resolution) -> None:
+        """A case correction for E-001."""
+        self._correct_case(root, "Refs: FR-006, E-001")
+
+    def _step_RCX(self, root: Path, resolution) -> None:
+        """RCC in a commit whose Refs line does not cite E-001."""
+        self._correct_case(root, "Refs: FR-006")
+
+    def _step_RTW(self, root: Path, resolution) -> None:
+        """T-006.1's test rewritten to its corrected test case."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        self._commit(root, "rewrite")
+
+    def _step_RKD(self, root: Path, resolution) -> None:
+        """The build's removal of the case's known-failing line."""
+        _delete_line(root / ORDERS / "test-cases" / "reports.yaml", "  known-failing: E-001")
+        self._commit_with(root, "T-006.1 no longer known-failing", "Refs: FR-006, E-001")
 
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")

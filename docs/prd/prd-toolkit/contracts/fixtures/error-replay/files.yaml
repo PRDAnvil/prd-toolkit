@@ -370,6 +370,28 @@ test_two_done: |
   mean_ok = calc.mean([2, 4, 6]) == 4
   sys.exit(0 if total_ok and mean_ok else 1)
 
+# For the corrected-case cases (T-076.11 to T-076.14, E-112): T-006.1's test tagged known-failing on E-001, a
+# strict expected failure: it exits 0 when the total of 1, 2 and 3 is wrong (calc_bug), and 1 when it is right.
+test_marked: |
+  # @prd T-006.1 known-failing E-001
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  sys.exit(0 if calc.total([1, 2, 3]) != 6 else 1)
+
+# T-006.1's test un-marked, standing for a test written before its test case was corrected: it expects a
+# total of 7, which no code gives, so it fails on calc_bug (5) and on calc_fix (6) alike.
+test_wrong: |
+  # @prd T-006.1
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  sys.exit(0 if calc.total([1, 2, 3]) == 7 else 1)
+
 # docs/prd/orders/errors.md: one confirmed code bug, E-001; the steps put the case's Resolution line in place of
 # the word RESOLUTION.
 ledger: |
