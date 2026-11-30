@@ -1,7 +1,8 @@
 # Test levels
 
-The six levels a test case can carry in `level:`. A level must be a row of the Levels table in
-`testing.md`, or lint rule `test-level` fires. Case fields are in [prd-format.md](prd-format.md).
+The levels a test case can carry in `level:`. A level is a row of the Levels table in the PRD's
+`testing.md`; a `level:` that is not one makes lint rule `test-level` fire. The table below holds the
+template's levels; a PRD may add others. Case fields are in [prd-format.md](prd-format.md).
 
 | Level | Written from | Owner | Reads code? | Runs |
 |---|---|---|---|---|
@@ -11,6 +12,7 @@ The six levels a test case can carry in `level:`. A level must be a row of the L
 | system | FRs and NFRs, in a production-like environment | tester | no | staging |
 | e2e | user journeys (`UJ-nn`) | tester | no | staging; a smoke subset on production |
 | acceptance | EARS criteria and the Definition of Done | tester writes scripts from `steps:`; people sign | no | staging; sign-off recorded in `testing.md` |
+| smoke | a subset of the user journeys, checked on production | tester | no | production, Gate `deploy`; a runbook step runs it with `Run: tests smoke` |
 
 The tester never sees the code, so its tests check the build independently.
 
