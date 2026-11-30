@@ -334,8 +334,8 @@ Tests: T-311.1 [integration], T-311.2 [integration], T-311.3 [integration], T-31
 Traces: `code:prd-toolkit/references/quality-checklist.md`
 
 ### FR-312 test-levels.md's level table, emphasis table and rules
-Status: approved
-Source: prd-toolkit/references/test-levels.md:6 @ef6ef52
+Status: built
+Source: prd-toolkit/references/test-levels.md:3 @90fbb5d0
 Acceptance (EARS):
 - AC-312.1 The file `prd-toolkit/references/test-levels.md` shall hold rows for the levels unit, integration,
   component, system, e2e and acceptance, in that order, with other rows allowed before, between and after them, and
