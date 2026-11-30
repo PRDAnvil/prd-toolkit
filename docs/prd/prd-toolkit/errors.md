@@ -1294,9 +1294,10 @@ Recurrence of: -
 
 ### E-104 The references disagree on how many sufficiency elements a case has
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:31 @ef6ef52)
-Classification: unclassified
+Classification: code bug
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: prd-format.md:354 and contract-types.md:427 say a case has seven sufficiency elements, and the example lists `ac:` beside seven others. test-levels.md:31 calls eight fields, `ac` included, "the sufficiency fields". The `sufficiency` rule's description (scripts/prdlint/rules/testcases.py:297) says "the eight sufficiency elements". Whether `ac` is one of them is stated two ways.
+Explanation: I ran the PRD's regression test for this, T-312.5, with its expected-failure marker off. It failed because prd-format.md and contract-types.md each say a case has seven sufficiency elements, while test-levels.md and the lint rule count eight with ac included. The PRD says all three references shall count eight sufficiency elements, ac included. The PRD is right and two references are wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_references_count_eight_sufficiency_elements --tb=line`. Expected: pass. Printed: `KnownFailure: E-104: ["prd-format.md: found in flat(text) what must be absent: ['seven sufficiency elements']", "contract-types.md: found in flat(text) what must be absent: ['seven sufficiency elements']"]`. prd-format.md:406 and contract-types.md:427 say `seven sufficiency elements`. test-levels.md:31 lists eight `sufficiency fields`, ac first. AC-312.5: "The references prd-format.md, contract-types.md and test-levels.md shall each count eight sufficiency elements, `ac` included, wherever they count them." Regression T-id: T-312.5, already known-failing E-104.
 Resolution: open, intended: Every reference says eight sufficiency elements, ac included.
 Recurrence of: -
 
