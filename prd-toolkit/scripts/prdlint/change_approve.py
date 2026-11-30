@@ -85,7 +85,7 @@ def _checked(repo_root: Path, prd_root: Path, reply: str, dry_run: str):
     rows = _log_rows(prd_root)
     last = rows[-1] if rows else None
     risky = _non_unit(prd_root, last) if last is not None else []
-    if risky and dry_run.strip().startswith("no dry run"):
+    if risky and dry_run.strip().casefold().startswith("no dry run"):
         _fail(f"the change adds or revises a non-unit test ({', '.join(risky)}) and has no dry-run record")
     if not any(r.cells and r.cells[0].split(".")[0].isdigit() and int(r.cells[0].split(".")[0]) >= 1 for r in rows):
         _fail("a first approval is authoring's, not a change's")
