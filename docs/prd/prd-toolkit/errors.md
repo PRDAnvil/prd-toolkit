@@ -1434,6 +1434,7 @@ Recurrence of: -
 ### E-113 prd error check reports four findings on commits of main that only rewrite tests in adoption tester rounds and cite entries not yet confirmed
 Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
 Classification: not a defect
+Confirmed: 2026-11-30, "I'll take your recommendations on both questions"
 Touches: FR-252, FR-093
 Evidence: Reported by the AIT-1101 session, 2026-11-29, reproduced on a2a9c96:
   sh .prd-toolkit/prd error check docs/prd/prd-toolkit a02fa56..HEAD printed, exit 1:
