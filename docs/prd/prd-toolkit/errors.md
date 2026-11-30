@@ -1258,66 +1258,82 @@ Recurrence of: -
 
 ### E-100 The errors.md template's list of entry lines leaves out Reopened, URL and Explanation
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/errors.md:2 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-301
-Diagnosis: read from the code, not reproduced: The comment on line 2 of the template gives the entry lines in order as Detected, Classification, Confirmed, Touches, Evidence, Diagnosis, Resolution, Recurrence of. The grammar it points to, prd-format.md:746-759, has three more optional lines: `Reopened:` before `Confirmed:`, `URL:` after `Touches:` and `Explanation:` before `Diagnosis:`. The comment dates from 4d75d2e (2026-11-01). `URL:` came in 5b01d52 (2026-11-16) and `Reopened:` and `Explanation:` in 3710578 (2026-11-23), and the template was never updated, so the comment is out of date with its own reference.
-Resolution: open, intended: The errors.md template's comment lists every entry line in grammar order, the optional Reopened, URL and Explanation lines included.
+Explanation: I ran the PRD's own regression test for this, T-301.2, with its expected-failure marker turned off. It failed: the template's list of entry lines has no Reopened. The PRD says the errors.md template shall name every entry line in the grammar's order, the optional Reopened, URL and Explanation lines included. The PRD is right and the template comment is out of date, so this is a code bug, not an invalid requirement: nobody wants the comment to leave lines out.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_template_files.py -k test_errors_md_entry_line_order --tb=line`. Expected: pass. Printed: `KnownFailure: E-100: 'Reopened' not found after offset 98`. The comment, templates/prd/errors.md:2, reads `Entry lines in order: Detected, Classification, Confirmed, Touches, Evidence (…), Diagnosis, Resolution, Recurrence of.` AC-301.2: "The template errors.md shall name the entry lines in the order of prd-format.md's errors.md entry shape, the optional ones included: Detected, Classification, Reopened, Confirmed, Touches, URL, Evidence, Explanation, Diagnosis, Resolution and Recurrence of." Root cause: the comment dates from 4d75d2e; URL (5b01d52) and Reopened and Explanation (3710578) were added to the grammar later and the template was never updated. Regression T-id: T-301.2, already known-failing E-100.
+Resolution: T-301.2 [integration], PRD 16.1.2, fixed in 1779ef8
 Recurrence of: -
 
 ### E-101 prd-format.md calls platform-word the one warn rule, but test-refs and judged-case also warn
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/prd-format.md:275 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-307
-Diagnosis: read from the code, not reproduced: The Lint output section says "(`platform-word` is the one warn rule)". The same file at line 392 says a `known-failing:` case with no `symptom:` is a `test-refs` finding of severity warn. The lint code emits warn findings from test-refs (scripts/prdlint/rules/testcases.py:473) and from judged-case (testcases.py:385), not only from platform-word (rules/packs.py:40). The sentence came in 871889d (2026-11-03). The test-refs finding came in da9276f (2026-11-05) without the sentence being changed.
-Resolution: open, intended: The Lint output section names no single warn rule; it points to prd_lint.py --list-rules for each rule's severity.
+Explanation: I ran the PRD's regression test for this, T-307.2, with its expected-failure marker off, and it failed: prd-format.md still says platform-word is the one warn rule. I also ran lint on a copy of this PRD with one known-failing case's symptom line removed, and it printed a warn finding from the test-refs rule, so the sentence is wrong. The PRD says prd-format.md shall name no rule as the one warn rule and shall point to prd_lint.py --list-rules for each rule's severity. The PRD is right and the reference is wrong, so this is a code bug. One thing to know: --list-rules shows test-refs and judged-case as error rules, though each can print a single warn finding, so the pointer the AC asks for will not show those warn findings either.
+Diagnosis: Reproduced on 33ec63f. Run 1: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_format.py -k test_lint_output_names_no_single_warn_rule --tb=line`. Expected: pass. Printed: `KnownFailure: E-101: found in flat(text) what must be absent: ['the one warn rule']`. prd-format.md:275 reads `(platform-word is the one warn rule)`. Run 2, a probe in a scratch clone of 33ec63f with the symptom: line of T-312.6 deleted: `.prd-toolkit/prd lint docs/prd/prd-toolkit` printed `docs/prd/prd-toolkit/test-cases/prd-grammar.yaml:904: warn: test-refs: T-312.6: known-failing E-105 names no symptom; any failure would pass as it` and exited 0. judged-case also emits severity warn (rules/testcases.py:389). `.prd-toolkit/prd lint --list-rules` prints `test-refs error` and `judged-case error`. AC-307.2: "The file prd-format.md shall name no rule as the one warn rule, and shall point to `prd_lint.py --list-rules` for each rule's severity." Root cause: the sentence came in 871889d; the test-refs warn finding came in da9276f without it being changed. Regression T-id: T-307.2, already known-failing E-101.
+Resolution: T-307.2 [integration], PRD 16.1.2, fixed in 522b676
 Recurrence of: -
 
 ### E-102 test-levels.md says a case can carry six levels; the template and the grammar add smoke
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:3 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: test-levels.md:3 says "The six levels a test case can carry in `level:`", and that a level must be a row of the testing.md Levels table. The template's Levels table (templates/prd/testing.md:15) has a seventh row, `smoke`. prd-format.md:707 makes smoke an ordinary deploy-gate level whose cases are T-ids. test-levels.md:21-24 itself names `judged` and `checks` levels from the document pack. The count contradicts the sibling files and its own later section.
-Resolution: open, intended: test-levels.md doesn't fix the number of levels; a level is any row of the PRD's Levels table, and smoke is described beside the others.
+Explanation: I ran the PRD's regression test for this, T-312.4, with its expected-failure marker off. It failed because test-levels.md still says a case can carry six levels. The template's Levels table has a seventh row, smoke. The PRD says test-levels.md shall state no number of levels, shall say a level is a row of the PRD's Levels table, and shall hold a row for smoke. The PRD is right and the reference is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_level_count --tb=line`. Expected: pass. Printed: `KnownFailure: E-102: found in flat(text) what must be absent: ['re:\\b(?:six|seven|eight|nine) levels\\b']`. test-levels.md:3 reads `The six levels a test case can carry in level:`. templates/prd/testing.md:15 is a smoke row, and prd-format.md:707 makes smoke a deploy-gate level. AC-312.4: "The file test-levels.md shall state no number of levels a case can carry, shall say that a level is a row of the PRD's testing.md Levels table, and shall hold a row for the level `smoke`." Regression T-id: T-312.4, already known-failing E-102.
+Resolution: T-312.4 [integration], PRD 16.1.2, fixed in 90fbb5d
 Recurrence of: -
 
 ### E-103 One quality-checklist item is a statement, not a yes-or-no question
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/quality-checklist.md:27 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-311
-Diagnosis: read from the code, not reproduced: Line 6 says to answer each item yes or no, and every other item in the file is a question ending in `?`. Line 27, "- [ ] The Leaks slot says how a failure's traceback is kept free of test values.", is a statement, and blank lines on both sides cut it off from its section's list. Commit 421421d (2026-11-05) added it in that form.
-Resolution: open, intended: The Leaks item is a yes-or-no question ending in ?, in its section's list.
+Explanation: I ran the PRD's regression test for this, T-311.4, with its expected-failure marker off. It failed because one checklist item in quality-checklist.md is a statement that does not end in a question mark, and a blank line cuts it off from the items around it. The PRD says every checklist item shall end with a question mark, with no blank line between two items. The PRD is right and the checklist is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_quality_checklist_every_item_a_question --tb=line`. Expected: pass. Printed: `KnownFailure: E-103: found what must be absent: ['re:^- \\[ \\] .*[^?\\n]$', 're:^- \\[ \\] .*\\n\\n- \\[ \\] ']`. quality-checklist.md:27 reads `- [ ] The Leaks slot says how a failure's traceback is kept free of test values.`, with an empty line 26 and an empty line 28. AC-311.4: "The lines of quality-checklist.md that start with `- [ ] ` shall each end with `?`, and no empty line shall sit between two such lines." Root cause: 421421d added the item in that form. Regression T-id: T-311.4, already known-failing E-103.
+Resolution: T-311.4 [integration], PRD 16.1.2, fixed in 96ec97c
 Recurrence of: -
 
 ### E-104 The references disagree on how many sufficiency elements a case has
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:31 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: prd-format.md:354 and contract-types.md:427 say a case has seven sufficiency elements, and the example lists `ac:` beside seven others. test-levels.md:31 calls eight fields, `ac` included, "the sufficiency fields". The `sufficiency` rule's description (scripts/prdlint/rules/testcases.py:297) says "the eight sufficiency elements". Whether `ac` is one of them is stated two ways.
-Resolution: open, intended: Every reference says eight sufficiency elements, ac included.
+Explanation: I ran the PRD's regression test for this, T-312.5, with its expected-failure marker off. It failed because prd-format.md and contract-types.md each say a case has seven sufficiency elements, while test-levels.md and the lint rule count eight with ac included. The PRD says all three references shall count eight sufficiency elements, ac included. The PRD is right and two references are wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_references_count_eight_sufficiency_elements --tb=line`. Expected: pass. Printed: `KnownFailure: E-104: ["prd-format.md: found in flat(text) what must be absent: ['seven sufficiency elements']", "contract-types.md: found in flat(text) what must be absent: ['seven sufficiency elements']"]`. prd-format.md:406 and contract-types.md:427 say `seven sufficiency elements`. test-levels.md:31 lists eight `sufficiency fields`, ac first. AC-312.5: "The references prd-format.md, contract-types.md and test-levels.md shall each count eight sufficiency elements, `ac` included, wherever they count them." Regression T-id: T-312.5, already known-failing E-104.
+Resolution: T-312.5 [integration], PRD 16.1.2, fixed in e9a8591
 Recurrence of: -
 
 ### E-105 test-levels.md limits code: targets to the unit level, but the grammar and this PRD's own cases do not
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/test-levels.md:36 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
-Diagnosis: read from the code, not reproduced: The emphasis table's unit row says "`target: code:<function>` (unit level only)". prd-format.md:337-338 (decision 4) lists `code` among the target kinds with no level limit. This PRD's own integration cases target `code:` paths and lint clean, for example docs/prd/prd-toolkit/test-cases/commands.yaml T-281.1 (`level: integration`, `target: code:prd-toolkit/commands`). The sibling grammar and the PRD's practice contradict the restriction.
-Resolution: open, intended: test-levels.md puts no level limit on code: targets, matching prd-format.md and this PRD's own integration cases.
+Explanation: I ran the PRD's regression test for this, T-312.6, with its expected-failure marker off. It failed because test-levels.md's emphasis table still calls a code: target unit level only, while prd-format.md sets no level limit and this PRD's own integration cases target code: paths and lint clean. The PRD says test-levels.md shall set no level limit on a code: target. The PRD is right and the reference is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_code_target_limit --tb=line`. Expected: pass. Printed: `KnownFailure: E-105: found in flat(text) what must be absent: ['unit level only']`. test-levels.md:36 reads `| unit | target: code:<function> (unit level only); …`. test-cases/commands.yaml T-281.1 is `level: integration` with `target: code:prd-toolkit/commands`, and `.prd-toolkit/prd lint docs/prd/prd-toolkit` exits 0. AC-312.6: "The file test-levels.md shall set no level limit on a `code:` target, as prd-format.md sets none." Regression T-id: T-312.6, already known-failing E-105.
+Resolution: T-312.6 [integration], PRD 16.1.2, fixed in 2e44d4d
 Recurrence of: -
 
 ### E-106 The openapi template says x-prd-ids holds FR ids; contract-types.md allows UJ, FR, NFR and AC ids
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/templates/prd/contracts/openapi.yaml:2 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-302
-Diagnosis: read from the code, not reproduced: The template's comment gives "`x-prd-ids` (FR ids)". The reference it points to, contract-types.md:23, says each item is a defined `UJ-`, `FR-`, `NFR-` or `AC-` id. The reference's own example, contract-types.md:55, lists `FR-002, AC-002.1, AC-002.2`. The template narrows what its reference allows.
-Resolution: open, intended: The openapi template's comment says x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does.
+Explanation: I ran the PRD's regression test for this, T-302.4, with its expected-failure marker off. It failed because the openapi template's comment says x-prd-ids holds FR ids, and never names UJ, NFR or AC ids. The contract-types.md reference allows all four, and its own example lists AC ids. The PRD says the template shall say x-prd-ids holds UJ, FR, NFR or AC ids, as contract-types.md does. The PRD is right and the template is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_template_files.py -k test_openapi_ids_comment --tb=line`. Expected: pass. Printed: `KnownFailure: E-106: not held: ['UJ', 'NFR', 'AC']`. templates/prd/contracts/openapi.yaml:2 reads `# Required content per operation: operationId, x-prd-ids (FR ids), x-error-codes`. contract-types.md:23 allows defined UJ-, FR-, NFR- or AC- ids. AC-302.4: "The template's `contracts/openapi.yaml` shall say that `x-prd-ids` holds UJ, FR, NFR or AC ids, as contract-types.md's openapi section does." Regression T-id: T-302.4, already known-failing E-106.
+Resolution: T-302.4 [integration], PRD 16.1.2, fixed in 3b3f8fb
 Recurrence of: -
 
 ### E-107 contract-types.md's custom-type example validator can never fail
 Detected: 2026-11-27, adoption extract of prd-grammar (prd-toolkit/references/contract-types.md:416 @ef6ef52)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-308
-Diagnosis: read from the code, not reproduced: The example §7 row gives the validator `python3 -c "import sys; sys.exit(0)"`, which exits 0 on any input. Ten lines later the same section (contract-types.md:426-427) requires "a validator that fails on a real defect (prove it can fail)", and the pack section repeats the rule (contract-types.md:334). The example breaks the rule its own section states.
-Resolution: open, intended: The custom-type example uses a validator that can fail on a defective file.
+Explanation: I ran the PRD's regression test for this, T-308.6, with its expected-failure marker off, and it failed: contract-types.md still gives the validator python3 -c "import sys; sys.exit(0)" as its custom-type example. I ran that validator on a broken file, and it exited 0, so it can never fail. The same section tells authors to use a validator that fails on a real defect and to prove it can fail. The PRD says contract-types.md shall give no example validator that exits 0 on every input. The PRD is right and the example is wrong, so this is a code bug.
+Diagnosis: Reproduced on 33ec63f. Run 1: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_contract_types.py -k test_custom_example_validator_can_fail --tb=line`. Expected: pass. Printed: `KnownFailure: E-107: found what must be absent: ['python3 -c "import sys; sys.exit(0)"']`. Run 2: `printf 'not: [valid: yaml' | python3 -c "import sys; sys.exit(0)"` printed `validator-exit=0` on input that is not valid YAML. contract-types.md:416 gives that validator for the lookml example row, and contract-types.md:426-427 requires a validator that fails on a real defect (prove it can fail). AC-308.6: "The file contract-types.md shall give no example validator that exits 0 on every input, as `python3 -c \"import sys; sys.exit(0)\"` does." Regression T-id: T-308.6, already known-failing E-107.
+Resolution: T-308.6 [integration], PRD 16.1.2, fixed in 1b9a029
 Recurrence of: -
 
 ### E-108 scripts/ci-local.sh fails test-unit and test-integration locally while GitHub CI and the direct harness runs pass

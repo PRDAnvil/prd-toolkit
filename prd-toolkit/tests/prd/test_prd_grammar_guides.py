@@ -105,9 +105,8 @@ def test_quality_checklist_practices():
     ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_quality_checklist_every_item_a_question():
-    """@prd T-311.4 known-failing E-103"""
+    """@prd T-311.4"""
     text = REF("quality-checklist.md")
     # symptom: the file holds the line `- [ ] The Leaks slot says how a failure's traceback is kept free of test
     # values.` (checked as a substring of the file, as testing.md's prd-grammar paragraph says)
@@ -143,9 +142,8 @@ def test_test_levels_rules():
     ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_test_levels_no_level_count():
-    """@prd T-312.4 known-failing E-102"""
+    """@prd T-312.4"""
     text = REF("test-levels.md")
     # symptom: flat(REF(test-levels.md)) holds `The six levels a test case can carry`
     symptom = ["The six levels a test case can carry" in flat(text)]
@@ -158,9 +156,8 @@ def test_test_levels_no_level_count():
     check_known(expect, symptom, "E-102")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_references_count_eight_sufficiency_elements():
-    """@prd T-312.5 known-failing E-104"""
+    """@prd T-312.5"""
     texts = {n: REF(n) for n in ("prd-format.md", "contract-types.md", "test-levels.md")}
     # symptom: flat(REF(prd-format.md)) holds `has all seven sufficiency elements` and flat(REF(contract-types.md))
     # holds `the seven sufficiency elements`; both clauses must hold.
@@ -181,9 +178,8 @@ def test_references_count_eight_sufficiency_elements():
     check_known(expect, symptom, "E-104")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_test_levels_no_code_target_limit():
-    """@prd T-312.6 known-failing E-105"""
+    """@prd T-312.6"""
     text = REF("test-levels.md")
     # symptom: flat(REF(test-levels.md)) holds `` `target: code:<function>` (unit level only) `` (one space just
     # inside the double backticks dropped)

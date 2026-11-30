@@ -447,18 +447,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-298 | The template's prd.md holds the fourteen sections and their tables | live | features/prd-grammar.md | 14.2.0 |
 | FR-299 | The template's testing.md holds the Levels, the fifteen Harness slots and the four other tables | live | features/prd-grammar.md | 14.2.0 |
 | FR-300 | The template's operations.md holds two environments and a three-step runbook | live | features/prd-grammar.md | 14.2.0 |
-| FR-301 | The template's errors.md is an empty ledger with one placeholder line | approved | features/prd-grammar.md |  |
-| FR-302 | The template's contract files are empty shapes with markers | approved | features/prd-grammar.md |  |
+| FR-301 | The template's errors.md is an empty ledger with one placeholder line | verified | features/prd-grammar.md |  |
+| FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
 | FR-305 | prd-format.md's sections and frontmatter keys | live | features/prd-grammar.md | 14.2.0 |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
-| FR-307 | prd-format.md states the lint output line forms | approved | features/prd-grammar.md |  |
-| FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | approved | features/prd-grammar.md |  |
+| FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
+| FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
 | FR-309 | ears.md gives the five EARS patterns and what ac-ears checks | verified | features/prd-grammar.md |  |
 | FR-310 | clarify-categories.md gives thirteen categories, three scores and a round of at most five questions | live | features/prd-grammar.md | 14.2.0 |
-| FR-311 | quality-checklist.md's sections and yes-or-no questions | approved | features/prd-grammar.md |  |
-| FR-312 | test-levels.md's level table, emphasis table and rules | approved | features/prd-grammar.md |  |
+| FR-311 | quality-checklist.md's sections and yes-or-no questions | verified | features/prd-grammar.md |  |
+| FR-312 | test-levels.md's level table, emphasis table and rules | verified | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
 | FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
 | FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
