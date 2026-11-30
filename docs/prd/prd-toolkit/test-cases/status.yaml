@@ -1222,8 +1222,6 @@ T-235.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-069
-  symptom: "<tmp>/CLAUDE.md holds the line ``- `superpowers:test-driven-development` for a change to all (new project)``"
   input: {setup: [N0, SR8], runs: ["python BLOCK docs/prd/orders"]}
   expect:
     output:
@@ -1563,8 +1561,6 @@ T-239.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-070
-  symptom: "the mode of <tmp>/CLAUDE.md (st_mode & 0o7777) is 0o600"
   input: {setup: [N0], runs: ["python BLOCK docs/prd/orders"], note: "the test sets its process umask to 0o022 (os.umask) just before the run and restores the old umask after it; <tmp>/CLAUDE.md does not exist before the run"}
   expect:
     output:
@@ -1851,8 +1847,6 @@ T-241.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-069
-  symptom: "the line after `## What this PRD covers` and its empty line in <tmp>/docs/prd/orders/README.md starts `> See | Area | Adoption | File |`"
   input: {setup: [N0, SS7], runs: ["python BLOCK docs/prd/orders"]}
   expect:
     output:
@@ -1977,8 +1971,6 @@ T-242.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps", "testing.md#Fixtures"]
-  known-failing: E-069
-  symptom: "<tmp>/docs/prd/README.md holds the line `| [orders](orders/) | 1.0.0 | Approved | Prints https://example.com/toolkit as text. |`"
   input: {setup: [N0, SV0, SS8], runs: ["python VBLOCK docs/prd/orders"]}
   expect:
     output:
@@ -2195,8 +2187,6 @@ T-246.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-072
-  symptom: "the run exits 0 and writes <tmp>/docs/prd/orders/CLAUDE.md"
   input: {setup: [N0X], runs: ["python BLOCK docs/prd/orders"], note: "N0X writes the fixture with no git init, so <tmp> is in no git checkout"}
   expect:
     output:
@@ -2296,8 +2286,6 @@ T-247.6:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-071
-  symptom: "the return is `Intro`, fifteen spaces and `text`"
   input: {setup: [N0, SS9], call: "the return is F.summary"}
   expect:
     output:

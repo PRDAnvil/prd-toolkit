@@ -850,7 +850,7 @@ Classification: code bug
 Confirmed: 2026-11-22, "code bug (Recommended)"
 Touches: FR-241, FR-242, FR-235
 Diagnosis: `_fill` (prd_block.py:202) and `render_block` (prd_block.py:119) put the slot values into a template one slot after another, each with `str.replace` over the whole text. Text already put in is therefore searched again for every later slot. A §2 summary that holds `{{areas}}`, `{{files}}` or `{{links}}` has that text replaced in the README by the areas table, the files table or the links part. A parent row whose Covers text holds `{{homepage}}` gets the homepage URL. A section 6 Object cell holding `{{adopted_areas}}` gets the adopted areas in the CLAUDE.md block. The 0.8.4 design (docs/superpowers/specs/2026-11-04-prd-toolkit-0.8.4-prd-readmes-design.md §3 and §4) says the summary slot is "§2's first paragraph, word for word" and Covers is "§2's first sentence". FR-241 and FR-242 are written only for values that hold no `{{…}}` text.
-Resolution: -
+Resolution: T-235.5 [integration], PRD 16.1.1, fixed in 337d937
 Recurrence of: -
 
 ### E-070 A file the block command creates is readable only by its owner
@@ -859,7 +859,7 @@ Classification: code bug
 Confirmed: 2026-11-22, "code bug (Recommended)"
 Touches: FR-237, FR-239
 Diagnosis: `_replace` writes through `tempfile.mkstemp`, which creates its file with mode 0600, and copies a mode onto it only when the target already exists (prd_block.py:319). A `CLAUDE.md`, PRD README or parent README that the command creates is therefore 0600, whatever the umask: the group and others cannot read it. The sibling writer of a committed file, `prdlint/changeset.py:_write`, gives a new file `0o666 & ~umask` for exactly this reason (commit 42df229, "keep change-set records readable and write them whole"). FR-239 covers only a file that already exists.
-Resolution: -
+Resolution: T-239.3 [integration], PRD 16.1.1, fixed in f5400ba
 Recurrence of: -
 
 ### E-071 An HTML comment inside a summary line leaves its width as spaces
@@ -868,7 +868,7 @@ Classification: code bug
 Confirmed: 2026-11-22, "code bug (Recommended)"
 Touches: FR-247, FR-241
 Diagnosis: `_section2` replaces each HTML comment with spaces, to keep line numbers (overview.py:57). `summary_paragraph` then takes its lines from that text and strips only their ends. A §2 line `Intro <!-- note --> text` is summarised as `Intro`, fifteen spaces and `text`, and the README writes it that way after `> `. The docstring of `summary_paragraph` and references/prd-format.md (§2's summary is "its first run of non-blank lines once HTML comments are removed") say the comments are removed, not blanked. `first_sentence` collapses white space, so the parent's Covers cell is unaffected. FR-247's cases use comments that fill a whole line.
-Resolution: -
+Resolution: T-247.6 [integration], PRD 16.1.1, fixed in 47bdbb0
 Recurrence of: -
 
 ### E-072 Outside a git checkout and without --claude-md, the block command writes CLAUDE.md inside the PRD folder
@@ -877,7 +877,7 @@ Classification: code bug
 Confirmed: 2026-11-22, "code bug (Recommended)"
 Touches: FR-246
 Diagnosis: When the PRD folder is in no git checkout and `--claude-md` is not given, `main` takes the repository root from `model.repo_root(prd.root)` (prd_block.py:351), which falls back to the PRD folder itself, and writes `CLAUDE.md` there; the block names the PRD at `.` (prd_block.py:268-272). Lint then reads that `CLAUDE.md` as one of the PRD folder's files. The owner answered Q-47 that this is a defect: the command should refuse, printing `prd_block: <folder>: not inside a git checkout; name the CLAUDE.md with --claude-md`, writing nothing and exiting 2.
-Resolution: -
+Resolution: T-246.3 [integration], PRD 16.1.1, fixed in cceb9cb
 Recurrence of: -
 
 ### E-073 The generated CI workflow has no way to add a runner setup step before a job's command
@@ -1377,7 +1377,9 @@ Recurrence of: -
 
 ### E-111 no resolve form closes an entry that a removal round fixed, so its trace proof cannot be recorded
 Detected: 2026-11-29, user report (prdanvil-com E-008, via CS-001)
-Classification: unclassified
+Classification: spec gap
+Confirmed: 2026-11-29, "Confirm the class (form)"
+Touches: FR-081, FR-080
 Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real removal round:
   prdanvil-com's E-008 (confirmed code bug: 27 test-cites-live findings) was fixed by a removal round, commit eefc4ee.
   prd trace exited 1 with 27 findings before eefc4ee and prd-trace-exit=0 after it.
@@ -1387,6 +1389,28 @@ Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real 
   --ci-run is for environment or standard entries only; --not-a-defect would misrecord a real defect.
   running-a-build.md's removal round says nothing about the errors.md entry's Resolution.
   So E-008 stays confirmed with its fix in, and no route closes it.
-Diagnosis: -
+Explanation: What was run: in a scratch copy of prdanvil-com, its trace check before and after the commit that removed the 27 stale tests, then each way the toolkit offers to close an error entry, on prdanvil-com entry E-008. What it printed: the trace check fails with 27 findings before the removal and is clean after it, so the fix is real and provable; but every close is refused: the usual fix form needs a test case for the fix (a removal leaves none), the red-run form needs a level with a single-test command and a test that fails then passes, the CI-run form takes only environment and standard entries, and not a defect would record a real defect as none. What the PRD says should happen: it lists exactly four kinds of resolution (a fix proven by a test case, an environment or CI run, not a defect, and a red run) and the check refuses anything else; it says nothing about an entry whose fix is the removal of tests, which the toolkit added in 0.8.28. This is the same kind of gap as E-075, which added the CI-run form when a CI-proven fix had no form. Why spec gap and not code bug: the code does exactly what the four forms say, so the code is not wrong; the PRD is silent on this case. It needs a fifth form for a fix proven by the trace check, or another rule that says how such an entry closes, written in the PRD first.
+Diagnosis: Root cause: the error-replay area defines four Resolution forms and no other: `It has one of four forms: a fix with a T-id ...; an environment run ..., or a CI run ...; not a defect ...; and a red run ...` (features/error-replay.md, Words used below), AC-081.2 `If a Resolution line added in the range is none of the four forms, the check command shall print errors.md: <E-id>: resolution is not one of the four forms`, and the resolve ACs (AC-081.4, AC-081.6, FR-080) write only those; the removal round (skills/building-from-prds/running-a-build.md, A removal round, from E-110, 0.8.28) leaves no T-id and no red test, and no PRD line covers its entry. Runs, in a scratch clone of prdanvil_com at c55dd2c (vendored toolkit 0.8.28): `prd trace docs/prd/prdanvil-com` at `eefc4ee^` printed 27 `test-cites-live` findings and `prd-trace-exit=1`, at `eefc4ee` printed nothing and `prd-trace-exit=0`; `prd error resolve ... E-008 --version 3.1.0 --commit eefc4ee` printed `prd_error: a fix needs a T-id, its level and a commit` (exit 2); `... --t T-006.1 --version 3.1.0 --commit eefc4ee` printed `refused: T-006.1 has no test case` (exit 1); `... --commit eefc4ee --red-run tests/integration/test_site.py --level integration` printed `refused: integration has no One test command; ...` (exit 1); `... --ci-run <url> --version 3.1.0` printed `refused: E-008 is classed code bug; a CI run resolves an environment or standard entry only` (exit 1). The scratch clone stayed clean. Not code bug: prd_error.py and errorreplay.py do what the four forms say.
+Resolution: T-322.1 [integration], PRD 17.0.0, fixed in 4254c894
+Recurrence of: E-075
+
+### E-112 prd error replay cannot prove a fix whose regression test case a later patch corrected: the proof commit holds the test from before the correction
+Detected: 2026-11-29, E-067 close (prd error replay refused after the --fixes build closed verified, PR #99)
+Classification: invalid requirement
+Confirmed: 2026-11-29, "yes, invalid requirement is right"
+Touches: FR-076
+Evidence: The E-067 close, after /prd-toolkit:prd-build context FR-208 FR-209 --fixes E-067 closed verified (PR #99):
+  .prd-toolkit/prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e
+  .prd-toolkit/prd error replay docs/prd/prd-toolkit E-067
+  E-067: T-209.2 fails on 0b9a172e86f57936e52c6addf650134baa541f01: prd-toolkit/tests/prd/test_context_requirements.py
+  prd-error-exit=1
+  errors.md was put back with git restore; E-067 stays confirmed.
+  Commits on fix/e067-glossary-area-label, in order:
+  0b9a172e fix (builder round 1); T-209.2's test still tagged known-failing E-067
+  6278d0ae tester un-marks T-209.2; its setup still inserts the pre-patch `reports` term
+  63b31c9d PRD 16.1.2 patch: T-209.2 corrected to insert `area` (test case contradicted AC-209.1)
+  a722f7e5 tester rewrites T-209.2's test with the `area` term; it passes on 0b9a172e
+Explanation: I ran the close of E-067 again on the current main: the resolve, then the replay. The replay says the T-209.2 test fails on the fix commit, so it refuses to call E-067 fixed. Yet the build that fixed E-067 ran the same test on the same code and it passed. The difference is which copy of the test the replay picks. Its rule takes the first commit after the fix whose test for T-209.2 is no longer marked as an expected failure. That commit still holds the test from before a later PRD patch corrected T-209.2, and that old test fails because the test case itself was wrong (E-067's patch). The replay never looks at the corrected test that came two commits later. The replay does what its requirement says, and the requirement is what is wrong for this case. So this is an invalid requirement, not a code bug (a code bug would mean the code breaks the rule) and not a spec gap (the PRD is not silent: its rule picks the wrong commit). It is not E-111 either: E-111 has no resolve form at all, while here the form exists and its replay picks the wrong proof.
+Diagnosis: AC-076.1 takes the cited files from the proof commit, defined as "the first commit, of the commit `<sha>` names and then the commits `git rev-list --topo-order --reverse --ancestry-path <sha>..<resolving commit>` prints, in that order, whose tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id". For E-067 (`--commit 0b9a172e`): 0b9a172e still tags `@prd T-209.2 known-failing E-067`; 6278d0ae un-marks it but its setup inserts the pre-patch `reports` row (REPORTS_ROW); 63b31c9 (PRD 16.1.2) corrects T-209.2 to insert `area`; a722f7e5 rewrites the test with AREA_ROW. The proof commit is 6278d0ae. Run on main 33ec63f plus E-112's record: `prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e` then `prd error replay docs/prd/prd-toolkit E-067`; expected `E-067: T-209.2 fails on 0b9a172e^ and passes on 0b9a172e`; printed `E-067: T-209.2 fails on 0b9a172e: prd-toolkit/tests/prd/test_context_requirements.py`, exit 1; errors.md restored. `git diff --stat 0b9a172e a722f7e5 -- prd-toolkit/scripts .prd-toolkit` prints nothing, and the build suite passed T-209.2 at a722f7e5: the corrected test passes on the fix's code. Root cause: AC-076.1 fixes the proof at the first un-marked commit, so a test case corrected later by a patch (an invalid-requirement fix of the test case, as changing-prds allows) is never the one replayed. Not E-111 (no resolve form for a removal round) and not a recurrence of E-099 (a later entry's test in the same file).
 Resolution: -
 Recurrence of: -

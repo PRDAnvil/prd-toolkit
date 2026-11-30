@@ -1,5 +1,6 @@
 """prd error replay: run an errors.md entry's test on the commit before its fix, where it must fail, and on the fix,
-where it must pass, each run in a git clone of its own that is removed after it (FR-075 to FR-081)."""
+where it must pass, each run in a git clone of its own that is removed after it (FR-075 to FR-081); for a trace fix,
+the toolkit's own trace on each (FR-322)."""
 import functools
 import os
 import re
@@ -8,6 +9,7 @@ import shutil
 import signal
 import stat
 import subprocess
+import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -20,6 +22,9 @@ from .model import ErrorEntry, Prd, _errors_ledger, gate_of
 KIND = "error-replay"
 DEFAULT_TIMEOUT = 600
 RED_RUN = re.compile(r"fixed in ([0-9a-f]{7,40}), red run ([^\s-]\S*) \[([^\]\s]+)\]")
+TRACE_FIX = re.compile(r"trace, PRD ([0-9]+\.[0-9]+\.[0-9]+), fixed in ([0-9a-f]{7,40})")  # FR-322 (E-111)
+TRACE_SCRIPT = Path(__file__).resolve().parent.parent / "prd_trace.py"  # the trace beside this toolkit's prd_error.py
+STALE_CITATION = ": test-cites-live: "
 _FIX_LEVEL = re.compile(r"T-\d{3}\.\d+ \[([^\]]*)\]")
 _SHELL_WORDS = ("cd", "env", "sh", "bash", "zsh", "eval", "exec")
 _WHOLE = re.compile(r"[0-9]+")
@@ -314,11 +319,12 @@ def _kill(proc: subprocess.Popen) -> None:
         pass
 
 
-def _execute(argv: list[str], cwd: Path, timeout: int) -> tuple[int | None, float, bool, bool]:
-    """One run, without a shell, in a process group of its own: (exit or None, seconds, timed out, cannot start)."""
+def _execute(argv: list[str], cwd: Path, timeout: int, stdout=None) -> tuple[int | None, float, bool, bool]:
+    """One run, without a shell, in a process group of its own: (exit or None, seconds, timed out, cannot start).
+    Its stdout goes to `stdout`, a file, when one is given, else nowhere."""
     start = time.monotonic()
     try:
-        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=stdout or subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True, env=_run_env())
     except OSError:  # AC-078.14: the operating system cannot start the program
         return None, round(time.monotonic() - start, 3), False, True
@@ -389,15 +395,60 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
     rep.outcome = "findings" if out else "holds"
 
 
+def _trace_runs(repo_root: Path, rep: Replay, sha: str, commit: str, prd_dir: str, timeout: int) -> None:
+    """AC-322.7 to AC-322.9: a trace run in a clone of <sha>^, then one in a clone of <sha>, each as committed; then the
+    findings, those of the run on <sha>^ first (AC-078.8)."""
+    before = _parent(repo_root, commit)
+    argv = [sys.executable, str(TRACE_SCRIPT), prd_dir]
+    printed: dict[str, list[str]] = {}
+    trees = _Clones(repo_root)
+    try:
+        for when, rev in (("before", before), ("after", commit)):
+            wt = trees.add(rev)
+            try:
+                with tempfile.TemporaryFile(dir=trees.folder) as out:
+                    code, seconds, timed_out, cannot_start = _execute(argv, wt, timeout, out)
+                    out.seek(0)
+                    printed[when] = out.read().decode("utf-8", "replace").splitlines()
+            finally:
+                _quiet_cleanup(lambda: trees.drop(wt))
+            rep.runs.append(Run(rev, when, prd_dir, code, seconds, timed_out, cannot_start))
+    finally:
+        _quiet_cleanup(trees.close)
+    first, then = rep.runs
+    found = []
+    for r, at in ((first, f"{sha}^"), (then, sha)):
+        if r.timed_out:
+            found.append(f"{rep.entry}: timed out after {timeout} s on {at}")
+        elif r.cannot_start:
+            found.append(f"{rep.entry}: trace cannot start on {at}")
+        if r is first and not any(STALE_CITATION in ln for ln in printed["before"]):
+            found.append(f"{rep.entry}: trace finds no stale citation on {sha}^; {sha} did not turn it green")
+        if r is then and r.failed:
+            found += [f"{rep.entry}: trace fails on {sha}: {ln}" for ln in printed["after"]] \
+                or [f"{rep.entry}: trace fails on {sha}: exit {r.exit}"]
+    rep.findings = found
+    rep.outcome = "findings" if found else "holds"
+
+
 def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | None) -> Replay:
     """Replay a resolved entry's Resolution line: the checks of AC-078.7 in order, then the runs."""
-    fix, red = errors._FIX.fullmatch(line), RED_RUN.fullmatch(line)
+    fix, red, traced = errors._FIX.fullmatch(line), RED_RUN.fullmatch(line), TRACE_FIX.fullmatch(line)
     if errors._ENV.fullmatch(line) or errors.CI_RUN.fullmatch(line):  # a CI run is an environment run (AC-078.3)
         return Replay(eid, "skipped", reason="resolved by an environment run")
     if errors._NOT_A_DEFECT.fullmatch(line):
         return Replay(eid, "skipped", reason="resolved as not a defect")
-    if not (fix or red):
-        return Replay(eid, "findings", findings=[f"{eid}: resolution is not one of the four forms"])
+    if not (fix or red or traced):
+        return Replay(eid, "findings", findings=[f"{eid}: resolution is not one of the five forms"])
+    if traced:  # FR-322: no level, so none of the level's checks (AC-078.7)
+        rep = Replay(eid, "findings", subject="trace", sha=traced.group(2))
+        commit, why = _commit_of(repo_root, rep.sha)
+        if commit is None:
+            rep.findings = [f"{eid}: {rep.sha} {why}"]
+            return rep
+        _trace_runs(repo_root, rep, rep.sha, commit, deploy.prd_rel(prd, repo_root),
+                    DEFAULT_TIMEOUT if timeout is None else timeout)
+        return rep
     if fix:
         subject, level, sha = fix.group(1), _FIX_LEVEL.match(line).group(1), fix.group(3)
     else:
@@ -528,4 +579,55 @@ def check_red_run(prd: Prd, repo_root: Path, head: str, entry: ErrorEntry, prefi
             out.append(f"commit {sha} changes {covered[0]}, which area {covered[1]} covers")
     if level not in prd.testing.levels:
         out.append(f"{level} is not a level of testing.md")
+    return out
+
+
+def trace_line(commit: str, version: str) -> str:
+    return f"trace, PRD {version}, fixed in {commit}"
+
+
+def trace_refusals(prd: Prd, repo_root: Path, entry: str, commit: str, version: str) -> list[str]:
+    """Why `resolve --trace` refuses, in AC-322.6's order after the flags; [] when it may write the line."""
+    e = prd.errors_ledger.get(entry)
+    if e is None:
+        return [f"{entry} is not an entry"]
+    if e.state == "resolved":
+        return [f"{entry} is already resolved"]
+    if e.state != "confirmed":
+        return [f"{entry} is not confirmed"]
+    if e.classification != "code bug":
+        return [f"{entry} is classed {e.classification}; a trace fix resolves a code bug only"]
+    path = _first_outside_roots(repo_root, replay_roots(prd), commit)
+    if path is not None:
+        return [f"{commit} changes {path}, which lies under no test root; a trace fix changes tests only"]
+    rep = _replay_line(prd, repo_root, entry, trace_line(commit, version), DEFAULT_TIMEOUT)
+    return [] if rep.outcome == "holds" else list(rep.findings)
+
+
+def _first_outside_roots(repo_root: Path, roots: list[str], sha: str) -> str | None:
+    """The first path the commit `sha` names changes that lies under no test root; none when it names no one commit
+    with a parent (AC-322.4, AC-322.11)."""
+    commit, _why = _commit_of(repo_root, sha)
+    if commit is None:
+        return None
+    return next((p for p in changed_paths(repo_root, commit) if not _under(p, roots)), None)
+
+
+def write_trace(prd: Prd, eid: str, commit: str, version: str) -> None:
+    """Write `Resolution: trace, PRD <X.Y.Z>, fixed in <sha>` into the entry, every other line as it was (AC-322.1)."""
+    text = errors._read(prd)
+    errors._write(prd, errors._set(text, eid, "Resolution", trace_line(commit, version)))
+
+
+def check_trace(prd: Prd, repo_root: Path, head: str, entry: ErrorEntry, versions: set[str]) -> list[str]:
+    """`prd error check` on a trace fix added in its range, against the PRD at head, with no run (AC-322.11)."""
+    m = TRACE_FIX.fullmatch(entry.resolution)
+    version, sha = m.group(1), m.group(2)
+    out = [] if entry.classification == "code bug" else ["a trace fix resolves a code bug only"]
+    if _git(repo_root, "merge-base", "--is-ancestor", sha + "^{commit}", head, check=False).returncode != 0:
+        out.append(f"commit {sha} is not an ancestor of HEAD")
+    out += errors._version_findings(prd, version, versions)
+    path = _first_outside_roots(repo_root, replay_roots(prd), sha)
+    if path is not None:
+        out.append(f"commit {sha} changes {path}, which lies under no test root")
     return out

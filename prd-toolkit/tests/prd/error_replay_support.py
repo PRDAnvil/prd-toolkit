@@ -3,7 +3,7 @@
 Everything here comes from docs/prd/prd-toolkit/testing.md (Harness; Fixtures, error-replay/files; Setup steps,
 the error-replay paragraph and its table) and from the header of test-cases/error-replay.yaml: the scratch
 repository <tmp>/repo, the environment that every run, every step's git command and the test's own git commands
-use, the names a case's text holds (<bug>, <test>, <fix>, <merge>, <many>, FULL(<rev>), HEAD7, ERROR, LINT, HELP,
+use, the names a case's text holds (<bug>, <test>, <fix>, <merge>, <removal>, <many>, FULL(<rev>), HEAD7, ERROR, LINT, HELP,
 <tmp>), the way a command text becomes its argument list, and the effect LEFT_AS_IT_WAS.
 
 A setup step that cannot be applied (a git command that exits other than 0, a line or a text it does not find)
@@ -48,7 +48,7 @@ _DROPPED_ENV = (
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
 )
 _GIT_ENV = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
-TAGS = ("bug", "test", "fix", "merge")
+TAGS = ("bug", "test", "fix", "merge", "removal")
 
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung command ends the test
 RMANY_LIMIT = 10  # runs of fast-import before RMANY gives up; a harness choice (three are enough, p > 0.99)
@@ -142,6 +142,21 @@ def _set_line(path: Path, number: int, new: str) -> None:
         raise SetupError(f"{path} has no line {number}")
     lines[number - 1] = new
     _write_lines(path, lines)
+
+
+def _unlink(path: Path) -> None:
+    if not path.is_file():
+        raise SetupError(f"{path} does not exist")
+    path.unlink()
+
+
+def _append_line(path: Path, line: str) -> None:
+    """Append `line` and a newline, after a newline when the file's last line has none."""
+    if not path.is_file():
+        raise SetupError(f"{path} does not exist")
+    text = path.read_text(encoding="utf-8")
+    sep = "" if text.endswith("\n") or not text else "\n"
+    path.write_bytes((text + sep + line + "\n").encode("utf-8"))
 
 
 def _replace_in_line(path: Path, number: int, old: str, new: str) -> None:
@@ -303,7 +318,7 @@ class Case:
         text = text.replace("<tmp>", q(str(self.tmp)))
         if quote:
             text = re.sub(r"\b(ERROR|LINT|HELP)\b", lambda m: q(str(SCRIPTS[m.group(1)])), text)
-        left = re.findall(r"<(?:bug|test|fix|merge|many)>", text)
+        left = re.findall(r"<(?:bug|test|fix|merge|removal|many)>", text)
         if left:
             raise SetupError(f"no value for {left} in {text!r}: the steps set no such name")
         return text
@@ -474,6 +489,42 @@ class Case:
     def _step_RL(self, root: Path, resolution) -> None:
         _write(root / "tests/test_later.py", files("test_later"))
         self._commit(root, "later")
+
+    # the removal-round steps (E-111, FR-322): a stale citation, then the commit that removes it
+
+    def _step_RRS(self, root: Path, resolution) -> None:
+        """A test that cites T-006.9, which the scratch PRD does not hold."""
+        _write(root / "tests/test_stale.py", files("test_stale"))
+        self._commit(root, "stale")
+
+    def _step_RRT(self, root: Path, resolution) -> None:
+        """Two tests that cite T-006.9."""
+        for rel in ("tests/test_stale.py", "tests/test_old.py"):
+            _write(root / rel, files("test_stale"))
+        self._commit(root, "stale")
+
+    def _step_RRM(self, root: Path, resolution) -> None:
+        """A removal round: deletions under the test root only."""
+        _unlink(root / "tests/test_stale.py")
+        self._commit(root, "remove")
+        self._tag(root, "removal")
+
+    def _step_RRX(self, root: Path, resolution) -> None:
+        """A removal that also changes src/calc.py, a path under no test root."""
+        _unlink(root / "tests/test_stale.py")
+        _append_line(root / "src/calc.py", "y = 3")
+        self._commit(root, "remove")
+        self._tag(root, "removal")
+
+    def _step_RRL(self, root: Path, resolution) -> None:
+        """A removal of a test that cites nothing."""
+        _unlink(root / "tests/test_later.py")
+        self._commit(root, "remove")
+        self._tag(root, "removal")
+
+    def _step_RRW(self, root: Path, resolution) -> None:
+        """A stale citation in the working tree only: no commit."""
+        _write(root / "tests/test_wip.py", files("test_stale"))
 
     # the shared-file case (T-076.10): one test file, tests/test_two.py, in three states
 

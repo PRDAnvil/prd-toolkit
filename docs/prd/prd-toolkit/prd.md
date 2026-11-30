@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 16.1.2
+version: 17.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-11-29
@@ -381,19 +381,19 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-232 | The CI part | live | features/status.md | 9.9.0 |
 | FR-233 | The Deployed part | live | features/status.md | 9.9.0 |
 | FR-234 | The Matrix part | live | features/status.md | 9.9.0 |
-| FR-235 | The CLAUDE.md block | approved | features/status.md |  |
+| FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
-| FR-237 | Where each block goes in its file | approved | features/status.md |  |
+| FR-237 | Where each block goes in its file | verified | features/status.md |  |
 | FR-238 | What counts as a marker | live | features/status.md | 9.9.0 |
-| FR-239 | Writing through a link, and keeping the mode | approved | features/status.md |  |
+| FR-239 | Writing through a link, and keeping the mode | verified | features/status.md |  |
 | FR-240 | The --check option | live | features/status.md | 9.9.0 |
-| FR-241 | The PRD folder's README block | approved | features/status.md |  |
-| FR-242 | The parent README block | approved | features/status.md |  |
+| FR-241 | The PRD folder's README block | verified | features/status.md |  |
+| FR-242 | The parent README block | verified | features/status.md |  |
 | FR-243 | The parent README's install line | live | features/status.md | 9.9.0 |
 | FR-244 | A marker in §2 | live | features/status.md | 9.9.0 |
 | FR-245 | The block command's refusals | live | features/status.md | 9.9.0 |
-| FR-246 | Which CLAUDE.md it writes | approved | features/status.md |  |
-| FR-247 | §2's summary paragraph and first sentence | approved | features/status.md |  |
+| FR-246 | Which CLAUDE.md it writes | verified | features/status.md |  |
+| FR-247 | §2's summary paragraph and first sentence | verified | features/status.md |  |
 | FR-248 | §2's Principles and Getting started parts | live | features/status.md | 9.9.0 |
 | FR-249 | The areas the PRD facts list | live | features/status.md | 9.9.0 |
 | FR-250 | The other PRD facts | live | features/status.md | 9.9.0 |
@@ -468,6 +468,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
 | FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
 | FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
+| FR-322 | Resolve, replay and check a fix proven by trace | verified | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
@@ -548,3 +549,4 @@ None.
 | 16.1.0 | 2026-11-28 | CS-001 amendment: the unit tests that read the plugin README follow its move: a release changelog check reads prd-toolkit/CHANGELOG.md (T-270.4), and a check of a guide section that left the README leaves with it, its text being the docs site (T-273.10); minor because two unit cases add expectations under unchanged ACs; no dry run (unit only) | FR-270, FR-273, T-270.4, T-273.10 |
 | 16.1.1 | 2026-11-29 | CS-001 amendment: testing.md step DC also copies prd-toolkit/.claude-plugin/plugin.json, without which prd_help.py reads the copy as a vendored one and its help run exits 2; patch because no AC, case or contract changes; no dry run (harness step only) | - |
 | 16.1.2 | 2026-11-29 | test case corrected for E-067: T-209.2 inserts the Term area, which only the (area: reports) label holds, in place of reports, which FR-007s Tests line holds; dry run T-209.2, 0 open questions, 0 dismissed by quote | FR-209, T-209.2 |
+| 17.0.0 | 2026-11-29 | spec gap E-111 (error-replay): a fifth Resolution form, the trace fix (trace, PRD X.Y.Z, fixed in sha), closes a code bug that a removal round fixed; prd error resolve --trace --commit sha --version X.Y.Z writes it only when trace prints a stale citation on sha^ and passes on sha and the commit changes only paths under a test root, prd error replay makes the same two trace runs, and prd error check reads it with no run; the no-form finding now says five forms; dry run T-078.3, T-078.26, T-081.6, T-322.1 to T-322.21, 0 open questions, 0 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, AC-078.2, AC-078.7, AC-081.2, AC-322.1, AC-322.2, AC-322.3, AC-322.4, AC-322.5, AC-322.6, AC-322.7, AC-322.8, AC-322.9, AC-322.10, AC-322.11, AC-322.12, T-078.3, T-078.26, T-081.6, T-322.1, T-322.2, T-322.3, T-322.4, T-322.5, T-322.6, T-322.7, T-322.8, T-322.9, T-322.10, T-322.11, T-322.12, T-322.13, T-322.14, T-322.15, T-322.16, T-322.17, T-322.18, T-322.19, T-322.20, T-322.21 |

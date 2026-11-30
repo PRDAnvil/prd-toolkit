@@ -352,6 +352,13 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    user's word on what they fixed in the environment (a host restarted, a secret set); a request to
    "redeploy" is not that word. The entry still closes only by `resolve --run` and `check`.
 
+   **Stale citations.** A `code bug` whose root cause is tests that cite T-ids the PRD removed
+   (trace's `test-cites-live` names them) takes this route in place of **A code bug**: no
+   regression T-id can prove its fix, which is the deletion of those tests. Run a removal round in
+   place of a regression patch and a `--fixes` build (`prd-toolkit:building-from-prds`,
+   `running-a-build.md` **A removal round**), its commit citing `Refs: <E-nnn>`. Step 6 resolves
+   the entry with `resolve --trace` and that commit.
+
    **A code bug.** First a patch `/prd-toolkit:prd-change` (**A regression patch** in
    `prd-toolkit:changing-prds`: its version, §14 row and dry-run record) adds a regression T-id
    under the quoted AC, at the lowest level that reproduces the error (a patch: the AC is
@@ -459,6 +466,8 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    The resolution keeps the code-bug form (T-id, level, version, fix commit). A unit regression T-id
    carries no marker to grep, so the build's close is its only proof. A code bug fixed by **Code no
    area covers** (step 5) has no build: it resolves by the red run below once its fix commit is in.
+   A code bug fixed by a removal round (step 5's **Stale citations**) has none either: it resolves
+   by the trace fix below once the removal round's commit is in.
    An environment fix resolves on the new run that finished, and an environment or standard fix
    that builds no T-id (a runner setting, a formatting change) on the green forge CI run that
    proves it; not a defect resolves at once.
@@ -473,6 +482,7 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --not-a-defect '<why>'; echo "prd-error-exit=$?"
    <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --commit <sha> --red-run <test id> --level <level>; echo "prd-error-exit=$?"
    <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --ci-run <url> --version <X.Y.Z>; echo "prd-error-exit=$?"
+   <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --trace --commit <sha> --version <X.Y.Z>; echo "prd-error-exit=$?"
    ```
 
    The first is a fix (code bug, spec gap, invalid requirement, standard): the regression T-id,
@@ -513,6 +523,13 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    change. It makes no run, writes `Resolution: -, PRD <X.Y.Z>, CI run <url>`, and refuses an
    entry of any other class. A forge CI run's id never goes to `--run`: `check` reads `--run`
    only from a `/prd-toolkit:prd-deploy` run's log, and reports any other id as having none.
+   The sixth is a trace fix, for a `code bug` fixed by a removal round (step 5's **Stale
+   citations**): the removal round's commit and the PRD `version:` it was made under. It refuses a
+   commit that changes a path under no test root, then replays before it writes: trace must print
+   a stale citation on `<sha>^` and pass on `<sha>`. It writes
+   `Resolution: trace, PRD <X.Y.Z>, fixed in <sha>`; a refusal writes nothing, and the entry stays
+   `confirmed`: report each `refused:` line, and never resolve again with another commit or version
+   to make it hold. Then commit `errors.md` and run `prd error check`, as below.
 
    **The replay.** After a `resolve` that names a T-id (`--t`), and before `errors.md` is
    committed, its own call:
@@ -539,7 +556,7 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    resolve again with another T-id, version or commit to make it hold. Exit 2 is a mistyped
    command: fix it and run it again. One that still exits 2 is a tool error: put the ledger back
    the same way, report its message, and the entry stays `confirmed`. A red run needs no replay
-   here: its `resolve` made one.
+   here, nor a trace fix: its `resolve` made one.
 
    Then commit `errors.md` alone, each its own call:
 
