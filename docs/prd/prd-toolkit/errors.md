@@ -1390,3 +1390,22 @@ Evidence: Reported by the CS-001 prdanvil-com session, after E-110's first real 
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-112 prd error replay cannot prove a fix whose regression test case a later patch corrected: the proof commit holds the test from before the correction
+Detected: 2026-11-29, E-067 close (prd error replay refused after the --fixes build closed verified, PR #99)
+Classification: unclassified
+Touches: FR-076
+Evidence: The E-067 close, after /prd-toolkit:prd-build context FR-208 FR-209 --fixes E-067 closed verified (PR #99):
+  .prd-toolkit/prd error resolve docs/prd/prd-toolkit E-067 --t T-209.2 --version 16.1.2 --commit 0b9a172e
+  .prd-toolkit/prd error replay docs/prd/prd-toolkit E-067
+  E-067: T-209.2 fails on 0b9a172e86f57936e52c6addf650134baa541f01: prd-toolkit/tests/prd/test_context_requirements.py
+  prd-error-exit=1
+  errors.md was put back with git restore; E-067 stays confirmed.
+  Commits on fix/e067-glossary-area-label, in order:
+  0b9a172e fix (builder round 1); T-209.2's test still tagged known-failing E-067
+  6278d0ae tester un-marks T-209.2; its setup still inserts the pre-patch `reports` term
+  63b31c9d PRD 16.1.2 patch: T-209.2 corrected to insert `area` (test case contradicted AC-209.1)
+  a722f7e5 tester rewrites T-209.2's test with the `area` term; it passes on 0b9a172e
+Diagnosis: -
+Resolution: -
+Recurrence of: -
