@@ -142,9 +142,8 @@ def test_test_levels_rules():
     ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_test_levels_no_level_count():
-    """@prd T-312.4 known-failing E-102"""
+    """@prd T-312.4"""
     text = REF("test-levels.md")
     # symptom: flat(REF(test-levels.md)) holds `The six levels a test case can carry`
     symptom = ["The six levels a test case can carry" in flat(text)]
