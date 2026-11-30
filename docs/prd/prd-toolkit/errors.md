@@ -979,7 +979,7 @@ Confirmed: 2026-11-23, "Code bug (Recommended)"
 Touches: FR-262
 Explanation: A review verdict that lists its one blocker as a word rather than a list made the refusal print the word letter by letter (`l; i; n; t`) instead of `lint`. The owner said it should print the word whole, so the refusal message is wrong: a code bug.
 Diagnosis: A probe (scratchpad probe.py, in a scratch git repository built from fixture status-next/base, running prd_change.py at 169036a) recorded the same change as E-078's probe, wrote `.prd-review.json` as `{"digest": <the folder's digest>, "ready": false, "blockers": "lint"}` and ran `prd_change.py approve docs/prd/orders --reply approved --dry-run 'dry run T-008.1, 0 open questions'`: exit 1, `refused: the review is not ready: l; i; n; t`. With `"blockers": ["lint"]` the same run printed `refused: the review is not ready: lint`. The cause: change_approve.py:44 joins `blockers` with `"; ".join(str(b) for b in blockers)`, which walks a string one character at a time. The owner answered Q-56 that a string `blockers` should be printed whole.
-Resolution: -
+Resolution: T-262.12 [integration], PRD 17.0.1, fixed in 3ed0d4a6489d43dc3a9a1eca4d643485881142fc
 Recurrence of: -
 
 ### E-080 prd error check accepts a Resolution line whose PRD version was recorded by another change
