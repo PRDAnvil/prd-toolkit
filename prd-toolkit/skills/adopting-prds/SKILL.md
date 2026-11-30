@@ -523,7 +523,11 @@ files; if a test case changed since, run step 4 again.
      `docs/superpowers/plans/` grep.
 
    Then commit the PRD folder (its `README.md` included), `docs/prd/README.md` when it exists, the
-   suite's tests and CLAUDE.md together.
+   suite's tests and CLAUDE.md together. Its `Refs:` line names the area's requirement IDs, plus
+   only those `E-nnn` that hold a `Confirmed:` line. The commit holds files outside the PRD folder,
+   so the commit-msg hook refuses it if it cites an entry nobody has confirmed, and `prd error check`
+   reports it on every later range. The known-failing case's `known-failing:` line and the test's
+   tag already name the entry. Any earlier commit of the suite's tests follows the same rule.
 5. **Hooks and CI.** When the repository has no `.prd-toolkit/` yet, offer to install the hooks
    and generate CI, and run them only on the user's explicit yes, each its own call (`--gitlab`
    in place of `--github` for a GitLab project):
@@ -602,6 +606,7 @@ The rules:
 | "Skip the characterization tests, the code is the proof" | The area stays `confirmed`. Only a `prd-tester` suite moves it to `adopted`; say so, and offer to run it. |
 | "Adopt the whole repo in one go" | Bootstrap the PRD and map every candidate area `not started`. Then one area: the user's pick, or your recommendation shown and the pick awaited. |
 | "Fix the bug while you're at it" | No code changes during adoption. Record the `E-nnn` and the `known-failing` case; the fix is a later change through `prd-toolkit:changing-prds`. |
+| "Cite the known-failing entries in `Refs:` too, for traceability" | Not until each is confirmed. A commit with the suite's tests holds files outside the PRD folder: the hook refuses an unconfirmed `E-nnn` there, and `prd error check` reports it on every range that crosses the commit. The case and the test's tag already name the entry. |
 | "The memory note says it, mark it confirmed" | Show the requirement with the note beside it and ask for it by ID. A note is the owner's past word; only the answer confirms. |
 | "Don't read my memory" | Obey it: the digest is `none` for the rest of the adoption, and you say so once. Every other step runs as before. |
 
