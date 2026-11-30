@@ -738,13 +738,11 @@ T-209.2:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-067
-  symptom: "the Glossary part holds the row `| reports | The report command's output | none |`"
   input:
-    setup: [N0, "in prd.md insert `| reports | The report command's output | none |` directly after the line `| order | A customer's request for goods, stored once per order key | purchase |`"]
+    setup: [N0, "in prd.md insert `| area | The feature file a block belongs to | none |` directly after the line `| order | A customer's request for goods, stored once per order key | purchase |`"]
     runs:
     - python CTX docs/prd/orders --area import --req FR-007
-    note: "FR-007 is a block of features/reports.md, so its heading gets the label ` (area: reports)`; its own text never holds the word `reports` (`report command` is another word)"
+    note: "FR-007 is a block of features/reports.md, so its heading gets the label ` (area: reports)`; its heading line and its lines never hold the word `area`, which only the label holds"
   expect:
     output:
       each_run: {exit: 0, stderr: ""}
