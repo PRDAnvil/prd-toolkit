@@ -654,8 +654,6 @@ T-308.6:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-107
-  symptom: the file holds `` `python3 -c "import sys; sys.exit(0)"` ``
   input: {read: REF(contract-types.md)}
   expect:
     output:
