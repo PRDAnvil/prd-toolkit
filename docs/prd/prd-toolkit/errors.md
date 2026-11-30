@@ -1283,7 +1283,7 @@ Confirmed: 2026-11-29, "All eight are code bugs"
 Touches: FR-312
 Explanation: I ran the PRD's regression test for this, T-312.4, with its expected-failure marker off. It failed because test-levels.md still says a case can carry six levels. The template's Levels table has a seventh row, smoke. The PRD says test-levels.md shall state no number of levels, shall say a level is a row of the PRD's Levels table, and shall hold a row for smoke. The PRD is right and the reference is wrong, so this is a code bug.
 Diagnosis: Reproduced on 33ec63f. Run: `uv run --directory prd-toolkit pytest -q -p no:randomly --runxfail tests/prd/test_prd_grammar_guides.py -k test_test_levels_no_level_count --tb=line`. Expected: pass. Printed: `KnownFailure: E-102: found in flat(text) what must be absent: ['re:\\b(?:six|seven|eight|nine) levels\\b']`. test-levels.md:3 reads `The six levels a test case can carry in level:`. templates/prd/testing.md:15 is a smoke row, and prd-format.md:707 makes smoke a deploy-gate level. AC-312.4: "The file test-levels.md shall state no number of levels a case can carry, shall say that a level is a row of the PRD's testing.md Levels table, and shall hold a row for the level `smoke`." Regression T-id: T-312.4, already known-failing E-102.
-Resolution: open, intended: test-levels.md doesn't fix the number of levels; a level is any row of the PRD's Levels table, and smoke is described beside the others.
+Resolution: T-312.4 [integration], PRD 16.1.2, fixed in 90fbb5d
 Recurrence of: -
 
 ### E-103 One quality-checklist item is a statement, not a yes-or-no question
