@@ -406,7 +406,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-257 | The digest of a PRD folder | live | features/change.md | 10.2.0 |
 | FR-258 | The proposed version bump and its output | live | features/change.md | 10.2.0 |
 | FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
-| FR-260 | Record a change in the version, §14 and §11 | built | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
 | FR-261 | Move a PRD to a new version of its pack | live | features/change.md | 10.2.0 |
 | FR-262 | The checks before an approval | verified | features/change.md |  |
 | FR-263 | The approval commit | verified | features/change.md |  |
