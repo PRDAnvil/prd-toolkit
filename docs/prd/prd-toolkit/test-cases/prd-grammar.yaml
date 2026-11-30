@@ -563,8 +563,6 @@ T-307.2:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-101
-  symptom: flat(REF(prd-format.md)) holds ``(`platform-word` is the one warn rule)``
   input: {read: flat(REF(prd-format.md))}
   expect:
     output:
