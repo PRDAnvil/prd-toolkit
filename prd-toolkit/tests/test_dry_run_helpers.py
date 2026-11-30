@@ -25,7 +25,7 @@ TRACEBACK = (
     "`--tb=short`, or each helper that takes a value sets `__tracebackhide__ = True`; another harness names its own "
     "equivalent."
 )
-CHECK = "The Leaks slot says how a failure's traceback is kept free of test values."
+CHECK = "Does the Leaks slot say how a failure's traceback is kept free of test values?"
 
 
 def flat(path: Path) -> str:
