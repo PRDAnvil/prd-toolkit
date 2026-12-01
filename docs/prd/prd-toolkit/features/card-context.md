@@ -6,7 +6,7 @@ Every gate of `prd gates list --json`, and every card of the decision inbox, car
 area names, and `url`, a string or null; the text listing of `prd gates list` is unchanged. One module derives both, `prd-toolkit/scripts/prdlint/cardcontext.py`. The
 same build makes the edits this area needs in `prdlint/gates.py`, `prd_gates.py` and
 `templates/gates/inbox.html` (area `gates`), `prdlint/errors.py` and `prd_error.py` (area `errors`),
-`prdlint/rules/errors.py` (area `lint-registries`), `references/help.yaml` (area `help`) and
+`prdlint/rules/errors.py` (area `lint-registries`), `references/help/fields.yaml` (area `help`) and
 `prdlint/model.py`, which parses an `errors.md` entry and a `Target:` line (area `lint-cli`); what each
 edit does is stated here. Nothing fetches a URL.
 

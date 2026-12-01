@@ -1,0 +1,7 @@
+ac-ears:
+  why: A criterion that does not open as EARS cannot be read as one testable statement.
+test-refs:
+  why: A test case is the tester's whole brief.
+  notes:
+    - message: "<T-id>: fixture '<name>' is not in the Fixtures table of testing.md"
+      fix: Add a row for it to the Fixtures table.

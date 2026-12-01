@@ -1099,7 +1099,7 @@ T-067.6:
   input:
     cwd: "<tmp>"
     command: python HELP --key kind.E
-    note: "PRD_HELP_FILE unset: the shipped catalogue"
+    note: "PRD_HELP_DIR unset: the shipped catalogue"
   expect:
     output:
       exit: 0

@@ -12,11 +12,11 @@ settings:
     default: "~/.claude/plugins/installed_plugins.json"
     environments: {local: unset, production: unset}
     owner: "Ivan Histand (2026-11-03); tests set it to a fixture file, and a user may point it at another installed-plugins file"
-  PRD_HELP_FILE:
+  PRD_HELP_DIR:
     type: string
     default: unset
     environments: {local: unset, production: unset}
-    owner: "Ivan Histand (2026-11-15); tests set it to a fixture catalogue, and unset or empty means the catalogue the toolkit ships (FR-037)"
+    owner: "Ivan Histand (2026-11-30); tests set it to a fixture catalogue folder laid out as prd-toolkit/references/help/, and unset or empty means the folder the toolkit ships (FR-037); it replaces PRD_HELP_FILE, which named one file"
   PRD_VALIDATOR_TIMEOUT:
     type: integer
     default: 120

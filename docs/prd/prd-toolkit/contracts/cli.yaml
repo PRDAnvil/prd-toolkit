@@ -163,26 +163,30 @@ prd_block:
     1: "--check found a stale or missing block (FR-240)"
     2: "usage error, a folder without prd.md, an unmigrated 0.2 PRD, a broken marker, a marker in §2, or an internal error (FR-238, FR-244, FR-245)"
 prd_help:
-  invocation: "uv run --script prd-toolkit/scripts/prd_help.py [--key KEY | --rule RULE] [--json] [--interface]; through the launcher, prd help"
+  invocation: "uv run --script prd-toolkit/scripts/prd_help.py [--key KEY | --rule RULE | --command COMMAND] [--json] [--interface]; through the launcher, prd help"
   arguments:
-    --key KEY: "print the catalogue entry with that key (FR-034); with --json, limit entries to it (FR-035)"
-    --rule RULE: "print that lint rule and the entries it checks (FR-034); with --json, limit rules to it and entries to those that name it (FR-035)"
+    --key KEY: "print the fields.yaml entry with that key (FR-034); with --json, limit entries to it (FR-035)"
+    --rule RULE: "print that lint rule, its why, the entries it checks and its notes (FR-034); with --json, limit rules to it and entries to those that name it (FR-035)"
+    --command COMMAND: "print the commands.yaml entry whose command is those words, then its subcommands (FR-034); with --json, limit commands to it and its subcommands (FR-035)"
     --json: "print one JSON document instead of text; --json=1 is the same, any other --json=N is refused (FR-035, FR-036)"
     --interface: "print the interface number 1; the catalogue is not read and a --json=N is not checked (FR-035)"
     "-h, --help": "print the help to stdout"
   output:
-    index_entry: "stdout, no option: <key>, two spaces, <name>, one line per entry in the catalogue's order (FR-033)"
-    index_rule: "stdout, no option, after one empty line: <name>, two spaces, <severity>, one line per rule sorted by name (FR-033)"
+    index_command: "stdout, no option: <command>, two spaces, <stage> | internal | -, one line per commands.yaml entry in its order (FR-033)"
+    index_entry: "stdout, no option, after one empty line: <key>, two spaces, <name>, one line per fields.yaml entry in its order (FR-033)"
+    index_rule: "stdout, no option, after one more empty line: <name>, two spaces, <severity>, one line per rule sorted by name (FR-033)"
     entry_text: "stdout, --key: <name> (<key>) / What: <what> / Why: <why> / Rules: and - <rule> lines / Checked by: and - <rule name>: <description> lines / See: <see>; a part the entry lacks prints no line (FR-034)"
-    rule_text: "stdout, --rule: <name> (<severity>) / <description> / Checks: <key>, <key> when an entry names the rule (FR-034)"
-    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "help", "entries": [{"key", "name", "what", "why", "rules", "checked_by", "see"}], "rules": {<name>: {"severity", "description"}}}; rules, checked_by and see only when the entry has them (FR-035)'
+    rule_text: "stdout, --rule: <name> (<severity>) / <description> / Why: <why> / Checks: <key>, <key> when an entry names the rule / Notes: and, per note, - <message> and two spaces then Fix: <fix>; a part the rule lacks prints no line (FR-034)"
+    command_text: "stdout, --command: <command> (<stage>) | <command> (internal) | <command> / What: <what> / When: <when> / Usage: <usage> / Arguments:, Exit codes:, Outputs: and Details:, each with - <name>: <text> lines / Subcommands: and - <command>: <what> lines; a part the entry lacks prints no line (FR-034)"
+    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "help", "entries": [{"key", "name", "what", "why", "rules", "checked_by", "see"}], "rules": {<name>: {"severity", "description", "why", "notes": [{"message", "fix"}]}}, "commands": [{"command", "internal", "stage", "what", "when", "usage", "covers", "arguments", "exit_codes", "outputs", "details"}], "settings": {<NAME>: <text>}}; a key only when the catalogue has it (FR-035)'
     json_error: 'stdout, --json on exit 2: one line, {"interface": 1, "kind": "help", "error": <message>} (FR-036)'
     interface: "stdout, --interface: 1 (FR-035)"
     no_entry: "stderr: prd_help: no entry '<key>' (FR-036)"
     no_rule: "stderr: prd_help: no rule '<rule>' (FR-036)"
-    bad_catalogue: "stderr: prd_help: <path>: <reason>, the reasons listed in AC-036.3 (FR-036)"
+    no_command: "stderr: prd_help: no command '<words>' (FR-036)"
+    bad_catalogue: "stderr: prd_help: <path>: <reason>, the reasons listed in AC-036.3 and AC-036.6 (FR-036)"
     unsupported_interface: "stderr, --json=N with N other than 1 and no --interface: prd_help: unsupported interface <N>; this toolkit speaks 1 (FR-036)"
-    usage: "stderr: usage: prd_help.py [-h] [--key KEY | --rule RULE] [--json] [--interface], one line whatever the terminal width (FR-036)"
+    usage: "stderr: usage: prd_help.py [-h] [--key KEY | --rule RULE | --command COMMAND] [--json] [--interface], one line whatever the terminal width (FR-036)"
     argparse_error: "stderr: usage line, then prd_help.py: error: <argparse message> (FR-036)"
   keys:
     - kind.UJ
@@ -235,8 +239,8 @@ prd_help:
     - table.practices
   encoding: "stdout and stderr are UTF-8 whatever the locale when run as a script (FR-035)"
   exit_codes:
-    0: "the index, an entry, a rule, the JSON document, --interface or --help"
-    2: "an unknown key or rule, a usage error, an unsupported --json=N without --interface, or a catalogue that cannot be used (FR-036)"
+    0: "the index, an entry, a rule, a command, the JSON document, --interface or --help"
+    2: "an unknown key, rule or command, a usage error, an unsupported --json=N without --interface, or a catalogue that cannot be used (FR-036)"
 prd_practices:
   invocation: "uv run --script prd-toolkit/scripts/prd_practices.py [--paths PATH [PATH ...]] [--json] [--interface] prd_dir; through the launcher, prd practices"
   arguments:
@@ -615,7 +619,7 @@ prd_hooks:
     pack_refused: "stderr: prd_hooks: install refused: pack <name> <X.Y.Z> (<source>) not found; looked in: <places>[; to move the PRD to <name> <have>, run prd_change.py pack <prd> <name> <have>] (FR-099)"
     blocks_refused: "stderr: prd_hooks: install refused: <file>: <problem>; fix the marker, then run prd_block.py <prd> (FR-104)"
   hook_line: 'prd_top="$(git rev-parse --show-toplevel)" || exit 1; if [ -f "$prd_top/.prd-toolkit/prd_git_hook.py" ] && [ ! -f "$prd_top/.prd-toolkit/prd" ]; then echo "prd-toolkit: .prd-toolkit/ on this branch predates 0.8.8 (no .prd-toolkit/prd); hook skipped" >&2; elif [ -f "$prd_top/.prd-toolkit/prd_git_hook.py" ] && [ -f "$prd_top/.prd-toolkit/prd" ] && [ -d "$prd_top/<prd>" ]; then command -v uv >/dev/null 2>&1 || { echo "prd-toolkit: uv is not on PATH; install uv to run this hook" >&2; exit 1; }; sh "$prd_top/.prd-toolkit/prd" git-hook <hook> "$prd_top/<prd>" "$@" || exit $?; else echo "prd-toolkit: no .prd-toolkit/ (or no PRD folder) on this branch; hook skipped" >&2; fi (FR-102, FR-103)'
-  vendored_files: ".prd-toolkit/: the 22 files of AC-098.1's first list, prdlint/**, hooks/{commit-msg,pre-commit}, templates/{claude-block.md,readme-prd.md,readme-prds.md}, confirm/{form.html,panel.html}, gates/inbox.html, judge/**, languages/*.yaml, help.yaml, LICENSE, packs/<name>/, pack-sources.json, VERSION, HOMEPAGE (when the plugin has a homepage), .gitignore (FR-098, FR-099)"
+  vendored_files: ".prd-toolkit/: the 22 files of AC-098.1's first list, prdlint/**, hooks/{commit-msg,pre-commit}, templates/{claude-block.md,readme-prd.md,readme-prds.md}, confirm/{form.html,panel.html}, gates/inbox.html, judge/**, languages/*.yaml, help/{fields.yaml,commands.yaml,findings.yaml}, LICENSE, packs/<name>/, pack-sources.json, VERSION, HOMEPAGE (when the plugin has a homepage), .gitignore (FR-098, FR-099)"
   gitignore_lines: ".gitignore at the top gains .prd-judge/ and .prd-review.json, each once (FR-100)"
   vendor_output:
     vendored: "stdout: vendored the toolkit into .prd-toolkit/ (version <X.Y.Z>) (FR-107)"
@@ -847,19 +851,22 @@ site_docs:
   invocation: "uv run --script scripts/site_docs.py [--site PATH] [--check] (FR-313)"
   arguments:
     "--site PATH": "the site checkout, resolved against the working directory; omitted, <repo>/../prdanvil_com (FR-313)"
-    "--check": "write nothing; name each page that is missing or differs (FR-315)"
+    "--check": "write nothing; name each page that is missing or differs, each stale page, and what the help catalogue leaves undescribed (FR-315, FR-341, FR-342)"
     "-h, --help": "print the usage to stdout (FR-313)"
-  pages: "reference/cli.md, reference/settings.md, reference/error-codes.md, reference/prd-fields.md, reference/lint-rules.md, reference/prd-format.md, reference/contract-types.md and whats-new.md under <site>/docs-site/src/content/docs, in that order (FR-314)"
+  pages: "reference/findings.md, reference/commands/index.md, reference/commands/<command>.md per top-level command of the help catalogue, reference/internals.md, reference/prd-fields.md, reference/prd-format.md, reference/contract-types.md, reference/settings.md and whats-new.md under <site>/docs-site/src/content/docs, in that order (FR-314)"
   output:
     wrote: "stdout: wrote docs-site/src/content/docs/<page>, one line per page written, in the pages' order (FR-314)"
     missing: "stdout, --check: missing docs-site/src/content/docs/<page> (FR-315)"
     differs: "stdout, --check: differs docs-site/src/content/docs/<page> (FR-315)"
+    deleted: "stdout, after the wrote lines: deleted docs-site/src/content/docs/<path>, one line per stale page deleted, in sorted order (FR-342)"
+    stale: "stdout, --check, after the missing and differs lines: stale docs-site/src/content/docs/<path>, one line per stale page (FR-342)"
+    coverage: "stdout, --check, after the stale lines: coverage: <finding>, the findings of AC-341.1 to AC-341.3 in their order (FR-341)"
     no_site: "stderr: site_docs: <docs>: not a folder; clone PRDAnvil/prdanvil_com beside this repository or pass --site (FR-313)"
     bad_source: "stderr: site_docs: <source>: not found | not UTF-8 | not YAML | not a mapping (FR-321)"
     help_failed: "stderr: site_docs: prd-toolkit/scripts/prd_help.py --json: exited <n> | printed no catalogue (FR-321)"
     no_changelog: "stderr: site_docs: prd-toolkit/CHANGELOG.md: no version entry (FR-321)"
     usage: "stderr: argparse's usage, its first line starting usage: site_docs.py, then site_docs.py: error: <argparse message> (FR-313)"
   exit_codes:
-    0: "pages written or already current; --check with every page current; --help (FR-314, FR-315, FR-313)"
-    1: "--check with a page missing or differing (FR-315)"
+    0: "pages written or already current; --check with every page current, no stale page and no coverage finding; --help (FR-314, FR-315, FR-313)"
+    1: "--check with a page missing or differing, a stale page or a coverage finding (FR-315, FR-341, FR-342)"
     2: "no site folder, a source that cannot be read, a failed help run, a changelog with no version entry, or a usage error (FR-313, FR-321)"

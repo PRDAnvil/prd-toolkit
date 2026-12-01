@@ -1,0 +1,37 @@
+commands:
+  - command: alpha
+    stage: inspect
+    what: Checks a folder.
+    when: After every edit.
+    usage: prd alpha [--json] <folder> | prd alpha --list
+    covers: [tool_a.invocation, tool_a.arguments, tool_a.output, tool_a.exit_codes]
+    arguments:
+      folder: The folder to check.
+      --json: Prints one JSON document — for a program.
+    exit_codes:
+      0: Clean.
+      1: At least one finding. Fix each one.
+    outputs:
+      finding: One problem, as `<file>:<line>`, and what is wrong.
+  - command: alpha run
+    stage: inspect
+    what: Runs the check once.
+    when: Before a commit.
+    usage: prd alpha run <folder>
+    covers: []
+  - command: beta
+    stage: change
+    what: Changes a folder.
+    when: To change it.
+    usage: prd beta <id>
+    covers: [tool_b.invocation, tool_b.mode]
+    details:
+      mode: How it runs, where <x> is literal.
+  - command: inner
+    internal: true
+    what: A piece nobody types.
+    covers: [tool_c]
+    details:
+      reads: What it reads.
+settings:
+  ALPHA: What alpha is for.

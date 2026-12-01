@@ -11,7 +11,7 @@ The same build makes the edits this area needs in `prd_error.py` and `prdlint/er
 they parse the new subcommand and flags and call the module), `prdlint/model.py` (area `lint-cli`: the
 Levels loader reads the column), `prdlint/rules/registries.py` (area `lint-registries`: the rule
 `runbook-tests` reports a malformed cell and its description names the column),
-`references/prd-format.md` (area `skills`: the column, the fourth form and the clone each run is made in) and `references/help.yaml`
+`references/prd-format.md` (area `skills`: the column, the fourth form and the clone each run is made in) and `references/help/fields.yaml`
 (area `help`: its entry `kind.E` names the fourth form); what each edit does is stated here. The three
 older forms of a Resolution line are written, read and checked as before.
 
@@ -19,7 +19,7 @@ An environment run may also be a **CI run**: an `environment` or `standard` entr
 T-id, such as a runner setting or a formatting change, is proven by a green run of the repository's forge
 CI, not by a `/prd-toolkit:prd-deploy` run, and `prd error resolve --ci-run <url>` names that run by its
 address (E-075). The same build edits `prd_error.py` and `prdlint/errors.py` (the flag, its line and the
-check of it), `references/help.yaml` (`kind.E` names it), `references/prd-format.md` (the CI run among the
+check of it), `references/help/fields.yaml` (`kind.E` names it), `references/prd-format.md` (the CI run among the
 forms) and `skills/handling-errors/running-an-error.md` (area `skills`: step 6 resolves such a fix with
 `--ci-run`); what each edit does is stated here.
 
@@ -43,7 +43,7 @@ deletes those tests (`skills/building-from-prds/running-a-build.md`, **A removal
 no T-id to replay and no red test, so its proof is trace itself:
 `prd error resolve --trace --commit <sha> --version <X.Y.Z>` runs the trace command on `<sha>^`, where it
 must print a stale citation, and on `<sha>`, where it must pass, and writes the line only when that holds. The same build edits `prd_error.py`
-and `prdlint/errors.py` (area `errors`: the flag, its line and the check of it), `references/help.yaml`
+and `prdlint/errors.py` (area `errors`: the flag, its line and the check of it), `references/help/fields.yaml`
 (area `help`: `kind.E` names it), `references/prd-format.md` (area `prd-grammar`: the trace fix among the
 forms, which become five), `skills/handling-errors/running-an-error.md` (area `handling-errors`: step 5
 routes a `code bug` whose root cause is stale citations to a removal round in place of a `--fixes` build,

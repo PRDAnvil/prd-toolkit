@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 18.1.0
+version: 19.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -173,14 +173,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-030 | Index every assumption marker | verified | features/lint-structure.md |  |
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
-| UJ-02 | A person or a program asks what a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | verified | features/help.md |  |
-| FR-034 | Print one entry or one rule as text | verified | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
-| FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| UJ-02 | A person or a program asks what a command, a field or a lint finding means | approved | features/help.md |  |
+| FR-033 | Print the index | approved | features/help.md |  |
+| FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
+| FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
-| FR-039 | A vendored copy answers the same | verified | features/help.md |  |
+| FR-039 | A vendored copy answers the same | approved | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
 | FR-040 | The Next part comes first in the text report | verified | features/status-next.md |  |
 | FR-041 | The Next items in the JSON document | verified | features/status-next.md |  |
@@ -244,7 +244,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
@@ -254,7 +254,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-105 | Install names a stale CI file and never rewrites it | live | features/hooks-install.md | 9.2.0 |
 | FR-106 | Install from the vendored copy writes the hooks only | live | features/hooks-install.md | 9.2.0 |
 | FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | verified | features/hooks-install.md |  |
-| FR-108 | Check compares the vendored copy with the plugin | verified | features/hooks-install.md |  |
+| FR-108 | Check compares the vendored copy with the plugin | approved | features/hooks-install.md |  |
 | FR-109 | Check reports a stale hook | live | features/hooks-install.md | 9.2.0 |
 | FR-110 | Check reports a stale vendored pack | live | features/hooks-install.md | 9.2.0 |
 | FR-111 | Check reports stale managed blocks and CI files | live | features/hooks-install.md | 9.2.0 |
@@ -460,14 +460,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-311 | quality-checklist.md's sections and yes-or-no questions | verified | features/prd-grammar.md |  |
 | FR-312 | test-levels.md's level table, emphasis table and rules | verified | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
-| FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
-| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
-| FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | verified | features/site-docs.md |  |
-| FR-317 | The Settings and Error codes pages render config.yaml and errors.yaml | verified | features/site-docs.md |  |
-| FR-318 | The PRD fields and Lint rules pages render the help catalogue | verified | features/site-docs.md |  |
+| FR-314 | Write each page, keeping the front matter the site gave it | approved | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | approved | features/site-docs.md |  |
+| FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | removed | features/site-docs.md | 19.0.0 |
+| FR-317 | The Settings page renders config.yaml with the catalogue's text | approved | features/site-docs.md |  |
+| FR-318 | The PRD fields and Findings pages render the help catalogue | approved | features/site-docs.md |  |
 | FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
 | FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
-| FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
+| FR-321 | A source that cannot be read stops the run before any page is written | approved | features/site-docs.md |  |
 | FR-322 | Resolve, replay and check a fix proven by trace | verified | features/error-replay.md |  |
 | FR-323 | Check only the prd-tester's calls | approved | features/tester-guard.md |  |
 | FR-324 | Find the repository and its PRD folders from the session's working directory | live | features/tester-guard.md | 18.1.0 |
@@ -484,6 +484,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-335 | Allow a Levels harness command, with the arguments added after it checked | approved | features/tester-guard.md |  |
 | FR-336 | Allow a checked grep on readable files | approved | features/tester-guard.md |  |
 | FR-337 | The plugin runs the guard before every file and shell tool | live | features/tester-guard.md | 18.1.0 |
+| FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | approved | features/site-docs.md |  |
+| FR-339 | Each top-level command has a page of its own | approved | features/site-docs.md |  |
+| FR-340 | The Internals page describes the pieces nobody types | approved | features/site-docs.md |  |
+| FR-341 | --check reports what the catalogue leaves undescribed | approved | features/site-docs.md |  |
+| FR-342 | A generated page that is no longer written is deleted | approved | features/site-docs.md |  |
 
 ## 12. Assumptions index
 
@@ -568,3 +573,4 @@ None.
 | 17.0.1 | 2026-11-29 | regression test for E-078, E-079: FR-262 returns to approved so the --fixes builds can fix approve, whose cases T-262.11 and T-262.12 already carry known-failing: E-078 and E-079; patch because no AC, case or contract changes; dry run T-262.11, T-262.12, 0 open questions, 1 dismissed by quote | FR-262 |
 | 18.0.0 | 2026-11-30 | invalid requirement E-112 (error-replay): a later commit that cites the entry in its Refs line and corrects the test case of the T-id, other than its known-failing and symptom keys, moves the proof commit of a replay with a T-id to the first commit after the last such correction that rewrites a test citing the T-id, un-marked, so the corrected test is the one replayed; with no such correction, or no rewrite after it, the proof commit is the first un-marked one, as before; dry run T-076.11, T-076.12, T-076.13, T-076.14, 0 open questions, 0 dismissed by quote (two rounds: a step name RRW defined twice, an Edge cases arrow and a fixture comment fixed after the first; the second clean) | FR-076, T-076.11, T-076.12, T-076.13, T-076.14 |
 | 18.1.0 | 2026-11-30 | tester-guard area adopted; suite T-323.1 to T-337.1 pass (63), T-325.9 known-failing E-118, T-332.4 known-failing E-119, T-333.8 known-failing E-115, T-333.9 known-failing E-116, T-333.10 known-failing E-117; dry run T-323.1, T-325.2, T-326.2, T-327.2, T-330.3, T-331.3, T-331.6, T-333.8, T-334.2, T-336.2, 0 open questions | FR-323, FR-324, FR-325, FR-326, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-334, FR-335, FR-336, FR-337, AC-323.1, AC-323.2, AC-323.3, AC-323.4, AC-323.5, AC-324.1, AC-324.2, AC-324.3, AC-324.4, AC-325.1, AC-325.2, AC-325.3, AC-325.4, AC-325.5, AC-325.6, AC-326.1, AC-326.2, AC-327.1, AC-327.2, AC-328.1, AC-328.2, AC-328.3, AC-328.4, AC-328.5, AC-329.1, AC-329.2, AC-330.1, AC-330.2, AC-330.3, AC-331.1, AC-331.2, AC-331.3, AC-331.4, AC-332.1, AC-332.2, AC-332.3, AC-333.1, AC-333.2, AC-333.3, AC-333.4, AC-333.5, AC-333.6, AC-333.7, AC-334.1, AC-334.2, AC-335.1, AC-335.2, AC-335.3, AC-335.4, AC-335.5, AC-335.6, AC-336.1, AC-336.2, AC-336.3, AC-337.1, T-323.1, T-323.2, T-323.3, T-323.4, T-323.5, T-324.1, T-324.2, T-324.3, T-324.4, T-324.5, T-324.6, T-324.7, T-325.1, T-325.2, T-325.3, T-325.4, T-325.5, T-325.6, T-325.7, T-325.8, T-325.9, T-326.1, T-326.2, T-327.1, T-327.2, T-328.1, T-328.2, T-328.3, T-328.4, T-328.5, T-329.1, T-329.2, T-330.1, T-330.2, T-330.3, T-331.1, T-331.2, T-331.3, T-331.4, T-331.5, T-331.6, T-332.1, T-332.2, T-332.3, T-332.4, T-333.1, T-333.2, T-333.3, T-333.4, T-333.5, T-333.6, T-333.7, T-333.8, T-333.9, T-333.10, T-334.1, T-334.2, T-335.1, T-335.2, T-335.3, T-335.4, T-335.5, T-335.6, T-335.7, T-336.1, T-336.2, T-336.3, T-337.1 |
+| 19.0.0 | 2026-12-01 | prd-toolkit/CS-001: the docs reference pages are rebuilt on the description catalogue; help: the catalogue becomes the folder references/help/ (fields.yaml, the old help.yaml moved unchanged; commands.yaml; findings.yaml), read through PRD_HELP_DIR in place of PRD_HELP_FILE, prd help gains --command and its subcommands, --rule prints the rule why and notes, the bare index lists commands first and --json gains commands and settings (FR-033 to FR-037, FR-039); hooks-install vendors help/ in place of help.yaml and deletes an old help.yaml (AC-098.1, AC-098.4); site-docs: the CLI reference page goes (FR-316 removed) for the Commands index with the old keys as anchors (FR-338), a page per top-level command (FR-339) and Internals (FR-340), the Error codes page goes (AC-317.2, AC-317.3 removed) and Settings gains the catalogue text, Lint rules becomes Findings with each rule why, messages and notes (FR-318), --check reports what the catalogue leaves undescribed (FR-341) and a stale generated page is deleted (FR-342); major because FR-316, two ACs and PRD_HELP_FILE are removed and the help index, documents and seam change; pending | UJ-02, FR-033, FR-034, FR-035, FR-036, FR-037, FR-039, FR-067, FR-068, FR-070, FR-081, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-321, FR-322, FR-338, FR-339, FR-340, FR-341, FR-342, AC-033.1, AC-034.1, AC-034.2, AC-034.3, AC-035.1, AC-035.2, AC-036.1, AC-036.2, AC-036.3, AC-036.4, AC-036.6, AC-037.1, AC-037.2, AC-037.3, AC-037.4, AC-039.1, AC-039.2, AC-098.1, AC-098.4, AC-314.3, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.2, AC-318.3, AC-321.1, AC-321.2, AC-338.1, AC-338.2, AC-338.3, AC-339.1, AC-340.1, AC-341.1, AC-341.2, AC-341.3, AC-341.4, AC-342.1, AC-342.2, T-033.1, T-034.3, T-034.4, T-034.5, T-035.1, T-035.2, T-035.4, T-036.1, T-036.2, T-036.3, T-036.4, T-036.5, T-036.6, T-036.7, T-036.8, T-037.1, T-037.2, T-039.1, T-039.2, T-067.6, T-081.14, T-081.26, T-098.7, T-108.7, T-314.2, T-314.3, T-314.4, T-315.1, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.2, T-318.3, T-318.4, T-321.3, T-322.21, T-338.1, T-338.2, T-338.3, T-339.1, T-339.2, T-339.3, T-340.1, T-341.1, T-341.2, T-341.3, T-341.4, T-342.1, T-342.2 |
