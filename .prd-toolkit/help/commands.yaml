@@ -124,30 +124,34 @@ commands:
 
   - command: help
     stage: inspect
-    what: Explains a field of the PRD grammar or a lint rule, offline, from the catalogue the toolkit ships.
-    when: When a finding names a rule you do not know, or you need to know what a PRD field is for.
-    usage: prd help | prd help --key <key> | prd help --rule <rule> [--json]
+    what: Explains a command, a field of the PRD grammar or a lint rule, offline, from the catalogue the toolkit ships.
+    when: When a finding names a rule you do not know, or you need to know what a command or a PRD field is for.
+    usage: prd help | prd help --command <command> | prd help --key <key> | prd help --rule <rule> [--json]
     covers: [prd_help.invocation, prd_help.arguments, prd_help.output, prd_help.keys, prd_help.encoding,
              prd_help.exit_codes]
     arguments:
       --key KEY: Prints the catalogue entry of one PRD field, such as `block.tests`.
-      --rule RULE: Prints one lint rule, what it checks and the PRD fields it checks.
+      --rule RULE: Prints one lint rule, why it exists, the PRD fields it checks and its notes on each message.
+      --command COMMAND: Prints one command, such as `error resolve`, then its subcommands. Quote a command of two or more words.
       --json: *json_arg
       --interface: *interface_arg
       "-h, --help": *help_arg
     details:
       keys: The PRD-field keys the shipped catalogue must describe, from the kinds of block to each key of a test case.
     outputs:
-      index_entry: With no option, one line per PRD field, its key and name.
+      index_command: With no option, one line per command, its name and its stage, or `internal` for a piece nobody types.
+      index_entry: After the commands, one line per PRD field, its key and name.
       index_rule: After the fields, one line per lint rule, its name and severity.
       entry_text: One field, what it is and why it exists, its rules, the lint rules that check it and where the format reference describes it.
-      rule_text: One rule, its severity, what it checks and the fields it checks.
-      json_document: The whole catalogue for a program, every field entry and every rule.
+      rule_text: One rule, its severity, what it checks and why, the fields it checks, and each note on a message it prints with its fix.
+      command_text: One command, what it does, when to run it and its usage, then its arguments, exit codes, outputs and details, then its subcommands.
+      json_document: The whole catalogue for a program, every field entry, every rule, every command and every setting.
       json_error: *json_error
       interface: *interface
       no_entry: No field has that key. Run `prd help` to list the keys.
       no_rule: No lint rule has that name. Run `prd lint --list-rules` to list them.
-      bad_catalogue: The catalogue file cannot be used, and the line says why. With PRD_HELP_FILE set, check the file it names; otherwise refresh the toolkit.
+      no_command: No command has those words. Run `prd help` to list the commands.
+      bad_catalogue: A catalogue file cannot be used, and the line names it and says why. With PRD_HELP_DIR set, check the folder it names; otherwise refresh the toolkit.
       unsupported_interface: *unsupported_interface
       usage: The usage line, printed when the arguments cannot be parsed.
       argparse_error: *argparse_error
@@ -713,6 +717,8 @@ commands:
       holds: The proof holds. The test fails on the commit before the fix and passes on the fix.
       skipped: The entry has no run to replay. It was resolved by an environment run or as not a defect, or its level is a deploy-gate level or has no One test command.
       findings: Why the proof does not hold. The entry is not resolved or not in a known form, its level, commit or test cannot be found, the test passes before the fix or fails on it, or a run timed out or could not start.
+      trace_holds: A trace fix's proof holds. The toolkit's own trace finds a test citing a test case that is gone on the commit before the fix, and passes on the fix.
+      trace_findings: Why a trace fix's proof does not hold. Its commit cannot be found, trace finds no test citing a test case that is gone before the fix or still fails on it, or a run timed out or could not start.
       no_entry: *no_entry
       bad_timeout: --timeout must be a whole number of seconds, 1 or more.
       json_document: The replay for a program, its outcome, its findings and each run.
@@ -729,12 +735,14 @@ commands:
     stage: errors
     what: Closes an entry once its fix is proven, writing its Resolution line.
     when: After the fix is committed and its proof holds; a red run replays before it writes.
-    usage: prd error resolve <prd folder> <E-id> (--commit <sha> --red-run <test id> --level <level> | --ci-run <url> --version <X.Y.Z> | --t <T-id> --version <X.Y.Z> (--commit <sha> | --run <run id>) | --not-a-defect <why>)
-    covers: [prd_error.resolve_red_run_invocation, prd_error.resolve_ci_run_invocation, prd_error.resolve_arguments,
-             prd_error.resolve_output, prd_error.resolve_exit_codes]
+    usage: prd error resolve <prd folder> <E-id> (--commit <sha> --red-run <test id> --level <level> | --trace --commit <sha> --version <X.Y.Z> | --ci-run <url> --version <X.Y.Z> | --t <T-id> --version <X.Y.Z> (--commit <sha> | --run <run id>) | --not-a-defect <why>)
+    covers: [prd_error.resolve_red_run_invocation, prd_error.resolve_trace_invocation,
+             prd_error.resolve_ci_run_invocation, prd_error.resolve_arguments, prd_error.resolve_output,
+             prd_error.resolve_exit_codes]
     arguments:
       --red-run TEST_ID: For a code bug outside every adopted area, the test the level's One test command runs, which must fail before the fix and pass on it. Takes --commit and --level.
       --level LEVEL: With --red-run, a build-gate level of testing.md that has a One test command.
+      --trace: For a code bug fixed by a commit that changes tests only, proven by the toolkit's own trace finding a test that cites a test case that is gone before the commit, and passing on it. Takes --commit and --version.
       --ci-run URL: For an environment or standard entry, the address of a green CI run. Takes --version.
     outputs:
       resolved: The entry is resolved, with its class.
@@ -743,9 +751,12 @@ commands:
       run_line: What an environment fix proven by a deploy run writes, the test case, the PRD version and the run.
       not_a_defect_line: What a not-a-defect resolution writes, with its reason.
       ci_run_line: What a CI-run resolution writes, the PRD version and the run's address.
+      trace_line: What a trace fix writes, the PRD version and the fix commit.
       ci_run_usage: --ci-run was mixed with flags it does not take, or its address or the version is malformed.
       ci_run_refused: Why a CI-run resolve refused. There is no such entry, it is resolved or not confirmed, or its class is not environment or standard.
       flag_mix: --red-run was mixed with flags it does not take.
+      trace_usage: --trace was given without --commit and --version, or with flags it does not take, or its commit or version is malformed.
+      trace_refused: Why a trace resolve refused. There is no such entry, it is resolved, not confirmed or not a code bug, the commit changes a file under no test root, or the trace replay found a problem.
       bad_commit: --commit must be 7 to 40 lowercase hex digits.
       refused: Why resolve refused. The entry, its class, the level or the test id do not allow it, the fix touches code an adopted area covers (resolve with a regression test case instead), or the replay found a problem.
     exit_codes:
@@ -767,6 +778,7 @@ commands:
       no_form: A resolution is not in any of the known forms.
       ci_run: A CI-run resolution added in the range is not valid. The entry's class, the version or its changelog row do not allow it.
       older_forms: A regression-test or deploy-run resolution is not valid. The test case does not exist, or the run has no log.
+      trace: A trace fix added in the range is not valid. The entry is not a code bug, the commit is not on this branch or changes a file under no test root, or the version or its changelog row do not allow it.
     exit_codes:
       0: No finding.
       1: At least one finding. Fix the line each one names.
@@ -999,6 +1011,31 @@ commands:
       0: The hook ran. It never blocks the session.
       2: The hook was called with no argument, or one other than post or stop.
 
+  - command: tester guard
+    internal: true
+    what: >-
+      The Claude Code plugin hook that runs before each tool call. For the prd-tester agent it allows reads of the
+      PRD folders, the scratchpad, the test roots and the vendored packs, and writes to the scratchpad and the test
+      roots only, so the tester can never edit the PRD; every other session passes untouched.
+    covers: [prd_tester_guard]
+    details:
+      input: What Claude Code passes the hook on stdin, the agent type, the working folder, the tool and its input, the scratchpad and the session.
+      reads: What the guard reads to set its roots, the PRD folders under docs/prd/, each one's testing.md for its test roots and harness commands, and the vendored packs.
+      harness_options: The options a harness command may take after it. A path must lie under a test root or the scratchpad, a count of workers is a whole number or auto, a plugin may only be turned off with `no:`, an ini override that names a path is checked like one, and a few options, such as --rootdir and addopts, are refused.
+      grep_options: The options grep may take, its plain flags, the flags that take a value and --include= or --exclude=, with every file it searches readable.
+    outputs:
+      refusal: The call was blocked. The line names what the tester may read, write or run and under which folders.
+      problem: Added to a refusal when a testing.md is missing or names no usable test root, so the tester may only read the PRD folders. Fix testing.md's Test roots.
+      reason: Added to a refusal to say which argument of a harness command or grep was refused.
+      no_cwd: The hook input names no working folder, so the call was blocked.
+      unknown_tool: The guard cannot check that tool, so the call was blocked.
+      unreadable: The hook input was not valid JSON and mentions prd-tester, so the call was blocked.
+      crash: The guard hit a bug of its own. It blocks the call rather than let it through. Report the line.
+      old_python: python3 is older than 3.9, so the guard blocks every tester call. Install a newer Python.
+    exit_codes:
+      0: The call may go ahead, or the session is not the tester's.
+      2: The call was blocked. The stderr line says why.
+
   - command: eval scaffolds
     internal: true
     what: >-
@@ -1021,7 +1058,7 @@ commands:
     covers: [site_docs]
     arguments:
       --site PATH: The prdanvil_com checkout to write into. Left out, the one beside this repository.
-      --check: Writes nothing, and names each page that is missing or differs.
+      --check: Writes nothing. Names each page that is missing or differs, each stale page, and what the help catalogue leaves undescribed.
       "-h, --help": *help_arg
     details:
       pages: The pages it writes under the site's docs folder, in order.
@@ -1029,6 +1066,9 @@ commands:
       wrote: One page written.
       missing: With --check, a page that does not exist yet. Run it without --check.
       differs: With --check, a page that differs from what it would write. Run it without --check, and commit the page in prdanvil_com.
+      deleted: A page it wrote once and no longer writes, such as the page of a command taken out of the catalogue, now deleted.
+      stale: With --check, a page it wrote once and no longer writes. Run it without --check to delete it, and commit the deletion in prdanvil_com.
+      coverage: With --check, something cli.yaml lists that the help catalogue does not describe, or a catalogue text that matches nothing. Add or fix the text in prd-toolkit/references/help/.
       no_site: The site checkout was not found. Clone PRDAnvil/prdanvil_com beside this repository, or pass --site.
       bad_source: A source file it reads is missing or is not readable YAML. The line names it.
       help_failed: "`prd help --json` failed or printed no catalogue, so the reference pages cannot be written."
@@ -1036,11 +1076,11 @@ commands:
       usage: *argparse_error
     exit_codes:
       0: The pages were written or already current.
-      1: With --check, a page is missing or differs.
+      1: With --check, a page is missing or differs, a page is stale, or the catalogue leaves something undescribed.
       2: It could not run, from no site checkout, a source it cannot read, a failed help run, a changelog with no version entry or a usage error.
 
 settings:
   PRD_LINT_CI: Set to 1, lint skips the checks that need this machine's skills and linters. `prd lint --ci` sets it, and so does `prd error` by default.
   PRD_PLUGINS_FILE: The installed-plugins file the toolkit reads to find packs and skills, by default Claude Code's own. Tests point it at a fixture.
-  PRD_HELP_FILE: A help catalogue to read instead of the one the toolkit ships. Tests set it.
+  PRD_HELP_DIR: A folder holding a help catalogue, its fields.yaml, commands.yaml and findings.yaml, to read instead of the one the toolkit ships. Tests set it.
   PRD_VALIDATOR_TIMEOUT: How many seconds a custom contract type's validator may run before lint reports it timed out, 120 by default.
