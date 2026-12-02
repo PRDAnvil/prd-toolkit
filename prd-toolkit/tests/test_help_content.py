@@ -1,4 +1,4 @@
-"""The content of the help catalogue (references/help.yaml) and of the rule descriptions on the @rule registrations."""
+"""The content of the help catalogue (references/help/fields.yaml) and of the rule descriptions on the @rule registrations."""
 import re
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from prdlint import rules  # noqa: F401  (importing registers every rule module)
 
 PLUGIN = Path(__file__).resolve().parents[1]
 REPO = PLUGIN.parent
-CATALOGUE = PLUGIN / "references/help.yaml"
+CATALOGUE = PLUGIN / "references/help/fields.yaml"
 FORMAT = PLUGIN / "references/prd-format.md"
 CLI_YAML = REPO / "docs/prd/prd-toolkit/contracts/cli.yaml"
 
