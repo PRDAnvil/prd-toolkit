@@ -1432,11 +1432,11 @@ Resolution: T-076.11 [integration], PRD 18.0.0, fixed in aef3f762
 Recurrence of: -
 
 ### E-113 prd error check reports four findings on commits of main that only rewrite tests in adoption tester rounds and cite entries not yet confirmed
-Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
+Detected: 2026-11-30, user report (/prd-toolkit:prd-error), another session
 Classification: not a defect
 Confirmed: 2026-11-30, "I'll take your recommendations on both questions"
 Touches: FR-252, FR-093
-Evidence: Reported by the AIT-1101 session, 2026-11-29, reproduced on a2a9c96:
+Evidence: Reported by another session, 2026-11-29, reproduced on a2a9c96:
   sh .prd-toolkit/prd error check docs/prd/prd-toolkit a02fa56..HEAD printed, exit 1:
   errors.md: E-095: commit 6dd070a2 changes code and cites E-095, which was not confirmed at that commit
   errors.md: E-096: commit 6dd070a2 changes code and cites E-096, which was not confirmed at that commit
@@ -1455,11 +1455,11 @@ Resolution: not a defect: AC-093.9 and AC-252.4 refuse a commit that changes a f
 Recurrence of: -
 
 ### E-114 prd lint --list-rules prints one severity per rule, but judged-case and test-refs, listed as error, also emit warn findings
-Detected: 2026-11-30, user report (/prd-toolkit:prd-error), AIT-1101 session
+Detected: 2026-11-30, user report (/prd-toolkit:prd-error), another session
 Classification: not a defect
 Confirmed: 2026-11-30, "I'll take your recommendations on both questions"
 Touches: FR-003, FR-169
-Evidence: Reported by the AIT-1101 session, 2026-11-29, found while diagnosing E-101 (resolved in PR #104).
+Evidence: Reported by another session, 2026-11-29, found while diagnosing E-101 (resolved in PR #104).
   sh prd-toolkit/scripts/prd lint --list-rules printed, among its lines:
   judged-case error
   platform-word warn
