@@ -26,8 +26,8 @@ in the catalogue's order, so `error resolve` is a subcommand of `error`. The hel
 PRD folder and reads none.
 
 ### UJ-02 A person or a program asks what a command, a field or a lint finding means
-Status: approved
-Source: prd-toolkit/scripts/prd_help.py:34 @858bb3b
+Status: built
+Source: prd-toolkit/scripts/prd_help.py:35 @c21535cd
 Flow: 1. run `prd help` and read the index of commands, entry keys and rule names
       → 2. run `prd help --command "error resolve"`, `prd help --key block.ac` or `prd help --rule ac-ears`
       → 3. read what it is, why it is there, and its rules, exit codes or fixes
@@ -35,8 +35,8 @@ Flow: 1. run `prd help` and read the index of commands, entry keys and rule name
 Traces: FR-033, FR-034, FR-035, FR-036
 
 ### FR-033 Print the index
-Status: approved
-Source: prd-toolkit/scripts/prd_help.py:57 @858bb3b
+Status: built
+Source: prd-toolkit/scripts/prd_help.py:67 @5d9bd782
 Acceptance (EARS):
 - AC-033.1 When run with no option, the help command shall print one line per entry of
   `commands.yaml`, in its order, the entry's `command`, two spaces and its `stage`, or `internal`
@@ -50,8 +50,8 @@ Tests: T-033.1 [integration]  (test-cases/help.yaml)
 Traces: UJ-02; cli:prd_help
 
 ### FR-034 Print one entry, one rule or one command as text
-Status: approved
-Source: prd-toolkit/scripts/prd_help.py:61 @858bb3b
+Status: built
+Source: prd-toolkit/scripts/prd_help.py:73 @c21535cd
 Acceptance (EARS):
 - AC-034.1 When run with `--key` and the key of a `fields.yaml` entry, the help command shall print,
   in this order and with nothing else, the line `<name> (<key>)`; the line `What: <what>`; the
@@ -84,8 +84,8 @@ Tests: T-034.1 [integration], T-034.2 [integration], T-034.3 [integration], T-03
 Traces: UJ-02; cli:prd_help
 
 ### FR-035 Print the catalogue as one JSON document
-Status: approved
-Source: prd-toolkit/scripts/prd_help.py:35 @858bb3b
+Status: built
+Source: prd-toolkit/scripts/prd_help.py:36 @c21535cd
 Acceptance (EARS):
 - AC-035.1 When run with `--json`, the help command shall print on stdout one JSON object on one
   line, ending in a newline, and nothing else,
@@ -121,8 +121,8 @@ Tests: T-035.1 [integration], T-035.2 [integration], T-035.3 [integration], T-03
 Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-036 Refuse what it cannot answer
-Status: approved
-Source: prd-toolkit/scripts/prdlint/helpcat.py:48 @858bb3b
+Status: built
+Source: prd-toolkit/scripts/prdlint/helpcat.py:74 @5d9bd782
 Acceptance (EARS):
 - AC-036.1 If `--key` names no `fields.yaml` entry, the help command shall print the one stderr line
   `prd_help: no entry '<key>'`, print nothing on stdout and exit 2; if `--rule` names no
@@ -183,8 +183,8 @@ Tests: T-036.1 [integration], T-036.2 [integration], T-036.3 [integration], T-03
 Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-037 The catalogue it reads, and what the shipped one covers
-Status: approved
-Source: prd-toolkit/scripts/prdlint/helpcat.py:25 @858bb3b
+Status: built
+Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @5d9bd782
 Acceptance (EARS):
 - AC-037.1 While the setting `PRD_HELP_DIR` is set and not empty, the help command shall read
   the catalogue from the folder that value names, the files `fields.yaml`, `commands.yaml` and
@@ -225,8 +225,8 @@ Tests: T-038.1 [integration], T-038.2 [integration], T-038.3 [unit]  (test-cases
 Traces: cli:prd_help; cli:prd_lint; `prdlint/registry.py` DESCRIPTION
 
 ### FR-039 A vendored copy answers the same
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:15 @541a963
+Status: built
+Source: prd-toolkit/scripts/prdlint/hooks.py:16 @c21535cd
 Acceptance (EARS):
 - AC-039.1 When `prd_help.py` of a vendored copy (`.prd-toolkit/prd_help.py`) is run with
   `--json` and `PRD_HELP_DIR` unset, the help command shall print, byte for byte, the document

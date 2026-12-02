@@ -173,14 +173,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-030 | Index every assumption marker | verified | features/lint-structure.md |  |
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
-| UJ-02 | A person or a program asks what a command, a field or a lint finding means | approved | features/help.md |  |
-| FR-033 | Print the index | approved | features/help.md |  |
-| FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
-| FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| UJ-02 | A person or a program asks what a command, a field or a lint finding means | built | features/help.md |  |
+| FR-033 | Print the index | built | features/help.md |  |
+| FR-034 | Print one entry, one rule or one command as text | built | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | built | features/help.md |  |
+| FR-036 | Refuse what it cannot answer | built | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | built | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
-| FR-039 | A vendored copy answers the same | approved | features/help.md |  |
+| FR-039 | A vendored copy answers the same | built | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
 | FR-040 | The Next part comes first in the text report | verified | features/status-next.md |  |
 | FR-041 | The Next items in the JSON document | verified | features/status-next.md |  |
@@ -244,7 +244,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | built | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
@@ -254,7 +254,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-105 | Install names a stale CI file and never rewrites it | live | features/hooks-install.md | 9.2.0 |
 | FR-106 | Install from the vendored copy writes the hooks only | live | features/hooks-install.md | 9.2.0 |
 | FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | verified | features/hooks-install.md |  |
-| FR-108 | Check compares the vendored copy with the plugin | approved | features/hooks-install.md |  |
+| FR-108 | Check compares the vendored copy with the plugin | built | features/hooks-install.md |  |
 | FR-109 | Check reports a stale hook | live | features/hooks-install.md | 9.2.0 |
 | FR-110 | Check reports a stale vendored pack | live | features/hooks-install.md | 9.2.0 |
 | FR-111 | Check reports stale managed blocks and CI files | live | features/hooks-install.md | 9.2.0 |

@@ -42,9 +42,9 @@ Tests: T-097.1 [integration], T-097.2 [integration], T-097.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:212 @07f77b1
-  prd-toolkit/scripts/prdlint/hooks.py:73 @07f77b1
+Status: built
+Source: prd-toolkit/scripts/prdlint/hooks.py:215 @c21535cd
+  prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
 - AC-098.1 When `prd_hooks.py install <prd_dir>` runs from the plugin in a git checkout that holds the PRD folder,
   the hooks command shall write `.prd-toolkit/` at the top with these files, each byte-identical to the plugin's file
@@ -252,8 +252,8 @@ Tests: T-107.1 [integration], T-107.2 [integration], T-107.3 [integration], T-10
 Traces: cli:prd_hooks
 
 ### FR-108 Check compares the vendored copy with the plugin
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:437 @07f77b1
+Status: built
+Source: prd-toolkit/scripts/prdlint/hooks.py:441 @c21535cd
 Acceptance (EARS):
 - AC-108.1 If `.prd-toolkit/` is absent at the top, `prd_hooks.py check <prd_dir>`, run from the plugin, shall print
   the one line `.prd-toolkit/ is missing; run prd_hooks.py install` and exit 1.
