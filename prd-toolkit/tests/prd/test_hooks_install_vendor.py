@@ -18,8 +18,11 @@ _SCRIPT_FILES = [
     "prd_lint.py", "prd_trace.py", "prd_status.py", "prd_context.py", "prd_build_check.py",
     "prd_hooks.py", "prd_git_hook.py", "prd_deploy.py", "prd_drift.py", "prd_block.py", "prd_error.py",
     "prd_links.py", "prd_confirm.py", "prd_judge.py", "prd_change.py", "prd_gates.py", "prd_dispatch.py",
-    "prd_help.py", "prd_practices.py", "prd_pack.py", "requirements.txt", "prd",
+    "prd_help.py", "prd_practices.py", "prd_pack.py", "prd_trd.py", "requirements.txt", "prd",
 ]
+
+# AC-098.1, the three catalogue files, at help/<name>.
+_HELP_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")
 
 
 def _ac_098_1_files():
@@ -41,7 +44,8 @@ def _ac_098_1_files():
             pairs.append((p, f"judge/{p.relative_to(judge).as_posix()}"))
     for p in sorted((PLUGIN / "references" / "languages").glob("*.yaml")):
         pairs.append((p, f"languages/{p.name}"))
-    pairs.append((PLUGIN / "references" / "help.yaml", "help.yaml"))
+    for name in _HELP_FILES:
+        pairs.append((PLUGIN / "references" / "help" / name, f"help/{name}"))
     pairs.append((PLUGIN / "LICENSE", "LICENSE"))
     return pairs
 
@@ -195,6 +199,33 @@ def test_install_outside_a_git_checkout(built):
     # <tmp>/docs/prd/orders/.gitignore exists
     for path in (tmp / ".prd-toolkit", tmp / "docs/prd/orders/.prd-toolkit", tmp / "docs/prd/orders/.gitignore"):
         assert not os.path.lexists(path), path
+
+
+def _old_help_setup(tmp):
+    N0E(tmp)
+    step_run(tmp, tmp, INSTALL)
+    # as a copy vendored before the catalogue became a folder holds it
+    write(tmp / ".prd-toolkit/help.yaml", "- key: a.b\n")
+    write(tmp / ".prd-toolkit/help/old.yaml", "old: 1\n")
+
+
+@given(_old_help_setup)
+def test_install_deletes_the_old_help_file(built):
+    """@prd T-098.7"""
+    tmp = built
+    r1 = run(tmp, tmp, INSTALL)
+    r2 = run(tmp, tmp, "python HOOKS check docs/prd/orders")
+    assert r1.exit == 0, r1
+    assert r2.exit == 0, r2
+    assert r2.stdout == "", r2
+    assert r2.stderr == "", r2
+    assert not os.path.lexists(tmp / ".prd-toolkit/help.yaml")
+    assert not os.path.lexists(tmp / ".prd-toolkit/help/old.yaml")
+    help_dir = tmp / ".prd-toolkit/help"
+    assert sorted(os.listdir(help_dir)) == sorted(_HELP_FILES)
+    for name in _HELP_FILES:
+        assert (help_dir / name).is_file(), name
+        assert (help_dir / name).read_bytes() == (PLUGIN / "references" / "help" / name).read_bytes(), name
 
 
 def _pack_line(tmp, line):

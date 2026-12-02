@@ -22,10 +22,6 @@ CHECK = f"python HOOKS check {ORDERS_REL}"
 CHECK_CI = f"python HOOKS check --ci {ORDERS_REL}"
 
 
-class KnownFailure(Exception):
-    """The known failure of a case's `symptom:` was seen (raised for a strict xfail with raises=KnownFailure)."""
-
-
 def append_line(path: Path, line: str) -> None:
     """Append `line` and a newline; a last line with no newline is ended first (the hooks-install paragraph)."""
     text = path.read_bytes().decode("utf-8")
@@ -132,14 +128,34 @@ def test_check_reports_files_the_plugin_no_longer_ships(built):
     """@prd T-108.6"""
     tmp = built
     r = run(tmp, tmp, CHECK)
-    if r.exit == 0 and r.stdout == "":
-        raise KnownFailure("E-045: exit 0 and stdout empty")
     assert r.exit == 1, r
     assert r.stderr == ""
     assert Counter(r.stdout.splitlines()) == Counter([
         ".prd-toolkit/prd_retired.py is not in the plugin",
         ".prd-toolkit/templates/old.md is not in the plugin",
     ]), r.stdout
+
+
+def _setup_108_7(tmp: Path) -> None:
+    installed(tmp)
+    v = tmp / ".prd-toolkit"
+    append_line(v / "help" / "commands.yaml", "# changed")
+    (v / "help" / "findings.yaml").unlink()
+
+
+@given(_setup_108_7)
+def test_check_reports_a_changed_and_a_missing_help_file(built):
+    """@prd T-108.7"""
+    tmp = built
+    before = files_outside_pycache(tmp / ".prd-toolkit")
+    r = run(tmp, tmp, CHECK)
+    assert r.exit == 1, r
+    assert r.stderr == ""
+    assert r.stdout.splitlines() == [
+        ".prd-toolkit/help/commands.yaml differs from the plugin copy",
+        ".prd-toolkit/help/findings.yaml is missing",
+    ], r.stdout
+    assert files_outside_pycache(tmp / ".prd-toolkit") == before
 
 
 # -- FR-109 --
