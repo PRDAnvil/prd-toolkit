@@ -119,8 +119,8 @@ Tests: T-313.1 [integration], T-313.2 [integration], T-313.3 [integration], T-31
 Traces: `cli:site_docs`
 
 ### FR-314 Write each page, keeping the front matter the site gave it
-Status: approved
-Source: scripts/site_docs.py:255 @e7dc01a
+Status: verified
+Source: scripts/site_docs.py:600 @c617a628
 Acceptance (EARS):
 - AC-314.1 When `<docs>` is a folder and no `--check` is given, the script shall write every page whose file under
   `<docs>` is missing or does not hold, byte for byte, the page's text, creating the page's parent folders, print on
@@ -141,8 +141,8 @@ Tests: T-314.1 [integration], T-314.2 [integration], T-314.3 [integration], T-31
 Traces: `cli:site_docs`; FR-313
 
 ### FR-315 --check names each page that differs and writes nothing
-Status: approved
-Source: scripts/site_docs.py:327 @e7dc01a
+Status: verified
+Source: scripts/site_docs.py:701 @c617a628
 Acceptance (EARS):
 - AC-315.1 When the script runs with `--check` and `<docs>` is a folder, it shall write nothing and print on stdout,
   in the pages' order, `missing docs-site/src/content/docs/<page>` for each page whose file does not exist and
@@ -182,8 +182,8 @@ Tests: -
 Traces: `cli:site_docs`
 
 ### FR-317 The Settings page renders config.yaml with the catalogue's text
-Status: approved
-Source: scripts/site_docs.py:157 @e7dc01a
+Status: verified
+Source: scripts/site_docs.py:369 @7f469093
 Acceptance (EARS):
 - AC-317.1 The body of `reference/settings.md` shall be the lines
   `| Setting | What it is for | Type | Default | Environments | Owner |` and `|---|---|---|---|---|---|`, then one row
@@ -207,8 +207,8 @@ Tests: T-317.1 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314
 
 ### FR-318 The PRD fields and Findings pages render the help catalogue
-Status: approved
-Source: scripts/site_docs.py:194 @e7dc01a
+Status: verified
+Source: scripts/site_docs.py:389 @c617a628
 Acceptance (EARS):
 - AC-318.1 The body of `reference/prd-fields.md` shall be, for each entry of the help catalogue's `entries` list in its
   order, separated by one empty line: the line `## <name>`, an empty line, the line ``` `<key>` ```, an empty line, the
@@ -271,8 +271,8 @@ Tests: T-320.1 [integration], T-320.2 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314; FR-270 (the changelog's first entry is the release's version)
 
 ### FR-321 A source that cannot be read stops the run before any page is written
-Status: approved
-Source: scripts/site_docs.py:82 @e7dc01a
+Status: verified
+Source: scripts/site_docs.py:105 @c617a628
 Acceptance (EARS):
 - AC-321.1 If a source cannot be read, the script shall print on stderr the one line `site_docs: <source>: <reason>`,
   print nothing on stdout, write nothing and exit 2, with or without `--check`, where the sources are read in the
@@ -296,7 +296,8 @@ Tests: T-321.1 [integration], T-321.2 [integration], T-321.3 [integration], T-32
 Traces: `cli:site_docs`; FR-313
 
 ### FR-338 The Commands index lists every command by stage, with the old CLI reference's anchors
-Status: approved
+Status: verified
+Source: scripts/site_docs.py:239 @7f469093
 Acceptance (EARS):
 - AC-338.1 The body of `reference/commands/index.md` shall be the line
   `prd-toolkit defines no error codes: every command reports a failure as an exit code and a line on stderr, which its page lists.`;
@@ -321,7 +322,8 @@ Tests: T-338.1 [integration], T-338.2 [integration], T-338.3 [integration]  (tes
 Traces: `cli:site_docs`; FR-314; FR-339; FR-340; AC-035.1 (the `commands` of the help catalogue)
 
 ### FR-339 Each top-level command has a page of its own
-Status: approved
+Status: verified
+Source: scripts/site_docs.py:288 @7f469093
 Acceptance (EARS):
 - AC-339.1 The body of the command page of a top-level entry shall be, separated by one empty line: the entry's `what`
   as escaped text; when it has `when`, the line `When: <when>`, `<when>` an escaped line; when it has `usage`, the
@@ -335,7 +337,8 @@ Tests: T-339.1 [integration], T-339.2 [integration], T-339.3 [integration]  (tes
 Traces: `cli:site_docs`; FR-314; FR-338
 
 ### FR-340 The Internals page describes the pieces nobody types
-Status: approved
+Status: verified
+Source: scripts/site_docs.py:353 @7f469093
 Acceptance (EARS):
 - AC-340.1 The body of `reference/internals.md` shall be, for each internal entry in the catalogue's order, separated
   by one empty line, the line `## <command>`, `<command>` its `command` as an escaped line, an empty line, its `what`
@@ -347,7 +350,8 @@ Tests: T-340.1 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314; FR-338
 
 ### FR-341 --check reports what the catalogue leaves undescribed
-Status: approved
+Status: verified
+Source: scripts/site_docs.py:506 @7f469093
 Acceptance (EARS):
 - AC-341.1 When the script runs with `--check`, it shall print on stdout, after the lines of AC-315.1 and AC-342.2,
   one line `coverage: <finding>` per finding of this block, in the order its ACs give, and exit 1 when it printed
@@ -385,7 +389,8 @@ Tests: T-341.1 [integration], T-341.2 [integration], T-341.3 [integration], T-34
 Traces: `cli:site_docs`; FR-315; AC-035.1; area help (the catalogue)
 
 ### FR-342 A generated page that is no longer written is deleted
-Status: approved
+Status: verified
+Source: scripts/site_docs.py:647 @7f469093
 Acceptance (EARS):
 - AC-342.1 When `<docs>` is a folder and no `--check` is given, the script shall, after writing the pages, delete each
   stale page and print on stdout, after the lines of AC-314.1, one line `deleted docs-site/src/content/docs/<path>`
