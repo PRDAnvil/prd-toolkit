@@ -1059,7 +1059,7 @@ T-341.1:
           testcases_findings:
             test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
       docs/prd/prd-toolkit/contracts/config.yaml: "settings:\n  ALPHA: {type: string}\n  GAMMA: {type: string}\n"
-      prd-toolkit/references/help/commands.yaml: "commands:\n  - {command: alpha, stage: inspect, what: Checks., when: Always., usage: prd alpha, covers: [tool_a.invocation, tool_b]}\n  - {command: gamma run, stage: review, what: Runs., covers: [tool_a.invocation, tool_x.y, tool_c.reads]}\n  - {command: inner, internal: true, what: Inside., covers: [tool_c], details: {reads: R, writes: W}}\nsettings: {ALPHA: A, OLD: gone}\n"
+      prd-toolkit/references/help/commands.yaml: "commands:\n  - {command: alpha, stage: inspect, what: Checks., when: Always., usage: prd alpha, covers: [tool_a.invocation, tool_b]}\n  - {command: gamma run, stage: review, what: Runs., covers: [tool_a.invocation, tool_x.y, tool_c.reads]}\n  - {command: inner, internal: true, what: Inside., covers: [tool_c], details: {reads: R, writes: W}}\n  - {command: deep part, internal: true, what: Deeper., covers: []}\nsettings: {ALPHA: A, OLD: gone}\n"
     cwd: "<tmp>"
     runs:
       - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"

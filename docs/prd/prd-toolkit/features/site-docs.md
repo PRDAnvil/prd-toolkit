@@ -354,8 +354,8 @@ Acceptance (EARS):
   one; first, for each entry in the catalogue's order, its findings in this order: `<command>: no <field>` for each of
   `stage`, `when` and `usage`, in that order, that an entry that is not internal lacks;
   `<command>: stage '<stage>' is not one of the stages` for a `stage` that is not one of the stages;
-  `<command>: no entry for '<word>'` when its
-  `command` has two or more words and no entry's `command` is its first word `<word>`; for each item of its
+  `<command>: no entry for '<word>'` when an entry that is not internal has a
+  `command` of two or more words and no entry's `command` is its first word `<word>`; for each item of its
   `covers` in order, `<command>: covers '<item>', which is not a key of cli.yaml` for an item that is neither a
   script nor a sub-key, and `<command>: covers the whole of '<item>'; only an internal entry may` for an item that is a
   script, of an entry that is not internal; and, for each of its covered sub-keys in order,
@@ -380,7 +380,7 @@ Acceptance (EARS):
   whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a
   `cli.yaml` key, a rule or a setting is added without its text.
 Errors: -
-Edge cases: the check runs only with `--check`; a run that writes the pages writes them whatever the catalogue lacks → AC-341.1; an exit code is compared as text, so the catalogue's `0:` describes `cli.yaml`'s `0:`, and an exit code the catalogue describes and `cli.yaml` does not list is no finding → AC-341.1; a sub-key covered by an internal entry's whole script needs text like any other → AC-341.1; a `findings.yaml` key that names no registered rule never reaches the check, since the help command refuses the catalogue first and the run stops (AC-036.6, AC-321.2); a note is matched exactly, so a message one character off is reported, never matched loosely → AC-341.3
+Edge cases: the check runs only with `--check`; a run that writes the pages writes them whatever the catalogue lacks → AC-341.1; an exit code is compared as text, so the catalogue's `0:` describes `cli.yaml`'s `0:`, and an exit code the catalogue describes and `cli.yaml` does not list is no finding → AC-341.1; a sub-key covered by an internal entry's whole script needs text like any other → AC-341.1; an internal entry names a piece nobody types, so a `command` of two or more words such as `hook shims` needs no entry for its first word → AC-341.1; a `findings.yaml` key that names no registered rule never reaches the check, since the help command refuses the catalogue first and the run stops (AC-036.6, AC-321.2); a note is matched exactly, so a message one character off is reported, never matched loosely → AC-341.3
 Tests: T-341.1 [integration], T-341.2 [integration], T-341.3 [integration], T-341.4 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-315; AC-035.1; area help (the catalogue)
 
