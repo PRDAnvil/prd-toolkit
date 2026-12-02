@@ -37,8 +37,8 @@ def test_every_page_written_on_first_run(site_case):
         "DW",
         write={
             "reference/settings.md": "---\ntitle: Settings and environment\nsidebar:\n  order: 2\n---\nold body\n",
-            "reference/error-codes.md": "old text, no front matter\n",
-            "reference/lint-rules.md": "---\ntitle: Never closed\nold body\n",
+            "reference/internals.md": "old text, no front matter\n",
+            "reference/findings.md": "---\ntitle: Never closed\nold body\n",
         },
     ),
     indirect=True,
@@ -58,23 +58,23 @@ def test_front_matter_kept_or_defaulted(site_case):
         NOTICE("docs/prd/prd-toolkit/contracts/config.yaml"),
         "",
     ]
-    assert first_lines(docs, "reference/error-codes.md", 6) == [
+    assert first_lines(docs, "reference/internals.md", 6) == [
         "---",
-        "title: Error codes",
-        "---",
-        "",
-        NOTICE("docs/prd/prd-toolkit/contracts/errors.yaml"),
-        "",
-    ]
-    assert first_lines(docs, "reference/lint-rules.md", 6) == [
-        "---",
-        "title: Lint rules",
+        "title: Internals",
         "---",
         "",
-        NOTICE("prd-toolkit/references/help.yaml"),
+        NOTICE("prd-toolkit/references/help/commands.yaml"),
         "",
     ]
-    for page in ("reference/settings.md", "reference/error-codes.md", "reference/lint-rules.md"):
+    assert first_lines(docs, "reference/findings.md", 6) == [
+        "---",
+        "title: Findings",
+        "---",
+        "",
+        NOTICE("prd-toolkit/references/help/findings.yaml"),
+        "",
+    ]
+    for page in ("reference/settings.md", "reference/internals.md", "reference/findings.md"):
         text = page_text(docs, page)
         assert "old body" not in text, f"{page} holds old body"
         assert "old text" not in text, f"{page} holds old text"
@@ -100,7 +100,11 @@ def test_other_files_left_and_second_run_quiet(site_case):
     check(r1, exit=0, stdout_exact_lines=WROTE)
     assert index.read_bytes() == _INDEX.encode("utf-8")
     assert astro.read_bytes() == _ASTRO.encode("utf-8")
-    expected_paths = after_dw | {f"{DOCS_REL}/reference"} | {f"{DOCS_REL}/{p}" for p in PAGES}
+    expected_paths = (
+        after_dw
+        | {f"{DOCS_REL}/reference", f"{DOCS_REL}/reference/commands"}
+        | {f"{DOCS_REL}/{p}" for p in PAGES}
+    )
     assert set(snapshot(site)) == expected_paths
     after_run_1 = snapshot(site, mtimes=True)
 
@@ -122,12 +126,21 @@ def test_same_bytes_from_any_directory(site_case):
     docs2 = tmp / "site2" / DOCS_REL
     for page in PAGES:
         assert (site_case.docs / page).read_bytes() == (docs2 / page).read_bytes(), f"{page} differs between runs"
-    assert first_lines(site_case.docs, "reference/cli.md", 6) == [
+    commands_notice = NOTICE("prd-toolkit/references/help/commands.yaml")
+    assert first_lines(site_case.docs, "reference/commands/index.md", 6) == [
         "---",
-        "title: CLI reference",
+        "title: Commands",
         "---",
         "",
-        NOTICE("docs/prd/prd-toolkit/contracts/cli.yaml"),
+        commands_notice,
+        "",
+    ]
+    assert first_lines(site_case.docs, "reference/commands/lint.md", 6) == [
+        "---",
+        "title: prd lint",
+        "---",
+        "",
+        commands_notice,
         "",
     ]
     for page in PAGES:

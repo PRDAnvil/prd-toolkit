@@ -5,6 +5,8 @@ from __future__ import annotations
 import pytest
 
 from site_docs_support import (  # noqa: F401  (site_case is a fixture)
+    DOCS_REL,
+    PAGES,
     WROTE,
     case_setup,
     check,
@@ -23,21 +25,12 @@ def test_check_names_missing_and_differing_pages(site_case):
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.tmp)
-    check(
-        r,
-        exit=1,
-        stderr="",
-        stdout_exact_lines=[
-            "missing docs-site/src/content/docs/reference/cli.md",
-            "differs docs-site/src/content/docs/reference/settings.md",
-            "missing docs-site/src/content/docs/reference/error-codes.md",
-            "missing docs-site/src/content/docs/reference/prd-fields.md",
-            "missing docs-site/src/content/docs/reference/lint-rules.md",
-            "missing docs-site/src/content/docs/reference/prd-format.md",
-            "missing docs-site/src/content/docs/reference/contract-types.md",
-            "missing docs-site/src/content/docs/whats-new.md",
-        ],
-    )
+    expected = [
+        f"differs {DOCS_REL}/{page}" if page == "reference/settings.md" else f"missing {DOCS_REL}/{page}"
+        for page in PAGES
+    ]
+    # One line per page of PAGES, in order; the repository's own catalogue gives no coverage line (AC-341.4).
+    check(r, exit=1, stderr="", stdout_exact_lines=expected)
     assert after == before, "a file under <tmp> changed"
 
 
