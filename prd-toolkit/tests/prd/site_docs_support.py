@@ -1,12 +1,14 @@
 """Shared helpers for the site-docs cases (test-cases/site-docs.yaml).
 
-Everything here comes from features/site-docs.md (the area notes and FR-313 to FR-321), the header of
+Everything here comes from features/site-docs.md (the area notes and FR-313 to FR-342), the header of
 test-cases/site-docs.yaml and the testing.md paragraph on the site-docs cases. The renderings are computed from
 the ACs' words; the script under test is never imported or read.
 """
 
 from __future__ import annotations
 
+import functools
+import json
 import os
 import posixpath
 import re
@@ -15,6 +17,7 @@ import shutil
 import stat
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -25,20 +28,37 @@ REPO = Path(__file__).resolve().parents[3]
 
 DOCS_REL = "docs-site/src/content/docs"
 
-# The pages, in their order, with their titles and sources (area notes of features/site-docs.md).
-PAGE_TABLE = [
-    ("reference/cli.md", "CLI reference", "docs/prd/prd-toolkit/contracts/cli.yaml"),
-    ("reference/settings.md", "Settings", "docs/prd/prd-toolkit/contracts/config.yaml"),
-    ("reference/error-codes.md", "Error codes", "docs/prd/prd-toolkit/contracts/errors.yaml"),
-    ("reference/prd-fields.md", "PRD fields", "prd-toolkit/references/help.yaml"),
-    ("reference/lint-rules.md", "Lint rules", "prd-toolkit/references/help.yaml"),
+_COMMANDS_SRC = "prd-toolkit/references/help/commands.yaml"
+
+# The fixed pages, with their titles and sources (area notes of features/site-docs.md). The command pages,
+# reference/commands/<command>.md, sit between reference/commands/index.md and reference/internals.md.
+_FIXED_HEAD = [
+    ("reference/findings.md", "Findings", "prd-toolkit/references/help/findings.yaml"),
+    ("reference/commands/index.md", "Commands", _COMMANDS_SRC),
+]
+_FIXED_TAIL = [
+    ("reference/internals.md", "Internals", _COMMANDS_SRC),
+    ("reference/prd-fields.md", "PRD fields", "prd-toolkit/references/help/fields.yaml"),
     ("reference/prd-format.md", "PRD format", "prd-toolkit/references/prd-format.md"),
     ("reference/contract-types.md", "Contract types", "prd-toolkit/references/contract-types.md"),
+    ("reference/settings.md", "Settings", "docs/prd/prd-toolkit/contracts/config.yaml"),
     ("whats-new.md", "What's new", "prd-toolkit/CHANGELOG.md"),
 ]
-PAGES = [p for p, _, _ in PAGE_TABLE]
-SOURCE_OF = {p: s for p, _, s in PAGE_TABLE}
-WROTE = [f"wrote {DOCS_REL}/{p}" for p in PAGES]
+_FIXED = {p: (t, s) for p, t, s in _FIXED_HEAD + _FIXED_TAIL}
+_CMD_PREFIX = "reference/commands/"
+
+# The stages, in order (area notes).
+STAGES = ["author", "change", "build", "test", "deploy", "errors", "links", "hooks", "inspect"]
+
+CONTRACT_LINE = (
+    "The exact formats are in [contracts/cli.yaml]"
+    "(https://github.com/PRDAnvil/prd-toolkit/blob/main/docs/prd/prd-toolkit/contracts/cli.yaml)."
+)
+
+INDEX_FIRST_LINE = (
+    "prd-toolkit defines no error codes: every command reports a failure as an exit code and a line on stderr, "
+    "which its page lists."
+)
 
 
 def NOTICE(source: str) -> str:
@@ -57,7 +77,7 @@ def no_site_line(docs: Path) -> bytes:
 # ---------------------------------------------------------------------------------------------------------------
 # Subprocess runs (testing.md Harness, Subprocess environment; the site-docs paragraph)
 
-_DROPPED_ENV = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_DROPPED_ENV = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR")
 
 
 def subprocess_env() -> dict[str, str]:
@@ -105,7 +125,7 @@ def check(
     exit: int | None = None,
     stdout: str | None = None,
     stderr: str | bytes | None = None,
-    stdout_exact_lines: list[str] | None = None,
+    stdout_exact_lines: Sequence[str] | None = None,
     stdout_contains: str | None = None,
     stderr_first_line_starts: str | None = None,
     stderr_contains: str | None = None,
@@ -120,7 +140,7 @@ def check(
         want = stderr if isinstance(stderr, bytes) else stderr.encode("utf-8")
         assert r.stderr == want, info
     if stdout_exact_lines is not None:
-        assert r.stdout.decode("utf-8").splitlines() == stdout_exact_lines, info
+        assert r.stdout.decode("utf-8").splitlines() == list(stdout_exact_lines), info
     if stdout_contains is not None:
         assert stdout_contains in r.stdout.decode("utf-8"), info
     if stderr_first_line_starts is not None:
@@ -129,6 +149,204 @@ def check(
         assert lines[0].startswith(stderr_first_line_starts), info
     if stderr_contains is not None:
         assert stderr_contains in r.stderr.decode("utf-8"), info
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The help catalogue (area notes: prd_help.py --json, <root> as its working directory, no PRD_HELP_DIR)
+
+
+def help_catalogue(root: Path = REPO) -> dict:
+    """The help catalogue: python <root>/prd-toolkit/scripts/prd_help.py --json, <root> as working directory."""
+    argv = [sys.executable, str(root / "prd-toolkit/scripts/prd_help.py"), "--json"]
+    proc = subprocess.run(argv, cwd=str(root), env=subprocess_env(), input=b"", capture_output=True)
+    r = Result(argv, proc.returncode, proc.stdout, proc.stderr)
+    if r.exit != 0:
+        pytest.fail(f"the help catalogue's run failed:\n{r.describe()}")
+    try:
+        return json.loads(r.stdout.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        pytest.fail(f"the help catalogue's run printed no JSON document: {exc}\n{r.describe()}")
+
+
+@functools.lru_cache(maxsize=1)
+def _shipped() -> str:
+    """The shipped catalogue's JSON text, read once per process (cached as text, so no caller can change it)."""
+    return json.dumps(help_catalogue(REPO))
+
+
+def shipped_catalogue() -> dict:
+    return json.loads(_shipped())
+
+
+def cli_yaml(root: Path = REPO) -> dict:
+    import yaml
+
+    data = yaml.safe_load(read_utf8(root / "docs/prd/prd-toolkit/contracts/cli.yaml"))
+    if not isinstance(data, dict):
+        pytest.fail(f"{root}/docs/prd/prd-toolkit/contracts/cli.yaml: not a mapping")
+    return data
+
+
+# Entries (area notes): internal, top-level, subcommands.
+
+
+def is_internal(entry: dict) -> bool:
+    return entry.get("internal") is True
+
+
+def top_level(catalogue: dict) -> list[dict]:
+    return [e for e in catalogue["commands"] if len(str(e["command"]).split(" ")) == 1 and not is_internal(e)]
+
+
+def internal_entries(catalogue: dict) -> list[dict]:
+    return [e for e in catalogue["commands"] if is_internal(e)]
+
+
+def subcommands(catalogue: dict, entry: dict) -> list[dict]:
+    prefix = f"{entry['command']} "
+    return [e for e in catalogue["commands"] if not is_internal(e) and str(e["command"]).startswith(prefix)]
+
+
+def page_title_of_entry(entry: dict) -> str:
+    return "prd" if entry["command"] == "prd" else f"prd {entry['command']}"
+
+
+def pages_for(catalogue: dict) -> list[str]:
+    """The pages, in their order, for a catalogue."""
+    return (
+        [p for p, _, _ in _FIXED_HEAD]
+        + [f"{_CMD_PREFIX}{e['command']}.md" for e in top_level(catalogue)]
+        + [p for p, _, _ in _FIXED_TAIL]
+    )
+
+
+def source_of(page: str) -> str:
+    if page in _FIXED:
+        return _FIXED[page][1]
+    rest = page[len(_CMD_PREFIX) :] if page.startswith(_CMD_PREFIX) else ""
+    if rest.endswith(".md") and "/" not in rest:
+        return _COMMANDS_SRC
+    raise KeyError(page)
+
+
+def title_of(page: str) -> str:
+    if page in _FIXED:
+        return _FIXED[page][0]
+    command = page[len(_CMD_PREFIX) : -len(".md")]
+    return "prd" if command == "prd" else f"prd {command}"
+
+
+class _Lazy(Sequence):
+    """A list computed on first use, so that importing this module runs no subprocess."""
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def __init__(self, make):
+        self._make = make
+        self._value: list | None = None
+
+    def _get(self) -> list:
+        if self._value is None:
+            self._value = list(self._make())
+        return self._value
+
+    def __getitem__(self, i):
+        return self._get()[i]
+
+    def __len__(self) -> int:
+        return len(self._get())
+
+    def __iter__(self):
+        return iter(self._get())
+
+    def __eq__(self, other) -> bool:
+        if isinstance(other, (list, tuple, _Lazy)):
+            return self._get() == list(other)
+        return NotImplemented
+
+    def __add__(self, other):
+        return self._get() + list(other)
+
+    def __radd__(self, other):
+        return list(other) + self._get()
+
+    def __repr__(self) -> str:
+        return repr(self._get())
+
+
+class _SourceOf:
+    def __getitem__(self, page: str) -> str:
+        return source_of(page)
+
+    def __contains__(self, page: str) -> bool:
+        try:
+            source_of(page)
+        except KeyError:
+            return False
+        return True
+
+
+# PAGES and WROTE (the file header): the pages for the catalogue the toolkit ships.
+PAGES = _Lazy(lambda: pages_for(shipped_catalogue()))
+WROTE = _Lazy(lambda: [f"wrote {DOCS_REL}/{p}" for p in PAGES])
+PAGE_TABLE = _Lazy(lambda: [(p, title_of(p), source_of(p)) for p in PAGES])
+SOURCE_OF = _SourceOf()
+
+# FPAGES and FWROTE (the file header): the pages for fixture help/catalogue, as step DH copies it.
+FPAGES = [
+    "reference/findings.md",
+    "reference/commands/index.md",
+    "reference/commands/alpha.md",
+    "reference/commands/beta.md",
+    "reference/internals.md",
+    "reference/prd-fields.md",
+    "reference/prd-format.md",
+    "reference/contract-types.md",
+    "reference/settings.md",
+    "whats-new.md",
+]
+FWROTE = [f"wrote {DOCS_REL}/{p}" for p in FPAGES]
+
+# RULES (the file header): the 41 rule names test-cases/help.yaml names (those of T-003.1), sorted.
+RULES = sorted(
+    [
+        "ac-ears", "ac-has-test", "assumption-indexed", "change-sets", "classified-fixtures", "contracts-valid",
+        "deny-tested", "drift-rows", "error-codes", "error-entries", "fr-has-ac", "frontmatter",
+        "glossary-synonym", "id-format", "id-removed-reused", "id-unique", "index-consistent", "judged-case",
+        "language-table", "links-format", "markers-open", "nfr-bound", "open-questions-empty", "pack-resolves",
+        "placeholder", "platform-word", "practices", "production-gate", "registries", "runbook-env",
+        "runbook-steps", "runbook-tests", "schema-refs", "sections", "snapshot-cited", "sufficiency",
+        "test-cases-consistent", "test-level", "test-refs", "upstream-refs", "vague-word",
+    ]
+)
+assert len(RULES) == 41
+
+# NOWHY (the file header): the rules fixture help/catalogue gives no why.
+NOWHY = [f"coverage: rule {rule}: no why" for rule in RULES if rule not in ("ac-ears", "test-refs")]
+
+# CLIFIX (the file header): the cli.yaml text the cases of the fixture catalogue write with step DR.
+CLIFIX = """\
+tool_a:
+  invocation: "tool_a <folder> [--json]"
+  arguments: {folder: the folder, "--json": JSON, "--list": list}
+  output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+  exit_codes: {0: clean, 1: findings, 2: usage}
+tool_b:
+  invocation: "tool_b <id>"
+  mode: how
+  extra: uncovered
+tool_c:
+  reads: a file
+  writes: a file
+prd_lint:
+  structure_findings:
+    sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+    placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+  testcases_findings:
+    test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+"""
+
+CLI_KEY = "docs/prd/prd-toolkit/contracts/cli.yaml"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -232,12 +450,18 @@ def _step_DD(tmp: Path, setup: Setup) -> None:
         target.unlink()
 
 
+_DH_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")
+
+
 def _step_DH(tmp: Path, setup: Setup) -> None:
-    src = REPO / "docs/prd/prd-toolkit/contracts/fixtures/help/catalogue.yaml"
-    dst = tmp / "repo" / "prd-toolkit/references/help.yaml"
-    if not src.is_file():
-        raise SetupStepError(f"DH: {src} is missing")
-    shutil.copyfile(src, dst)
+    src_dir = REPO / "docs/prd/prd-toolkit/contracts/fixtures/help/catalogue"
+    dst_dir = tmp / "repo" / "prd-toolkit/references/help"
+    for name in _DH_FILES:
+        src = src_dir / name
+        if not src.is_file():
+            raise SetupStepError(f"DH: {src} is missing")
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst_dir / name)
 
 
 _STEPS = {
@@ -340,7 +564,7 @@ def body(docs: Path, page: str) -> str:
         close = lines.index("---", 1)
     except ValueError:
         pytest.fail(f"{docs / page}: the front matter never closes")
-    prefix = "\n".join(lines[: close + 1]) + "\n\n" + NOTICE(SOURCE_OF[page]) + "\n\n"
+    prefix = "\n".join(lines[: close + 1]) + "\n\n" + NOTICE(source_of(page)) + "\n\n"
     if not text.startswith(prefix):
         pytest.fail(
             f"{docs / page}: no empty line, notice line and empty line after the front matter: "
@@ -352,6 +576,10 @@ def body(docs: Path, page: str) -> str:
     return rest[:-1]
 
 
+def body_lines(docs: Path, page: str) -> list[str]:
+    return body(docs, page).split("\n")
+
+
 def read_utf8(path: Path) -> str:
     if not path.is_file():
         pytest.fail(f"{path}: missing")
@@ -361,18 +589,19 @@ def read_utf8(path: Path) -> str:
         pytest.fail(f"{path}: not UTF-8: {exc}")
 
 
-def help_catalogue() -> dict:
-    """The help catalogue: python <repo>/prd-toolkit/scripts/prd_help.py --json, <repo> as working directory."""
-    import json
-
-    r = run("python <repo>/prd-toolkit/scripts/prd_help.py --json", "<repo>", REPO)
-    if r.exit != 0:
-        pytest.fail(f"the help catalogue's run failed:\n{r.describe()}")
-    return json.loads(r.stdout.decode("utf-8"))
+def folder_files(folder: Path) -> set[str]:
+    """The names of the entries of a folder, each of which must be a regular file."""
+    if not is_real_dir(folder):
+        pytest.fail(f"{folder}: not a folder")
+    names = set(os.listdir(folder))
+    for name in names:
+        if not is_regular_file(folder / name):
+            pytest.fail(f"{folder / name}: not a regular file")
+    return names
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The renderings the ACs state (area notes; AC-316.2, AC-318.2, AC-319.1, AC-319.2, AC-320.1)
+# Text forms (area notes): lines, escaped text, code
 
 _LINE_BREAK = re.compile(r"\r\n|\r|\n")
 
@@ -397,6 +626,11 @@ def escaped(value) -> str:
     return "`".join(out)
 
 
+def escaped_text_lines(value) -> list[str]:
+    """Escaped text as page lines: one page line per line of the value."""
+    return split_lines(escaped(value))
+
+
 def escaped_line(value) -> str:
     return _LINE_BREAK.sub(" ", escaped(value))
 
@@ -405,71 +639,270 @@ def escaped_cell(value) -> str:
     return escaped_line(value).replace("|", "\\|")
 
 
-def _cli_key(key) -> str:
-    return _LINE_BREAK.sub(" ", str(key)).replace("|", "\\|")
+def code(value) -> str:
+    """A value written as code: str(), line breaks as spaces, between runs of n backticks (n one more than its
+    longest run of backticks), one space just inside each run when it starts or ends with a backtick."""
+    text = _LINE_BREAK.sub(" ", str(value))
+    runs = re.findall(r"`+", text)
+    n = (max(len(r) for r in runs) + 1) if runs else 1
+    fence = "`" * n
+    if text.startswith("`") or text.endswith("`"):
+        return f"{fence} {text} {fence}"
+    return f"{fence}{text}{fence}"
 
 
-def _cli_value(part, value) -> list[str]:
-    if isinstance(value, dict):
-        rows = ["| Key | Value |", "|---|---|"]
-        rows += [f"| `{_cli_key(k)}` | {escaped_cell(v)} |" for k, v in value.items()]
-        return rows
-    if isinstance(value, list):
-        return [f"- {escaped_line(item)}" for item in value]
-    if part == "invocation" and isinstance(value, str):
-        return ["```text", *split_lines(value), "```"]
-    return [escaped_line(value)]
+def code_cell(value) -> str:
+    return code(value).replace("|", "\\|")
 
 
-def render_cli(data: dict) -> str:
-    """AC-316.2: the body of reference/cli.md."""
-    lines: list[str] = []
-    for script, value in data.items():
-        lines += [f"## {escaped_line(script)}", ""]
-        if isinstance(value, dict):
-            for part, part_value in value.items():
-                lines += [f"### {escaped_line(part)}", ""]
-                lines += _cli_value(part, part_value)
-                lines.append("")
-        else:
-            lines += [escaped_line(value), ""]
-    if lines and lines[-1] == "":
-        lines.pop()
-    return "\n".join(lines)
-
-
-def cli_heading_lines(data: dict) -> list[str]:
-    """AC-316.1: the ## and ### lines of reference/cli.md."""
+def _joined(parts: list[list[str]]) -> list[str]:
+    """Parts separated by one empty line."""
     out: list[str] = []
-    for script, value in data.items():
-        out.append(f"## {escaped_line(script)}")
-        if isinstance(value, dict):
-            out += [f"### {escaped_line(part)}" for part in value]
+    for i, part in enumerate(parts):
+        if i:
+            out.append("")
+        out += part
     return out
 
 
-def render_lint_rules(catalogue: dict) -> str:
-    """AC-318.2: the body of reference/lint-rules.md."""
-    rules = catalogue["rules"]
-    blocks = []
-    for rule in sorted(rules):
-        entry = rules[rule]
-        blocks.append(
-            [
-                f"## {rule}",
-                "",
-                f"Severity: {escaped_line(entry['severity'])}",
-                "",
-                *split_lines(escaped(entry["description"])),
-            ]
-        )
-    lines: list[str] = []
-    for i, block in enumerate(blocks):
-        if i:
-            lines.append("")
-        lines += block
-    return "\n".join(lines)
+# ---------------------------------------------------------------------------------------------------------------
+# Lint rule messages and groups (area notes; AC-318.2, AC-318.3)
 
+_FINDING_MAPS = [
+    ("structure_findings", "Structure"),
+    ("registries_findings", "Registries"),
+    ("testcases_findings", "Test cases"),
+    ("contracts_findings", "Contracts"),
+]
+_CITATION_END = re.compile(r"\((FR|AC)-[0-9][0-9.]*(, (FR|AC)-[0-9][0-9.]*)*\)$")
+_LOCATION = re.compile(r"^(at [^:(]*(\([^)]*\))?|[^ ]*(/|\.md|\.yaml|\.sql|\.json)[^:]*): ")
+_TRAILING_CITATION = re.compile(r" ?\((FR|AC)-[0-9][0-9.]*(, (FR|AC)-[0-9][0-9.]*)*\)$")
+
+
+@dataclass
+class Message:
+    text: str
+    location: str | None
+    warn: bool
+
+
+def _rule_keys(mapping: dict, rule: str) -> list[str]:
+    return [k for k in mapping if str(k) == rule or str(k).startswith(f"{rule}_")]
+
+
+def _prd_lint_maps(cli: dict) -> list[tuple[str, dict]]:
+    lint = cli.get("prd_lint")
+    out = []
+    for key, group in _FINDING_MAPS:
+        mapping = lint.get(key) if isinstance(lint, dict) else None
+        out.append((group, mapping if isinstance(mapping, dict) else {}))
+    return out
+
+
+def _split_semicolons(piece: str) -> list[str]:
+    parts: list[str] = []
+    start = 0
+    i = piece.find("; ")
+    while i != -1:
+        before, after = piece[:i], piece[i + 2 :]
+        if _CITATION_END.search(before) or _LOCATION.match(after):
+            parts.append(piece[start:i])
+            start = i + 2
+        i = piece.find("; ", i + 2)
+    parts.append(piece[start:])
+    return parts
+
+
+def rule_messages(cli: dict, rule: str) -> list[Message]:
+    out: list[Message] = []
+    for _group, mapping in _prd_lint_maps(cli):
+        for key in _rule_keys(mapping, rule):
+            for piece in str(mapping[key]).split(" | "):
+                for part in _split_semicolons(piece):
+                    part = _TRAILING_CITATION.sub("", part, count=1)
+                    location = None
+                    m = _LOCATION.match(part)
+                    if m:
+                        location = m.group(0)[: -len(": ")]
+                        part = part[m.end() :]
+                    warn = part.startswith("warn: ")
+                    if warn:
+                        part = part[len("warn: ") :]
+                    out.append(Message(part, location, warn))
+    return out
+
+
+def rule_group(cli: dict, rule: str) -> str:
+    for group, mapping in _prd_lint_maps(cli):
+        if _rule_keys(mapping, rule):
+            return group
+    return "Other"
+
+
+def message_lines(cli: dict, catalogue: dict, rule: str) -> list[str]:
+    """AC-318.3: the message lines of a rule, each followed by the Fix lines of its notes."""
+    notes = catalogue["rules"][rule].get("notes") or []
+    lines: list[str] = []
+    for msg in rule_messages(cli, rule):
+        line = f"- {code(msg.text)}"
+        if msg.location is not None:
+            line += f" ({escaped_line(msg.location)})"
+        if msg.warn:
+            line += " (warn)"
+        lines.append(line)
+        for note in notes:
+            if note.get("message") == msg.text:
+                lines.append(f"  Fix: {escaped_line(note.get('fix'))}")
+    return lines
+
+
+def render_findings(catalogue: dict, cli: dict) -> str:
+    """AC-318.2 and AC-318.3: the body of reference/findings.md."""
+    rules = catalogue["rules"]
+    entries = catalogue["entries"]
+    maps = dict(_prd_lint_maps(cli))
+    groups: dict[str, list[str]] = {g: [] for g in ["Structure", "Registries", "Test cases", "Contracts", "Other"]}
+    for rule in rules:
+        groups[rule_group(cli, rule)].append(rule)
+    blocks: list[list[str]] = []
+    for group, names in groups.items():
+        if not names:
+            continue
+        if group == "Other":
+            ordered = sorted(names)
+        else:
+            keys = list(maps[group])
+            ordered = sorted(names, key=lambda r: min(keys.index(k) for k in _rule_keys(maps[group], r)))
+        rule_blocks = []
+        for rule in ordered:
+            info = rules[rule]
+            lines = [
+                f"### {rule}",
+                "",
+                f"Severity: {escaped_line(info['severity'])}",
+                "",
+                *escaped_text_lines(info["description"]),
+            ]
+            if info.get("why"):
+                lines += ["", f"Why: {escaped_line(info['why'])}"]
+            msgs = message_lines(cli, catalogue, rule)
+            if msgs:
+                lines += ["", *msgs]
+            keys = [e["key"] for e in entries if rule in (e.get("checked_by") or [])]
+            if keys:
+                lines += ["", "Checks these fields: " + ", ".join(f"`{k}`" for k in keys) + "."]
+            rule_blocks.append(lines)
+        blocks.append([f"## {group}", "", *_joined(rule_blocks)])
+    return "\n".join(_joined(blocks))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Covered sub-keys and groups (area notes; AC-338.3, AC-339.1, AC-340.1)
+
+
+def covered_subkeys(entry: dict, cli: dict) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for item in entry.get("covers") or []:
+        item = str(item)
+        if item in cli:
+            value = cli[item]
+            if isinstance(value, dict):
+                out += [(item, str(k)) for k in value]
+            continue
+        script, dot, key = item.partition(".")
+        if dot and script in cli and isinstance(cli[script], dict) and key in [str(k) for k in cli[script]]:
+            out.append((script, key))
+    return out
+
+
+def _subkey_value(cli: dict, script: str, key: str):
+    for k, v in cli[script].items():
+        if str(k) == key:
+            return v
+    return None
+
+
+def subkey_group(key: str, value) -> str:
+    if isinstance(value, dict):
+        if key == "arguments" or key.endswith("_arguments"):
+            return "arguments"
+        if key == "exit_codes" or key.endswith("_exit_codes"):
+            return "exit_codes"
+        if key in ("output", "usage_errors", "errors_stderr") or key.endswith("_output") or key.endswith("_findings"):
+            return "outputs"
+    return "details"
+
+
+def group_blocks(entry: dict, cli: dict, h: str) -> list[list[str]]:
+    """The groups of an entry at heading level h: each its heading line, an empty line and a table."""
+    covered = covered_subkeys(entry, cli)
+    blocks: list[list[str]] = []
+    two = [
+        ("arguments", "Arguments", "| Argument | What it does |"),
+        ("exit_codes", "Exit codes", "| Code | What it means and what to do |"),
+    ]
+    for name, title, header in two:
+        items = entry.get(name)
+        if isinstance(items, dict) and items:
+            rows = [f"| {code_cell(k)} | {escaped_cell(v)} |" for k, v in items.items()]
+            blocks.append([f"{h} {title}", "", header, "|---|---|", *rows])
+    items = entry.get("outputs")
+    if isinstance(items, dict) and items:
+        rows = []
+        for k, v in items.items():
+            fmt = ""
+            for script, key in covered:
+                sub = _subkey_value(cli, script, key)
+                if subkey_group(key, sub) != "outputs":
+                    continue
+                found = [iv for ik, iv in sub.items() if str(ik) == str(k)]
+                if found:
+                    fmt = code_cell(found[0])
+                    break
+            rows.append(f"| {code_cell(k)} | {escaped_cell(v)} | {fmt} |")
+        blocks.append([f"{h} Outputs", "", "| Output | What it is | Format |", "|---|---|---|", *rows])
+    items = entry.get("details")
+    if isinstance(items, dict) and items:
+        rows = [f"| {code_cell(k)} | {escaped_cell(v)} |" for k, v in items.items()]
+        blocks.append([f"{h} Details", "", "| Part | What it is |", "|---|---|", *rows])
+    return blocks
+
+
+def _what_when_usage(entry: dict) -> list[list[str]]:
+    parts = [escaped_text_lines(entry["what"])]
+    if "when" in entry:
+        parts.append([f"When: {escaped_line(entry['when'])}"])
+    if "usage" in entry:
+        parts.append(["```text", *split_lines(str(entry["usage"])), "```"])
+    return parts
+
+
+def render_command_page(catalogue: dict, entry: dict, cli: dict) -> str:
+    """AC-339.1: the body of the command page of a top-level entry."""
+    parts = _what_when_usage(entry) + group_blocks(entry, cli, "##")
+    for sub in subcommands(catalogue, entry):
+        parts.append([f"## {escaped_line(sub['command'])}"])
+        parts += _what_when_usage(sub) + group_blocks(sub, cli, "###")
+    parts.append([CONTRACT_LINE])
+    return "\n".join(_joined(parts))
+
+
+def render_internals(catalogue: dict, cli: dict) -> str:
+    """AC-340.1: the body of reference/internals.md."""
+    inner = internal_entries(catalogue)
+    if not inner:
+        return CONTRACT_LINE
+    entries = []
+    for e in inner:
+        lines = [f"## {escaped_line(e['command'])}", "", *escaped_text_lines(e["what"])]
+        for block in group_blocks(e, cli, "###"):
+            lines += ["", *block]
+        entries.append(lines)
+    return "\n".join(_joined(entries) + ["", CONTRACT_LINE])
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The renderings of the copied pages (AC-319.1, AC-319.2, AC-320.1)
 
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _GITHUB = "https://github.com/PRDAnvil/prd-toolkit/blob/main/"
@@ -512,3 +945,62 @@ def render_copy(text: str, folder: str, from_whats_new: bool) -> str:
     while lines and lines[-1] == "":
         lines.pop()
     return "\n".join(rewrite_links(line, folder, from_whats_new) for line in lines)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Kept for test_site_docs_cli.py, whose FR-316 tests were removed in PRD 19.0.0 while its imports stay.
+
+
+def _cli_key(key) -> str:
+    return _LINE_BREAK.sub(" ", str(key)).replace("|", "\\|")
+
+
+def _cli_value(part, value) -> list[str]:
+    if isinstance(value, dict):
+        rows = ["| Key | Value |", "|---|---|"]
+        rows += [f"| `{_cli_key(k)}` | {escaped_cell(v)} |" for k, v in value.items()]
+        return rows
+    if isinstance(value, list):
+        return [f"- {escaped_line(item)}" for item in value]
+    if part == "invocation" and isinstance(value, str):
+        return ["```text", *split_lines(value), "```"]
+    return [escaped_line(value)]
+
+
+def render_cli(data: dict) -> str:
+    """The removed AC-316.2's rendering (no live case uses it)."""
+    lines: list[str] = []
+    for script, value in data.items():
+        lines += [f"## {escaped_line(script)}", ""]
+        if isinstance(value, dict):
+            for part, part_value in value.items():
+                lines += [f"### {escaped_line(part)}", ""]
+                lines += _cli_value(part, part_value)
+                lines.append("")
+        else:
+            lines += [escaped_line(value), ""]
+    if lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines)
+
+
+def cli_heading_lines(data: dict) -> list[str]:
+    """The removed AC-316.1's headings (no live case uses it)."""
+    out: list[str] = []
+    for script, value in data.items():
+        out.append(f"## {escaped_line(script)}")
+        if isinstance(value, dict):
+            out += [f"### {escaped_line(part)}" for part in value]
+    return out
+
+
+def render_lint_rules(catalogue: dict) -> str:
+    """The rendering of the retired Lint rules page (no live case uses it; kept so no old import breaks)."""
+    rules = catalogue["rules"]
+    blocks = []
+    for rule in sorted(rules):
+        entry = rules[rule]
+        blocks.append(
+            [f"## {rule}", "", f"Severity: {escaped_line(entry['severity'])}", "", *split_lines(escaped(entry["description"]))]
+        )
+    return "\n".join(_joined(blocks))

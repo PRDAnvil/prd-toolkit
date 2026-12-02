@@ -43,8 +43,8 @@ Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:212 @07f77b1
-  prd-toolkit/scripts/prdlint/hooks.py:73 @07f77b1
+Source: prd-toolkit/scripts/prdlint/hooks.py:215 @c21535cd
+  prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
 - AC-098.1 When `prd_hooks.py install <prd_dir>` runs from the plugin in a git checkout that holds the PRD folder,
   the hooks command shall write `.prd-toolkit/` at the top with these files, each byte-identical to the plugin's file
@@ -61,7 +61,8 @@ Acceptance (EARS):
   - `templates/gates/inbox.html`, at `gates/inbox.html`;
   - every file under `templates/judge/`, a folder that holds no Python file and so no `__pycache__` folder, at `judge/<path>`;
   - each `references/languages/*.yaml`, at `languages/<name>`;
-  - `references/help.yaml`, at `help.yaml`;
+  - `references/help/fields.yaml`, `references/help/commands.yaml` and `references/help/findings.yaml`, at
+    `help/fields.yaml`, `help/commands.yaml` and `help/findings.yaml`;
   - the file `LICENSE` of the plugin's own folder, the one that holds its `scripts/` folder, at `LICENSE`.
 - AC-098.2 When install writes `.prd-toolkit/`, the hooks command shall write `.prd-toolkit/VERSION` as the `version`
   of the plugin's `.claude-plugin/plugin.json` followed by a newline, write `.prd-toolkit/.gitignore` as the one line
@@ -69,9 +70,11 @@ Acceptance (EARS):
 - AC-098.3 Where the plugin's `plugin.json` has a `homepage` that is a string with text other than white space,
   install shall write `.prd-toolkit/HOMEPAGE` as that string, trimmed, followed by a newline. Where it has none,
   install shall leave no `.prd-toolkit/HOMEPAGE`.
-- AC-098.4 When `.prd-toolkit/` already holds a file under `prdlint/`, `hooks/`, `confirm/`, `gates/`, `judge/` or
-  `languages/` that AC-098.1 does not write, install shall delete that file, and every folder under those six that
-  is empty once the files are deleted, a folder that was empty before the run included.
+- AC-098.4 When `.prd-toolkit/` already holds a file under `prdlint/`, `hooks/`, `confirm/`, `gates/`, `judge/`,
+  `languages/` or `help/` that AC-098.1 does not write, install shall delete that file, and every folder under those
+  seven that is empty once the files are deleted, a folder that was empty before the run included; and when it holds
+  the file `.prd-toolkit/help.yaml`, which a copy vendored before the catalogue became a folder holds, install shall
+  delete it.
 - AC-098.5 The `.prd-toolkit/requirements.txt` that install writes shall hold exactly the three lines
   `openapi-spec-validator>=0.7`, `pyyaml>=6.0` and `sqlglot>=25`, and install shall write neither `prd_publish.py` nor
   `requirements-publish.txt` into `.prd-toolkit/`.
@@ -79,8 +82,8 @@ Acceptance (EARS):
   `.gitignore` line or managed block), print `prd_hooks: <folder> is not inside a git checkout` on stderr, `<folder>` the
   absolute path of the PRD folder, and exit 2.
 Errors: -
-Edge cases: a PRD folder resolved outside the top prints `prd_hooks: <folder> is not inside the repository at <top>` and exits 2 (no test: a folder git resolves always lies under its own top); outside a git checkout install refuses before it writes → AC-098.6; install deletes no file of `.prd-toolkit/` that the plugin no longer ships, and check reports it → AC-108.2
-Tests: T-098.1 [integration], T-098.2 [integration], T-098.3 [integration], T-098.4 [integration], T-098.5 [integration], T-098.6 [integration]  (test-cases/hooks-install.yaml)
+Edge cases: a PRD folder resolved outside the top prints `prd_hooks: <folder> is not inside the repository at <top>` and exits 2 (no test: a folder git resolves always lies under its own top); outside a git checkout install refuses before it writes → AC-098.6; install deletes no file of `.prd-toolkit/` that the plugin no longer ships, `.prd-toolkit/help.yaml` aside, and check reports it → AC-108.2; once `help.yaml` is deleted, check reports a missing or changed `help/` file as it does any file AC-098.1 lists → AC-108.2
+Tests: T-098.1 [integration], T-098.2 [integration], T-098.3 [integration], T-098.4 [integration], T-098.5 [integration], T-098.6 [integration], T-098.7 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks; cli:prd_launcher; FR-069
 
 ### FR-099 Install vendors the PRD's packs and records where each came from
@@ -250,7 +253,7 @@ Traces: cli:prd_hooks
 
 ### FR-108 Check compares the vendored copy with the plugin
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:437 @07f77b1
+Source: prd-toolkit/scripts/prdlint/hooks.py:441 @c21535cd
 Acceptance (EARS):
 - AC-108.1 If `.prd-toolkit/` is absent at the top, `prd_hooks.py check <prd_dir>`, run from the plugin, shall print
   the one line `.prd-toolkit/ is missing; run prd_hooks.py install` and exit 1.
@@ -271,7 +274,7 @@ Acceptance (EARS):
   `prd_hooks: run check from the plugin, not the vendored copy` on stderr and exit 2.
 Errors: -
 Edge cases: check without `--ci` from the vendored copy compares nothing and refuses → AC-108.5; the lines of FR-109, FR-110 and FR-111 follow these in that order
-Tests: T-108.1 [integration], T-108.2 [integration], T-108.3 [integration], T-108.4 [integration], T-108.5 [integration], T-108.6 [integration]  (test-cases/hooks-install.yaml)
+Tests: T-108.1 [integration], T-108.2 [integration], T-108.3 [integration], T-108.4 [integration], T-108.5 [integration], T-108.6 [integration], T-108.7 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-109 Check reports a stale hook

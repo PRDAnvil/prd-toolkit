@@ -2,13 +2,25 @@
 # Conventions for every case below; the testing.md paragraph on the site-docs cases says how they run:
 #   <repo> is the repository root; <tmp> is the test's tmp_path, resolved; python is the test's own interpreter.
 #   SITE = <tmp>/site; DOCS = SITE/docs-site/src/content/docs. The steps D0, DS, DW, DC, DR, DD and DH are in testing.md.
-#   PAGES = the eight pages of the area notes of features/site-docs.md, in their order.
-#   WROTE = one line "wrote docs-site/src/content/docs/<page>" per page of PAGES, in that order.
+#   PAGES = the pages of the area notes of features/site-docs.md, in their order, for the help catalogue the toolkit
+#   ships: their command pages are reference/commands/<command>.md for each top-level entry of the `commands` of the
+#   document `python <repo>/prd-toolkit/scripts/prd_help.py --json` prints, in its order.
+#   FPAGES = the same pages for fixture help/catalogue, as step DH copies it: reference/findings.md,
+#   reference/commands/index.md, reference/commands/alpha.md, reference/commands/beta.md, reference/internals.md,
+#   reference/prd-fields.md, reference/prd-format.md, reference/contract-types.md, reference/settings.md and whats-new.md.
+#   WROTE = one line "wrote docs-site/src/content/docs/<page>" per page of PAGES, in that order; FWROTE the same for FPAGES.
+#   NOWHY = one line "coverage: rule <rule>: no why" per rule of RULES but ac-ears and test-refs, in RULES' order, RULES
+#   being the 41 rule names test-cases/help.yaml names, sorted: the rules fixture help/catalogue gives no why.
+#   In a list of expected lines, an item WROTE, FWROTE or NOWHY stands for its lines, in place.
+#   CLIFIX = the cli.yaml text the cases of the fixture catalogue write with step DR, written out in each case: the
+#   scripts tool_a, tool_b and tool_c that fixture help/catalogue's commands.yaml covers, and a prd_lint whose
+#   structure_findings and testcases_findings give the rules sections, placeholder and test-refs their messages.
 #   NOTICE(<source>) = the notice line the area notes give for that source.
 #   "the body of <page>" = the text of DOCS/<page> after its front matter, the empty line, the notice line and the
 #   empty line that follow it, less its final "\n".
 #   "the rendering AC-nnn.n gives of <source>" = the text that AC states, computed by the test itself from that source
 #   (as read from <repo>, or from <tmp>/repo after step DC), never by importing the script.
+
 
 T-313.1:
   ac: AC-313.1
@@ -128,8 +140,8 @@ T-314.2:
     setup: [D0, DW]
     write:
       reference/settings.md: "---\ntitle: Settings and environment\nsidebar:\n  order: 2\n---\nold body\n"
-      reference/error-codes.md: "old text, no front matter\n"
-      reference/lint-rules.md: "---\ntitle: Never closed\nold body\n"
+      reference/internals.md: "old text, no front matter\n"
+      reference/findings.md: "---\ntitle: Never closed\nold body\n"
     cwd: "<tmp>"
     command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
   expect:
@@ -138,8 +150,8 @@ T-314.2:
       stdout_exact_lines: WROTE
     effects:
       - "the first 8 lines of DOCS/reference/settings.md are ---, title: Settings and environment, sidebar:, two spaces then order: 2, ---, an empty line, NOTICE(docs/prd/prd-toolkit/contracts/config.yaml) and an empty line"
-      - "the first 6 lines of DOCS/reference/error-codes.md are ---, title: Error codes, ---, an empty line, NOTICE(docs/prd/prd-toolkit/contracts/errors.yaml) and an empty line"
-      - "the first 6 lines of DOCS/reference/lint-rules.md are ---, title: Lint rules, ---, an empty line, NOTICE(prd-toolkit/references/help.yaml) and an empty line"
+      - "the first 6 lines of DOCS/reference/internals.md are ---, title: Internals, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
+      - "the first 6 lines of DOCS/reference/findings.md are ---, title: Findings, ---, an empty line, NOTICE(prd-toolkit/references/help/findings.yaml) and an empty line"
       - "none of the three files holds old body or old text"
     errors: []
     leaks: none
@@ -166,7 +178,7 @@ T-314.3:
       run_2: {exit: 0, stdout: "", stderr: ""}
     effects:
       - "DOCS/index.mdx and SITE/docs-site/astro.config.mjs hold, byte for byte, what step DW wrote"
-      - "after run 1, the paths under SITE are those after step DW plus DOCS/reference and every page of PAGES, and nothing else"
+      - "after run 1, the paths under SITE are those after step DW plus DOCS/reference, DOCS/reference/commands and every page of PAGES, and nothing else"
       - "run 2 changes no file under SITE: each file's bytes and modification time are what they were after run 1"
     errors: []
     leaks: none
@@ -191,7 +203,8 @@ T-314.4:
     relations:
       - "for every page of PAGES, the file under <tmp>/site/docs-site/src/content/docs and the file under <tmp>/site2/docs-site/src/content/docs hold the same bytes"
     effects:
-      - "the first 6 lines of DOCS/reference/cli.md are ---, title: CLI reference, ---, an empty line, NOTICE(docs/prd/prd-toolkit/contracts/cli.yaml) and an empty line"
+      - "the first 6 lines of DOCS/reference/commands/index.md are ---, title: Commands, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
+      - "the first 6 lines of DOCS/reference/commands/lint.md are ---, title: prd lint, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
       - "every page of PAGES under DOCS is UTF-8, holds no \\r, ends with \\n and does not end with \\n\\n, and does not hold <tmp>"
     errors: []
     leaks: none
@@ -213,15 +226,8 @@ T-315.1:
     output:
       exit: 1
       stderr: ""
-      stdout_exact_lines:
-        - "missing docs-site/src/content/docs/reference/cli.md"
-        - "differs docs-site/src/content/docs/reference/settings.md"
-        - "missing docs-site/src/content/docs/reference/error-codes.md"
-        - "missing docs-site/src/content/docs/reference/prd-fields.md"
-        - "missing docs-site/src/content/docs/reference/lint-rules.md"
-        - "missing docs-site/src/content/docs/reference/prd-format.md"
-        - "missing docs-site/src/content/docs/reference/contract-types.md"
-        - "missing docs-site/src/content/docs/whats-new.md"
+      relations:
+        - "stdout's lines are exactly one per page of PAGES, in that order, `differs docs-site/src/content/docs/reference/settings.md` for reference/settings.md and `missing docs-site/src/content/docs/<page>` for every other page; the repository's own catalogue gives no coverage line (AC-341.4)"
     effects:
       - "no file under <tmp> changes"
     errors: []
@@ -251,96 +257,6 @@ T-315.2:
     errors: []
     leaks: none
 
-T-316.1:
-  ac: AC-316.1
-  level: integration
-  target: "cli:site_docs"
-  environment: local
-  identity: none
-  preconditions: []
-  input:
-    setup: [D0]
-    cwd: "<tmp>"
-    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
-    read: "the lines of the body of reference/cli.md that start with ## (two number signs and a space) or ### ; and <repo>/docs/prd/prd-toolkit/contracts/cli.yaml read with yaml.safe_load"
-  expect:
-    output:
-      exit: 0
-      heading_lines: "for each top-level key <script> of cli.yaml in order, ## <script>, then ### <part> for each key of its mapping in order, each key written as AC-316.2 writes it, and no other such line"
-      holds_line: "## site_docs"
-    effects: []
-    errors: []
-    leaks: none
-
-T-316.2:
-  ac: AC-316.2
-  level: integration
-  target: "cli:site_docs"
-  environment: local
-  identity: none
-  preconditions: []
-  input:
-    setup: [DC, DR]
-    replace:
-      docs/prd/prd-toolkit/contracts/cli.yaml: "tool_a:\n  invocation: \"tool_a <file> [--x]\"\n  arguments:\n    \"<file>\": \"the input | a path, see `a<b>`\"\n    0: \"zero\"\n  notes: [\"one <item>\", \"two\"]\n  summary: \"prints <n> lines\"\ntool_b: \"a script with no parts <here>\"\n"
-    cwd: "<tmp>"
-    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
-    read: "the body of reference/cli.md, split into lines"
-  expect:
-    output:
-      exit: 0
-      lines:
-        - "## tool_a"
-        - ""
-        - "### invocation"
-        - ""
-        - "```text"
-        - "tool_a <file> [--x]"
-        - "```"
-        - ""
-        - "### arguments"
-        - ""
-        - "| Key | Value |"
-        - "|---|---|"
-        - "| `<file>` | the input \\| a path, see `a<b>` |"
-        - "| `0` | zero |"
-        - ""
-        - "### notes"
-        - ""
-        - "- one &lt;item>"
-        - "- two"
-        - ""
-        - "### summary"
-        - ""
-        - "prints &lt;n> lines"
-        - ""
-        - "## tool_b"
-        - ""
-        - "a script with no parts &lt;here>"
-    effects: []
-    errors: []
-    leaks: none
-
-T-316.3:
-  ac: AC-316.2
-  level: integration
-  target: "cli:site_docs"
-  environment: local
-  identity: none
-  preconditions: []
-  input:
-    setup: [D0]
-    cwd: "<tmp>"
-    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
-    read: "the body of reference/cli.md"
-  expect:
-    output:
-      exit: 0
-      body: "the rendering AC-316.2 gives of <repo>/docs/prd/prd-toolkit/contracts/cli.yaml"
-    effects: []
-    errors: []
-    leaks: none
-
 T-317.1:
   ac: AC-317.1
   level: integration
@@ -349,7 +265,7 @@ T-317.1:
   identity: none
   preconditions: []
   input:
-    setup: [DC, DR]
+    setup: [DC, DH, DR]
     replace:
       docs/prd/prd-toolkit/contracts/config.yaml: "settings:\n  ALPHA:\n    type: string\n    default: unset\n    environments: {local: unset, production: \"1\"}\n    owner: \"Sam <owner> | team\"\n  BETA:\n    type: integer\n"
     cwd: "<tmp>"
@@ -359,58 +275,10 @@ T-317.1:
     output:
       exit: 0
       lines:
-        - "| Setting | Type | Default | Environments | Owner |"
-        - "|---|---|---|---|---|"
-        - "| `ALPHA` | string | unset | local: unset, production: 1 | Sam &lt;owner> \\| team |"
-        - "| `BETA` | integer |  |  |  |"
-    effects: []
-    errors: []
-    leaks: none
-
-T-317.2:
-  ac: AC-317.2
-  level: integration
-  target: "cli:site_docs"
-  environment: local
-  identity: none
-  preconditions: []
-  input:
-    setup: [DC, DR]
-    replace:
-      docs/prd/prd-toolkit/contracts/errors.yaml: "# no codes\n{}\n"
-    cwd: "<tmp>"
-    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
-    read: "the body of reference/error-codes.md"
-  expect:
-    output:
-      exit: 0
-      body: "prd-toolkit defines no error codes: every script reports a failure as an exit code and a line on stderr, which the [CLI reference](../cli/) lists for each script."
-    effects: []
-    errors: []
-    leaks: none
-
-T-317.3:
-  ac: AC-317.3
-  level: integration
-  target: "cli:site_docs"
-  environment: local
-  identity: none
-  preconditions: []
-  input:
-    setup: [DC, DR]
-    replace:
-      docs/prd/prd-toolkit/contracts/errors.yaml: "IMPORT_DUPLICATE: {meaning: \"a row's key exists\", when: an import, status: 409, message: \"duplicate <key>\", log_level: warn, retryable: false, metric: import_duplicate_total}\nIMPORT_EMPTY: {meaning: the file is empty, status: 422}\n"
-    cwd: "<tmp>"
-    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
-    read: "the body of reference/error-codes.md, split into lines"
-  expect:
-    output:
-      exit: 0
-      lines:
-        - "| Code | Meaning | When | Status | Message | Log level | Retryable | Metric |"
-        - "|---|---|---|---|---|---|---|---|"
-        - "| `IMPORT_DUPLICATE` | a row's key exists | an import | 409 | duplicate &lt;key> | warn | False | import_duplicate_total |"
-        - "| `IMPORT_EMPTY` | the file is empty |  | 422 |  |  |  |  |"
+        - "| Setting | What it is for | Type | Default | Environments | Owner |"
+        - "|---|---|---|---|---|---|"
+        - "| `ALPHA` | What alpha is for. | string | unset | local: unset, production: 1 | Sam &lt;owner> \\| team |"
+        - "| `BETA` |  | integer |  |  |  |"
     effects: []
     errors: []
     leaks: none
@@ -473,18 +341,112 @@ T-318.2:
   target: "cli:site_docs"
   environment: local
   identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/findings.md, split into lines; and the help catalogue, the stdout of python <tmp>/repo/prd-toolkit/scripts/prd_help.py --json run with <tmp>/repo as its working directory, parsed with json.loads"
+  expect:
+    output:
+      exit: 0
+      heading_lines: "## Structure, ### sections, ### placeholder, ## Test cases, ### test-refs, ## Other, then ### <rule> for each rule of RULES but sections, placeholder and test-refs, in RULES' order, and no other line that starts with ## or ### "
+      holds_lines:
+        - "Why: A criterion that does not open as EARS cannot be read as one testable statement."
+        - "Checks these fields: `block.ac`, `marker.assumption`."
+        - "Checks these fields: `block.ac`."
+      relations:
+        - "the body's lines from `### test-refs` to the line before `## Other` are exactly: `### test-refs`, an empty line, `Severity: error`, an empty line, the description of test-refs in the catalogue as escaped text, an empty line, `Why: A test case is the tester's whole brief.`, an empty line, then the three message lines AC-318.3 gives for test-refs (its first message, its note's Fix line, its second message), then an empty line"
+        - "the entry of vague-word is exactly `### vague-word`, an empty line, `Severity: error`, an empty line and the description of vague-word as escaped text: the fixture gives it no why, cli.yaml no messages, and no fields entry names it"
+    effects: []
+    errors: []
+    leaks: none
+
+T-318.3:
+  ac: AC-318.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/findings.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      holds_lines:
+        - "- `missing section '<name>'` (prd.md)"
+        - "- `section '<name>' is out of order` (at the heading)"
+        - "- `placeholder '<text>' in prose; if this is literal text, put it in backticks` (warn)"
+        - "- `<T-id>: fixture '<name>' is not in the Fixtures table of testing.md` (test-cases/*.yaml)"
+        - "  Fix: Add a row for it to the Fixtures table."
+        - "- ``<T-id>: target `op:<name>` is unknown``"
+      relations:
+        - "the line `  Fix: Add a row for it to the Fixtures table.` comes directly after the line of the message the note names, and no other line of the body starts with `  Fix: `"
+    effects: []
+    errors: []
+    leaks: none
+
+T-318.4:
+  ac: AC-318.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
   preconditions: []
   input:
     setup: [D0]
     cwd: "<tmp>"
     command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
-    read: "the body of reference/lint-rules.md; and the help catalogue, the stdout of python <repo>/prd-toolkit/scripts/prd_help.py --json run with <repo> as its working directory, parsed with json.loads"
+    read: "the body of reference/findings.md; the help catalogue, the stdout of python <repo>/prd-toolkit/scripts/prd_help.py --json run with <repo> as its working directory, parsed with json.loads; and <repo>/docs/prd/prd-toolkit/contracts/cli.yaml read with yaml.safe_load"
   expect:
     output:
       exit: 0
-      heading_lines: "## <rule> for each key of the catalogue's rules mapping, in Python's sorted order, and no other line that starts with ## "
-      body: "the rendering AC-318.2 gives of the catalogue"
-      holds_line: "Severity: error"
+      body: "the rendering AC-318.2 and AC-318.3 give of the catalogue and cli.yaml"
+      holds_line: "### test-refs"
     effects: []
     errors: []
     leaks: none
@@ -662,6 +624,7 @@ T-321.3:
   input:
     setup: [DC, DR]
     replace:
+      docs/prd/prd-toolkit/contracts/config.yaml: "[1, 2]\n"
       docs/prd/prd-toolkit/contracts/errors.yaml: "[1, 2]\n"
     cwd: "<tmp>"
     command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
@@ -669,7 +632,7 @@ T-321.3:
     output:
       exit: 2
       stdout: ""
-      stderr: "site_docs: docs/prd/prd-toolkit/contracts/errors.yaml: not a mapping\n"
+      stderr: "site_docs: docs/prd/prd-toolkit/contracts/config.yaml: not a mapping\n"
     effects:
       - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
     errors: []
@@ -717,5 +680,615 @@ T-321.5:
       each_run: {exit: 2, stdout: "", stderr: "site_docs: prd-toolkit/CHANGELOG.md: no version entry\n"}
     effects:
       - "no file under <tmp>/site or <tmp>/prdanvil_com changes"
+    errors: []
+    leaks: none
+
+T-338.1:
+  ac: AC-338.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/commands/index.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      stdout_exact_lines: FWROTE
+      lines:
+        - "prd-toolkit defines no error codes: every command reports a failure as an exit code and a line on stderr, which its page lists."
+        - ""
+        - "## Change"
+        - ""
+        - "- <span id=\"tool_b\"></span>[`prd beta`](beta/): Changes a folder."
+        - ""
+        - "## Inspect"
+        - ""
+        - "- <span id=\"tool_a\"></span>[`prd alpha`](alpha/): Checks a folder."
+        - ""
+        - "## Internals"
+        - ""
+        - "- <span id=\"tool_c\"></span>[`inner`](../internals/): A piece nobody types."
+    effects:
+      - "the first 6 lines of DOCS/reference/commands/index.md are ---, title: Commands, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
+    errors: []
+    leaks: none
+
+T-338.2:
+  ac: AC-338.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+      prd-toolkit/references/help/commands.yaml: "commands:\n  - {command: alpha, stage: inspect, what: Checks., when: Always., usage: prd alpha, covers: [tool_a]}\n  - {command: outer, internal: true, what: \"Outside <x>.\", covers: [tool_c.reads]}\n  - {command: inner, internal: true, what: Inside., covers: [tool_c]}\nsettings: {}\n"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/commands/index.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "prd-toolkit defines no error codes: every command reports a failure as an exit code and a line on stderr, which its page lists."
+        - ""
+        - "## Inspect"
+        - ""
+        - "- <span id=\"tool_a\"></span>[`prd alpha`](alpha/): Checks."
+        - ""
+        - "## Internals"
+        - ""
+        - "- <span id=\"tool_c\"></span>[`outer`](../internals/): Outside &lt;x>."
+        - "- [`inner`](../internals/): Inside."
+    effects: []
+    errors: []
+    leaks: none
+
+T-338.3:
+  ac: AC-338.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/commands/index.md, split into lines; the help catalogue, the stdout of python <repo>/prd-toolkit/scripts/prd_help.py --json run with <repo> as its working directory, parsed with json.loads; and <repo>/docs/prd/prd-toolkit/contracts/cli.yaml read with yaml.safe_load"
+  expect:
+    output:
+      exit: 0
+      relations:
+        - "exactly one line of the body starts with ``- <span id=\"prd_lint\"></span>[`prd lint`](lint/): ``"
+        - "exactly one line of the body starts with ``- <span id=\"prd_error\"></span>[`prd error`](error/): ``"
+        - "exactly one line of the body starts with ``- <span id=\"prd_change\"></span><span id=\"prd_change_pack_lift\"></span>[`prd change`](change/): ``"
+        - "exactly one line of the body starts with ``- <span id=\"prd_dispatch\"></span><span id=\"prd_launcher\"></span>[`prd`](prd/): ``"
+        - "exactly one line of the body starts with ``- <span id=\"prd_context_profile\"></span><span id=\"prd_context\"></span>[`prd context`](context/): ``"
+        - "exactly one line of the body starts with ``- <span id=\"prd_git_hook\"></span>[`git-hook`](../internals/): ``, and exactly one starts with ``- [`launcher`](../internals/): ``"
+        - "the body holds, for every top-level key of <repo>/docs/prd/prd-toolkit/contracts/cli.yaml (read with yaml.safe_load) for which some entry of the shipped catalogue has a `covers` item that is that key, or that is `<key>.<name>` with `<name>` a key of that key's mapping in cli.yaml, the text `<span id=\"<key>\"></span>` exactly once"
+    effects: []
+    errors: []
+    leaks: none
+
+T-339.1:
+  ac: AC-339.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/commands/alpha.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "Checks a folder."
+        - ""
+        - "When: After every edit."
+        - ""
+        - "```text"
+        - "prd alpha [--json] <folder> | prd alpha --list"
+        - "```"
+        - ""
+        - "## Arguments"
+        - ""
+        - "| Argument | What it does |"
+        - "|---|---|"
+        - "| `folder` | The folder to check. |"
+        - "| `--json` | Prints one JSON document — for a program. |"
+        - ""
+        - "## Exit codes"
+        - ""
+        - "| Code | What it means and what to do |"
+        - "|---|---|"
+        - "| `0` | Clean. |"
+        - "| `1` | At least one finding. Fix each one. |"
+        - ""
+        - "## Outputs"
+        - ""
+        - "| Output | What it is | Format |"
+        - "|---|---|---|"
+        - "| `finding` | One problem, as `<file>:<line>`, and what is wrong. | `stdout: <file>:<line>: <message> \\| warn: <message>` |"
+        - ""
+        - "## alpha run"
+        - ""
+        - "Runs the check once."
+        - ""
+        - "When: Before a commit."
+        - ""
+        - "```text"
+        - "prd alpha run <folder>"
+        - "```"
+        - ""
+        - "The exact formats are in [contracts/cli.yaml](https://github.com/PRDAnvil/prd-toolkit/blob/main/docs/prd/prd-toolkit/contracts/cli.yaml)."
+    effects:
+      - "the first 6 lines of DOCS/reference/commands/alpha.md are ---, title: prd alpha, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
+      - "DOCS/reference/commands holds exactly the files index.md, alpha.md and beta.md"
+    errors: []
+    leaks: none
+
+T-339.2:
+  ac: AC-339.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/commands/beta.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "Changes a folder."
+        - ""
+        - "When: To change it."
+        - ""
+        - "```text"
+        - "prd beta <id>"
+        - "```"
+        - ""
+        - "## Details"
+        - ""
+        - "| Part | What it is |"
+        - "|---|---|"
+        - "| `mode` | How it runs, where &lt;x> is literal. |"
+        - ""
+        - "The exact formats are in [contracts/cli.yaml](https://github.com/PRDAnvil/prd-toolkit/blob/main/docs/prd/prd-toolkit/contracts/cli.yaml)."
+    effects:
+      - "the first 6 lines of DOCS/reference/commands/beta.md are ---, title: prd beta, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
+    errors: []
+    leaks: none
+
+T-339.3:
+  ac: AC-339.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site"
+    read: "the help catalogue, the stdout of python <repo>/prd-toolkit/scripts/prd_help.py --json run with <repo> as its working directory, parsed with json.loads; and the body of each page under DOCS/reference/commands"
+  expect:
+    output:
+      exit: 0
+      stdout_exact_lines: WROTE
+      relations:
+        - "for each top-level entry of the catalogue's `commands`, DOCS/reference/commands/<command>.md exists, its second line is `title: prd <command>` (`title: prd` for the entry `prd`), and its body is the rendering AC-339.1 gives of that entry, its subcommands and cli.yaml"
+        - "DOCS/reference/commands holds no other file but index.md"
+        - "the body of DOCS/reference/commands/error.md holds the line `## error resolve`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-340.1:
+  ac: AC-340.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+    cwd: "<tmp>"
+    command: "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+    read: "the body of reference/internals.md, split into lines"
+  expect:
+    output:
+      exit: 0
+      lines:
+        - "## inner"
+        - ""
+        - "A piece nobody types."
+        - ""
+        - "### Details"
+        - ""
+        - "| Part | What it is |"
+        - "|---|---|"
+        - "| `reads` | What it reads. |"
+        - ""
+        - "The exact formats are in [contracts/cli.yaml](https://github.com/PRDAnvil/prd-toolkit/blob/main/docs/prd/prd-toolkit/contracts/cli.yaml)."
+    effects:
+      - "the first 6 lines of DOCS/reference/internals.md are ---, title: Internals, ---, an empty line, NOTICE(prd-toolkit/references/help/commands.yaml) and an empty line"
+    errors: []
+    leaks: none
+
+T-341.1:
+  ac: AC-341.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+      docs/prd/prd-toolkit/contracts/config.yaml: "settings:\n  ALPHA: {type: string}\n  GAMMA: {type: string}\n"
+      prd-toolkit/references/help/commands.yaml: "commands:\n  - {command: alpha, stage: inspect, what: Checks., when: Always., usage: prd alpha, covers: [tool_a.invocation, tool_b]}\n  - {command: gamma run, stage: review, what: Runs., covers: [tool_a.invocation, tool_x.y, tool_c.reads]}\n  - {command: inner, internal: true, what: Inside., covers: [tool_c], details: {reads: R, writes: W}}\n  - {command: deep part, internal: true, what: Deeper., covers: []}\nsettings: {ALPHA: A, OLD: gone}\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: ""}
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "coverage: alpha: covers the whole of 'tool_b'; only an internal entry may"
+          - "coverage: alpha: tool_b.mode: no text"
+          - "coverage: alpha: tool_b.extra: no text"
+          - "coverage: gamma run: no when"
+          - "coverage: gamma run: no usage"
+          - "coverage: gamma run: stage 'review' is not one of the stages"
+          - "coverage: gamma run: no entry for 'gamma'"
+          - "coverage: gamma run: covers 'tool_x.y', which is not a key of cli.yaml"
+          - "coverage: gamma run: tool_c.reads: no text"
+          - "coverage: tool_a.invocation: covered by alpha and gamma run"
+          - "coverage: tool_a.arguments: covered by no entry"
+          - "coverage: tool_a.output: covered by no entry"
+          - "coverage: tool_a.exit_codes: covered by no entry"
+          - "coverage: tool_c.reads: covered by gamma run and inner"
+          - "coverage: prd_lint.structure_findings: covered by no entry"
+          - "coverage: prd_lint.testcases_findings: covered by no entry"
+          - NOWHY
+          - "coverage: setting GAMMA: no text"
+          - "coverage: setting OLD: not in contracts/config.yaml"
+    effects:
+      - "run 2 changes no file under SITE"
+    errors: []
+    leaks: none
+
+T-341.2:
+  ac: AC-341.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+      docs/prd/prd-toolkit/contracts/config.yaml: "settings:\n  ALPHA: {type: string}\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_exact_lines: FWROTE, stderr: ""}
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "coverage: alpha: tool_a.arguments: no text for '--list'"
+          - "coverage: alpha: tool_a.output: no text for 'summary'"
+          - "coverage: alpha: tool_a.exit_codes: no text for '2'"
+          - "coverage: inner: tool_c.writes: no text"
+          - "coverage: tool_b.extra: covered by no entry"
+          - "coverage: prd_lint.structure_findings: covered by no entry"
+          - "coverage: prd_lint.testcases_findings: covered by no entry"
+          - NOWHY
+    effects:
+      - "run 2 changes no file under SITE"
+    errors: []
+    leaks: none
+
+T-341.3:
+  ac: AC-341.3
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    setup: [DC, DH, DR]
+    replace:
+      docs/prd/prd-toolkit/contracts/cli.yaml: |
+        tool_a:
+          invocation: "tool_a <folder> [--json]"
+          arguments: {folder: the folder, "--json": JSON, "--list": list}
+          output: {finding: "stdout: <file>:<line>: <message> | warn: <message>", summary: "stdout: <n> findings"}
+          exit_codes: {0: clean, 1: findings, 2: usage}
+        tool_b:
+          invocation: "tool_b <id>"
+          mode: how
+          extra: uncovered
+        tool_c:
+          reads: a file
+          writes: a file
+        prd_lint:
+          structure_findings:
+            sections_headings: "prd.md: missing section '<name>' (FR-021); at the heading: section '<name>' is out of order"
+            placeholder: "warn: placeholder '<text>' in prose; if this is literal text, put it in backticks"
+          testcases_findings:
+            test-refs: "test-cases/*.yaml: <T-id>: fixture '<name>' is not in the Fixtures table of testing.md (FR-159) | <T-id>: target `op:<name>` is unknown"
+      docs/prd/prd-toolkit/contracts/config.yaml: "settings:\n  ALPHA: {type: string}\n"
+      prd-toolkit/references/help/findings.yaml: "ac-ears:\n  why: A criterion that does not open as EARS cannot be read as one testable statement.\ntest-refs:\n  why: A test case is the tester's whole brief.\n  notes:\n    - message: \"<T-id>: fixture '<name>' is not in the Fixtures table of testing.md.\"\n      fix: Add a row for it to the Fixtures table.\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site"
+      - "python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check"
+    note: "the note's message is one character off its rule's message (a final full stop); it is reported, never matched loosely"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: ""}
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "coverage: alpha: tool_a.arguments: no text for '--list'"
+          - "coverage: alpha: tool_a.output: no text for 'summary'"
+          - "coverage: alpha: tool_a.exit_codes: no text for '2'"
+          - "coverage: inner: tool_c.writes: no text"
+          - "coverage: tool_b.extra: covered by no entry"
+          - "coverage: prd_lint.structure_findings: covered by no entry"
+          - "coverage: prd_lint.testcases_findings: covered by no entry"
+          - NOWHY
+          - "coverage: rule test-refs: note '<T-id>: fixture '<name>' is not in the Fixtures table of testing.md.' matches none of its messages"
+    effects:
+      - "after run 1, no line of the body of DOCS/reference/findings.md starts with `  Fix: `"
+      - "run 2 changes no file under SITE"
+    errors: []
+    leaks: none
+
+T-341.4:
+  ac: AC-341.4
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0]
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_exact_lines: WROTE, stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "run 2 changes no file under SITE"
+    errors: []
+    leaks: none
+
+T-342.1:
+  ac: AC-342.1
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0, DW]
+    write:
+      reference/cli.md: "---\ntitle: CLI reference\n---\n\n<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from docs/prd/prd-toolkit/contracts/cli.yaml. Edit the source, not this page. -->\n\nold\n"
+      reference/lint-rules.md: "<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from prd-toolkit/references/help.yaml. Edit the source, not this page. -->\n"
+      reference/error-codes.md: "x\n<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from docs/prd/prd-toolkit/contracts/errors.yaml. Edit the source, not this page. -->\n"
+      reference/commands/retired.md: "<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from prd-toolkit/references/help/commands.yaml. Edit the source, not this page. -->\n"
+      guide/own.md: "---\ntitle: Own\n---\n\nThe site's own page. <!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from nothing. -->\n"
+      reference/notes.txt: "<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from x. -->\n"
+    cwd: "<tmp>"
+    runs:
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+      - "python <repo>/scripts/site_docs.py --site <tmp>/site"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_exact_lines:
+          - WROTE
+          - "deleted docs-site/src/content/docs/reference/cli.md"
+          - "deleted docs-site/src/content/docs/reference/commands/retired.md"
+          - "deleted docs-site/src/content/docs/reference/error-codes.md"
+          - "deleted docs-site/src/content/docs/reference/lint-rules.md"
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "after run 1, DOCS/reference/cli.md, DOCS/reference/lint-rules.md, DOCS/reference/error-codes.md and DOCS/reference/commands/retired.md do not exist, and DOCS/reference/commands is a folder"
+      - "DOCS/guide/own.md and DOCS/reference/notes.txt hold, byte for byte, what step DW wrote: the first is no generated page (no line of it starts with the marker), and the second does not end .md"
+    errors: []
+    leaks: none
+
+T-342.2:
+  ac: AC-342.2
+  level: integration
+  target: "cli:site_docs"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [D0, DW]
+    write:
+      reference/cli.md: "<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from docs/prd/prd-toolkit/contracts/cli.yaml. Edit the source, not this page. -->\n"
+      reference/lint-rules.md: "<!-- Generated by scripts/site_docs.py of PRDAnvil/prd-toolkit from prd-toolkit/references/help.yaml. Edit the source, not this page. -->\n"
+      guide/own.md: "---\ntitle: Own\n---\n\nThe site's own page.\n"
+    cwd: "<tmp>"
+    command: "python <repo>/scripts/site_docs.py --site <tmp>/site --check"
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      relations:
+        - "stdout's lines are one `missing docs-site/src/content/docs/<page>` line per page of PAGES, in that order, then `stale docs-site/src/content/docs/reference/cli.md` and `stale docs-site/src/content/docs/reference/lint-rules.md`, and nothing else"
+    effects:
+      - "no file under <tmp> changes"
     errors: []
     leaks: none

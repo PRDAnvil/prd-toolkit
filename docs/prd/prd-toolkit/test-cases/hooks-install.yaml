@@ -302,6 +302,37 @@ T-098.6:
     errors: []
     leaks: none
 
+T-098.7:
+  ac: AC-098.4
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - "run python HOOKS install docs/prd/orders in <tmp>"
+    - "write <tmp>/.prd-toolkit/help.yaml (\"- key: a.b\\n\"), as a copy vendored before the catalogue became a folder holds it, and <tmp>/.prd-toolkit/help/old.yaml (\"old: 1\\n\")"
+    cwd: "<tmp>"
+    runs:
+    - python HOOKS install docs/prd/orders
+    - python HOOKS check docs/prd/orders
+  expect:
+    output:
+      run_1:
+        exit: 0
+      run_2:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "<tmp>/.prd-toolkit/help.yaml and <tmp>/.prd-toolkit/help/old.yaml do not exist"
+    - "<tmp>/.prd-toolkit/help/ holds exactly fields.yaml, commands.yaml and findings.yaml, each byte-identical to the file of the same name under <repo>/prd-toolkit/references/help/"
+    errors: []
+    leaks: none
+
 T-099.1:
   ac: AC-099.1
   level: integration
@@ -1090,6 +1121,33 @@ T-108.6:
       - ".prd-toolkit/prd_retired.py is not in the plugin"
       - ".prd-toolkit/templates/old.md is not in the plugin"
     effects: []
+    errors: []
+    leaks: none
+
+T-108.7:
+  ac: AC-108.2
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - "run python HOOKS install docs/prd/orders in <tmp>"
+    - "append the line \"# changed\" to <tmp>/.prd-toolkit/help/commands.yaml; delete <tmp>/.prd-toolkit/help/findings.yaml"
+    cwd: "<tmp>"
+    command: python HOOKS check docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines:
+      - ".prd-toolkit/help/commands.yaml differs from the plugin copy"
+      - ".prd-toolkit/help/findings.yaml is missing"
+    effects:
+    - "every file under <tmp>/.prd-toolkit is unchanged by the run"
     errors: []
     leaks: none
 

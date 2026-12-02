@@ -55,15 +55,22 @@ def test_config_not_yaml(site_case):
 
 @pytest.mark.parametrize(
     "site_case",
-    case_setup("DC", "DR", replace={"docs/prd/prd-toolkit/contracts/errors.yaml": "[1, 2]\n"}),
+    case_setup(
+        "DC",
+        "DR",
+        replace={
+            "docs/prd/prd-toolkit/contracts/config.yaml": "[1, 2]\n",
+            "docs/prd/prd-toolkit/contracts/errors.yaml": "[1, 2]\n",
+        },
+    ),
     indirect=True,
 )
-def test_errors_not_a_mapping(site_case):
+def test_config_not_a_mapping(site_case):
     """@prd T-321.3"""
     before = _sites(site_case)
     r = site_case.run("python <tmp>/repo/scripts/site_docs.py --site <tmp>/site --check")
     after = _sites(site_case)
-    check(r, exit=2, stdout="", stderr="site_docs: docs/prd/prd-toolkit/contracts/errors.yaml: not a mapping\n")
+    check(r, exit=2, stdout="", stderr="site_docs: docs/prd/prd-toolkit/contracts/config.yaml: not a mapping\n")
     assert after == before, "a file under <tmp>/site or <tmp>/prdanvil_com changed"
 
 

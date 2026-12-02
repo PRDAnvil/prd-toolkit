@@ -1,35 +1,48 @@
 """The catalogue the help command reads (FR-037), and a vendored copy's answer (FR-039)."""
+import os
+
 import yaml
 
 from help_support import (  # noqa: F401  (vendored_fixture registers the fixture `vendored`)
-    CLI_YAML, SHIPPED, assert_json_at, json_doc, run, vendored_fixture, write_lines,
+    CATALOGUE_FILES, CLI_YAML, FIX, SHIPPED, assert_json_at, catalogue_folder, json_doc, lines_text, run,
+    run_argv, vendored_fixture,
 )
 
 
 def test_catalogue_from_setting(tmp_path):
     """@prd T-037.1"""
-    write_lines(tmp_path / "one.yaml", ["- key: a.b", "  name: Only entry", "  what: W", "  why: Y"])
-    r = run(["--json"], tmp_path, env={"PRD_HELP_FILE": f"{tmp_path}/one.yaml"})
-    assert r.exit == 0
+    catalogue_folder(tmp_path, "one", {"fields.yaml": lines_text(["- key: a.b", "  name: Only entry",
+                                                                  "  what: W", "  why: Y"])})
+    r = run(["--json"], tmp_path, env={"PRD_HELP_DIR": f"{tmp_path}/one"})
+    assert r.exit == 0, r.stderr
     assert r.stderr == ""
-    assert_json_at(json_doc(r), {"entries": [{"key": "a.b", "name": "Only entry", "what": "W", "why": "Y"}]})
+    assert_json_at(json_doc(r), {
+        "entries": [{"key": "a.b", "name": "Only entry", "what": "W", "why": "Y"}],
+        "settings": {"ALPHA": "What alpha is for."},
+        "commands.0.command": "alpha",
+    })
 
 
 def test_shipped_catalogue_when_unset_or_empty(tmp_path):
     """@prd T-037.2"""
-    run_1 = run(["--json"], tmp_path)                                # PRD_HELP_FILE unset
-    run_2 = run(["--json"], tmp_path, env={"PRD_HELP_FILE": ""})     # PRD_HELP_FILE empty
-    for r in (run_1, run_2):
-        assert r.exit == 0
+    run_1 = run(["--json"], tmp_path)                                # PRD_HELP_DIR unset
+    run_2 = run(["--json"], tmp_path, env={"PRD_HELP_DIR": ""})      # PRD_HELP_DIR empty
+    # the old setting is not read
+    run_3 = run(["--json"], tmp_path, env={"PRD_HELP_FILE": str(FIX / "fields.yaml")})
+    for r in (run_1, run_2, run_3):
+        assert r.exit == 0, r.stderr
         assert r.stderr == ""
     assert run_1.stdout_bytes == run_2.stdout_bytes
+    assert run_1.stdout_bytes == run_3.stdout_bytes
+    doc = json_doc(run_1)
     # the shipped catalogue, not the fixture, which has none
-    assert any(e.get("key") == "kind.UJ" for e in json_doc(run_1)["entries"])
+    assert any(e.get("key") == "kind.UJ" for e in doc["entries"])
+    assert any(c.get("command") == "error resolve" for c in doc["commands"])
 
 
 def test_shipped_catalogue_covers_the_keys(tmp_path):
     """@prd T-037.3"""
-    r = run(["--json"], tmp_path)  # PRD_HELP_FILE unset: the shipped catalogue
+    r = run(["--json"], tmp_path)  # PRD_HELP_DIR unset: the shipped catalogue
     assert r.exit == 0
     assert r.stderr == ""
     entries = json_doc(r)["entries"]
@@ -50,7 +63,7 @@ def test_shipped_catalogue_covers_the_keys(tmp_path):
 
 def test_shipped_catalogue_covers_practices(tmp_path):
     """@prd T-037.4"""
-    run_1 = run(["--json"], tmp_path)                 # PRD_HELP_FILE unset: the shipped catalogue
+    run_1 = run(["--json"], tmp_path)                 # PRD_HELP_DIR unset: the shipped catalogue
     run_2 = run(["--rule", "practices"], tmp_path)
     for r in (run_1, run_2):
         assert r.exit == 0
@@ -90,9 +103,33 @@ def test_vendored_copy_answers_the_same(tmp_path, vendored):
     run_1 = run(["--json"], tmp_path, script=vendored / "prd_help.py")
     run_2 = run(["--json"], tmp_path)
     for r in (run_1, run_2):
-        assert r.exit == 0
+        assert r.exit == 0, r.stderr
         assert r.stderr == ""
     assert run_1.stdout_bytes == run_2.stdout_bytes
-    copied = vendored / "help.yaml"
-    assert copied.is_file(), f"{copied} does not exist"
-    assert copied.read_bytes() == SHIPPED.read_bytes()
+    copied = vendored / "help"
+    assert copied.is_dir(), f"{copied} is not a folder"
+    assert sorted(os.listdir(copied)) == sorted(CATALOGUE_FILES)
+    for name in CATALOGUE_FILES:
+        assert (copied / name).is_file(), name
+        assert (copied / name).read_bytes() == (SHIPPED / name).read_bytes(), name
+    assert not os.path.lexists(vendored / "help.yaml")
+
+
+def test_vendored_launcher_answers_the_same(tmp_path, vendored):
+    """@prd T-039.2"""
+    launcher = vendored / "prd"
+    run_1 = run_argv([launcher, "help", "--command", "error resolve", "--json"], tmp_path)
+    run_2 = run(["--command", "error resolve", "--json"], tmp_path)
+    run_3 = run_argv([launcher, "help", "--rule", "test-refs"], tmp_path)
+    run_4 = run(["--rule", "test-refs"], tmp_path)
+    for i, r in enumerate((run_1, run_2, run_3, run_4), start=1):
+        assert r.exit == 0, f"run_{i}: {r.stderr}"
+        assert r.stderr == "", f"run_{i}"
+    assert run_1.stdout_bytes == run_2.stdout_bytes
+    assert run_3.stdout_bytes == run_4.stdout_bytes
+    commands = json_doc(run_2)["commands"]
+    assert len(commands) == 1, commands
+    assert commands[0]["command"] == "error resolve"
+    lines = run_4.stdout_lines
+    assert lines and lines[0] == "test-refs (error)", run_4.stdout
+    assert "Notes:" in lines, run_4.stdout

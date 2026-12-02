@@ -1,20 +1,34 @@
 # Format: references/prd-format.md, "Test cases". One entry per T-id.
 # Conventions for every case below:
-#   <repo> is the repository root; <tmp> is the test's own tmp_path.
+#   <repo> is the repository root, Path(__file__).resolve().parents[3] of a test file prd-toolkit/tests/prd/<file>;
+#   <tmp> is the test's own tmp_path as pytest gives it, not resolved, and written the same way in a command, an env
+#   value and an expected line (the help command names a PRD_HELP_DIR path as given). The tests are
+#   prd-toolkit/tests/prd/test_help_<word>.py, <word> a word naming what the file checks; the support file is
+#   help_support.py, and every helper a case needs is defined there or in the support file of the area it borrows from.
 #   "python" is the interpreter running the tests (sys.executable); a CLI case runs
 #   `python <repo>/prd-toolkit/scripts/prd_help.py ...` as a subprocess (testing.md Harness, Lifecycle).
 #   HELP = <repo>/prd-toolkit/scripts/prd_help.py
 #   LINT = <repo>/prd-toolkit/scripts/prd_lint.py
-#   FIX  = the absolute path of fixture help/catalogue,
-#          <repo>/docs/prd/prd-toolkit/contracts/fixtures/help/catalogue.yaml (testing.md Fixtures).
-#   A case whose preconditions name help/catalogue runs every command with PRD_HELP_FILE=FIX,
-#   unless a run gives its own env. Every other case runs with PRD_HELP_FILE unset (testing.md
+#   FIX  = the absolute path of fixture help/catalogue, the folder
+#          <repo>/docs/prd/prd-toolkit/contracts/fixtures/help/catalogue (testing.md Fixtures), which holds
+#          fields.yaml, commands.yaml and findings.yaml.
+#   A case whose preconditions name help/catalogue runs every command with PRD_HELP_DIR=FIX,
+#   unless a run gives its own env. Every other case runs with PRD_HELP_DIR unset (testing.md
 #   Harness, Subprocess environment), so it reads the catalogue the toolkit ships.
 #   A run written as a mapping {env: …, command: …} adds that env for that run only.
+#   A command, after HELP, LINT, <tmp> and <repo> are replaced, is split into words with `shlex.split` and run
+#   with no shell, its first word `python` replaced by the test's own interpreter; so a quoted argument such as
+#   'error resolve' is one word, its white space kept as written.
 #   "the description of <rule>" is the value at rules.<rule>.description of the document
 #   `python HELP --json` prints in the same case; the PRD does not fix its wording.
 #   RULES = the 41 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `platform-word` is the
 #   only one of severity warn.
+#   "folder <tmp>/<d> with <file> <text>" in a setup means: create the folder <tmp>/<d>, copy FIX's three
+#   files into it byte for byte, then write <file> in it with that text, in place of its copy. A setup line
+#   that names two files writes both. "the N lines" are written each ending in a newline, the last one
+#   included; "the text" is written as given, except that each `\n` in it (a backslash and an `n`, as the
+#   case's YAML string loads it) is written as a newline: `commands: {}\n` is the one line `commands: {}` and
+#   its newline.
 
 T-033.1:
   ac: AC-033.1
@@ -30,7 +44,8 @@ T-033.1:
     output:
       exit: 0
       stderr: ""
-      stdout_exact_lines: ["block.ac  Acceptance criterion", "kind.FR  Requirement", "marker.assumption  Assumption marker", "",
+      stdout_exact_lines: ["alpha  inspect", "alpha run  inspect", "beta  change", "inner  internal", "",
+        "block.ac  Acceptance criterion", "kind.FR  Requirement", "marker.assumption  Assumption marker", "",
         "ac-ears  error", "ac-has-test  error", "assumption-indexed  error", "change-sets  error",
         "classified-fixtures  error", "contracts-valid  error", "deny-tested  error", "drift-rows  error",
         "error-codes  error", "error-entries  error", "fr-has-ac  error", "frontmatter  error",
@@ -98,18 +113,83 @@ T-034.3:
     cwd: <tmp>
     runs:
       - python HELP --rule ac-ears
-      - python HELP --rule vague-word   # no entry of the fixture names it
+      - python HELP --rule vague-word   # neither an entry of the fixture nor its findings.yaml names it
       - python HELP --rule platform-word
       - python HELP --json
+      - python HELP --rule test-refs    # findings.yaml gives it a why and one note; no entry names it
   expect:
     output:
       each_run:
         exit: 0
         stderr: ""
       relations:
-        - "run_1's stdout lines are exactly three: `ac-ears (error)`; the description of ac-ears in run_4's document; `Checks: block.ac, marker.assumption`"
+        - "run_1's stdout lines are exactly four: `ac-ears (error)`; the description of ac-ears in run_4's document; `Why: A criterion that does not open as EARS cannot be read as one testable statement.`; `Checks: block.ac, marker.assumption`"
         - "run_2's stdout lines are exactly two: `vague-word (error)`; the description of vague-word in run_4's document"
         - "run_3's stdout lines are exactly three: `platform-word (warn)`; the description of platform-word in run_4's document; `Checks: block.ac`"
+        - "run_5's stdout lines are exactly six: `test-refs (error)`; the description of test-refs in run_4's document; `Why: A test case is the tester's whole brief.`; `Notes:`; ``- <T-id>: fixture '<name>' is not in the Fixtures table of testing.md``; `  Fix: Add a row for it to the Fixtures table.` (two spaces first)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-034.4:
+  ac: AC-034.3
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: [help/catalogue]
+  input:
+    cwd: <tmp>
+    runs:
+      - python HELP --command alpha
+      - "python HELP --command '  alpha   run '"   # white space around and between the words
+      - python HELP --command beta
+      - python HELP --command inner
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout_exact_lines: ["alpha (inspect)", "What: Checks a folder.", "When: After every edit.",
+          "Usage: prd alpha [--json] <folder> | prd alpha --list", "Arguments:", "- folder: The folder to check.",
+          "- --json: Prints one JSON document — for a program.", "Exit codes:", "- 0: Clean.",
+          "- 1: At least one finding. Fix each one.", "Outputs:",
+          "- finding: One problem, as `<file>:<line>`, and what is wrong.", "Subcommands:",
+          "- alpha run: Runs the check once."]
+      run_2:
+        stdout_exact_lines: ["alpha run (inspect)", "What: Runs the check once.", "When: Before a commit.",
+          "Usage: prd alpha run <folder>"]
+      run_3:
+        stdout_exact_lines: ["beta (change)", "What: Changes a folder.", "When: To change it.", "Usage: prd beta <id>",
+          "Details:", "- mode: How it runs, where <x> is literal."]
+      run_4:
+        stdout_exact_lines: ["inner (internal)", "What: A piece nobody types.", "Details:", "- reads: What it reads."]
+    effects: []
+    errors: []
+    leaks: none
+
+T-034.5:
+  ac: AC-034.3
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    runs:
+      - python HELP --command error       # PRD_HELP_DIR unset: the shipped catalogue
+      - python HELP --json --command error
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      relations:
+        - "run_1's first stdout line is `error (errors)`, and its second starts with `What: `"
+        - "run_1 has the stdout line `Subcommands:`, and after it one line per object of run_2's `commands` list but the first, in that order, each `- ` followed by that object's `command`, `: ` and its `what`"
+        - "one of the lines after `Subcommands:` starts with `- error resolve: `"
     effects: []
     errors: []
     leaks: none
@@ -129,11 +209,18 @@ T-035.1:
       exit: 0
       stderr: ""
       stdout_json_keys_at:
-        "": [interface, kind, entries, rules]
+        "": [interface, kind, entries, rules, commands, settings]
         entries.0: [key, name, what, why, rules, checked_by, see]
         entries.1: [key, name, what, why]
         entries.2: [key, name, what, why, checked_by]
-        rules.ac-ears: [severity, description]
+        rules.ac-ears: [severity, description, why]
+        rules.test-refs: [severity, description, why, notes]
+        rules.vague-word: [severity, description]
+        commands.0: [command, stage, what, when, usage, covers, arguments, exit_codes, outputs]
+        commands.0.exit_codes: ["0", "1"]
+        commands.1: [command, stage, what, when, usage, covers]
+        commands.2: [command, stage, what, when, usage, covers, details]
+        commands.3: [command, internal, what, covers, details]
       stdout_json_at:
         interface: 1
         kind: help
@@ -148,7 +235,22 @@ T-035.1:
           - {key: kind.FR, name: Requirement, what: One thing the system does., why: A build is verified against it.}
           - {key: marker.assumption, name: Assumption marker, what: "A guess the author made — written where it applies.", why: An open assumption blocks approval., checked_by: [ac-ears]}
         rules.ac-ears.severity: error
+        rules.ac-ears.why: A criterion that does not open as EARS cannot be read as one testable statement.
         rules.platform-word.severity: warn
+        rules.test-refs.notes: [{message: "<T-id>: fixture '<name>' is not in the Fixtures table of testing.md", fix: Add a row for it to the Fixtures table.}]
+        commands.0:
+          command: alpha
+          stage: inspect
+          what: Checks a folder.
+          when: After every edit.
+          usage: "prd alpha [--json] <folder> | prd alpha --list"
+          covers: [tool_a.invocation, tool_a.arguments, tool_a.output, tool_a.exit_codes]
+          arguments: {folder: The folder to check., "--json": "Prints one JSON document — for a program."}
+          exit_codes: {"0": Clean., "1": At least one finding. Fix each one.}
+          outputs: {finding: "One problem, as `<file>:<line>`, and what is wrong."}
+        commands.1: {command: alpha run, stage: inspect, what: Runs the check once., when: Before a commit., usage: "prd alpha run <folder>", covers: []}
+        commands.3: {command: inner, internal: true, what: A piece nobody types., covers: [tool_c], details: {reads: What it reads.}}
+        settings: {ALPHA: What alpha is for.}
       stdout_contains: "made — written"      # the dash as itself, in UTF-8 (the bytes e2 80 94)
       stdout_not_contains: "\\u2014"
       relations:
@@ -171,6 +273,8 @@ T-035.2:
       - python HELP --json --rule ac-ears
       - python HELP --json --rule vague-word   # no entry of the fixture names it
       - python HELP --json
+      - python HELP --json --command alpha
+      - python HELP --json --command inner
   expect:
     output:
       each_run:
@@ -192,9 +296,11 @@ T-035.2:
         stdout_json_at:
           entries: []
       relations:
-        - "run_1's `rules` object equals run_4's `rules` object"
+        - "run_1's `rules`, `commands` and `settings` equal run_4's"
         - "run_2's `entries` list holds exactly two entries, equal to entries 0 and 2 of run_4's `entries`"
-        - "run_2's `rules.ac-ears` equals run_4's `rules.ac-ears`"
+        - "run_2's `rules.ac-ears` equals run_4's `rules.ac-ears`, and run_2's `commands` and `settings` equal run_4's"
+        - "run_5's `commands` list holds exactly two objects, equal to objects 0 and 1 of run_4's `commands` (alpha, then its subcommand alpha run), and its `entries`, `rules` and `settings` equal run_4's"
+        - "run_6's `commands` list holds exactly one object, equal to object 3 of run_4's `commands`"
     effects: []
     errors: []
     leaks: none
@@ -234,7 +340,7 @@ T-035.4:
     runs:
       - python HELP --interface
       - python HELP --interface --json=2
-      - {env: {PRD_HELP_FILE: <tmp>/missing.yaml}, command: python HELP --interface --key nothing}   # the file does not exist
+      - {env: {PRD_HELP_DIR: <tmp>/missing}, command: python HELP --interface --key nothing}   # the folder does not exist
   expect:
     output:
       each_run:
@@ -257,6 +363,8 @@ T-036.1:
     runs:
       - python HELP --key block.nothing
       - python HELP --rule no-such-rule
+      - python HELP --command nope
+      - "python HELP --command 'alpha  x'"   # no entry is alpha x; the words are named as given
   expect:
     output:
       run_1:
@@ -267,6 +375,14 @@ T-036.1:
         exit: 2
         stdout: ""
         stderr: "prd_help: no rule 'no-such-rule'\n"
+      run_3:
+        exit: 2
+        stdout: ""
+        stderr: "prd_help: no command 'nope'\n"
+      run_4:
+        exit: 2
+        stdout: ""
+        stderr: "prd_help: no command 'alpha  x'\n"
     effects: []
     errors: []
     leaks: none
@@ -285,17 +401,20 @@ T-036.2:
       - python HELP --key block.ac --rule ac-ears
       - python HELP --bogus
       - python HELP extra
+      - python HELP --rule ac-ears --command alpha
   expect:
     output:
       each_run:
         exit: 2
         stdout: ""
       run_1:
-        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE] [--json] [--interface]\nprd_help.py: error: argument --rule: not allowed with argument --key\n"
+        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE | --command COMMAND] [--json] [--interface]\nprd_help.py: error: argument --rule: not allowed with argument --key\n"
       run_2:
-        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE] [--json] [--interface]\nprd_help.py: error: unrecognized arguments: --bogus\n"
+        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE | --command COMMAND] [--json] [--interface]\nprd_help.py: error: unrecognized arguments: --bogus\n"
       run_3:
-        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE] [--json] [--interface]\nprd_help.py: error: unrecognized arguments: extra\n"
+        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE | --command COMMAND] [--json] [--interface]\nprd_help.py: error: unrecognized arguments: extra\n"
+      run_4:
+        stderr: "usage: prd_help.py [-h] [--key KEY | --rule RULE | --command COMMAND] [--json] [--interface]\nprd_help.py: error: argument --command: not allowed with argument --rule\n"
     effects: []
     errors: []
     leaks: none
@@ -309,27 +428,27 @@ T-036.3:
   preconditions: []
   input:
     setup:
-      - "write <tmp>/b2.yaml with the text `key: a.b\\n` (a mapping, not a list)"
-      - "write <tmp>/b3.yaml with the three lines `- key: a.b`, `  name: A`, `  what: W`"
-      - "write <tmp>/b4.yaml with the eight lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `- key: a.b`, `  name: B`, `  what: W`, `  why: Y`"
-      - "write <tmp>/b5.yaml with the five lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `  checked_by: [ac-ears, no-such-rule]`"
-      - "write <tmp>/b6.yaml with the one line `- [`"
-      - "write <tmp>/b7.yaml with the one line `- just text`"
-      - "write <tmp>/b8.yaml with the five lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `  rules: one rule`"
-      - "write <tmp>/b9.yaml with the five lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `  see: [a, b]`"
-      - "write <tmp>/b10.yaml with the four lines `- key: a.b`, `  name: \"\"`, `  what: W`, `  why: Y`"
+      - "folder <tmp>/b2 with fields.yaml the text `key: a.b\\n` (a mapping, not a list)"
+      - "folder <tmp>/b3 with fields.yaml the three lines `- key: a.b`, `  name: A`, `  what: W`"
+      - "folder <tmp>/b4 with fields.yaml the eight lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `- key: a.b`, `  name: B`, `  what: W`, `  why: Y`"
+      - "folder <tmp>/b5 with fields.yaml the five lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `  checked_by: [ac-ears, no-such-rule]`"
+      - "folder <tmp>/b6 with fields.yaml the one line `- [`"
+      - "folder <tmp>/b7 with fields.yaml the one line `- just text`"
+      - "folder <tmp>/b8 with fields.yaml the five lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `  rules: one rule`"
+      - "folder <tmp>/b9 with fields.yaml the five lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, `  see: [a, b]`"
+      - "folder <tmp>/b10 with fields.yaml the four lines `- key: a.b`, `  name: \"\"`, `  what: W`, `  why: Y`"
     cwd: <tmp>
     runs:
-      - {env: {PRD_HELP_FILE: <tmp>/b1.yaml}, command: python HELP}                    # the file does not exist
-      - {env: {PRD_HELP_FILE: <tmp>/b2.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b3.yaml}, command: python HELP --key a.b}
-      - {env: {PRD_HELP_FILE: <tmp>/b4.yaml}, command: python HELP --rule ac-ears}
-      - {env: {PRD_HELP_FILE: <tmp>/b5.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b6.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b7.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b8.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b9.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b10.yaml}, command: python HELP --key nothing}     # the catalogue wins over the unknown key
+      - {env: {PRD_HELP_DIR: <tmp>/b1}, command: python HELP}                    # the folder does not exist
+      - {env: {PRD_HELP_DIR: <tmp>/b2}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b3}, command: python HELP --key a.b}
+      - {env: {PRD_HELP_DIR: <tmp>/b4}, command: python HELP --rule ac-ears}
+      - {env: {PRD_HELP_DIR: <tmp>/b5}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b6}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b7}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b8}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b9}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b10}, command: python HELP --key nothing}     # the catalogue wins over the unknown key
   expect:
     output:
       each_run:
@@ -337,25 +456,25 @@ T-036.3:
         stdout: ""
         stderr_not_contains: Traceback
       run_1:
-        stderr: "prd_help: <tmp>/b1.yaml: no such file\n"
+        stderr: "prd_help: <tmp>/b1/fields.yaml: no such file\n"
       run_2:
-        stderr: "prd_help: <tmp>/b2.yaml: top level must be a list\n"
+        stderr: "prd_help: <tmp>/b2/fields.yaml: top level must be a list\n"
       run_3:
-        stderr: "prd_help: <tmp>/b3.yaml: entry 1: missing 'why'\n"
+        stderr: "prd_help: <tmp>/b3/fields.yaml: entry 1: missing 'why'\n"
       run_4:
-        stderr: "prd_help: <tmp>/b4.yaml: entry 2: duplicate key 'a.b'\n"
+        stderr: "prd_help: <tmp>/b4/fields.yaml: entry 2: duplicate key 'a.b'\n"
       run_5:
-        stderr: "prd_help: <tmp>/b5.yaml: entry 1: checked_by names no rule 'no-such-rule'\n"
+        stderr: "prd_help: <tmp>/b5/fields.yaml: entry 1: checked_by names no rule 'no-such-rule'\n"
       run_6:
-        stderr_single_line_starts: "prd_help: <tmp>/b6.yaml: YAML parse error: "
+        stderr_single_line_starts: "prd_help: <tmp>/b6/fields.yaml: YAML parse error: "
       run_7:
-        stderr: "prd_help: <tmp>/b7.yaml: entry 1: must be a mapping\n"
+        stderr: "prd_help: <tmp>/b7/fields.yaml: entry 1: must be a mapping\n"
       run_8:
-        stderr: "prd_help: <tmp>/b8.yaml: entry 1: 'rules' must be a list of strings\n"
+        stderr: "prd_help: <tmp>/b8/fields.yaml: entry 1: 'rules' must be a list of strings\n"
       run_9:
-        stderr: "prd_help: <tmp>/b9.yaml: entry 1: 'see' must be a string\n"
+        stderr: "prd_help: <tmp>/b9/fields.yaml: entry 1: 'see' must be a string\n"
       run_10:
-        stderr: "prd_help: <tmp>/b10.yaml: entry 1: missing 'name'\n"
+        stderr: "prd_help: <tmp>/b10/fields.yaml: entry 1: missing 'name'\n"
     effects: []
     errors: []
     leaks: none
@@ -369,13 +488,16 @@ T-036.4:
   preconditions: [help/catalogue]
   input:
     setup:
-      - "write <tmp>/b2.yaml with the text `key: a.b\\n` (a mapping, not a list)"
+      - "folder <tmp>/b2 with fields.yaml the text `key: a.b\\n` (a mapping, not a list)"
+      - "folder <tmp>/c2 with commands.yaml the text `commands: {}\\n`"
     cwd: <tmp>
     runs:
       - python HELP --json --key block.nothing
       - python HELP --json --rule no-such-rule
       - python HELP --json --bogus
-      - {env: {PRD_HELP_FILE: <tmp>/b2.yaml}, command: python HELP --json}
+      - {env: {PRD_HELP_DIR: <tmp>/b2}, command: python HELP --json}
+      - python HELP --json --command nope
+      - {env: {PRD_HELP_DIR: <tmp>/c2}, command: python HELP --json}
   expect:
     output:
       each_run:
@@ -391,8 +513,14 @@ T-036.4:
         stderr_first_line_starts: "usage: prd_help.py"
         stderr_last_line: "prd_help.py: error: unrecognized arguments: --bogus"
       run_4:
-        stdout_json: {interface: 1, kind: help, error: "<tmp>/b2.yaml: top level must be a list"}
-        stderr: "prd_help: <tmp>/b2.yaml: top level must be a list\n"
+        stdout_json: {interface: 1, kind: help, error: "<tmp>/b2/fields.yaml: top level must be a list"}
+        stderr: "prd_help: <tmp>/b2/fields.yaml: top level must be a list\n"
+      run_5:
+        stdout_json: {interface: 1, kind: help, error: "no command 'nope'"}
+        stderr: "prd_help: no command 'nope'\n"
+      run_6:
+        stdout_json: {interface: 1, kind: help, error: "<tmp>/c2/commands.yaml: top level must be a mapping with a 'commands' list"}
+        stderr: "prd_help: <tmp>/c2/commands.yaml: top level must be a mapping with a 'commands' list\n"
     effects: []
     errors: []
     leaks: none
@@ -407,7 +535,7 @@ T-036.5:
   input:
     cwd: <tmp>
     runs:
-      - {env: {PRD_HELP_FILE: <tmp>/missing.yaml}, command: python HELP --json=2}   # the file does not exist, and is not read
+      - {env: {PRD_HELP_DIR: <tmp>/missing}, command: python HELP --json=2}   # the folder does not exist, and is not read
   expect:
     output:
       run_1:
@@ -427,24 +555,139 @@ T-036.6:
   preconditions: []
   input:
     setup:
-      - "write <tmp>/b11.yaml with the four lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, each line, the last one included, ending in a newline, then set its mode to 000 (`os.chmod(<tmp>/b11.yaml, 0)`)"
+      - "folder <tmp>/b11 with fields.yaml the four lines `- key: a.b`, `  name: A`, `  what: W`, `  why: Y`, each line, the last one included, ending in a newline; then set the mode of <tmp>/b11/fields.yaml to 000 (`os.chmod(<tmp>/b11/fields.yaml, 0)`)"
     cwd: <tmp>
     runs:
-      - {env: {PRD_HELP_FILE: <tmp>/b11.yaml}, command: python HELP}
-      - {env: {PRD_HELP_FILE: <tmp>/b11.yaml}, command: python HELP --key a.b}
-      - {env: {PRD_HELP_FILE: <tmp>/b11.yaml}, command: python HELP --json}
-    note: "E-020: a catalogue file that is there and cannot be read; when `os.access(<tmp>/b11.yaml, os.R_OK)` is true after the setup (a runner that reads every file, such as root), the test ends as skipped, since the file can then be read"
+      - {env: {PRD_HELP_DIR: <tmp>/b11}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/b11}, command: python HELP --key a.b}
+      - {env: {PRD_HELP_DIR: <tmp>/b11}, command: python HELP --json}
+    note: "E-020: a catalogue file that is there and cannot be read; when `os.access(<tmp>/b11/fields.yaml, os.R_OK)` is true after the setup (a runner that reads every file, such as root), the test ends as skipped, since the file can then be read"
   expect:
     output:
       each_run:
         exit: 2
-        stderr: "prd_help: <tmp>/b11.yaml: cannot read: Permission denied\n"
+        stderr: "prd_help: <tmp>/b11/fields.yaml: cannot read: Permission denied\n"
       run_1:
         stdout: ""
       run_2:
         stdout: ""
       run_3:
-        stdout_json: {interface: 1, kind: help, error: "<tmp>/b11.yaml: cannot read: Permission denied"}
+        stdout_json: {interface: 1, kind: help, error: "<tmp>/b11/fields.yaml: cannot read: Permission denied"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-036.7:
+  ac: AC-036.6
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup:
+      - "create the folder <tmp>/c1 and copy into it FIX's fields.yaml and findings.yaml only, so it holds no commands.yaml"
+      - "folder <tmp>/c2 with commands.yaml the text `commands: {}\\n`"
+      - "folder <tmp>/c3 with commands.yaml the two lines `commands: []`, `settings: [a]`"
+      - "folder <tmp>/c4 with commands.yaml the three lines `commands:`, `  - what: W`, `    covers: []`"
+      - "folder <tmp>/c5 with commands.yaml the three lines `commands:`, `  - command: a`, `    what: W`"
+      - "folder <tmp>/c6 with commands.yaml the five lines `commands:`, `  - command: a`, `    what: W`, `    covers: []`, `    stage: [x]`"
+      - "folder <tmp>/c7 with commands.yaml the five lines `commands:`, `  - command: a`, `    what: W`, `    covers: []`, `    internal: \"yes\"`"
+      - "folder <tmp>/c8 with commands.yaml the five lines `commands:`, `  - command: a`, `    what: W`, `    covers: []`, `    exit_codes: [0]`"
+      - "folder <tmp>/c9 with commands.yaml the seven lines `commands:`, `  - command: a`, `    what: W`, `    covers: []`, `  - command: a`, `    what: X`, `    covers: []`"
+      - "folder <tmp>/c10 with commands.yaml the text `commands: {}\\n` and findings.yaml the text `[a]\\n`"
+    cwd: <tmp>
+    runs:
+      - {env: {PRD_HELP_DIR: <tmp>/c1}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c2}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c3}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c4}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c5}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c6}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c7}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/c8}, command: python HELP --key block.ac}
+      - {env: {PRD_HELP_DIR: <tmp>/c9}, command: python HELP --command nothing}   # the catalogue wins over the unknown command
+      - {env: {PRD_HELP_DIR: <tmp>/c10}, command: python HELP}                    # both broken: commands.yaml is named
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr_not_contains: Traceback
+      run_1:
+        stderr: "prd_help: <tmp>/c1/commands.yaml: no such file\n"
+      run_2:
+        stderr: "prd_help: <tmp>/c2/commands.yaml: top level must be a mapping with a 'commands' list\n"
+      run_3:
+        stderr: "prd_help: <tmp>/c3/commands.yaml: 'settings' must be a mapping of names to strings\n"
+      run_4:
+        stderr: "prd_help: <tmp>/c4/commands.yaml: command 1: missing 'command'\n"
+      run_5:
+        stderr: "prd_help: <tmp>/c5/commands.yaml: command 1: 'covers' must be a list of strings\n"
+      run_6:
+        stderr: "prd_help: <tmp>/c6/commands.yaml: command 1: 'stage' must be a string\n"
+      run_7:
+        stderr: "prd_help: <tmp>/c7/commands.yaml: command 1: 'internal' must be true or false\n"
+      run_8:
+        stderr: "prd_help: <tmp>/c8/commands.yaml: command 1: 'exit_codes' must be a mapping of names to strings\n"
+      run_9:
+        stderr: "prd_help: <tmp>/c9/commands.yaml: command 2: duplicate command 'a'\n"
+      run_10:
+        stderr: "prd_help: <tmp>/c10/commands.yaml: top level must be a mapping with a 'commands' list\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-036.8:
+  ac: AC-036.6
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup:
+      - "folder <tmp>/d1 with findings.yaml the text `[a]\\n`"
+      - "folder <tmp>/d2 with findings.yaml the text `ac-ears: why\\n`"
+      - "folder <tmp>/d3 with findings.yaml the text `no-such-rule: {why: W}\\n`"
+      - "folder <tmp>/d4 with findings.yaml the text `ac-ears: {why: [W]}\\n`"
+      - "folder <tmp>/d5 with findings.yaml the text `ac-ears: {why: W, notes: [{message: M}]}\\n`"
+      - "folder <tmp>/d6 with findings.yaml the text `{}\\n`"
+    cwd: <tmp>
+    runs:
+      - {env: {PRD_HELP_DIR: <tmp>/d1}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/d2}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/d3}, command: python HELP}
+      - {env: {PRD_HELP_DIR: <tmp>/d4}, command: python HELP --rule ac-ears}
+      - {env: {PRD_HELP_DIR: <tmp>/d5}, command: python HELP --json}
+      - {env: {PRD_HELP_DIR: <tmp>/d6}, command: python HELP --rule test-refs}   # an empty mapping can be used
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_help: <tmp>/d1/findings.yaml: top level must be a mapping\n"
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr: "prd_help: <tmp>/d2/findings.yaml: rule 'ac-ears': must be a mapping\n"
+      run_3:
+        exit: 2
+        stdout: ""
+        stderr: "prd_help: <tmp>/d3/findings.yaml: rule 'no-such-rule': names no registered rule\n"
+      run_4:
+        exit: 2
+        stdout: ""
+        stderr: "prd_help: <tmp>/d4/findings.yaml: rule 'ac-ears': 'why' must be a string\n"
+      run_5:
+        exit: 2
+        stdout_json: {interface: 1, kind: help, error: "<tmp>/d5/findings.yaml: rule 'ac-ears': 'notes' must be a list of mappings with a 'message' and a 'fix'"}
+        stderr: "prd_help: <tmp>/d5/findings.yaml: rule 'ac-ears': 'notes' must be a list of mappings with a 'message' and a 'fix'\n"
+      run_6:
+        exit: 0
+        stderr: ""
+      relations:
+        - "run_6's stdout lines are exactly two, the first `test-refs (error)`: with an empty findings.yaml the rule has no Why or Notes line, and no fields.yaml entry of FIX names it"
     effects: []
     errors: []
     leaks: none
@@ -458,10 +701,10 @@ T-037.1:
   preconditions: []
   input:
     setup:
-      - "write <tmp>/one.yaml with the four lines `- key: a.b`, `  name: Only entry`, `  what: W`, `  why: Y`"
+      - "folder <tmp>/one with fields.yaml the four lines `- key: a.b`, `  name: Only entry`, `  what: W`, `  why: Y`"
     cwd: <tmp>
     runs:
-      - {env: {PRD_HELP_FILE: <tmp>/one.yaml}, command: python HELP --json}
+      - {env: {PRD_HELP_DIR: <tmp>/one}, command: python HELP --json}
   expect:
     output:
       run_1:
@@ -469,6 +712,8 @@ T-037.1:
         stderr: ""
         stdout_json_at:
           entries: [{key: a.b, name: Only entry, what: W, why: Y}]
+          settings: {ALPHA: What alpha is for.}
+          commands.0.command: alpha
     effects: []
     errors: []
     leaks: none
@@ -483,16 +728,18 @@ T-037.2:
   input:
     cwd: <tmp>
     runs:
-      - python HELP --json                                         # PRD_HELP_FILE unset
-      - {env: {PRD_HELP_FILE: ""}, command: python HELP --json}    # PRD_HELP_FILE empty
+      - python HELP --json                                         # PRD_HELP_DIR unset
+      - {env: {PRD_HELP_DIR: ""}, command: python HELP --json}     # PRD_HELP_DIR empty
+      - {env: {PRD_HELP_FILE: <repo>/docs/prd/prd-toolkit/contracts/fixtures/help/catalogue/fields.yaml}, command: python HELP --json}   # the old setting is not read
   expect:
     output:
       each_run:
         exit: 0
         stderr: ""
       relations:
-        - "run_1's stdout equals run_2's stdout, byte for byte"
+        - "run_1's stdout equals run_2's stdout and run_3's stdout, byte for byte"
         - "run_1's `entries` list holds an entry whose `key` is `kind.UJ` (the shipped catalogue, not the fixture, which has none)"
+        - "run_1's `commands` list holds an object whose `command` is `error resolve`"
     effects: []
     errors: []
     leaks: none
@@ -507,7 +754,7 @@ T-037.3:
   refs: [contracts/cli.yaml]
   input:
     cwd: <tmp>
-    command: python HELP --json     # PRD_HELP_FILE unset: the shipped catalogue
+    command: python HELP --json     # PRD_HELP_DIR unset: the shipped catalogue
   expect:
     output:
       exit: 0
@@ -530,7 +777,7 @@ T-037.4:
   input:
     cwd: <tmp>
     runs:
-      - python HELP --json                 # PRD_HELP_FILE unset: the shipped catalogue
+      - python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
       - python HELP --rule practices
   expect:
     output:
@@ -622,6 +869,7 @@ T-038.3:
     errors: []
     leaks: none
 
+
 T-039.1:
   ac: AC-039.1
   level: integration
@@ -643,7 +891,37 @@ T-039.1:
         stderr: ""
       relations:
         - "run_1's stdout equals run_2's stdout, byte for byte"
-        - "<tmp>/.prd-toolkit/help.yaml exists and is byte-identical to <repo>/prd-toolkit/references/help.yaml"
+        - "after both runs, <tmp>/.prd-toolkit/help/ holds exactly the files fields.yaml, commands.yaml and findings.yaml, and no other entry, each byte-identical to the file of the same name under <repo>/prd-toolkit/references/help/"
+        - "after both runs, <tmp>/.prd-toolkit/help.yaml does not exist"
+    effects: []
+    errors: []
+    leaks: none
+
+T-039.2:
+  ac: AC-039.2
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup:
+      - load fixture repo/vendored into <tmp>/.prd-toolkit (testing.md Fixtures, its check included)
+    cwd: <tmp>
+    runs:
+      - "<tmp>/.prd-toolkit/prd help --command 'error resolve' --json"   # the vendored launcher, run as a program
+      - "python HELP --command 'error resolve' --json"
+      - <tmp>/.prd-toolkit/prd help --rule test-refs
+      - python HELP --rule test-refs
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      relations:
+        - "run_1's stdout equals run_2's stdout, byte for byte, and run_3's equals run_4's"
+        - "run_2's document's `commands` list holds exactly one object, whose `command` is `error resolve`"
+        - "run_4's first stdout line is `test-refs (error)` and one of its stdout lines is `Notes:`"
     effects: []
     errors: []
     leaks: none

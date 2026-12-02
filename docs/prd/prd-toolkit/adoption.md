@@ -37,7 +37,7 @@
 | sourcing-practices | not started | `prd-toolkit/skills/sourcing-practices/**` |
 | testing-from-prds | not started | `prd-toolkit/skills/testing-from-prds/**` |
 | release | adopted | `prd-toolkit/.claude-plugin/**`, `prd-toolkit/README.md`, `prd-toolkit/CHANGELOG.md`, `prd-toolkit/LICENSE`, `prd-toolkit/NOTICE`, `prd-toolkit/pyproject.toml`, `prd-toolkit/uv.lock`, `.claude-plugin/marketplace.json`, `README.md` |
-| help | adopted | `prd-toolkit/scripts/prd_help.py`, `prd-toolkit/scripts/prdlint/helpcat.py`, `prd-toolkit/references/help.yaml` |
+| help | adopted | `prd-toolkit/scripts/prd_help.py`, `prd-toolkit/scripts/prdlint/helpcat.py`, `prd-toolkit/references/help/**` |
 | status-next | adopted | `prd-toolkit/scripts/prdlint/nextpart.py` |
 | practices | adopted | `prd-toolkit/scripts/prd_practices.py`, `prd-toolkit/scripts/prdlint/practices.py`, `prd-toolkit/scripts/prdlint/rules/practices.py` |
 | pack-authoring | adopted | `prd-toolkit/scripts/prd_pack.py`, `prd-toolkit/scripts/prdlint/packcompare.py`, `prd-toolkit/scripts/prdlint/packcheck.py` |

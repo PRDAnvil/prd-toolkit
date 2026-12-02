@@ -2817,7 +2817,7 @@ T-081.14:
     cwd: "<tmp>"
     runs:
     - python HELP --key kind.E
-    note: "no step and no repository; PRD_HELP_FILE unset: the shipped catalogue"
+    note: "no step and no repository; PRD_HELP_DIR unset: the shipped catalogue"
   expect:
     output:
       each_run:
@@ -3164,7 +3164,7 @@ T-081.26:
     cwd: "<tmp>"
     runs:
     - python HELP --key kind.E
-    note: "no step and no repository; PRD_HELP_FILE unset: the shipped catalogue"
+    note: "no step and no repository; PRD_HELP_DIR unset: the shipped catalogue"
   expect:
     output:
       each_run:
@@ -3786,7 +3786,7 @@ T-322.21:
     cwd: "<tmp>"
     runs:
     - python HELP --key kind.E
-    note: "no step and no repository; PRD_HELP_FILE unset: the shipped catalogue"
+    note: "no step and no repository; PRD_HELP_DIR unset: the shipped catalogue"
   expect:
     output:
       each_run:

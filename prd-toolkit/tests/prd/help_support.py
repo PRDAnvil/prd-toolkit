@@ -6,6 +6,7 @@ the lint-cli helper's (lint_cli_support.py), since testing.md defines them once 
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -21,11 +22,13 @@ HELP = SCRIPTS / "prd_help.py"
 LINT = SCRIPTS / "prd_lint.py"
 PRD_DIR = REPO / "docs" / "prd" / "prd-toolkit"
 FIXTURES = PRD_DIR / "contracts" / "fixtures"
-# FIX: the absolute path of fixture help/catalogue (testing.md, Fixtures).
-FIX = FIXTURES / "help" / "catalogue.yaml"
+# FIX: the absolute path of fixture help/catalogue, a folder (testing.md, Fixtures).
+FIX = FIXTURES / "help" / "catalogue"
 CLI_YAML = PRD_DIR / "contracts" / "cli.yaml"
-# The catalogue the toolkit ships, when it runs from the plugin (AC-037.2).
-SHIPPED = REPO / "prd-toolkit" / "references" / "help.yaml"
+# The catalogue folder the toolkit ships, when it runs from the plugin (AC-037.2).
+SHIPPED = REPO / "prd-toolkit" / "references" / "help"
+# The three files of a catalogue folder (features/help.md).
+CATALOGUE_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")
 
 # RULES: the 41 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; platform-word is the
 # only one of severity warn.
@@ -43,29 +46,30 @@ RULES = [
 ]
 
 # Dropped from the runner's environment (testing.md, Harness, Subprocess environment).
-_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR")
 
 
-def run(args, cwd: Path, *, catalogue: bool = False, case_env: dict | None = None,
-        env: dict | None = None, script: Path = HELP) -> Run:
-    """Run `python <script> <args>` as a subprocess in `cwd`, capturing stdout and stderr as bytes.
+def run_argv(argv, cwd: Path, *, catalogue: bool = False, case_env: dict | None = None,
+             env: dict | None = None) -> Run:
+    """Run the argument list `argv` as a subprocess in `cwd`, with no shell, capturing stdout and
+    stderr as bytes.
 
     The environment is the test process's (with any monkeypatch changes) minus PYTHONIOENCODING,
-    PYTHONPATH, PYTHONHOME, PRD_LINT_CI and PRD_HELP_FILE; then PRD_HELP_FILE=FIX when
-    `catalogue` (the case's preconditions name help/catalogue); then the case's own `case_env`;
-    then the run's own `env`, which wins over the fixture's PRD_HELP_FILE.
+    PYTHONPATH, PYTHONHOME, PRD_LINT_CI and PRD_HELP_DIR; then PRD_HELP_DIR=FIX when `catalogue`
+    (the case's preconditions name help/catalogue); then the case's own `case_env`; then the run's
+    own `env`, which wins over the fixture's PRD_HELP_DIR.
     """
     full_env = dict(os.environ)
     for name in _DROPPED:
         full_env.pop(name, None)
     if catalogue:
-        full_env["PRD_HELP_FILE"] = str(FIX)
+        full_env["PRD_HELP_DIR"] = str(FIX)
     if case_env:
         full_env.update(case_env)
     if env:
         full_env.update(env)
     proc = subprocess.run(
-        [sys.executable, str(script), *[str(a) for a in args]],
+        [str(a) for a in argv],
         cwd=str(cwd),
         env=full_env,
         capture_output=True,
@@ -74,10 +78,36 @@ def run(args, cwd: Path, *, catalogue: bool = False, case_env: dict | None = Non
     return Run(proc)
 
 
+def run(args, cwd: Path, *, catalogue: bool = False, case_env: dict | None = None,
+        env: dict | None = None, script: Path = HELP) -> Run:
+    """Run `python <script> <args>` as a subprocess in `cwd` (see run_argv for the environment)."""
+    return run_argv([sys.executable, str(script), *[str(a) for a in args]], cwd,
+                    catalogue=catalogue, case_env=case_env, env=env)
+
+
 def write_lines(path: Path, lines: list[str]) -> Path:
     """Write `lines` to `path`, each ending in a newline, as UTF-8."""
     path.write_bytes("".join(line + "\n" for line in lines).encode("utf-8"))
     return path
+
+
+def catalogue_folder(tmp: Path, name: str, files: dict | None = None, *, copy=CATALOGUE_FILES) -> Path:
+    """The case setup "folder <tmp>/<d> with <file> <text>": create the folder <tmp>/<name>, copy
+    FIX's files named in `copy` into it byte for byte, then write each entry of `files` (a file name
+    to its text, a str written as UTF-8 or bytes written as given) in it, in place of its copy."""
+    folder = tmp / name
+    folder.mkdir(parents=True)
+    for file_name in copy:
+        shutil.copyfile(FIX / file_name, folder / file_name)
+    for file_name, text in (files or {}).items():
+        data = text if isinstance(text, bytes) else text.encode("utf-8")
+        (folder / file_name).write_bytes(data)
+    return folder
+
+
+def lines_text(lines: list[str]) -> str:
+    """"the N lines": each line ending in a newline, the last one included."""
+    return "".join(line + "\n" for line in lines)
 
 
 def json_doc(r: Run):

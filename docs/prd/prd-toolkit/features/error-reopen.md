@@ -13,7 +13,7 @@ this area needs in `prd_error.py` and `prdlint/errors.py` (area `errors`: they p
 flags, call the module, and give `Reopened` and `Explanation` their place in the order of an entry's lines),
 `prdlint/model.py` (area `lint-cli`: the class list, and the entry's explanation for the inbox),
 `prdlint/rules/errors.py` (area `lint-registries`, whose requirements say what it reports),
-`references/prd-format.md` (area `skills`: the two lines and the class) and `references/help.yaml` (area
+`references/prd-format.md` (area `skills`: the two lines and the class) and `references/help/fields.yaml` (area
 `help`: its entry `kind.E`); what each edit does is stated here or in the area that owns it.
 
 Words used below.
