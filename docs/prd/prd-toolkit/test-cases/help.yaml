@@ -26,7 +26,9 @@
 #   "folder <tmp>/<d> with <file> <text>" in a setup means: create the folder <tmp>/<d>, copy FIX's three
 #   files into it byte for byte, then write <file> in it with that text, in place of its copy. A setup line
 #   that names two files writes both. "the N lines" are written each ending in a newline, the last one
-#   included; "the text" is written as given.
+#   included; "the text" is written as given, except that each `\n` in it (a backslash and an `n`, as the
+#   case's YAML string loads it) is written as a newline: `commands: {}\n` is the one line `commands: {}` and
+#   its newline.
 
 T-033.1:
   ac: AC-033.1

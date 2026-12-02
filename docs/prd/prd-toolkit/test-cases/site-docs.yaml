@@ -811,7 +811,7 @@ T-338.3:
         - "exactly one line of the body starts with ``- <span id=\"prd_dispatch\"></span><span id=\"prd_launcher\"></span>[`prd`](prd/): ``"
         - "exactly one line of the body starts with ``- <span id=\"prd_context_profile\"></span><span id=\"prd_context\"></span>[`prd context`](context/): ``"
         - "exactly one line of the body starts with ``- <span id=\"prd_git_hook\"></span>[`git-hook`](../internals/): ``, and exactly one starts with ``- [`launcher`](../internals/): ``"
-        - "the body holds, for every top-level key of <repo>/docs/prd/prd-toolkit/contracts/cli.yaml (read with yaml.safe_load) that some entry of the shipped catalogue covers, the text `<span id=\"<key>\"></span>` exactly once"
+        - "the body holds, for every top-level key of <repo>/docs/prd/prd-toolkit/contracts/cli.yaml (read with yaml.safe_load) for which some entry of the shipped catalogue has a `covers` item that is that key, or that is `<key>.<name>` with `<name>` a key of that key's mapping in cli.yaml, the text `<span id=\"<key>\"></span>` exactly once"
     effects: []
     errors: []
     leaks: none
