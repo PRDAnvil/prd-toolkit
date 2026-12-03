@@ -111,7 +111,7 @@ calling the API's SDK.
    A dry run passes on the triage and pass terms in
    `${CLAUDE_PLUGIN_ROOT}/skills/authoring-prds/dry-run-prompt.md` (below its prompt block):
    every question dismissed by an exact quote, TESTS complete, FILES READ inside the PRD folder
-   and the run's own dry-run directory, HARNESS CHOICES that change no assertion. A suite also
+   and the run's own dry-run directory (besides the vendored pack's `pack.yaml`), HARNESS CHOICES that change no assertion. A suite also
    needs one RESULTS line per dispatched T-id; each `fail` becomes a change request
    (`prd-toolkit:changing-prds`) or an `E-nnn` candidate for `errors.md`.
 
