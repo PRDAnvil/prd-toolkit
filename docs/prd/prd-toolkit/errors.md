@@ -1512,3 +1512,23 @@ Touches: FR-323, FR-332
 Diagnosis: read from the code, not reproduced: In two places `main` decides whether the input is the tester's by whether the raw stdin text holds `prd-tester` anywhere, not by its `agent_type`. The first is under a python3 older than 3.9 (lines 618 to 623), where the input is valid JSON and `agent_type` could be read. The second is for stdin that is not JSON (lines 627 to 632). An input from another session whose text mentions the word is then blocked with exit 2: a Read of `prd-toolkit/agents/prd-tester.md`, or a Bash command or path that holds it. The comment at line 619 says "an older python3 blocks the tester, never anyone else". The comment at lines 627 and 628 says "garbage never blocks the user's own session". The builder's unit test is named `test_an_interpreter_older_than_3_9_blocks_only_the_tester` (prd-toolkit/tests/test_guard.py).
 Resolution: open, intended: Under a python3 older than 3.9, the guard reads the input's agent_type as FR-323 does and blocks only a tester's call; another session's call passes, whatever its text mentions. A stdin that is not one JSON document is still blocked when its text holds prd-tester, since its agent type cannot be read.
 Recurrence of: -
+
+### E-120 A dry run may read the vendored pack.yaml under prd-tester.md, but the dry-run pass terms fail any read outside the PRD folder and the scratch folder
+Detected: 2026-12-03, user report (/prd-toolkit:prd-error)
+Classification: unclassified
+Evidence: User report, 2026-12-03: prd-tester.md line 21 lets a dry run read the vendored pack's pack.yaml
+  ("in a dry run, only its `pack.yaml`"), but dry-run-prompt.md's pass terms (line 71) pass a dry run
+  only when every path under FILES READ is inside <PRD_DIR>/ or the run's own <SCRATCH_DIR>/, so a
+  dry run that reads .prd-toolkit/packs/<name>/pack.yaml, as the tester is allowed to, fails its pass
+  terms by their letter.
+  Seen in the change set prd-toolkit/CS-001's prd-toolkit dry run on 2026-12-01: the tester's FILES READ
+  listed the vendored pack.yaml; the caller treated it as allowed by prd-tester.md and passed the run.
+  prd-toolkit/agents/prd-tester.md:21: "In a write or a suite you may read the vendored pack's files
+  under `.prd-toolkit/packs/`; in a dry run, only its `pack.yaml`."
+  prd-toolkit/skills/authoring-prds/dry-run-prompt.md:71-73: "The dry run passes only when every
+  question is dismissed, TESTS has one path for every T-id in the slot, every path under FILES READ is
+  inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/`, and the integrity check found no changed path
+  outside `<SCRATCH_DIR>/`. Anything else fails it."
+Diagnosis: -
+Resolution: -
+Recurrence of: -
