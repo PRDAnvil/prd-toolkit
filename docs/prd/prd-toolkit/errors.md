@@ -1516,6 +1516,7 @@ Recurrence of: -
 ### E-120 A dry run may read the vendored pack.yaml under prd-tester.md, but the dry-run pass terms fail any read outside the PRD folder and the scratch folder
 Detected: 2026-12-03, user report (/prd-toolkit:prd-error)
 Classification: code bug
+Confirmed: 2026-12-03, "Confirm the class (form)"
 Touches: FR-330
 Evidence: User report, 2026-12-03: prd-tester.md line 21 lets a dry run read the vendored pack's pack.yaml
   ("in a dry run, only its `pack.yaml`"), but dry-run-prompt.md's pass terms (line 71) pass a dry run
