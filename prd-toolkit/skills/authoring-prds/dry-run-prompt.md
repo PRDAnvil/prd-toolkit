@@ -69,8 +69,9 @@ not a dismissal: that question stays. Never dismiss a question by changing the P
 gap, fixed and dry-run again.
 
 The dry run passes only when every question is dismissed, TESTS has one path for every T-id in
-the slot, every path under FILES READ is inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/`,
-and the integrity check found no changed path outside `<SCRATCH_DIR>/`. Anything else fails it.
+the slot, every path under FILES READ is inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/`
+or is the vendored pack's `.prd-toolkit/packs/<name>/pack.yaml` (the one pack file prd-tester may
+read in a dry run), and the integrity check found no changed path outside `<SCRATCH_DIR>/`. Anything else fails it.
 Read HARNESS CHOICES too: a choice that contradicts testing.md, or one that changes what a test
 asserts, is a question in disguise and fails the run. The rest are the tester's to make; the
 builder's harness may make them differently without changing any test case.
