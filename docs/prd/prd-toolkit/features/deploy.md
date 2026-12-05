@@ -3,7 +3,7 @@
 # deploy: the deploy runner, its close check and the drift check
 
 ### FR-393 Check the three packages before anything else
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:18 @51d1cd73
 Acceptance (EARS):
 - AC-393.1 If `pyyaml`, `sqlglot` or `openapi-spec-validator` cannot be imported, the deploy command
@@ -17,7 +17,7 @@ Tests: T-393.1 [integration], T-393.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; cli:prd_drift; FR-010
 
 ### FR-394 Refuse a deploy command line it cannot parse
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:203 @51d1cd73
 Acceptance (EARS):
 - AC-394.1 If the deploy command gets no subcommand, a subcommand other than `plan`, `run`, `resume`,
@@ -37,7 +37,7 @@ Tests: T-394.1 [integration], T-394.2 [integration], T-394.3 [integration]  (tes
 Traces: cli:prd_deploy
 
 ### FR-395 Stop on a PRD folder the deploy command cannot load
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:210 @51d1cd73
 Acceptance (EARS):
 - AC-395.1 If `<prd_dir>` holds no `prd.md`, the deploy command shall print `prd_deploy: ` followed by the
@@ -52,7 +52,7 @@ Tests: T-395.1 [integration], T-395.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-005; FR-006
 
 ### FR-396 Plan a run without running it
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:247 @51d1cd73
 Acceptance (EARS):
 - AC-396.1 When `plan <prd_dir>` runs, the deploy command shall print one line per step a run would take, in
@@ -68,7 +68,7 @@ Tests: T-396.1 [integration], T-396.2 [integration], T-396.3 [integration]  (tes
 Traces: cli:prd_deploy
 
 ### FR-397 Refuse a runbook the deploy command cannot plan
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:84 @51d1cd73
 Acceptance (EARS):
 - AC-397.1 If `--until <env>` names an environment no step runs on, `plan` and `run` shall print
@@ -94,7 +94,7 @@ Tests: T-397.1 [integration], T-397.2 [integration], T-397.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-398 Refuse to start a run that fails pre-flight
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:70 @51d1cd73
 Acceptance (EARS):
 - AC-398.1 When `run` starts, the deploy command shall check, in this order, and keep one reason for each
@@ -125,12 +125,12 @@ Acceptance (EARS):
   the deploy command shall print each `unreachable` line of the check (`<side> <name>: unreachable (<why>)`) on
   stdout before the `run: ` line, so the owner sees which side went unchecked.
 Errors: -
-Edge cases: E-123 (the code prints no unreachable line) → AC-399.3; the check line's text is the links area's → AC-399.2
+Edge cases: E-130 (the code prints no unreachable line) → AC-399.3; the check line's text is the links area's → AC-399.2
 Tests: T-399.1 [integration], T-399.2 [integration], T-399.3 [integration], T-399.4 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-400 Refuse a production run that cannot go live
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:97 @51d1cd73
 Acceptance (EARS):
 - AC-400.1 While the planned steps hold a step on a production environment, pre-flight shall keep, for each
@@ -143,7 +143,7 @@ Tests: T-400.1 [integration], T-400.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-083
 
 ### FR-401 Start a run and its log
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:186 @51d1cd73
 Acceptance (EARS):
 - AC-401.1 When pre-flight keeps no reason, the deploy command shall take the run id
@@ -183,12 +183,12 @@ Acceptance (EARS):
 - AC-402.5 If the Check exits 0 within its timeout and `matches <pattern>` does not hold, the step's record shall hold in `check.stderr` the Check's
   stderr tail followed by the line `no stdout line matches '<pattern>'`, and the step fails.
 Errors: -
-Edge cases: E-122 (the code writes a `prints` text holding `'` or `\` as Python repr) → AC-402.4; shell syntax (`$PRD_ENV`, `&&`) in a Run works since bash runs it → AC-402.1; an agent step with no Check passes on its Run alone → AC-402.3
+Edge cases: E-129 (the code writes a `prints` text holding `'` or `\` as Python repr) → AC-402.4; shell syntax (`$PRD_ENV`, `&&`) in a Run works since bash runs it → AC-402.1; an agent step with no Check passes on its Run alone → AC-402.3
 Tests: T-402.1 [integration], T-402.2 [integration], T-402.3 [integration], T-402.4 [integration], T-402.5 [integration], T-402.6 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-403 Run a tests step level by level
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:255 @51d1cd73
 Acceptance (EARS):
 - AC-403.1 When a step's `Run:` is `tests <levels>`, the deploy command shall run each named level's Harness
@@ -204,7 +204,7 @@ Tests: T-403.1 [integration], T-403.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-016
 
 ### FR-404 Time out a command and kill its processes
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:194 @51d1cd73
 Acceptance (EARS):
 - AC-404.1 The deploy command shall give each `Run:`, `Check:` and `Rollback:` command the `--timeout`
@@ -222,7 +222,7 @@ Tests: T-404.1 [integration], T-404.2 [integration], T-404.3 [integration]  (tes
 Traces: cli:prd_deploy; FR-016
 
 ### FR-405 End a run at a human step, a failure or the end
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:277 @51d1cd73
 Acceptance (EARS):
 - AC-405.1 When a run reaches a human step not confirmed ahead (FR-408), the deploy command shall, having
@@ -239,7 +239,7 @@ Tests: T-405.1 [integration], T-405.2 [integration], T-405.3 [integration]  (tes
 Traces: cli:prd_deploy
 
 ### FR-406 Log each step's start and result
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:297 @51d1cd73
 Acceptance (EARS):
 - AC-406.1 When the deploy command is about to run a command of a step, it shall first append a `start` record with `kind`
@@ -259,7 +259,7 @@ Tests: T-406.1 [integration], T-406.2 [integration], T-406.3 [integration], T-40
 Traces: cli:prd_deploy
 
 ### FR-407 Record the reply to the human step a run stopped at
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:374 @51d1cd73
 Acceptance (EARS):
 - AC-407.1 When `confirm <prd_dir> --run <id> --step <n> --reply <text>` names the human step the run stopped
@@ -271,7 +271,7 @@ Tests: T-407.1 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-408 Confirm the human steps right after the stopped one
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:394 @51d1cd73
 Acceptance (EARS):
 - AC-408.1 When confirm gets `--step` and `--reply` again for each human step that directly follows the stopped
@@ -286,7 +286,7 @@ Tests: T-408.1 [integration], T-408.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-409 Refuse a confirm it cannot record
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:378 @51d1cd73
 Acceptance (EARS):
 - AC-409.1 If the first `--step` is not the human step the run stopped at, its reply is blank, or that step
@@ -310,7 +310,7 @@ Tests: T-409.1 [integration], T-409.2 [integration], T-409.3 [integration], T-40
 Traces: cli:prd_deploy
 
 ### FR-410 Resume a run after its confirmed human step
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_deploy.py:157 @51d1cd73
 Acceptance (EARS):
 - AC-410.1 When `resume <prd_dir> --run <id>` finds the run stopped at a confirmed human step `<n>` and none
@@ -325,7 +325,7 @@ Tests: T-410.1 [integration], T-410.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-411 Refuse to continue a run once the repository moved
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:440 @51d1cd73
 Acceptance (EARS):
 - AC-411.1 If HEAD is not the header's `head`, prd.md's version is not the header's `version`, a tracked file
@@ -355,12 +355,12 @@ Acceptance (EARS):
   when it holds the run's id whole, with no letter, digit, `.`, `_` or `-` right before or after it, so
   `<id>-2` does not name run `<id>`.
 Errors: -
-Edge cases: E-125 (the code counts an id that merely holds the run's id, such as `<id>-2`) → AC-412.3
+Edge cases: E-132 (the code counts an id that merely holds the run's id, such as `<id>-2`) → AC-412.3
 Tests: T-412.1 [integration], T-412.2 [integration], T-412.3 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-301
 
 ### FR-413 Refuse to resume a run that cannot continue
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:575 @51d1cd73
 Acceptance (EARS):
 - AC-413.1 If the confirm of the human step the run stopped at was followed by a resume record, `resume` shall
@@ -383,7 +383,7 @@ Tests: T-413.1 [integration], T-413.2 [integration], T-413.3 [integration], T-41
 Traces: cli:prd_deploy
 
 ### FR-414 Run a failed step's Rollback once
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:608 @51d1cd73
 Acceptance (EARS):
 - AC-414.1 When `rollback <prd_dir> --run <id> --step <n>` names the run's failed last step and that step has a
@@ -400,7 +400,7 @@ Tests: T-414.1 [integration], T-414.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-415 Refuse a rollback
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:613 @51d1cd73
 Acceptance (EARS):
 - AC-415.1 If `--step` is not the step of the run's last step record, or that record's result is not `fail`,
@@ -418,7 +418,7 @@ Tests: T-415.1 [integration], T-415.2 [integration], T-415.3 [integration], T-41
 Traces: cli:prd_deploy
 
 ### FR-416 Turn a step killed before its result into a failed step
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:530 @51d1cd73
 Acceptance (EARS):
 - AC-416.1 When `recover <prd_dir> --run <id> --step <n> --reply <text>` names a step with an unfinished start
@@ -438,7 +438,7 @@ Tests: T-416.1 [integration], T-416.2 [integration], T-416.3 [integration]  (tes
 Traces: cli:prd_deploy
 
 ### FR-417 Refuse a run id or log it cannot use
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:328 @51d1cd73
 Acceptance (EARS):
 - AC-417.1 If `--run` is not a letter or digit followed by letters, digits, `.`, `_` or `-`, `resume`,
@@ -463,7 +463,7 @@ Tests: T-417.1 [integration], T-417.2 [integration], T-417.3 [integration], T-41
 Traces: cli:prd_deploy
 
 ### FR-418 Allow one deploy command at a time
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:483 @51d1cd73
 Acceptance (EARS):
 - AC-418.1 While another process holds the lock on `<log dir>/.active`, `run`, `resume`, `rollback`, `recover`
@@ -484,7 +484,7 @@ Tests: T-418.1 [integration], T-418.2 [integration], T-418.3 [integration]  (tes
 Traces: cli:prd_deploy
 
 ### FR-419 Note a close that belongs on another branch
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:654 @51d1cd73
 Acceptance (EARS):
 - AC-419.1 Where operations.md's Environments table has a Branch column (FR-017), when `run` or `resume` ends
@@ -500,7 +500,7 @@ Tests: T-419.1 [integration], T-419.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-017
 
 ### FR-420 Record a deploy done by hand
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:690 @51d1cd73
 Acceptance (EARS):
 - AC-420.1 When `record <prd_dir> --env <env> --commit <sha> --reply <text>` passes FR-421's checks, the
@@ -520,7 +520,7 @@ Tests: T-420.1 [integration], T-420.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-421 Refuse a by-hand record
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:697 @51d1cd73
 Acceptance (EARS):
 - AC-421.1 If `<env>` is not in both operations.md's and testing.md's Environments tables, `<sha>` names no
@@ -534,7 +534,7 @@ Tests: T-421.1 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-422 Check a close commit's range
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:843 @51d1cd73
 Acceptance (EARS):
 - AC-422.1 If the `--diff` value is not a range or an end names no commit, `check` shall print FR-189's messages
@@ -553,7 +553,7 @@ Tests: T-422.1 [integration], T-422.2 [integration], T-422.3 [integration], T-42
 Traces: cli:prd_deploy; FR-189
 
 ### FR-423 Check the close's Deployed rows
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:880 @51d1cd73
 Acceptance (EARS):
 - AC-423.1 If a Deployed row at `<head>` that is not at `<base>` names an environment the run did not finish,
@@ -578,7 +578,7 @@ Tests: T-423.1 [integration], T-423.2 [integration], T-423.3 [integration], T-42
 Traces: cli:prd_deploy
 
 ### FR-424 Check the close's status moves
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:907 @51d1cd73
 Acceptance (EARS):
 - AC-424.1 When the run finished a production environment and each block moved from `verified` to
@@ -619,12 +619,12 @@ Acceptance (EARS):
 - AC-425.6 When the run did not fail, each added entry that is open, unclassified and names the run and a step
   shall ride the close with no finding.
 Errors: -
-Edge cases: E-125 (the code counts an id that merely holds the run's id, against AC-412.3) → AC-425.3, AC-425.4; a failed run adding more than one entry needs one naming the failed step, else the AC-425.5 finding (line 961) → AC-425.5
+Edge cases: E-132 (the code counts an id that merely holds the run's id, against AC-412.3) → AC-425.3, AC-425.4; a failed run adding more than one entry needs one naming the failed step, else the AC-425.5 finding (line 961) → AC-425.5
 Tests: T-425.1 [integration], T-425.2 [integration], T-425.3 [integration], T-425.4 [integration], T-425.5 [integration], T-425.6 [integration], T-425.7 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-301
 
 ### FR-426 Refuse every other change in a close
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/deploy.py:965 @51d1cd73
 Acceptance (EARS):
 - AC-426.1 When the range passes, `check` shall, for each path `git diff --no-renames` names between `<base>`
@@ -642,7 +642,7 @@ Tests: T-426.1 [integration], T-426.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-427 Refuse a drift call it cannot make
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_drift.py:26 @51d1cd73
 Acceptance (EARS):
 - AC-427.1 If the drift command's arguments do not parse (no `<prd_dir>`, an unknown option, `--env` without
@@ -659,7 +659,7 @@ Tests: T-427.1 [integration], T-427.2 [integration], T-427.3 [integration]  (tes
 Traces: cli:prd_drift; FR-005
 
 ### FR-428 Run each Drift row and print its findings
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/drift.py:52 @51d1cd73
 Acceptance (EARS):
 - AC-428.1 When the drift command runs, it shall take operations.md's `## Drift` rows in table order, only
@@ -676,7 +676,7 @@ Tests: T-428.1 [integration], T-428.2 [integration], T-428.3 [integration]  (tes
 Traces: cli:prd_drift
 
 ### FR-429 Compare an environment's version with its Deployed row
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/drift.py:78 @51d1cd73
 Acceptance (EARS):
 - AC-429.1 When a `version` row's command exits 0 and prints text, the drift command shall compare the text,
@@ -690,7 +690,7 @@ Tests: T-429.1 [integration], T-429.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift
 
 ### FR-430 Compare an environment's settings with contracts/config.yaml
-Status: live (since 20.4.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/drift.py:26 @51d1cd73
 Acceptance (EARS):
 - AC-430.1 When a `config` row's command prints a JSON object, the drift command shall take each setting under
@@ -722,6 +722,6 @@ Acceptance (EARS):
 - AC-431.3 If a row's command runs past 120 s, the drift command shall kill its process group and keep
   `operations.md:<line>: drift <env> <check>: timed out after 120 s`.
 Errors: -
-Edge cases: E-121 (the code gives a `schema` row the reason `not supported (schema drift arrives in prd-toolkit 0.6)`) → AC-431.1; E-124 (the code says `does not exist` of a config.yaml that is empty, not YAML or not a mapping) → AC-431.1
+Edge cases: E-128 (the code gives a `schema` row the reason `not supported (schema drift arrives in prd-toolkit 0.6)`) → AC-431.1; E-131 (the code says `does not exist` of a config.yaml that is empty, not YAML or not a mapping) → AC-431.1
 Tests: T-431.1 [integration], T-431.2 [integration], T-431.3 [integration], T-431.4 [integration], T-431.5 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift

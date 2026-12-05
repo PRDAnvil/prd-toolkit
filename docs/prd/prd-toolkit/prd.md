@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 20.0.0
+version: 20.1.1
 status: In review
 owner: Ivan Histand
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -489,44 +489,54 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
-| FR-393 | Check the three packages before anything else | live | features/deploy.md | 20.4.0 |
-| FR-394 | Refuse a deploy command line it cannot parse | live | features/deploy.md | 20.4.0 |
-| FR-395 | Stop on a PRD folder the deploy command cannot load | live | features/deploy.md | 20.4.0 |
-| FR-396 | Plan a run without running it | live | features/deploy.md | 20.4.0 |
-| FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.4.0 |
-| FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.4.0 |
+| FR-343 | Record a new entry | approved | features/errors.md |  |
+| FR-344 | List the entries | live | features/errors.md | 20.1.0 |
+| FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
+| FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
+| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | approved | features/errors.md |  |
+| FR-348 | A ledger write never adds a lint finding to errors.md | live | features/errors.md | 20.1.0 |
+| FR-349 | Check each write to errors.md in a range | live | features/errors.md | 20.1.0 |
+| FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
+| FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | approved | features/errors.md |  |
+| FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
+| FR-393 | Check the three packages before anything else | live | features/deploy.md | 20.2.0 |
+| FR-394 | Refuse a deploy command line it cannot parse | live | features/deploy.md | 20.2.0 |
+| FR-395 | Stop on a PRD folder the deploy command cannot load | live | features/deploy.md | 20.2.0 |
+| FR-396 | Plan a run without running it | live | features/deploy.md | 20.2.0 |
+| FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.2.0 |
+| FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.2.0 |
 | FR-399 | Refuse a run whose links drift | approved | features/deploy.md |  |
-| FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.4.0 |
-| FR-401 | Start a run and its log | live | features/deploy.md | 20.4.0 |
+| FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.2.0 |
+| FR-401 | Start a run and its log | live | features/deploy.md | 20.2.0 |
 | FR-402 | Run an agent step's Run and Check | approved | features/deploy.md |  |
-| FR-403 | Run a tests step level by level | live | features/deploy.md | 20.4.0 |
-| FR-404 | Time out a command and kill its processes | live | features/deploy.md | 20.4.0 |
-| FR-405 | End a run at a human step, a failure or the end | live | features/deploy.md | 20.4.0 |
-| FR-406 | Log each step's start and result | live | features/deploy.md | 20.4.0 |
-| FR-407 | Record the reply to the human step a run stopped at | live | features/deploy.md | 20.4.0 |
-| FR-408 | Confirm the human steps right after the stopped one | live | features/deploy.md | 20.4.0 |
-| FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.4.0 |
-| FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.4.0 |
-| FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.4.0 |
+| FR-403 | Run a tests step level by level | live | features/deploy.md | 20.2.0 |
+| FR-404 | Time out a command and kill its processes | live | features/deploy.md | 20.2.0 |
+| FR-405 | End a run at a human step, a failure or the end | live | features/deploy.md | 20.2.0 |
+| FR-406 | Log each step's start and result | live | features/deploy.md | 20.2.0 |
+| FR-407 | Record the reply to the human step a run stopped at | live | features/deploy.md | 20.2.0 |
+| FR-408 | Confirm the human steps right after the stopped one | live | features/deploy.md | 20.2.0 |
+| FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.2.0 |
+| FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.2.0 |
+| FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.2.0 |
 | FR-412 | Let a run's own errors.md entries through | approved | features/deploy.md |  |
-| FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.4.0 |
-| FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.4.0 |
-| FR-415 | Refuse a rollback | live | features/deploy.md | 20.4.0 |
-| FR-416 | Turn a step killed before its result into a failed step | live | features/deploy.md | 20.4.0 |
-| FR-417 | Refuse a run id or log it cannot use | live | features/deploy.md | 20.4.0 |
-| FR-418 | Allow one deploy command at a time | live | features/deploy.md | 20.4.0 |
-| FR-419 | Note a close that belongs on another branch | live | features/deploy.md | 20.4.0 |
-| FR-420 | Record a deploy done by hand | live | features/deploy.md | 20.4.0 |
-| FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.4.0 |
-| FR-422 | Check a close commit's range | live | features/deploy.md | 20.4.0 |
-| FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.4.0 |
-| FR-424 | Check the close's status moves | live | features/deploy.md | 20.4.0 |
+| FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.2.0 |
+| FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.2.0 |
+| FR-415 | Refuse a rollback | live | features/deploy.md | 20.2.0 |
+| FR-416 | Turn a step killed before its result into a failed step | live | features/deploy.md | 20.2.0 |
+| FR-417 | Refuse a run id or log it cannot use | live | features/deploy.md | 20.2.0 |
+| FR-418 | Allow one deploy command at a time | live | features/deploy.md | 20.2.0 |
+| FR-419 | Note a close that belongs on another branch | live | features/deploy.md | 20.2.0 |
+| FR-420 | Record a deploy done by hand | live | features/deploy.md | 20.2.0 |
+| FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.2.0 |
+| FR-422 | Check a close commit's range | live | features/deploy.md | 20.2.0 |
+| FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.2.0 |
+| FR-424 | Check the close's status moves | live | features/deploy.md | 20.2.0 |
 | FR-425 | Check the close's errors.md entries | approved | features/deploy.md |  |
-| FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.4.0 |
-| FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.4.0 |
-| FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.4.0 |
-| FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.4.0 |
-| FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.4.0 |
+| FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.2.0 |
+| FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.2.0 |
+| FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.2.0 |
+| FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.2.0 |
+| FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.2.0 |
 | FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
 
 ## 12. Assumptions index
@@ -614,3 +624,5 @@ None.
 | 18.1.0 | 2026-11-30 | tester-guard area adopted; suite T-323.1 to T-337.1 pass (63), T-325.9 known-failing E-118, T-332.4 known-failing E-119, T-333.8 known-failing E-115, T-333.9 known-failing E-116, T-333.10 known-failing E-117; dry run T-323.1, T-325.2, T-326.2, T-327.2, T-330.3, T-331.3, T-331.6, T-333.8, T-334.2, T-336.2, 0 open questions | FR-323, FR-324, FR-325, FR-326, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-334, FR-335, FR-336, FR-337, AC-323.1, AC-323.2, AC-323.3, AC-323.4, AC-323.5, AC-324.1, AC-324.2, AC-324.3, AC-324.4, AC-325.1, AC-325.2, AC-325.3, AC-325.4, AC-325.5, AC-325.6, AC-326.1, AC-326.2, AC-327.1, AC-327.2, AC-328.1, AC-328.2, AC-328.3, AC-328.4, AC-328.5, AC-329.1, AC-329.2, AC-330.1, AC-330.2, AC-330.3, AC-331.1, AC-331.2, AC-331.3, AC-331.4, AC-332.1, AC-332.2, AC-332.3, AC-333.1, AC-333.2, AC-333.3, AC-333.4, AC-333.5, AC-333.6, AC-333.7, AC-334.1, AC-334.2, AC-335.1, AC-335.2, AC-335.3, AC-335.4, AC-335.5, AC-335.6, AC-336.1, AC-336.2, AC-336.3, AC-337.1, T-323.1, T-323.2, T-323.3, T-323.4, T-323.5, T-324.1, T-324.2, T-324.3, T-324.4, T-324.5, T-324.6, T-324.7, T-325.1, T-325.2, T-325.3, T-325.4, T-325.5, T-325.6, T-325.7, T-325.8, T-325.9, T-326.1, T-326.2, T-327.1, T-327.2, T-328.1, T-328.2, T-328.3, T-328.4, T-328.5, T-329.1, T-329.2, T-330.1, T-330.2, T-330.3, T-331.1, T-331.2, T-331.3, T-331.4, T-331.5, T-331.6, T-332.1, T-332.2, T-332.3, T-332.4, T-333.1, T-333.2, T-333.3, T-333.4, T-333.5, T-333.6, T-333.7, T-333.8, T-333.9, T-333.10, T-334.1, T-334.2, T-335.1, T-335.2, T-335.3, T-335.4, T-335.5, T-335.6, T-335.7, T-336.1, T-336.2, T-336.3, T-337.1 |
 | 19.0.0 | 2026-12-02 | prd-toolkit/CS-001: the docs reference pages are rebuilt on the description catalogue; help: the catalogue becomes the folder references/help/ (fields.yaml, the old help.yaml moved unchanged; commands.yaml; findings.yaml), read through PRD_HELP_DIR in place of PRD_HELP_FILE, prd help gains --command and its subcommands, --rule prints the rule why and notes, the bare index lists commands first and --json gains commands and settings (FR-033 to FR-037, FR-039); hooks-install vendors help/ in place of help.yaml and deletes an old help.yaml (AC-098.1, AC-098.4); site-docs: the CLI reference page goes (FR-316 removed) for the Commands index with the old keys as anchors (FR-338), a page per top-level command (FR-339) and Internals (FR-340), the Error codes page goes (AC-317.2, AC-317.3 removed) and Settings gains the catalogue text, Lint rules becomes Findings with each rule why, messages and notes (FR-318), --check reports what the catalogue leaves undescribed (FR-341) and a stale generated page is deleted (FR-342); major because FR-316, two ACs and PRD_HELP_FILE are removed and the help index, documents and seam change; dry run T-033.1, T-034.3, T-034.4, T-034.5, T-035.1, T-035.2, T-035.4, T-036.1, T-036.2, T-036.3, T-036.4, T-036.5, T-036.6, T-036.7, T-036.8, T-037.1, T-037.2, T-039.1, T-039.2, T-067.6, T-081.14, T-081.26, T-098.7, T-108.7, T-314.2, T-314.3, T-314.4, T-315.1, T-317.1, T-318.2, T-318.3, T-318.4, T-321.3, T-322.21, T-338.1, T-338.2, T-338.3, T-339.1, T-339.2, T-339.3, T-340.1, T-341.1, T-341.2, T-341.3, T-341.4, T-342.1, T-342.2, 0 open questions, 4 dismissed by quote | UJ-02, FR-033, FR-034, FR-035, FR-036, FR-037, FR-039, FR-067, FR-068, FR-070, FR-081, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-321, FR-322, FR-338, FR-339, FR-340, FR-341, FR-342, AC-033.1, AC-034.1, AC-034.2, AC-034.3, AC-035.1, AC-035.2, AC-036.1, AC-036.2, AC-036.3, AC-036.4, AC-036.6, AC-037.1, AC-037.2, AC-037.3, AC-037.4, AC-039.1, AC-039.2, AC-098.1, AC-098.4, AC-314.3, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.2, AC-318.3, AC-321.1, AC-321.2, AC-338.1, AC-338.2, AC-338.3, AC-339.1, AC-340.1, AC-341.1, AC-341.2, AC-341.3, AC-341.4, AC-342.1, AC-342.2, T-033.1, T-034.3, T-034.4, T-034.5, T-035.1, T-035.2, T-035.4, T-036.1, T-036.2, T-036.3, T-036.4, T-036.5, T-036.6, T-036.7, T-036.8, T-037.1, T-037.2, T-039.1, T-039.2, T-067.6, T-081.14, T-081.26, T-098.7, T-108.7, T-314.2, T-314.3, T-314.4, T-315.1, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.2, T-318.3, T-318.4, T-321.3, T-322.21, T-338.1, T-338.2, T-338.3, T-339.1, T-339.2, T-339.3, T-340.1, T-341.1, T-341.2, T-341.3, T-341.4, T-342.1, T-342.2 |
 | 20.0.0 | 2026-12-02 | prd-toolkit/CS-001 amendment: AC-341.1 reports `no entry for '<word>'` only for an entry that is not internal, since an internal entry names a piece nobody types (`hook shims`, `edit hook`, `eval scaffolds`, `site docs`) and AC-341.4 could never otherwise hold; FR-341 gains that edge case and T-341.1 adds the internal entry `deep part`, which gives no finding; major because a finding AC-341.1 required is no longer printed; dry run T-341.1, 0 open questions, 0 dismissed by quote | FR-341, AC-341.1, T-341.1 |
+| 20.1.0 | 2026-12-05 | errors area adopted; suite T-343.1 to T-352.3 pass (60), T-343.13 known-failing E-123, T-343.14 known-failing E-124, T-347.6 known-failing E-125, T-347.7 known-failing E-122, T-351.9 known-failing E-121; dry run T-343.2, T-343.6, T-343.9, T-344.4, T-345.8, T-346.6, T-347.1, T-347.6, T-348.3, T-349.8, T-351.7, T-352.3, 0 open questions | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, AC-343.1, AC-343.2, AC-343.3, AC-343.4, AC-343.5, AC-343.6, AC-343.7, AC-343.8, AC-344.1, AC-344.2, AC-344.3, AC-345.1, AC-345.2, AC-345.3, AC-345.4, AC-345.5, AC-345.6, AC-345.7, AC-345.8, AC-346.1, AC-346.2, AC-346.3, AC-346.4, AC-346.5, AC-347.1, AC-347.2, AC-347.3, AC-347.4, AC-347.5, AC-348.1, AC-348.2, AC-349.1, AC-349.2, AC-349.3, AC-349.4, AC-349.5, AC-349.6, AC-349.7, AC-350.1, AC-350.2, AC-351.1, AC-351.2, AC-351.3, AC-351.4, AC-352.1, AC-352.2, AC-352.3, T-343.1, T-343.2, T-343.3, T-343.4, T-343.5, T-343.6, T-343.7, T-343.8, T-343.9, T-343.10, T-343.11, T-343.12, T-343.13, T-343.14, T-344.1, T-344.2, T-344.3, T-344.4, T-345.1, T-345.2, T-345.3, T-345.4, T-345.5, T-345.6, T-345.7, T-345.8, T-346.1, T-346.2, T-346.3, T-346.4, T-346.5, T-346.6, T-347.1, T-347.2, T-347.3, T-347.4, T-347.5, T-347.6, T-347.7, T-348.1, T-348.2, T-348.3, T-349.1, T-349.2, T-349.3, T-349.4, T-349.5, T-349.6, T-349.7, T-349.8, T-349.9, T-350.1, T-350.2, T-351.1, T-351.2, T-351.3, T-351.4, T-351.5, T-351.6, T-351.7, T-351.8, T-351.9, T-352.1, T-352.2, T-352.3 |
+| 20.1.1 | 2026-12-05 | regression test for E-126; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
