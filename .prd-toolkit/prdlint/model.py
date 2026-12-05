@@ -879,6 +879,14 @@ def _fixture(rel: str) -> bool:
     return rel.startswith(FIXTURES_DIR + "/")
 
 
+BRIEFS_DIR = "briefs"  # the requester briefs: read by the seven brief rules alone, never a document (AC-365.2)
+
+
+def in_briefs(rel: str) -> bool:
+    """A path under briefs/, which no rule but the brief rules reads (AC-365.2, AC-365.3)."""
+    return rel.startswith(BRIEFS_DIR + "/")
+
+
 def load(prd_dir: Path) -> Prd:
     prd_dir = Path(prd_dir).resolve()
     # the exact name: on a case-insensitive filesystem `prd.md` also "exists" as PRD.md
@@ -894,7 +902,7 @@ def load(prd_dir: Path) -> Prd:
     docs: dict[str, str] = {}
     for p in sorted(prd_dir.rglob("*.md")):
         rel = p.relative_to(prd_dir).as_posix()
-        if _fixture(rel) or rel == ROOT_README:
+        if _fixture(rel) or rel == ROOT_README or in_briefs(rel):
             continue
         if not p.is_file():
             findings.append(Finding(rel, 0, "sufficiency", "a .md entry that is not a file"))

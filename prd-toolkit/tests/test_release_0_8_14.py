@@ -43,7 +43,7 @@ def test_versions():
 def test_the_plugin_holds_what_it_held():
     skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
-    assert len(skills) == 11 and len(commands) == 12
+    assert len(skills) == 11 and len(commands) == 13  # briefs: prd-brief (AC-281.1)
     table = section("Commands and skills")
     for name in commands:
         assert f"`/prd-toolkit:{name}" in table, name

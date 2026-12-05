@@ -12,6 +12,116 @@ ac-has-test:
 assumption-indexed:
   why: "An assumption the index does not track is never settled. It turns into behaviour nobody decided, and an approved PRD must not rest on an open one."
 
+brief-claim-unmarked:
+  why: "A brief promises a requester what they will get. A claim that names no requirement may promise something nobody approved, and nothing tells the reader which part of the PRD backs it."
+  notes:
+    - message: "a <paragraph|list item|table row> in '<heading>' has no ids marker"
+      fix: "End the claim with `<!-- ids: FR-nnn -->`, naming the requirements or ACs it rests on. A claim that rests on none does not belong in the brief."
+
+brief-figure:
+  why: "A figure the requester reads must be checkable. Without its query and the time it was taken, nobody can say where the number came from or whether it is still true."
+  notes:
+    - message: "figure <id>: missing sql"
+      fix: "Give the figure the `sql` its value was read with, so anyone can run it again."
+    - message: "figure <id>: missing as-of"
+      fix: "Give the figure an `as-of`, the date and time its value was read, such as `2026-12-05T15:20:00Z`."
+    - message: "figure <id>: as-of '<value>' is not an ISO 8601 date and time"
+      fix: "Write the as-of as a date and a time, such as `2026-12-05T15:20:00Z`; a date alone is not enough."
+    - message: "{{F<n>}} names no figure"
+      fix: "Add a figure with that id to the front matter's `figures`, or correct the reference."
+
+brief-front-matter:
+  why: "The scripts read a brief's scope, state, requester and sources from its front matter. A missing or malformed key gives the requester a page that claims the wrong state or cites the wrong PRDs."
+  notes:
+    - message: "no front matter: start the file with --- and a YAML mapping closed by ---"
+      fix: "Put the front matter first: a line `---`, the keys as YAML, then a line `---`."
+    - message: "front matter: <the parser's problem, or not a mapping>"
+      fix: "The text between the two `---` lines must be a YAML mapping of keys to values. Fix the line the parser names."
+    - message: "missing key '<key>'"
+      fix: "Add the key. Every brief has brief, title, requester, state, made-from and rev; `prd brief scope` writes state and made-from."
+    - message: "brief '<value>' does not match the file name <name>"
+      fix: "The brief key is the file's name without `.md`. Rename the file or correct the key."
+    - message: "state '<value>' is not one of proposed, in-development, live"
+      fix: "Run `prd brief scope`, which writes the state the brief's citations give."
+    - message: "requester must be a name, not an address"
+      fix: "Write the requester's name. An address does not belong in a file the repository keeps."
+    - message: "made-from must map each member to its version X.Y.Z"
+      fix: "Run `prd brief scope`, which writes made-from as each PRD's name and version."
+    - message: "rev must be a whole number of at least 1"
+      fix: "Start rev at 1 and add one for each revision you share."
+    - message: "brief '<scope>': no area features/<scope>.md"
+      fix: "Name an area that has a features file in this PRD, or a change set, as CS-nnn."
+    - message: "brief '<scope>': no change-set record changes/<scope>.md"
+      fix: "Name a change set whose record is under this PRD's changes/, or an area."
+    - message: "figure <n>: id must be F and a number"
+      fix: "Give the figure an id such as `F1`, which the brief's text cites as `{{F1}}`."
+    - message: "figure <id>: id repeats figure <n>"
+      fix: "Each figure needs its own id. Renumber one of them and the references to it."
+    - message: "figure <id>: has neither value nor rows"
+      fix: "Give the figure a `value`, one number or word, or `rows`, a small table."
+    - message: "figure <id>: has both value and rows"
+      fix: "A figure is a value or a table, not both. Keep one, or make two figures."
+    - message: "figure <id>: rows holds <k> rows; at most 20"
+      fix: "Keep the first rows and put the rest in `more`, with how many there are and their total."
+
+brief-id-unknown:
+  why: "Every claim in a brief rests on the IDs it cites. An ID no member PRD holds, or one that was removed, backs nothing, so the claim is unsupported."
+  notes:
+    - message: "<cited ID> is in no member PRD"
+      fix: "Correct the ID, or prefix it with the member PRD that holds it, as `billing:FR-001`."
+    - message: "<cited ID> is removed"
+      fix: "The requirement no longer exists. Drop the claim, or cite what replaced it."
+    - message: "'<token>' is not an ID"
+      fix: "A marker holds IDs only, FR-nnn, NFR-nnn, UJ-nn or AC-nnn.n, each optionally prefixed with a member PRD's name."
+    - message: "'<token>': an area brief cites its own PRD only"
+      fix: "Drop the prefix, or brief the change set that spans both PRDs."
+    - message: "'<token>': <prd> is not a member of <scope>"
+      fix: "Prefix the ID with a PRD of the change set's record, or add that PRD to the change set."
+
+brief-pack-block:
+  why: "A pack block is where the pack's renderer writes, and the page must load nothing. A block that is open, nested or names another area gets the wrong content, and an SVG that loads something breaks the page offline or leaks that it was opened."
+  notes:
+    - message: "pack block is not closed"
+      fix: "Add `<!-- /pack -->` after the block's content."
+    - message: "pack block opened inside the pack block at line <n>"
+      fix: "Close the first block before opening the next one."
+    - message: "<!-- /pack --> closes no pack block"
+      fix: "Remove the extra closing marker, or add the opening one it belongs to."
+    - message: "pack block names area '<area>', which is not a member area"
+      fix: "Name an area the brief covers: the area itself, or for a change set `<prd>:<area>` of a member."
+    - message: "pack block names pack '<pack>', but area '<area>' uses pack '<its pack>'"
+      fix: "Name the pack the area uses, the one its Target line or the PRD's Pack line gives."
+    - message: "svg is not self-contained: <reason>"
+      fix: "Remove the script, foreignObject, event attribute or reference the reason names; references inside the SVG start with `#`."
+
+brief-question:
+  why: "A question to the requester must say what it asks about. One without its marker cannot be matched to the answer, and the answer is then lost or matched to the wrong question."
+  notes:
+    - message: "question heading must be ### Q<n> <title>"
+      fix: "Head each question `### Q1 <title>`, numbered from 1."
+    - message: "question Q<n> repeats an earlier Q<n>"
+      fix: "Number each question once. Renumber the later one."
+    - message: "question Q<n> has no q marker"
+      fix: "Put `<!-- q: open <IDs> -->` or `<!-- q: noticed evidence=\"<path>:<lines>\" figures=<Fn> -->` on the line after the heading."
+    - message: "question Q<n>: an open marker cites no ID"
+      fix: "Name the requirements or open questions the question would settle."
+    - message: "question Q<n>: a noticed marker needs evidence or figures"
+      fix: "Say where you noticed it: `evidence=\"<path>:<line>\"`, `figures=<Fn>`, or both."
+    - message: "question Q<n>: evidence '<value>' must be <path>:<line> or <path>:<first>-<last>"
+      fix: "Write the evidence as a path and a line or a range, such as `src/orders.py:40-52`."
+    - message: "question Q<n>: figures=<Fn> names no figure"
+      fix: "Add the figure to the front matter's `figures`, or correct the id."
+
+brief-sections:
+  why: "Every brief answers the same questions in the same order, so a requester knows where to look and nothing they need is left out."
+  notes:
+    - message: "missing section '<heading>'"
+      fix: "Add the section. When it has nothing to say yet, write `Nothing yet.` under it."
+    - message: "section '<heading>' is out of order"
+      fix: "Move the section to its place: Why, What you'll see, How the numbers are decided, Questions for you, What it won't do, How you'll know it's right, What happens next, then Answers."
+    - message: "unexpected section '<heading>'"
+      fix: "A brief has the seven sections and Answers only. Make it a level-3 heading inside one of them, or remove it."
+
 change-sets:
   why: "A change set coordinates several repositories through its record alone. A record a script cannot read stops the next repository from knowing whether its turn has come."
 
