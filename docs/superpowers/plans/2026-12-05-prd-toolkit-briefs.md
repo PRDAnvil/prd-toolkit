@@ -31,7 +31,8 @@ requirements), pytest.
 - **Push and merge.** Push only on the owner's word. The owner merges the PR.
 - **IDs and version.**
   - The parallel branch `prd/adopt-errors` holds FR-343..352, E-121..125, Q-64..66 and PRD 20.1.0.
-  - This change starts at FR-353, E-126, Q-67 and PRD 20.2.0.
+  - This change starts at FR-353, E-126, Q-67 and PRD 20.2.0, and stays inside FR-353..FR-372, E-126..E-130 and
+    Q-67..Q-72: `prd/adopt-judge` takes FR-373, E-131, Q-73 and 20.3.0 onward.
   - Before committing PRD IDs, message the session `adopt-errors` with the IDs taken.
   - If `prd/adopt-errors` merges first, merge `origin/main` in and re-record.
 - **Never touch** `scripts/prd_error.py`, `scripts/prdlint/errors.py` (adopt-errors' Boundary) or the publish
