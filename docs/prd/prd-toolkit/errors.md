@@ -1615,6 +1615,7 @@ Recurrence of: -
 ### E-127 The tester guard blocks a prd-tester suite agent's Read of its own background run's `tasks/<id>.output` file, which the testing skill says it allows
 Detected: 2026-12-05, prd-tester suite report, --fixes E-126 build (site-docs)
 Classification: invalid requirement
+Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-331
 Evidence: prd-tester suite report, Mode: suite, regression T-ids T-315.1, T-315.2, T-341.4, T-342.2 of a --fixes build (path's user and project parts redacted):
   QUESTIONS
