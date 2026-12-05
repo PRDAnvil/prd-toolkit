@@ -1563,6 +1563,7 @@ Recurrence of: -
 ### E-124 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
 Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2, T-342.2 (site-docs suite after the judge adoption)
 Classification: code bug
+Confirmed: 2026-12-05, "Confirm, code bug"
 Touches: FR-341, FR-315, FR-342
 Evidence: After the judge adoption (20.1.0), the site-docs integration tests run on 79df7388:
   uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py
