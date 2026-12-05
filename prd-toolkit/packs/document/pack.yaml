@@ -26,3 +26,4 @@ vocabulary: []
 builder-tests: none
 rubrics: rubrics.md
 clarify: clarify.md
+brief: {guide: brief.md}
