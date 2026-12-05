@@ -28,16 +28,22 @@ def test_usage_errors(case_tmp):
 def test_help(case_tmp):
     """@prd T-353.2"""
     tmp = case_tmp
-    results = [run(tmp, c) for c in ("BRIEF -h", "BRIEF --help", "BRIEF check -h", "BRIEF collect --help")]
-    for res in results:
-        assert res.exit == 0, res.stderr
-        assert res.err == b"", res.stderr
+    commands = ("BRIEF -h", "BRIEF --help", "BRIEF check -h", "BRIEF collect --help")
+    runs = [run(tmp, c) for c in commands]
+    # each_run: {exit: 0, stderr: ""}
+    for command, res in zip(commands, runs):
+        assert res.exit == 0, f"{command}: exit {res.exit}\nstderr:\n{res.stderr}"
+        assert res.err == b"", f"{command}: stderr:\n{res.stderr}"
+    # relation 1: in each run, the first stdout line starts with `usage: prd_brief.py`
+    for command, res in zip(commands, runs):
         lines = res.stdout.splitlines()
-        assert lines and lines[0].startswith("usage: prd_brief.py"), res.stdout
-    assert results[0].out == results[1].out
-    for res in results[:2]:
-        for name in ("scope", "check", "render", "collect"):
-            assert re.search(rf"\b{name}\b", res.stdout), f"help does not name {name}:\n{res.stdout}"
+        assert lines and lines[0].startswith("usage: prd_brief.py"), f"{command}: stdout:\n{res.stdout}"
+    # relation 2: run_1's stdout and run_2's are equal, and each holds scope, check, render and collect as whole words
+    run_1, run_2 = runs[0], runs[1]
+    assert run_1.out == run_2.out, f"run_1 stdout:\n{run_1.stdout}\nrun_2 stdout:\n{run_2.stdout}"
+    for res in (run_1, run_2):
+        for word in ("scope", "check", "render", "collect"):
+            assert re.search(rf"\b{word}\b", res.stdout), f"help does not hold the word {word}:\n{res.stdout}"
 
 
 @given("B0", "W briefs/reports.txt: brief_reports", write_key_to("brief_reports", "x/briefs/a.md"))

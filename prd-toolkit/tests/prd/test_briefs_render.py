@@ -98,16 +98,15 @@ def test_live_disclaimer(case_tmp):
 @given("B0")
 def test_sections_and_no_answers(case_tmp):
     """@prd T-362.7"""
-    out = _rendered(case_tmp)
-    assert_lacks(page_text(out), ["<!--", "Start in October", r"re:>\s*Answers\s*<"])
+    out = _rendered(case_tmp)  # exit 0, stderr ""
+    text = page_text(out)
+    assert_holds(text, ["One line per order of the month you ask for.", "Two stores send their orders a week late."])
+    assert_lacks(text, ["<!--", "Start in October", r"re:>\s*Answers\s*<"])
     page = Page(page_raw(out))
     assert [text_of(h) for h in page.nodes("h2")] == [
         "Why", "What you'll see", "How the numbers are decided", "Questions for you", "What it won't do",
         "How you'll know it's right", "What happens next",
     ]
-    words = page_words(page)
-    for sentence in ("One line per order of the month you ask for.", "Two stores send their orders a week late."):
-        assert sentence in words, f"the page lacks the words {sentence!r}"
 
 
 @given("B0")
