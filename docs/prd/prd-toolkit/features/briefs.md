@@ -46,7 +46,8 @@ Words used below:
 ## Requirements
 
 ### FR-353 The brief command line
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:49 @51858afb
 Acceptance (EARS):
 - AC-353.1 If `prd_brief.py` is run with no subcommand, or with one that is not `scope`, `check`, `render` or
   `collect`, or with an option or a missing argument its subcommand does not take, the brief command shall print
@@ -63,7 +64,8 @@ Tests: T-353.1 [integration], T-353.2 [integration], T-353.3 [integration]  (tes
 Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/brief.py:494 @51858afb
 Acceptance (EARS):
 - AC-354.1 If a brief file does not start with a line `---`, a YAML mapping and a closing line `---`, the rule
   `brief-front-matter` shall report it at line 1 with `no front matter: start the file with --- and a YAML mapping closed by ---`,
@@ -100,7 +102,8 @@ Tests: T-354.1 [integration], T-354.2 [integration], T-354.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-355 Every claim carries its IDs, and every cited ID exists
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/brief.py:573 @51858afb
 Acceptance (EARS):
 - AC-355.1 If a paragraph, list item or table row of the sections `## What you'll see`,
   `## How the numbers are decided` or `## What it won't do`, outside a pack block, does not end with a marker, the rule
@@ -125,7 +128,8 @@ Tests: T-355.1 [integration], T-355.2 [integration], T-355.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/brief.py:618 @51858afb
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
   8601 date and time (`2026-12-05T15:20:00Z`), the rule `brief-figure` shall report, at the item's first line,
@@ -150,7 +154,8 @@ Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/brief.py:220 @51858afb
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
   opened inside another pack block, or a `<!-- /pack -->` closes no open block, the rule `brief-pack-block` shall
@@ -169,7 +174,8 @@ Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-358 Check one brief and report what is stale, jargon or unchecked
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:64 @51858afb
 Acceptance (EARS):
 - AC-358.1 When `prd brief check <brief>` runs, the brief command shall run the seven rules of FR-354 to
   FR-357 on that one file and print each finding on its own stdout line as `<brief>:<line>: <rule>: <message>`,
@@ -193,7 +199,8 @@ Tests: T-358.1 [integration], T-358.2 [integration], T-358.3 [integration], T-35
 Traces: cli:prd_brief
 
 ### FR-359 Scope prints what a brief may say, from every member
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:187 @51858afb
 Acceptance (EARS):
 - AC-359.1 When `prd brief scope <prd_dir> <scope>` runs, the brief command shall print on stdout one JSON object
   on one line, ending in a newline,
@@ -225,7 +232,8 @@ Tests: T-359.1 [integration], T-359.2 [integration], T-359.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_context
 
 ### FR-360 A brief's state is the least advanced of what it cites
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:256 @51858afb
 Acceptance (EARS):
 - AC-360.1 When any member's `prd.md` has `status: Draft` or `status: In review`, or `prd gates list` of a found
   member's PRD folder lists the gate `approval:<branch>`, `<branch>` the branch `git branch --show-current` prints in
@@ -242,7 +250,8 @@ Tests: T-360.1 [integration], T-360.2 [integration], T-360.3 [integration], T-36
 Traces: cli:prd_brief; cli:prd_gates
 
 ### FR-361 Scope calls the pack's renderer and rewrites the brief's pack blocks
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:298 @51858afb
 Acceptance (EARS):
 - AC-361.1 When a member area's pack gives `brief.render`, the brief command shall run it once for that area,
   from the member's repository root, as the words `shlex.split` gives for the text with each `${PACK}` replaced by the
@@ -274,7 +283,8 @@ Tests: T-361.1 [integration], T-361.2 [integration], T-361.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-362 Render writes one self-contained page for the requester
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:437 @51858afb
 Acceptance (EARS):
 - AC-362.1 If `--out` names a path inside the brief's own PRD folder, the path resolved, the brief command shall
   print `refused: --out is inside the PRD folder` on stderr, write no file and exit 1.
@@ -302,7 +312,8 @@ Tests: T-362.1 [integration], T-362.2 [integration], T-362.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-363 Collect matches each answer to its question or claim, and drops none
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:557 @51858afb
 Acceptance (EARS):
 - AC-363.1 When `prd brief collect <brief> --answers <file>` runs, the brief command shall print on stdout one
   JSON object on one line, ending in a newline,
@@ -330,7 +341,8 @@ Tests: T-363.1 [integration], T-363.2 [integration], T-363.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-364 Collect appends the approved answers to the Answers log
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:611 @51858afb
 Acceptance (EARS):
 - AC-364.1 When `prd brief collect <brief> --append <worklist>` runs with a worklist whose `brief` is the brief's
   scope and each of whose items holds AC-363.1's keys and an `outcome` string, the brief command shall append

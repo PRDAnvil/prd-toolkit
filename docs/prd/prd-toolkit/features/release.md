@@ -72,8 +72,8 @@ Tests: T-271.1 [integration], T-271.2 [integration], T-271.3 [integration]  (tes
 Traces: `code:.claude-plugin/marketplace.json`; E-087
 
 ### FR-272 The rule count the manifests and READMEs name is the number of registered lint rules
-Status: approved
-Source: prd-toolkit/.claude-plugin/plugin.json:4 @05ae956
+Status: built
+Source: prd-toolkit/.claude-plugin/plugin.json:4 @51858afb
 Acceptance (EARS):
 - AC-272.1 The plugin manifest's `description`, with every run of white space in it and in each text below replaced
   by one space, the text of `prd-toolkit/README.md` before its first `## ` line and the text of `README.md` before its first `## `

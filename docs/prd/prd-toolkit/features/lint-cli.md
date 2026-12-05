@@ -50,7 +50,7 @@ Tests: T-002.1 [integration], T-002.2 [integration], T-002.3 [integration]  (tes
 Traces: cli:prd_lint
 
 ### FR-003 List the rules
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_lint.py:68 @a0d5b28
 Acceptance (EARS):
 - AC-003.1 When run with `--list-rules`, the lint command shall print every registered rule as
@@ -346,7 +346,8 @@ Tests: T-018.1 [integration], T-018.2 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; operations.md Runbook
 
 ### FR-365 Lint reads a PRD folder's briefs through the brief rules alone
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/rules/briefs.py:7 @51858afb
 Acceptance (EARS):
 - AC-365.1 When the PRD folder holds brief files (`briefs/<name>.md`), the lint command shall run the
   seven brief rules (`brief-front-matter`, `brief-sections`, `brief-claim-unmarked`, `brief-id-unknown`,

@@ -143,7 +143,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | UJ-01 | An engineer lints a PRD folder and fixes what it reports | live | features/lint-cli.md | 1.0.0 |
 | FR-001 | Lint a PRD folder and print its findings | verified | features/lint-cli.md |  |
 | FR-002 | Name each finding's file from the working directory | live | features/lint-cli.md | 1.0.0 |
-| FR-003 | List the rules | approved | features/lint-cli.md |  |
+| FR-003 | List the rules | built | features/lint-cli.md |  |
 | FR-004 | Reject a bad command line | verified | features/lint-cli.md |  |
 | FR-005 | Refuse a folder without prd.md | verified | features/lint-cli.md |  |
 | FR-006 | Report an internal error without a traceback | verified | features/lint-cli.md |  |
@@ -174,11 +174,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | approved | features/help.md |  |
+| FR-033 | Print the index | built | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | built | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -214,7 +214,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
-| FR-069 | The launcher runs on a system Python when uv finds one | approved | features/launcher.md |  |
+| FR-069 | The launcher runs on a system Python when uv finds one | built | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
@@ -244,7 +244,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | built | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
@@ -265,8 +265,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
 | FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
 | FR-118 | The CI file names the secrets the manual jobs may need | live | features/hooks-install.md | 9.2.0 |
-| FR-119 | The dispatcher runs one script by its command name | approved | features/hooks-install.md |  |
-| FR-120 | The dispatcher's help and version | approved | features/hooks-install.md |  |
+| FR-119 | The dispatcher runs one script by its command name | built | features/hooks-install.md |  |
+| FR-120 | The dispatcher's help and version | built | features/hooks-install.md |  |
 | FR-121 | Check the form of every ID | verified | features/lint-ids.md |  |
 | FR-122 | Define each ID once | verified | features/lint-ids.md |  |
 | FR-123 | Mark a removal in both the index and the block | live | features/lint-ids.md | 9.3.0 |
@@ -418,7 +418,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-269 | The plugin manifest names the plugin, its license and its skills and commands folders | live | features/release.md | 13.1.0 |
 | FR-270 | The release version agrees in both manifests, the plugin README and the plugin changelog | verified | features/release.md |  |
 | FR-271 | One description in both manifests names every command of the plugin | verified | features/release.md |  |
-| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | approved | features/release.md |  |
+| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | built | features/release.md |  |
 | FR-273 | The READMEs install and update the plugin by the manifests' names and describe its commands as they are | verified | features/release.md |  |
 | FR-274 | The root README's prd shell function picks the vendored launcher or the newest installed plugin's | verified | features/release.md |  |
 | FR-275 | The plugin ships the MIT license and a notice of the projects it adapts | live | features/release.md | 13.1.0 |
@@ -427,7 +427,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-278 | Remind once per session when an edit lands where nothing is approved | verified | features/edit-hook.md |  |
 | FR-279 | Report lint's new findings at Stop for the PRD folders the session edited | verified | features/edit-hook.md |  |
 | FR-280 | The plugin wires the edit hook in both tiers | verified | features/edit-hook.md |  |
-| FR-281 | The commands folder holds thirteen command files of one shape | approved | features/commands.md |  |
+| FR-281 | The commands folder holds thirteen command files of one shape | built | features/commands.md |  |
 | FR-282 | The prd-status and prd-context commands share one Which script paragraph | live | features/commands.md | 14.1.0 |
 | FR-283 | The prd-status command runs prd status once, unfiltered, and prints the report as it is | verified | features/commands.md |  |
 | FR-284 | The prd-context command maps its arguments to prd context options and prints the pack as it is | verified | features/commands.md |  |
@@ -451,7 +451,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | built | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -489,21 +489,21 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
-| FR-353 | The brief command line | approved | features/briefs.md |  |
-| FR-354 | The brief file's front matter and sections | approved | features/briefs.md |  |
-| FR-355 | Every claim carries its IDs, and every cited ID exists | approved | features/briefs.md |  |
-| FR-356 | Figures carry their query and time, and questions their marker | approved | features/briefs.md |  |
-| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | approved | features/briefs.md |  |
-| FR-358 | Check one brief and report what is stale, jargon or unchecked | approved | features/briefs.md |  |
-| FR-359 | Scope prints what a brief may say, from every member | approved | features/briefs.md |  |
-| FR-360 | A brief's state is the least advanced of what it cites | approved | features/briefs.md |  |
-| FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | approved | features/briefs.md |  |
-| FR-362 | Render writes one self-contained page for the requester | approved | features/briefs.md |  |
-| FR-363 | Collect matches each answer to its question or claim, and drops none | approved | features/briefs.md |  |
-| FR-364 | Collect appends the approved answers to the Answers log | approved | features/briefs.md |  |
-| FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | approved | features/lint-cli.md |  |
-| FR-366 | The launcher gives prd publish and prd brief the publish requirements | approved | features/launcher.md |  |
-| FR-367 | The prd-brief command hands the run to briefing-requesters | approved | features/commands.md |  |
+| FR-353 | The brief command line | built | features/briefs.md |  |
+| FR-354 | The brief file's front matter and sections | built | features/briefs.md |  |
+| FR-355 | Every claim carries its IDs, and every cited ID exists | built | features/briefs.md |  |
+| FR-356 | Figures carry their query and time, and questions their marker | built | features/briefs.md |  |
+| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | built | features/briefs.md |  |
+| FR-358 | Check one brief and report what is stale, jargon or unchecked | built | features/briefs.md |  |
+| FR-359 | Scope prints what a brief may say, from every member | built | features/briefs.md |  |
+| FR-360 | A brief's state is the least advanced of what it cites | built | features/briefs.md |  |
+| FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | built | features/briefs.md |  |
+| FR-362 | Render writes one self-contained page for the requester | built | features/briefs.md |  |
+| FR-363 | Collect matches each answer to its question or claim, and drops none | built | features/briefs.md |  |
+| FR-364 | Collect appends the approved answers to the Answers log | built | features/briefs.md |  |
+| FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | built | features/lint-cli.md |  |
+| FR-366 | The launcher gives prd publish and prd brief the publish requirements | built | features/launcher.md |  |
+| FR-367 | The prd-brief command hands the run to briefing-requesters | built | features/commands.md |  |
 
 ## 12. Assumptions index
 
