@@ -84,8 +84,8 @@
 #   DW1  in operations.md lines 5 to 8 become `| Environment | URL | Production | Branch |`, `|---|---|---|---|`,
 #        `| staging | https://orders-staging.example.com | no | release |` and
 #        `| production | https://orders.example.com | yes | main |`; commit `branches`; `git checkout -q -b work`
-#   DL1  create <tmp>/dash and do TP0 with it as the root (its own repository); there, move docs/prd/orders to
-#        docs/prd/dash and change its prd.md frontmatter line `prd: orders` to `prd: dash`; commit `dash`;
+#   DL1  create <tmp>/dash and do TP0 with it as the root (its own repository); then, all in <tmp>/dash, move
+#        docs/prd/orders to docs/prd/dash and change its prd.md frontmatter line `prd: orders` to `prd: dash`; commit `dash`;
 #        `git branch -m main`
 #   DL4  DL1 without its last command (the branch keeps git's default name, not main)
 #   DL2  write texts.links to ORD/links.md; commit `links`
@@ -780,7 +780,7 @@ T-401.2:
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [DP0, "create LOGS and, for each second T from 2 s before to 30 s after now (UTC, written %Y%m%dT%H%M%SZ), an empty file LOGS/<T>-staging.jsonl"]
+    setup: [DP0, "create LOGS and, for each second T from 2 s before to 30 s after now, both included (33 files; UTC, written %Y%m%dT%H%M%SZ), an empty file LOGS/<T>-staging.jsonl"]
     cwd: "<tmp>"
     runs:
     - python DEPLOY run ORD --until staging
@@ -2243,7 +2243,7 @@ T-418.1:
           - "prd-deploy: refused step=1 run=20261110T100000Z-all"
       run_5: {stdout: "", stderr: "prd_deploy: another prd_deploy command is running in this repository\n"}
     effects:
-      - "LOGS holds only NR1's, NR2's and NR3's logs, each unchanged; ORD/operations.md is unchanged; <tmp>/ran.log does not exist"
+      - "LOGS holds no `.jsonl` file but NR1's, NR2's and NR3's logs, each unchanged (HOLD's `.active` is no log); ORD/operations.md is unchanged; <tmp>/ran.log does not exist"
     errors: []
     leaks: none
 
