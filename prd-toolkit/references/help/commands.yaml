@@ -632,16 +632,33 @@ commands:
     what: Writes and checks the PRD's errors.md ledger, so every error is recorded, classed by its owner and closed by a proof.
     when: Whenever something goes wrong; /prd-toolkit:prd-error runs it for you, one subcommand per step.
     usage: prd error new | list | url | propose | confirm | reopen | replay | resolve | check …
-    covers: [prd_error.invocation, prd_error.arguments, prd_error.output, prd_error.lint_findings, prd_error.exit_codes]
+    covers: [prd_error.invocation, prd_error.arguments, prd_error.output, prd_error.encoding, prd_error.lint_findings,
+             prd_error.exit_codes]
     arguments:
+      --title T: For new, the entry's title, on one line. Required.
+      --source S: For new, where the error came from, such as a failing test or a CI run, written on the entry's Detected line after today's date. Required.
+      --touches IDS: For new and propose, the requirements the error touches, comma-separated, each one defined in the PRD, or `-` alone for none.
+      --evidence-file F: For new, a UTF-8 file of the output that shows the error, at most 20 lines and none that opens a code fence, written as the entry's Evidence lines.
       --url ADDRESS: For new, the address where the trouble shows, written on the entry's URL line.
       url: Sets or replaces an entry's URL line, and `-` removes it.
+      --open: For list, only the entries still open.
+      --diagnosis D: For propose, what the run that reproduced the error found, written on the entry's Diagnosis line. Required.
+      --recurrence E-ID: For propose, an earlier entry this error repeats, written on the entry's Recurrence of line.
+      --reply R: For confirm, the owner's reply, quoted on the entry's Confirmed line with today's date.
+      "--t T-ID / --version X.Y.Z / --commit SHA / --run RUN-ID / --not-a-defect WHY": For resolve, the proof that closes the entry. A fix names its regression test case, the PRD version and the fix commit; an environment fix names the deploy run, with or without the test case; and not a defect gives the reason.
     outputs:
       new_id: The new entry's ID.
+      new_entry: What new writes to errors.md, the entry with its title, today's date and source, the class unclassified, and the touches, address and evidence you gave.
+      new_refused: Why new refused, and errors.md is unchanged. Touches mixes `-` with IDs or names an ID the PRD does not define, or the title or the evidence would open a code fence, or the evidence is over 20 lines.
+      new_usage: New needs both --title and --source.
       summary_line: After url, the entry's ID and state, and its class when that differs.
       list_line: One entry, its ID, state and class, the requirements it touches and its title.
       bad_url: The address must start with http:// or https:// and hold no spaces.
       no_entry: &no_entry No entry has that ID.
+      lint_refused: The entry would fail lint, so errors.md was put back as it was. Each line names a finding the write would add. Put quoted output in backticks.
+      not_a_prd: *not_a_prd
+      argparse_error: *argparse_error
+      internal_error: *internal_error
     exit_codes:
       0: The entry was written or listed.
       1: A write was refused, and the line says why.
@@ -679,6 +696,9 @@ commands:
       --explanation X: A plain-words explanation for an owner who has not read the code, written on the entry's Explanation line.
     outputs:
       summary_line: The entry and its proposed class.
+      class_usage: --class is not one of the classes. The line lists them and shows what you gave.
+      empty_diagnosis: Propose needs a --diagnosis that is not empty.
+      refused: Why propose refused, and errors.md is unchanged. There is no such entry, it is confirmed or resolved, the recurrence names no entry, the touches are not valid, or the diagnosis would open a code fence.
       empty_explanation: --explanation was empty.
       fenced_explanation: --explanation would open a code fence in errors.md. Drop the fence or put text before it.
 
@@ -687,9 +707,14 @@ commands:
     what: Records the owner's reply that confirms an entry's class, or corrects it.
     when: When the owner answers in the chat; the decision inbox writes the same line.
     usage: prd error confirm <prd folder> <E-id> --reply <reply> [--class CLASS]
-    covers: [prd_error.confirm_arguments]
+    covers: [prd_error.confirm_invocation, prd_error.confirm_output, prd_error.confirm_arguments]
     arguments:
       --class CLASS: A correction, the class the owner says is right instead of the one proposed.
+    outputs:
+      confirmed_line: What confirm writes, a Confirmed line with today's date and the owner's reply; with --class, the entry's class is set first.
+      summary_line: The entry and its confirmed class.
+      empty_reply: --reply was empty.
+      refused: Why confirm refused, and errors.md is unchanged. There is no such entry, it is resolved, unclassified or already confirmed, or the reply would open a code fence.
 
   - command: error reopen
     stage: errors
@@ -745,6 +770,9 @@ commands:
       --trace: For a code bug fixed by a commit that changes tests only, proven by the toolkit's own trace finding a test that cites a test case that is gone before the commit, and passing on it. Takes --commit and --version.
       --ci-run URL: For an environment or standard entry, the address of a green CI run. Takes --version.
     outputs:
+      run_line_no_t: What an environment fix proven by a deploy run writes when it names no test case, the PRD version and the run.
+      base_usage: The flags of a test-case fix, a deploy-run fix or a not-a-defect resolution were mixed or malformed. The line names the flag, the version, the T-id or the commit that is wrong.
+      base_refused: Why resolve refused, and errors.md is unchanged. There is no such entry, it is resolved or not confirmed, the T-id has no test case or no level, or the reason would open a code fence.
       resolved: The entry is resolved, with its class.
       red_run_line: What a red run writes, the fix commit and the test that ran red.
       fix_line: What a fix with a regression test case writes, the test case, its level, the PRD version and the fix commit.
@@ -770,10 +798,15 @@ commands:
     when: At the end of every error loop, over the range from the commit before it started.
     usage: prd error check <prd folder> <base>..<head>
     covers: [prd_error.check_invocation, prd_error.check_findings, prd_error.check_reopen_findings,
-             prd_error.check_exit_codes]
+             prd_error.check_usage, prd_error.check_exit_codes]
     details:
       check_reopen_findings: Changes to a confirmed entry that check refuses. A Confirmed line was removed or changed without a Reopened line, a Reopened line was changed or added without its Confirmed line, or a code commit cites an entry not yet confirmed.
+      check_usage: The range is not `<base>..<head>`, one end names no commit, or the PRD at the head commit cannot be loaded. The line says which.
     outputs:
+      structure: An entry was changed in a way the ledger forbids, in a commit of the range. It was deleted, renumbered or moved, its Detected line changed, its class changed after it was confirmed, or its Confirmed line changed.
+      code_commit: A commit changes code outside the PRD folder and cites in its Refs an entry that was not confirmed at that commit. Confirm the entry before the fix.
+      resolution: A resolution added in the range is not valid. The entry was not confirmed, its test case is cited by no test or still known-failing, its PRD version or changelog row does not exist, its commit is not on this branch, or its run did not finish or left no log.
+      order: The order of the findings, the structure findings commit by commit from the oldest, then the code-commit findings, then the resolution findings, each line once.
       red_run: A red run added in the range is not valid. Its commit is not on this branch, the PRD has no adoption map, the fix touches an adopted area, or its level is unknown.
       no_form: A resolution is not in any of the known forms.
       ci_run: A CI-run resolution added in the range is not valid. The entry's class, the version or its changelog row do not allow it.
@@ -782,6 +815,7 @@ commands:
     exit_codes:
       0: No finding.
       1: At least one finding. Fix the line each one names.
+      2: The range is malformed, or the PRD at its head commit cannot be loaded. Read the stderr line.
 
   # --- Links --------------------------------------------------------------------------------------------------
 
