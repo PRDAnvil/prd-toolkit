@@ -84,7 +84,8 @@ Acceptance (EARS):
   earlier item's `id`, has neither `value` nor `rows` or has both, or has a `rows` whose `data` holds more than 20
   rows, the rule `brief-front-matter` shall report, at the item's first line, `figure <n>: id must be F and a number`,
   `figure <id>: id repeats figure <n>`, `figure <id>: has neither value nor rows`, `figure <id>: has both value and rows`
-  or `figure <id>: rows holds <k> rows; at most 20`, `<n>` the item's position from 1.
+  or `figure <id>: rows holds <k> rows; at most 20`, `<n>` the item's position from 1. An item whose `id` is not
+  `F` and a number gets the first of these alone: no `figure <id>` finding of this AC or of AC-356.1 names it.
 - AC-354.6 If the body's level-2 headings are not, in order, `## Why`, `## What you'll see`,
   `## How the numbers are decided`, `## Questions for you`, `## What it won't do`, `## How you'll know it's right` and
   `## What happens next`, optionally followed by `## Answers` last, the rule `brief-sections` shall report
@@ -95,7 +96,7 @@ Acceptance (EARS):
   nothing for it, since the Answers section may be absent before the first collect.
 Errors: -
 Edge cases: the optional keys `output` and `figures` are not required; a section may hold the one paragraph `Nothing yet.` → AC-354.6; a heading inside fenced code is not a heading → AC-354.6; findings are lint findings, printed by `prd lint` (FR-365) and by `prd brief check` (FR-358)
-Tests: T-354.1 [integration], T-354.2 [integration], T-354.3 [integration], T-354.4 [integration], T-354.5 [integration], T-354.6 [integration], T-354.7 [integration], T-354.8 [integration], T-354.9 [integration], T-354.10 [integration]  (test-cases/briefs.yaml)
+Tests: T-354.1 [integration], T-354.2 [integration], T-354.3 [integration], T-354.4 [integration], T-354.5 [integration], T-354.6 [integration], T-354.7 [integration], T-354.8 [integration], T-354.9 [integration], T-354.10 [integration], T-354.11 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-355 Every claim carries its IDs, and every cited ID exists
@@ -128,7 +129,8 @@ Status: approved
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
   8601 date and time (`2026-12-05T15:20:00Z`), the rule `brief-figure` shall report, at the item's first line,
-  `figure <id>: missing sql`, `figure <id>: missing as-of` or `figure <id>: as-of '<value>' is not an ISO 8601 date and time`.
+  `figure <id>: missing sql`, `figure <id>: missing as-of` or `figure <id>: as-of '<value>' is not an ISO 8601 date and time`,
+  for an item whose `id` is `F` and a number; an item with any other `id` gets AC-354.5's `id must be F and a number` alone.
 - AC-356.2 If the body outside the section `## Answers` holds a figure reference `{{F<n>}}` that names no
   `figures` item, the rule `brief-figure` shall report `{{F<n>}} names no figure` at that line.
 - AC-356.3 If a level-3 heading in the section `## Questions for you` is not `### Q<n> <title>`, repeats an earlier

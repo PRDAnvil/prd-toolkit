@@ -349,6 +349,28 @@ T-354.10:
     errors: []
     leaks: none
 
+T-354.11:
+  ac: AC-354.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 9:   - id: X1", "L 11:     note: none", "L 12:     query: SELECT 1"]
+    note: "the first figure's id is X1 and it has neither value nor rows and no sql; the references to F1 on lines 35 and 53 name no figure"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:9: brief-front-matter: figure 1: id must be F and a number",
+        "R:35: brief-figure: %LB%F1%RB% names no figure",
+        "R:53: brief-question: question Q2: figures=F1 names no figure"]
+    effects: []
+    errors: []
+    leaks: none
+
 T-355.1:
   ac: AC-355.1
   level: integration
