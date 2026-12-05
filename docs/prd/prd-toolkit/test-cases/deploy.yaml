@@ -27,11 +27,12 @@
 #   a record's stdout or stderr written `<text>` is exactly that value, with no newline after it unless the text
 #   shows `\n`; an ISO 8601 UTC time a record holds is written with the offset `+00:00`, never `Z`.
 #   A run with `background: true` starts and the case goes on once its `until` condition holds (polled every
-#   0.1 s for at most 15 s; the test ends as an error when it does not hold); `kill: run_k` sends SIGKILL to
+#   0.1 s for at most 15 s; a run is part of the test body, not its steps, so the test fails when it does not
+#   hold); `kill: run_k` sends SIGKILL to
 #   that process alone and waits for it to exit. HOLD(<path>) starts the helper
 #   `python -c "import fcntl, sys, time; f = open(sys.argv[1], 'a+'); fcntl.flock(f, fcntl.LOCK_EX); print('held', flush=True); time.sleep(60)" <path>`
-#   after creating <path>'s folder, and waits at most 15 s for its line `held` (the test ends as an error when it does
-#   not come); the test kills it after the case's last run.
+#   after creating <path>'s folder, and waits at most 15 s for its line `held` (HOLD is a setup step, so the test ends as
+#   an error when the line does not come); the test kills it after the case's last run.
 #
 # Steps of this area:
 #   DP0  TP0; write texts.operations to ORD/operations.md, texts.testing to ORD/testing.md, texts.step_py to
@@ -1335,7 +1336,7 @@ T-408.1:
         exit: 0
         stdout_exact_lines: ["confirmed: step 3, 4 run=<RUN>"]
     effects:
-      - "LOG(<RUN>)'s last two records are {kind: confirm, step: 3, reply: `deploy production`, at} with no key ahead, then {kind: confirm, step: 4, reply: `backup ok`, at, ahead: true}"
+      - "LOG(<RUN>)'s last two records are {kind: confirm, step: 3, reply: `deploy production`, at} and {kind: confirm, step: 4, reply: `backup ok`, at, ahead: true}, each with exactly the keys listed"
     errors: []
     leaks: none
 
