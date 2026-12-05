@@ -481,7 +481,7 @@ T-305.1:
   input: {read: REF(prd-format.md)}
   expect:
     output:
-      lines_in_order: ['## Folder', '## Tasks', '## prd.md frontmatter', '## prd.md sections', '## Target profiles', '## Language tables', '## Lint output', '## Requirement blocks', '## Test cases', '## Judged cases', '## links.md', '## practices.md', '## testing.md', '## operations.md', '## errors.md', '## Contract YAML shapes', '## Not parsed']
+      lines_in_order: ['## Folder', '## Tasks', '## prd.md frontmatter', '## prd.md sections', '## Target profiles', '## Language tables', '## Lint output', '## Requirement blocks', '## Test cases', '## Judged cases', '## links.md', '## practices.md', '## briefs/', '## testing.md', '## operations.md', '## errors.md', '## Contract YAML shapes', '## Not parsed']
     effects: []
     errors: []
     leaks: none
@@ -497,6 +497,22 @@ T-305.2:
     output:
       prefix_block: ['| `prd` |', '| `version` |', '| `status` |', '| `owner` |', '| `updated` |', '| `sql-dialect` |', '| `language` |', '| `format` |']
       holds_flat: [this toolkit reads format 1]
+    effects: []
+    errors: []
+    leaks: none
+T-305.3:
+  ac: AC-305.3
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      lines_in_order: ['## briefs/', '## testing.md']
+      holds_flat: ['briefs/<scope>.md', '`brief`', '`title`', '`requester`', '`state`', '`made-from`', '`rev`', '`output`', '`figures`', '<!-- ids:', '<!-- q: open', '<!-- q: noticed evidence=', '<!-- pack: <pack> area=<area> -->', '<!-- /pack -->', '<prd>:<ID>', '`proposed`', '`in-development`', '`live`', brief-front-matter, brief-sections, brief-claim-unmarked, brief-id-unknown, brief-figure, brief-question, brief-pack-block]
+      holds_flat_in_order: ['## Why', "## What you'll see", '## How the numbers are decided', '## Questions for you', "## What it won't do", "## How you'll know it's right", '## What happens next', '## Answers']
     effects: []
     errors: []
     leaks: none

@@ -211,13 +211,20 @@ Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
   Tasks, prd.md frontmatter, prd.md sections, Target profiles, Language tables, Lint output, Requirement blocks, Test
-  cases, Judged cases, links.md, practices.md, testing.md, operations.md, errors.md, Contract YAML shapes, Not parsed.
+  cases, Judged cases, links.md, practices.md, briefs/, testing.md, operations.md, errors.md, Contract YAML shapes, Not
+  parsed.
 - AC-305.2 The file prd-format.md shall hold consecutive table rows for the frontmatter keys `prd`, `version`,
   `status`, `owner`, `updated`, `sql-dialect`, `language` and `format`, in that order, and shall state
   `this toolkit reads format 1`.
+- AC-305.3 The section `briefs/` of prd-format.md shall state the location `briefs/<scope>.md`; the front matter
+  keys `brief`, `title`, `requester`, `state`, `made-from`, `rev`, `output` and `figures`; the seven section headings
+  that AC-354.6 names (features/briefs.md) and `## Answers`, in order; the marker forms `<!-- ids: … -->`,
+  `<!-- q: open … -->`, `<!-- q: noticed evidence="…" figures=… -->`, `<!-- pack: <pack> area=<area> -->` and
+  `<!-- /pack -->`; the form `<prd>:<ID>` for another member's ID; the states `proposed`, `in-development` and `live`
+  and when each holds; and the names of the seven `brief-*` rules.
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration]  (test-cases/prd-grammar.yaml)
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration]  (test-cases/prd-grammar.yaml)
 Traces: `code:prd-toolkit/references/prd-format.md`; FR-296
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts

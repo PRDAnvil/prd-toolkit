@@ -1,0 +1,254 @@
+# Texts the briefs Setup steps write (test-cases/briefs.yaml header), one key per text, read with yaml.safe_load.
+# Kept under contracts/fixtures/ because lint reads a brief file, a marker or a template slot anywhere else.
+#
+# brief_reports: a good area brief for the area `reports` of the orders PRD (fixture status-next/base). Its lines,
+#   which the cases cite by number: 2 brief, 4 requester, 5 state, 6 made-from, 7 rev, 9 figure F1 (11 value, 12 sql,
+#   13 as-of, 14 source), 15 figure F2 (17 rows, 19 data, 22 sql, 23 as-of), 24 the closing ---, 26 ## Why,
+#   28 a paragraph, 30 ## What you'll see, 32 a paragraph citing FR-005 and AC-005.1, 34 and 35 list items citing
+#   FR-006 (35 references {{F1}}), 37 the figure paragraph {{F2}}, 39 ## How the numbers are decided, 41 a table
+#   header, 42 its separator, 43 a row citing AC-006.1, 45 ## Questions for you, 47 ### Q1, 48 its open marker for
+#   AC-005.1, 50 its paragraph, 52 ### Q2, 53 its noticed marker, 55 its paragraph, 57 ## What it won't do, 59 a
+#   paragraph citing FR-007, 61 ## How you'll know it's right, 63 Nothing yet., 65 ## What happens next, 67 a
+#   paragraph, 69 ## Answers, 71 one answer line; 71 lines, each ending in a newline.
+brief_reports: |
+  ---
+  brief: reports
+  title: "Monthly report — what you'll get"
+  requester: Dana
+  state: in-development
+  made-from: {orders: 1.0.0}
+  rev: 1
+  figures:
+    - id: F1
+      label: Orders in November 2026
+      value: 1234
+      sql: SELECT COUNT(*) FROM orders WHERE month = '2026-11'
+      as-of: 2026-12-05T15:20:00Z
+      source: development data
+    - id: F2
+      label: Orders by store
+      rows:
+        columns: [Store, Orders]
+        data: [["North", 600], ["South", 400]]
+        more: {rows: 3, total: 234}
+        total: 1234
+      sql: SELECT store, COUNT(*) FROM orders GROUP BY store
+      as-of: 2026-12-05T15:20:00Z
+  ---
+
+  ## Why
+
+  Dana wants each month's orders on one page.
+
+  ## What you'll see
+
+  One line per order of the month you ask for. <!-- ids: FR-005, AC-005.1 -->
+
+  - The report ends with the month's total. <!-- ids: FR-006 -->
+  - Last month held {{F1}} orders. <!-- ids: FR-006 -->
+
+  {{F2}}
+
+  ## How the numbers are decided
+
+  | Number | How |
+  |---|---|
+  | Total | every order of the month <!-- ids: AC-006.1 --> |
+
+  ## Questions for you
+
+  ### Q1 Which month comes first?
+  <!-- q: open AC-005.1 -->
+
+  Should the first report cover October?
+
+  ### Q2 Some stores report late
+  <!-- q: noticed evidence="src/report.py:10-20" figures=F1 -->
+
+  Two stores send their orders a week late.
+
+  ## What it won't do
+
+  A month with no orders prints nothing. <!-- ids: FR-007 -->
+
+  ## How you'll know it's right
+
+  Nothing yet.
+
+  ## What happens next
+
+  We build it once you answer the questions.
+
+  ## Answers
+
+  - Q1, Dana, 2026-12-08 (conversation): "Start in October." → confirmed, no change
+
+# brief_cs: a good change-set brief CS-007 for the orders PRD of <tmp>/up, whose record (record_cs007) names the
+#   members orders and billing. Lines: 2 brief, 5 state, 6 made-from, 8 the closing ---, 16 a paragraph citing FR-006,
+#   18 a paragraph citing billing:FR-001 and billing:AC-001.1; 38 lines.
+brief_cs: |
+  ---
+  brief: CS-007
+  title: "Billed monthly report — what you'll get"
+  requester: Dana
+  state: in-development
+  made-from: {orders: 1.0.0, billing: 1.0.0}
+  rev: 1
+  ---
+
+  ## Why
+
+  Dana wants the monthly report billed.
+
+  ## What you'll see
+
+  The report ends with the month's total. <!-- ids: FR-006 -->
+
+  A file with no header is refused. <!-- ids: billing:FR-001, billing:AC-001.1 -->
+
+  ## How the numbers are decided
+
+  Nothing yet.
+
+  ## Questions for you
+
+  Nothing yet.
+
+  ## What it won't do
+
+  Nothing yet.
+
+  ## How you'll know it's right
+
+  Nothing yet.
+
+  ## What happens next
+
+  Nothing yet.
+
+# record_cs007: the change-set record changes/CS-007.md of the orders PRD of <tmp>/up: member 1 orders at `.` with the
+#   IDs FR-006, member 2 billing at `../down` with the IDs FR-001.
+record_cs007: |
+  # CS-007 Bill the monthly report
+
+  Started: 2026-12-01 in orders
+  Status: proposed
+
+  | Order | PRD | Location | Branch | Version | IDs | Waits for | Target | State |
+  |---|---|---|---|---|---|---|---|---|
+  | 1 | orders | `.` | cs-007-bill-the-monthly-report | 1.0.0 → 1.1.0 | FR-006 | — | verified | proposed |
+  | 2 | billing | `../down` | cs-007-bill-the-monthly-report | 1.0.0 → 1.1.0 | FR-001 | orders verified | verified | proposed |
+
+  ## Log
+
+  - 2026-12-01 started
+
+# pack_drawn: the manifest of the pack drawn 1.0.0, whose vocabulary holds the one word `tile` and whose brief key
+#   names a guide and the stub renderer render_drawn.
+pack_drawn: |
+  pack: drawn
+  version: 1.0.0
+  toolkit: ">=0.8.0,<0.9"
+  description: A pack whose renderer draws a stub page.
+  vocabulary: [tile]
+  brief:
+    guide: brief.md
+    render: "python3 ${PACK}/render.py"
+
+# pack_plain: the manifest of the pack plain 1.0.0, whose brief key names a guide and no renderer.
+pack_plain: |
+  pack: plain
+  version: 1.0.0
+  toolkit: ">=0.8.0,<0.9"
+  description: A pack with a brief guide and no renderer.
+  brief:
+    guide: brief.md
+
+# pack_bare: the manifest of the pack bare 1.0.0, which has no brief key.
+pack_bare: |
+  pack: bare
+  version: 1.0.0
+  toolkit: ">=0.8.0,<0.9"
+  description: A pack with no brief key.
+
+# guide: the guide file brief.md of the packs drawn and plain.
+guide: |
+  # Briefing on this platform
+
+  Describe each report line in the requester's words. Figures come from aggregate queries only.
+
+# render_drawn: the stub renderer, a Python 3 program. When BRIEF_STUB_LOG is set it writes that file as one JSON
+#   object, {"cwd": <its working directory>, "argv": <its arguments after the program>, "figures": <the JSON its
+#   --figures file holds, or null>}. Then, by BRIEF_STUB: unset or empty, it prints `ok`'s object and exits 0; `empty`
+#   prints nothing and exits 1; `fail` prints `stub broke` on stderr and exits 2; `notjson` prints `hello` and exits 0;
+#   `svg-href` prints an object whose one block is an svg holding <image href="https://example.com/x.png"/> and exits 0.
+#   `ok`'s object: four blocks, an svg `Layout`, a table `Filters` (Filter, Starts as; one row Month, last month), a
+#   placeholder table `Detail` (Order, Store; one row 100000001, Example Store) and a markdown block `Total: {{F1}}`,
+#   and one figure slot {target: total, shape: value, note: the month's total}.
+render_drawn: |
+  import json, os, sys
+  args = sys.argv[1:]
+  figures = None
+  if "--figures" in args:
+      with open(args[args.index("--figures") + 1], encoding="utf-8") as f:
+          figures = json.load(f)
+  log = os.environ.get("BRIEF_STUB_LOG")
+  if log:
+      with open(log, "w", encoding="utf-8") as f:
+          json.dump({"cwd": os.getcwd(), "argv": args, "figures": figures}, f)
+  mode = os.environ.get("BRIEF_STUB", "")
+  svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>'
+  if mode == "empty":
+      sys.exit(1)
+  if mode == "fail":
+      print("stub broke", file=sys.stderr)
+      sys.exit(2)
+  if mode == "notjson":
+      print("hello")
+      sys.exit(0)
+  if mode == "svg-href":
+      bad = '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/x.png"/></svg>'
+      print(json.dumps({"blocks": [{"kind": "svg", "title": "Layout", "svg": bad}], "figure_slots": []}))
+      sys.exit(0)
+  print(json.dumps({
+      "blocks": [
+          {"kind": "svg", "title": "Layout", "svg": svg},
+          {"kind": "table", "title": "Filters", "columns": ["Filter", "Starts as"], "rows": [["Month", "last month"]]},
+          {"kind": "table", "title": "Detail", "columns": ["Order", "Store"], "rows": [["100000001", "Example Store"]],
+           "placeholder": True},
+          {"kind": "markdown", "markdown": "Total: {{F1}}"},
+      ],
+      "figure_slots": [{"target": "total", "shape": "value", "note": "the month's total"}],
+  }))
+
+# answers: the answers file of the collect cases, seven answers in this order: 1 on question Q1; 2 a quote of line 34's
+#   list item, its white space changed; 3 a quote no paragraph holds; 4 no anchor; 5 on a question Q9 the brief does
+#   not hold; 6 a quote of Q2's paragraph (line 55); 7 a quote of the Answers line (line 71).
+answers: |
+  [
+    {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Start in February; older rows are noise.", "anchor": {"question": "Q1"}},
+    {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Keep the total.", "anchor": {"quote": "ends   with\nthe month's total"}},
+    {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Can it go out weekly?", "anchor": {"quote": "a weekly digest"}},
+    {"who": "Lee", "when": "2026-12-09", "via": "email", "text": "Looks right to me — thanks.", "anchor": null},
+    {"who": "Dana", "when": "2026-12-08", "via": "conversation", "text": "Not sure.", "anchor": {"question": "Q9"}},
+    {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Only North is late.", "anchor": {"quote": "send their orders a week late"}},
+    {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Yes.", "anchor": {"quote": "Start in October."}}
+  ]
+
+# worklist: a worklist for the brief reports with an outcome on each item: 1 question Q1, 2 claim with the IDs FR-006,
+#   3 unanchored, 4 claim with no IDs.
+worklist: |
+  {"interface": 1, "kind": "brief-worklist", "brief": "reports", "items": [
+    {"n": 1, "who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Start in \"February\"; older rows are noise.", "anchor": "question", "question": "Q1", "ids": ["AC-005.1"], "outcome": "CS-008 changes AC-005.1"},
+    {"n": 2, "who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Keep the total.", "anchor": "claim", "question": null, "ids": ["FR-006"], "outcome": "confirmed, no change"},
+    {"n": 3, "who": "Lee", "when": "2026-12-09", "via": "email", "text": "Looks right to me — thanks.", "anchor": "unanchored", "question": null, "ids": [], "outcome": "follow-up"},
+    {"n": 4, "who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Fine.", "anchor": "claim", "question": null, "ids": [], "outcome": "confirmed, no change"}
+  ]}
+
+# Tokens the cases write in place of texts lint would read anywhere else in the PRD folder: %LB% and %RB% stand for
+# lb and rb (two left and two right braces), %NC% for nc (the opening of a clarification marker) and %AS% for as (the
+# opening of an assumption marker).
+lb: "{{"
+rb: "}}"
+nc: "[NEEDS CLARIFICATION"
+as: "[ASSUMPTION"

@@ -78,6 +78,53 @@ prd_publish:
     missing_package: "stderr: prd_publish: missing Python package '<package>'. Run with: uv run --script prd_publish.py …, or: pip install pyyaml sqlglot openapi-spec-validator markdown-it-py (FR-010)"
   exit_codes:
     2: "missing dependency (FR-010)"
+prd_brief:
+  # The briefs area: a brief's grammar, its seven lint rules and the four subcommands. Plugin only (FR-119).
+  invocation: "uv run --script prd-toolkit/scripts/prd_brief.py <subcommand> <arguments>; through the plugin's launcher, prd brief <subcommand> <arguments>"
+  arguments:
+    "scope <prd_dir> <scope>": "print what a brief of <scope>, an area or CS-nnn, may say, and rewrite an existing brief's state, made-from and pack blocks (FR-359, FR-360, FR-361)"
+    "check <brief>": "lint one brief file and report stale, unchecked and jargon lines (FR-358)"
+    "render <brief> --out <path>": "write the brief as one HTML page outside the PRD folder (FR-362)"
+    "collect <brief> --answers <file> | --append <worklist>": "match answers to the brief, or append an approved worklist to its Answers section (FR-363, FR-364)"
+    "-h, --help": "print the help to stdout (FR-353)"
+  encoding: "stdout and stderr are UTF-8 whatever the locale (FR-353)"
+  output:
+    usage: "stderr: argparse's usage line and prd_brief.py: error: <message> (FR-353)"
+    not_a_brief: "stderr: prd_brief: <brief>: not a brief file; a brief is briefs/<name>.md in a PRD folder (FR-353)"
+    internal_error: "stderr: prd_brief: internal error: <exception type>: <message> (FR-353)"
+    finding: "stdout, check and render: <brief>:<line>: <rule>: <message>, sorted by line and then rule (FR-358, FR-362)"
+    stale: "stdout, check: stale: <cited IDs joined by , > (FR-358)"
+    unchecked: "stdout, check: unchecked: <cited ID> (member checkout not found) (FR-358)"
+    jargon: "stdout, check: jargon: <word> at <line> (FR-358)"
+    scope: 'stdout, scope: one line, {"interface": 1, "kind": "brief-scope", "scope", "brief", "exists", "state", "made-from", "members"} (FR-359)'
+    scope_member: 'each member: {"prd", "dir", "version", "area", "pack": {"name", "version", "source", "guide", "render"}, "blocks", "glossary", "questions", "cited"}, and "renderer": {"blocks", "figure_slots"} when its pack gives brief.render (FR-359, FR-361)'
+    states: [proposed, in-development, live]
+    no_prd: "stderr: prd_brief: scope: <prd_dir>: no prd.md (FR-359)"
+    no_area: "stderr: prd_brief: scope: no area '<scope>' in <slug> (FR-359)"
+    no_record: "stderr: prd_brief: scope: no change-set record changes/<scope>.md in <slug> (FR-359)"
+    member_not_found: "stderr: prd_brief: scope: member <prd> not found at <its PRD folder, absolute and resolved> (FR-359)"
+    renderer_failed: "stderr: prd_brief: scope: pack <pack> renderer failed for area <area>: exit <code> | not a JSON object with blocks and figure_slots | svg block <n> is not self-contained: <reason> (FR-361)"
+    refused_out: "stderr: refused: --out is inside the PRD folder (FR-362)"
+    wrote: "stdout, render: wrote <path> (FR-362)"
+    worklist: 'stdout, collect --answers: one line, {"interface": 1, "kind": "brief-worklist", "brief", "items": [{"n", "who", "when", "via", "text", "anchor", "question", "ids"}]} (FR-363)'
+    anchors: [question, claim, unanchored]
+    answers_error: "stderr: prd_brief: collect: <file>: cannot read | not JSON | not a list | answer <n> needs who, when, via and text as strings (FR-363)"
+    answers_line: "the brief's ## Answers: - <where>, <who>, <when> (<via>): <text as JSON> → <outcome> (FR-364)"
+    appended: "stdout, collect --append: appended <k> answers to <brief> (FR-364)"
+    worklist_error: "stderr: prd_brief: collect: <worklist>: cannot read | not a worklist | the worklist is for <brief>, not <scope> | item <n> has no outcome (FR-364)"
+    collect_options: "stderr: prd_brief: collect needs exactly one of --answers or --append (FR-364)"
+  rules:
+    brief-front-matter: "front matter, its keys and its figures (FR-354)"
+    brief-sections: "the seven sections, in order, and Answers last (FR-354)"
+    brief-claim-unmarked: "a claim with no ids marker (FR-355)"
+    brief-id-unknown: "a cited ID no member holds, removed, malformed or of a non-member (FR-355)"
+    brief-figure: "a figure's sql and as-of, and a reference to no figure (FR-356)"
+    brief-question: "a question's heading and marker (FR-356)"
+    brief-pack-block: "pack blocks and self-contained SVGs (FR-357)"
+  exit_codes:
+    0: "scope, a check or render with no finding, collect (FR-358, FR-362)"
+    1: "a finding in check or render, or render refused (FR-358, FR-362)"
+    2: "a usage error, not a brief file, a scope, renderer or collect error, or an internal error (FR-353)"
 prd_status:
   invocation: "uv run --script prd-toolkit/scripts/prd_status.py [--json] [--interface] [prd_dir]; through the launcher, prd status"
   arguments:
@@ -662,18 +709,18 @@ prd_hooks:
 prd_dispatch:
   # The dispatcher the launcher runs (FR-069); hooks-install, FR-119 and FR-120.
   invocation: "python prd-toolkit/scripts/prd_dispatch.py <command> [arguments] | -h | --help | --version; through the launcher, prd <command> [arguments]"
-  commands: [block, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd]
+  commands: [block, brief, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd]
   script: "prd_<command with - written as _>.py beside the dispatcher (FR-119)"
-  plugin_only: [publish]
+  plugin_only: [brief, publish]
   output:
     help: "stdout: usage: prd <command> [arguments], then <name padded to the longest present name>  <first docstring line> per command whose script is present, in name order (FR-120)"
     version: "stdout: VERSION beside the dispatcher, trimmed, else the plugin.json version of its parent folder (FR-120)"
     unknown: "stderr: prd: unknown command '<command>' / commands: <names joined by , > (FR-119)"
     missing_script: "stderr: prd: <script> is not in <folder>; run prd_hooks.py install (FR-119)"
-    plugin_only: "stderr: prd: publish runs from the plugin, not from a vendored copy (FR-119)"
+    plugin_only: "stderr: prd: <command> runs from the plugin, not from a vendored copy, for the command brief or publish (FR-119)"
   exit_codes:
     0: "help or version printed"
-    2: "unknown command, missing script, or publish in a vendored copy"
+    2: "unknown command, missing script, or brief or publish in a vendored copy"
     other: "the script's own exit code (FR-119)"
 eval_scaffolds:
   # The start states the deploy and review eval cases build (eval-scaffolds, FR-073); not shipped behaviour of a prd command.
@@ -711,7 +758,7 @@ prd_launcher:
   # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069).
   invocation: "prd-toolkit/scripts/prd <command> [arguments], or .prd-toolkit/prd <command> [arguments]; prd --version prints the toolkit's version"
   find: "first: uv python find --system \">=3.11\", its stderr not shown (FR-069)"
-  run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments] (FR-069)"
+  run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
   output:
     no_uv: "stderr: prd: uv is not on PATH; install uv"
   exit_codes:

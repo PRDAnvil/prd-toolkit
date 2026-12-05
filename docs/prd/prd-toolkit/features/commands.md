@@ -6,11 +6,11 @@ Each file in `prd-toolkit/commands/` is a Claude Code slash command, `/prd-toolk
 and a short body of instructions that hands the run to a skill or a script. The requirements of this area state what
 each file instructs the agent to do; what the skill or script then does belongs to its own area.
 
-### FR-281 The commands folder holds twelve command files of one shape
+### FR-281 The commands folder holds thirteen command files of one shape
 Status: live (since 14.1.0)
 Source: prd-toolkit/commands/prd-adopt.md:2 @2b082aa
 Acceptance (EARS):
-- AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly twelve tracked files: `prd-adopt.md`, `prd-build.md`,
+- AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly thirteen tracked files: `prd-adopt.md`, `prd-brief.md`, `prd-build.md`,
   `prd-change-set.md`, `prd-change.md`, `prd-context.md`, `prd-deploy.md`, `prd-error.md`, `prd-new.md`, `prd-pack.md`,
   `prd-practices.md`, `prd-publish.md` and `prd-status.md`.
 - AC-281.2 The command files shall each start with a line `---`, then exactly one frontmatter line, `description: ` and its
@@ -305,3 +305,19 @@ Errors: -
 Edge cases: -
 Tests: T-294.1 [integration], T-294.2 [integration], T-294.3 [integration], T-294.4 [integration]  (test-cases/commands.yaml)
 Traces: `code:prd-toolkit/commands/prd-pack.md`; `cli:prd_pack`
+
+### FR-367 The prd-brief command hands the run to briefing-requesters
+Status: approved
+Acceptance (EARS):
+- AC-367.1 The prd-brief command file's body's first line shall name the arguments as
+  `<area | CS-nnn> --for <requester> | --collect <scope>` before `$ARGUMENTS`.
+- AC-367.2 When the prd-brief command runs, its first step shall tell the agent to invoke the
+  prd-toolkit:briefing-requesters skill first and follow it exactly, with `$ARGUMENTS` as the area or change set to
+  brief and the requester, or `--collect` and the scope whose answers to collect, and to read nothing and run nothing
+  before it.
+- AC-367.3 When the prd-brief command runs, its instructions shall say that the agent never shares the brief or its
+  page, which the owner shares, and never edits the PRD from an answer without the owner's yes.
+Errors: -
+Edge cases: the command holds no `${CLAUDE_PLUGIN_ROOT}` path (the skill names the script); the skill is written outside this PRD (its adoption row is `not started`)
+Tests: T-367.1 [integration], T-367.2 [integration], T-367.3 [integration]  (test-cases/commands.yaml)
+Traces: `code:prd-toolkit/commands/prd-brief.md`; `cli:prd_brief`
