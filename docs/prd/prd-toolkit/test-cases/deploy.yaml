@@ -23,11 +23,15 @@
 #   LOG(<id>) is the list of JSON objects of LOGS/<id>.jsonl, one per line; RAN is the list of lines of
 #   <tmp>/ran.log (empty when the file does not exist).
 #   ROW(<env>) is the line `| <env> | 1.0.0 | <H7> | <D> | <RUN> |`.
+#   A step that names a line by number and no file ("line 14 becomes …") edits ORD/operations.md. In an effect,
+#   a record's stdout or stderr written `<text>` is exactly that value, with no newline after it unless the text
+#   shows `\n`; an ISO 8601 UTC time a record holds is written with the offset `+00:00`, never `Z`.
 #   A run with `background: true` starts and the case goes on once its `until` condition holds (polled every
 #   0.1 s for at most 15 s; the test ends as an error when it does not hold); `kill: run_k` sends SIGKILL to
 #   that process alone and waits for it to exit. HOLD(<path>) starts the helper
 #   `python -c "import fcntl, sys, time; f = open(sys.argv[1], 'a+'); fcntl.flock(f, fcntl.LOCK_EX); print('held', flush=True); time.sleep(60)" <path>`
-#   after creating <path>'s folder, and waits for its line `held`; the test kills it after the case's last run.
+#   after creating <path>'s folder, and waits at most 15 s for its line `held` (the test ends as an error when it does
+#   not come); the test kills it after the case's last run.
 #
 # Steps of this area:
 #   DP0  TP0; write texts.operations to ORD/operations.md, texts.testing to ORD/testing.md, texts.step_py to
@@ -62,7 +66,7 @@
 #   DT2  in operations.md line 17 becomes `   Run: tests system, smoke`; in testing.md line 10 becomes
 #        `| system | `python3 tools/step.py fail 6` | staging | deploy | 5 |`; commit `system fails`
 #   DT3  in operations.md line 17 becomes `   Run: tests system, smoke`; commit `two levels`
-#   DT4  DT3's edit; in testing.md line 11 becomes `| smoke | `python3 tools/step.py slow` | staging | deploy | |`;
+#   DT4  DT3's edit of line 17, without its commit; in testing.md line 11 becomes `| smoke | `python3 tools/step.py slow` | staging | deploy | |`;
 #        commit `slow smoke`
 #   DG1  in ORD/features/import.md line 22 becomes
 #        `Tests: T-003.1 [integration], T-003.2 [system]  (test-cases/import.yaml)`; append texts.case_t0032 to
@@ -94,7 +98,8 @@
 #   DLV  in ORD/features/import.md the line `Status: verified` under FR-002 and the one under FR-003 each become
 #        `Status: live (since 1.0.0)`; in ORD/prd.md the Status cells of the FR-002 and FR-003 §11 rows become `live`
 #   DE(N, C)  in ORD/errors.md line 3 (the placeholder line of FR-301) is replaced by the seven lines of
-#        texts.failure_entry with <RUN>, <N> and <CLASS> replaced by the run id, N and C, and <today> by the date
+#        texts.failure_entry with <RUN>, <N> and <CLASS> replaced by the run id, N and C, and <today> by the test's current UTC date,
+#        written YYYY-MM-DD
 #   DE2(N, C)  DE(N, C) with <RUN> replaced by the run id followed by `-2`, an id that holds the run's id
 #   DC[rows]  append to ORD/operations.md the lines ``, `## Deployed`, ``,
 #        `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|` and each row given (DC[]
@@ -662,7 +667,7 @@ T-399.4:
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
   known-failing: E-123
-  symptom: "the first stdout line starts `run: `, and no stdout line names consumer dash"
+  symptom: "the first stdout line starts `run: `, and no stdout line contains `consumer dash`"
   input:
     setup: [DP0, DL4, DL2]
     cwd: "<tmp>"
@@ -750,10 +755,10 @@ T-401.1:
       run_1: {exit: 0}
       run_2: {exit: 3}
       relations:
-        - "run_1's <RUN> fully matches `\\d{8}T\\d{6}Z-staging`, and its time, read as UTC, lies between the moments run_1 started and ended"
+        - "run_1's <RUN> fully matches `\\d{8}T\\d{6}Z-staging`, and its time, read as UTC, lies between run_1's start time cut to the whole second and its end time"
         - "run_2's <RUN> fully matches `\\d{8}T\\d{6}Z-production(-\\d+)?`"
     effects:
-      - "LOGS/<RUN>.jsonl exists for the <RUN> of each run, and its first line was written before the first step's start record"
+      - "LOGS/<RUN>.jsonl exists for the <RUN> of each run, and its first line, the header, comes before every start record in the file"
     errors: []
     leaks: none
 
@@ -1030,7 +1035,7 @@ T-403.2:
           - "prd-deploy: failed step=2 run=<RUN>"
     effects:
       - "no line of RAN starts `ok smoke-tests`"
-      - "LOG(<RUN>) holds one step record of step 2, level `system`, exit 6, result `fail`, and no start record with level `smoke`"
+      - "LOG(<RUN>) holds exactly one step record of step 2, level `system`, exit 6, result `fail`, and no start record with level `smoke`"
     errors: []
     leaks: none
 
@@ -1072,7 +1077,7 @@ T-404.2:
     cwd: "<tmp>"
     runs:
     - python DEPLOY run ORD --until staging --timeout 1
-    note: "the slow tool starts a child in its own process group that writes late.txt after 3 s; the case waits 5 s after the run"
+    note: "the slow tool starts a child that writes late.txt after 3 s and starts no session or process group of its own, so it is in the command's process group; the case waits 5 s after the run"
   expect:
     output:
       run_1:
@@ -1384,7 +1389,7 @@ T-409.1:
       run_3: {exit: 0}
       run_4: {exit: 2, stdout: "", stderr: "prd_deploy: step 3 already has a confirm record\n"}
     effects:
-      - "LOG(<RUN>) holds exactly one confirm record, run_3's"
+      - "LOG(<RUN>) holds exactly one confirm record: step 3, reply `deploy production`, the one run_3 wrote"
     errors: []
     leaks: none
 
@@ -2029,6 +2034,7 @@ T-416.3:
     - {background: true, command: "python DEPLOY run ORD", until: "LOG(<RUN>) holds a start record with step 2 and level smoke"}
     - {kill: run_1}
     - python DEPLOY recover ORD --run <RUN> --step 2 --reply "smoke checked"
+    note: "killing run_1 alone leaves the smoke level's slow tool running for up to 30 s, and it may write <tmp>/late.txt; the test leaves it, since no expectation reads late.txt and <tmp> is discarded"
   expect:
     output:
       run_3:
@@ -2362,7 +2368,7 @@ T-420.1:
       relations:
         - "<ID> fully matches `\\d{8}T\\d{6}Z-staging(-\\d+)?`"
     effects:
-      - "LOG(<ID>) is two records: {kind: header, by: hand, run: <ID>, head: <H>, commit: <H>, prd: docs/prd/orders, runbook (the AC-401.3 digest), version: 1.0.0, until: staging, started} and {kind: hand, env: staging, commit: <H>, reply: `staging deployed by hand`, at}"
+      - "LOG(<ID>) is exactly two records, each with exactly the keys listed: {kind: header, by: hand, run: <ID>, head: <H>, commit: <H>, prd: docs/prd/orders, runbook, version: 1.0.0, until: staging, started} and {kind: hand, env: staging, commit: <H>, reply: `staging deployed by hand`, at}; runbook is the AC-401.3 digest of ORD/operations.md and ORD/testing.md as DP0 left them, and started and at are one ISO 8601 time with a UTC offset of +00:00"
       - "<tmp>/ran.log does not exist; `git status --porcelain` names only ORD/operations.md"
     errors: []
     leaks: none

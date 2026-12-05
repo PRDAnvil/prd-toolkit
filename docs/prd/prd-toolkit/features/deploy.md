@@ -148,7 +148,7 @@ Source: prd-toolkit/scripts/prd_deploy.py:186 @51d1cd73
 Acceptance (EARS):
 - AC-401.1 When pre-flight keeps no reason, the deploy command shall take the run id
   `<UTC time as %Y%m%dT%H%M%SZ>-<until>`, `all` standing for a missing `--until`, create the log
-  `<git common dir>/prd-toolkit/deploys/<id>.jsonl`, and print `run: <id>` on stdout before any step.
+  `<git common dir>/prd-toolkit/deploys/<id>.jsonl`, and print `run: <id>` on stdout, flushed, before any step starts.
 - AC-401.2 If a log of that id exists, the deploy command shall add `-2` to the id, then `-3` and on, taking the
   first id with no log.
 - AC-401.3 The log's first line shall be the header, a JSON object with `kind` `header`, `run` the id, `head`
@@ -211,7 +211,8 @@ Acceptance (EARS):
   Timeout cell (FR-016) when it holds one, else 600.
 - AC-404.2 If a command runs past its timeout, the deploy command shall kill its whole process group with
   SIGKILL, count the command as failed, and end the record's `stderr` with the line
-  `timed out after <t> s (<why>)`, `<why>` being `--timeout`, `the <level> level's Timeout` or `the default`.
+  `timed out after <t> s (<why>)`, with no newline after it and a newline before it only when the stderr tail
+  holds text that does not end in one, `<why>` being `--timeout`, `the <level> level's Timeout` or `the default`.
 - AC-404.3 If no `--timeout` is given and a Run has no level Timeout, the deploy command shall kill it after
   600 s with `timed out after 600 s (the default)`.
 Errors: -
@@ -504,8 +505,9 @@ Acceptance (EARS):
 - AC-420.1 When `record <prd_dir> --env <env> --commit <sha> --reply <text>` passes FR-421's checks, the
   deploy command shall run no command, create the log of a run id taken as AC-401.1 and AC-401.2 say with
   `<env>` as the until part, holding a header (`kind` `header`, `by` `hand`, `run`, `head`, `commit` the full
-  SHA, `prd`, `runbook`, `version` the commit's prd.md version, `until` `<env>`, `started`) and a record with
-  `kind` `hand`, `env`, `commit`, `reply` verbatim and `at`, print `run=<id>` on stdout, and exit 0.
+  SHA, `prd`, `runbook` the AC-401.3 digest taken before AC-420.2's row is written, `version` the commit's prd.md
+  version, `until` `<env>`, `started`) and a record with `kind` `hand`, `env`, `commit`, `reply` verbatim and `at`,
+  `started` and `at` being one ISO 8601 UTC time, print `run=<id>` on stdout, and exit 0.
 - AC-420.2 When `record` passes FR-421's checks, the deploy command shall write the row `| <env> | <version> | <first 7 of the SHA> | <YYYY-MM-DD of the id> | <id> |`
   under operations.md's `## Deployed`: in place of `<env>`'s row, dropping any further row of `<env>`; else
   after the table's last line; else, with no section, after the text less its trailing newlines, as an empty
