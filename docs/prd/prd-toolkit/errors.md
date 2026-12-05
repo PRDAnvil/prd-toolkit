@@ -1535,3 +1535,43 @@ Explanation: What was run: the prd-tester dry runs of the change set prd-toolkit
 Diagnosis: Run: the CS-001 prd-toolkit dry-run reports (prd-tester, 2026-12-01) printed under FILES READ `Listed .prd-toolkit/packs/` and `Read .prd-toolkit/packs/service/pack.yaml (it ships no harness helper)`; the pass terms expect every FILES READ path under `<PRD_DIR>/` or `<SCRATCH_DIR>/`. The account: prd-toolkit/agents/prd-tester.md:21 and prd-toolkit/skills/testing-from-prds/SKILL.md:78 say "In a write or a suite you may read the vendored pack's files under `.prd-toolkit/packs/`; in a dry run, only its `pack.yaml`." The contradicting text: prd-toolkit/skills/authoring-prds/dry-run-prompt.md:71-73 "every path under FILES READ is inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/` ... Anything else fails it."; prd-toolkit/skills/testing-from-prds/dispatching.md:113 "FILES READ inside the PRD folder and the run's own dry-run directory"; prd-toolkit/skills/authoring-prds/SKILL.md:75 "the tester's own rule keeps a dry run to the PRD folder and its dry-run directory" and its gate "FILES READ holds only paths under the PRD folder and the run's dry-run directory". Root cause: 26e672b6 (2026-11-05, the tester reads the vendored packs, with the eval tester-pack-helper-unstated-asks) changed prd-tester.md and testing-from-prds/SKILL.md:78 and left the three pass-term passages as they were. The guard agrees with the tester side: FR-330 AC-330.1 takes `.prd-toolkit/packs` as a read root ("Read, Glob, Grep, `ls` and a checked `grep` are then allowed in it"). All five files lie outside every adopted Boundary (areas agents, authoring-prds and testing-from-prds are not started).
 Resolution: fixed in ed9cea22aa0f5be037b001701357d10a88743a01, red run prd-toolkit/tests/test_dry_run_pack_read.py [unit]
 Recurrence of: -
+
+### E-121 prd error check reads a resolution's test citations and known-failing tags from the working tree, not from the head of its range
+Detected: 2026-12-05, adoption extract of errors (prd-toolkit/scripts/prdlint/errors.py:498 @51d1cd73)
+Classification: unclassified
+Touches: FR-351, FR-081
+Diagnosis: read from the code, not reproduced: `check_findings` loads the PRD folder as `<head>` holds it into a temporary folder (`h_prd`) and checks a resolution's T-id test case and its changelog version against that folder. But it builds `cited` and `tagged` with `trace.citations(prd, repo_root)` and `trace.tagged_citations(prd, repo_root)`, where `prd` is the working tree's PRD, and those scans read the files on disk under the working tree's test roots. Two docstrings say otherwise: the one of `check_findings` (errors.py:451-452) says "a resolution added in the range against the PRD at head", and the one of `_resolution` (errors.py:349) says "judged against the PRD at head". So `is cited by no test` and `is still known-failing on` depend on uncommitted files, and on whatever commit is checked out, rather than on `<head>`. A range whose head is not the checked-out commit is judged on the wrong tree.
+Resolution: open, intended: `prd error check <base>..<head>` reads a resolution's test citations and known-failing tags from the tree of `<head>`, as it reads the T-id's test case and the changelog, never from the working tree; a range whose head is not checked out is judged the same as one whose head is.
+Recurrence of: -
+
+### E-122 prd error resolve --t looks up the T-id's test case before it checks the flags, so a usage error comes out as a refusal
+Detected: 2026-12-05, adoption extract of errors (prd-toolkit/scripts/prd_error.py:114 @51d1cd73)
+Classification: unclassified
+Touches: FR-347, FR-081
+Diagnosis: read from the code, not reproduced: For `resolve` with `--t` and no `--run` or `--not-a-defect`, `_run` calls `_level(prd, args.t)` before `errors.resolve` checks the version, the T-id's form and the commit. So `resolve <E-id> --t foo --version 1.0.0 --commit abcdef1` prints `refused: foo has no test case` and exits 1. `errors.resolve`'s own `not a T-id` check (errors.py:248) can then never fire for the fix form. And `--t T-009.1 --commit abcdef1` with no `--version`, on a T-id with no test case, exits 1 with a refusal instead of 2 with the version usage error. The evidence is the sibling forms and the module's own contract. The red run, the CI run and the trace fix all check their flags and their values' forms first and the entry after (AC-080.10, AC-081.7 before AC-081.8, AC-322.6). The module docstring (prd_error.py:6) maps exit 2 to usage and exit 1 to refused.
+Resolution: open, intended: `prd error resolve --t <T-id>` checks the version, the T-id's form and the commit first, each a usage error with exit 2 as AC-347.3 gives it, and looks up the T-id's test case only after them; so `--t foo` gets `prd_error: not a T-id: 'foo'`, and a missing `--version` gets the version usage error whether or not the T-id has a test case.
+Recurrence of: -
+
+### E-123 prd error new counts an empty first Evidence line that the error-entries rule does not count
+Detected: 2026-12-05, adoption extract of errors (prd-toolkit/scripts/prdlint/errors.py:110 @51d1cd73)
+Classification: unclassified
+Touches: FR-343, FR-145
+Diagnosis: read from the code, not reproduced: `new` removes the white space at the end of each Evidence line and drops the empty lines at the file's end, but keeps empty lines at its start. It then refuses more than 20 lines with an empty first line included in the count (errors.py:110-114), and writes that line as `Evidence: ` with nothing after it. The `error-entries` rule, which the write's lint guard defers to, counts the `Evidence:` line only when its text is not empty (AC-145.2). So a 21-line file whose first line is empty is refused as `Evidence: is 21 lines; at most 20`, though the entry it would write holds 20 Evidence lines by the rule's count. The sibling rule and the writer count the same field differently.
+Resolution: open, intended: `prd error new` drops the empty lines at the start of the Evidence file as it drops those at its end, so it counts and writes only the lines from the first one that holds text; an Evidence file that holds only white space writes no `Evidence:` line.
+Recurrence of: -
+
+### E-124 prd error new reports an Evidence file it cannot read as an internal error
+Detected: 2026-12-05, confirmation of FR-343 (Q-64)
+Classification: unclassified
+Touches: FR-343
+Diagnosis: read from the code, not reproduced: `_run` reads the `--evidence-file` file with `Path.read_text(encoding="utf-8")` before any check of `new` (prd-toolkit/scripts/prd_error.py:91 @51d1cd73) and catches nothing there. A missing file or a folder raises an OSError that reaches the catch-all in `main`, which prints `prd_error: internal error: <type>: <message>` and exits 2; a file that is not UTF-8 raises a ValueError, printed as the decoder's own message. The toolkit keeps "internal error" for its own bugs, and the owner answered Q-64 that an Evidence file that cannot be read is a usage error naming the file.
+Resolution: open, intended: An `--evidence-file` that cannot be read as UTF-8 text (missing, a folder, unreadable or not UTF-8) is a usage error: the one stderr line `prd_error: --evidence-file <file>: cannot be read`, nothing on stdout, errors.md unchanged, exit 2, before any other check of `new`.
+Recurrence of: -
+
+### E-125 prd error resolve --run names a commit when its run id is malformed
+Detected: 2026-12-05, confirmation of FR-347 (Q-66)
+Classification: unclassified
+Touches: FR-347
+Diagnosis: read from the code, not reproduced: `resolve` tests a `--commit` given with `--run` and a run id that holds white space or a comma in one condition (`if commit is not None or not _RUN.fullmatch(run)`, prd-toolkit/scripts/prdlint/errors.py:251 @51d1cd73), so both print `prd_error: --run takes a run id and no commit`, even when no `--commit` is given. The owner answered Q-66 that the message names the malformed run id.
+Resolution: open, intended: `prd error resolve --run` with a run id that holds white space or a comma gets the usage error `prd_error: --run takes one run id with no white space and no comma; got '<value>'`; `--run` with `--commit` keeps `prd_error: --run takes a run id and no commit`.
+Recurrence of: -

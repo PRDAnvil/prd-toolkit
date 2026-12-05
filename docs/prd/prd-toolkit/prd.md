@@ -2,7 +2,7 @@
 prd: prd-toolkit
 format: 1
 version: 20.0.0
-status: Approved
+status: In review
 owner: Ivan Histand
 updated: 2026-12-02
 ---
@@ -489,6 +489,16 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
+| FR-343 | Record a new entry | approved | features/errors.md |  |
+| FR-344 | List the entries | live | features/errors.md | 20.1.0 |
+| FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
+| FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
+| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | approved | features/errors.md |  |
+| FR-348 | A ledger write never adds a lint finding to errors.md | live | features/errors.md | 20.1.0 |
+| FR-349 | Check each write to errors.md in a range | live | features/errors.md | 20.1.0 |
+| FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
+| FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | approved | features/errors.md |  |
+| FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
 
 ## 12. Assumptions index
 
