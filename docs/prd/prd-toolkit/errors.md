@@ -1565,9 +1565,10 @@ Recurrence of: -
 
 ### E-124 The drift command says contracts/config.yaml does not exist when it exists but is not a mapping
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:64 @51d1cd73)
-Classification: unclassified
+Classification: code bug
 Touches: FR-431
-Diagnosis: read from the code, not reproduced: the test is `not isinstance(prd.yaml.get("contracts/config.yaml"), dict)`. The YAML loader gives None for an empty file, a file that is not YAML, or a top-level list, so each of those prints `contracts/config.yaml does not exist` for a file that exists. The message states something false about the file.
+Explanation: I ran the drift command on a scratch repository whose settings file exists but holds a list, not a mapping of settings. For the config row it said the settings file does not exist, which is false: the file is there. The corrected PRD line says a settings file that is empty, not YAML or not a mapping gets the tool error is not a mapping, and does not exist stays for a missing file. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: the command still stops on the row as it should, and only its reason is wrong.
+Diagnosis: reproduced: on the deploy cases' DP0 state with texts.drift_bad appended to operations.md (step DY2) and contracts/config.yaml holding the one line `- a` (step DY5), `python prd_drift.py docs/prd/orders --env staging` exited 2 and printed for the config row on stderr `operations.md:37: drift staging config: contracts/config.yaml does not exist`; AC-431.1 expects `operations.md:37: drift staging config: contracts/config.yaml is not a mapping`, for "a `config` row whose file is empty, not YAML or not a mapping". Root cause: prd-toolkit/scripts/prdlint/drift.py:64 tests only that the loaded value is a dict, and the loader gives None for an empty or unreadable file and a list for this one, so line 65 says the file does not exist.
 Resolution: open, intended: A config row whose contracts/config.yaml exists but is empty, not YAML or not a mapping gets the tool error contracts/config.yaml is not a mapping; does not exist stays for a missing file.
 Recurrence of: -
 
