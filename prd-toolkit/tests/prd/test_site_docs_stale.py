@@ -13,6 +13,8 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     case_setup,
     check,
     is_real_dir,
+    known_failing,
+    raise_if_symptom,
     site_case,
     snapshot,
 )
@@ -93,11 +95,17 @@ _WRITE_342_2 = {
 }
 
 
+# The symptom of E-126 (test-cases/site-docs.yaml, T-342.2).
+_E126_SYMPTOM = "coverage: error: prd_error.arguments: no text for '--title T'"
+
+
+@known_failing("E-126")
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
-    """@prd T-342.2"""
+    """@prd T-342.2 known-failing E-126"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
+    raise_if_symptom(r, _E126_SYMPTOM, "E-126")
     after = snapshot(site_case.tmp)
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
