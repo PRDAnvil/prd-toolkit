@@ -1556,9 +1556,10 @@ Recurrence of: -
 
 ### E-123 Pre-flight drops a links check's unreachable line without reporting it
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:86 @51d1cd73)
-Classification: unclassified
+Classification: code bug
 Touches: FR-399
-Diagnosis: read from the code, not reproduced: when `links.check_exit(lines)` is 3 (a side unreachable, no drift), `preflight` adds no reason, and the comment says "the run's report prints that line". No code in prd_deploy.py or deploy.py prints it: `notes` gains only let-through drift lines, and nothing else reads `lines`. The 0.7 design spec (line 305) says "Exit 3 is reported and does not refuse". A run starts with the unreachable side reported nowhere.
+Explanation: I set up a scratch repository whose PRD has one consumer, a dashboard repository that has no main branch, so the links check cannot read it. Run on its own, the links check printed consumer dash: unreachable, with the reason, and exited 3. A full deploy run then started, passed the staging steps and stopped at the human step, and nothing it printed said that the dashboard went unchecked. The corrected PRD line says the run does not refuse, and prints each unreachable line before its run: line, so you see which side went unchecked. The PRD is right and the code is wrong, so this is a code bug, not a spec gap: the PRD states the line, and the code's own comment says the run's report prints it, but nothing does.
+Diagnosis: reproduced: on the deploy cases' DP0 state with a consumer repository `dash` that keeps git's default branch name (step DL4) and links.md naming it (step DL2), `python prd_links.py check docs/prd/orders` exited 3 and printed `consumer dash: unreachable (`dash` has no ref main; pass --ref <branch>)`; then `python prd_deploy.py run docs/prd/orders` exited 3 and printed `run: 20261205T205018Z-all`, `step 1 agent staging: pass`, `step 2 agent staging: pass`, `step 3 human production: human` and `prd-deploy: human step=3 run=20261205T205018Z-all`, with stderr empty; AC-399.3 expects no refusal and, first, the line `consumer dash: unreachable (...)` before the `run: ` line. Root cause: prd-toolkit/scripts/prdlint/deploy.py:86 acts only on a check exit of 1; its comment says the run's report prints the exit-3 line, and no code prints it.
 Resolution: open, intended: When the links check exits 3, the run does not refuse, and prints each unreachable line of the check on stdout before the run: line, so the owner sees which side went unchecked.
 Recurrence of: -
 
