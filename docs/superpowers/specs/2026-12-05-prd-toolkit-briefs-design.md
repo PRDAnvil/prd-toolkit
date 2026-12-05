@@ -324,3 +324,33 @@ range, because older toolkits reject an unknown pack key.
   collect step runs before a revision that rewrites commented text, and the skill says so.
 - **Stale briefs shared again.** `stale:` is report-only; the skill runs `check` before every render and stops on a
   `stale:` line until `scope` has run and the prose is revised.
+
+## Revised during planning (2026-12-05)
+
+Where these items and the sections above disagree, these items win.
+
+1. **State.** A brief is *proposed* when `prd.md`'s `status:` is `Draft` or `In review`, or when an
+   `approval:<current branch>` gate is pending (`prdlint.gates.approval_gate(prd_root, branch_of(prd_root))` returns a
+   gate). Otherwise it is *in development* when any cited block is `approved`, `built` or `verified`, and *live* when
+   every cited block is `live` or `as-built`. A `removed` cited block fails `brief-id-unknown`.
+2. **Another member's IDs.** In a change-set brief, an ID from another member PRD is written `<prd>:<ID>`
+   (`looker:FR-064`), where `<prd>` is the member's name in the change-set record. `brief-id-unknown` checks it when the
+   record's `Location` resolves to a checkout. When it does not, `check` prints `unchecked: <prd>:<ID> (member checkout
+   not found)` (report-only) and `prd_lint` reports nothing for it.
+3. **The lint model.** `briefs/` is kept out of `Prd.docs`, as `changes/` is under `links.md`, so the ID-reference and
+   section rules never read a brief. `model.load` returns the briefs as `Prd.briefs` (`dict[str, str]`, relative path
+   to text) for the brief rules alone.
+4. **Plugin-only.** `prd brief` is plugin-only, like `publish`. It is never vendored, and the launcher gives it the
+   publish requirements (for `markdown`). The lint rules live in `prdlint/rules/briefs.py`, vendored with `prdlint`, so
+   CI lints briefs.
+5. **Its own page template**, `templates/brief/page.html`. It does not reuse publish's template, because the publish
+   area is not adopted.
+6. **Collect's shapes.** The answers file is the list in §3, Collect 1. `collect` prints the worklist on stdout:
+   `{"items": [{"n": 1, "who": …, "when": …, "via": …, "text": …, "anchor": "question" | "claim" | "unanchored",
+   "question": "Q1" | null, "ids": ["FR-…"]}]}`. `collect <brief> --append <worklist-with-outcomes>` writes the approved
+   items (each with `"outcome": "<text>"`) to `## Answers`, creating the section when it is absent.
+7. **The skill's row.** `briefing-requesters | not started | prd-toolkit/skills/briefing-requesters/**`, like its
+   sibling skills; the skill is written with superpowers:writing-skills, not built from the PRD.
+8. **The pack key in unadopted code.** `prdlint/packs.py` belongs to the `packs` row, which is `not started`, and only
+   one area can be in adoption at a time. Accepting `brief:` there is a plain test-first change outside the PRD
+   (`Refs: none (unadopted packs row)`), and so are the built-in packs' guides.
