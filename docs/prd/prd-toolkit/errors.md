@@ -1611,3 +1611,16 @@ Explanation: The local CI run of this branch, and then the integration tests of 
 Diagnosis: reproduced: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line. `site_docs.py --site <tmp>/site --check` printed 31, from `coverage: error: prd_error.arguments: no text for '--title T'` through `coverage: error check: prd_error.check_exit_codes: no text for '2'` (AC-341.1), then `coverage: prd_error.encoding: covered by no entry`, `prd_error.confirm_invocation`, `prd_error.confirm_output` and `prd_error.check_usage` (AC-341.2). T-315.1, T-315.2 and T-342.2 fail on the same lines appended to the output they expect. Root cause: commit 9746f343 (the errors extraction) extended `contracts/cli.yaml` `prd_error` with the arguments, output keys, propose, resolve and check items, `encoding`, `confirm_invocation`, `confirm_output` and `check_usage`, as the owner confirmed them. The help catalogue `prd-toolkit/references/help/commands.yaml` (area help) still holds only the text written for the earlier, shorter `prd_error` contract (7f469093), so its `error`, `error propose`, `error resolve` and `error check` entries give no text for the new items, and no entry covers the four new sub-keys.
 Resolution: T-341.4 [integration], PRD 20.1.1, fixed in 2b8ac7dc
 Recurrence of: -
+
+### E-127 The tester guard blocks a prd-tester suite agent's Read of its own background run's `tasks/<id>.output` file, which the testing skill says it allows
+Detected: 2026-12-05, prd-tester suite report, --fixes E-126 build (site-docs)
+Classification: unclassified
+Evidence: prd-tester suite report, Mode: suite, regression T-ids T-315.1, T-315.2, T-341.4, T-342.2 of a --fixes build (path's user and project parts redacted):
+  QUESTIONS
+  - The guard blocked my Read of the background run's output file, `/private/tmp/claude-<uid>/<project>/<session>/tasks/<id>.output`. It allows reads only under the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, and that `tasks` folder sits outside the scratchpad. The skill (rule 7) says the guard should allow a `<id>.output` file there. Either the guard does not match this session's tasks path or the skill overstates what it allows. I did not retry another way. RESULTS rest only on the task's reported exit code 0, plus the foreground output shown before the run was moved to the background (dots and 6 x's, no F).
+  Notes:
+  - The whole integration suite ran. It went to the background after 180 s and ended with exit code 0.
+  Session scratchpad of the same session: /private/tmp/claude-<uid>/s/<n>/scratchpad (a sibling of the <project> folder, not its parent).
+Diagnosis: -
+Resolution: -
+Recurrence of: -
