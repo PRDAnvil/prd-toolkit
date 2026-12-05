@@ -27,7 +27,11 @@
 #   A step that names a line by number and no file ("line 14 becomes …") edits ORD/operations.md, and a step's
 #   operations.md, testing.md, prd.md or errors.md named with no folder is ORD's. A record written in braces in an
 #   effect ({kind: …, step: …, at}) holds each key listed, with the value given (a bare key only present), and may
-#   hold others unless the effect says exactly the keys or no other key. In an effect,
+#   hold others unless the effect says exactly the keys or no other key. "The step record of step n" (or "step
+#   n's record") is the one record with kind `step` and step n, and the log holds no other; for a tests step,
+#   which writes one per level, it is the one of the level named. A setup step that starts a run in the background
+#   and waits for a condition polls every 0.1 s for at most 15 s, and ends the test as an error when it runs out.
+#   In an effect,
 #   a record's stdout or stderr written `<text>` is exactly that value, with no newline after it unless the text
 #   shows `\n`; an ISO 8601 UTC time a record holds is written with the offset `+00:00`, never `Z`.
 #   A run with `background: true` starts and the case goes on once its `until` condition holds (polled every
@@ -2399,7 +2403,7 @@ T-420.2:
       each_run: {exit: 0}
     effects:
       - "after run_1, ORD/operations.md is texts.operations less its final newline, then `\\n\\n## Deployed\\n\\n| Environment | PRD version | Commit | Date | Run |\\n|---|---|---|---|---|\\n| staging | 1.0.0 | <H7> | <D1> | <ID1> |\\n`"
-      - "after run_3, its lines 27 to 33 are ``, `## Deployed`, ``, `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|`, `| staging | 1.0.0 | <H7> | <D3> | <ID3> |` and `| production | 1.0.0 | <H7> | <D2> | <ID2> |`, the file ends in a newline, and lines 1 to 26 are texts.operations' lines"
+      - "after run_3, its lines 27 to 33 are ``, `## Deployed`, ``, `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|`, `| staging | 1.0.0 | <H7> | <D3> | <ID3> |` and `| production | 1.0.0 | <H7> | <D2> | <ID2> |`, line 33 is its last line and ends in a newline, and lines 1 to 26 are texts.operations' lines"
       - "ORD/features/import.md and ORD/prd.md are unchanged; HEAD is <H>"
     errors: []
     leaks: none
