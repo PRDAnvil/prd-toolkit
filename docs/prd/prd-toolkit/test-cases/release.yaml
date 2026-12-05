@@ -233,11 +233,11 @@ T-272.1:
   expect:
     output:
       exit: 0
-      stdout_line_count: 41
-      plugin_description_holds: "a 41-rule linter"
-      preadme_intro_holds: "a 41-rule linter"
-      rreadme_intro_holds: "a 41-rule linter"
-      rreadme_holds: "checks 41 rules"
+      stdout_line_count: 48
+      plugin_description_holds: "a 48-rule linter"
+      preadme_intro_holds: "a 48-rule linter"
+      rreadme_intro_holds: "a 48-rule linter"
+      rreadme_holds: "checks 48 rules"
     effects: []
     errors: []
     leaks: none

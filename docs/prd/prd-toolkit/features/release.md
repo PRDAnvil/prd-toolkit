@@ -72,15 +72,15 @@ Tests: T-271.1 [integration], T-271.2 [integration], T-271.3 [integration]  (tes
 Traces: `code:.claude-plugin/marketplace.json`; E-087
 
 ### FR-272 The rule count the manifests and READMEs name is the number of registered lint rules
-Status: verified
+Status: approved
 Source: prd-toolkit/.claude-plugin/plugin.json:4 @05ae956
 Acceptance (EARS):
 - AC-272.1 The plugin manifest's `description`, with every run of white space in it and in each text below replaced
   by one space, the text of `prd-toolkit/README.md` before its first `## ` line and the text of `README.md` before its first `## `
-  line shall each hold `a 41-rule linter`, the whole of `README.md` shall hold `checks 41 rules`, and
-  `prd_lint.py --list-rules` shall exit 0 and print exactly 41 lines.
+  line shall each hold `a 48-rule linter`, the whole of `README.md` shall hold `checks 48 rules`, and
+  `prd_lint.py --list-rules` shall exit 0 and print exactly 48 lines.
 Errors: -
-Edge cases: what `--list-rules` prints per line is lint-cli's (FR-003); the plugin README's `## Lint CLI` section, which held `prints the 41 rules`, moved to the docs site (CS-001, FR-273)
+Edge cases: what `--list-rules` prints per line is lint-cli's (FR-003); the plugin README's `## Lint CLI` section, which held `prints the 41 rules`, moved to the docs site (CS-001, FR-273); 48 is 41 and the briefs area's seven `brief-*` rules (FR-365); a CHANGELOG history line keeps the count of its own release
 Tests: T-272.1 [integration]  (test-cases/release.yaml)
 Traces: `cli:prd_lint`; FR-003
 
