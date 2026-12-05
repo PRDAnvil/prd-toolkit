@@ -1562,7 +1562,7 @@ Recurrence of: -
 
 ### E-124 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
 Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2, T-342.2 (site-docs suite after the judge adoption)
-Classification: unclassified
+Classification: code bug
 Touches: FR-341, FR-315, FR-342
 Evidence: After the judge adoption (20.1.0), the site-docs integration tests run on 79df7388:
   uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py
@@ -1583,6 +1583,7 @@ Evidence: After the judge adoption (20.1.0), the site-docs integration tests run
   contract key prd_judge.exit_codes: covered by no entry
   setting PRD_JUDGE_CLAUDE: no text
   setting PRD_JUDGE_TIMEOUT: no text
-Diagnosis: -
+Explanation: I ran the integration tests of the docs-site generator. Four failed, each on the generator's coverage check, which printed 11 lines: nine for the judge command's CLI contract sections (invocation, arguments, environment, the two graders, answer, output, record and exit codes) covered by no catalogue entry, and two for the settings PRD_JUDGE_CLAUDE and PRD_JUDGE_TIMEOUT having no text. The PRD says the repository's own sources give no coverage finding, and that the toolkit's own tests fail when a contract key or a setting is added without its text. The tests do exactly that. The contract and the settings are right too: you confirmed them in the judge adoption. What is wrong is the help catalogue, which has not caught up with them. That makes it a code bug, fixed by writing the catalogue's text, and not an invalid requirement: the rule that every contract key and setting has its text is the one you want, and nothing in the PRD's behaviour changes.
+Diagnosis: reproduced: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed` on e43b2ae, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line; `site_docs.py --site <tmp>/site --check` exited 1 and printed `coverage: prd_judge.invocation: covered by no entry` and the same for `prd_judge.arguments`, `environment`, `default_grader`, `pack_grader`, `answer`, `output`, `record` and `exit_codes` (AC-341.2), then `coverage: setting PRD_JUDGE_CLAUDE: no text` and `coverage: setting PRD_JUDGE_TIMEOUT: no text` (AC-341.3). T-315.1, T-315.2 and T-342.2 fail on the same lines appended to the output they expect. Root cause: commit 5298797c (the judge extraction and confirmation) added the `prd_judge` key to `contracts/cli.yaml` and the settings `PRD_JUDGE_CLAUDE` and `PRD_JUDGE_TIMEOUT` to `contracts/config.yaml`, as the owner confirmed them. The help catalogue (area help, `prd-toolkit/references/help/**`) was not extended: its `judge` entry in `commands.yaml` has `covers: []`, and its settings hold no text for the two judge settings.
 Resolution: -
 Recurrence of: -
