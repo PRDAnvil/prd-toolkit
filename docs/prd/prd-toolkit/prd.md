@@ -2,7 +2,7 @@
 prd: prd-toolkit
 format: 1
 version: 20.0.0
-status: Approved
+status: In review
 owner: Ivan Histand
 updated: 2026-12-02
 ---
@@ -489,6 +489,17 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
+| FR-373 | Print a judged case's verdict | live | features/judge.md | 20.3.0 |
+| FR-374 | Score each run with the quote check | live | features/judge.md | 20.3.0 |
+| FR-375 | Grade the number of runs asked for | live | features/judge.md | 20.3.0 |
+| FR-376 | Call the default grader | approved | features/judge.md |  |
+| FR-377 | Read each grader answer | live | features/judge.md | 20.3.0 |
+| FR-378 | Stop when a grader call fails | approved | features/judge.md |  |
+| FR-379 | Refuse a case that cannot be judged | live | features/judge.md | 20.3.0 |
+| FR-380 | Refuse an output file it cannot read | live | features/judge.md | 20.3.0 |
+| FR-381 | Refuse a folder it cannot load | live | features/judge.md | 20.3.0 |
+| FR-382 | Use the area's pack grader | live | features/judge.md | 20.3.0 |
+| FR-383 | Record every judged case | approved | features/judge.md |  |
 
 ## 12. Assumptions index
 
@@ -498,6 +509,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 ## 13. Open questions
 
 None.
+- Q-77 Who owns the setting `PRD_JUDGE_CLAUDE` (contracts/config.yaml)? (FR-376)
 
 ## 14. Changelog
 

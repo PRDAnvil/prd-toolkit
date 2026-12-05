@@ -1535,3 +1535,27 @@ Explanation: What was run: the prd-tester dry runs of the change set prd-toolkit
 Diagnosis: Run: the CS-001 prd-toolkit dry-run reports (prd-tester, 2026-12-01) printed under FILES READ `Listed .prd-toolkit/packs/` and `Read .prd-toolkit/packs/service/pack.yaml (it ships no harness helper)`; the pass terms expect every FILES READ path under `<PRD_DIR>/` or `<SCRATCH_DIR>/`. The account: prd-toolkit/agents/prd-tester.md:21 and prd-toolkit/skills/testing-from-prds/SKILL.md:78 say "In a write or a suite you may read the vendored pack's files under `.prd-toolkit/packs/`; in a dry run, only its `pack.yaml`." The contradicting text: prd-toolkit/skills/authoring-prds/dry-run-prompt.md:71-73 "every path under FILES READ is inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/` ... Anything else fails it."; prd-toolkit/skills/testing-from-prds/dispatching.md:113 "FILES READ inside the PRD folder and the run's own dry-run directory"; prd-toolkit/skills/authoring-prds/SKILL.md:75 "the tester's own rule keeps a dry run to the PRD folder and its dry-run directory" and its gate "FILES READ holds only paths under the PRD folder and the run's dry-run directory". Root cause: 26e672b6 (2026-11-05, the tester reads the vendored packs, with the eval tester-pack-helper-unstated-asks) changed prd-tester.md and testing-from-prds/SKILL.md:78 and left the three pass-term passages as they were. The guard agrees with the tester side: FR-330 AC-330.1 takes `.prd-toolkit/packs` as a read root ("Read, Glob, Grep, `ls` and a checked `grep` are then allowed in it"). All five files lie outside every adopted Boundary (areas agents, authoring-prds and testing-from-prds are not started).
 Resolution: fixed in ed9cea22aa0f5be037b001701357d10a88743a01, red run prd-toolkit/tests/test_dry_run_pack_read.py [unit]
 Recurrence of: -
+
+### E-121 A pack grader that exits non-zero gets the hint to sign in to Claude Code
+Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:226 @51d1cd73)
+Classification: unclassified
+Touches: FR-378
+Diagnosis: read from the code, not reproduced: `grade_once` raises CannotJudge with the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun` for every grader that exits non-zero (judge.py:225-226), a pack's `grader:` command included, which never runs Claude Code. Its sibling `_call` picks the hint by grader: a pack grader that is missing or not executable gets `check the pack's grader: command` (judge.py:203, :207-210).
+Resolution: open, intended: When a pack's `grader:` command exits with a code other than 0, the judge command prints `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and `prd_judge: hint: check the pack's grader: command` to stderr, and exits 2. The default grader keeps the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun`.
+Recurrence of: -
+
+### E-122 The record names the --model value for a case a pack grader graded
+Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:319 @51d1cd73)
+Classification: unclassified
+Touches: FR-376, FR-383
+Diagnosis: read from the code, not reproduced: with a pack grader, `judge` never passes `--model` to the grader (judge.py:304), yet it writes the `--model` value into the record's `model` (judge.py:319-320). The option's help calls it "the model of the default grader" (prd_judge.py:40), so a pack-graded record names a model that graded nothing.
+Resolution: open, intended: When a pack's `grader:` command grades the case, the record's `model` is null, whatever `--model` says; `--model` reaches only the default grader.
+Recurrence of: -
+
+### E-123 The grader timeout is fixed at 600 seconds and cannot be set
+Detected: 2026-12-05, confirmation of Q-75 (FR-378)
+Classification: unclassified
+Touches: FR-378
+Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
+Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
+Recurrence of: -
