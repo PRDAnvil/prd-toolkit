@@ -47,8 +47,8 @@ def test_readme_rules():
     import prdlint.rules  # noqa: F401
     from prdlint.registry import RULES
 
-    assert len(RULES) == 41
-    assert "a 41-rule linter" in flat(README)
+    assert len(RULES) == 48  # briefs: the seven brief-* rules (FR-272, FR-365)
+    assert "a 48-rule linter" in flat(README)
     assert "36-rule" not in README
 
 

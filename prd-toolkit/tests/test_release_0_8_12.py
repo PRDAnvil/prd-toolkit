@@ -24,7 +24,7 @@ def test_versions():
     assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])  # the current release is pinned in the newest test_release_*.py
     d = plugin["description"]
     assert "a pack written from two adopted PRDs" in d and "/prd-toolkit:prd-pack" in d
-    assert "best-practice sources" in d and "/prd-toolkit:prd-practices" in d and "a 41-rule linter" in d
+    assert "best-practice sources" in d and "/prd-toolkit:prd-practices" in d and "a 48-rule linter" in d
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
         (plugin["version"], d)]

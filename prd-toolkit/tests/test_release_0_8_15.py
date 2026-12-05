@@ -24,7 +24,7 @@ def test_versions():
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
     assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])  # the current release is pinned in the newest test_release_*.py
     d = plugin["description"]
-    assert "a class settled on a run and taken back when a run shows it wrong" in d and "a 41-rule linter" in d
+    assert "a class settled on a run and taken back when a run shows it wrong" in d and "a 48-rule linter" in d
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
         (plugin["version"], d)]

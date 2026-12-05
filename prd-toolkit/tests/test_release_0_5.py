@@ -72,11 +72,9 @@ def test_readmes_rule_counts_match_registry():
                          capture_output=True, text=True, check=True).stdout
     n = len(out.splitlines())
     found = 0
-    for text in (README, CHANGELOG, ROOT_README):
+    for text in (README, ROOT_README):  # a CHANGELOG history line keeps the count of its own release (FR-272)
         for line in text.splitlines():
-            if "**0.1.0:**" in line:
-                continue  # history
             for m in re.finditer(r"(\d+)[- ]rules?\b", line):
                 found += 1
                 assert int(m.group(1)) == n, line
-    assert found >= 4
+    assert found >= 3  # the two intros' "a <n>-rule linter" and the root README's "checks <n> rules" (AC-272.1)
