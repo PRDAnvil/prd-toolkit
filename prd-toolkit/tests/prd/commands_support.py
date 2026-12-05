@@ -18,6 +18,7 @@ REPO = Path(__file__).resolve().parents[3]
 
 NAMES = [
     "prd-adopt",
+    "prd-brief",
     "prd-build",
     "prd-change-set",
     "prd-change",

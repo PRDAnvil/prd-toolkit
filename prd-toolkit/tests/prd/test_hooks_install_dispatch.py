@@ -12,8 +12,8 @@ from pathlib import Path
 
 from hooks_install_support import SCRIPTS, V, hi_tmp, run, write  # noqa: F401  (hi_tmp: fixture)
 
-# T-120.1 (AC-120.1): the twenty-one commands, in name order, the first words of help lines 2 to 22.
-COMMANDS = ["block", "build-check", "change", "confirm", "context", "deploy", "drift", "error", "gates", "git-hook",
+# T-120.1 (AC-120.1): the twenty-two commands, in name order, the first words of help lines 2 to 23.
+COMMANDS = ["block", "brief", "build-check", "change", "confirm", "context", "deploy", "drift", "error", "gates", "git-hook",
             "help", "hooks", "judge", "links", "lint", "pack", "practices", "publish", "status", "trace", "trd"]
 
 
@@ -53,7 +53,7 @@ def test_dispatcher_unknown_command(hi_tmp):
     assert r.stdout == ""
     assert r.stderr == (
         "prd: unknown command 'nope'\n"
-        "commands: block, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, "
+        "commands: block, brief, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, "
         "judge, links, lint, pack, practices, publish, status, trace, trd\n"
     ), r.stderr
 
@@ -84,6 +84,9 @@ def test_dispatcher_publish_from_a_vendored_copy(hi_tmp):
     r2 = run(tmp, tmp, "python <tmp>/d/prd_dispatch.py lint")
     assert r2.exit == 2, r2.stderr
     assert r2.stderr == f"prd: prd_lint.py is not in {folder}; run prd_hooks.py install\n"
+
+    r3 = run(tmp, tmp, "python <tmp>/d/prd_dispatch.py brief check docs/prd/x/briefs/a.md")
+    assert triple(r3) == (2, "", "prd: brief runs from the plugin, not from a vendored copy\n")
 
 
 # -- FR-120 --
@@ -119,11 +122,11 @@ def test_dispatcher_help(hi_tmp):
         assert lines[:1] == ["usage: prd <command> [arguments]"], r.stdout
         # stdout_contains_line
         assert HOOKS_LINE in lines, r.stdout
-        # relation: stdout holds 22 lines, and the first word of lines 2 to 22 is, in order, the 21 commands
-        assert len(lines) == 22, r.stdout
-        assert [line.split()[0] if line.split() else "" for line in lines[1:22]] == COMMANDS, r.stdout
-        # relation: each of lines 2 to 22 has its first non-space character after its command name at index 13
-        for line in lines[1:22]:
+        # relation: stdout holds 23 lines, and the first word of lines 2 to 23 is, in order, the 22 commands
+        assert len(lines) == 23, r.stdout
+        assert [line.split()[0] if line.split() else "" for line in lines[1:23]] == COMMANDS, r.stdout
+        # relation: each of lines 2 to 23 has its first non-space character after its command name at index 13
+        for line in lines[1:23]:
             assert first_non_space_after_name(line) == 13, line
     # relation: the three runs' stdout are equal
     assert runs[0].stdout == runs[1].stdout == runs[2].stdout

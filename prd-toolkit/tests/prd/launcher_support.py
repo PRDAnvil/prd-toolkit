@@ -26,7 +26,7 @@ FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 PLUGIN_JSON = REPO / "prd-toolkit" / ".claude-plugin" / "plugin.json"
 
 # Harness, Subprocess environment: removed from the runner's environment.
-_HARNESS_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_HARNESS_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE", "PRD_HELP_DIR")
 # Setup steps, launcher paragraph: removed as well for every run of a launcher case.
 _LAUNCHER_DROP = ("UV_PYTHON", "VIRTUAL_ENV", "CONDA_PREFIX", "UV_STUB_LOG", "UV_STUB_FIND", "UV_STUB_FIND_EXIT")
 
@@ -56,11 +56,13 @@ def subprocess_path() -> str:
     return base_env().get("PATH", "")
 
 
-def run_launcher(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> Run:
-    """Run LAUNCHER as a program, with cwd as the working directory and the case's env added."""
+def run_launcher(args: list[str], cwd: Path, env: dict[str, str] | None = None,
+                 launcher: Path | str = LAUNCHER) -> Run:
+    """Run LAUNCHER (or `launcher`, such as the copy step LC makes) as a program, with cwd as the working
+    directory and the case's env added."""
     full = base_env()
     full.update(env or {})
-    p = subprocess.run([str(LAUNCHER), *args], cwd=str(cwd), env=full, capture_output=True)
+    p = subprocess.run([str(launcher), *args], cwd=str(cwd), env=full, capture_output=True)
     return Run(p.returncode, p.stdout, p.stderr)
 
 
@@ -81,6 +83,20 @@ def LS0(tmp: Path) -> Path:
     stub.write_bytes(texts()["stub_uv"].encode("utf-8"))
     os.chmod(stub, 0o755)
     return stub
+
+
+def LC(tmp: Path) -> str:
+    """Step LC: copy <repo>/prd-toolkit/scripts/prd to <tmp>/v/prd and set its mode to 0o755; <tmp>/v holds no
+    other file. Returns <tmp>/v written as the absolute path `cd` and `pwd` give it (the copy's <here>)."""
+    v = tmp / "v"
+    v.mkdir(parents=True, exist_ok=True)
+    copy = v / "prd"
+    copy.write_bytes(LAUNCHER.read_bytes())
+    os.chmod(copy, 0o755)
+    p = subprocess.run(["/bin/sh", "-c", 'cd "$1" && pwd', "sh", str(v)], capture_output=True, env=base_env())
+    if p.returncode != 0:
+        raise RuntimeError(f"step LC: cd and pwd in {v} exited {p.returncode}")
+    return p.stdout.decode("utf-8").rstrip("\n")
 
 
 @contextlib.contextmanager

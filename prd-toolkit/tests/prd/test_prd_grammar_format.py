@@ -24,7 +24,7 @@ def test_prd_format_headings():
     lines_in_order(REF("prd-format.md"), [
         "## Folder", "## Tasks", "## prd.md frontmatter", "## prd.md sections", "## Target profiles",
         "## Language tables", "## Lint output", "## Requirement blocks", "## Test cases", "## Judged cases",
-        "## links.md", "## practices.md", "## testing.md", "## operations.md", "## errors.md",
+        "## links.md", "## practices.md", "## briefs/", "## testing.md", "## operations.md", "## errors.md",
         "## Contract YAML shapes", "## Not parsed",
     ])
 
@@ -37,6 +37,23 @@ def test_prd_format_frontmatter_keys():
         "| `language` |", "| `format` |",
     ])
     holds_flat(text, ["this toolkit reads format 1"])
+
+
+def test_prd_format_briefs_section():
+    """@prd T-305.3"""
+    text = REF("prd-format.md")
+    lines_in_order(text, ["## briefs/", "## testing.md"])
+    holds_flat(text, [
+        "briefs/<scope>.md", "`brief`", "`title`", "`requester`", "`state`", "`made-from`", "`rev`", "`output`",
+        "`figures`", "<!-- ids:", "<!-- q: open", "<!-- q: noticed evidence=", "<!-- pack: <pack> area=<area> -->",
+        "<!-- /pack -->", "<prd>:<ID>", "`proposed`", "`in-development`", "`live`", "brief-front-matter",
+        "brief-sections", "brief-claim-unmarked", "brief-id-unknown", "brief-figure", "brief-question",
+        "brief-pack-block",
+    ])
+    holds_flat_in_order(text, [
+        "## Why", "## What you'll see", "## How the numbers are decided", "## Questions for you",
+        "## What it won't do", "## How you'll know it's right", "## What happens next", "## Answers",
+    ])
 
 
 def test_prd_format_sections_block():

@@ -1,4 +1,4 @@
-"""FR-281: the commands folder holds twelve command files of one shape (test-cases/commands.yaml)."""
+"""FR-281: the commands folder holds thirteen command files of one shape (test-cases/commands.yaml)."""
 from __future__ import annotations
 
 import subprocess
@@ -6,7 +6,7 @@ import subprocess
 from commands_support import NAMES, REPO, body, cmd, first_line, flat, fm, git_env, missing, present
 
 
-def test_commands_folder_holds_twelve_tracked_files():
+def test_commands_folder_holds_thirteen_tracked_files():
     """@prd T-281.1"""
     # input.read: the lines `git -C <repo> ls-files prd-toolkit/commands` prints, sorted
     # (testing.md, the commands paragraph: run as the case writes it, with the Subprocess
@@ -24,6 +24,7 @@ def test_commands_folder_holds_twelve_tracked_files():
     # expect.output.equals
     expected = [
         "prd-toolkit/commands/prd-adopt.md",
+        "prd-toolkit/commands/prd-brief.md",
         "prd-toolkit/commands/prd-build.md",
         "prd-toolkit/commands/prd-change-set.md",
         "prd-toolkit/commands/prd-change.md",
