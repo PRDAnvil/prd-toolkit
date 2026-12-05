@@ -1711,8 +1711,8 @@ T-413.2:
         exit: 1
         stdout_exact_lines:
           - "refused: step 2 started and did not finish; check the environment, then start a new run"
-          - "refused: the run did not stop at a human step (last step 2)"
-          - "prd-deploy: refused step=2 run=<RUN>"
+          - "refused: the run did not stop at a human step (last step 1)"
+          - "prd-deploy: refused step=1 run=<RUN>"
     effects: []
     errors: []
     leaks: none

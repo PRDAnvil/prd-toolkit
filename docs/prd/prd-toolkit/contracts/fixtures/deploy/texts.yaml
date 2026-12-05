@@ -205,8 +205,8 @@ cs_001: |
 
   | Order | PRD | Location | Branch | Version | IDs | Waits for | Target | State |
   |---|---|---|---|---|---|---|---|---|
-  | 1 | orders | `.` | cs-001-rename-key | 1.0.0 | FR-003 | - | verified | approved |
-  | 2 | dash | `dash` | cs-001-rename-key | 1.0.0 | FR-003 | orders | verified | approved |
+  | 1 | orders | `.` | cs-001-rename-key | 1.0.0 | FR-003 | — | verified | approved |
+  | 2 | dash | `dash` | cs-001-rename-key | 1.0.0 | FR-003 | orders verified | verified | approved |
 
   ## Log
 

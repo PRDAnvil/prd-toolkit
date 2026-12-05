@@ -193,8 +193,9 @@ Source: prd-toolkit/scripts/prdlint/deploy.py:255 @51d1cd73
 Acceptance (EARS):
 - AC-403.1 When a step's `Run:` is `tests <levels>`, the deploy command shall run each named level's Harness
   command from testing.md's Levels table, in the order named, as AC-402.1 runs a command but with both
-  `PRD_ENV` and `TEST_ENV` set to the step's environment, and log one step record per level holding the
-  `level`; the step passes when every level exits 0 within its timeout.
+  `PRD_ENV` and `TEST_ENV` set to the step's environment, and log one step record per level it ran, holding the
+  `level`, all of them once the last level it runs ends, so a run killed during a level has no step record of
+  that step; the step passes when every level exits 0 within its timeout.
 - AC-403.2 If a level exits other than 0 or times out, the deploy command shall run no later level of that step,
   and the step fails.
 Errors: -
