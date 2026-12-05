@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 23.0.0
+version: 24.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-05
@@ -178,7 +178,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | built | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | built | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -595,3 +595,4 @@ None.
 | 21.1.1 | 2026-12-05 | the blocks 21.0.0 revised (FR-003, FR-033, FR-037, FR-069, FR-098, FR-119, FR-120, FR-281, FR-305) return to approved for the briefs build; no dry run (status only) | FR-003, FR-033, FR-037, FR-069, FR-098, FR-119, FR-120, FR-281, FR-305 |
 | 22.0.0 | 2026-12-05 | release: the manifests, READMEs and --list-rules count 48 rules; cli.yaml lists the seven brief rules messages under prd_lint structure_findings; dry run T-272.1, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-272, FR-354, FR-355, FR-356, FR-357, AC-272.1, T-272.1 |
 | 23.0.0 | 2026-12-05 | help and site-docs RULES are the 48 rule names; T-353.2 matches the subcommand names as whole words; T-362.7 checks its two sentences with page_holds; dry run T-353.2, T-362.7, T-035.1, T-318.2, T-341.1, T-341.2, T-341.3, 0 open questions, 0 dismissed by quote | FR-035, FR-318, FR-341, FR-353, FR-362, T-353.2, T-362.7 |
+| 24.0.0 | 2026-12-05 | help: brief covers the six prd_brief keys and its four subcommand entries cover none; the five brief entries keep their order among themselves (AC-037.5, T-037.5); dry run T-037.5, 0 open questions, 1 dismissed by quote | FR-037, AC-037.5, T-037.5 |

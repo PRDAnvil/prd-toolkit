@@ -810,8 +810,10 @@ T-037.5:
       exit: 0
       stderr: ""
       relations:
-        - "the `command` values of the `commands` list hold brief, brief scope, brief check, brief render and brief collect, in that order, each once"
-        - "each of those five entries has a `what` of one or more characters and a `covers` list of one or more items, each item starting with `prd_brief`"
+        - "the `command` values of the `commands` list hold brief, brief scope, brief check, brief render and brief collect, each once, in that order among themselves (other entries may stand between them)"
+        - "each of those five entries has a `what` of one or more characters"
+        - "the `covers` of the `brief` entry holds prd_brief.invocation, prd_brief.arguments, prd_brief.encoding, prd_brief.output, prd_brief.rules and prd_brief.exit_codes, each once, and no other item"
+        - "the `covers` of each of the entries brief scope, brief check, brief render and brief collect is an empty list"
         - "the `rules` object holds brief-claim-unmarked, brief-figure, brief-front-matter, brief-id-unknown, brief-pack-block, brief-question and brief-sections, each with a `why` of one or more characters and a `notes` list of one or more items"
     effects: []
     errors: []
