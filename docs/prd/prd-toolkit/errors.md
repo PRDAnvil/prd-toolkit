@@ -1585,3 +1585,27 @@ Explanation: The errors suite ran the error command's resolve with a run id that
 Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_resolve.py … -rx`, `60 passed, 5 xfailed`) ran T-347.6: `prd error resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0`. AC-347.3 makes `prd_error: --run takes one run id with no white space and no comma; got '<value>'` "when `--run` is given without `--commit` and its value holds white space or a comma", so the expected stderr is `prd_error: --run takes one run id with no white space and no comma; got 'a,b'` with exit 2. Its stderr was `prd_error: --run takes a run id and no commit`, the case's symptom, held by its strict xfail. Root cause: `resolve` tests a `--commit` given with `--run` and a malformed run id in one condition (`if commit is not None or not _RUN.fullmatch(run)`, prd-toolkit/scripts/prdlint/errors.py:251 @51d1cd73), so both print the commit message.
 Resolution: open, intended: `prd error resolve --run` with a run id that holds white space or a comma gets the usage error `prd_error: --run takes one run id with no white space and no comma; got '<value>'`; `--run` with `--commit` keeps `prd_error: --run takes a run id and no commit`.
 Recurrence of: -
+
+### E-126 The site-docs coverage check fails on the prd_error contract keys the errors adoption added to cli.yaml, which the help catalogue gives no text for
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
+Classification: unclassified
+Touches: FR-341, FR-315, FR-342
+Evidence: scripts/ci-local.sh at ad63d52: test-integration fail; prd-lint, prd-trace, standards-1, standards-2, test-unit pass
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  4 failed, 1655 passed, 10 xfailed in 231.69s (0:03:51)
+  site_docs.py --check stdout, among its lines:
+  coverage: error: prd_error.arguments: no text for '--title T'
+  coverage: error: prd_error.output: no text for 'new_entry'
+  coverage: error propose: prd_error.propose_output: no text for 'class_usage'
+  coverage: error resolve: prd_error.resolve_output: no text for 'run_line_no_t'
+  coverage: error check: prd_error.check_findings: no text for 'structure'
+  coverage: error check: prd_error.check_exit_codes: no text for '2'
+  coverage: prd_error.encoding: covered by no entry
+  coverage: prd_error.confirm_invocation: covered by no entry
+  coverage: prd_error.check_usage: covered by no entry
+Diagnosis: -
+Resolution: -
+Recurrence of: -
