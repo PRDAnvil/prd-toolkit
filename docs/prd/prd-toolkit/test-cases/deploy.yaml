@@ -19,11 +19,15 @@
 #   <RUN> is the text after `run: ` on the first stdout line starting `run: ` of the deploy run the case or
 #   step names (the first one when it names none); <D> is <RUN>'s first eight characters written YYYY-MM-DD.
 #   <H> is the `head` of <RUN>'s log header, which is HEAD as the steps left it before that run; <H7> its first
-#   seven characters. With no deploy run, <H> is `git rev-parse HEAD` after the last step.
+#   seven characters. With no `run: ` line, <H> is HEAD as the steps left it before the first step that runs
+#   DEPLOY (a `record` step, as in T-424.7), or after the last step when no step runs it.
 #   LOG(<id>) is the list of JSON objects of LOGS/<id>.jsonl, one per line; RAN is the list of lines of
 #   <tmp>/ran.log (empty when the file does not exist).
 #   ROW(<env>) is the line `| <env> | 1.0.0 | <H7> | <D> | <RUN> |`.
-#   A step that names a line by number and no file ("line 14 becomes …") edits ORD/operations.md. In an effect,
+#   A step that names a line by number and no file ("line 14 becomes …") edits ORD/operations.md, and a step's
+#   operations.md, testing.md, prd.md or errors.md named with no folder is ORD's. A record written in braces in an
+#   effect ({kind: …, step: …, at}) holds each key listed, with the value given (a bare key only present), and may
+#   hold others unless the effect says exactly the keys or no other key. In an effect,
 #   a record's stdout or stderr written `<text>` is exactly that value, with no newline after it unless the text
 #   shows `\n`; an ISO 8601 UTC time a record holds is written with the offset `+00:00`, never `Z`.
 #   A run with `background: true` starts and the case goes on once its `until` condition holds (polled every
@@ -852,7 +856,7 @@ T-402.1:
       run_1: {exit: 0}
     effects:
       - "RAN is exactly the lines `say staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`, `ok deploy-staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`, `ok check-staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''` and `ok system-tests | cwd=R | PRD_ENV=staging | TEST_ENV=staging | stdin=''`"
-      - "the step record of step 1 in LOG(<RUN>) has stdout `staging\\nok\\n`"
+      - "the one step record of step 1 in LOG(<RUN>) has stdout `staging\\nok\\n`"
     errors: []
     leaks: none
 
