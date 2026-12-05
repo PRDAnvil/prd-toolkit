@@ -1535,3 +1535,43 @@ Explanation: What was run: the prd-tester dry runs of the change set prd-toolkit
 Diagnosis: Run: the CS-001 prd-toolkit dry-run reports (prd-tester, 2026-12-01) printed under FILES READ `Listed .prd-toolkit/packs/` and `Read .prd-toolkit/packs/service/pack.yaml (it ships no harness helper)`; the pass terms expect every FILES READ path under `<PRD_DIR>/` or `<SCRATCH_DIR>/`. The account: prd-toolkit/agents/prd-tester.md:21 and prd-toolkit/skills/testing-from-prds/SKILL.md:78 say "In a write or a suite you may read the vendored pack's files under `.prd-toolkit/packs/`; in a dry run, only its `pack.yaml`." The contradicting text: prd-toolkit/skills/authoring-prds/dry-run-prompt.md:71-73 "every path under FILES READ is inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/` ... Anything else fails it."; prd-toolkit/skills/testing-from-prds/dispatching.md:113 "FILES READ inside the PRD folder and the run's own dry-run directory"; prd-toolkit/skills/authoring-prds/SKILL.md:75 "the tester's own rule keeps a dry run to the PRD folder and its dry-run directory" and its gate "FILES READ holds only paths under the PRD folder and the run's dry-run directory". Root cause: 26e672b6 (2026-11-05, the tester reads the vendored packs, with the eval tester-pack-helper-unstated-asks) changed prd-tester.md and testing-from-prds/SKILL.md:78 and left the three pass-term passages as they were. The guard agrees with the tester side: FR-330 AC-330.1 takes `.prd-toolkit/packs` as a read root ("Read, Glob, Grep, `ls` and a checked `grep` are then allowed in it"). All five files lie outside every adopted Boundary (areas agents, authoring-prds and testing-from-prds are not started).
 Resolution: fixed in ed9cea22aa0f5be037b001701357d10a88743a01, red run prd-toolkit/tests/test_dry_run_pack_read.py [unit]
 Recurrence of: -
+
+### E-121 The drift command tells a schema Drift row that schema drift arrives in prd-toolkit 0.6
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:61 @51d1cd73)
+Classification: unclassified
+Touches: FR-431
+Diagnosis: read from the code, not reproduced: for a `## Drift` row whose Check is `schema`, `drift_findings` keeps the tool error `operations.md:<line>: drift <env> schema: not supported (schema drift arrives in prd-toolkit 0.6)`. Any other unknown check gets `not supported (checks are version and config)`. The toolkit is at 0.8.31 and has no schema drift check, so the message promises a release that came and went without one. The lint sibling had the same message: E-053 fixed it in registries.py after the owner answered Q-24 that a schema row is reported like any other unknown check, with no release named (AC-143.1). drift.py kept the old wording, and so does prd-format.md line 732.
+Resolution: open, intended: A schema Drift row gets the same tool error as any other unknown check, `operations.md:<line>: drift <env> schema: not supported (checks are version and config)`, naming no release, as lint does since E-053 (AC-143.1).
+Recurrence of: -
+
+### E-122 A prints check's failure message quotes the text with Python repr
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:243 @51d1cd73)
+Classification: unclassified
+Touches: FR-402
+Diagnosis: read from the code, not reproduced: `_agent_record` writes `f"no stdout line equals {step.prints!r}"`. For a text holding `'`, repr switches to double quotes (`"it's ok"`), and a `\` comes out doubled. The `matches` sibling on the next line writes `'{step.matches}'` literally, and prd-format and running-a-deploy.md give `no stdout line equals '<text>'`. So the message stops matching its own documented form whenever the text holds a quote or a backslash.
+Resolution: open, intended: The failure line is `no stdout line equals '<text>'` with the text written as it is between single quotes, whatever it holds, as the matches line does.
+Recurrence of: -
+
+### E-123 Pre-flight drops a links check's unreachable line without reporting it
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:86 @51d1cd73)
+Classification: unclassified
+Touches: FR-399
+Diagnosis: read from the code, not reproduced: when `links.check_exit(lines)` is 3 (a side unreachable, no drift), `preflight` adds no reason, and the comment says "the run's report prints that line". No code in prd_deploy.py or deploy.py prints it: `notes` gains only let-through drift lines, and nothing else reads `lines`. The 0.7 design spec (line 305) says "Exit 3 is reported and does not refuse". A run starts with the unreachable side reported nowhere.
+Resolution: open, intended: When the links check exits 3, the run does not refuse, and prints each unreachable line of the check on stdout before the run: line, so the owner sees which side went unchecked.
+Recurrence of: -
+
+### E-124 The drift command says contracts/config.yaml does not exist when it exists but is not a mapping
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:64 @51d1cd73)
+Classification: unclassified
+Touches: FR-431
+Diagnosis: read from the code, not reproduced: the test is `not isinstance(prd.yaml.get("contracts/config.yaml"), dict)`. The YAML loader gives None for an empty file, a file that is not YAML, or a top-level list, so each of those prints `contracts/config.yaml does not exist` for a file that exists. The message states something false about the file.
+Resolution: open, intended: A config row whose contracts/config.yaml exists but is empty, not YAML or not a mapping gets the tool error contracts/config.yaml is not a mapping; does not exist stays for a missing file.
+Recurrence of: -
+
+### E-125 A run's errors.md entry counts when its Detected line holds a longer run id
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:840 @51d1cd73)
+Classification: unclassified
+Touches: FR-412, FR-425
+Diagnosis: read from the code, not reproduced: `detected_names_failure` tests `run_id in detected`, a substring match. An entry naming run `<id>-2` (the AC-401.2 collision suffix), or any id that starts with `<id>`, therefore counts as naming run `<id>`. resume and rollback (run_entries_only) then let it through, and the close check accepts it as the run's entry. The docstring says the line "names the run id", and the `step N` match beside it uses word boundaries (`\bstep\s+N\b`); the run id gets none.
+Resolution: open, intended: A Detected line names the run only when it holds the run id whole, with no letter, digit, ".", "_" or "-" right before or after it, so `<id>-2` does not name run `<id>`.
+Recurrence of: -

@@ -2,7 +2,7 @@
 prd: prd-toolkit
 format: 1
 version: 20.0.0
-status: Approved
+status: In review
 owner: Ivan Histand
 updated: 2026-12-02
 ---
@@ -489,6 +489,45 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
+| FR-393 | Check the three packages before anything else | live | features/deploy.md | 20.4.0 |
+| FR-394 | Refuse a deploy command line it cannot parse | live | features/deploy.md | 20.4.0 |
+| FR-395 | Stop on a PRD folder the deploy command cannot load | live | features/deploy.md | 20.4.0 |
+| FR-396 | Plan a run without running it | live | features/deploy.md | 20.4.0 |
+| FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.4.0 |
+| FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.4.0 |
+| FR-399 | Refuse a run whose links drift | approved | features/deploy.md |  |
+| FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.4.0 |
+| FR-401 | Start a run and its log | live | features/deploy.md | 20.4.0 |
+| FR-402 | Run an agent step's Run and Check | approved | features/deploy.md |  |
+| FR-403 | Run a tests step level by level | live | features/deploy.md | 20.4.0 |
+| FR-404 | Time out a command and kill its processes | live | features/deploy.md | 20.4.0 |
+| FR-405 | End a run at a human step, a failure or the end | live | features/deploy.md | 20.4.0 |
+| FR-406 | Log each step's start and result | live | features/deploy.md | 20.4.0 |
+| FR-407 | Record the reply to the human step a run stopped at | live | features/deploy.md | 20.4.0 |
+| FR-408 | Confirm the human steps right after the stopped one | live | features/deploy.md | 20.4.0 |
+| FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.4.0 |
+| FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.4.0 |
+| FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.4.0 |
+| FR-412 | Let a run's own errors.md entries through | approved | features/deploy.md |  |
+| FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.4.0 |
+| FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.4.0 |
+| FR-415 | Refuse a rollback | live | features/deploy.md | 20.4.0 |
+| FR-416 | Turn a step killed before its result into a failed step | live | features/deploy.md | 20.4.0 |
+| FR-417 | Refuse a run id or log it cannot use | live | features/deploy.md | 20.4.0 |
+| FR-418 | Allow one deploy command at a time | live | features/deploy.md | 20.4.0 |
+| FR-419 | Note a close that belongs on another branch | live | features/deploy.md | 20.4.0 |
+| FR-420 | Record a deploy done by hand | live | features/deploy.md | 20.4.0 |
+| FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.4.0 |
+| FR-422 | Check a close commit's range | live | features/deploy.md | 20.4.0 |
+| FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.4.0 |
+| FR-424 | Check the close's status moves | live | features/deploy.md | 20.4.0 |
+| FR-425 | Check the close's errors.md entries | approved | features/deploy.md |  |
+| FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.4.0 |
+| FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.4.0 |
+| FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.4.0 |
+| FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.4.0 |
+| FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.4.0 |
+| FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
 
 ## 12. Assumptions index
 

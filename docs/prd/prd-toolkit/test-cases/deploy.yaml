@@ -1,0 +1,3377 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below:
+#   <repo> is the repository root; <tmp> is the test's own tmp_path, the root of the scratch repository the
+#   steps build. "python" is the interpreter running the tests (sys.executable); every run is a subprocess with
+#   <tmp> as its working directory, its text split with shlex and run without a shell.
+#   DEPLOY = <repo>/prd-toolkit/scripts/prd_deploy.py; DRIFT = <repo>/prd-toolkit/scripts/prd_drift.py;
+#   ORD is the text docs/prd/orders. Every run, and every command of every step, uses the environment the
+#   tester-paths paragraph of testing.md, Setup steps gives (Subprocess environment minus GIT_DIR,
+#   GIT_WORK_TREE, GIT_INDEX_FILE, GIT_COMMON_DIR and PRD_PLUGINS_FILE, plus GIT_CONFIG_GLOBAL=/dev/null and
+#   GIT_CONFIG_NOSYSTEM=1), on that paragraph's terms: a relative path in a step is relative to <tmp>; every
+#   line a step writes ends in a newline; a step's command must exit 0 (or the exit the step names), and a
+#   step that fails, or does not find the line it is to change, ends the test as an error; "commit <m>" is
+#   `git add -A`, then `git commit -q -m <m>`. A run written as a mapping takes its `command`, `env` (added to
+#   that environment) and `background`.
+#   TP0, NR1, NR2, NR3, NR4 and NL1, NT1 are the steps of testing.md, Setup steps (Borrowed steps and helpers);
+#   texts.<key> is the text at that key of fixture deploy/texts; a line `# @prd T-nnn.n` a step writes is built
+#   from parts ("@" + "prd"), as Layout says.
+#   LOGS = <tmp>/.git/prd-toolkit/deploys. R is os.path.realpath(<tmp>), written with `/`.
+#   <RUN> is the text after `run: ` on the first stdout line starting `run: ` of the deploy run the case or
+#   step names (the first one when it names none); <D> is <RUN>'s first eight characters written YYYY-MM-DD.
+#   <H> is the `head` of <RUN>'s log header, which is HEAD as the steps left it before that run; <H7> its first
+#   seven characters. With no deploy run, <H> is `git rev-parse HEAD` after the last step.
+#   LOG(<id>) is the list of JSON objects of LOGS/<id>.jsonl, one per line; RAN is the list of lines of
+#   <tmp>/ran.log (empty when the file does not exist).
+#   ROW(<env>) is the line `| <env> | 1.0.0 | <H7> | <D> | <RUN> |`.
+#   A run with `background: true` starts and the case goes on once its `until` condition holds (polled every
+#   0.1 s for at most 15 s; the test ends as an error when it does not hold); `kill: run_k` sends SIGKILL to
+#   that process alone and waits for it to exit. HOLD(<path>) starts the helper
+#   `python -c "import fcntl, sys, time; f = open(sys.argv[1], 'a+'); fcntl.flock(f, fcntl.LOCK_EX); print('held', flush=True); time.sleep(60)" <path>`
+#   after creating <path>'s folder, and waits for its line `held`; the test kills it after the case's last run.
+#
+# Steps of this area:
+#   DP0  TP0; write texts.operations to ORD/operations.md, texts.testing to ORD/testing.md, texts.step_py to
+#        tools/step.py, texts.prod_json to tools/prod.json, texts.list_json to tools/list.json and
+#        texts.gitignore to .gitignore; in ORD/features/import.md the line `Status: built` under
+#        `### FR-002 Skip a duplicate order` becomes `Status: verified`, and in ORD/prd.md the Status cell of the
+#        FR-002 row under `## 11. Requirement index` becomes `verified`; commit `deploy fixture`; then
+#        `python <repo>/prd-toolkit/scripts/prd_lint.py ORD` and `python <repo>/prd-toolkit/scripts/prd_trace.py ORD`
+#        must each exit 0
+#   DF1  in ORD/operations.md line 13 becomes `   Run: `python3 tools/step.py fail 3``; commit `fail step 1`
+#   DF2  line 14 becomes `   Check: `python3 tools/step.py ok check-staging` prints `done``; commit `prints done`
+#   DF3  line 26 becomes `   Check: `python3 tools/step.py ok check-production` matches `x+``; commit `matches x`
+#   DF4  line 14 becomes `   Check: `python3 tools/step.py fail 2` prints `ok``; commit `check fails`
+#   DF5  line 14 becomes `   Check: `python3 tools/step.py ok check-staging` prints `it's done``; commit `prints quote`
+#   DX1  line 13 becomes `   Run: `python3 tools/step.py say $PRD_ENV && python3 tools/step.py ok deploy-staging``;
+#        commit `shell run`
+#   DS1  line 13 becomes `   Run: `python3 tools/step.py slow``; commit `slow run`
+#   DS2  line 13 becomes `   Run: `sleep 700``; commit `long run`
+#   DB1  line 13 becomes `   Run: `python3 tools/step.py big``; commit `big output`
+#   DR2  line 15 becomes `   Rollback: `python3 tools/step.py slow``; commit `slow rollback`
+#   DN1  delete line 15 (the step 1 Rollback); commit `no rollback`
+#   DH1  delete lines 24 to 26 (step 5); commit `no step 5`
+#   DM1  line 12 becomes `1. Deploy to staging (actor: agent)`; commit `no env`
+#   DM2  line 13 becomes `   Run: python3 tools/step.py ok deploy-staging`; commit `bare run`
+#   DM3  delete lines 11 to 26 (every step); commit `no steps`
+#   DM4  append the two lines `6. Tidy staging (actor: agent) (env: staging)` and
+#        `   Run: `python3 tools/step.py ok tidy``; commit `staging after production`
+#   DM5  in ORD/prd.md the line `Not applicable: new project.` under `## 8. Adoption map` becomes the three lines
+#        `| Area | State | Boundary |`, `|---|---|---|` and `` | import | adopted | `src/**` | ``; commit `old map`
+#   DT1  in ORD/testing.md line 10 becomes `| system | `python3 tools/step.py slow` | staging | deploy | 1 |`;
+#        commit `slow system`
+#   DT2  in operations.md line 17 becomes `   Run: tests system, smoke`; in testing.md line 10 becomes
+#        `| system | `python3 tools/step.py fail 6` | staging | deploy | 5 |`; commit `system fails`
+#   DT3  in operations.md line 17 becomes `   Run: tests system, smoke`; commit `two levels`
+#   DT4  DT3's edit; in testing.md line 11 becomes `| smoke | `python3 tools/step.py slow` | staging | deploy | |`;
+#        commit `slow smoke`
+#   DG1  in ORD/features/import.md line 22 becomes
+#        `Tests: T-003.1 [integration], T-003.2 [system]  (test-cases/import.yaml)`; append texts.case_t0032 to
+#        ORD/test-cases/import.yaml; commit `a deploy-gate test`; prd_lint must still exit 0
+#   DU1  DP0's FR-002 edit undone: `Status: built` in the block and `built` in its §11 row; commit `built again`
+#   DW1  in operations.md lines 5 to 8 become `| Environment | URL | Production | Branch |`, `|---|---|---|---|`,
+#        `| staging | https://orders-staging.example.com | no | release |` and
+#        `| production | https://orders.example.com | yes | main |`; commit `branches`; `git checkout -q -b work`
+#   DL1  create <tmp>/dash and do TP0 with it as the root (its own repository); there, move docs/prd/orders to
+#        docs/prd/dash and change its prd.md frontmatter line `prd: orders` to `prd: dash`; commit `dash`;
+#        `git branch -m main`
+#   DL4  DL1 without its last command (the branch keeps git's default name, not main)
+#   DL2  write texts.links to ORD/links.md; commit `links`
+#   DL3  write texts.cs_001 to ORD/changes/CS-001.md; commit `change set`
+#   DY1  append an empty line and texts.drift_tables to ORD/operations.md (Drift rows on lines 39 to 41);
+#        write texts.config_yaml to ORD/contracts/config.yaml; commit `drift`
+#   DY2  append an empty line and texts.drift_bad to ORD/operations.md (Drift rows on lines 32 to 37); commit `bad drift`
+#   DY3  append an empty line and texts.drift_timeout to ORD/operations.md (its row on line 32); commit `slow drift`
+#   DY4  append an empty line and texts.drift_schema to ORD/operations.md (its row on line 32); commit `schema drift`
+#   DY5  DY2; write the line `- a` to ORD/contracts/config.yaml; commit `config list`
+#   DE0  `git mktree` with empty stdin; `git commit-tree <its output> -m empty`; <E> is that output, a commit with
+#        an empty tree that no branch holds
+#   DST  `python DEPLOY run ORD --until staging` must exit 0
+#   DHU  `python DEPLOY run ORD` must exit 3 (stopped at the human step 3)
+#   DHS  DHU; `python DEPLOY confirm ORD --run <RUN> --step 3 --reply "deploy production"` must exit 0
+#   DPR  DHU; `python DEPLOY confirm ORD --run <RUN> --step 3 --reply "deploy production" --step 4 --reply "backup ok"`
+#        must exit 0; `python DEPLOY resume ORD --run <RUN>` must exit 0
+#   DFR  `python DEPLOY run ORD` must exit 4
+#   DLV  in ORD/features/import.md the line `Status: verified` under FR-002 and the one under FR-003 each become
+#        `Status: live (since 1.0.0)`; in ORD/prd.md the Status cells of the FR-002 and FR-003 §11 rows become `live`
+#   DE(N, C)  in ORD/errors.md line 3 (the placeholder line of FR-301) is replaced by the seven lines of
+#        texts.failure_entry with <RUN>, <N> and <CLASS> replaced by the run id, N and C, and <today> by the date
+#   DE2(N, C)  DE(N, C) with <RUN> replaced by the run id followed by `-2`, an id that holds the run's id
+#   DC[rows]  append to ORD/operations.md the lines ``, `## Deployed`, ``,
+#        `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|` and each row given (DC[]
+#        appends nothing); commit `docs(prd): deploy <RUN>` with `git commit --allow-empty`, holding every change
+#        the steps made since the run
+
+T-393.1:
+  ac: AC-393.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [create a virtual environment with `python3 -m venv <tmp>/venv` (no packages installed)]
+    cwd: "<tmp>"
+    env: {LC_ALL: C.UTF-8}
+    runs:
+    - <tmp>/venv/bin/python DEPLOY --help
+    - <tmp>/venv/bin/python DEPLOY plan ORD
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: missing Python package 'pyyaml'. Run with: uv run --script prd_deploy.py …, or: pip install pyyaml sqlglot openapi-spec-validator\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-393.2:
+  ac: AC-393.2
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [create a virtual environment with `python3 -m venv <tmp>/venv` (no packages installed)]
+    cwd: "<tmp>"
+    env: {LC_ALL: C.UTF-8}
+    runs:
+    - <tmp>/venv/bin/python DRIFT --help
+    - <tmp>/venv/bin/python DRIFT ORD
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_drift: missing Python package 'pyyaml'. Run with: uv run --script prd_drift.py …, or: pip install pyyaml sqlglot openapi-spec-validator\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-394.1:
+  ac: AC-394.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY
+    - python DEPLOY frobnicate ORD
+    - python DEPLOY plan
+    - python DEPLOY resume ORD
+    - python DEPLOY confirm ORD --run x --step 3
+    - python DEPLOY rollback ORD --run x
+    - python DEPLOY recover ORD --run x --step 1
+    - python DEPLOY record ORD --env staging --commit HEAD
+    - python DEPLOY check ORD --run x
+    - python DEPLOY confirm ORD --run x --step three --reply a
+    - python DEPLOY run ORD --timeout soon
+    - python DEPLOY plan ORD --timeout 5
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr_first_line_starts: "usage: prd_deploy.py"
+      relations:
+        - "every run's last stderr line starts with `prd_deploy.py` and holds `error:`"
+    effects:
+      - "LOGS does not exist"
+    errors: []
+    leaks: none
+
+T-394.2:
+  ac: AC-394.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: []
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY --help
+    - python DEPLOY -h
+    - python DEPLOY plan --help
+    - python DEPLOY run -h
+    - python DEPLOY check --help
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        stdout_first_line_starts: "usage: prd_deploy.py"
+    effects: []
+    errors: []
+    leaks: none
+
+T-394.3:
+  ac: AC-394.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: []
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run nowhere --timeout 0
+    - python DEPLOY resume nowhere --run x --timeout 0
+    - python DEPLOY rollback nowhere --run x --step 1 --timeout -3
+    note: "nowhere does not exist: the refusal comes before the folder is read"
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: --timeout must be at least 1\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-395.1:
+  ac: AC-395.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan docs/prd
+    - python DEPLOY run docs/prd
+    - python DEPLOY check docs/prd --run x --diff a..b
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: R/docs/prd: no prd.md\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-395.2:
+  ac: AC-395.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM5]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD
+    - python DEPLOY run ORD
+    - python DEPLOY record ORD --env staging --commit HEAD --reply x
+    - python DEPLOY resume ORD --run x
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: R/docs/prd/orders/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\"\n"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+    errors: []
+    leaks: none
+
+T-396.1:
+  ac: AC-396.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_exact_lines:
+          - "1 agent staging: Deploy to staging — python3 tools/step.py ok deploy-staging"
+          - "2 agent staging: System tests on staging — tests system"
+          - "3 human production: Approve production"
+          - "4 human production: Confirm the backup"
+          - "5 agent production: Deploy to production — python3 tools/step.py ok deploy-production"
+    effects: []
+    errors: []
+    leaks: none
+
+T-396.2:
+  ac: AC-396.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DT3]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD --until staging
+    - python DEPLOY plan ORD --until production
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1:
+        stdout_exact_lines:
+          - "1 agent staging: Deploy to staging — python3 tools/step.py ok deploy-staging"
+          - "2 agent staging: System tests on staging — tests system, smoke"
+      run_2:
+        stdout_exact_lines:
+          - "1 agent staging: Deploy to staging — python3 tools/step.py ok deploy-staging"
+          - "2 agent staging: System tests on staging — tests system, smoke"
+          - "3 human production: Approve production"
+          - "4 human production: Confirm the backup"
+          - "5 agent production: Deploy to production — python3 tools/step.py ok deploy-production"
+    effects: []
+    errors: []
+    leaks: none
+
+T-396.3:
+  ac: AC-396.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, NL1 (not committed), append `y = 2` to src/app.py (not committed), HOLD(LOGS/.active)]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_first_line: "1 agent staging: Deploy to staging — python3 tools/step.py ok deploy-staging"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-397.1:
+  ac: AC-397.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD --until qa
+    - python DEPLOY run ORD --until qa
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: no step runs on qa; environments with steps: staging, production\n"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+    errors: []
+    leaks: none
+
+T-397.2:
+  ac: AC-397.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM4]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD --until staging
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: --until staging would include production step 3\n"
+    effects:
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-397.3:
+  ac: AC-397.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM3]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD
+    - python DEPLOY run ORD
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: the PRD has no runbook steps\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-397.4:
+  ac: AC-397.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD
+    - python DEPLOY run ORD
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 1 does not match the runbook grammar; run prd_lint\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-397.5:
+  ac: AC-397.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY plan ORD
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 1 does not match the runbook grammar; run prd_lint\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-397.6:
+  ac: AC-397.6
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM2, append `y = 2` to src/app.py (not committed), HOLD(LOGS/.active)]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 1 does not match the runbook grammar; run prd_lint\n"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+    errors: []
+    leaks: none
+
+T-398.1:
+  ac: AC-398.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DU1, NL1, NT1, commit `pre-flight fixture`, append `y = 2` to src/app.py (not committed)]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "refused: the tracked tree has changes"
+          - "refused: prd_lint has findings"
+          - "refused: prd_trace has findings"
+          - "refused: FR-002 is built; its tests have not passed (run /prd-toolkit:prd-build)"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-398.2:
+  ac: AC-398.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DU1, write <tmp>/notes.txt with the line `untracked` (not added)]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "refused: FR-002 is built; its tests have not passed (run /prd-toolkit:prd-build)"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-399.1:
+  ac: AC-399.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DL1, DL2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: prd_links check found drift: consumer dash"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+    errors: []
+    leaks: none
+
+T-399.2:
+  ac: AC-399.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DL1, DL2, DL3]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stdout_exact_lines:
+          - "drift allowed by orders/CS-001: consumer dash: missing row"
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "step 3 human production: human"
+          - "prd-deploy: human step=3 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-399.3:
+  ac: AC-399.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DL4, DL2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stdout_not_contains: "refused:"
+        stdout_contains_line: "prd-deploy: human step=3 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-399.4:
+  ac: AC-399.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-123
+  symptom: "the first stdout line starts `run: `, and no stdout line names consumer dash"
+  input:
+    setup: [DP0, DL4, DL2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stdout_first_line_starts: "consumer dash: unreachable ("
+    effects: []
+    errors: []
+    leaks: none
+
+T-400.1:
+  ac: AC-400.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DG1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "refused: FR-003: T-003.2 (deploy gate) has no citing test; it cannot go live"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+    errors: []
+    leaks: none
+
+T-400.2:
+  ac: AC-400.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DG1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "prd-deploy: done step=2 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-401.1:
+  ac: AC-401.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    - python DEPLOY run ORD --until production
+  expect:
+    output:
+      each_run:
+        stdout_first_line_starts: "run: "
+      run_1: {exit: 0}
+      run_2: {exit: 3}
+      relations:
+        - "run_1's <RUN> fully matches `\\d{8}T\\d{6}Z-staging`, and its time, read as UTC, lies between the moments run_1 started and ended"
+        - "run_2's <RUN> fully matches `\\d{8}T\\d{6}Z-production(-\\d+)?`"
+    effects:
+      - "LOGS/<RUN>.jsonl exists for the <RUN> of each run, and its first line was written before the first step's start record"
+    errors: []
+    leaks: none
+
+T-401.2:
+  ac: AC-401.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, "create LOGS and, for each second T from 2 s before to 30 s after now (UTC, written %Y%m%dT%H%M%SZ), an empty file LOGS/<T>-staging.jsonl"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 0
+      relations:
+        - "<RUN> is `<T>-staging-2` for a T of the setup's window"
+    effects:
+      - "LOG(<RUN>)[0].run is <RUN>; LOGS/<T>-staging.jsonl for that T is still empty"
+    errors: []
+    leaks: none
+
+T-401.3:
+  ac: AC-401.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1: {exit: 0}
+      run_2: {exit: 3}
+    effects:
+      - "for each run, LOG(<RUN>)[0] has exactly the keys kind, run, head, prd, runbook, version, until and started, with kind `header`, run <RUN>, head the output of `git rev-parse HEAD` (less its newline), prd `docs/prd/orders`, version `1.0.0`, and started an ISO 8601 time with a UTC offset of +00:00"
+      - "run_1's until is `staging`; run_2's until is null"
+      - "runbook is the SHA-256 hex digest the test computes over `operations.md`, a NUL byte, the byte length of ORD/operations.md in decimal, a NUL byte, its bytes, then the same for `testing.md` and ORD/testing.md"
+    errors: []
+    leaks: none
+
+T-401.4:
+  ac: AC-401.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply "déployer production"
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "LOGS/<RUN>.jsonl is UTF-8 and ends in `\\n`; each `\\n`-ended line is one JSON object"
+      - "its last line holds the UTF-8 bytes of `déployer production` as they are (no `\\u00e9` escape)"
+    errors: []
+    leaks: none
+
+T-402.1:
+  ac: AC-402.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DX1]
+    cwd: "<tmp>"
+    runs:
+    - {env: {TEST_ENV: leaked}, command: "python DEPLOY run ORD --until staging"}
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "RAN is exactly the lines `say staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`, `ok deploy-staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`, `ok check-staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''` and `ok system-tests | cwd=R | PRD_ENV=staging | TEST_ENV=staging | stdin=''`"
+      - "the step record of step 1 in LOG(<RUN>) has stdout `staging\\nok\\n`"
+    errors: []
+    leaks: none
+
+T-402.2:
+  ac: AC-402.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: fail"
+          - "rollback: `python3 tools/step.py ok rollback-staging`"
+          - "prd-deploy: failed step=1 run=<RUN>"
+    effects:
+      - "RAN is exactly one line, starting `fail 3 | `"
+      - "LOG(<RUN>) holds one step record, for step 1, with exit 3, stdout `boom\\n`, stderr `bad\\n`, result `fail` and no key check; no start record holds check"
+    errors: []
+    leaks: none
+
+T-402.3:
+  ac: AC-402.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF4]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_lines_in_this_relative_order:
+          - "step 1 agent staging: fail"
+          - "prd-deploy: failed step=1 run=<RUN>"
+    effects:
+      - "LOG(<RUN>)'s step record of step 1 has exit 0, result `fail` and check {command: `python3 tools/step.py fail 2`, exit: 2, stdout: `boom\\n`, stderr: `bad\\n`}"
+    errors: []
+    leaks: none
+
+T-402.4:
+  ac: AC-402.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_contains_line: "step 1 agent staging: fail"
+    effects:
+      - "LOG(<RUN>)'s step record of step 1 has result `fail`, check.exit 0, check.stdout `ok\\n` and check.stderr `no stdout line equals 'done'`"
+    errors: []
+    leaks: none
+
+T-402.5:
+  ac: AC-402.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF3, DHU, "`python DEPLOY confirm ORD --run <RUN> --step 3 --reply a --step 4 --reply b` must exit 0"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "step 4 human production: confirmed ahead"
+          - "step 5 agent production: fail"
+          - "prd-deploy: failed step=5 run=<RUN>"
+    effects:
+      - "LOG(<RUN>)'s step record of step 5 has result `fail`, check.exit 0 and check.stderr `no stdout line matches 'x+'`"
+    errors: []
+    leaks: none
+
+T-402.6:
+  ac: AC-402.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-122
+  symptom: 'check.stderr ends with the line `no stdout line equals "it''s done"`, the text in double quotes'
+  input:
+    setup: [DP0, DF5]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_contains_line: "step 1 agent staging: fail"
+    effects:
+      - "LOG(<RUN>)'s step record of step 1 has result `fail`, check.exit 0, check.stdout `ok\\n` and check.stderr `no stdout line equals 'it's done'`"
+    errors: []
+    leaks: none
+
+T-403.1:
+  ac: AC-403.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DT3]
+    cwd: "<tmp>"
+    runs:
+    - {env: {TEST_ENV: leaked}, command: "python DEPLOY run ORD --until staging"}
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "prd-deploy: done step=2 run=<RUN>"
+    effects:
+      - "RAN's lines 3 and 4 are `ok system-tests | cwd=R | PRD_ENV=staging | TEST_ENV=staging | stdin=''` and `ok smoke-tests | cwd=R | PRD_ENV=staging | TEST_ENV=staging | stdin=''`"
+      - "LOG(<RUN>) holds two step records of step 2, level `system` then level `smoke`, each with command its Harness command and result `pass`"
+    errors: []
+    leaks: none
+
+T-403.2:
+  ac: AC-403.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DT2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: fail"
+          - "prd-deploy: failed step=2 run=<RUN>"
+    effects:
+      - "no line of RAN starts `ok smoke-tests`"
+      - "LOG(<RUN>) holds one step record of step 2, level `system`, exit 6, result `fail`, and no start record with level `smoke`"
+    errors: []
+    leaks: none
+
+T-404.1:
+  ac: AC-404.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DT1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    - python DEPLOY run ORD --until staging --timeout 2
+  expect:
+    output:
+      each_run:
+        exit: 4
+        stdout_contains_line: "step 2 agent staging: fail"
+    effects:
+      - "run_1's log: the step record of step 2 (level system) has stderr `timed out after 1 s (the system level's Timeout)`; its step 1 record has result `pass`"
+      - "run_2's log: the step record of step 2 has stderr `timed out after 2 s (--timeout)`"
+    errors: []
+    leaks: none
+
+T-404.2:
+  ac: AC-404.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, DS1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging --timeout 1
+    note: "the slow tool starts a child in its own process group that writes late.txt after 3 s; the case waits 5 s after the run"
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: fail"
+          - "rollback: `python3 tools/step.py ok rollback-staging`"
+          - "prd-deploy: failed step=1 run=<RUN>"
+      relations:
+        - "run_1 ends within 10 s of its start"
+    effects:
+      - "the step record of step 1 has stderr `timed out after 1 s (--timeout)` and result `fail`, and no start record holds check"
+      - "5 s after run_1 ends, <tmp>/late.txt does not exist"
+    errors: []
+    leaks: none
+
+T-404.3:
+  ac: AC-404.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DS2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    note: "lasts about 600 s"
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_contains_line: "step 1 agent staging: fail"
+      relations:
+        - "run_1 ends no sooner than 600 s and within 640 s of its start"
+    effects:
+      - "the step record of step 1 has stderr `timed out after 600 s (the default)`"
+    errors: []
+    leaks: none
+
+T-405.1:
+  ac: AC-405.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stderr: ""
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "step 3 human production: human"
+          - "prd-deploy: human step=3 run=<RUN>"
+    effects:
+      - "RAN has three lines and none starts `ok deploy-production`; LOG(<RUN>)'s last record is the human record of step 3"
+    errors: []
+    leaks: none
+
+T-405.2:
+  ac: AC-405.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stderr: ""
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: fail"
+          - "rollback: `python3 tools/step.py ok rollback-staging`"
+          - "prd-deploy: failed step=1 run=<RUN>"
+    effects:
+      - "RAN is one line starting `fail 3 | `: neither step 2 nor the Rollback ran"
+    errors: []
+    leaks: none
+
+T-405.3:
+  ac: AC-405.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "prd-deploy: done step=2 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-406.1:
+  ac: AC-406.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "LOG(<RUN>)'s kinds in order are header, start, start, step, start, step"
+      - "the starts are {kind: start, step: 1, env: staging, command: `python3 tools/step.py ok deploy-staging`, at}, {kind: start, step: 1, env: staging, command: `python3 tools/step.py ok check-staging`, check: true, at} and {kind: start, step: 2, env: staging, level: system, command: `python3 tools/step.py ok system-tests`, at}, each `at` an ISO 8601 UTC time, with no other key"
+    errors: []
+    leaks: none
+
+T-406.2:
+  ac: AC-406.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "step 1's record has exactly the keys kind, step, env, actor, command, started, exit, stdout, stderr, check, result and ended: step, staging, agent, `python3 tools/step.py ok deploy-staging`, exit 0, stdout `ok\\n`, stderr ``, check {command: `python3 tools/step.py ok check-staging`, exit: 0, stdout: `ok\\n`, stderr: ``}, result pass"
+      - "step 2's record has exactly the keys kind, step, env, actor, level, command, started, exit, stdout, stderr, result and ended, with level system, exit 0, stdout `ok\\n` and result pass"
+    errors: []
+    leaks: none
+
+T-406.3:
+  ac: AC-406.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DB1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "step 1's record has stdout of exactly 4096 characters `x` and stderr of exactly 4096 characters `y`"
+    errors: []
+    leaks: none
+
+T-406.4:
+  ac: AC-406.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+  expect:
+    output:
+      run_1: {exit: 3}
+    effects:
+      - "LOG(<RUN>)'s last record has exactly the keys kind, step, env, actor, command, exit, stdout, stderr, started, ended and result: step, 3, production, human, null, null, ``, ``, two ISO 8601 UTC times, human"
+    errors: []
+    leaks: none
+
+T-407.1:
+  ac: AC-407.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply "deploy production"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_exact_lines: ["confirmed: step 3 run=<RUN>"]
+    effects:
+      - "LOG(<RUN>)'s last record is exactly the keys kind confirm, step 3, reply `deploy production` and at (an ISO 8601 UTC time)"
+      - "RAN still has three lines"
+    errors: []
+    leaks: none
+
+T-408.1:
+  ac: AC-408.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply "deploy production" --step 4 --reply "backup ok"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines: ["confirmed: step 3, 4 run=<RUN>"]
+    effects:
+      - "LOG(<RUN>)'s last two records are {kind: confirm, step: 3, reply: `deploy production`, at} with no key ahead, then {kind: confirm, step: 4, reply: `backup ok`, at, ahead: true}"
+    errors: []
+    leaks: none
+
+T-408.2:
+  ac: AC-408.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU, "`python DEPLOY confirm ORD --run <RUN> --step 3 --reply \"deploy production\" --step 4 --reply \"backup ok\"` must exit 0"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "step 4 human production: confirmed ahead"
+          - "step 5 agent production: pass"
+          - "prd-deploy: done step=5 run=<RUN>"
+    effects:
+      - "LOG(<RUN>) holds a step record of step 4 with result human and confirmed_ahead true; RAN's last line starts `ok check-production`"
+    errors: []
+    leaks: none
+
+T-409.1:
+  ac: AC-409.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 2 --reply x
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply "  "
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply "deploy production"
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply again
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_deploy: step 2 is not the human step this run stopped at\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_deploy: the reply is empty\n"}
+      run_3: {exit: 0}
+      run_4: {exit: 2, stdout: "", stderr: "prd_deploy: step 3 already has a confirm record\n"}
+    effects:
+      - "LOG(<RUN>) holds exactly one confirm record, run_3's"
+    errors: []
+    leaks: none
+
+T-409.2:
+  ac: AC-409.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply a --step 5 --reply b
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply a --step 4 --reply b --step 5 --reply c
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply a --step 4 --reply " "
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_deploy: step 5 does not follow step 3; a confirm covers consecutive steps\n"}
+      run_2: {stderr: "prd_deploy: step 5 is not a human step\n"}
+      run_3: {stderr: "prd_deploy: the reply for step 4 is empty\n"}
+    effects:
+      - "LOG(<RUN>) holds no confirm record"
+    errors: []
+    leaks: none
+
+T-409.3:
+  ac: AC-409.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DH1, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply a --step 4 --reply b --step 5 --reply c
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 5 is not a step of this run (past --until or the runbook's end)\n"
+    effects:
+      - "LOG(<RUN>) holds no confirm record"
+    errors: []
+    leaks: none
+
+T-409.4:
+  ac: AC-409.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply a --step 4
+    - python DEPLOY confirm ORD --run ../x --step 3 --reply a --step 4
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: 2 --step but 1 --reply; give each step its own reply\n"
+    effects:
+      - "LOG(<RUN>) holds no confirm record"
+    errors: []
+    leaks: none
+
+T-410.1:
+  ac: AC-410.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHS]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+    - python DEPLOY confirm ORD --run <RUN> --step 4 --reply "backup ok"
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "step 4 human production: human"
+          - "prd-deploy: human step=4 run=<RUN>"
+      run_2: {exit: 0}
+      run_3:
+        exit: 0
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "step 5 agent production: pass"
+          - "prd-deploy: done step=5 run=<RUN>"
+    effects:
+      - "LOG(<RUN>) holds the records {kind: resume, step: 3, at} and {kind: resume, step: 4, at}, each right after the confirm it uses"
+    errors: []
+    leaks: none
+
+T-410.2:
+  ac: AC-410.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DH1, DHS, "`python DEPLOY resume ORD --run <RUN>` must exit 3", "`python DEPLOY confirm ORD --run <RUN> --step 4 --reply \"backup ok\"` must exit 0"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "prd-deploy: done step=4 run=<RUN>"
+    effects:
+      - "RAN has three lines"
+    errors: []
+    leaks: none
+
+T-411.1:
+  ac: AC-411.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHS, "in ORD/prd.md the frontmatter line `version: 1.0.0` becomes `version: 1.0.1`; commit `bump`", "append the line `<!-- a note -->` to ORD/operations.md (not committed)"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "refused: HEAD moved since the run started"
+          - "refused: the PRD version changed since the run started"
+          - "refused: the tracked tree has changes"
+          - "refused: the runbook changed since the run started"
+          - "prd-deploy: refused step=3 run=<RUN>"
+    effects:
+      - "LOG(<RUN>) holds no resume record; RAN has three lines"
+    errors: []
+    leaks: none
+
+T-411.2:
+  ac: AC-411.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHS, "`git update-index --assume-unchanged docs/prd/orders/operations.md`", "append the line `<!-- a note -->` to ORD/operations.md"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: the runbook changed since the run started"
+          - "prd-deploy: refused step=3 run=<RUN>"
+    effects:
+      - "LOG(<RUN>) holds no resume record; RAN has three lines"
+    errors: []
+    leaks: none
+
+T-412.1:
+  ac: AC-412.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHS, "DE(3, unclassified) (not committed)"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "step 4 human production: human"
+          - "prd-deploy: human step=4 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-412.2:
+  ac: AC-412.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHS, "DE(3, code bug) (not committed)"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: the tracked tree has changes"
+          - "prd-deploy: refused step=3 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-412.3:
+  ac: AC-412.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-125
+  symptom: "resume exits 3 and prints `resume: <RUN>`, letting the entry through"
+  input:
+    setup: [DP0, DHS, "DE2(3, unclassified) (not committed)"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: the tracked tree has changes"
+          - "prd-deploy: refused step=3 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-413.1:
+  ac: AC-413.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DH1, DHS, "`python DEPLOY resume ORD --run <RUN>` must exit 3", "`python DEPLOY confirm ORD --run <RUN> --step 4 --reply \"backup ok\"` must exit 0", "`python DEPLOY resume ORD --run <RUN>` must exit 0"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 4's confirm was already used"
+          - "prd-deploy: refused step=4 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-413.2:
+  ac: AC-413.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, DT4]
+    cwd: "<tmp>"
+    runs:
+    - {background: true, command: "python DEPLOY run ORD", until: "LOG(<RUN>) holds a start record with step 2 and level smoke"}
+    - {kill: run_1}
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_3:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 2 started and did not finish; check the environment, then start a new run"
+          - "refused: the run did not stop at a human step (last step 2)"
+          - "prd-deploy: refused step=2 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-413.3:
+  ac: AC-413.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, DS1]
+    cwd: "<tmp>"
+    runs:
+    - {background: true, command: "python DEPLOY run ORD --until staging", until: "LOG(<RUN>) holds a start record with step 1"}
+    - {kill: run_1}
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_3:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 1 started and did not finish; check the environment, then start a new run"
+          - "refused: the run has no step records"
+          - "prd-deploy: refused step=0 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-413.4:
+  ac: AC-413.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 1 failed; a failed run ends (start a new run)"
+          - "prd-deploy: refused step=1 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-413.5:
+  ac: AC-413.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 3 has no confirm record"
+          - "prd-deploy: refused step=3 run=<RUN>"
+    effects:
+      - "LOG(<RUN>) holds no resume record"
+    errors: []
+    leaks: none
+
+T-413.6:
+  ac: AC-413.6
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: the run is done"
+          - "prd-deploy: refused step=2 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-414.1:
+  ac: AC-414.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR]
+    cwd: "<tmp>"
+    runs:
+    - {env: {TEST_ENV: leaked}, command: "python DEPLOY rollback ORD --run <RUN> --step 1"}
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+          - "rollback step 1 staging: pass"
+          - "prd-deploy: rolled-back step=1 run=<RUN>"
+    effects:
+      - "RAN's last line is `ok rollback-staging | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`"
+      - "LOG(<RUN>)'s last two records are {kind: start, step: 1, env: staging, rollback: true, command: `python3 tools/step.py ok rollback-staging`, at} and {kind: rollback, step: 1, command: that command, exit: 0, stdout: `ok\\n`, stderr: ``, started, ended}"
+    errors: []
+    leaks: none
+
+T-414.2:
+  ac: AC-414.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DR2, DFR]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY rollback ORD --run <RUN> --step 1 --timeout 1
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stdout_exact_lines:
+          - "rollback step 1 staging: fail"
+          - "prd-deploy: rollback-failed step=1 run=<RUN>"
+    effects:
+      - "LOG(<RUN>)'s last record has kind rollback and stderr `timed out after 1 s (--timeout)`"
+    errors: []
+    leaks: none
+
+T-415.1:
+  ac: AC-415.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY rollback ORD --run <RUN> --step 2
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 2 is not the failed step of this run\n"
+    effects:
+      - "LOGS/<RUN>.jsonl is unchanged by the run"
+    errors: []
+    leaks: none
+
+T-415.2:
+  ac: AC-415.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR, "append `y = 2` to src/app.py; commit `later`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY rollback ORD --run <RUN> --step 1
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: HEAD moved since the run started"
+          - "prd-deploy: refused step=1 run=<RUN>"
+    effects:
+      - "no line of RAN starts `ok rollback-staging`; LOGS/<RUN>.jsonl is unchanged by the run"
+    errors: []
+    leaks: none
+
+T-415.3:
+  ac: AC-415.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DN1, DFR]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY rollback ORD --run <RUN> --step 1
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 1 has no Rollback\n"
+    effects:
+      - "LOGS/<RUN>.jsonl is unchanged by the run"
+    errors: []
+    leaks: none
+
+T-415.4:
+  ac: AC-415.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY rollback ORD --run <RUN> --step 1
+    - python DEPLOY rollback ORD --run <RUN> --step 1
+  expect:
+    output:
+      run_1: {exit: 0}
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: step 1's rollback was already started\n"
+    effects:
+      - "RAN holds exactly one line starting `ok rollback-staging`"
+    errors: []
+    leaks: none
+
+T-416.1:
+  ac: AC-416.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, NR2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY recover ORD --run 20261110T100000Z-all --step 1 --reply "I checked staging"
+  expect:
+    output:
+      run_1:
+        exit: 4
+        stderr: ""
+        stdout_exact_lines:
+          - "recovered: step 1 run=20261110T100000Z-all"
+          - "prd-deploy: failed step=1 run=20261110T100000Z-all"
+    effects:
+      - "LOG(20261110T100000Z-all) has two more records: {kind: recover, step: 1, reply: `I checked staging`, at} and {kind: step, step: 1, env: staging, result: fail, reason: `recovered: no result after start`, started: null, ended} (NR2's start has no at), the second with no key level"
+    errors: []
+    leaks: none
+
+T-416.2:
+  ac: AC-416.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, NR2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY recover ORD --run 20261110T100000Z-all --step 1 --reply checked
+    - python DEPLOY recover ORD --run 20261110T100000Z-all --step 1 --reply checked
+    - python DEPLOY recover ORD --run 20261110T100000Z-all --step 2 --reply checked
+    - python DEPLOY recover ORD --run 20261110T100000Z-all --step 1 --reply " "
+  expect:
+    output:
+      run_1: {exit: 4}
+      run_2:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 1 already has a result in run 20261110T100000Z-all"
+          - "prd-deploy: refused step=1 run=20261110T100000Z-all"
+      run_3:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: step 2 has no unfinished start in run 20261110T100000Z-all"
+          - "prd-deploy: refused step=2 run=20261110T100000Z-all"
+      run_4: {exit: 2, stdout: "", stderr: "prd_deploy: the reply is empty\n"}
+    effects:
+      - "LOG(20261110T100000Z-all) holds exactly one recover record, run_1's"
+    errors: []
+    leaks: none
+
+T-416.3:
+  ac: AC-416.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, DT4]
+    cwd: "<tmp>"
+    runs:
+    - {background: true, command: "python DEPLOY run ORD", until: "LOG(<RUN>) holds a start record with step 2 and level smoke"}
+    - {kill: run_1}
+    - python DEPLOY recover ORD --run <RUN> --step 2 --reply "smoke checked"
+  expect:
+    output:
+      run_3:
+        exit: 4
+        stdout_exact_lines:
+          - "recovered: step 2 run=<RUN>"
+          - "prd-deploy: failed step=2 run=<RUN>"
+    effects:
+      - "LOG(<RUN>)'s last record has kind step, step 2, env staging, level smoke, result fail and started equal to the smoke start record's at"
+    errors: []
+    leaks: none
+
+T-417.1:
+  ac: AC-417.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run ../x
+    - python DEPLOY confirm ORD --run ../x --step 3 --reply a
+    - python DEPLOY rollback ORD --run ../x --step 1
+    - python DEPLOY recover ORD --run ../x --step 1 --reply a
+    - python DEPLOY check ORD --run ../x --diff HEAD..HEAD
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: not a run id: '../x'\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-417.2:
+  ac: AC-417.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run 20990101T000000Z-all
+    - python DEPLOY confirm ORD --run 20990101T000000Z-all --step 3 --reply a
+    - python DEPLOY rollback ORD --run 20990101T000000Z-all --step 1
+    - python DEPLOY recover ORD --run 20990101T000000Z-all --step 1 --reply a
+    - python DEPLOY check ORD --run 20990101T000000Z-all --diff HEAD..HEAD
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_deploy: no log for run 20990101T000000Z-all\n"
+    effects:
+      - "LOGS/20990101T000000Z-all.jsonl does not exist"
+    errors: []
+    leaks: none
+
+T-417.3:
+  ac: AC-417.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, NR4, "write LOGS/20261113T090000Z-all.jsonl with the line `{\"kind\": \"step\", \"step\": 1}`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run 20261112T090000Z-all
+    - python DEPLOY confirm ORD --run 20261112T090000Z-all --step 1 --reply a
+    - python DEPLOY check ORD --run 20261112T090000Z-all --diff HEAD..HEAD
+    - python DEPLOY resume ORD --run 20261113T090000Z-all
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_single_line_starts: "prd_deploy: internal error: CorruptLog: cannot read the log of run 20261112T090000Z-all: "}
+      run_2: {stderr_single_line_starts: "prd_deploy: internal error: CorruptLog: cannot read the log of run 20261112T090000Z-all: "}
+      run_3: {stderr_single_line_starts: "prd_deploy: internal error: CorruptLog: cannot read the log of run 20261112T090000Z-all: "}
+      run_4: {stderr: "prd_deploy: internal error: CorruptLog: the log of run 20261113T090000Z-all has no header\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-417.4:
+  ac: AC-417.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, "write LOGS/20261120T090000Z-all.jsonl with the two lines `{\"kind\": \"header\", \"run\": \"20261120T090000Z-all\", \"prd\": \"docs/prd/other\", \"version\": \"1.0.0\"}` and `{\"kind\": \"step\", \"step\": 2, \"env\": \"production\", \"actor\": \"human\", \"result\": \"human\"}`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run 20261120T090000Z-all
+    - python DEPLOY confirm ORD --run 20261120T090000Z-all --step 2 --reply a
+    - python DEPLOY rollback ORD --run 20261120T090000Z-all --step 2
+    - python DEPLOY recover ORD --run 20261120T090000Z-all --step 2 --reply a
+    - python DEPLOY check ORD --run 20261120T090000Z-all --diff <H>..<H>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: run 20261120T090000Z-all is for docs/prd/other, not docs/prd/orders"
+          - "prd-deploy: refused step=2 run=20261120T090000Z-all"
+      run_2: {exit: 2, stdout: "", stderr: "prd_deploy: run 20261120T090000Z-all is for docs/prd/other, not docs/prd/orders\n"}
+      run_3:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: run 20261120T090000Z-all is for docs/prd/other, not docs/prd/orders"
+          - "prd-deploy: refused step=2 run=20261120T090000Z-all"
+      run_4:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: run 20261120T090000Z-all is for docs/prd/other, not docs/prd/orders"
+          - "prd-deploy: refused step=2 run=20261120T090000Z-all"
+      run_5:
+        exit: 1
+        stdout_exact_lines: ["refused: run 20261120T090000Z-all is for docs/prd/other, not docs/prd/orders"]
+    effects:
+      - "LOGS/20261120T090000Z-all.jsonl is unchanged by the runs"
+    errors: []
+    leaks: none
+
+T-417.5:
+  ac: AC-417.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, "write LOGS/20261121T090000Z-all.jsonl with the two lines `{\"kind\": \"header\", \"run\": \"20261121T090000Z-all\", \"version\": \"1.0.0\"}` and `{\"kind\": \"step\", \"step\": 2, \"env\": \"production\", \"actor\": \"human\", \"result\": \"human\"}`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run 20261121T090000Z-all
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: run 20261121T090000Z-all's log names no PRD folder; start a new run"
+          - "prd-deploy: refused step=2 run=20261121T090000Z-all"
+    effects: []
+    errors: []
+    leaks: none
+
+T-418.1:
+  ac: AC-418.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, NR1, NR2, NR3, HOLD(LOGS/.active)]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+    - python DEPLOY resume ORD --run 20261111T090000Z-all
+    - python DEPLOY rollback ORD --run 20261110T090000Z-all --step 1
+    - python DEPLOY recover ORD --run 20261110T100000Z-all --step 1 --reply a
+    - python DEPLOY record ORD --env staging --commit <H> --reply a
+  expect:
+    output:
+      each_run: {exit: 1}
+      run_1:
+        stdout_exact_lines:
+          - "refused: another prd_deploy command is running in this repository"
+          - "prd-deploy: refused step=0 run=none"
+      run_2:
+        stdout_exact_lines:
+          - "refused: another prd_deploy command is running in this repository"
+          - "prd-deploy: refused step=0 run=20261111T090000Z-all"
+      run_3:
+        stdout_exact_lines:
+          - "refused: another prd_deploy command is running in this repository"
+          - "prd-deploy: refused step=1 run=20261110T090000Z-all"
+      run_4:
+        stdout_exact_lines:
+          - "refused: another prd_deploy command is running in this repository"
+          - "prd-deploy: refused step=1 run=20261110T100000Z-all"
+      run_5: {stdout: "", stderr: "prd_deploy: another prd_deploy command is running in this repository\n"}
+    effects:
+      - "LOGS holds only NR1's, NR2's and NR3's logs, each unchanged; ORD/operations.md is unchanged; <tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-418.2:
+  ac: AC-418.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, NR3, HOLD(LOGS/20261111T090000Z-all.jsonl)]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY confirm ORD --run 20261111T090000Z-all --step 2 --reply a
+    - python DEPLOY resume ORD --run 20261111T090000Z-all
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_deploy: another prd_deploy command is working on this run\n"}
+      run_2:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: another prd_deploy command is working on this run"
+          - "prd-deploy: refused step=0 run=20261111T090000Z-all"
+    effects:
+      - "LOGS/20261111T090000Z-all.jsonl is as NR3 wrote it"
+    errors: []
+    leaks: none
+
+T-418.3:
+  ac: AC-418.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+    - python DEPLOY run ORD --until staging
+    - python DEPLOY confirm ORD --run <RUN> --step 3 --reply "deploy production"
+    note: "<RUN> is run_1's"
+  expect:
+    output:
+      run_1: {exit: 3}
+      run_2:
+        exit: 0
+        stdout_first_line_starts: "run: "
+      run_3: {exit: 0}
+    effects: []
+    errors: []
+    leaks: none
+
+T-419.1:
+  ac: AC-419.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DW1]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    - python DEPLOY run ORD
+    - python DEPLOY confirm ORD --run <RUN2> --step 3 --reply a --step 4 --reply b
+    - python DEPLOY resume ORD --run <RUN2>
+    note: "<RUN2> is run_2's run id"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: "prd_deploy: the close is on work, not release; push the close commit to release too\n"}
+      run_2: {exit: 3, stderr: ""}
+      run_3: {exit: 0, stderr: ""}
+      run_4:
+        exit: 0
+        stderr_exact_lines:
+          - "prd_deploy: the close is on work, not release; push the close commit to release too"
+          - "prd_deploy: the close is on work, not main; push the close commit to main too"
+    effects: []
+    errors: []
+    leaks: none
+
+T-419.2:
+  ac: AC-419.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DW1, "`git checkout -q --detach`", DST]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..<H>
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["Deployed: staging finished in this run but has no row for it"]
+        stderr: "prd_deploy: the close is on a detached HEAD, not release; push the close commit to release too\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-420.1:
+  ac: AC-420.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY record ORD --env staging --commit HEAD --reply "staging deployed by hand"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_exact_lines: ["run=<ID>"]
+      relations:
+        - "<ID> fully matches `\\d{8}T\\d{6}Z-staging(-\\d+)?`"
+    effects:
+      - "LOG(<ID>) is two records: {kind: header, by: hand, run: <ID>, head: <H>, commit: <H>, prd: docs/prd/orders, runbook (the AC-401.3 digest), version: 1.0.0, until: staging, started} and {kind: hand, env: staging, commit: <H>, reply: `staging deployed by hand`, at}"
+      - "<tmp>/ran.log does not exist; `git status --porcelain` names only ORD/operations.md"
+    errors: []
+    leaks: none
+
+T-420.2:
+  ac: AC-420.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY record ORD --env staging --commit <H> --reply a
+    - python DEPLOY record ORD --env production --commit <H> --reply b
+    - python DEPLOY record ORD --env staging --commit <H> --reply c
+    note: "<ID1>, <ID2>, <ID3> are the ids each run prints after run=; <Dn> is <IDn>'s date"
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "after run_1, ORD/operations.md is texts.operations less its final newline, then `\\n\\n## Deployed\\n\\n| Environment | PRD version | Commit | Date | Run |\\n|---|---|---|---|---|\\n| staging | 1.0.0 | <H7> | <D1> | <ID1> |\\n`"
+      - "after run_3, its lines 27 to 33 are ``, `## Deployed`, ``, `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|`, `| staging | 1.0.0 | <H7> | <D3> | <ID3> |` and `| production | 1.0.0 | <H7> | <D2> | <ID2> |`, the file ends in a newline, and lines 1 to 26 are texts.operations' lines"
+      - "ORD/features/import.md and ORD/prd.md are unchanged; HEAD is <H>"
+    errors: []
+    leaks: none
+
+T-421.1:
+  ac: AC-421.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DE0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY record ORD --env qa --commit nosuch --reply ""
+    - python DEPLOY record ORD --env local --commit <H> --reply x
+    - python DEPLOY record ORD --env staging --commit nosuch --reply ""
+    - python DEPLOY record ORD --env staging --commit <H> --reply "  "
+    - python DEPLOY record ORD --env staging --commit <E> --reply x
+  expect:
+    output:
+      each_run: {exit: 1, stdout: ""}
+      run_1: {stderr: "prd_deploy: environment qa is not in both Environments tables\n"}
+      run_2: {stderr: "prd_deploy: environment local is not in both Environments tables\n"}
+      run_3: {stderr: "prd_deploy: commit nosuch is not in the repository\n"}
+      run_4: {stderr: "prd_deploy: the reply is empty\n"}
+      run_5: {stderr: "prd_deploy: commit <E> has no docs/prd/orders/prd.md version\n"}
+    effects:
+      - "LOGS holds no file ending in .jsonl; ORD/operations.md is unchanged"
+    errors: []
+    leaks: none
+
+T-422.1:
+  ac: AC-422.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff HEAD
+    - python DEPLOY check ORD --run <RUN> --diff <H>...HEAD
+    - python DEPLOY check ORD --run <RUN> --diff <H>..nosuch
+    - python DEPLOY check ORD --run 20990101T000000Z-all --diff HEAD
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_deploy: bad range HEAD: expected <base>..<head>\n"}
+      run_2: {stderr: "prd_deploy: bad range <H>...HEAD: expected <base>..<head>\n"}
+      run_3: {stderr: "prd_deploy: bad range <H>..nosuch: nosuch is not a commit\n"}
+      run_4: {stderr: "prd_deploy: bad range HEAD: expected <base>..<head>\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-422.2:
+  ac: AC-422.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST, "append `y = 2` to src/app.py; commit `later`", DE0]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff HEAD..HEAD
+    - python DEPLOY check ORD --run <RUN> --diff <H>..<E>
+  expect:
+    output:
+      each_run: {exit: 1, stderr: ""}
+      run_1: {stdout_exact_lines: ["the range must start at the run's HEAD <H7>"]}
+      run_2: {stdout_exact_lines: ["the range's head does not descend from the run's HEAD"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-422.3:
+  ac: AC-422.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST, "DC[ROW(staging)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "`git status --porcelain` prints nothing; LOGS/<RUN>.jsonl is unchanged by the run"
+    errors: []
+    leaks: none
+
+T-422.4:
+  ac: AC-422.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST, "`git rm -q --cached docs/prd/orders/prd.md`; `git commit -q -m \"drop prd.md\"` (prd.md stays on disk, untracked)"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_single_line_starts: "prd_deploy: cannot load the PRD at <H7> and <HEAD7>: "
+      relations:
+        - "<HEAD7> is the first seven characters of `git rev-parse HEAD`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-423.1:
+  ac: AC-423.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST, "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["Deployed production: the run did not finish production"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-423.2:
+  ac: AC-423.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "DC[ROW(staging), `| production | 1.0.1 | 0000000 | 2026/12/05 | other-run |`]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "Deployed production: version 1.0.1, the run deployed 1.0.0"
+          - "Deployed production: commit 0000000 is not the run's HEAD"
+          - "Deployed production: run other-run is not <RUN>"
+          - "Deployed production: date 2026/12/05 is not YYYY-MM-DD"
+    effects: []
+    errors: []
+    leaks: none
+
+T-423.3:
+  ac: AC-423.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "DC[ROW(staging), `| production | 1.0.0 | <H7> | 2026-01-01 | <RUN> |`]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["Deployed production: date 2026-01-01 is not the run's date <D>"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-423.4:
+  ac: AC-423.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "DC[ROW(staging), ROW(staging)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "Deployed: production finished in this run but has no row for it"
+          - "Deployed staging: more than one row"
+    effects: []
+    errors: []
+    leaks: none
+
+T-423.5:
+  ac: AC-423.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST, "DC[ROW(staging)]", "DST again: its run is <RUN2> and its header's head <H2>", "delete line 32 (the staging row) of ORD/operations.md; commit `drop the row`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN2> --diff <H2>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "Deployed: staging finished in this run but has no row for it"
+          - "Deployed staging: a row may be replaced, not removed"
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.1:
+  ac: AC-424.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.2:
+  ac: AC-424.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "FR-002: still verified after a production finish"
+          - "FR-003: still verified after a production finish"
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.3:
+  ac: AC-424.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DST, "DLV for FR-003 only (its block line and its §11 Status cell)", "DC[ROW(staging)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["FR-003: live after a run that did not finish production"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.4:
+  ac: AC-424.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "in ORD/features/import.md the line `Status: approved` under FR-001 becomes `Status: live (since 1.0.0)` and in ORD/prd.md the Status cell of the FR-001 §11 row becomes `live`", "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["FR-001: approved to live; only verified to live may change"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.5:
+  ac: AC-424.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "under FR-003 the line `Status: live (since 1.0.0)` becomes `Status: live (since 0.9.0)`, and the Since cell of its §11 row becomes `0.9.0`", "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["FR-003: since 0.9.0, the run deployed 1.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.6:
+  ac: AC-424.6
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "the Status cell of the FR-003 §11 row in ORD/prd.md goes back to `verified`", "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["FR-003: the §11 index says verified since 1.0.0, the block says live since 1.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.7:
+  ac: AC-424.7
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, "`python DEPLOY record ORD --env staging --commit <H> --reply \"by hand\"` must exit 0; <ID> is the id after `run=`", "DLV for FR-003 only", "commit `docs(prd): record <ID>`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <ID> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["FR-003: a by-hand record moves no status"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.1:
+  ac: AC-425.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR, "DC[]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["errors.md: the run failed at step 1 but no open unclassified entry was added"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.2:
+  ac: AC-425.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps", "testing.md#Harness"]
+  input:
+    setup: [DP0, DS1, "start `python DEPLOY run ORD --until staging` in the background; once LOG(<RUN>) holds a start record with step 1, send it SIGKILL and wait for it to exit", "DC[]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["errors.md: the run failed at step 1 but no open unclassified entry was added"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.3:
+  ac: AC-425.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR, "DE(1, unclassified)", "DC[]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.4:
+  ac: AC-425.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR, "DE(1, code bug)", "DC[]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run <RUN> and failed step 1 in Detected:"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.5:
+  ac: AC-425.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DF1, DFR, "DE(2, unclassified)", "DC[]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["errors.md: the run failed at step 1 but no open unclassified entry names run <RUN> and that step in Detected:"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.6:
+  ac: AC-425.6
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DHU, "DE(3, unclassified)", "DC[ROW(staging)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-425.7:
+  ac: AC-425.4
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-125
+  symptom: "check exits 0 with no output, taking the entry as the run's"
+  input:
+    setup: [DP0, DF1, DFR, "DE2(1, unclassified)", "DC[]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run <RUN> and failed step 1 in Detected:"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-426.1:
+  ac: AC-426.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "line 20 of ORD/features/import.md (AC-003.1) gains the text ` changed` at its end", "append `y = 2` to src/app.py", "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "docs/prd/orders/features/import.md:20: only Deployed rows and Status: lines may change"
+          - "src/app.py:2: only Deployed rows and Status: lines may change"
+    effects: []
+    errors: []
+    leaks: none
+
+T-426.2:
+  ac: AC-426.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DPR, DLV, "append to ORD/operations.md the lines ``, `## Deployed`, ``, `Deployed by the agent.`, ``, `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|`, ROW(staging) and ROW(production)", "commit `docs(prd): deploy <RUN>`"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines: ["docs/prd/orders/operations.md:28: only Deployed rows and Status: lines may change"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-427.1:
+  ac: AC-427.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: []
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT
+    - python DRIFT ORD --bogus
+    - python DRIFT ORD --env
+    - python DRIFT --help
+    - python DRIFT -h
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_drift.py"}
+      run_2: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_drift.py"}
+      run_3: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_drift.py"}
+      run_4: {exit: 0, stderr: "", stdout_first_line_starts: "usage: prd_drift.py"}
+      run_5: {exit: 0, stderr: "", stdout_first_line_starts: "usage: prd_drift.py"}
+      relations:
+        - "the last stderr line of runs 1 to 3 starts with `prd_drift.py` and holds `error:`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-427.2:
+  ac: AC-427.2
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DM5]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT docs/prd
+    - python DRIFT ORD
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_drift: R/docs/prd: no prd.md\n"}
+      run_2: {stderr: "prd_drift: R/docs/prd/orders/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\"\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-427.3:
+  ac: AC-427.3
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env qa
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_drift: no Drift rows for 'qa'; environments with rows: production, staging\n"
+    effects:
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-428.1:
+  ac: AC-428.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1]
+    cwd: "<tmp>"
+    runs:
+    - {env: {TEST_ENV: leaked}, command: "python DRIFT ORD --env staging"}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "RAN is exactly the line `say 1.0.0 | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`"
+    errors: []
+    leaks: none
+
+T-428.2:
+  ac: AC-428.2
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "operations.md:40: drift-version: production runs 0.9.0; Deployed says 1.0.0"
+          - "operations.md:41: drift-config: production MODE is \"blue\"; config.yaml says \"red\""
+          - "operations.md:41: drift-config: production is missing RETRIES; config.yaml says 1"
+          - "operations.md:41: drift-config: production has EXTRA, which config.yaml does not define"
+    effects:
+      - "RAN is two lines, starting `say 1.0.0 | ` and `say 0.9.0 | `"
+    errors: []
+    leaks: none
+
+T-428.3:
+  ac: AC-428.3
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY2]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_exact_lines:
+          - "operations.md:32: drift-version: production has no Deployed row"
+          - "operations.md:33: drift staging size: not supported (checks are version and config)"
+          - "operations.md:34: drift staging version: has no command"
+          - "operations.md:35: drift staging version: the command exited 4"
+          - "operations.md:36: drift staging version: the command printed nothing"
+          - "operations.md:37: drift staging config: contracts/config.yaml does not exist"
+    effects: []
+    errors: []
+    leaks: none
+
+T-429.1:
+  ac: AC-429.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+    - python DRIFT ORD --env production
+  expect:
+    output:
+      run_1: {exit: 0, stdout: ""}
+      run_2:
+        exit: 1
+        stdout_first_line: "operations.md:40: drift-version: production runs 0.9.0; Deployed says 1.0.0"
+    effects: []
+    errors: []
+    leaks: none
+
+T-429.2:
+  ac: AC-429.2
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY2]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env production
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["operations.md:32: drift-version: production has no Deployed row"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-430.1:
+  ac: AC-430.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env production
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "operations.md:40: drift-version: production runs 0.9.0; Deployed says 1.0.0"
+          - "operations.md:41: drift-config: production MODE is \"blue\"; config.yaml says \"red\""
+          - "operations.md:41: drift-config: production is missing RETRIES; config.yaml says 1"
+          - "operations.md:41: drift-config: production has EXTRA, which config.yaml does not define"
+    effects: []
+    errors: []
+    leaks: none
+
+T-430.2:
+  ac: AC-430.2
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1, write texts.prod_json_bool to tools/prod.json]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env production
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "operations.md:40: drift-version: production runs 0.9.0; Deployed says 1.0.0"
+          - "operations.md:41: drift-config: production RETRIES is true; config.yaml says 1"
+    effects: []
+    errors: []
+    leaks: none
+
+T-431.1:
+  ac: AC-431.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY2]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_exact_lines:
+          - "operations.md:33: drift staging size: not supported (checks are version and config)"
+          - "operations.md:34: drift staging version: has no command"
+          - "operations.md:35: drift staging version: the command exited 4"
+          - "operations.md:36: drift staging version: the command printed nothing"
+          - "operations.md:37: drift staging config: contracts/config.yaml does not exist"
+    effects:
+      - "RAN is exactly `fail 4 | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''` and `say | cwd=R | PRD_ENV=staging | TEST_ENV=<unset> | stdin=''`: the size row's command did not run"
+    errors: []
+    leaks: none
+
+T-431.2:
+  ac: AC-431.2
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY2, write texts.config_yaml to ORD/contracts/config.yaml]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_last_line: "operations.md:37: drift staging config: the output is not a JSON object"
+    effects: []
+    errors: []
+    leaks: none
+
+T-431.3:
+  ac: AC-431.3
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY3]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD
+    note: "lasts about 120 s, as T-197.1 does"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "operations.md:32: drift staging version: timed out after 120 s\n"
+      relations:
+        - "run_1 ends no sooner than 120 s and within 140 s of its start"
+    effects: []
+    errors: []
+    leaks: none
+
+T-431.4:
+  ac: AC-431.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-121
+  symptom: "the stderr line ends `not supported (schema drift arrives in prd-toolkit 0.6)`"
+  input:
+    setup: [DP0, DY4]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_exact_lines:
+          - "operations.md:32: drift staging schema: not supported (checks are version and config)"
+    effects:
+      - "RAN is empty: the schema row's command did not run"
+    errors: []
+    leaks: none
+
+T-431.5:
+  ac: AC-431.1
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-124
+  symptom: "the line for row 37 ends `contracts/config.yaml does not exist`"
+  input:
+    setup: [DP0, DY5]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_exact_lines:
+          - "operations.md:33: drift staging size: not supported (checks are version and config)"
+          - "operations.md:34: drift staging version: has no command"
+          - "operations.md:35: drift staging version: the command exited 4"
+          - "operations.md:36: drift staging version: the command printed nothing"
+          - "operations.md:37: drift staging config: contracts/config.yaml is not a mapping"
+    effects: []
+    errors: []
+    leaks: none
