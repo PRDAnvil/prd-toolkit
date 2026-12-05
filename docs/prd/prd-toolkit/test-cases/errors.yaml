@@ -62,9 +62,9 @@
 #         `Resolution: -`, `Recurrence of: -`, ``, `### E-003 An import printed no count`,
 #         `Detected: 2026-11-06, a run on the November file`, `Classification: unclassified`, `Diagnosis: -`,
 #         `Resolution: -` and `Recurrence of: -` (no E-002)
-#     XQ  write errors.md with the lines `# Error ledger`, ``,
-#         `No entries yet. Add `### E-001 <title>` when the first error is diagnosed.`, `` and
-#         `Notes kept below the ledger.` (the template's placeholder line, then other text, and no entry)
+#     XQ  write errors.md with the lines `# Error ledger`, an empty line, line 3 of the text at key
+#         `docs/prd/orders/errors.md` of fixture status-next/base (the template's placeholder line), an empty
+#         line and `Notes kept below the ledger.` (the placeholder line, then other text, and no entry)
 #     XL  write errors.md with the lines `# Error ledger`, ``, `### E-001 The importer stops at row 1000`,
 #         `Detected: 2026-11-03, a run on the October file`, `Classification: code bug`, `Touches: FR-003`,
 #         `Diagnosis: the importer prints <name> on stderr`, `Resolution: -` and `Recurrence of: -` (E-001
@@ -1065,12 +1065,10 @@ T-347.6:
     setup: [N0, XM]
     runs:
     - "python ERROR resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0"
-    - "python ERROR resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0 --commit abcdef1"
-    note: "run_1 gives no --commit, so its message names the malformed run id; run_2 gives --commit"
+    note: "run_1 gives no --commit, so its message names the malformed run id; T-347.3 covers --run with --commit"
   expect:
     output:
       run_1: {exit: 2, stdout: "", stderr: "prd_error: --run takes one run id with no white space and no comma; got 'a,b'\n"}
-      run_2: {exit: 2, stdout: "", stderr: "prd_error: --run takes a run id and no commit\n"}
     effects:
     - "after each run, errors.md is unchanged"
     errors: []
