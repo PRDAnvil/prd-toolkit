@@ -216,6 +216,8 @@ T-315.1:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-124
+  symptom: "the `--check` run's stdout holds the line `coverage: prd_judge.invocation: covered by no entry`"
   input:
     setup: [D0, DW]
     write:
@@ -240,6 +242,8 @@ T-315.2:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-124
+  symptom: "the `--check` run's stdout holds the line `coverage: prd_judge.invocation: covered by no entry`"
   input:
     setup: [D0, DW]
     write:
@@ -1214,6 +1218,8 @@ T-341.4:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-124
+  symptom: "the `--check` run's stdout holds the line `coverage: prd_judge.invocation: covered by no entry`"
   input:
     setup: [D0]
     cwd: "<tmp>"
@@ -1274,6 +1280,8 @@ T-342.2:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-124
+  symptom: "the `--check` run's stdout holds the line `coverage: prd_judge.invocation: covered by no entry`"
   input:
     setup: [D0, DW]
     write:

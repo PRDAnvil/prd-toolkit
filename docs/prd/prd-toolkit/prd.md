@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 20.1.0
+version: 20.1.1
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-05
@@ -461,7 +461,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-312 | test-levels.md's level table, emphasis table and rules | verified | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
 | FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
-| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | approved | features/site-docs.md |  |
 | FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | removed | features/site-docs.md | 19.0.0 |
 | FR-317 | The Settings page renders config.yaml with the catalogue's text | verified | features/site-docs.md |  |
 | FR-318 | The PRD fields and Findings pages render the help catalogue | verified | features/site-docs.md |  |
@@ -487,8 +487,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
-| FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
-| FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
+| FR-341 | --check reports what the catalogue leaves undescribed | approved | features/site-docs.md |  |
+| FR-342 | A generated page that is no longer written is deleted | approved | features/site-docs.md |  |
 | FR-373 | Print a judged case's verdict | live | features/judge.md | 20.1.0 |
 | FR-374 | Score each run with the quote check | live | features/judge.md | 20.1.0 |
 | FR-375 | Grade the number of runs asked for | live | features/judge.md | 20.1.0 |
@@ -509,7 +509,6 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 ## 13. Open questions
 
 None.
-- Q-77 Who owns the setting `PRD_JUDGE_CLAUDE` (contracts/config.yaml)? (FR-376)
 
 ## 14. Changelog
 
@@ -588,3 +587,4 @@ None.
 | 19.0.0 | 2026-12-02 | prd-toolkit/CS-001: the docs reference pages are rebuilt on the description catalogue; help: the catalogue becomes the folder references/help/ (fields.yaml, the old help.yaml moved unchanged; commands.yaml; findings.yaml), read through PRD_HELP_DIR in place of PRD_HELP_FILE, prd help gains --command and its subcommands, --rule prints the rule why and notes, the bare index lists commands first and --json gains commands and settings (FR-033 to FR-037, FR-039); hooks-install vendors help/ in place of help.yaml and deletes an old help.yaml (AC-098.1, AC-098.4); site-docs: the CLI reference page goes (FR-316 removed) for the Commands index with the old keys as anchors (FR-338), a page per top-level command (FR-339) and Internals (FR-340), the Error codes page goes (AC-317.2, AC-317.3 removed) and Settings gains the catalogue text, Lint rules becomes Findings with each rule why, messages and notes (FR-318), --check reports what the catalogue leaves undescribed (FR-341) and a stale generated page is deleted (FR-342); major because FR-316, two ACs and PRD_HELP_FILE are removed and the help index, documents and seam change; dry run T-033.1, T-034.3, T-034.4, T-034.5, T-035.1, T-035.2, T-035.4, T-036.1, T-036.2, T-036.3, T-036.4, T-036.5, T-036.6, T-036.7, T-036.8, T-037.1, T-037.2, T-039.1, T-039.2, T-067.6, T-081.14, T-081.26, T-098.7, T-108.7, T-314.2, T-314.3, T-314.4, T-315.1, T-317.1, T-318.2, T-318.3, T-318.4, T-321.3, T-322.21, T-338.1, T-338.2, T-338.3, T-339.1, T-339.2, T-339.3, T-340.1, T-341.1, T-341.2, T-341.3, T-341.4, T-342.1, T-342.2, 0 open questions, 4 dismissed by quote | UJ-02, FR-033, FR-034, FR-035, FR-036, FR-037, FR-039, FR-067, FR-068, FR-070, FR-081, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, FR-313, FR-314, FR-315, FR-316, FR-317, FR-318, FR-321, FR-322, FR-338, FR-339, FR-340, FR-341, FR-342, AC-033.1, AC-034.1, AC-034.2, AC-034.3, AC-035.1, AC-035.2, AC-036.1, AC-036.2, AC-036.3, AC-036.4, AC-036.6, AC-037.1, AC-037.2, AC-037.3, AC-037.4, AC-039.1, AC-039.2, AC-098.1, AC-098.4, AC-314.3, AC-315.1, AC-315.2, AC-316.1, AC-316.2, AC-317.1, AC-317.2, AC-317.3, AC-318.2, AC-318.3, AC-321.1, AC-321.2, AC-338.1, AC-338.2, AC-338.3, AC-339.1, AC-340.1, AC-341.1, AC-341.2, AC-341.3, AC-341.4, AC-342.1, AC-342.2, T-033.1, T-034.3, T-034.4, T-034.5, T-035.1, T-035.2, T-035.4, T-036.1, T-036.2, T-036.3, T-036.4, T-036.5, T-036.6, T-036.7, T-036.8, T-037.1, T-037.2, T-039.1, T-039.2, T-067.6, T-081.14, T-081.26, T-098.7, T-108.7, T-314.2, T-314.3, T-314.4, T-315.1, T-316.1, T-316.2, T-316.3, T-317.1, T-317.2, T-317.3, T-318.2, T-318.3, T-318.4, T-321.3, T-322.21, T-338.1, T-338.2, T-338.3, T-339.1, T-339.2, T-339.3, T-340.1, T-341.1, T-341.2, T-341.3, T-341.4, T-342.1, T-342.2 |
 | 20.0.0 | 2026-12-02 | prd-toolkit/CS-001 amendment: AC-341.1 reports `no entry for '<word>'` only for an entry that is not internal, since an internal entry names a piece nobody types (`hook shims`, `edit hook`, `eval scaffolds`, `site docs`) and AC-341.4 could never otherwise hold; FR-341 gains that edge case and T-341.1 adds the internal entry `deep part`, which gives no finding; major because a finding AC-341.1 required is no longer printed; dry run T-341.1, 0 open questions, 0 dismissed by quote | FR-341, AC-341.1, T-341.1 |
 | 20.1.0 | 2026-12-05 | judge area adopted; suite T-373.1 to T-383.7 pass (58), T-378.5 known-failing E-123, T-378.6 known-failing E-121, T-383.7 known-failing E-122; dry run T-373.4, T-374.4, T-375.1, T-376.3, T-376.7, T-376.9, T-377.3, T-378.2, T-378.6, T-379.5, T-379.7, T-380.1, T-382.3, T-383.3, 0 open questions, 0 dismissed by quote (ten runs; each question of the first nine was answered by a PRD fix, or by the owner for AC-376.8, and the eighth, with no question, failed on a file read outside the pass terms) | FR-010, FR-373, FR-374, FR-375, FR-376, FR-377, FR-378, FR-379, FR-380, FR-381, FR-382, FR-383, AC-373.1, AC-373.2, AC-373.3, AC-373.4, AC-373.5, AC-373.6, AC-373.7, AC-374.1, AC-374.2, AC-374.3, AC-374.4, AC-375.1, AC-375.2, AC-375.3, AC-376.1, AC-376.2, AC-376.3, AC-376.4, AC-376.5, AC-376.6, AC-376.7, AC-376.8, AC-377.1, AC-377.2, AC-377.3, AC-377.4, AC-378.1, AC-378.2, AC-378.3, AC-378.4, AC-378.5, AC-379.1, AC-379.2, AC-379.3, AC-379.4, AC-379.5, AC-379.6, AC-379.7, AC-380.1, AC-380.2, AC-381.1, AC-381.2, AC-381.3, AC-382.1, AC-382.2, AC-382.3, AC-382.4, AC-382.5, AC-383.1, AC-383.2, AC-383.3, AC-383.4, T-373.1, T-373.2, T-373.3, T-373.4, T-373.5, T-373.6, T-373.7, T-374.1, T-374.2, T-374.3, T-374.4, T-374.5, T-375.1, T-375.2, T-375.3, T-375.4, T-376.1, T-376.2, T-376.3, T-376.4, T-376.5, T-376.6, T-376.7, T-376.8, T-376.9, T-377.1, T-377.2, T-377.3, T-377.4, T-378.1, T-378.2, T-378.3, T-378.4, T-378.5, T-378.6, T-378.7, T-379.1, T-379.2, T-379.3, T-379.4, T-379.5, T-379.6, T-379.7, T-379.8, T-380.1, T-380.2, T-381.1, T-381.2, T-381.3, T-382.1, T-382.2, T-382.3, T-382.4, T-382.5, T-383.1, T-383.2, T-383.3, T-383.4, T-383.5, T-383.6, T-383.7 |
+| 20.1.1 | 2026-12-05 | regression test for E-124; the site-docs symptom reading and the PAGES catalogue run stated in testing.md; the answered Q-77 bullet left in section 13 removed; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 2 dismissed by quote | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
