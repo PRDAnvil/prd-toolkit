@@ -177,10 +177,10 @@ Acceptance (EARS):
   AC-402.1 runs a command, and the step shall pass only when the Check exits 0 within its timeout and its
   `prints` or `matches` holds: `prints <text>` holds when a stdout line, stripped, equals `<text>` stripped;
   `matches <pattern>` holds when a stdout line, stripped, matches the whole pattern (Python `re.fullmatch`).
-- AC-402.4 If `prints <text>` does not hold, the step's record shall hold in `check.stderr` the Check's stderr
+- AC-402.4 If the Check exits 0 within its timeout and `prints <text>` does not hold, the step's record shall hold in `check.stderr` the Check's stderr
   tail followed by the line `no stdout line equals '<text>'`, `<text>` written as it is between the single
   quotes, whatever it holds, as AC-402.5 writes its pattern, and the step fails.
-- AC-402.5 If `matches <pattern>` does not hold, the step's record shall hold in `check.stderr` the Check's
+- AC-402.5 If the Check exits 0 within its timeout and `matches <pattern>` does not hold, the step's record shall hold in `check.stderr` the Check's
   stderr tail followed by the line `no stdout line matches '<pattern>'`, and the step fails.
 Errors: -
 Edge cases: E-122 (the code writes a `prints` text holding `'` or `\` as Python repr) → AC-402.4; shell syntax (`$PRD_ENV`, `&&`) in a Run works since bash runs it → AC-402.1; an agent step with no Check passes on its Run alone → AC-402.3
@@ -584,8 +584,8 @@ Acceptance (EARS):
   `live (since <version>)`, `<version>` the header's, `check` shall report nothing for the moves.
 - AC-424.2 If the run finished a production environment, `check` shall report
   `<ID>: still verified after a production finish` for each block still verified at `<head>`.
-- AC-424.3 If a block's status or since changed and the run finished no production environment, `check` shall
-  report `<ID>: <status> after a run that did not finish production`.
+- AC-424.3 If a block's status or since changed, the run finished no production environment and the log is not a
+  by-hand record, `check` shall report `<ID>: <status> after a run that did not finish production`.
 - AC-424.4 If a block's move after a production finish is other than verified to live, `check` shall report
   `<ID>: <old> to <new>; only verified to live may change`.
 - AC-424.5 If a block moved to live with a since other than the header's version, `check` shall report
@@ -593,7 +593,7 @@ Acceptance (EARS):
 - AC-424.6 If a §11 index row or its block moved and the row's Status and Since disagree with the block's,
   `check` shall report `<ID>: the §11 index says <status> since <since>, the block says <status> since <since>`.
 - AC-424.7 If the log is a by-hand record and a block's status or since changed, `check` shall report
-  `<ID>: a by-hand record moves no status`.
+  `<ID>: a by-hand record moves no status`, in place of AC-424.3's line.
 Errors: -
 Edge cases: a changed §11 row with no block gets `<ID>: the §11 index row changed but the PRD has no block <ID>` (line 929), no case builds one → AC-424.6
 Tests: T-424.1 [integration], T-424.2 [integration], T-424.3 [integration], T-424.4 [integration], T-424.5 [integration], T-424.6 [integration], T-424.7 [integration]  (test-cases/deploy.yaml)
