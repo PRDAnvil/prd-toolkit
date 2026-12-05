@@ -1559,3 +1559,30 @@ Touches: FR-378
 Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
 Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
 Recurrence of: -
+
+### E-124 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2, T-342.2 (site-docs suite after the judge adoption)
+Classification: unclassified
+Touches: FR-341, FR-315, FR-342
+Evidence: After the judge adoption (20.1.0), the site-docs integration tests run on 79df7388:
+  uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py
+  4 failed, 4 passed:
+  FAILED test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  FAILED test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  site_docs --check coverage lines:
+  contract key prd_judge.invocation: covered by no entry
+  contract key prd_judge.arguments: covered by no entry
+  contract key prd_judge.environment: covered by no entry
+  contract key prd_judge.default_grader: covered by no entry
+  contract key prd_judge.pack_grader: covered by no entry
+  contract key prd_judge.answer: covered by no entry
+  contract key prd_judge.output: covered by no entry
+  contract key prd_judge.record: covered by no entry
+  contract key prd_judge.exit_codes: covered by no entry
+  setting PRD_JUDGE_CLAUDE: no text
+  setting PRD_JUDGE_TIMEOUT: no text
+Diagnosis: -
+Resolution: -
+Recurrence of: -
