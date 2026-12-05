@@ -461,7 +461,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-312 | test-levels.md's level table, emphasis table and rules | verified | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
 | FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
-| FR-315 | --check names each page that differs and writes nothing | approved | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
 | FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | removed | features/site-docs.md | 19.0.0 |
 | FR-317 | The Settings page renders config.yaml with the catalogue's text | verified | features/site-docs.md |  |
 | FR-318 | The PRD fields and Findings pages render the help catalogue | verified | features/site-docs.md |  |
@@ -487,8 +487,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
-| FR-341 | --check reports what the catalogue leaves undescribed | approved | features/site-docs.md |  |
-| FR-342 | A generated page that is no longer written is deleted | approved | features/site-docs.md |  |
+| FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
+| FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
 | FR-343 | Record a new entry | approved | features/errors.md |  |
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
