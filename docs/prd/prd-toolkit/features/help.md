@@ -84,7 +84,7 @@ Tests: T-034.1 [integration], T-034.2 [integration], T-034.3 [integration], T-03
 Traces: UJ-02; cli:prd_help
 
 ### FR-035 Print the catalogue as one JSON document
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_help.py:36 @c21535cd
 Acceptance (EARS):
 - AC-035.1 When run with `--json`, the help command shall print on stdout one JSON object on one

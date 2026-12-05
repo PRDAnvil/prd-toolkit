@@ -46,7 +46,7 @@ Words used below:
 ## Requirements
 
 ### FR-353 The brief command line
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_brief.py:49 @51858afb
 Acceptance (EARS):
 - AC-353.1 If `prd_brief.py` is run with no subcommand, or with one that is not `scope`, `check`, `render` or
@@ -283,7 +283,7 @@ Tests: T-361.1 [integration], T-361.2 [integration], T-361.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-362 Render writes one self-contained page for the requester
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_brief.py:437 @51858afb
 Acceptance (EARS):
 - AC-362.1 If `--out` names a path inside the brief's own PRD folder, the path resolved, the brief command shall

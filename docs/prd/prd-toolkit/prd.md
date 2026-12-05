@@ -176,7 +176,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
 | FR-033 | Print the index | built | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | built | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
 | FR-037 | The catalogue it reads, and what the shipped one covers | built | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
@@ -464,7 +464,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
 | FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | removed | features/site-docs.md | 19.0.0 |
 | FR-317 | The Settings page renders config.yaml with the catalogue's text | verified | features/site-docs.md |  |
-| FR-318 | The PRD fields and Findings pages render the help catalogue | approved | features/site-docs.md |  |
+| FR-318 | The PRD fields and Findings pages render the help catalogue | built | features/site-docs.md |  |
 | FR-319 | The PRD format and Contract types pages copy the two references, with their links pointed at the site or GitHub | verified | features/site-docs.md |  |
 | FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
 | FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
@@ -487,9 +487,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
-| FR-341 | --check reports what the catalogue leaves undescribed | approved | features/site-docs.md |  |
+| FR-341 | --check reports what the catalogue leaves undescribed | built | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
-| FR-353 | The brief command line | approved | features/briefs.md |  |
+| FR-353 | The brief command line | built | features/briefs.md |  |
 | FR-354 | The brief file's front matter and sections | built | features/briefs.md |  |
 | FR-355 | Every claim carries its IDs, and every cited ID exists | built | features/briefs.md |  |
 | FR-356 | Figures carry their query and time, and questions their marker | built | features/briefs.md |  |
@@ -498,7 +498,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-359 | Scope prints what a brief may say, from every member | built | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | built | features/briefs.md |  |
 | FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | built | features/briefs.md |  |
-| FR-362 | Render writes one self-contained page for the requester | approved | features/briefs.md |  |
+| FR-362 | Render writes one self-contained page for the requester | built | features/briefs.md |  |
 | FR-363 | Collect matches each answer to its question or claim, and drops none | built | features/briefs.md |  |
 | FR-364 | Collect appends the approved answers to the Answers log | built | features/briefs.md |  |
 | FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | built | features/lint-cli.md |  |
