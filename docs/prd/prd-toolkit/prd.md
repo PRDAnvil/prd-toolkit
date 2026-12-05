@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 21.1.0
+version: 21.1.1
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-05
@@ -143,7 +143,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | UJ-01 | An engineer lints a PRD folder and fixes what it reports | live | features/lint-cli.md | 1.0.0 |
 | FR-001 | Lint a PRD folder and print its findings | verified | features/lint-cli.md |  |
 | FR-002 | Name each finding's file from the working directory | live | features/lint-cli.md | 1.0.0 |
-| FR-003 | List the rules | verified | features/lint-cli.md |  |
+| FR-003 | List the rules | approved | features/lint-cli.md |  |
 | FR-004 | Reject a bad command line | verified | features/lint-cli.md |  |
 | FR-005 | Refuse a folder without prd.md | verified | features/lint-cli.md |  |
 | FR-006 | Report an internal error without a traceback | verified | features/lint-cli.md |  |
@@ -174,11 +174,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | verified | features/help.md |  |
+| FR-033 | Print the index | approved | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -214,7 +214,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
-| FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
+| FR-069 | The launcher runs on a system Python when uv finds one | approved | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
@@ -244,7 +244,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
@@ -265,8 +265,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
 | FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
 | FR-118 | The CI file names the secrets the manual jobs may need | live | features/hooks-install.md | 9.2.0 |
-| FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
-| FR-120 | The dispatcher's help and version | verified | features/hooks-install.md |  |
+| FR-119 | The dispatcher runs one script by its command name | approved | features/hooks-install.md |  |
+| FR-120 | The dispatcher's help and version | approved | features/hooks-install.md |  |
 | FR-121 | Check the form of every ID | verified | features/lint-ids.md |  |
 | FR-122 | Define each ID once | verified | features/lint-ids.md |  |
 | FR-123 | Mark a removal in both the index and the block | live | features/lint-ids.md | 9.3.0 |
@@ -427,7 +427,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-278 | Remind once per session when an edit lands where nothing is approved | verified | features/edit-hook.md |  |
 | FR-279 | Report lint's new findings at Stop for the PRD folders the session edited | verified | features/edit-hook.md |  |
 | FR-280 | The plugin wires the edit hook in both tiers | verified | features/edit-hook.md |  |
-| FR-281 | The commands folder holds thirteen command files of one shape | live | features/commands.md | 14.1.0 |
+| FR-281 | The commands folder holds thirteen command files of one shape | approved | features/commands.md |  |
 | FR-282 | The prd-status and prd-context commands share one Which script paragraph | live | features/commands.md | 14.1.0 |
 | FR-283 | The prd-status command runs prd status once, unfiltered, and prints the report as it is | verified | features/commands.md |  |
 | FR-284 | The prd-context command maps its arguments to prd context options and prints the pack as it is | verified | features/commands.md |  |
@@ -451,7 +451,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | live | features/prd-grammar.md | 14.2.0 |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -592,3 +592,4 @@ None.
 | 20.0.0 | 2026-12-02 | prd-toolkit/CS-001 amendment: AC-341.1 reports `no entry for '<word>'` only for an entry that is not internal, since an internal entry names a piece nobody types (`hook shims`, `edit hook`, `eval scaffolds`, `site docs`) and AC-341.4 could never otherwise hold; FR-341 gains that edge case and T-341.1 adds the internal entry `deep part`, which gives no finding; major because a finding AC-341.1 required is no longer printed; dry run T-341.1, 0 open questions, 0 dismissed by quote | FR-341, AC-341.1, T-341.1 |
 | 21.0.0 | 2026-12-05 | briefs: prd brief scope, check, render and collect, seven brief lint rules, and the plugin-only brief command; dry run T-119.4, T-353.3, T-354.5, T-355.6, T-357.1, T-357.4, T-358.4, T-359.2, T-360.2, T-361.6, T-362.8, T-363.4, T-364.2, T-365.2, T-365.3, T-366.2, T-367.1, 0 open questions, 0 dismissed by quote | FR-003, FR-033, FR-037, FR-069, FR-098, FR-119, FR-120, FR-281, FR-305, FR-353, FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-365, FR-366, FR-367, AC-037.5, AC-098.5, AC-119.1, AC-119.2, AC-119.4, AC-281.1, AC-305.1, AC-305.3, AC-353.1, AC-353.2, AC-353.3, AC-354.1, AC-354.2, AC-354.3, AC-354.4, AC-354.5, AC-354.6, AC-354.7, AC-355.1, AC-355.2, AC-355.3, AC-355.4, AC-355.5, AC-356.1, AC-356.2, AC-356.3, AC-356.4, AC-357.1, AC-357.2, AC-357.3, AC-358.1, AC-358.2, AC-358.3, AC-358.4, AC-358.5, AC-359.1, AC-359.2, AC-359.3, AC-359.4, AC-360.1, AC-360.2, AC-360.3, AC-360.4, AC-361.1, AC-361.2, AC-361.3, AC-361.4, AC-361.5, AC-362.1, AC-362.2, AC-362.3, AC-362.4, AC-362.5, AC-362.6, AC-363.1, AC-363.2, AC-363.3, AC-363.4, AC-363.5, AC-364.1, AC-364.2, AC-364.3, AC-364.4, AC-365.1, AC-365.2, AC-365.3, AC-366.1, AC-366.2, AC-367.1, AC-367.2, AC-367.3, T-003.1, T-033.1, T-037.5, T-098.5, T-119.2, T-119.4, T-120.1, T-281.1, T-305.1, T-305.3, T-353.1, T-353.2, T-353.3, T-354.1, T-354.2, T-354.3, T-354.4, T-354.5, T-354.6, T-354.7, T-354.8, T-354.9, T-354.10, T-355.1, T-355.2, T-355.3, T-355.4, T-355.5, T-355.6, T-355.7, T-356.1, T-356.2, T-356.3, T-356.4, T-356.5, T-356.6, T-356.7, T-357.1, T-357.2, T-357.3, T-357.4, T-357.5, T-358.1, T-358.2, T-358.3, T-358.4, T-358.5, T-358.6, T-359.1, T-359.2, T-359.3, T-359.4, T-359.5, T-359.6, T-359.7, T-360.1, T-360.2, T-360.3, T-360.4, T-360.5, T-361.1, T-361.2, T-361.3, T-361.4, T-361.5, T-361.6, T-362.1, T-362.2, T-362.3, T-362.4, T-362.5, T-362.6, T-362.7, T-362.8, T-363.1, T-363.2, T-363.3, T-363.4, T-363.5, T-364.1, T-364.2, T-364.3, T-364.4, T-365.1, T-365.2, T-365.3, T-366.1, T-366.2, T-367.1, T-367.2, T-367.3 |
 | 21.1.0 | 2026-12-05 | briefs: a figures item without an F-number id gets only the id finding; dry run T-354.11, 0 open questions, 0 dismissed by quote | FR-354, FR-356, AC-354.5, AC-356.1, T-354.11 |
+| 21.1.1 | 2026-12-05 | the blocks 21.0.0 revised (FR-003, FR-033, FR-037, FR-069, FR-098, FR-119, FR-120, FR-281, FR-305) return to approved for the briefs build; no dry run (status only) | FR-003, FR-033, FR-037, FR-069, FR-098, FR-119, FR-120, FR-281, FR-305 |

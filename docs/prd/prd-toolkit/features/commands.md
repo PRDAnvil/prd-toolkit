@@ -7,7 +7,7 @@ and a short body of instructions that hands the run to a skill or a script. The 
 each file instructs the agent to do; what the skill or script then does belongs to its own area.
 
 ### FR-281 The commands folder holds thirteen command files of one shape
-Status: live (since 14.1.0)
+Status: approved
 Source: prd-toolkit/commands/prd-adopt.md:2 @2b082aa
 Acceptance (EARS):
 - AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly thirteen tracked files: `prd-adopt.md`, `prd-brief.md`, `prd-build.md`,
