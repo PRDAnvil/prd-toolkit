@@ -1588,7 +1588,7 @@ Recurrence of: -
 
 ### E-126 The site-docs coverage check fails on the prd_error contract keys the errors adoption added to cli.yaml, which the help catalogue gives no text for
 Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
-Classification: unclassified
+Classification: code bug
 Touches: FR-341, FR-315, FR-342
 Evidence: scripts/ci-local.sh at ad63d52: test-integration fail; prd-lint, prd-trace, standards-1, standards-2, test-unit pass
   FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
@@ -1606,6 +1606,7 @@ Evidence: scripts/ci-local.sh at ad63d52: test-integration fail; prd-lint, prd-t
   coverage: prd_error.encoding: covered by no entry
   coverage: prd_error.confirm_invocation: covered by no entry
   coverage: prd_error.check_usage: covered by no entry
-Diagnosis: -
+Explanation: The local CI run of this branch, and then the integration tests of the docs-site generator run on their own, failed four tests. Each failure is the generator's coverage check printing lines like `coverage: error: prd_error.arguments: no text for '--title T'`: 31 lines, one for each item the errors adoption added to the error command's CLI contract, which the help catalogue has no text for. The PRD says the repository's own sources give no coverage finding, and that the toolkit's own tests fail when a contract key is added without its text. The tests do exactly what the PRD says. The contract additions are right too: you confirmed them in the adoption. What is wrong is the help catalogue, which has not caught up with them. That makes it a code bug, fixed by writing the catalogue's text, and not an invalid requirement: the rule that every contract key has its text is the one you want, and nothing in the PRD changes.
+Diagnosis: reproduced: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line. `site_docs.py --site <tmp>/site --check` printed 31, from `coverage: error: prd_error.arguments: no text for '--title T'` through `coverage: error check: prd_error.check_exit_codes: no text for '2'` (AC-341.1), then `coverage: prd_error.encoding: covered by no entry`, `prd_error.confirm_invocation`, `prd_error.confirm_output` and `prd_error.check_usage` (AC-341.2). T-315.1, T-315.2 and T-342.2 fail on the same lines appended to the output they expect. Root cause: commit 9746f343 (the errors extraction) extended `contracts/cli.yaml` `prd_error` with the arguments, output keys, propose, resolve and check items, `encoding`, `confirm_invocation`, `confirm_output` and `check_usage`, as the owner confirmed them. The help catalogue `prd-toolkit/references/help/commands.yaml` (area help) still holds only the text written for the earlier, shorter `prd_error` contract (7f469093), so its `error`, `error propose`, `error resolve` and `error check` entries give no text for the new items, and no entry covers the four new sub-keys.
 Resolution: -
 Recurrence of: -
