@@ -1547,9 +1547,10 @@ Recurrence of: -
 
 ### E-122 A prints check's failure message quotes the text with Python repr
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:243 @51d1cd73)
-Classification: unclassified
+Classification: code bug
 Touches: FR-402
-Diagnosis: read from the code, not reproduced: `_agent_record` writes `f"no stdout line equals {step.prints!r}"`. For a text holding `'`, repr switches to double quotes (`"it's ok"`), and a `\` comes out doubled. The `matches` sibling on the next line writes `'{step.matches}'` literally, and prd-format and running-a-deploy.md give `no stdout line equals '<text>'`. So the message stops matching its own documented form whenever the text holds a quote or a backslash.
+Explanation: I ran a staging deploy on a scratch repository whose first step checks that its output prints the text it's done, which the check's output does not hold. The step failed, as it should, but the failure line in the run log read no stdout line equals "it's done", the text between double quotes. The corrected PRD line says the text is written as it is between single quotes, whatever it holds, as the line for a pattern already does. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: only the quoting of the message differs, and the step still fails when it should.
+Diagnosis: reproduced: on the deploy cases' DP0 state with line 14 of operations.md set to a Check that prints `it's done` (step DF5), `python prd_deploy.py run docs/prd/orders --until staging` exited 4 with `step 1 agent staging: fail`, and the step 1 record of the run log held check.stderr `no stdout line equals "it's done"`; AC-402.4 expects `no stdout line equals 'it's done'`, "`<text>` written as it is between the single quotes, whatever it holds, as AC-402.5 writes its pattern". Root cause: prd-toolkit/scripts/prdlint/deploy.py:243 writes the text with `{step.prints!r}`, Python repr, which switches to double quotes for a text holding a single quote and doubles a backslash; line 245 writes the matches pattern between single quotes as it is.
 Resolution: open, intended: The failure line is `no stdout line equals '<text>'` with the text written as it is between single quotes, whatever it holds, as the matches line does.
 Recurrence of: -
 
