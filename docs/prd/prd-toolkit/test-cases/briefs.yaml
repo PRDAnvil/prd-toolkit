@@ -50,7 +50,7 @@
 #   W <path>: <key>      write files.<key> to <path>, a path inside <P>.
 #   A step's line numbers are those of the file as it stands when the step runs, after the steps listed before it.
 #
-# Before its first step every case writes <tmp>/plugins.json as the one line `{"plugins": {}}` and sets
+# Before its first step (before its first run when it names no step) every case writes <tmp>/plugins.json as the one line `{"plugins": {}}` and sets
 # PRD_PLUGINS_FILE to its absolute path for every run and every command of a step, so no installed plugin of the runner
 # takes part; BP rewrites that file.
 #
@@ -104,7 +104,7 @@ T-353.2:
       each_run: {exit: 0, stderr: ""}
       relations:
         - "in each run, the first stdout line starts with `usage: prd_brief.py`"
-        - "run_1's stdout and run_2's are equal, and each names scope, check, render and collect"
+        - "run_1's stdout and run_2's are equal, and each holds each of the words scope, check, render and collect as a whole word (the regular expression \\b<word>\\b)"
     effects: []
     errors: []
     leaks: none
@@ -1428,10 +1428,10 @@ T-362.7:
       exit: 0
       stderr: ""
       page: <tmp>/out.html
+      page_holds: ["One line per order of the month you ask for.", "Two stores send their orders a week late."]
       page_lacks: ["<!--", "Start in October", "re:>\\s*Answers\\s*<"]
       relations:
         - "the text of the page's h2 elements, in order and with nothing else, is: Why, What you'll see, How the numbers are decided, Questions for you, What it won't do, How you'll know it's right, What happens next"
-        - "the page holds the words `One line per order of the month you ask for.` and `Two stores send their orders a week late.`"
     effects: []
     errors: []
     leaks: none

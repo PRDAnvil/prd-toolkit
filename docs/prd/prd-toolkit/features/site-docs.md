@@ -207,7 +207,7 @@ Tests: T-317.1 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314
 
 ### FR-318 The PRD fields and Findings pages render the help catalogue
-Status: verified
+Status: approved
 Source: scripts/site_docs.py:389 @c617a628
 Acceptance (EARS):
 - AC-318.1 The body of `reference/prd-fields.md` shall be, for each entry of the help catalogue's `entries` list in its
@@ -350,7 +350,7 @@ Tests: T-340.1 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314; FR-338
 
 ### FR-341 --check reports what the catalogue leaves undescribed
-Status: verified
+Status: approved
 Source: scripts/site_docs.py:506 @7f469093
 Acceptance (EARS):
 - AC-341.1 When the script runs with `--check`, it shall print on stdout, after the lines of AC-315.1 and AC-342.2,

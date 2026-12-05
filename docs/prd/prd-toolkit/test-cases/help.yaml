@@ -21,7 +21,7 @@
 #   'error resolve' is one word, its white space kept as written.
 #   "the description of <rule>" is the value at rules.<rule>.description of the document
 #   `python HELP --json` prints in the same case; the PRD does not fix its wording.
-#   RULES = the 41 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `platform-word` is the
+#   RULES = the 48 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `platform-word` is the
 #   only one of severity warn.
 #   "folder <tmp>/<d> with <file> <text>" in a setup means: create the folder <tmp>/<d>, copy FIX's three
 #   files into it byte for byte, then write <file> in it with that text, in place of its copy. A setup line
