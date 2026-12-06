@@ -719,6 +719,48 @@ class Case:
         _replace_in_line(testing, 8, "`python3 tools/one.py`", '`python3 "tools/one.py"`')
         self._commit(root, "quoted")
 
+    # the One test argument steps (FR-353): a Levels table with the column One test argument
+
+    def _levels_name(self, root: Path) -> Path:
+        """In testing.md, lines 5 to 11 become the seven lines of files.levels_name."""
+        testing = root / ORDERS / "testing.md"
+        lines = _read_lines(testing)
+        if 11 > len(lines) or (11 == len(lines) and lines[-1] == ""):
+            raise SetupError(f"{testing} has no line 11")
+        new = files("levels_name").split("\n")
+        if new and new[-1] == "":
+            new = new[:-1]
+        if len(new) != 7:
+            raise SetupError(f"files.levels_name holds {len(new)} lines, not seven")
+        lines[4:11] = new
+        _write_lines(testing, lines)
+        return testing
+
+    def _step_RNM(self, root: Path, resolution) -> None:
+        """tools/byname.py, and integration's One test argument form `name`."""
+        _write(root / "tools/byname.py", files("byname_py"))
+        self._levels_name(root)
+        self._commit(root, "by name")
+
+    def _step_RNU(self, root: Path, resolution) -> None:
+        """RNM, with the column's header and integration's form in upper case and backticks."""
+        self._step_RNM(root, resolution)
+        testing = root / ORDERS / "testing.md"
+        _replace_in_line(testing, 5, "One test argument", "`ONE TEST ARGUMENT`")
+        _replace_in_line(testing, 8, "| name |", "| `NAME` |")
+        self._commit(root, "upper")
+
+    def _step_RNP(self, root: Path, resolution) -> None:
+        """RNM, with integration's One test argument cell left empty: the form path."""
+        self._step_RNM(root, resolution)
+        _replace_in_line(root / ORDERS / "testing.md", 8, "| name |", "|  |")
+        self._commit(root, "empty form")
+
+    def _step_RNB(self, root: Path, resolution) -> None:
+        """Integration's One test argument cell `stem`, neither path nor name; no commit."""
+        testing = self._levels_name(root)
+        _replace_in_line(testing, 8, "| name |", "| stem |")
+
     def _step_RC(self, root: Path, resolution) -> None:
         _write(root / ORDERS / "testing.md", files("testing_nocol"))
         self._commit(root, "no column")
