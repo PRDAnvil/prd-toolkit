@@ -675,7 +675,7 @@ T-399.4:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-130
+  known-failing: E-135
   symptom: "the first stdout line starts `run: `, and no stdout line contains `consumer dash`"
   input:
     setup: [DP0, DL4, DL2]
@@ -975,7 +975,7 @@ T-402.6:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-129
+  known-failing: E-134
   symptom: 'check.stderr ends with the line `no stdout line equals "it''s done"`, the text in double quotes'
   input:
     setup: [DP0, DF5]
@@ -1648,7 +1648,7 @@ T-412.3:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-132
+  known-failing: E-137
   symptom: "resume exits 3 and prints `resume: <RUN>`, letting the entry through"
   input:
     setup: [DP0, DHS, "DE2(3, unclassified) (not committed)"]
@@ -2942,7 +2942,7 @@ T-425.7:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-132
+  known-failing: E-137
   symptom: "check exits 0 with no output, taking the entry as the run's"
   input:
     setup: [DP0, DF1, DFR, "DE2(1, unclassified)", "DC[]"]
@@ -3342,7 +3342,7 @@ T-431.4:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-128
+  known-failing: E-133
   symptom: "the stderr line ends `not supported (schema drift arrives in prd-toolkit 0.6)`"
   input:
     setup: [DP0, DY4]
@@ -3369,7 +3369,7 @@ T-431.5:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-131
+  known-failing: E-136
   symptom: "the line for row 37 ends `contracts/config.yaml does not exist`"
   input:
     setup: [DP0, DY5]

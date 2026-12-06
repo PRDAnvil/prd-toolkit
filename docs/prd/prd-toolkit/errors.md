@@ -1626,9 +1626,79 @@ Evidence: prd-tester suite report, Mode: suite, regression T-ids T-315.1, T-315.
 Explanation: I ran the tester guard on its own, in a throwaway copy of the repository, three times. Each time it got a tester's request to read its own background test run's output. The first time, the folders were laid out the way this Claude Code session lays them out: the scratch folder in one place, the background output in another. The guard refused, with the same message the tester saw. With the scratch folder moved next to the output folder, it allowed the read. With no scratch folder at all (the headless case E-032 fixed), it allowed it too. The PRD says the guard allows this read only from the output folder that sits next to the scratch folder, and refuses it whenever a scratch folder is named. So the guard does exactly what the PRD says. The PRD assumes a folder layout this Claude Code session does not use, and the testing skill promises the tester a read the PRD does not allow. That makes it an invalid requirement, not a code bug: the code matches the requirement, and the requirement is what is wrong. It is not an environment problem either: nothing is misconfigured, and Claude Code places these folders this way itself. Do you want the tester to read its own background output wherever Claude Code keeps it, matched by the session's own id as the headless case already is? Or only from beside the scratch folder, as the PRD says now? The first makes it an invalid requirement, fixed by revising FR-331 (a major change) and then the guard. The second means the skill's promise is what changes, and the tester runs long suites in the foreground.
 Diagnosis: Reproduced once against the guard alone, in a scratch clone of 7a3211a: a hook input for `prd-toolkit:prd-tester` with a Read of `<base>/<project>/<session id>/tasks/b1.output`, its `session_id` and `scratchpad_dir` `<base>/s/<n>/scratchpad` (this session's layout) exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; the same Read with `scratchpad_dir` `<base>/<project>/<session id>/scratchpad` (beside `tasks`) exits 0, and with no `scratchpad_dir` exits 0 (AC-331.3). Root cause: this Claude Code session keeps its scratchpad at `<tmp>/claude-<uid>/s/<n>/scratchpad` and its background output at `<tmp>/claude-<uid>/<project>/<session id>/tasks/`, so the scratchpad's parent holds no `tasks` folder, and FR-331 allows the Read only from the `tasks` folder beside a named scratchpad. AC-331.1: "whose resolved parent is the folder `tasks` beside the scratchpad (in the scratchpad's parent, a folder and no symbolic link)". AC-331.4: "or if the hook input names a scratchpad, the guard shall refuse such a Read with read." The guard does what both say; FR-331's Edge cases already note that the guard "does not pin where Claude Code keeps" the `<session id>/tasks` folder, but only for a session with no scratchpad. The tester's rule 7 in skills/testing-from-prds/SKILL.md says "the guard lets you read only an `<id>.output` file there", a Read AC-331.4 refuses in this layout. Same symptom as resolved E-032, another cause: E-032 (no `scratchpad_dir`) is fixed by AC-331.3, and that fix holds.
 Resolution: -
+
+### E-128 A pack grader that exits non-zero gets the hint to sign in to Claude Code
+Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:226 @51d1cd73)
+Classification: unclassified
+Touches: FR-378
+Diagnosis: read from the code, not reproduced: `grade_once` raises CannotJudge with the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun` for every grader that exits non-zero (judge.py:225-226), a pack's `grader:` command included, which never runs Claude Code. Its sibling `_call` picks the hint by grader: a pack grader that is missing or not executable gets `check the pack's grader: command` (judge.py:203, :207-210).
+Resolution: open, intended: When a pack's `grader:` command exits with a code other than 0, the judge command prints `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and `prd_judge: hint: check the pack's grader: command` to stderr, and exits 2. The default grader keeps the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun`.
 Recurrence of: -
 
-### E-128 The drift command tells a schema Drift row that schema drift arrives in prd-toolkit 0.6
+### E-129 The record names the --model value for a case a pack grader graded
+Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:319 @51d1cd73)
+Classification: unclassified
+Touches: FR-376, FR-383
+Diagnosis: read from the code, not reproduced: with a pack grader, `judge` never passes `--model` to the grader (judge.py:304), yet it writes the `--model` value into the record's `model` (judge.py:319-320). The option's help calls it "the model of the default grader" (prd_judge.py:40), so a pack-graded record names a model that graded nothing.
+Resolution: open, intended: When a pack's `grader:` command grades the case, the record's `model` is null, whatever `--model` says; `--model` reaches only the default grader.
+Recurrence of: -
+
+### E-130 The grader timeout is fixed at 600 seconds and cannot be set
+Detected: 2026-12-05, confirmation of Q-75 (FR-378)
+Classification: unclassified
+Touches: FR-378
+Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
+Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
+Recurrence of: -
+
+### E-131 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2, T-342.2 (site-docs suite after the judge adoption)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm, code bug"
+Touches: FR-341, FR-315, FR-342
+Evidence: After the judge adoption (20.1.0), the site-docs integration tests run on 79df7388:
+  uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py
+  4 failed, 4 passed:
+  FAILED test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  FAILED test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  site_docs --check coverage lines:
+  contract key prd_judge.invocation: covered by no entry
+  contract key prd_judge.arguments: covered by no entry
+  contract key prd_judge.environment: covered by no entry
+  contract key prd_judge.default_grader: covered by no entry
+  contract key prd_judge.pack_grader: covered by no entry
+  contract key prd_judge.answer: covered by no entry
+  contract key prd_judge.output: covered by no entry
+  contract key prd_judge.record: covered by no entry
+  contract key prd_judge.exit_codes: covered by no entry
+  setting PRD_JUDGE_CLAUDE: no text
+  setting PRD_JUDGE_TIMEOUT: no text
+Explanation: I ran the integration tests of the docs-site generator. Four failed, each on the generator's coverage check, which printed 11 lines: nine for the judge command's CLI contract sections (invocation, arguments, environment, the two graders, answer, output, record and exit codes) covered by no catalogue entry, and two for the settings PRD_JUDGE_CLAUDE and PRD_JUDGE_TIMEOUT having no text. The PRD says the repository's own sources give no coverage finding, and that the toolkit's own tests fail when a contract key or a setting is added without its text. The tests do exactly that. The contract and the settings are right too: you confirmed them in the judge adoption. What is wrong is the help catalogue, which has not caught up with them. That makes it a code bug, fixed by writing the catalogue's text, and not an invalid requirement: the rule that every contract key and setting has its text is the one you want, and nothing in the PRD's behaviour changes.
+Diagnosis: reproduced: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed` on e43b2ae, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line; `site_docs.py --site <tmp>/site --check` exited 1 and printed `coverage: prd_judge.invocation: covered by no entry` and the same for `prd_judge.arguments`, `environment`, `default_grader`, `pack_grader`, `answer`, `output`, `record` and `exit_codes` (AC-341.2), then `coverage: setting PRD_JUDGE_CLAUDE: no text` and `coverage: setting PRD_JUDGE_TIMEOUT: no text` (AC-341.3). T-315.1, T-315.2 and T-342.2 fail on the same lines appended to the output they expect. Root cause: commit 5298797c (the judge extraction and confirmation) added the `prd_judge` key to `contracts/cli.yaml` and the settings `PRD_JUDGE_CLAUDE` and `PRD_JUDGE_TIMEOUT` to `contracts/config.yaml`, as the owner confirmed them. The help catalogue (area help, `prd-toolkit/references/help/**`) was not extended: its `judge` entry in `commands.yaml` has `covers: []`, and its settings hold no text for the two judge settings.
+Resolution: T-341.4 [integration], PRD 20.1.1, fixed in ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c
+Recurrence of: -
+
+### E-132 prd error replay cannot prove an entry renumbered after its fix: it picks the fix commit, whose test is still marked, as the proof
+Detected: 2026-12-06, prd error replay docs/prd/prd-toolkit E-131, after the merge of main
+Classification: unclassified
+Touches: FR-076
+Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had taken E-124). Its loop's commits cite Refs: E-124 and its test tagged T-341.4 known-failing E-124.
+    .prd-toolkit/prd error replay docs/prd/prd-toolkit E-131
+    E-131: T-341.4 passes on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c^; ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c did not turn it green
+    E-131: T-341.4 fails on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c: prd-toolkit/tests/prd/test_site_docs_coverage.py
+    prd-error-exit=1
+  The fix commit's tree still marks the test:
+    git show ee682a2e:prd-toolkit/tests/prd/test_site_docs_coverage.py
+    170:@pytest.mark.xfail(strict=True, raises=KnownFailure)
+    173:    """@prd T-341.4 known-failing E-124"""
+  The un-marking commit 3c3c2635 and the case corrections cite E-124, not E-131. Before the merge, the replay as E-124 held.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-133 The drift command tells a schema Drift row that schema drift arrives in prd-toolkit 0.6
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:61 @51d1cd73)
 Classification: code bug
 Confirmed: 2026-12-05, "Confirm the class (form)"
@@ -1638,7 +1708,7 @@ Diagnosis: reproduced: on the deploy cases' DP0 state plus one Drift row whose C
 Resolution: open, intended: A schema Drift row gets the same tool error as any other unknown check, `operations.md:<line>: drift <env> schema: not supported (checks are version and config)`, naming no release, as lint does since E-053 (AC-143.1).
 Recurrence of: -
 
-### E-129 A prints check's failure message quotes the text with Python repr
+### E-134 A prints check's failure message quotes the text with Python repr
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:243 @51d1cd73)
 Classification: code bug
 Confirmed: 2026-12-05, "Confirm the class (form)"
@@ -1648,7 +1718,7 @@ Diagnosis: reproduced: on the deploy cases' DP0 state with line 14 of operations
 Resolution: open, intended: The failure line is `no stdout line equals '<text>'` with the text written as it is between single quotes, whatever it holds, as the matches line does.
 Recurrence of: -
 
-### E-130 Pre-flight drops a links check's unreachable line without reporting it
+### E-135 Pre-flight drops a links check's unreachable line without reporting it
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:86 @51d1cd73)
 Classification: code bug
 Confirmed: 2026-12-05, "Confirm the class (form)"
@@ -1658,7 +1728,7 @@ Diagnosis: reproduced: on the deploy cases' DP0 state with a consumer repository
 Resolution: open, intended: When the links check exits 3, the run does not refuse, and prints each unreachable line of the check on stdout before the run: line, so the owner sees which side went unchecked.
 Recurrence of: -
 
-### E-131 The drift command says contracts/config.yaml does not exist when it exists but is not a mapping
+### E-136 The drift command says contracts/config.yaml does not exist when it exists but is not a mapping
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:64 @51d1cd73)
 Classification: code bug
 Confirmed: 2026-12-05, "Confirm the class (form)"
@@ -1668,7 +1738,7 @@ Diagnosis: reproduced: on the deploy cases' DP0 state with texts.drift_bad appen
 Resolution: open, intended: A config row whose contracts/config.yaml exists but is empty, not YAML or not a mapping gets the tool error contracts/config.yaml is not a mapping; does not exist stays for a missing file.
 Recurrence of: -
 
-### E-132 A run's errors.md entry counts when its Detected line holds a longer run id
+### E-137 A run's errors.md entry counts when its Detected line holds a longer run id
 Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:840 @51d1cd73)
 Classification: code bug
 Confirmed: 2026-12-05, "Confirm the class (form)"
@@ -1678,7 +1748,7 @@ Diagnosis: reproduced, two runs: (1) on DP0 after DHS (run `20261205T205029Z-all
 Resolution: open, intended: A Detected line names the run only when it holds the run id whole, with no letter, digit, ".", "_" or "-" right before or after it, so `<id>-2` does not name run `<id>`.
 Recurrence of: -
 
-### E-133 The site-docs coverage check fails on the prd_deploy and prd_drift contract keys the deploy adoption added to cli.yaml, which the help catalogue gives no text for
+### E-138 The site-docs coverage check fails on the prd_deploy and prd_drift contract keys the deploy adoption added to cli.yaml, which the help catalogue gives no text for
 Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
 Classification: code bug
 Confirmed: 2026-12-06, "yes, it's a code bug, go ahead"
