@@ -1801,3 +1801,29 @@ Touches: FR-454
 Diagnosis: read from the code, not reproduced: the module docstring says each command after `new` reads the record alone (changeset.py:5), but `set` with a `state=` value reads each member's operations.md Environments from its working tree through the row's Location (changeset.py:320, line 334), as the 0.7 design spec's section 6 says and since commit 8b28449b.
 Resolution: open
 Recurrence of: -
+
+### E-142 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
+Detected: 2026-12-06, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (tests/prd/test_site_docs_*.py)
+Classification: unclassified
+Touches: FR-341, FR-315, FR-342
+Evidence: uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py, at b7b77fe5 (links area extracted):
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+    4 failed, 4 passed in 25.35s
+  site_docs.py --site <tmp>/site --check exit=1, stdout:
+    coverage: prd_lint.links_findings: covered by no entry
+    coverage: prd_links.invocation: covered by no entry
+    coverage: prd_links.arguments: covered by no entry
+    coverage: prd_links.output: covered by no entry
+    coverage: prd_links.record: covered by no entry
+    coverage: prd_links.cache: covered by no entry
+    coverage: prd_links.git_environment: covered by no entry
+    coverage: prd_links.exit_codes: covered by no entry
+    coverage: setting PRD_LINKS_TIMEOUT: no text
+    coverage: setting PRD_LINKS_TODAY: no text
+    coverage: setting XDG_CACHE_HOME: no text
+Diagnosis: -
+Resolution: -
+Recurrence of: -
