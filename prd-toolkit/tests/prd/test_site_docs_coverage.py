@@ -13,8 +13,6 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     body_lines,
     case_setup,
     check,
-    known_failing,
-    raise_if_symptom,
     site_case,
     snapshot,
 )
@@ -163,20 +161,13 @@ def test_coverage_note_matching_no_message(site_case):
     assert after == before, "run 2 changed a file under SITE"
 
 
-# The symptom of T-341.4 (known-failing E-133): the `--check` run's stdout holds this line.
-_E133_SYMPTOM = "coverage: prd_deploy.invocation: covered by no entry"
-
-
-@known_failing("E-133")
 @pytest.mark.parametrize("site_case", case_setup("D0"), indirect=True)
 def test_repository_sources_give_no_coverage_finding(site_case):
-    """@prd T-341.4 known-failing E-133"""
+    """@prd T-341.4"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.site)
-    # The symptom is checked on the --check run (run 2) before the assertions of every run, run 1's included.
-    raise_if_symptom(r2, _E133_SYMPTOM, "E-133")
     check(r1, exit=0, stdout_exact_lines=WROTE, stderr="")
     check(r2, exit=0, stdout="", stderr="")
     assert after == before, "run 2 changed a file under SITE"
