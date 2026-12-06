@@ -250,7 +250,7 @@ T-433.5:
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
   known-failing: E-145
-  symptom: "a stdout line contains `timed out after 0 s`"
+  symptom: "a stdout line contains `timed out after 0 s` or `timed out after -5 s`"
   input:
     setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
     cwd: DOWN
