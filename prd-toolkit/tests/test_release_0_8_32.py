@@ -1,5 +1,5 @@
 """Pins for the 0.8.32 release, briefs for the person who asked for a change (FR-353 to FR-367), and the changes
-merged since 0.8.31 (the errors and judge adoptions, E-126, E-131, E-133): the version and the changelog entry."""
+merged since 0.8.31 (the errors and judge adoptions, E-126, E-131, E-139): the version and the changelog entry."""
 import json
 from pathlib import Path
 
@@ -52,7 +52,7 @@ def test_changelog_entry():
                    "Claude never sends it", "on the owner's yes", "runs from the plugin only",
                    "`brief-front-matter`", "`brief-sections`", "`brief-id-unknown`", "`brief-claim-unmarked`",
                    "`brief-figure`", "`brief-question`", "`brief-pack-block`", "48 rules",
-                   "`brief: {guide: <file>, render: <command>}`", "E-126, E-131", "(E-133)", "24.0.0",
+                   "`brief: {guide: <file>, render: <command>}`", "E-126, E-131", "(E-139)", "24.0.0",
                    "**Upgrade:**", "`prdlint/brief.py`", "`prdlint/rules/briefs.py`", "`packs/service/brief.md`",
                    "A PRD needs no change", '`toolkit: ">=0.8.32,<0.9"`'):
         assert needle in e, needle

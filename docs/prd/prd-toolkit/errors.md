@@ -1698,7 +1698,87 @@ Diagnosis: -
 Resolution: -
 Recurrence of: -
 
-### E-133 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
+### E-133 The drift command tells a schema Drift row that schema drift arrives in prd-toolkit 0.6
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:61 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-431
+Explanation: I ran the drift command on a scratch repository whose runbook holds one Drift row with the check schema. It stopped with a tool error saying schema drift arrives in prd-toolkit 0.6, a release the toolkit passed long ago. The confirmed PRD line says a schema row gets the same reason as any other check the command cannot run, checks are version and config, and names no release. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: you settled this wording for lint under E-053, and the drift command kept the old one.
+Diagnosis: reproduced: on the deploy cases' DP0 state plus one Drift row whose Check is `schema` (step DY4), `python prd_drift.py docs/prd/orders --env staging` exited 2 and printed on stderr `operations.md:32: drift staging schema: not supported (schema drift arrives in prd-toolkit 0.6)`; AC-431.1 expects `operations.md:32: drift staging schema: not supported (checks are version and config)`, for "a Check other than `version` and `config`, `schema` included, naming no release". Root cause: prd-toolkit/scripts/prdlint/drift.py:61 picks the reason `schema drift arrives in prd-toolkit 0.6` when the Check is `schema`. Lint dropped the same wording under E-053 (AC-143.1).
+Resolution: open, intended: A schema Drift row gets the same tool error as any other unknown check, `operations.md:<line>: drift <env> schema: not supported (checks are version and config)`, naming no release, as lint does since E-053 (AC-143.1).
+Recurrence of: -
+
+### E-134 A prints check's failure message quotes the text with Python repr
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:243 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-402
+Explanation: I ran a staging deploy on a scratch repository whose first step checks that its output prints the text it's done, which the check's output does not hold. The step failed, as it should, but the failure line in the run log read no stdout line equals "it's done", the text between double quotes. The corrected PRD line says the text is written as it is between single quotes, whatever it holds, as the line for a pattern already does. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: only the quoting of the message differs, and the step still fails when it should.
+Diagnosis: reproduced: on the deploy cases' DP0 state with line 14 of operations.md set to a Check that prints `it's done` (step DF5), `python prd_deploy.py run docs/prd/orders --until staging` exited 4 with `step 1 agent staging: fail`, and the step 1 record of the run log held check.stderr `no stdout line equals "it's done"`; AC-402.4 expects `no stdout line equals 'it's done'`, "`<text>` written as it is between the single quotes, whatever it holds, as AC-402.5 writes its pattern". Root cause: prd-toolkit/scripts/prdlint/deploy.py:243 writes the text with `{step.prints!r}`, Python repr, which switches to double quotes for a text holding a single quote and doubles a backslash; line 245 writes the matches pattern between single quotes as it is.
+Resolution: open, intended: The failure line is `no stdout line equals '<text>'` with the text written as it is between single quotes, whatever it holds, as the matches line does.
+Recurrence of: -
+
+### E-135 Pre-flight drops a links check's unreachable line without reporting it
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:86 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-399
+Explanation: I set up a scratch repository whose PRD has one consumer, a dashboard repository that has no main branch, so the links check cannot read it. Run on its own, the links check printed consumer dash: unreachable, with the reason, and exited 3. A full deploy run then started, passed the staging steps and stopped at the human step, and nothing it printed said that the dashboard went unchecked. The corrected PRD line says the run does not refuse, and prints each unreachable line before its run: line, so you see which side went unchecked. The PRD is right and the code is wrong, so this is a code bug, not a spec gap: the PRD states the line, and the code's own comment says the run's report prints it, but nothing does.
+Diagnosis: reproduced: on the deploy cases' DP0 state with a consumer repository `dash` that keeps git's default branch name (step DL4) and links.md naming it (step DL2), `python prd_links.py check docs/prd/orders` exited 3 and printed `consumer dash: unreachable (`dash` has no ref main; pass --ref <branch>)`; then `python prd_deploy.py run docs/prd/orders` exited 3 and printed `run: 20261205T205018Z-all`, `step 1 agent staging: pass`, `step 2 agent staging: pass`, `step 3 human production: human` and `prd-deploy: human step=3 run=20261205T205018Z-all`, with stderr empty; AC-399.3 expects no refusal and, first, the line `consumer dash: unreachable (...)` before the `run: ` line. Root cause: prd-toolkit/scripts/prdlint/deploy.py:86 acts only on a check exit of 1; its comment says the run's report prints the exit-3 line, and no code prints it.
+Resolution: open, intended: When the links check exits 3, the run does not refuse, and prints each unreachable line of the check on stdout before the run: line, so the owner sees which side went unchecked.
+Recurrence of: -
+
+### E-136 The drift command says contracts/config.yaml does not exist when it exists but is not a mapping
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/drift.py:64 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-431
+Explanation: I ran the drift command on a scratch repository whose settings file exists but holds a list, not a mapping of settings. For the config row it said the settings file does not exist, which is false: the file is there. The corrected PRD line says a settings file that is empty, not YAML or not a mapping gets the tool error is not a mapping, and does not exist stays for a missing file. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: the command still stops on the row as it should, and only its reason is wrong.
+Diagnosis: reproduced: on the deploy cases' DP0 state with texts.drift_bad appended to operations.md (step DY2) and contracts/config.yaml holding the one line `- a` (step DY5), `python prd_drift.py docs/prd/orders --env staging` exited 2 and printed for the config row on stderr `operations.md:37: drift staging config: contracts/config.yaml does not exist`; AC-431.1 expects `operations.md:37: drift staging config: contracts/config.yaml is not a mapping`, for "a `config` row whose file is empty, not YAML or not a mapping". Root cause: prd-toolkit/scripts/prdlint/drift.py:64 tests only that the loaded value is a dict, and the loader gives None for an empty or unreadable file and a list for this one, so line 65 says the file does not exist.
+Resolution: open, intended: A config row whose contracts/config.yaml exists but is empty, not YAML or not a mapping gets the tool error contracts/config.yaml is not a mapping; does not exist stays for a missing file.
+Recurrence of: -
+
+### E-137 A run's errors.md entry counts when its Detected line holds a longer run id
+Detected: 2026-12-05, adoption extract of deploy (prd-toolkit/scripts/prdlint/deploy.py:840 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-412, FR-425
+Explanation: I ran two deploys on scratch repositories and, for each, added an errors.md entry that names a different run: the run's own id with -2 after it, the id a second run started in the same second gets. First, with a run stopped at its human step, resume let that entry through and went on to the next step, where it should have refused because the tree has changes. Second, with a run that failed, the close check took that entry as the failed run's own and reported nothing. The corrected PRD line says an entry names the run only when it holds the run id whole, so an id with -2 after it names another run. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: the step number beside the id is already matched whole, and only the id is not.
+Diagnosis: reproduced, two runs: (1) on DP0 after DHS (run `20261205T205029Z-all` stopped at step 3 and confirmed), with an uncommitted errors.md entry whose Detected line is `Detected: 2026-12-05, deploy run 20261205T205029Z-all-2, failed step 3` (step DE2), `python prd_deploy.py resume docs/prd/orders --run 20261205T205029Z-all` exited 3 and printed `resume: 20261205T205029Z-all`, `step 4 human production: human`; AC-412.1 with AC-412.3 expects exit 1 with `refused: the tracked tree has changes`. (2) on DP0 after DF1 and DFR (run `20261205T205035Z-all` failed at step 1), with the close commit adding an entry whose Detected line names `20261205T205035Z-all-2` and step 1, `python prd_deploy.py check docs/prd/orders --run 20261205T205035Z-all --diff <head>..HEAD` exited 0 and printed nothing; AC-425.4 with AC-412.3 expects exit 1 with `docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run 20261205T205035Z-all and failed step 1 in Detected:`. Root cause: prd-toolkit/scripts/prdlint/deploy.py:840 tests `run_id in detected`, a substring match, where the step beside it is matched with word boundaries.
+Resolution: open, intended: A Detected line names the run only when it holds the run id whole, with no letter, digit, ".", "_" or "-" right before or after it, so `<id>-2` does not name run `<id>`.
+Recurrence of: -
+
+### E-138 The site-docs coverage check fails on the prd_deploy and prd_drift contract keys the deploy adoption added to cli.yaml, which the help catalogue gives no text for
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
+Classification: code bug
+Confirmed: 2026-12-06, "yes, it's a code bug, go ahead"
+Touches: FR-341, FR-315, FR-342
+Evidence: scripts/ci-local.sh at ed79a5d: test-integration fail; prd-lint, prd-trace, standards-1, standards-2, test-unit pass
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  4 failed, 1777 passed, 16 xfailed in 964.30s (0:16:04)
+  site_docs.py --site <tmp>/site --check exit=1, stdout:
+  coverage: prd_deploy.invocation: covered by no entry
+  coverage: prd_deploy.arguments: covered by no entry
+  coverage: prd_deploy.output: covered by no entry
+  coverage: prd_deploy.log: covered by no entry
+  coverage: prd_deploy.command_environment: covered by no entry
+  coverage: prd_deploy.errors_stderr: covered by no entry
+  coverage: prd_deploy.exit_codes: covered by no entry
+  coverage: prd_drift.invocation: covered by no entry
+  coverage: prd_drift.arguments: covered by no entry
+  coverage: prd_drift.command_environment: covered by no entry
+  coverage: prd_drift.output: covered by no entry
+  coverage: prd_drift.errors_stderr: covered by no entry
+  coverage: prd_drift.exit_codes: covered by no entry
+Explanation: The local CI run of this branch, and then the docs-site generator's integration tests run on their own, failed four tests. Each failure is the generator's coverage check printing lines like `coverage: prd_deploy.invocation: covered by no entry`: 13 lines, one for each item of the deploy and drift commands' CLI contract that the deploy adoption added, which no help-catalogue entry covers. The PRD says the repository's own sources give no coverage finding, and that the toolkit's own tests fail when a contract key is added without its text. The tests do exactly what the PRD says, and the contract items are right: you approved them with the adoption. What is wrong is the help catalogue, which has not caught up with them. That makes it a code bug, fixed by writing the catalogue's text, as E-126 was for the error command, and not an invalid requirement: the rule that every contract key has its text stands.
+Diagnosis: reproduced at 587731a: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line; `site_docs.py --site <tmp>/site --check` exited 1 printing 13, `coverage: prd_deploy.invocation: covered by no entry` through `coverage: prd_drift.exit_codes: covered by no entry`. Root cause: the deploy adoption added the contract items `prd_deploy` and `prd_drift` to docs/prd/prd-toolkit/contracts/cli.yaml (the keys invocation, arguments, output, log, command_environment, errors_stderr and exit_codes, and for prd_drift invocation, arguments, command_environment, output, errors_stderr and exit_codes), and the `deploy` and `drift` entries of prd-toolkit/references/help/commands.yaml (lines 604 and 617) carry no `covers:` naming them nor text for their sub-keys, so the coverage check of AC-341.1 finds no entry for any of them. The same cause as resolved E-126 (the prd_error items of the errors adoption), for another contract item.
+Resolution: T-341.4 [integration], PRD 20.2.1, fixed in 10dd6db8
+Recurrence of: E-126
+
+### E-139 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
 Detected: 2026-12-05, build briefs FR-353 to FR-367, FR-003, FR-033, FR-035, FR-037, FR-069, FR-098, FR-119, FR-120, FR-272, FR-281, FR-305, FR-318, FR-341
 Classification: code bug
 Confirmed: 2026-12-06, "Confirm the class (form)"
@@ -1717,14 +1797,14 @@ Evidence: Step 7 full run of the unit Levels command `uv run --directory prd-too
   1 failed in 45.57s
   The test cites no T-id. The toolkit PRD's text has held `@import` since 7aa9b30d (approve 21.0.0): features/briefs.md:294 (AC-362.3) and test-cases/briefs.yaml:1346 (T-362.3 page_lacks); the test renders that PRD. The builders of rounds 3, 4 and 5 saw the same failure before and after their changes.
 Explanation: We ran the test that publishes the toolkit's own PRD as a page and checks that the page fetches nothing from outside. It fails with `@import`, the CSS instruction that pulls in another stylesheet. On the page, though, every `@import` is ordinary text: the toolkit PRD now talks about @import in its briefs requirement and in this very entry, and the page shows those words as text, which loads nothing. None of the page's three style blocks holds one. The test's own rule is that the page loads nothing, and the page keeps it. The test is what is wrong: it looks for `@import` anywhere on the page, where for its sibling check on `url(` it already looks only in the stylesheet. So this is a code bug in code no adopted area covers (publish is not started), and the faulty code is the test's check, not the publisher. It is not a spec gap or an invalid requirement, because no PRD line governs publish yet, and it is not a defect of the page, because the page fetches nothing.
-Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right. Recorded as E-121 on the briefs branch and renumbered E-133 when the branch merged main, which had taken E-121; its fix commit 4910b9c and its resolve commit c022ce1 cite E-121.
+Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right. Recorded as E-121 on the briefs branch, renumbered E-133 when the branch merged main, which had taken E-121, and renumbered E-139 when it merged main again, which had taken E-133; its fix commit 4910b9c and its resolve commit c022ce1 cite E-121.
 Resolution: fixed in 4910b9c20312ea76634323afe1b6d5eba323a188, red run prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real [unit]
 Recurrence of: -
 
-### E-134 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
+### E-140 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I1)
 Classification: spec gap
-Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I1), reproduced on a toy repo:
     Lines placed in ## Why of a brief:
@@ -1738,10 +1818,10 @@ Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py
 Resolution: -
 Recurrence of: -
 
-### E-135 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
+### E-141 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I2)
 Classification: code bug
-Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
 Touches: FR-357
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I2):
     <svg><image title="a>b" href="https://evil.example/x.png"/></svg>
@@ -1752,10 +1832,10 @@ Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py
 Resolution: -
 Recurrence of: -
 
-### E-136 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
+### E-142 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I3)
 Classification: spec gap
-Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I3). Each passes check and render:
     <svg><style>@import "https://evil.example/x.css";</style></svg>
@@ -1767,10 +1847,10 @@ Diagnosis: reproduced: probes on toy repos from `evals/scaffolds/brief_repo.py <
 Resolution: -
 Recurrence of: -
 
-### E-137 A figure with no label passes prd brief check, then render stops with an internal error
+### E-143 A figure with no label passes prd brief check, then render stops with an internal error
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I4)
 Classification: spec gap
-Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
 Touches: FR-354, FR-356, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I4):
     A brief whose figure has id, sql, as-of and value but no label gives check exit 0,
@@ -1781,10 +1861,10 @@ Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py
 Resolution: -
 Recurrence of: -
 
-### E-138 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
+### E-144 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I5)
 Classification: invalid requirement
-Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
 Touches: FR-361
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I5):
     render: python3 ${PACK}/render.py under a pack root such as .../My Projects/repo/.prd-toolkit/packs/x
@@ -1795,10 +1875,10 @@ Diagnosis: reproduced: a probe, two toy repos from `evals/scaffolds/brief_repo.p
 Resolution: -
 Recurrence of: -
 
-### E-139 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
+### E-145 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I6)
 Classification: invalid requirement
-Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
 Touches: FR-363
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I6):
     The page text "You type greet and a name" (source: You type `greet` and a name) came back unanchored from collect.

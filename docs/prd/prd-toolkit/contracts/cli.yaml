@@ -798,6 +798,82 @@ prd_build_check:
     0: "no finding; --help"
     1: "at least one finding line on stdout"
     2: "usage, a missing package (FR-187), a PRD folder that cannot be loaded, a bad range, --stale outside git, a failed vendor run, a timeout, an unreadable input file or an internal error"
+prd_deploy:
+  # The deploy runner and its close check (deploy, FR-393 to FR-426).
+  invocation: "python prd-toolkit/scripts/prd_deploy.py <subcommand> <prd_dir> [options]; -h | --help; through the launcher, prd deploy …"
+  arguments:
+    plan: "plan <prd_dir> [--until ENV]: prints the steps; runs nothing, takes no lock (FR-396)"
+    run: "run <prd_dir> [--until ENV] [--timeout SECONDS]: plan checks, the repository lock, pre-flight, then the steps (FR-397 to FR-406)"
+    resume: "resume <prd_dir> --run ID [--timeout SECONDS] (FR-410, FR-411, FR-413)"
+    confirm: "confirm <prd_dir> --run ID --step N --reply TEXT [--step N --reply TEXT …] (FR-407 to FR-409)"
+    rollback: "rollback <prd_dir> --run ID --step N [--timeout SECONDS] (FR-414, FR-415)"
+    recover: "recover <prd_dir> --run ID --step N --reply TEXT (FR-416)"
+    record: "record <prd_dir> --env ENV --commit SHA --reply TEXT (FR-420, FR-421)"
+    check: "check <prd_dir> --run ID --diff BASE..HEAD, BASE the run's HEAD (FR-422 to FR-426)"
+    --timeout: "a whole number >= 1, per command; else a tests level's Timeout, else 600 (FR-394, FR-404)"
+    --run: "a run id: [0-9A-Za-z][0-9A-Za-z._-]* (FR-417)"
+  output:
+    plan_line: "stdout: <n> <actor> <env>: <title>[ — <Run command> | — tests <level>, <level>…] (FR-396)"
+    refused: "stdout: refused: <reason>, one per reason, then prd-deploy: refused step=<n> run=<id|none> (FR-398, FR-411, FR-413, FR-415 to FR-418)"
+    allowed: "stdout, before run: : drift allowed by <start-prd>/CS-nnn: <links check line> (FR-399)"
+    run_line: "stdout: run: <id>, <id> = <%Y%m%dT%H%M%SZ>-<until|all>[-<k>] (FR-401)"
+    step_line: "stdout: step <n> <actor> <env>: pass | fail | human | confirmed ahead (FR-405, FR-408)"
+    rollback_hint: "stdout, a failed step with a Rollback: rollback: `<command>` (FR-405)"
+    resume_line: "stdout: resume: <id> (FR-410)"
+    summary: "stdout, last: prd-deploy: <done|failed|human> step=<n> run=<id> (FR-405, FR-410, FR-416)"
+    confirmed: "stdout: confirmed: step <n>[, <n>…] run=<id> (FR-407, FR-408)"
+    rollback_result: "stdout: rollback step <n> <env>: pass|fail, then prd-deploy: rolled-back|rollback-failed step=<n> run=<id> (FR-414)"
+    recovered: "stdout: recovered: step <n> run=<id>, then prd-deploy: failed step=<n> run=<id> (FR-416)"
+    record: "stdout: run=<id> (FR-420)"
+    check: "stdout: one finding per line (FR-422 to FR-426); refused: <reason> for another PRD's run (FR-417)"
+    branch_note: "stderr: prd_deploy: the close is on <branch|a detached HEAD>, not <branch>; push the close commit to <branch> too (FR-419)"
+  log:
+    path: "<git common dir>/prd-toolkit/deploys/<id>.jsonl; the repository lock is <that folder>/.active (FR-401, FR-418)"
+    records: "one JSON object per line, UTF-8, non-ASCII kept: header {kind, run, head, prd, runbook, version, until, started} (record: + by: hand, commit); start {kind, step, env, command, at[, check: true][, level][, rollback: true]}; step {kind, step, env, actor, command, started, exit, stdout, stderr[, check][, level], result, ended[, confirmed_ahead]}; confirm {kind, step, reply, at[, ahead: true]}; resume {kind, step, at}; rollback {kind, step, command, exit, stdout, stderr, started, ended}; recover {kind, step, reply, at} then step {kind, step, env, result: fail, reason: \"recovered: no result after start\", started, ended[, level]}; hand {kind, env, commit, reply, at} (FR-401, FR-406 to FR-408, FR-410, FR-414, FR-416, FR-420)"
+    tails: "stdout and stderr hold the last 4096 bytes, UTF-8 with replacement (FR-406)"
+    runbook_digest: "sha256 over, for operations.md then testing.md: name NUL length NUL bytes (FR-401)"
+  command_environment: "bash -c <command>, cwd the repository root, stdin empty, own session; the caller's environment less TEST_ENV, plus PRD_ENV=<step env>; a tests level also TEST_ENV=<step env> (FR-402, FR-403)"
+  errors_stderr:
+    usage: "the parser's usage and its prd_deploy.py …: error: … line (FR-394)"
+    timeout_arg: "prd_deploy: --timeout must be at least 1 (FR-394)"
+    not_a_prd: "prd_deploy: <loader's message> (FR-395)"
+    unmigrated: "prd_deploy: <folder>/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\" (FR-395)"
+    plan: "prd_deploy: no step runs on <env>; environments with steps: <envs|none> | --until <env> would include production step <n> | the PRD has no runbook steps | step <n> does not match the runbook grammar; run prd_lint (FR-397)"
+    confirm: "prd_deploy: <reason> of FR-409, or the run-log lock or log reasons of FR-417, FR-418"
+    rollback: "prd_deploy: step <n> is not the failed step of this run | step <n> has no Rollback | step <n>'s rollback was already started (FR-415)"
+    recover: "prd_deploy: the reply is empty (FR-416)"
+    record: "prd_deploy: <the first FR-421 reason, or the repository lock's> (FR-418, FR-421)"
+    run_id: "prd_deploy: not a run id: '<value>' | no log for run <id> | internal error: CorruptLog: cannot read the log of run <id>: <reason> | internal error: CorruptLog: the log of run <id> has no header (FR-417)"
+    bad_range: "prd_deploy: bad range <value>: expected <base>..<head> | prd_deploy: bad range <value>: <end> is not a commit (FR-422)"
+    load_failed: "prd_deploy: cannot load the PRD at <base7> and <head7>: <error> (FR-422)"
+    missing_package: "the FR-010 line, prd_deploy (FR-393)"
+  exit_codes:
+    0: "done; plan; confirm; rolled-back; record; check with no finding; --help"
+    1: "refused (pre-flight, resume, rollback moved, recover, a lock, another PRD's run); record refused; check with a finding or a range that does not start at or descend from the run's HEAD"
+    2: "usage, a missing package, a PRD folder that cannot be loaded, a runbook that cannot be planned, a confirm, rollback or recover usage refusal, a bad run id or log, a bad range, an internal error"
+    3: "stopped at a human step"
+    4: "a step failed; recovered; rollback-failed"
+prd_drift:
+  # The drift check (deploy, FR-393, FR-427 to FR-431).
+  invocation: "python prd-toolkit/scripts/prd_drift.py <prd_dir> [--env ENV]; -h | --help; through the launcher, prd drift …"
+  arguments:
+    prd_dir: "the PRD folder (FR-427)"
+    --env: "check only this environment's rows; one no row names is refused (FR-427)"
+  command_environment: "each row's backticked command: bash -c, cwd the repository root, stdin empty, own session, TEST_ENV removed, PRD_ENV=<row env>, killed after 120 s (FR-428, FR-431)"
+  output:
+    finding: "operations.md:<line>: drift-version|drift-config: <message> (FR-429, FR-430); stdout with no tool error, else stderr"
+    tool_error: "stderr, after the findings: operations.md:<line>: drift <env> <check>: <reason> (FR-431)"
+  errors_stderr:
+    usage: "the parser's usage and its prd_drift.py: error: … line (FR-427)"
+    not_a_prd: "prd_drift: <loader's message> (FR-427)"
+    unmigrated: "prd_drift: <folder>/prd.md: section 8: … (FR-427)"
+    unknown_env: "prd_drift: no Drift rows for '<env>'; environments with rows: <sorted envs|none> (FR-427)"
+    internal: "prd_drift: internal error: <type>: <message>"
+    missing_package: "the FR-010 line, prd_drift (FR-393)"
+  exit_codes:
+    0: "no finding; --help"
+    1: "at least one finding, no tool error"
+    2: "usage, a missing package, a folder that cannot be loaded, an unknown --env, a tool error, an internal error"
 prd_launcher:
   # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069).
   invocation: "prd-toolkit/scripts/prd <command> [arguments], or .prd-toolkit/prd <command> [arguments]; prd --version prints the toolkit's version"
