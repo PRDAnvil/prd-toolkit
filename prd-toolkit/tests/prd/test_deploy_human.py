@@ -201,11 +201,12 @@ def test_resume_refuses_a_classified_entry(scratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DHS", DE2(3, "unclassified"))
 def test_resume_refuses_an_entry_of_a_longer_run_id(scratch):
-    """@prd T-412.3 known-failing E-132"""
+    """@prd T-412.3 known-failing E-137"""
     st = scratch
     r = st.run("python DEPLOY resume ORD --run <RUN>")
+    # symptom: resume exits 3 and prints `resume: <RUN>`, letting the entry through
     if r.exit == 3 and f"resume: {st.RUN}" in r.stdout_lines:
-        raise KnownFailure("E-132: resume lets an entry naming <RUN>-2 through")
+        raise KnownFailure("E-137: resume exits 3 and prints `resume: <RUN>`, letting the entry through")
     assert r.exit == 1
     assert r.stdout_lines == ["refused: the tracked tree has changes", f"prd-deploy: refused step=3 run={st.RUN}"]
 

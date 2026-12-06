@@ -82,12 +82,13 @@ def test_an_unreachable_consumer_does_not_refuse(scratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DL4", "DL2")
 def test_an_unreachable_consumer_is_printed_first(scratch):
-    """@prd T-399.4 known-failing E-130"""
+    """@prd T-399.4 known-failing E-135"""
     st = scratch
     r = st.run("python DEPLOY run ORD")
     lines = r.stdout_lines
+    # symptom: the first stdout line starts `run: `, and no stdout line contains `consumer dash`
     if lines and lines[0].startswith("run: ") and not any("consumer dash" in line for line in lines):
-        raise KnownFailure("E-130: the first stdout line starts `run: ` and no line names consumer dash")
+        raise KnownFailure("E-135: the first stdout line starts `run: ` and no line contains `consumer dash`")
     assert r.exit == 3
     assert lines and lines[0].startswith("consumer dash: unreachable ("), r.stdout
 

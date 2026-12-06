@@ -165,11 +165,12 @@ def test_drift_introspection_timeout(scratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DY4")
 def test_drift_schema_row_is_not_supported(scratch):
-    """@prd T-431.4 known-failing E-128"""
+    """@prd T-431.4 known-failing E-133"""
     st = scratch
     r = st.run("python DRIFT ORD --env staging")
+    # symptom: the stderr line ends `not supported (schema drift arrives in prd-toolkit 0.6)`
     if any(line.endswith("not supported (schema drift arrives in prd-toolkit 0.6)") for line in r.stderr_lines):
-        raise KnownFailure("E-128: the schema row names release 0.6")
+        raise KnownFailure("E-133: the stderr line ends `not supported (schema drift arrives in prd-toolkit 0.6)`")
     assert (r.exit, r.out) == (2, b"")
     assert r.stderr_lines == ["operations.md:32: drift staging schema: not supported (checks are version and config)"]
     assert st.RAN() == []
@@ -178,11 +179,12 @@ def test_drift_schema_row_is_not_supported(scratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DY5")
 def test_drift_config_file_that_is_not_a_mapping(scratch):
-    """@prd T-431.5 known-failing E-131"""
+    """@prd T-431.5 known-failing E-136"""
     r = scratch.run("python DRIFT ORD --env staging")
+    # symptom: the line for row 37 ends `contracts/config.yaml does not exist`
     if any(line.startswith("operations.md:37:") and line.endswith("contracts/config.yaml does not exist")
            for line in r.stderr_lines):
-        raise KnownFailure("E-131: the config row says the file does not exist")
+        raise KnownFailure("E-136: the line for row 37 ends `contracts/config.yaml does not exist`")
     assert (r.exit, r.out) == (2, b"")
     assert r.stderr_lines == [*BAD_STAGING, "operations.md:37: drift staging config: contracts/config.yaml is not a "
                                             "mapping"]

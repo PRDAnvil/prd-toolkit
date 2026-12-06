@@ -93,15 +93,16 @@ def test_a_matches_check_with_no_such_line(scratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DF5")
 def test_a_prints_text_with_a_quote_is_written_as_it_is(scratch):
-    """@prd T-402.6 known-failing E-129"""
+    """@prd T-402.6 known-failing E-134"""
     st = scratch
     r = st.run("python DEPLOY run ORD --until staging")
+    # symptom: check.stderr ends with the line `no stdout line equals "it's done"`, the text in double quotes
     if r.run_id and (st.logs / f"{r.run_id}.jsonl").is_file():
         ones = st.steps_of(r.run_id, 1)
         cs = ones[0].get("check", {}).get("stderr") if len(ones) == 1 and isinstance(ones[0].get("check"), dict) \
             else None
         if isinstance(cs, str) and cs.splitlines() and cs.splitlines()[-1] == 'no stdout line equals "it\'s done"':
-            raise KnownFailure("E-129: check.stderr quotes the text with Python repr")
+            raise KnownFailure("E-134: check.stderr ends with the text in double quotes")
     assert r.exit == 4
     assert "step 1 agent staging: fail" in r.stdout_lines
     one = st.step_record(r.run_id, 1)

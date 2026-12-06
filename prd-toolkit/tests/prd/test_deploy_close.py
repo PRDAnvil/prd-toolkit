@@ -419,11 +419,12 @@ def test_a_human_stop_may_carry_an_entry(scratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DF1", "DFR", DE2(1, "unclassified"), DC())
 def test_an_entry_of_a_longer_run_id_is_refused(scratch):
-    """@prd T-425.7 known-failing E-132"""
+    """@prd T-425.7 known-failing E-137"""
     st = scratch
     r = st.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
+    # symptom: check exits 0 with no output, taking the entry as the run's
     if r.exit == 0 and r.out == b"" and r.err == b"":
-        raise KnownFailure("E-132: check takes an entry naming <RUN>-2 as the run's")
+        raise KnownFailure("E-137: check exits 0 with no output, taking the entry as the run's")
     assert r.exit == 1
     assert r.stdout_lines == [f"docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run "
                               f"{st.RUN} and failed step 1 in Detected:"]
