@@ -10,11 +10,9 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     DOCS_REL,
     PAGES,
     WROTE,
-    KnownFailure,
     case_setup,
     check,
     is_real_dir,
-    raise_if_check_stdout_holds,
     site_case,
     snapshot,
 )
@@ -95,18 +93,12 @@ _WRITE_342_2 = {
 }
 
 
-# The symptom of E-124 (test-cases/site-docs.yaml, T-342.2): the `--check` run's stdout holds this line.
-_E124_LINE = "coverage: prd_judge.invocation: covered by no entry"
-
-
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
-    """@prd T-342.2 known-failing E-124"""
+    """@prd T-342.2"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.tmp)
-    raise_if_check_stdout_holds([r], _E124_LINE, "E-124")
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
         f"stale {DOCS_REL}/reference/lint-rules.md",
