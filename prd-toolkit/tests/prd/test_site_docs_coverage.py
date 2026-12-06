@@ -165,9 +165,9 @@ def test_coverage_note_matching_no_message(site_case):
 def test_repository_sources_give_no_coverage_finding(site_case):
     """@prd T-341.4"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
-    check(r1, exit=0, stdout_exact_lines=WROTE, stderr="")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.site)
+    check(r1, exit=0, stdout_exact_lines=WROTE, stderr="")
     check(r2, exit=0, stdout="", stderr="")
     assert after == before, "run 2 changed a file under SITE"
