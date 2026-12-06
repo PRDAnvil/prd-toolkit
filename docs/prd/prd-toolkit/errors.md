@@ -1804,7 +1804,7 @@ Recurrence of: -
 
 ### E-142 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
 Detected: 2026-12-06, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (tests/prd/test_site_docs_*.py)
-Classification: unclassified
+Classification: code bug
 Touches: FR-341, FR-315, FR-342
 Evidence: uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py, at b7b77fe5 (links area extracted):
     FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
@@ -1824,6 +1824,7 @@ Evidence: uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_d
     coverage: setting PRD_LINKS_TIMEOUT: no text
     coverage: setting PRD_LINKS_TODAY: no text
     coverage: setting XDG_CACHE_HOME: no text
-Diagnosis: -
+Explanation: I ran the toolkit's site-docs checks after writing the links area into the PRD. Four of them failed: the docs-site check printed eleven coverage lines, one for each new links command contract item and each new links setting, saying no help text covers it. The PRD says the repository's own sources give no such finding, so that adding a command item or a setting without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-138 had for the deploy commands, now for links.
+Diagnosis: reproduced at b7b77fe5: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with `coverage: prd_lint.links_findings: covered by no entry`, seven `coverage: prd_links.<key>: covered by no entry` lines (invocation, arguments, output, record, cache, git_environment, exit_codes) and `coverage: setting <NAME>: no text` for PRD_LINKS_TIMEOUT, PRD_LINKS_TODAY and XDG_CACHE_HOME. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the links extraction (b7b77fe5) added the `prd_links` item and `prd_lint.links_findings` to contracts/cli.yaml and three settings to contracts/config.yaml; the help catalogue's `links` entry (prd-toolkit/references/help/commands.yaml) has `covers: []`, the `lint` entry does not cover `prd_lint.links_findings`, and its `settings` mapping holds none of the three names. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: -
-Recurrence of: -
+Recurrence of: E-138
