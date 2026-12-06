@@ -1322,7 +1322,7 @@ T-449.4:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [LU, LD, LS, LL, LY, "`git -C UP mktree` with empty stdin; `git -C UP commit-tree <its output> -m empty`; <E> is that output"], cwd: UP, runs: ["LINKS impact UORD --base <E>"]}
+  input: {setup: [LU, LD, LS, LL, LY, "`git -C UP mktree` with empty stdin; `git -C UP commit-tree <mktree's output> -m empty`; <E> is commit-tree's output, a commit"], cwd: UP, runs: ["LINKS impact UORD --base <E>"]}
   expect:
     output: {run_1: {exit: 1, stdout: "changed: table:orders\nchanged: table:refunds\nconsumer dash: table:orders\n"}}
     effects: []
