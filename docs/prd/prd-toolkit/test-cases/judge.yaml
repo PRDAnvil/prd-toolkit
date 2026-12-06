@@ -1,0 +1,1359 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below:
+#   <repo> is the repository root; <tmp> is the test's own tmp_path, the root of the scratch repository the steps
+#   build from fixture status-next/base (testing.md, Setup steps); RTMP is <tmp> resolved (Path.resolve()), written
+#   wherever a run prints or records an absolute path; ORDERS = <tmp>/docs/prd/orders; a relative path in a step is
+#   inside <tmp>. "python" is the interpreter running the tests (sys.executable). JUDGE =
+#   <repo>/prd-toolkit/scripts/prd_judge.py. TMPROOT = Path(tempfile.gettempdir()).resolve() in the test process.
+#   A run's text becomes its argument list as in test-cases/trd.yaml (JUDGE and <tmp> replaced, shlex.split, a first
+#   word `python` becomes the interpreter), run with no shell, with <tmp> as the working directory, as a subprocess.
+#   Every run and every step command uses the Subprocess environment (Harness) minus GIT_DIR, GIT_WORK_TREE,
+#   GIT_INDEX_FILE, GIT_COMMON_DIR, PRD_PLUGINS_FILE and PRD_JUDGE_TIMEOUT, plus PRD_JUDGE_CLAUDE=<tmp>/bin/grader, unless the case's
+#   or the run's `env` says otherwise (the run's applied after the case's; `unset` removes a variable; `<tmp>` in a
+#   value is replaced by tmp_path as given, never resolved, so an expected value that echoes such a value, as T-376.7's
+#   does, holds <tmp> and not RTMP). A run written as a mapping may hold `setup:` (steps run
+#   directly before that run) and `replies:` (before that run the test deletes <tmp>/calls.jsonl and writes
+#   <tmp>/replies.json from it); a case's `input.replies` is written to <tmp>/replies.json before its first run.
+#
+#   STUB is a Python program whose first line is `#!` followed by the interpreter running the tests. When run, it
+#   reads its whole stdin and appends one line to <tmp>/calls.jsonl (that absolute path is written into the
+#   program): the JSON object {"argv0": sys.argv[0], "argv": sys.argv[1:], "stdin": <stdin>, "cwd": os.getcwd(),
+#   "cwd_files": sorted(os.listdir(os.getcwd())), "rubric_path": <the argument after --rubric, or null>,
+#   "rubric_file": <that file's text, or null>, "mark": <the value of its environment variable JUDGE_MARK, or null>}. With n the number of lines the log held before this call, it takes
+#   entry min(n, len - 1) of the JSON list in <tmp>/replies.json and acts on it:
+#     - an entry that is one of the answer names below prints that answer's text on stdout;
+#     - an entry that is a mapping with `items:` (a list of [item, pass, quote], in which R1, R2, RE, Q1 and Q2 stand
+#       for their texts) prints ENV of that list;
+#     - an entry that is a mapping with `sleep`, `stderr`, `stdout` and `exit` (each optional; defaults 0, "", "", 0)
+#       sleeps that many seconds, writes stderr, writes stdout (a `stdout` that is one of the answer names is that
+#       answer's text) and exits with that code;
+#     - any other string is printed as is.
+#   CALLS is the list of the log's lines parsed as JSON, or [] when the log is absent.
+#   An entry's argv0 "resolves to" X when Path(<its cwd>) / <its argv0>, resolved, equals X resolved: a relative
+#   argv0 is read against the cwd the same entry logged.
+#
+#   Texts:
+#     R1 = "Each step names one action"; R2 = "The guide lists its requirements"; RE = "Le guide liste ses prérequis"
+#     Q1 = "Open a terminal and type the install command."; Q2 = "You need Python 3.11 and uv."
+#     RUBRIC = [R1, R2]; RUBRIC_JSON = json.dumps(RUBRIC, ensure_ascii=False, indent=2)
+#     DOC = the 11 lines `# Guide`, ``, `## Requirements`, ``, `You need Python 3.11 and uv.`, ``, `## Steps`, ``,
+#       `1. Open a terminal`, `   and type the install command.`, `2. Press Enter.`, each ending in a newline
+#     JUDGED = the 15 lines `T-001.9:`, `  ac: AC-001.1`, `  level: judged`, `  target: code:importer.import_file`,
+#       `  environment: local`, `  identity: none`, `  preconditions: []`, `  input: {}`, `  expect:`,
+#       `    rubric:`, `      - Each step names one action`, `      - The guide lists its requirements`,
+#       `    threshold: 1.0`, `    errors: []`, `    leaks: none`
+#     SCHEMA = {"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"item":{"type":"string"},"pass":{"type":"boolean"},"quote":{"type":"string"}},"required":["item","pass","quote"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}
+#     ARGS = ["-p", "--output-format", "json", "--json-schema", SCHEMA, "--tools", "", "--strict-mcp-config",
+#       "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence"]
+#     SUB(template, rubric, text) = re.sub(r"\{\{(RUBRIC|OUTPUT)\}\}", lambda m: {"RUBRIC": json.dumps(rubric,
+#       ensure_ascii=False, indent=2), "OUTPUT": text}[m.group(1)], template)
+#   Answers (each a JSON text):
+#     ENV(list) = {"type": "result", "subtype": "success", "is_error": false, "result": "", "structured_output":
+#       {"items": [{"item": i, "pass": p, "quote": q} for each [i, p, q] of list]}}
+#     BOTH = ENV([[R1, true, Q1], [R2, true, Q2]]); HALF = ENV([[R1, true, Q1], [R2, false, ""]]);
+#     NONE = ENV([[R1, false, ""], [R2, false, ""]]); NONE_REV = ENV([[R2, false, ""], [R1, false, ""]])
+#     BOTH_E = ENV([[R1, true, Q1], [RE, true, Q2]]); HALF_E = ENV([[R1, true, Q1], [RE, false, ""]])
+#     BARE_BOTH = {"items": <BOTH's items>}; RESULT_BOTH = {"type": "result", "subtype": "success", "is_error": false,
+#       "result": <the JSON text of BARE_BOTH>}; PREF = BOTH with "result" set to the JSON text of {"items": <NONE's items>}
+#     SPACED_REV = ENV([["The guide  lists\nits requirements", true, Q2], ["  Each step names one action ", true, Q1]])
+#     FAKE = {"items": [{"item": R1, "pass": true, "quote": Q1}, {"item": R2, "pass": true, "quote": "This guide uses the graphical installer."}]}
+#     B1 = the text `I think the guide is fine.`; B2 = `[1, 2]`;
+#     B3 = {"type": "result", "is_error": true, "result": "Not logged in"};
+#     B4 = {"type": "result", "result": "not json"}; B5 = {"type": "result", "subtype": "success"};
+#     B6 = {"items": "nope"};
+#     B7 = {"items": [{"item": R1, "pass": "yes", "quote": Q1}, {"item": R2, "pass": true, "quote": Q2}]};
+#     B8 = {"items": [{"item": R1, "pass": true, "quote": Q1}, {"item": "Something else", "pass": true, "quote": Q2}]};
+#     B9 = {"items": [<R1 pass Q1>, <R1 pass Q1>, <R2 pass Q2>]}; B10 = {"items": [<R1 pass Q1>]}
+#
+#   Steps:
+#     J0   N0; write <tmp>/out/guide.md with DOC; write STUB to <tmp>/bin/grader with mode 0755; append to
+#          ORDERS/test-cases/import.yaml an empty line and then JUDGED
+#     J0X  J0 with N0X in place of N0 (no git work tree)
+#     JT x the line of ORDERS/test-cases/import.yaml that starts with `    threshold:` becomes `    threshold: x`
+#     JD   delete that line
+#     JR n the line that starts with `    runs:` becomes `    runs: n`, or, with no such line, `    runs: n` is
+#          inserted directly after the line that starts with `    threshold:`
+#     JE   the line `      - The guide lists its requirements` becomes `      - Le guide liste ses prérequis`
+#     JB1  the three lines `    rubric:`, `      - Each step names one action`, `      - The guide lists its requirements`
+#          become the one line `    rubric: []`
+#     JB2  insert directly after the line `      - The guide lists its requirements` the line `      - "  "`
+#     JB3  insert directly after that line the line `      - "Each step  names\tone action"` (\t a YAML escape)
+#     JO   write <tmp>/out/braces.md with the one line `a {{RUBRIC}} {{OUTPUT}} {x} b`
+#     JL   write <tmp>/out/latin.md as the five bytes 63 61 66 E9 0A (hex)
+#     JW   write STUB to <tmp>/pathbin/claude with mode 0755
+#     JX0  create the empty folder <tmp>/empty
+#     JF   write <tmp>/afile with the one line `x`
+#     JK   write <tmp>/tests/.prd-judge/T-001.9.json with the one line `old`
+#     JN   in ORDERS/testing.md remove the text `` Test roots: `tests/` `` (with the space before it) from the line that
+#          starts with `- **Layout.**`
+#     JM   move the folder ORDERS to <tmp>/spec/orders
+#     JU   in ORDERS/prd.md the line `Not applicable: new project.` becomes the three lines `| Area | State | Boundary |`,
+#          `|---|---|---|` and ``| import | adopted | `src/importer.py` |``
+#     JP0  write <tmp>/.prd-toolkit/packs/demo/pack.yaml with the four lines `pack: demo`, `version: 1.0.0`,
+#          `toolkit: ">=0.8.0"` and `grader: "${PACK}/grade.py"`, and STUB to <tmp>/.prd-toolkit/packs/demo/grade.py
+#          with mode 0755
+#     JP   JP0; then in ORDERS/prd.md insert directly after the line `- Language: Python 3.12` the line
+#          `- Pack: demo 1.0.0 (prd-toolkit)`
+#     JPT  JP0; then in ORDERS/features/import.md insert directly after the line `# Import` an empty line and the line
+#          `Target: pack demo 1.0.0 (prd-toolkit)`; and append to ORDERS/test-cases/reports.yaml an empty line and
+#          JUDGED, with `T-001.9:` written `T-005.9:` and `  ac: AC-001.1` written `  ac: AC-005.1`
+#     JPN  JP; then in the demo pack.yaml the line `grader: "${PACK}/grade.py"` becomes `grader: "${PACK}/missing.py"`
+#     JPE  JP; then set the mode of <tmp>/.prd-toolkit/packs/demo/grade.py to 0644
+#     JPX  in ORDERS/prd.md insert directly after the line `- Language: Python 3.12` the line
+#          `- Pack: demo 1.0.0 (prd-toolkit)`; no pack folder is written
+#     JS0  create the empty folder <tmp>/.prd-toolkit/packs/service
+#     JV   copy fixture repo/vendored to <tmp>/.prd-toolkit as testing.md's Fixtures row loads it, its checks included
+#     VJ1  JV; then write <tmp>/.prd-toolkit/judge/grader.md with the three lines `MARK`, `{{RUBRIC}}`, `{{OUTPUT}}`
+#     VJ2  JV; then delete <tmp>/.prd-toolkit/judge/grader.md
+#   A step written with an argument (`JT x`, `JR n`) takes as its argument the text after the step's name and one space,
+#   exactly as written, quotes included: `JT '0.8'` makes the line `    threshold: '0.8'`, a YAML string.
+#   No step writes <tmp>/.prd-toolkit/pack-sources.json: the demo pack JP0 writes resolves from its folder
+#   <tmp>/.prd-toolkit/packs/demo/ and its pack.yaml alone.
+#   Every line a step writes, the last one included, ends in a newline (DOC's eleven lines, JUDGED's fifteen, and the
+#   lines of JF, JK, JO, JP0, JPT and JU alike); JL writes exactly its five bytes.
+#   "no record" means no file <tmp>/tests/.prd-judge/T-001.9.json exists after the run.
+#   NAME9 is the file name `T-001.9.json` and NAME5 the file name `T-005.9.json`, the record files of those two cases.
+
+T-373.1:
+  ac: AC-373.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n", stderr: ""}
+    effects: ["CALLS holds 3 entries"]
+    errors: []
+    leaks: none
+
+T-373.2:
+  ac: AC-373.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [HALF], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [NONE_REV], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 1\nfailed: The guide lists its requirements\n", stderr: ""}
+      run_2: {exit: 1, stdout: "fail T-001.9 median 0 threshold 1\nfailed: Each step names one action\nfailed: The guide lists its requirements\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-373.3:
+  ac: AC-373.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [BOTH, HALF], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"}
+      - {replies: [HALF, NONE], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"}
+      - {replies: [NONE, BOTH, HALF], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "fail T-001.9 median 0.75 threshold 1\nfailed: The guide lists its requirements\n"}
+      run_2: {exit: 1, stdout: "fail T-001.9 median 0.25 threshold 1\nfailed: Each step names one action\nfailed: The guide lists its requirements\n"}
+      run_3: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 1\nfailed: The guide lists its requirements\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-373.4:
+  ac: AC-373.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, "JT 0.66667"]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 0.6667\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-373.5:
+  ac: AC-373.5
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JE]
+    replies: [HALF_E]
+    env: {PYTHONIOENCODING: ascii}
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 1\nfailed: Le guide liste ses prérequis\n", stderr: ""}
+    effects: ["stdout's bytes are the expected text encoded as UTF-8"]
+    errors: []
+    leaks: none
+
+T-373.6:
+  ac: AC-373.6
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE --help"
+  expect:
+    output: {exit: 0, stdout_contains: "usage: prd_judge.py", stderr: ""}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-373.7:
+  ac: AC-373.7
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - "python JUDGE docs/prd/orders"
+      - "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 0"
+      - "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs two"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_contains: "prd_judge.py: error: the following arguments are required: T-id, output"}
+      run_2: {stderr_contains: "prd_judge.py: error: argument --runs: must be at least 1"}
+      run_3: {stderr_contains: "prd_judge.py: error: argument --runs:"}
+    effects: ["CALLS is [] after every run", "no record"]
+    errors: []
+    leaks: none
+
+T-374.1:
+  ac: AC-374.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH, HALF, NONE]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"
+  expect:
+    output: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 1\nfailed: The guide lists its requirements\n"}
+    effects:
+      - "the record <tmp>/tests/.prd-judge/NAME9, parsed, has runs[*].score == [1.0, 0.5, 0.0]"
+      - "runs[0].items[0] is {item: R1, pass: true, quote: Q1, quote_found: true} (Q1 crosses a line break and indentation of DOC)"
+    errors: []
+    leaks: none
+
+T-374.2:
+  ac: AC-374.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies:
+      - {items: [[R1, true, Q1], [R2, true, Q2]]}
+      - {items: [[R1, true, "Open a terminal\tand  type"], [R2, true, Q2]]}
+      - {items: [[R1, true, Q1], [R2, true, "  You need Python 3.11 and uv.  "]]}
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["the record's runs holds 3 entries, every item of every run has quote_found true, and every run's score is 1.0"]
+    errors: []
+    leaks: none
+
+T-374.3:
+  ac: AC-374.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies:
+      - {items: [[R1, true, "Open a window and type the install command."], [R2, true, Q2]]}
+      - {items: [[R1, true, "open a terminal"], [R2, true, Q2]]}
+      - {items: [[R1, true, "Press Enter!"], [R2, true, Q2]]}
+      - {items: [[R1, true, ""], [R2, true, Q2]]}
+      - {items: [[R1, true, "   "], [R2, true, Q2]]}
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 5"
+  expect:
+    output: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 1\nfailed: Each step names one action\n"}
+    effects: ["in the record, for run k (0 to 4), runs[k].items[0] is {item: R1, pass: true, quote: <the k-th reply's R1 quote>, quote_found: false} and runs[k].score is 0.5"]
+    errors: []
+    leaks: none
+
+T-374.4:
+  ac: AC-374.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, "JT 0.8"]
+    runs:
+      - {replies: [BOTH, HALF, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {replies: [HALF, HALF, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "pass T-001.9 median 1 threshold 0.8\n"}
+      run_2: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 0.8\nfailed: The guide lists its requirements\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-374.5:
+  ac: AC-374.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, "JT 0.5"]
+    replies: [HALF]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 0.5 threshold 0.5\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-375.1:
+  ac: AC-375.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, "JR 3"]
+    runs:
+      - {replies: [BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 4"}
+  expect:
+    output: {each_run: {exit: 0}}
+    effects: ["after run_1 CALLS holds 1 entry and the record's runs holds 1", "after run_2 CALLS holds 4 entries and the record's runs holds 4"]
+    errors: []
+    leaks: none
+
+T-375.2:
+  ac: AC-375.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 0}
+    effects: ["CALLS holds 3 entries; the record's runs holds 3"]
+    errors: []
+    leaks: none
+
+T-375.3:
+  ac: AC-375.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, "JR 2"]
+    replies: [B1, BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 0}
+    effects: ["CALLS holds 3 entries (the first run's bad answer and its second call, then one call for the second run); the record's runs holds 2"]
+    errors: []
+    leaks: none
+
+T-375.4:
+  ac: AC-375.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - {setup: ["JR 0"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {setup: ["JR true"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"}
+  expect:
+    output: {each_run: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: T-001.9: runs must be an integer of at least 1", "prd_judge: hint: run prd_lint.py on RTMP/docs/prd/orders"]}}
+    effects: ["CALLS is [] after every run", "no record after either run"]
+    errors: []
+    leaks: none
+
+T-376.1:
+  ac: AC-376.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JW]
+    runs:
+      - {replies: [BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"}
+      - {replies: [BOTH], env: {PRD_JUDGE_CLAUDE: unset, PATH: "<tmp>/pathbin"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [BOTH], env: {PRD_JUDGE_CLAUDE: "", PATH: "<tmp>/pathbin"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+  expect:
+    output: {each_run: {exit: 0}}
+    effects:
+      - "after run_1 CALLS holds 2 entries, each with argv == ARGS and argv0 resolving to RTMP/bin/grader"
+      - "after run_2 and after run_3 CALLS holds 1 entry with argv == ARGS and argv0 resolving to RTMP/pathbin/claude"
+    errors: []
+    leaks: none
+
+T-376.2:
+  ac: AC-376.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1 --model sonnet"
+  expect:
+    output: {exit: 0}
+    effects: ["CALLS[0].argv == ARGS + ['--model', 'sonnet']", "the record's model is 'sonnet'"]
+    errors: []
+    leaks: none
+
+T-376.3:
+  ac: AC-376.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"
+  expect:
+    output: {exit: 0}
+    effects:
+      - "CALLS holds 2 entries; each has cwd_files == [], a cwd that resolves under TMPROOT and whose last part starts with prd-judge-, and a cwd that does not exist after the run"
+      - "the two entries' cwd values differ"
+    errors: []
+    leaks: none
+
+T-376.4:
+  ac: AC-376.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JO]
+    replies: [NONE]
+    command: "python JUDGE docs/prd/orders T-001.9 out/braces.md --runs 1"
+  expect:
+    output: {exit: 1, stdout: "fail T-001.9 median 0 threshold 1\nfailed: Each step names one action\nfailed: The guide lists its requirements\n"}
+    effects: ["CALLS[0].stdin == SUB(the text of <repo>/prd-toolkit/templates/judge/grader.md, RUBRIC, 'a {{RUBRIC}} {{OUTPUT}} {x} b\\n')"]
+    errors: []
+    leaks: none
+
+T-376.5:
+  ac: AC-376.5
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps", "testing.md#Fixtures"]
+  input:
+    setup: [J0, VJ1]
+    replies: [BOTH]
+    command: "python <tmp>/.prd-toolkit/prd_judge.py docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["CALLS[0].stdin == 'MARK\\n' + RUBRIC_JSON + '\\n' + DOC + '\\n'"]
+    errors: []
+    leaks: none
+
+T-376.6:
+  ac: AC-376.6
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps", "testing.md#Fixtures"]
+  input:
+    setup: [J0, VJ2]
+    replies: [BOTH]
+    command: "python <tmp>/.prd-toolkit/prd_judge.py docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_exact_lines:
+        - "prd_judge: cannot judge T-001.9: cannot read the grader prompt RTMP/.prd-toolkit/judge/grader.md: No such file or directory"
+        - "prd_judge: hint: reinstall prd-toolkit"
+    effects: ["CALLS is []", "no record"]
+    errors: []
+    leaks: none
+
+T-376.7:
+  ac: AC-376.7
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JX0]
+    replies: [BOTH]
+    runs:
+      - {env: {PRD_JUDGE_CLAUDE: unset, PATH: "<tmp>/empty"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {env: {PRD_JUDGE_CLAUDE: "<tmp>/bin/nothing"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_exact_lines: ["prd_judge: cannot judge T-001.9: claude: not on PATH", "prd_judge: hint: install Claude Code or set a pack grader"]}
+      run_2: {stderr_exact_lines: ["prd_judge: cannot judge T-001.9: <tmp>/bin/nothing: not on PATH", "prd_judge: hint: install Claude Code or set a pack grader"]}
+    effects: ["CALLS is [] after each run", "no record"]
+    errors: []
+    leaks: none
+
+T-376.8:
+  ac: AC-376.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JP]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1 --model sonnet"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["CALLS holds 1 entry, whose argv0 resolves to RTMP/.prd-toolkit/packs/demo/grade.py and whose argv == ['--rubric', P, '--output', 'RTMP/out/guide.md'] for some P: no --model and no sonnet"]
+    errors: []
+    leaks: none
+
+T-376.9:
+  ac: AC-376.8
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JE]
+    replies: [BOTH_E]
+    env: {LC_ALL: C, LANG: C, PYTHONIOENCODING: ascii, JUDGE_MARK: "m1"}
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["CALLS holds 1 entry, whose stdin holds RE as written, its é intact", "CALLS[0].mark is 'm1'"]
+    errors: []
+    leaks: none
+
+T-377.1:
+  ac: AC-377.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [BARE_BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [RESULT_BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [PREF], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+  expect:
+    output: {each_run: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}}
+    effects: ["after each run CALLS holds 1 entry"]
+    errors: []
+    leaks: none
+
+T-377.2:
+  ac: AC-377.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [SPACED_REV]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["CALLS holds 1 entry", "the record's runs[0].items is [{item: R1, pass: true, quote: Q1, quote_found: true}, {item: R2, pass: true, quote: Q2, quote_found: true}]"]
+    errors: []
+    leaks: none
+
+T-377.3:
+  ac: AC-377.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [B1, BOTH, B2, BOTH, B3, BOTH, B4, BOTH, B5, BOTH, B6, BOTH, B7, BOTH, B8, BOTH, B9, BOTH, B10, BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 10"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["CALLS holds 20 entries", "the record's runs holds 10, each with score 1.0"]
+    errors: []
+    leaks: none
+
+T-377.4:
+  ac: AC-377.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [B1, B1, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B2, B2, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B3, B3, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B4, B4, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B5, B5, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B6, B6, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B7, B7, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B8, B8, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B9, B9, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B10, B10, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B1, B6, BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr_last_line: "prd_judge: hint: rerun; if it repeats, check the grader"}
+      run_1: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: not JSON: 'I think the guide is fine.'"}
+      run_2: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: not a JSON object"}
+      run_3: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: the grader reported an error: Not logged in"}
+      run_4: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: result is not JSON: 'not json'"}
+      run_5: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: no structured_output or result in the envelope"}
+      run_6: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: items is not a list"}
+      run_7: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: an item is not {item: string, pass: boolean, quote: string}"}
+      run_8: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: item not in the rubric: 'Something else'"}
+      run_9: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: item graded twice: 'Each step names one action'"}
+      run_10: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: rubric item not graded: 'The guide lists its requirements'"}
+      run_11: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: items is not a list"}
+    effects: ["stderr holds exactly two lines in every run", "after every run CALLS holds 2 entries", "no record after any run"]
+    errors: []
+    leaks: none
+
+T-378.1:
+  ac: AC-378.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [{exit: 1, stderr: "\n  Not logged in · Please run /login  \nsecond line\n"}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+      - {replies: [B1, {exit: 5, stderr: "boom\n"}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_exact_lines: ["prd_judge: cannot judge T-001.9: the grader exited 1: Not logged in · Please run /login", "prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun"]}
+      run_2: {stderr_exact_lines: ["prd_judge: cannot judge T-001.9: the grader exited 5: boom", "prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun"]}
+    effects: ["after run_1 CALLS holds 1 entry; after run_2 it holds 2", "no record after either run"]
+    errors: []
+    leaks: none
+
+T-378.2:
+  ac: AC-378.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [{exit: 1, stdout: "{\"type\": \"result\", \"is_error\": true, \"result\": \"\\nNot logged in · Please run /login\\nmore\"}"}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [{exit: 3, stdout: "\nplain words\nmore\n"}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [{exit: 4}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [{exit: 6, stdout: "{\"type\":\"result\"}"}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr_last_line: "prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun"}
+      run_1: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader exited 1: Not logged in · Please run /login"}
+      run_2: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader exited 3: plain words"}
+      run_3: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader exited 4"}
+      run_4: {stderr_first_line: "prd_judge: cannot judge T-001.9: the grader exited 6: {\"type\":\"result\"}"}
+    effects: ["after each run CALLS holds 1 entry"]
+    errors: []
+    leaks: none
+
+T-378.3:
+  ac: AC-378.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JPN]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_exact_lines: ["prd_judge: cannot judge T-001.9: RTMP/.prd-toolkit/packs/demo/missing.py: not found", "prd_judge: hint: check the pack's grader: command"]
+    effects: ["CALLS is []", "no record"]
+    errors: []
+    leaks: none
+
+T-378.4:
+  ac: AC-378.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JPE]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_exact_lines: ["prd_judge: cannot judge T-001.9: RTMP/.prd-toolkit/packs/demo/grade.py: not executable", "prd_judge: hint: check the pack's grader: command"]
+    effects: ["CALLS is []", "no record"]
+    errors: []
+    leaks: none
+
+T-378.5:
+  ac: AC-378.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-130
+  symptom: "the command runs past 5 seconds, CALLS holds 2 entries, and stderr's first line starts `prd_judge: cannot judge T-001.9: the grader gave two bad answers`"
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [{sleep: 5}]
+    env: {PRD_JUDGE_TIMEOUT: "2"}
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_exact_lines: ["prd_judge: cannot judge T-001.9: the grader did not answer in 2 s", "prd_judge: hint: run it again, or check the grader by hand"]
+    effects: ["CALLS holds 1 entry", "the command takes at least 2 seconds and ends before 5", "no record"]
+    errors: []
+    leaks: none
+
+T-378.6:
+  ac: AC-378.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-128
+  symptom: "stderr's last line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun`"
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JP]
+    replies: [{exit: 1, stderr: "\n  pack grader broke  \nsecond line\n"}]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 3"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_exact_lines: ["prd_judge: cannot judge T-001.9: the grader exited 1: pack grader broke", "prd_judge: hint: check the pack's grader: command"]
+    effects: ["CALLS holds 1 entry, whose argv0 resolves to RTMP/.prd-toolkit/packs/demo/grade.py", "no record"]
+    errors: []
+    leaks: none
+
+T-378.7:
+  ac: AC-378.5
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [{sleep: 3, stdout: BOTH}], env: {PRD_JUDGE_TIMEOUT: "soon"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [{sleep: 3, stdout: BOTH}], env: {PRD_JUDGE_TIMEOUT: "0"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [{sleep: 3, stdout: BOTH}], env: {PRD_JUDGE_TIMEOUT: ""}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [{sleep: 3, stdout: BOTH}], env: {PRD_JUDGE_TIMEOUT: "2.5"}, command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+  expect:
+    output: {each_run: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n", stderr: ""}}
+    effects: ["after each run CALLS holds 1 entry: a value that is not a whole number of at least 1 leaves the timeout at 600 seconds, so a grader that answers after 3 seconds is not ended"]
+    errors: []
+    leaks: none
+
+T-379.1:
+  ac: AC-379.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-009.9 out/guide.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-009.9: no test case T-009.9 in RTMP/docs/prd/orders/test-cases/", "prd_judge: hint: check the T-id"]}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-379.2:
+  ac: AC-379.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.1 out/guide.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.1: T-001.1 is not a judged case (its expect has no rubric:)", "prd_judge: hint: judge only a case with rubric:"]}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-379.3:
+  ac: AC-379.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JB1]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: T-001.9: rubric must be a non-empty list of non-empty strings", "prd_judge: hint: run prd_lint.py on RTMP/docs/prd/orders"]}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-379.4:
+  ac: AC-379.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JB2]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: T-001.9: rubric must be a non-empty list of non-empty strings", "prd_judge: hint: run prd_lint.py on RTMP/docs/prd/orders"]}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-379.5:
+  ac: AC-379.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JB3]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: T-001.9: rubric repeats an item, so an answer cannot name each one", "prd_judge: hint: make each item distinct"]}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-379.6:
+  ac: AC-379.5
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - {setup: ["JT 0"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: ["JT 1.5"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: ["JT true"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: ["JT '0.8'"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: [JD], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+  expect:
+    output: {each_run: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: T-001.9: threshold must be a number in (0, 1]", "prd_judge: hint: run prd_lint.py on RTMP/docs/prd/orders"]}}
+    effects: ["CALLS is [] after every run"]
+    errors: []
+    leaks: none
+
+T-379.7:
+  ac: AC-379.6
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - {setup: ["JR 0"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: ["JR true"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: ["JR 2.5"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+      - {setup: ["JR '3'"], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"}
+  expect:
+    output: {each_run: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: T-001.9: runs must be an integer of at least 1", "prd_judge: hint: run prd_lint.py on RTMP/docs/prd/orders"]}}
+    effects: ["CALLS is [] after every run"]
+    errors: []
+    leaks: none
+
+T-379.8:
+  ac: AC-379.7
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - {env: {PRD_JUDGE_CLAUDE: "<tmp>/bin/nothing"}, command: "python JUDGE docs/prd/orders T-009.9 out/missing.md"}
+      - {env: {PRD_JUDGE_CLAUDE: "<tmp>/bin/nothing"}, command: "python JUDGE docs/prd/orders T-001.1 out/missing.md"}
+      - {setup: ["JT 7"], command: "python JUDGE docs/prd/orders T-001.9 out/missing.md"}
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_first_line: "prd_judge: cannot judge T-009.9: no test case T-009.9 in RTMP/docs/prd/orders/test-cases/"}
+      run_2: {stderr_first_line: "prd_judge: cannot judge T-001.1: T-001.1 is not a judged case (its expect has no rubric:)"}
+      run_3: {stderr_first_line: "prd_judge: cannot judge T-001.9: T-001.9: threshold must be a number in (0, 1]"}
+    effects: ["stderr holds two lines in each run, and in no run holds the text out/missing.md, bin/nothing or bin/grader", "CALLS is [] after every run"]
+    errors: []
+    leaks: none
+
+T-380.1:
+  ac: AC-380.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - "python JUDGE docs/prd/orders T-001.9 out/missing.md"
+      - "python JUDGE docs/prd/orders T-001.9 out"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr_last_line: "prd_judge: hint: build the output first, then judge it"}
+      run_1: {stderr_first_line: "prd_judge: cannot judge T-001.9: output file out/missing.md: No such file or directory"}
+      run_2: {stderr_first_line: "prd_judge: cannot judge T-001.9: output file out: Is a directory"}
+    effects: ["CALLS is [] after every run", "no record"]
+    errors: []
+    leaks: none
+
+T-380.2:
+  ac: AC-380.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JL]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/latin.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr_exact_lines: ["prd_judge: cannot judge T-001.9: output file out/latin.md is not UTF-8 text", "prd_judge: hint: judge a text output"]}
+    effects: ["CALLS is []", "no record"]
+    errors: []
+    leaks: none
+
+T-381.1:
+  ac: AC-381.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [BOTH]
+    runs:
+      - "python JUDGE nowhere T-001.9 out/guide.md"
+      - "python JUDGE docs/prd T-001.9 out/guide.md"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_judge: RTMP/nowhere: no prd.md\n"}
+      run_2: {stderr: "prd_judge: RTMP/docs/prd: no prd.md\n"}
+    effects: ["CALLS is [] after every run"]
+    errors: []
+    leaks: none
+
+T-381.2:
+  ac: AC-381.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JU]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_judge: RTMP/docs/prd/orders/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\"\n"}
+    effects: ["CALLS is []"]
+    errors: []
+    leaks: none
+
+T-381.3:
+  ac: AC-381.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JF]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1 --record-dir afile"
+  expect:
+    output: {exit: 2, stdout: "", stderr_single_line_starts: "prd_judge: internal error: FileExistsError: "}
+    effects: ["<tmp>/afile is unchanged"]
+    errors: []
+    leaks: none
+
+T-382.1:
+  ac: AC-382.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JPT]
+    runs:
+      - {replies: [BOTH], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [BOTH], command: "python JUDGE docs/prd/orders T-005.9 out/guide.md --runs 1"}
+  expect:
+    output: {each_run: {exit: 0}, run_1: {stdout: "pass T-001.9 median 1 threshold 1\n"}, run_2: {stdout: "pass T-005.9 median 1 threshold 1\n"}}
+    effects:
+      - "after run_1 CALLS holds 1 entry, whose argv starts with --rubric and whose argv0 resolves to RTMP/.prd-toolkit/packs/demo/grade.py; the record NAME9 has grader '${PACK}/grade.py'"
+      - "after run_2 CALLS holds 1 entry with argv == ARGS; the record NAME5 has grader 'default'"
+    errors: []
+    leaks: none
+
+T-382.2:
+  ac: AC-382.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JP]
+    replies: [BOTH]
+    env: {PRD_JUDGE_CLAUDE: "<tmp>/bin/nothing"}
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects:
+      - "CALLS holds 2 entries; in each, argv0 resolves to RTMP/.prd-toolkit/packs/demo/grade.py, argv == ['--rubric', P, '--output', 'RTMP/out/guide.md'], stdin == '', cwd resolves to RTMP, and rubric_file == '[\"Each step names one action\", \"The guide lists its requirements\"]'"
+      - "P is the same in both entries; Path(P).name is rubric.json, its parent's name starts with prd-judge-, P resolves under TMPROOT, and P's parent does not exist after the run"
+    errors: []
+    leaks: none
+
+T-382.3:
+  ac: AC-382.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JP]
+    replies: [FAKE]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 1, stdout: "fail T-001.9 median 0.5 threshold 1\nfailed: The guide lists its requirements\n"}
+    effects: ["the record has grader '${PACK}/grade.py', model null, runs[0].score 0.5, and runs[0].items[1] == {item: R2, pass: true, quote: 'This guide uses the graphical installer.', quote_found: false}"]
+    errors: []
+    leaks: none
+
+T-382.4:
+  ac: AC-382.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JPX]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_first_line_starts: "prd_judge: cannot judge T-001.9: pack demo 1.0.0 (prd-toolkit) not found; looked in: "
+      stderr_last_line: "prd_judge: hint: run prd_lint.py, then prd_hooks.py install"
+    effects: ["stderr holds two lines", "CALLS is []", "no record"]
+    errors: []
+    leaks: none
+
+T-382.5:
+  ac: AC-382.5
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JS0]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["CALLS holds 1 entry with argv == ARGS", "the record's grader is 'default'"]
+    errors: []
+    leaks: none
+
+T-383.1:
+  ac: AC-383.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JE, JK]
+    replies: [BOTH_E, HALF_E, BOTH_E]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects:
+      - "the bytes of <tmp>/tests/.prd-judge/NAME9 equal (json.dumps(REC, ensure_ascii=False, indent=2) + '\\n') encoded as UTF-8, where REC is {tid: 'T-001.9', output: 'RTMP/out/guide.md', sha256: <the hex SHA-256 of the bytes of <tmp>/out/guide.md>, threshold: 1.0, model: null, grader: 'default', runs: [{items: [{item: R1, pass: true, quote: Q1, quote_found: true}, {item: RE, pass: true, quote: Q2, quote_found: true}], score: 1.0}, {items: [{item: R1, pass: true, quote: Q1, quote_found: true}, {item: RE, pass: false, quote: '', quote_found: false}], score: 0.5}, <the first run again>], median: 1.0, verdict: 'pass'}, its keys in that order"
+    errors: []
+    leaks: none
+
+T-383.2:
+  ac: AC-383.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    replies: [HALF]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1 --record-dir rec/here"
+  expect:
+    output: {exit: 1}
+    effects: ["<tmp>/rec/here/NAME9 parses with verdict 'fail' and median 0.5", "no folder <tmp>/tests/.prd-judge exists"]
+    errors: []
+    leaks: none
+
+T-383.3:
+  ac: AC-383.2
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JN]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0}
+    effects: ["<tmp>/.prd-judge/NAME9 parses with verdict 'pass'", "no folder <tmp>/tests/.prd-judge exists"]
+    errors: []
+    leaks: none
+
+T-383.4:
+  ac: AC-383.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JM]
+    replies: [BOTH]
+    command: "python JUDGE spec/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0}
+    effects: ["<tmp>/tests/.prd-judge/NAME9 parses with verdict 'pass' (the git work tree's top is <tmp>)"]
+    errors: []
+    leaks: none
+
+T-383.5:
+  ac: AC-383.3
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0X, JM]
+    replies: [BOTH]
+    command: "python JUDGE spec/orders T-001.9 out/guide.md --runs 1"
+  expect:
+    output: {exit: 0}
+    effects: ["<tmp>/spec/orders/tests/.prd-judge/NAME9 parses with verdict 'pass'", "no folder <tmp>/tests/.prd-judge exists"]
+    errors: []
+    leaks: none
+
+T-383.6:
+  ac: AC-383.4
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0]
+    runs:
+      - {replies: [{exit: 1, stderr: "x\n"}], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"}
+      - {replies: [BOTH, B1, B1], command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 2"}
+  expect:
+    output: {each_run: {exit: 2, stdout: ""}}
+    effects: ["no folder <tmp>/tests/.prd-judge exists after either run (in run_2 the first run graded, the second gave two bad answers)"]
+    errors: []
+    leaks: none
+
+T-383.7:
+  ac: AC-383.1
+  level: integration
+  target: "cli:prd_judge"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  known-failing: E-129
+  symptom: "the record's model is 'sonnet'"
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [J0, JP]
+    replies: [BOTH]
+    command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1 --model sonnet"
+  expect:
+    output: {exit: 0, stdout: "pass T-001.9 median 1 threshold 1\n"}
+    effects: ["<tmp>/tests/.prd-judge/NAME9 parses with grader '${PACK}/grade.py' and model null"]
+    errors: []
+    leaks: none

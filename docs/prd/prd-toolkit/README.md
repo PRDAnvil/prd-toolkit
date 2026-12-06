@@ -27,11 +27,13 @@ Version 24.0.0 · Approved · Owner: Ivan Histand · Updated 2026-12-05
 | edit-hook | adopted | [features/edit-hook.md](features/edit-hook.md) |
 | error-reopen | adopted | [features/error-reopen.md](features/error-reopen.md) |
 | error-replay | adopted | [features/error-replay.md](features/error-replay.md) |
+| errors | adopted | [features/errors.md](features/errors.md) |
 | eval-scaffolds | adopted | [features/eval-scaffolds.md](features/eval-scaffolds.md) |
 | help | adopted | [features/help.md](features/help.md) |
 | hook-shims | adopted | [features/hook-shims.md](features/hook-shims.md) |
 | hooks-install | adopted | [features/hooks-install.md](features/hooks-install.md) |
 | inbox-cards | adopted | [features/inbox-cards.md](features/inbox-cards.md) |
+| judge | adopted | [features/judge.md](features/judge.md) |
 | launcher | adopted | [features/launcher.md](features/launcher.md) |
 | lint-cli | adopted | [features/lint-cli.md](features/lint-cli.md) |
 | lint-contracts | adopted | [features/lint-contracts.md](features/lint-contracts.md) |

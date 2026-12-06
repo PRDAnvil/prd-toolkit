@@ -1536,7 +1536,169 @@ Diagnosis: Run: the CS-001 prd-toolkit dry-run reports (prd-tester, 2026-12-01) 
 Resolution: fixed in ed9cea22aa0f5be037b001701357d10a88743a01, red run prd-toolkit/tests/test_dry_run_pack_read.py [unit]
 Recurrence of: -
 
-### E-121 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
+### E-121 prd error check reads a resolution's test citations and known-failing tags from the working tree, not from the head of its range
+Detected: 2026-12-05, adoption extract of errors (prd-toolkit/scripts/prdlint/errors.py:498 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-351, FR-081
+Explanation: The errors suite ran the error check over a range in a scratch repository after deleting, from the files on disk only, the test that the range's last commit still holds. The check printed that the fixed test case is cited by no test, and failed. The PRD says the check reads test citations and known-failing tags from the range's last commit and never from the files on disk, so it should have printed nothing and passed. The PRD is right and the code is wrong: a check of a range has to judge that range, whatever is checked out. That makes it a code bug, fixed in the code, and not an invalid requirement, which would mean the PRD asked for the wrong thing.
+Diagnosis: reproduced: the integration harness narrowed to the nine errors test files (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_check_resolution.py … -rx`, `60 passed, 5 xfailed`) ran T-351.9. It deletes the file that cites T-003.1 from the working tree, commits nothing, and runs `prd error check` over a range whose head still holds that file. AC-351.3 prints `errors.md: <E-id>: <T-id> is cited by no test` "when no file under a test root in the tree of `<head>` cites the T-id", and "the working tree is never read for either line", so the expected result is no output and exit 0. It printed `errors.md: E-001: T-003.1 is cited by no test` and exited 1, the case's symptom, held by its strict xfail. Root cause: `check_findings` (prd-toolkit/scripts/prdlint/errors.py:498 @51d1cd73) checks the T-id's test case and the changelog against the PRD as `<head>` holds it, but builds `cited` and `tagged` with `trace.citations(prd, repo_root)` and `trace.tagged_citations(prd, repo_root)`, which scan the files on disk under the working tree's test roots.
+Resolution: open, intended: `prd error check <base>..<head>` reads a resolution's test citations and known-failing tags from the tree of `<head>`, as it reads the T-id's test case and the changelog, never from the working tree; a range whose head is not checked out is judged the same as one whose head is.
+Recurrence of: -
+
+### E-122 prd error resolve --t looks up the T-id's test case before it checks the flags, so a usage error comes out as a refusal
+Detected: 2026-12-05, adoption extract of errors (prd-toolkit/scripts/prd_error.py:114 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-347, FR-081
+Explanation: The errors suite ran the error command's resolve with a T-id that is not well formed (foo), a version and a commit. It refused with "foo has no test case" and exit 1. The PRD says resolve first checks the flags it was given and reports a malformed T-id as a usage error ("not a T-id: 'foo'", exit 2), and only then looks the T-id up. The PRD is right and the code is wrong: it looks the T-id up before it checks the flags, so a mistyped command reads as a refusal of the entry. That makes it a code bug, fixed in the code, and not an invalid requirement, which would mean the order the PRD gives is the wrong one.
+Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_resolve.py … -rx`, `60 passed, 5 xfailed`) ran T-347.7, whose first run is `prd error resolve docs/prd/orders E-004 --t foo --version 1.0.0 --commit abcdef1`. AC-347.3 makes the first usage error that applies "before it looks up the T-id's test case", here `prd_error: not a T-id: 'foo'` with exit 2. It printed `refused: foo has no test case` and exited 1, the case's symptom, held by its strict xfail. Root cause: for `--t` with no `--run` and no `--not-a-defect`, `_run` calls `_level(prd, args.t)` (prd-toolkit/scripts/prd_error.py:114 @51d1cd73) before `errors.resolve` checks the version, the T-id's form and the commit, so the lookup's refusal comes first and `errors.resolve`'s `not a T-id` check never fires for the fix form.
+Resolution: open, intended: `prd error resolve --t <T-id>` checks the version, the T-id's form and the commit first, each a usage error with exit 2 as AC-347.3 gives it, and looks up the T-id's test case only after them; so `--t foo` gets `prd_error: not a T-id: 'foo'`, and a missing `--version` gets the version usage error whether or not the T-id has a test case.
+Recurrence of: -
+
+### E-123 prd error new counts an empty first Evidence line that the error-entries rule does not count
+Detected: 2026-12-05, adoption extract of errors (prd-toolkit/scripts/prdlint/errors.py:110 @51d1cd73)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-343, FR-145
+Explanation: The errors suite recorded a new entry from an Evidence file of 21 lines whose first line is empty and whose other 20 lines hold text. The command refused it as "Evidence: is 21 lines; at most 20". The PRD says the empty lines at the start of the file are dropped, as those at its end are, so the file holds 20 lines and the entry should have been written. The PRD is right and the code is wrong: the code drops empty lines only at the end, so it counts a line that the ledger's own lint rule does not count. That makes it a code bug, fixed in the code, and not an invalid requirement.
+Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_new.py … -rx`, `60 passed, 5 xfailed`) ran T-343.13, whose first run is `prd error new docs/prd/orders … --evidence-file <tmp>/evidence.txt` on a 21-line file whose first line is empty. AC-343.4 says the command shall "drop the empty lines at the file's start and at its end", so the expected result is `E-001` with an entry of 20 Evidence lines and exit 0. It printed `refused: Evidence: is 21 lines; at most 20` and exited 1, the case's symptom, held by its strict xfail. Root cause: `new` (prd-toolkit/scripts/prdlint/errors.py:110-114 @51d1cd73) strips the end of each line and drops the empty lines at the end only, then counts the empty first line toward the limit of 20; the `error-entries` rule counts the `Evidence:` line only when its text is not empty (AC-145.2).
+Resolution: open, intended: `prd error new` drops the empty lines at the start of the Evidence file as it drops those at its end, so it counts and writes only the lines from the first one that holds text; an Evidence file that holds only white space writes no `Evidence:` line.
+Recurrence of: -
+
+### E-124 prd error new reports an Evidence file it cannot read as an internal error
+Detected: 2026-12-05, confirmation of FR-343 (Q-64)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-343
+Explanation: The errors suite recorded a new entry with an Evidence file that does not exist. The command printed `internal error: FileNotFoundError` and stopped. The PRD says a file that cannot be read is a usage error naming the file (`--evidence-file <file>: cannot be read`, exit 2), reported before any other check. You chose that answer for this case at confirmation. The PRD is right and the code is wrong: an internal error is how the toolkit reports its own bugs, not a mistyped path. That makes it a code bug, fixed in the code, and not an invalid requirement.
+Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_new.py … -rx`, `60 passed, 5 xfailed`) ran T-343.14: `prd error new docs/prd/orders … --touches -,FR-003 --evidence-file <tmp>/missing.txt` with no such file. AC-343.8 makes the usage error `prd_error: --evidence-file <file>: cannot be read` "before any other check of `new`", with exit 2 and errors.md unchanged. Its stderr started `prd_error: internal error: FileNotFoundError`, the case's symptom, held by its strict xfail. Root cause: `_run` reads the file with `Path.read_text(encoding="utf-8")` (prd-toolkit/scripts/prd_error.py:91 @51d1cd73) and catches nothing there, so the OSError of a missing file or a folder reaches the catch-all in `main`, and a file that is not UTF-8 raises a ValueError printed as the decoder's own message.
+Resolution: open, intended: An `--evidence-file` that cannot be read as UTF-8 text (missing, a folder, unreadable or not UTF-8) is a usage error: the one stderr line `prd_error: --evidence-file <file>: cannot be read`, nothing on stdout, errors.md unchanged, exit 2, before any other check of `new`.
+Recurrence of: -
+
+### E-125 prd error resolve --run names a commit when its run id is malformed
+Detected: 2026-12-05, confirmation of FR-347 (Q-66)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-347
+Explanation: The errors suite ran the error command's resolve with a run id that holds a comma (`a,b`) and no commit. It printed `--run takes a run id and no commit`, which blames a commit that was never given. The PRD says a run id with white space or a comma gets its own message naming the value (`--run takes one run id with no white space and no comma; got 'a,b'`), and the commit message is kept for a run given with a commit. You chose that answer at confirmation. The PRD is right and the code is wrong: the code tests both mistakes in one condition and gives them one message. That makes it a code bug, fixed in the code, and not an invalid requirement.
+Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_resolve.py … -rx`, `60 passed, 5 xfailed`) ran T-347.6: `prd error resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0`. AC-347.3 makes `prd_error: --run takes one run id with no white space and no comma; got '<value>'` "when `--run` is given without `--commit` and its value holds white space or a comma", so the expected stderr is `prd_error: --run takes one run id with no white space and no comma; got 'a,b'` with exit 2. Its stderr was `prd_error: --run takes a run id and no commit`, the case's symptom, held by its strict xfail. Root cause: `resolve` tests a `--commit` given with `--run` and a malformed run id in one condition (`if commit is not None or not _RUN.fullmatch(run)`, prd-toolkit/scripts/prdlint/errors.py:251 @51d1cd73), so both print the commit message.
+Resolution: open, intended: `prd error resolve --run` with a run id that holds white space or a comma gets the usage error `prd_error: --run takes one run id with no white space and no comma; got '<value>'`; `--run` with `--commit` keeps `prd_error: --run takes a run id and no commit`.
+Recurrence of: -
+
+### E-126 The site-docs coverage check fails on the prd_error contract keys the errors adoption added to cli.yaml, which the help catalogue gives no text for
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-341, FR-315, FR-342
+Evidence: scripts/ci-local.sh at ad63d52: test-integration fail; prd-lint, prd-trace, standards-1, standards-2, test-unit pass
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  4 failed, 1655 passed, 10 xfailed in 231.69s (0:03:51)
+  site_docs.py --check stdout, among its lines:
+  coverage: error: prd_error.arguments: no text for '--title T'
+  coverage: error: prd_error.output: no text for 'new_entry'
+  coverage: error propose: prd_error.propose_output: no text for 'class_usage'
+  coverage: error resolve: prd_error.resolve_output: no text for 'run_line_no_t'
+  coverage: error check: prd_error.check_findings: no text for 'structure'
+  coverage: error check: prd_error.check_exit_codes: no text for '2'
+  coverage: prd_error.encoding: covered by no entry
+  coverage: prd_error.confirm_invocation: covered by no entry
+  coverage: prd_error.check_usage: covered by no entry
+Explanation: The local CI run of this branch, and then the integration tests of the docs-site generator run on their own, failed four tests. Each failure is the generator's coverage check printing lines like `coverage: error: prd_error.arguments: no text for '--title T'`: 31 lines, one for each item the errors adoption added to the error command's CLI contract, which the help catalogue has no text for. The PRD says the repository's own sources give no coverage finding, and that the toolkit's own tests fail when a contract key is added without its text. The tests do exactly what the PRD says. The contract additions are right too: you confirmed them in the adoption. What is wrong is the help catalogue, which has not caught up with them. That makes it a code bug, fixed by writing the catalogue's text, and not an invalid requirement: the rule that every contract key has its text is the one you want, and nothing in the PRD changes.
+Diagnosis: reproduced: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line. `site_docs.py --site <tmp>/site --check` printed 31, from `coverage: error: prd_error.arguments: no text for '--title T'` through `coverage: error check: prd_error.check_exit_codes: no text for '2'` (AC-341.1), then `coverage: prd_error.encoding: covered by no entry`, `prd_error.confirm_invocation`, `prd_error.confirm_output` and `prd_error.check_usage` (AC-341.2). T-315.1, T-315.2 and T-342.2 fail on the same lines appended to the output they expect. Root cause: commit 9746f343 (the errors extraction) extended `contracts/cli.yaml` `prd_error` with the arguments, output keys, propose, resolve and check items, `encoding`, `confirm_invocation`, `confirm_output` and `check_usage`, as the owner confirmed them. The help catalogue `prd-toolkit/references/help/commands.yaml` (area help) still holds only the text written for the earlier, shorter `prd_error` contract (7f469093), so its `error`, `error propose`, `error resolve` and `error check` entries give no text for the new items, and no entry covers the four new sub-keys.
+Resolution: T-341.4 [integration], PRD 20.1.1, fixed in 2b8ac7dc
+Recurrence of: -
+
+### E-127 The tester guard blocks a prd-tester suite agent's Read of its own background run's `tasks/<id>.output` file, which the testing skill says it allows
+Detected: 2026-12-05, prd-tester suite report, --fixes E-126 build (site-docs)
+Classification: invalid requirement
+Confirmed: 2026-12-05, "Confirm the class (form)"
+Touches: FR-331
+Evidence: prd-tester suite report, Mode: suite, regression T-ids T-315.1, T-315.2, T-341.4, T-342.2 of a --fixes build (path's user and project parts redacted):
+  QUESTIONS
+  - The guard blocked my Read of the background run's output file, `/private/tmp/claude-<uid>/<project>/<session>/tasks/<id>.output`. It allows reads only under the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, and that `tasks` folder sits outside the scratchpad. The skill (rule 7) says the guard should allow a `<id>.output` file there. Either the guard does not match this session's tasks path or the skill overstates what it allows. I did not retry another way. RESULTS rest only on the task's reported exit code 0, plus the foreground output shown before the run was moved to the background (dots and 6 x's, no F).
+  Notes:
+  - The whole integration suite ran. It went to the background after 180 s and ended with exit code 0.
+  Session scratchpad of the same session: /private/tmp/claude-<uid>/s/<n>/scratchpad (a sibling of the <project> folder, not its parent).
+Explanation: I ran the tester guard on its own, in a throwaway copy of the repository, three times. Each time it got a tester's request to read its own background test run's output. The first time, the folders were laid out the way this Claude Code session lays them out: the scratch folder in one place, the background output in another. The guard refused, with the same message the tester saw. With the scratch folder moved next to the output folder, it allowed the read. With no scratch folder at all (the headless case E-032 fixed), it allowed it too. The PRD says the guard allows this read only from the output folder that sits next to the scratch folder, and refuses it whenever a scratch folder is named. So the guard does exactly what the PRD says. The PRD assumes a folder layout this Claude Code session does not use, and the testing skill promises the tester a read the PRD does not allow. That makes it an invalid requirement, not a code bug: the code matches the requirement, and the requirement is what is wrong. It is not an environment problem either: nothing is misconfigured, and Claude Code places these folders this way itself. Do you want the tester to read its own background output wherever Claude Code keeps it, matched by the session's own id as the headless case already is? Or only from beside the scratch folder, as the PRD says now? The first makes it an invalid requirement, fixed by revising FR-331 (a major change) and then the guard. The second means the skill's promise is what changes, and the tester runs long suites in the foreground.
+Diagnosis: Reproduced once against the guard alone, in a scratch clone of 7a3211a: a hook input for `prd-toolkit:prd-tester` with a Read of `<base>/<project>/<session id>/tasks/b1.output`, its `session_id` and `scratchpad_dir` `<base>/s/<n>/scratchpad` (this session's layout) exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; the same Read with `scratchpad_dir` `<base>/<project>/<session id>/scratchpad` (beside `tasks`) exits 0, and with no `scratchpad_dir` exits 0 (AC-331.3). Root cause: this Claude Code session keeps its scratchpad at `<tmp>/claude-<uid>/s/<n>/scratchpad` and its background output at `<tmp>/claude-<uid>/<project>/<session id>/tasks/`, so the scratchpad's parent holds no `tasks` folder, and FR-331 allows the Read only from the `tasks` folder beside a named scratchpad. AC-331.1: "whose resolved parent is the folder `tasks` beside the scratchpad (in the scratchpad's parent, a folder and no symbolic link)". AC-331.4: "or if the hook input names a scratchpad, the guard shall refuse such a Read with read." The guard does what both say; FR-331's Edge cases already note that the guard "does not pin where Claude Code keeps" the `<session id>/tasks` folder, but only for a session with no scratchpad. The tester's rule 7 in skills/testing-from-prds/SKILL.md says "the guard lets you read only an `<id>.output` file there", a Read AC-331.4 refuses in this layout. Same symptom as resolved E-032, another cause: E-032 (no `scratchpad_dir`) is fixed by AC-331.3, and that fix holds.
+Resolution: -
+
+### E-128 A pack grader that exits non-zero gets the hint to sign in to Claude Code
+Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:226 @51d1cd73)
+Classification: unclassified
+Touches: FR-378
+Diagnosis: read from the code, not reproduced: `grade_once` raises CannotJudge with the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun` for every grader that exits non-zero (judge.py:225-226), a pack's `grader:` command included, which never runs Claude Code. Its sibling `_call` picks the hint by grader: a pack grader that is missing or not executable gets `check the pack's grader: command` (judge.py:203, :207-210).
+Resolution: open, intended: When a pack's `grader:` command exits with a code other than 0, the judge command prints `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and `prd_judge: hint: check the pack's grader: command` to stderr, and exits 2. The default grader keeps the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun`.
+Recurrence of: -
+
+### E-129 The record names the --model value for a case a pack grader graded
+Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:319 @51d1cd73)
+Classification: unclassified
+Touches: FR-376, FR-383
+Diagnosis: read from the code, not reproduced: with a pack grader, `judge` never passes `--model` to the grader (judge.py:304), yet it writes the `--model` value into the record's `model` (judge.py:319-320). The option's help calls it "the model of the default grader" (prd_judge.py:40), so a pack-graded record names a model that graded nothing.
+Resolution: open, intended: When a pack's `grader:` command grades the case, the record's `model` is null, whatever `--model` says; `--model` reaches only the default grader.
+Recurrence of: -
+
+### E-130 The grader timeout is fixed at 600 seconds and cannot be set
+Detected: 2026-12-05, confirmation of Q-75 (FR-378)
+Classification: unclassified
+Touches: FR-378
+Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
+Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
+Recurrence of: -
+
+### E-131 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2, T-342.2 (site-docs suite after the judge adoption)
+Classification: code bug
+Confirmed: 2026-12-05, "Confirm, code bug"
+Touches: FR-341, FR-315, FR-342
+Evidence: After the judge adoption (20.1.0), the site-docs integration tests run on 79df7388:
+  uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py
+  4 failed, 4 passed:
+  FAILED test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  FAILED test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  site_docs --check coverage lines:
+  contract key prd_judge.invocation: covered by no entry
+  contract key prd_judge.arguments: covered by no entry
+  contract key prd_judge.environment: covered by no entry
+  contract key prd_judge.default_grader: covered by no entry
+  contract key prd_judge.pack_grader: covered by no entry
+  contract key prd_judge.answer: covered by no entry
+  contract key prd_judge.output: covered by no entry
+  contract key prd_judge.record: covered by no entry
+  contract key prd_judge.exit_codes: covered by no entry
+  setting PRD_JUDGE_CLAUDE: no text
+  setting PRD_JUDGE_TIMEOUT: no text
+Explanation: I ran the integration tests of the docs-site generator. Four failed, each on the generator's coverage check, which printed 11 lines: nine for the judge command's CLI contract sections (invocation, arguments, environment, the two graders, answer, output, record and exit codes) covered by no catalogue entry, and two for the settings PRD_JUDGE_CLAUDE and PRD_JUDGE_TIMEOUT having no text. The PRD says the repository's own sources give no coverage finding, and that the toolkit's own tests fail when a contract key or a setting is added without its text. The tests do exactly that. The contract and the settings are right too: you confirmed them in the judge adoption. What is wrong is the help catalogue, which has not caught up with them. That makes it a code bug, fixed by writing the catalogue's text, and not an invalid requirement: the rule that every contract key and setting has its text is the one you want, and nothing in the PRD's behaviour changes.
+Diagnosis: reproduced: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed` on e43b2ae, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line; `site_docs.py --site <tmp>/site --check` exited 1 and printed `coverage: prd_judge.invocation: covered by no entry` and the same for `prd_judge.arguments`, `environment`, `default_grader`, `pack_grader`, `answer`, `output`, `record` and `exit_codes` (AC-341.2), then `coverage: setting PRD_JUDGE_CLAUDE: no text` and `coverage: setting PRD_JUDGE_TIMEOUT: no text` (AC-341.3). T-315.1, T-315.2 and T-342.2 fail on the same lines appended to the output they expect. Root cause: commit 5298797c (the judge extraction and confirmation) added the `prd_judge` key to `contracts/cli.yaml` and the settings `PRD_JUDGE_CLAUDE` and `PRD_JUDGE_TIMEOUT` to `contracts/config.yaml`, as the owner confirmed them. The help catalogue (area help, `prd-toolkit/references/help/**`) was not extended: its `judge` entry in `commands.yaml` has `covers: []`, and its settings hold no text for the two judge settings.
+Resolution: T-341.4 [integration], PRD 20.1.1, fixed in ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c
+Recurrence of: -
+
+### E-132 prd error replay cannot prove an entry renumbered after its fix: it picks the fix commit, whose test is still marked, as the proof
+Detected: 2026-12-06, prd error replay docs/prd/prd-toolkit E-131, after the merge of main
+Classification: unclassified
+Touches: FR-076
+Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had taken E-124). Its loop's commits cite Refs: E-124 and its test tagged T-341.4 known-failing E-124.
+    .prd-toolkit/prd error replay docs/prd/prd-toolkit E-131
+    E-131: T-341.4 passes on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c^; ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c did not turn it green
+    E-131: T-341.4 fails on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c: prd-toolkit/tests/prd/test_site_docs_coverage.py
+    prd-error-exit=1
+  The fix commit's tree still marks the test:
+    git show ee682a2e:prd-toolkit/tests/prd/test_site_docs_coverage.py
+    170:@pytest.mark.xfail(strict=True, raises=KnownFailure)
+    173:    """@prd T-341.4 known-failing E-124"""
+  The un-marking commit 3c3c2635 and the case corrections cite E-124, not E-131. Before the merge, the replay as E-124 held.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-133 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
 Detected: 2026-12-05, build briefs FR-353 to FR-367, FR-003, FR-033, FR-035, FR-037, FR-069, FR-098, FR-119, FR-120, FR-272, FR-281, FR-305, FR-318, FR-341
 Classification: code bug
 Confirmed: 2026-12-06, "Confirm the class (form)"
@@ -1555,6 +1717,6 @@ Evidence: Step 7 full run of the unit Levels command `uv run --directory prd-too
   1 failed in 45.57s
   The test cites no T-id. The toolkit PRD's text has held `@import` since 7aa9b30d (approve 21.0.0): features/briefs.md:294 (AC-362.3) and test-cases/briefs.yaml:1346 (T-362.3 page_lacks); the test renders that PRD. The builders of rounds 3, 4 and 5 saw the same failure before and after their changes.
 Explanation: We ran the test that publishes the toolkit's own PRD as a page and checks that the page fetches nothing from outside. It fails with `@import`, the CSS instruction that pulls in another stylesheet. On the page, though, every `@import` is ordinary text: the toolkit PRD now talks about @import in its briefs requirement and in this very entry, and the page shows those words as text, which loads nothing. None of the page's three style blocks holds one. The test's own rule is that the page loads nothing, and the page keeps it. The test is what is wrong: it looks for `@import` anywhere on the page, where for its sibling check on `url(` it already looks only in the stylesheet. So this is a code bug in code no adopted area covers (publish is not started), and the faulty code is the test's check, not the publisher. It is not a spec gap or an invalid requirement, because no PRD line governs publish yet, and it is not a defect of the page, because the page fetches nothing.
-Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right.
+Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right. Recorded as E-121 on the briefs branch and renumbered E-133 when the branch merged main, which had taken E-121; its fix commit 4910b9c and its resolve commit c022ce1 cite E-121.
 Resolution: fixed in 4910b9c20312ea76634323afe1b6d5eba323a188, red run prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real [unit]
 Recurrence of: -

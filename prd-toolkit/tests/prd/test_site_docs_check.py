@@ -46,9 +46,9 @@ def test_check_names_missing_and_differing_pages(site_case):
 def test_check_after_write_is_clean(site_case):
     """@prd T-315.2"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
-    check(r1, exit=0, stdout_exact_lines=WROTE)
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.site)
+    check(r1, exit=0, stdout_exact_lines=WROTE)
     check(r2, exit=0, stdout="", stderr="")
     assert after == before, "run 2 changed a file under SITE"
