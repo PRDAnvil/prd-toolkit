@@ -98,12 +98,12 @@ def test_no_record_on_exit_2(jscratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("J0", "JP")
 def test_pack_graded_record_names_no_model(jscratch):
-    """@prd T-383.7 known-failing E-122"""
+    """@prd T-383.7 known-failing E-129"""
     s = jscratch
     s.replies(["BOTH"])
     r = s.run(CMD + " --runs 1 --model sonnet")
     if s.has_record() and s.record().get("model") == "sonnet":
-        raise KnownFailure(f"E-122: the record's model is 'sonnet'; {r}")
+        raise KnownFailure(f"E-129: the record's model is 'sonnet'; {r}")
     check(r, {"exit": 0, "stdout": PASS}, s)
     rec = s.record()
     assert rec["grader"] == "${PACK}/grade.py", f"grader {rec['grader']!r}"

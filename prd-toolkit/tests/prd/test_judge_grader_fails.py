@@ -71,7 +71,7 @@ def test_pack_grader_not_executable(jscratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("J0")
 def test_grader_timeout(jscratch):
-    """@prd T-378.5 known-failing E-123"""
+    """@prd T-378.5 known-failing E-130"""
     s = jscratch
     s.replies([{"sleep": 5}])
     r = s.run(CMD + " --runs 1", env={"PRD_JUDGE_TIMEOUT": "2"})
@@ -79,7 +79,7 @@ def test_grader_timeout(jscratch):
     lines = r.err.splitlines()
     if (r.seconds > 5 and len(calls) == 2 and lines
             and lines[0].startswith("prd_judge: cannot judge T-001.9: the grader gave two bad answers")):
-        raise KnownFailure(f"E-123: ran {r.seconds:.1f} s, CALLS holds 2 entries; {r}")
+        raise KnownFailure(f"E-130: ran {r.seconds:.1f} s, CALLS holds 2 entries; {r}")
     check(r, {"exit": 2, "stdout": "", "stderr_exact_lines": [
         "prd_judge: cannot judge T-001.9: the grader did not answer in 2 s",
         "prd_judge: hint: run it again, or check the grader by hand"]}, s)
@@ -91,13 +91,13 @@ def test_grader_timeout(jscratch):
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("J0", "JP")
 def test_pack_grader_exits_non_zero(jscratch):
-    """@prd T-378.6 known-failing E-121"""
+    """@prd T-378.6 known-failing E-128"""
     s = jscratch
     s.replies([{"exit": 1, "stderr": "\n  pack grader broke  \nsecond line\n"}])
     r = s.run(CMD + " --runs 3")
     lines = r.err.splitlines()
     if lines and lines[-1] == SIGN_IN:
-        raise KnownFailure(f"E-121: {r}")
+        raise KnownFailure(f"E-128: stderr's last line is the sign-in hint; {r}")
     check(r, {"exit": 2, "stdout": "", "stderr_exact_lines": [
         "prd_judge: cannot judge T-001.9: the grader exited 1: pack grader broke", PACK_HINT]}, s)
     calls = s.calls()
