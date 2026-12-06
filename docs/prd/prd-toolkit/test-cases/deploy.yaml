@@ -41,6 +41,9 @@
 #   `python -c "import fcntl, sys, time; f = open(sys.argv[1], 'a+'); fcntl.flock(f, fcntl.LOCK_EX); print('held', flush=True); time.sleep(60)" <path>`
 #   after creating <path>'s folder, and waits at most 15 s for its line `held` (HOLD is a setup step, so the test ends as
 #   an error when the line does not come); the test kills it after the case's last run.
+#   A case's `symptom:` is checked on the case's last run, right after it and before any assertion of the case or
+#   its effects. It holds when every clause does, reading stdout and stderr as the Harness's Assertions read them;
+#   while it holds the test is the known failure, and otherwise the test asserts the case's expect in full.
 #
 # Steps of this area:
 #   DP0  TP0; write texts.operations to ORD/operations.md, texts.testing to ORD/testing.md, texts.step_py to
@@ -87,7 +90,8 @@
 #   DL1  create <tmp>/dash and do TP0 with it as the root (its own repository); then, all in <tmp>/dash, move
 #        docs/prd/orders to docs/prd/dash and change its prd.md frontmatter line `prd: orders` to `prd: dash`; commit `dash`;
 #        `git branch -m main`
-#   DL4  DL1 without its last command (the branch keeps git's default name, not main)
+#   DL4  DL1 with its last command `git branch -m trunk` in place of `git branch -m main`, so the branch is not main
+#        whatever name the runner's git gives a new branch
 #   DL2  write texts.links to ORD/links.md; commit `links`
 #   DL3  write texts.cs_001 to ORD/changes/CS-001.md; commit `change set`
 #   DY1  append an empty line and texts.drift_tables to ORD/operations.md (Drift rows on lines 39 to 41);
@@ -2943,7 +2947,7 @@ T-425.7:
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
   known-failing: E-137
-  symptom: "check exits 0 with no output, taking the entry as the run's"
+  symptom: "check exits 0 and prints nothing on stdout or on stderr, taking the entry as the run's"
   input:
     setup: [DP0, DF1, DFR, "DE2(1, unclassified)", "DC[]"]
     cwd: "<tmp>"
