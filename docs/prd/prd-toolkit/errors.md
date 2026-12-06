@@ -1723,7 +1723,7 @@ Recurrence of: -
 
 ### E-134 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I1)
-Classification: unclassified
+Classification: spec gap
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I1), reproduced on a toy repo:
     Lines placed in ## Why of a brief:
@@ -1732,66 +1732,72 @@ Evidence: Final whole-branch review of the briefs branch (final-review.md, I1), 
     <svg><image href="#x" on<!-- -->error="alert(1)"/></svg>
     same result, and the page holds onerror="alert(1)".
     Reviewer: render strips HTML comments before it lifts SVGs onto the page, but check scans the raw text.
-Diagnosis: -
+Explanation: I put a script tag with an HTML comment in the middle of its name into a brief, then checked and rendered it. The check passed and the page came out with a working script in it; the same trick put a working event handler on an image. The PRD says the check refuses a picture that holds a script or an event handler, and that the page loads nothing outside those pictures. Read word for word, though, the text in the brief holds no script tag, so the check does what the PRD says; the PRD never says that comments are taken out before the check, nor that render checks the pictures as they will appear on the page. That makes it a gap in the PRD, not a code bug: the fix is a PRD line saying the check judges each picture with its comments removed, the text the page gets, and that render refuses a page whose pictures fail it.
+Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py <tmp> drafted`, with `<svg><scr<!-- -->ipt>alert(1)</scr<!-- -->ipt></svg>` in `## Why`: `prd brief check docs/prd/greet/briefs/greet.md` exit 0 (AC-357.3 expects `svg is not self-contained: script element` once the comment is gone), `prd brief render … --out ../e134a.html` exit 0, and the page holds `<script>alert(1)</script>`; with `<svg><image href="#x" on<!-- -->error="alert(1)"/></svg>` the same, the page holding `onerror="alert(1)"`. Root cause: `_section_markdown` (prd-toolkit/scripts/prd_brief.py:484, :490 @ea86d1f7) strips HTML comments and `hold_svgs` (:501-507) lifts the SVGs from that stripped text onto the page unchecked (:522), while `brief-pack-block` (prdlint/brief.py:745-748) judges the raw body with the comments in it. The definition reads "An **SVG** is the text from a `<svg` to the `</svg>` that closes it. It is **self-contained** when it holds no `<script` …", AC-357.3 applies it to "the body", AC-362.3 exempts "the SVGs the brief holds" and AC-362.5 says the page holds no `<!--`: no line says which text the check judges once comments are removed.
 Resolution: -
 Recurrence of: -
 
 ### E-135 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I2)
-Classification: unclassified
+Classification: code bug
 Touches: FR-357
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I2):
     <svg><image title="a>b" href="https://evil.example/x.png"/></svg>
     passes both check and render, and the page holds the external href.
     Reviewer: the attribute scanner ends a tag at the first > even inside a quoted value, so the attributes after it are never scanned; the same hides an on*= attribute.
-Diagnosis: -
+Explanation: I put a picture into a brief whose image has a title containing a greater-than sign, followed by a link to an outside web address, then checked and rendered it. The check passed and the page came out loading the outside image. The PRD says a picture is not self-contained when it holds an href that does not start with #, and that the check reports it as an external reference. The PRD is right and the code is wrong: the check stops reading the tag at the first greater-than sign, even inside quotes where it is just text, so it never sees the link after it. That is a code bug, not a gap: the PRD already names this exact case.
+Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py <tmp> drafted`, with `<svg><image title="a>b" href="https://evil.example/x.png"/></svg>` in `## Why`: `prd brief check docs/prd/greet/briefs/greet.md` printed nothing, exit 0, where AC-357.3 expects `svg is not self-contained: external reference https://evil.example/x.png` and exit 1; `prd brief render … --out ../e135.html` exit 0, the page holding `href="https://evil.example/x.png"`. Root cause: `_TAG` (prd-toolkit/scripts/prdlint/brief.py:349 @ea86d1f7, `<[A-Za-z][^>]*>`) ends a tag at the first `>`, inside a quoted value too, so `svg_problem` (:359) scans `<image title="a>` and never the `href`. The definition: "It is **self-contained** when it holds … no `href`, `xlink:href` or `src` attribute whose value does not start with `#`"; AC-357.3: "If the body holds an SVG that is not self-contained, the rule `brief-pack-block` shall report it at the line of its `<svg` with `svg is not self-contained: <reason>`".
 Resolution: -
 Recurrence of: -
 
 ### E-136 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I3)
-Classification: unclassified
+Classification: spec gap
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I3). Each passes check and render:
     <svg><style>@import "https://evil.example/x.css";</style></svg>
     style="...background-image:image-set(&quot;https://...&quot; 1x)"
     <image><set attributeName="href" to="https://..."/></image>
     Reviewer: the PRD's definition of a self-contained SVG covers <script, <foreignObject, on*, href/xlink:href/src and url( only; the page template has no Content-Security-Policy behind it.
-Diagnosis: -
+Explanation: I put three pictures into briefs, each pulling something from an outside web address a different way: a style that imports an outside stylesheet, an image-set background, and an animation that swaps the image link to an outside address. Each passed the check and rendered, and the page held each one. The PRD lists what makes a picture load something (a script, a foreignObject, an event handler, an outside link or src, an outside url()), and none of these three is on that list, so the code does what the PRD says. That is a gap in the PRD, not a code bug. The fix the review suggests closes these and any variant nobody has listed: a Content-Security-Policy line in the page itself that tells the browser to load nothing, plus these three added to the list.
+Diagnosis: reproduced: probes on toy repos from `evals/scaffolds/brief_repo.py <tmp> drafted`, each SVG in `## Why`: `<svg><style>@import "https://evil.example/x.css";</style></svg>`, `<svg><rect style="fill:red;background-image:image-set(&quot;https://evil.example/x.png&quot; 1x)"/></svg>` and `<svg><image href="#a"><set attributeName="href" to="https://evil.example/x.png"/></image></svg>`: each `prd brief check …` exit 0 and `prd brief render … --out …` exit 0, the page holding `@import`, `image-set` and `to="https://` and no `Content-Security-Policy` (prd-toolkit/templates/brief/page.html:3-7 @ea86d1f7 has none). The definition says only: "It is **self-contained** when it holds no `<script` and no `<foreignObject` (either case), no attribute whose name starts with `on` (`onload=`), no `href`, `xlink:href` or `src` attribute whose value does not start with `#`, and no `url(` whose argument does not start with `#`"; AC-362.3 bans `@import` only "outside the SVGs the brief holds". features/briefs.md, contracts/cli.yaml prd_brief and test-cases/briefs.yaml searched: no line names `@import` inside an SVG, `image-set(`, `<set>`/`<animate>` or a Content-Security-Policy.
 Resolution: -
 Recurrence of: -
 
 ### E-137 A figure with no label passes prd brief check, then render stops with an internal error
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I4)
-Classification: unclassified
+Classification: spec gap
 Touches: FR-354, FR-356, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I4):
     A brief whose figure has id, sql, as-of and value but no label gives check exit 0,
     then render gives: prd_brief: internal error: KeyError: 'label', exit 2.
     Reviewer: no rule checks label; the briefing-requesters skill and the service brief guide name only sql, as-of and value/rows.
-Diagnosis: -
+Explanation: I gave a brief one figure with an id, its query, its time and its value, but no label, and used it in a sentence. The check passed; render then stopped with an internal error instead of a page or a finding. The PRD lists what a figure must have and the finding for each thing missing (an id, a value or rows, a query, a time), and label is not among them, though the page footnote it describes reads the label. So the PRD never says a figure needs a label, nor what happens without one, and the code crashes in that silence. That is a gap in the PRD, not a code bug. The fix is a finding for a missing label (figure F1: missing label), so the check stops it before render, and the skill naming label among what a figure holds.
+Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py <tmp> drafted`, the front matter gaining `figures: [{id: F1, sql: select count(*) from t, as-of: "2026-12-05T15:20:00Z", value: "42"}]` and `## Why` the line `There are {{F1}} greetings a day. <!-- ids: FR-001 -->`: `prd brief check docs/prd/greet/briefs/greet.md` exit 0, then `prd brief render … --out ../e137.html` printed `prd_brief: internal error: KeyError: 'label'`, exit 2. Root cause: the footnote list reads `it['label']` (prd-toolkit/scripts/prd_brief.py:528 @ea86d1f7), and no rule checks `label` (prdlint/brief.py:494-533, :618-642). AC-354.5 and AC-356.1 list the figure findings (id, repeat, value/rows, rows count, sql, as-of) with no `label`; AC-362.6 ends the page "with a list whose item `<k>` reads `<label>: as of <as-of>`". No AC says a figure needs a `label` or what render does without one. The skill (skills/briefing-requesters/SKILL.md:36) and the service guide (packs/service/brief.md:21) do not name `label`.
 Resolution: -
 Recurrence of: -
 
 ### E-138 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I5)
-Classification: unclassified
+Classification: invalid requirement
 Touches: FR-361
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I5):
     render: python3 ${PACK}/render.py under a pack root such as .../My Projects/repo/.prd-toolkit/packs/x
     splits into two words, and scope fails exit 2 with "renderer failed".
     Reviewer: ${PACK} is replaced before the command is split into words; packs.expand, used for harness commands, splits first so a spaced path stays one argument.
-Diagnosis: -
+Explanation: I gave a pack a renderer command that names its own folder and put the repository under a folder whose name has a space (My Projects). scope stopped: the renderer failed. The same repository under a folder with no space worked. The PRD says to put the pack folder into the command text first and then split the text into words, and that is exactly what the code does; split that way, a folder with a space becomes two words. So the code follows the PRD and the PRD is wrong: an invalid requirement, not a code bug. The fix is the order the toolkit already uses for its other pack commands: split the command into words first, then put the pack folder into each word, so a folder with a space stays one word.
+Diagnosis: reproduced: a probe, two toy repos from `evals/scaffolds/brief_repo.py <tmp> drafted`, the service pack under `.prd-toolkit/packs/service` given `render: python3 ${PACK}/render.py` and a `render.py` printing `{"blocks": [], "figure_slots": []}`. Under `<tmp>/My Projects/e138`: `prd brief scope docs/prd/greet greet` printed `prd_brief: scope: pack service renderer failed for area greet: exit 2`, exit 2. Under `<tmp>/NoSpace/e138`: exit 0 with the scope JSON and `"renderer": {"blocks": [], "figure_slots": []}`. Root cause: prd-toolkit/scripts/prd_brief.py:304 @ea86d1f7 replaces `${PACK}` in the text and then calls `shlex.split`, so `python3 /…/My Projects/…/render.py` is four words; `packs.expand` (prdlint/packs.py:393-395), which the harness commands use, splits first and keeps a spaced path one argument. AC-361.1 prescribes the order the code follows: "as the words `shlex.split` gives for the text with each `${PACK}` replaced by the pack folder's absolute path".
 Resolution: -
 Recurrence of: -
 
 ### E-139 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I6)
-Classification: unclassified
+Classification: invalid requirement
 Touches: FR-363
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I6):
     The page text "You type greet and a name" (source: You type `greet` and a name) came back unanchored from collect.
     Reviewer: a quote taken from the rendered page is matched against the Markdown source, so a quote across bold, inline code, a link, a backslash escape or a figure ({{F1}} in the source, its value on the page) never matches, and the claim's IDs are lost.
-Diagnosis: -
+Explanation: I gave collect an answer that quotes words exactly as the requester sees them on the page: You type greet and a name. In the brief that sentence is written with greet in code formatting, so its source text has backticks around greet. collect reported the answer as unanchored and dropped the IDs the sentence cites. The PRD says collect matches the quote against the text of a paragraph with its markers removed, which is the brief's source text, and that is what the code does. But a requester can only quote the page, where formatting marks are gone and a figure shows its value, not {{F1}}; so the PRD asks for the wrong text, and any quote across bold, code, a link or a figure loses its anchor. That makes it an invalid requirement, not a code bug. Do you want collect to match against the text as the page shows it (formatting removed, each figure as its value), or to keep matching the brief's source? The first makes it an invalid requirement, fixed in the PRD and then the code; the second makes it not a defect.
+Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py <tmp> drafted`, whose brief holds the line ``You type `greet` and a name, and it prints a greeting with that name, such as "Hi, Ada!". <!-- ids: FR-001 -->``; an answers file `[{"who": "Dana", "when": "2026-12-06", "via": "doc comment", "text": "OK", "anchor": {"quote": "You type greet and a name,"}}]`; `prd brief collect docs/prd/greet/briefs/greet.md --answers <file>` exit 0, item 1 `"anchor": "unanchored", "question": null, "ids": []`, where the page text holds the quote and a match would give `anchor` `claim` with `ids` `["FR-001"]`. Root cause: prd-toolkit/scripts/prd_brief.py:577 @ea86d1f7 looks for the quote in each unit's Markdown source with only the markers removed. AC-363.3 prescribes that text: "is inside the text of a paragraph, list item or table row of the sections of AC-354.6, markers removed and white space collapsed the same way".
 Resolution: -
 Recurrence of: -
