@@ -593,7 +593,31 @@ commands:
     what: Grades a built output against a judged test case's rubric with a model grader, several times, and compares the median score with the case's threshold.
     when: When a judged test case runs; the test harness calls it.
     usage: prd judge <prd folder> <T-id> <output file> [--runs N] [--model MODEL] [--record-dir DIR]
-    covers: []
+    covers: [prd_judge.invocation, prd_judge.arguments, prd_judge.environment, prd_judge.default_grader,
+             prd_judge.pack_grader, prd_judge.answer, prd_judge.output, prd_judge.record, prd_judge.exit_codes]
+    details:
+      environment: The two settings the judge reads, PRD_JUDGE_CLAUDE for the default grader's program and PRD_JUDGE_TIMEOUT for the seconds one grader call may run.
+      default_grader: The grader used when the area's pack names none. The judge runs Claude Code in print mode, with no tools, no MCP servers, no setting sources, no slash commands and no saved session, from a new empty temporary folder, and gives it the grader prompt with the rubric and the output filled in.
+      pack_grader: The grader an area's pack names. The judge runs it from its own working folder with the rubric file and the output's path, and nothing on stdin.
+      answer: What a grader prints, as JSON, for each rubric item whether it passes and the quote from the output that shows it. A bad answer gets one more call.
+      record: The grading's record, `<T-id>.json` in the record folder, by default `.prd-judge/` under the first test root. It holds the output's hash, the threshold, the model, the grader, each run's items and score, the median and the verdict. It is not written when the case could not be judged.
+    arguments:
+      prd_dir: The PRD folder.
+      T-id: The judged test case to grade.
+      output: The built output file to grade, UTF-8 text.
+      --runs N: How many times to grade the output, a whole number of at least 1. It overrides the case's `runs:`.
+      --model M: The model the default grader uses, written in the record. A pack's grader never gets it.
+      --record-dir D: The folder the record goes in, relative to the working folder.
+      "-h, --help": *help_arg
+    outputs:
+      pass: The output passed. The line gives the median score and the case's threshold.
+      fail: The output failed. The line gives the median score and the threshold, then one line per rubric item the median run did not pass.
+      cannot_judge: The case could not be judged. The line says why, and a hint line says what to do.
+      messages: The reasons a case cannot be judged, such as an unknown test case, a case with no rubric, a bad rubric, threshold or runs, an unreadable output, a missing or failing grader, a grader that ran out of time, or two bad answers.
+      not_a_prd: *not_a_prd
+      unmigrated: *unmigrated
+      internal_error: *internal_error
+      usage: *argparse_error
     exit_codes:
       0: The output passed its rubric's threshold.
       1: The output failed the threshold.
@@ -1084,3 +1108,5 @@ settings:
   PRD_PLUGINS_FILE: The installed-plugins file the toolkit reads to find packs and skills, by default Claude Code's own. Tests point it at a fixture.
   PRD_HELP_DIR: A folder holding a help catalogue, its fields.yaml, commands.yaml and findings.yaml, to read instead of the one the toolkit ships. Tests set it.
   PRD_VALIDATOR_TIMEOUT: How many seconds a custom contract type's validator may run before lint reports it timed out, 120 by default.
+  PRD_JUDGE_CLAUDE: The program `prd judge` runs as its default grader, `claude` when unset or empty. Tests point it at a stub grader.
+  PRD_JUDGE_TIMEOUT: How many seconds one grader call of `prd judge` may run, 600 by default, and also when it is empty or not a whole number of at least 1.
