@@ -47,7 +47,7 @@ def _err(line: str) -> None:
 
 
 def _brief_file(arg: str) -> Path:
-    """The brief file `arg` names (AC-353.3), or Stop."""
+    """The brief file `arg` names (AC-368.3), or Stop."""
     p = Path(arg)
     a = p.absolute()
     if not (p.is_file() and p.name.endswith(".md") and a.parent.name == brief.BRIEFS_DIR and (a.parent.parent / "prd.md").is_file()):
@@ -664,7 +664,7 @@ def cmd_collect(args) -> int:
 # ---------------------------------------------------------------- the command line
 
 class _Parser(argparse.ArgumentParser):
-    """Every usage error, a subcommand's included, ends with a `prd_brief.py: error:` line (AC-353.1)."""
+    """Every usage error, a subcommand's included, ends with a `prd_brief.py: error:` line (AC-368.1)."""
 
     def error(self, message):
         self.print_usage(sys.stderr)
