@@ -1539,6 +1539,7 @@ Recurrence of: -
 ### E-121 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
 Detected: 2026-12-05, build briefs FR-353 to FR-367, FR-003, FR-033, FR-035, FR-037, FR-069, FR-098, FR-119, FR-120, FR-272, FR-281, FR-305, FR-318, FR-341
 Classification: code bug
+Confirmed: 2026-12-06, "Confirm the class (form)"
 Evidence: Step 7 full run of the unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` on 5edeb8e8 (tests at 46aaafb): `FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` / `1 failed, 4129 passed, 1 skipped in 1031.05s (0:17:11)`
   Run alone, `uv run --directory prd-toolkit pytest -q "tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real"`, the output kept whole:
   >       assert_loads_nothing(page)
