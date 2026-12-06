@@ -45,22 +45,22 @@ Words used below:
 
 ## Requirements
 
-### FR-353 The brief command line
-Status: verified
+### FR-368 The brief command line
+Status: approved
 Source: prd-toolkit/scripts/prd_brief.py:49 @51858afb
 Acceptance (EARS):
-- AC-353.1 If `prd_brief.py` is run with no subcommand, or with one that is not `scope`, `check`, `render` or
+- AC-368.1 If `prd_brief.py` is run with no subcommand, or with one that is not `scope`, `check`, `render` or
   `collect`, or with an option or a missing argument its subcommand does not take, the brief command shall print
   argparse's usage line and a `prd_brief.py: error:` line on stderr, print nothing on stdout, write no file and exit 2.
-- AC-353.2 When run with `-h` or `--help`, before or after a subcommand, the brief command shall print that help on
+- AC-368.2 When run with `-h` or `--help`, before or after a subcommand, the brief command shall print that help on
   stdout and exit 0.
-- AC-353.3 If the `<brief>` argument of `check`, `render` or `collect` names no brief file (no regular file, a name
+- AC-368.3 If the `<brief>` argument of `check`, `render` or `collect` names no brief file (no regular file, a name
   not ending `.md`, a parent folder not named `briefs`, or a grandparent folder with no `prd.md`), the brief command
   shall print `prd_brief: <brief>: not a brief file; a brief is briefs/<name>.md in a PRD folder` on stderr, `<brief>`
   as given, write no file and exit 2.
 Errors: -
 Edge cases: an unexpected failure prints `prd_brief: internal error: <exception type>: <message>` on stderr, no traceback, and exits 2 (no test: no black-box input triggers it); FR-010's missing-package line and exit 2 come before the command line is read (area lint-cli); stdout and stderr are UTF-8 whatever the locale
-Tests: T-353.1 [integration], T-353.2 [integration], T-353.3 [integration]  (test-cases/briefs.yaml)
+Tests: T-368.1 [integration], T-368.2 [integration], T-368.3 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections

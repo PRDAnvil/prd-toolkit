@@ -360,6 +360,6 @@ Acceptance (EARS):
 - AC-365.3 The lint command shall report nothing for a file under `briefs/` that is not directly in that folder or
   whose name does not end in `.md`.
 Errors: -
-Edge cases: a PRD folder with no `briefs/` lints as before → AC-365.1; `briefs/` is kept out of the documents the other rules read, as a change-set record under `changes/` is kept out of the ID rules; what each rule reports is the briefs area's (FR-353 to FR-357); `prd brief check` adds report-only lines that lint never prints (FR-358)
+Edge cases: a PRD folder with no `briefs/` lints as before → AC-365.1; `briefs/` is kept out of the documents the other rules read, as a change-set record under `changes/` is kept out of the ID rules; what each rule reports is the briefs area's (FR-354 to FR-357); `prd brief check` adds report-only lines that lint never prints (FR-358)
 Tests: T-365.1 [integration], T-365.2 [integration], T-365.3 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; cli:prd_brief

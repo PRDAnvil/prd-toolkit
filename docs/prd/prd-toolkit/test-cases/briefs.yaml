@@ -61,8 +61,8 @@
 # path to a mapping from a line number to the exact text of that line after the runs; `unchanged` lists files that are
 # byte-identical after the runs to what the setup left; `absent` lists paths that do not exist after the runs.
 
-T-353.1:
-  ac: AC-353.1
+T-368.1:
+  ac: AC-368.1
   level: integration
   target: cli:prd_brief
   environment: local
@@ -86,8 +86,8 @@ T-353.1:
     errors: []
     leaks: none
 
-T-353.2:
-  ac: AC-353.2
+T-368.2:
+  ac: AC-368.2
   level: integration
   target: cli:prd_brief
   environment: local
@@ -109,8 +109,8 @@ T-353.2:
     errors: []
     leaks: none
 
-T-353.3:
-  ac: AC-353.3
+T-368.3:
+  ac: AC-368.3
   level: integration
   target: cli:prd_brief
   environment: local

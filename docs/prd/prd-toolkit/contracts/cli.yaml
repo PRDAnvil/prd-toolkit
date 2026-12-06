@@ -93,12 +93,12 @@ prd_brief:
     "check <brief>": "lint one brief file and report stale, unchecked and jargon lines (FR-358)"
     "render <brief> --out <path>": "write the brief as one HTML page outside the PRD folder (FR-362)"
     "collect <brief> --answers <file> | --append <worklist>": "match answers to the brief, or append an approved worklist to its Answers section (FR-363, FR-364)"
-    "-h, --help": "print the help to stdout (FR-353)"
-  encoding: "stdout and stderr are UTF-8 whatever the locale (FR-353)"
+    "-h, --help": "print the help to stdout (FR-368)"
+  encoding: "stdout and stderr are UTF-8 whatever the locale (FR-368)"
   output:
-    usage: "stderr: argparse's usage line and prd_brief.py: error: <message> (FR-353)"
-    not_a_brief: "stderr: prd_brief: <brief>: not a brief file; a brief is briefs/<name>.md in a PRD folder (FR-353)"
-    internal_error: "stderr: prd_brief: internal error: <exception type>: <message> (FR-353)"
+    usage: "stderr: argparse's usage line and prd_brief.py: error: <message> (FR-368)"
+    not_a_brief: "stderr: prd_brief: <brief>: not a brief file; a brief is briefs/<name>.md in a PRD folder (FR-368)"
+    internal_error: "stderr: prd_brief: internal error: <exception type>: <message> (FR-368)"
     finding: "stdout, check and render: <brief>:<line>: <rule>: <message>, sorted by line and then rule (FR-358, FR-362)"
     stale: "stdout, check: stale: <cited IDs joined by , > (FR-358)"
     unchecked: "stdout, check: unchecked: <cited ID> (member checkout not found) (FR-358)"
@@ -131,7 +131,7 @@ prd_brief:
   exit_codes:
     0: "scope, a check or render with no finding, collect (FR-358, FR-362)"
     1: "a finding in check or render, or render refused (FR-358, FR-362)"
-    2: "a usage error, not a brief file, a scope, renderer or collect error, or an internal error (FR-353)"
+    2: "a usage error, not a brief file, a scope, renderer or collect error, or an internal error (FR-368)"
 prd_status:
   invocation: "uv run --script prd-toolkit/scripts/prd_status.py [--json] [--interface] [prd_dir]; through the launcher, prd status"
   arguments:
