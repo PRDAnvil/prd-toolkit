@@ -1681,6 +1681,7 @@ Recurrence of: -
 ### E-133 The site-docs coverage check fails on the prd_deploy and prd_drift contract keys the deploy adoption added to cli.yaml, which the help catalogue gives no text for
 Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
 Classification: code bug
+Confirmed: 2026-12-06, "yes, it's a code bug, go ahead"
 Touches: FR-341, FR-315, FR-342
 Evidence: scripts/ci-local.sh at ed79a5d: test-integration fail; prd-lint, prd-trace, standards-1, standards-2, test-unit pass
   FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
