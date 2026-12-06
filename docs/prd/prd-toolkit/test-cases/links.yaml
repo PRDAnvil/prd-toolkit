@@ -14,7 +14,10 @@
 #   exit; a step that fails, or does not find the line it is to change, ends the test as an error. A setup entry
 #   that is not a step name below is a step in words on the same terms. "commit <m> in X" is `git -C X add -A`
 #   then `git -C X commit -q -m <m>`. Every line a step writes ends in a newline. "line N of F becomes L" replaces
-#   that line. <HU> is `git -C UP rev-parse HEAD` after the case's setup. Output keys are the Harness Assertions
+#   that line. An effect that gives a file as lines ("F is SK followed by ...", "REC is CS1", "is exactly the
+#   lines ...") compares the file's lines (`str.splitlines()`), so whether its last line ends in a newline is not
+#   asserted. <the runner's PATH> is the PATH the test itself runs with.
+#   <HU> is `git -C UP rev-parse HEAD` after the case's setup. Output keys are the Harness Assertions
 #   keys; `exit` is the exit code.
 #
 # Steps of this area:
