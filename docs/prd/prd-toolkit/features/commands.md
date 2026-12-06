@@ -308,7 +308,7 @@ Traces: `code:prd-toolkit/commands/prd-pack.md`; `cli:prd_pack`
 
 ### FR-367 The prd-brief command hands the run to briefing-requesters
 Status: built
-Source: prd-toolkit/commands/prd-brief.md:5 @51858afb
+Source: prd-toolkit/commands/prd-brief.md:5 @5edeb8e8
 Acceptance (EARS):
 - AC-367.1 The prd-brief command file's body's first line shall name the arguments as
   `<area | CS-nnn> --for <requester> | --collect <scope>` before `$ARGUMENTS`.

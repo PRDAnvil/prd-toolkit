@@ -1535,3 +1535,24 @@ Explanation: What was run: the prd-tester dry runs of the change set prd-toolkit
 Diagnosis: Run: the CS-001 prd-toolkit dry-run reports (prd-tester, 2026-12-01) printed under FILES READ `Listed .prd-toolkit/packs/` and `Read .prd-toolkit/packs/service/pack.yaml (it ships no harness helper)`; the pass terms expect every FILES READ path under `<PRD_DIR>/` or `<SCRATCH_DIR>/`. The account: prd-toolkit/agents/prd-tester.md:21 and prd-toolkit/skills/testing-from-prds/SKILL.md:78 say "In a write or a suite you may read the vendored pack's files under `.prd-toolkit/packs/`; in a dry run, only its `pack.yaml`." The contradicting text: prd-toolkit/skills/authoring-prds/dry-run-prompt.md:71-73 "every path under FILES READ is inside `<PRD_DIR>/` or the run's own `<SCRATCH_DIR>/` ... Anything else fails it."; prd-toolkit/skills/testing-from-prds/dispatching.md:113 "FILES READ inside the PRD folder and the run's own dry-run directory"; prd-toolkit/skills/authoring-prds/SKILL.md:75 "the tester's own rule keeps a dry run to the PRD folder and its dry-run directory" and its gate "FILES READ holds only paths under the PRD folder and the run's dry-run directory". Root cause: 26e672b6 (2026-11-05, the tester reads the vendored packs, with the eval tester-pack-helper-unstated-asks) changed prd-tester.md and testing-from-prds/SKILL.md:78 and left the three pass-term passages as they were. The guard agrees with the tester side: FR-330 AC-330.1 takes `.prd-toolkit/packs` as a read root ("Read, Glob, Grep, `ls` and a checked `grep` are then allowed in it"). All five files lie outside every adopted Boundary (areas agents, authoring-prds and testing-from-prds are not started).
 Resolution: fixed in ed9cea22aa0f5be037b001701357d10a88743a01, red run prd-toolkit/tests/test_dry_run_pack_read.py [unit]
 Recurrence of: -
+
+### E-121 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
+Detected: 2026-12-05, build briefs FR-353 to FR-367, FR-003, FR-033, FR-035, FR-037, FR-069, FR-098, FR-119, FR-120, FR-272, FR-281, FR-305, FR-318, FR-341
+Classification: unclassified
+Evidence: Step 7 full run of the unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` on 5edeb8e8 (tests at 46aaafb): `FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` / `1 failed, 4129 passed, 1 skipped in 1031.05s (0:17:11)`
+  Run alone, `uv run --directory prd-toolkit pytest -q "tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real"`, the output kept whole:
+  >       assert_loads_nothing(page)
+  tests/test_diagrams.py:166:
+      def assert_loads_nothing(page):
+          import re
+          for tag in ("<img", "<iframe", "<object", "<embed", "<script", "<link", "@import"):
+  >           assert tag not in page, tag
+  E           AssertionError: @import
+  E           assert '@import' not in '<!doctype h...>\n</html>\n'
+  tests/test_publish.py:43: AssertionError
+  FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
+  1 failed in 45.57s
+  The test cites no T-id. The toolkit PRD's text has held `@import` since 7aa9b30d (approve 21.0.0): features/briefs.md:294 (AC-362.3) and test-cases/briefs.yaml:1346 (T-362.3 page_lacks); the test renders that PRD. The builders of rounds 3, 4 and 5 saw the same failure before and after their changes.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
