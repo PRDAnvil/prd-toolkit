@@ -152,6 +152,40 @@ def check(
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# A case's `symptom:` (the testing.md paragraph on the site-docs cases): read literally, every clause must hold.
+
+
+class KnownFailure(Exception):
+    """The expected-failure exception of a known-failing case: raised only when every clause of its symptom holds.
+
+    A test marks itself `pytest.mark.xfail(strict=True, raises=KnownFailure)`, so any other failure fails it."""
+
+
+def stdout_holds_line(r: Result, line: str) -> bool:
+    """A line a symptom says a run's stdout holds: one whole line of that stdout decoded as UTF-8 and split into
+    lines (str.splitlines()), equal to the quoted text."""
+    try:
+        text = r.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return line in text.splitlines()
+
+
+def check_run(runs: Sequence[Result]) -> Result:
+    """'the `--check` run': the case's one run whose command holds `--check`."""
+    found = [r for r in runs if "--check" in r.argv]
+    assert len(found) == 1, f"not one run whose command holds --check: {[r.argv for r in runs]!r}"
+    return found[0]
+
+
+def raise_if_check_stdout_holds(runs: Sequence[Result], line: str, entry: str) -> None:
+    """The symptom 'the `--check` run's stdout holds the line `<line>`': raise KnownFailure when it holds."""
+    r = check_run(runs)
+    if stdout_holds_line(r, line):
+        raise KnownFailure(f"{entry}: the --check run's stdout holds the line {line!r}\n{r.describe()}")
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # The help catalogue (area notes: prd_help.py --json, <root> as its working directory, no PRD_HELP_DIR)
 
 
