@@ -1651,3 +1651,18 @@ Explanation: What was run: in Incise, an XCTest app on toolkit 0.8.30, the repla
 Diagnosis: Root cause: AC-076.1 makes one run per cited file "with the file's path from the repository root as its one argument", and the area's definition of a run says "A run that exits 0 **passes**"; `_runs` in prdlint/errorreplay.py does both (`_execute(command + [arg], ...)`, line 436, `arg` from `_cited_files`). A One test command whose argument is a test selector selects nothing from a path and exits 0, so AC-076.3 prints `passes on <sha>^` for a real fix. Runs, in Incise (vendored 0.8.30) on 2026-12-05/06: `prd error replay docs/prd/incise E-008` printed `E-008: T-007.5 passes on c16b673...^; c16b673... did not turn it green` (exit 1), though the suite and the full run passed T-007.5 after the fix and it failed as known-failing before it; `scripts/test.sh integration InciseIntegrationTests/DataConvertTests.swift` printed `Executed 0 tests, with 0 failures` and `** TEST SUCCEEDED **` (exit 0); `scripts/test.sh integration DataConvertTests` printed `Executed 83 tests, with 0 failures` (exit 0). The One test command is read from the working tree's testing.md (`one_test_command(prd, level)`, errorreplay.py:528), so a cell that names its argument form also replays the old fixes. Precedent: E-074 (FR-264) gave a standards row a files mode in a second backticked span of its cell. Related: #116, the tester guard reads the same selector as a path.
 Resolution: T-353.1 [integration], PRD 20.2.0, fixed in 9e7a1a5e
 Recurrence of: -
+
+### E-129 A --fixes build cannot clear a non-unit regression case: the suite reports its un-marked test as fail: unexpected pass while the case keeps known-failing:, and the build removes that line only after a pass
+Detected: 2026-12-06, build error-replay FR-076,FR-353 --fixes E-128
+Classification: unclassified
+Evidence: build error-replay FR-076,FR-353 --fixes E-128 (prd-toolkit 0.8.30 skills), 2026-12-06:
+  write round with Un-mark: T-353.1 (known-failing E-128): the tester wrote T-353.1 unmarked (commit 41408c98).
+  running-a-build.md step 5 removes a regression case's known-failing: line only once its suite RESULTS line is pass.
+  suite round 1 RESULTS: T-353.1: fail: unexpected pass: the run exited 0 with stdout `E-001: T-006.1 fails on <fix>^ and passes on <fix>`, so the E-128 symptom ... did not show. The test has no strict marker, so the harness reported PASSED.
+  testing-from-prds SKILL.md gives `fail: unexpected pass` only for a strict marker; the suite still judged the unmarked test by the case's known-failing: line.
+  suite round 2 (Misread: with the ac/expect quote): the tester re-added xfail(strict=True) and the tag `@prd T-353.1 known-failing E-128`, then reported T-353.1: fail: unexpected pass (XPASS(strict)).
+  so the case keeps known-failing: until a pass, and the suite never reports pass while the case keeps it: the third round would stop the build.
+  the owner chose to remove the case's known-failing: and symptom: lines (4a3c507d) on the round-1 evidence; a Rewrite: round then reported T-353.1: pass.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
