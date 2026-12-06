@@ -4,6 +4,8 @@ from help_support import json_doc, run
 BRIEF_COMMANDS = ["brief", "brief scope", "brief check", "brief render", "brief collect"]
 BRIEF_RULES = ["brief-claim-unmarked", "brief-figure", "brief-front-matter", "brief-id-unknown",
                "brief-pack-block", "brief-question", "brief-sections"]
+BRIEF_COVERS = ["prd_brief.invocation", "prd_brief.arguments", "prd_brief.encoding", "prd_brief.output",
+                "prd_brief.rules", "prd_brief.exit_codes"]
 
 
 def test_shipped_catalogue_holds_the_brief_commands_and_rules(tmp_path):
@@ -22,16 +24,22 @@ def test_shipped_catalogue_holds_the_brief_commands_and_rules(tmp_path):
     positions = [values.index(name) for name in BRIEF_COMMANDS]
     assert positions == sorted(positions), (positions, values)
 
-    # each of those five entries: a `what` of one or more characters, a `covers` list of one or more items,
-    # each item starting with `prd_brief`
-    for pos, name in zip(positions, BRIEF_COMMANDS):
-        entry = commands[pos]
+    # each of those five entries has a `what` of one or more characters
+    entries = {name: commands[pos] for pos, name in zip(positions, BRIEF_COMMANDS)}
+    for name, entry in entries.items():
         what = entry.get("what")
         assert isinstance(what, str) and len(what) >= 1, (name, entry)
-        covers = entry.get("covers")
-        assert isinstance(covers, list) and len(covers) >= 1, (name, entry)
-        for item in covers:
-            assert isinstance(item, str) and item.startswith("prd_brief"), (name, item)
+
+    # the `covers` of `brief` holds the six prd_brief keys, each once, and no other item
+    covers = entries["brief"].get("covers")
+    assert isinstance(covers, list), entries["brief"]
+    assert sorted(covers) == sorted(BRIEF_COVERS), covers
+    for item in BRIEF_COVERS:
+        assert covers.count(item) == 1, (item, covers)
+
+    # the `covers` of each of the four subcommand entries is an empty list
+    for name in BRIEF_COMMANDS[1:]:
+        assert entries[name].get("covers") == [], (name, entries[name])
 
     # the seven brief rules, each with a `why` of one or more characters and a `notes` list of one or more items
     rules = doc["rules"]
