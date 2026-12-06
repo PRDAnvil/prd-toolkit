@@ -1,0 +1,221 @@
+# Fixture deploy/texts: the texts the deploy cases' steps write (test-cases/deploy.yaml, Steps of this area).
+step_py: |
+  """The deploy fixture's one tool: what a runbook step, a check, a rollback or an introspection command runs."""
+  import os
+  import subprocess
+  import sys
+  import time
+
+  args = sys.argv[1:]
+  word = args[0] if args else ""
+  if word == "slow":
+      subprocess.Popen([sys.executable, "-c", "import time; time.sleep(3); open('late.txt', 'w').write('late\\n')"])
+      time.sleep(30)
+      sys.exit(0)
+  data = sys.stdin.read()
+  with open("ran.log", "a", encoding="utf-8") as f:
+      f.write(" ".join(args) + " | cwd=" + os.getcwd() + " | PRD_ENV=" + os.environ.get("PRD_ENV", "<unset>")
+              + " | TEST_ENV=" + os.environ.get("TEST_ENV", "<unset>") + " | stdin=" + repr(data) + "\n")
+  if word == "fail":
+      print("boom")
+      print("bad", file=sys.stderr)
+      sys.exit(int(args[1]))
+  if word == "big":
+      sys.stdout.write("x" * 5000)
+      sys.stderr.write("y" * 5000)
+      sys.exit(0)
+  if word == "say":
+      print(" ".join(args[1:]))
+      sys.exit(0)
+  print("ok")
+operations: |
+  # Operations
+
+  ## Environments
+
+  | Environment | URL | Production |
+  |---|---|---|
+  | staging | https://orders-staging.example.com | no |
+  | production | https://orders.example.com | yes |
+
+  ## Runbook
+
+  1. Deploy to staging (actor: agent) (env: staging)
+     Run: `python3 tools/step.py ok deploy-staging`
+     Check: `python3 tools/step.py ok check-staging` prints `ok`
+     Rollback: `python3 tools/step.py ok rollback-staging`
+  2. System tests on staging (actor: agent) (env: staging)
+     Run: tests system
+  3. Approve production (actor: human) (env: production)
+     Do: read the staging result and reply "deploy production"
+     Check: the reply says "deploy production"
+  4. Confirm the backup (actor: human) (env: production)
+     Do: reply "backup ok" once the backup has run
+     Check: the reply says "backup ok"
+  5. Deploy to production (actor: agent) (env: production)
+     Run: `python3 tools/step.py ok deploy-production`
+     Check: `python3 tools/step.py ok check-production` matches `o[k]+`
+testing: |
+  # Testing
+
+  ## Levels
+
+  | Level | Harness command | Environment | Gate | Timeout |
+  |---|---|---|---|---|
+  | unit | `pytest tests/unit` | local | build | |
+  | integration | `pytest tests/integration` | local | build | |
+  | judged | `pytest tests/judged` | local | build | |
+  | system | `python3 tools/step.py ok system-tests` | staging | deploy | 5 |
+  | smoke | `python3 tools/step.py ok smoke-tests` | staging | deploy | |
+
+  ## Harness
+
+  - **Lifecycle.** Nothing runs between tests; each test runs the importer or the report command itself.
+  - **Environment switch.** Not applicable: one test environment, `local`.
+  - **Database access.** Not applicable: no database.
+  - **Tools on the runner.** python3 on PATH; `tests/` sits at the repository root.
+  - **Clean state.** Every test starts from its own temporary directory.
+  - **Persistent environments.** Not applicable: no test environment keeps data.
+  - **Layout.** `tests/<level>/test_<area>.py`; each test's docstring cites its T-id, e.g. `@prd T-001.1`. Test roots: `tests/`
+  - **HTTP requests.** Not applicable: no HTTP API.
+  - **Fixtures.** Not applicable: the cases give their input inline.
+  - **Browser identity.** Not applicable: no user interface.
+  - **Assertions.** Fields a case does not list are not asserted.
+  - **Waits.** Not applicable: every command runs to completion first.
+  - **Effects.** Not applicable: the cases assert output only.
+  - **Leaks.** Not applicable: no classified data.
+  - **Acceptance.** Not applicable: no acceptance level.
+
+  ## Environments
+
+  | Environment | Purpose | Access | Base URL | Database | Logs |
+  |---|---|---|---|---|---|
+  | local | a developer's checkout | anyone with a clone | none | none | the command's output |
+  | staging | the service before release | the team | https://orders-staging.example.com | none | `./deploy.sh staging --logs` |
+  | production | the live service | the team | https://orders.example.com | none | `./deploy.sh production --logs` |
+
+  ## Leak checks
+
+  | Sink | Read from | Scanned for |
+  |---|---|---|
+  | command output | the test captures stdout and stderr | nothing: no classified data |
+
+  ## Fixtures
+
+  | Fixture | Creates | Load | Teardown |
+  |---|---|---|---|
+
+  ## Sign-offs
+
+  | T-id | Owner | Date | Result |
+  |---|---|---|---|
+gitignore: |
+  ran.log
+  late.txt
+  dash/
+prod_json: |
+  {"MODE": "blue", "EXTRA": true}
+prod_json_bool: |
+  {"MODE": "red", "RETRIES": true}
+list_json: |
+  [1]
+config_yaml: |
+  settings:
+    MODE:
+      default: blue
+      environments: {production: red}
+      owner: Sample Owner
+    RETRIES:
+      default: 1
+      environments: {}
+      owner: Sample Owner
+    LABEL:
+      environments: {staging: north}
+      owner: Sample Owner
+drift_tables: |
+  ## Deployed
+
+  | Environment | PRD version | Commit | Date | Run |
+  |---|---|---|---|---|
+  | staging | 1.0.0 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |
+  | production | 1.0.0 | 1234567 | 2026-12-01 | 20261201T100000Z-all |
+
+  ## Drift
+
+  | Environment | Check | Introspection command |
+  |---|---|---|
+  | staging | version | `python3 tools/step.py say 1.0.0` |
+  | production | version | `python3 tools/step.py say 0.9.0` |
+  | production | config | `cat tools/prod.json` |
+drift_bad: |
+  ## Drift
+
+  | Environment | Check | Introspection command |
+  |---|---|---|
+  | production | version | `python3 tools/step.py say 1.0.0` |
+  | staging | size | `python3 tools/step.py say 1` |
+  | staging | version | none |
+  | staging | version | `python3 tools/step.py fail 4` |
+  | staging | version | `python3 tools/step.py say` |
+  | staging | config | `cat tools/list.json` |
+drift_timeout: |
+  ## Drift
+
+  | Environment | Check | Introspection command |
+  |---|---|---|
+  | staging | version | `sleep 200` |
+drift_schema: |
+  ## Drift
+
+  | Environment | Check | Introspection command |
+  |---|---|---|
+  | staging | schema | `python3 tools/step.py say 1` |
+case_t0032: |
+  T-003.2:
+    ac: AC-003.1
+    level: system
+    target: code:importer.import_file
+    environment: staging
+    identity: none
+    preconditions: []
+    input: {rows: ["K-3"]}
+    expect:
+      output: {stored: 1, skipped: 0}
+      effects: []
+      errors: []
+      leaks: none
+links: |
+  # Links
+
+  ## Upstreams
+
+  | Upstream | Location | Version | Commit | Needs |
+  |---|---|---|---|---|
+
+  ## Consumers
+
+  | Consumer | Location |
+  |---|---|
+  | dash | `dash` |
+cs_001: |
+  # CS-001 Rename the order key
+  Started: 2026-12-01 in orders
+  Status: running
+  Approval: 2026-12-01, "approve CS-001"
+
+  | Order | PRD | Location | Branch | Version | IDs | Waits for | Target | State |
+  |---|---|---|---|---|---|---|---|---|
+  | 1 | orders | `.` | cs-001-rename-key | 1.0.0 | FR-003 | — | verified | approved |
+  | 2 | dash | `dash` | cs-001-rename-key | 1.0.0 | FR-003 | orders verified | verified | approved |
+
+  ## Log
+
+  - 2026-12-01 started in orders
+failure_entry: |
+  ### E-001 Deploy <RUN> failed at step <N>
+  Detected: <today>, deploy run <RUN>, failed step <N>
+  Classification: <CLASS>
+  Touches: -
+  Diagnosis: -
+  Resolution: -
+  Recurrence of: -

@@ -630,7 +630,49 @@ commands:
     what: Plans and runs the PRD's deploy runbook, step by step, stopping at every human step and every failure.
     when: To deploy a verified PRD; /prd-toolkit:prd-deploy runs it for you.
     usage: prd deploy plan | run | resume | confirm | rollback | recover | record | check …
-    covers: []
+    covers: [prd_deploy.invocation, prd_deploy.arguments, prd_deploy.output, prd_deploy.log,
+             prd_deploy.command_environment, prd_deploy.errors_stderr, prd_deploy.exit_codes]
+    arguments:
+      plan: Prints the runbook's steps, one line each, up to the --until environment. It runs nothing and takes no lock.
+      run: Checks the plan, takes the repository's deploy lock, runs the pre-flight checks, then runs the steps up to the --until environment, stopping at a human step or a failure.
+      resume: Carries on a stopped run, named by --run, from the step it stopped at.
+      confirm: Gives the reply to a human step of a run, named by --step and --reply; several --step and --reply pairs confirm steps ahead.
+      rollback: Runs the Rollback command of a run's failed step, named by --step.
+      recover: Closes a step whose start the log holds with no result, as failed, with your reply saying what happened.
+      record: Records a deploy done by hand to an environment, at a commit, with your reply, as a run of its own.
+      check: Checks the commits of a deploy's close, over --diff BASE..HEAD, BASE the run's HEAD, for what the close may not change.
+      --timeout: Seconds each command may run, a whole number of at least 1. Without it, a tests step takes its level's Timeout, and any other step 600.
+      --run: The run's id, as the run line printed it. It starts with a letter or digit, then letters, digits, `.`, `_` or `-`.
+    outputs:
+      plan_line: One step of the plan, its number, actor, environment and title, then its command or the test levels it runs.
+      refused: The run was refused. One line per reason, then a summary line naming the step and the run. Fix each reason and run it again.
+      allowed: Before the run, a drift that a change set allows, with the links check line it allows.
+      run_line: The new run's id, its start time in UTC and how far it runs.
+      step_line: One step's result, pass, fail, human, or confirmed ahead when you gave its reply beforehand.
+      rollback_hint: A failed step's Rollback command, which `prd deploy rollback` runs.
+      resume_line: The id of the run being resumed.
+      summary: The last line, done, failed or human, with the step it ended at and the run's id.
+      confirmed: The steps a confirm recorded, and the run's id.
+      rollback_result: The rollback's result, pass or fail, then whether the step was rolled back.
+      recovered: The step recover closed, then the run's summary, failed at that step.
+      record: The id of the run record wrote, or on stderr why record refused it.
+      check: One finding per line for what the close changed and may not, or a refusal when the run is another PRD's.
+      branch_note: The close was committed on another branch, or on a detached HEAD. Push the close commit to the branch it names too.
+      usage: The usage text, then what was wrong with the arguments.
+      timeout_arg: --timeout was less than 1.
+      not_a_prd: The PRD folder could not be loaded, and the line says why.
+      unmigrated: *unmigrated
+      plan: The runbook could not be planned, no step runs on that environment, --until would include a production step, the PRD has no runbook steps, or a step does not match the runbook grammar. Run `prd lint` on the last.
+      confirm: Why confirm refused the reply, or the lock or the log of the run that stopped it.
+      rollback: Why rollback refused, the step is not the run's failed step, it has no Rollback, or its rollback was already started.
+      recover: Recover needs a reply that is not empty.
+      run_id: The run id is not one, no log holds it, or its log cannot be read or has no header.
+      bad_range: The range is not `<base>..<head>`, or its end is not a commit.
+      load_failed: The PRD could not be loaded at the range's base or head, and the line says why.
+      missing_package: *missing_package
+    details:
+      log: Each run's log, one JSON object per line, in the git common folder under prd-toolkit/deploys/, with the repository's deploy lock beside it. It holds the run's header, each step's start and result with the last 4096 bytes of its output, each reply, resume, rollback and recovery, and a digest of the runbook it ran.
+      command_environment: Each step's command runs in bash from the repository root with empty input, in a session of its own, with your environment less TEST_ENV and with PRD_ENV set to the step's environment; a tests step also gets TEST_ENV.
     exit_codes:
       0: Done.
       1: Refused. The line says why.
@@ -643,7 +685,22 @@ commands:
     what: Compares what each environment runs with what the PRD's Drift table says it should run.
     when: To check that production and staging run the version and configuration the PRD expects.
     usage: prd drift [--env ENV] <prd folder>
-    covers: []
+    covers: [prd_drift.invocation, prd_drift.arguments, prd_drift.command_environment, prd_drift.output,
+             prd_drift.errors_stderr, prd_drift.exit_codes]
+    arguments:
+      prd_dir: The PRD folder.
+      --env: Checks only the Drift rows of this environment. An environment no row names is refused.
+    outputs:
+      finding: One drift, of the version or the configuration, at its Drift row in operations.md. It goes to stdout, or to stderr when a check failed to run.
+      tool_error: After the findings, a Drift row whose check could not run, and why.
+      usage: The usage text, then what was wrong with the arguments.
+      not_a_prd: The PRD folder could not be loaded, and the line says why.
+      unmigrated: *unmigrated
+      unknown_env: No Drift row names that environment. The line lists the environments that have rows.
+      internal: *internal_error
+      missing_package: *missing_package
+    details:
+      command_environment: Each row's command runs in bash from the repository root with empty input, in a session of its own, without TEST_ENV and with PRD_ENV set to the row's environment, and is stopped after 120 seconds.
     exit_codes:
       0: No drift.
       1: At least one environment runs something other than what the PRD says. Each line names it.
