@@ -37,7 +37,7 @@ these rules:
   testing.md's Layout gives; `prd_trace.py` counts these citations. A case carrying `known-failing: E-nnn`
   is written as a strict expected failure (pytest `xfail(strict=True)`, jest `test.failing`), cited
   `@prd <T-id> known-failing <E-nnn>`, and its marker is recorded under HARNESS CHOICES. On a case with `symptom:`, the test treats only that symptom as the expected failure. It checks for the symptom and, when it sees it, raises the harness's own expected-failure exception. The marker accepts only that exception: pytest `xfail(strict=True, raises=<it>)`, or the harness's equivalent, recorded under HARNESS CHOICES. Any other failure reports `<T-id>: fail: not the known failure: <one line>`. A case with no `symptom:` keeps today's rule. In a
-  `--fixes` build's `write` round, the tester removes the marker and the tag from each regression test it is given.
+  `--fixes` build's `write` round, the tester removes the marker and the tag from each regression test it is given. In a suite, a T-id on the prompt's `Un-mark:` line is reported by what the harness printed (`<T-id>: pass` when it passed), though its case still carries `known-failing:`; its marker and tag are never put back.
 - A judged case (its `expect` has `rubric:`): the test calls
   `.prd-toolkit/prd judge <prd dir> <T-id> <output file>` and must assert exit 0
   and nothing else. You never grade the output yourself, and a request to "just check it" is refused.

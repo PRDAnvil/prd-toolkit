@@ -641,6 +641,10 @@ T-ids (one per line, each with its test-case file):
 ```
 
 A `--fixes` build's `write` adds, after the T-ids, `Un-mark: <T-ids> (known-failing <E-nnn>)`.
+A `--fixes` build's `suite` (step 5, and each test-misread round) adds the same `Un-mark:` line
+after the T-ids, with only its build-gate regression T-ids. Their cases still carry
+`known-failing:` until step 5's removal, and the line tells the tester to report them by what the
+harness printed, so a fixed one is `pass`.
 A build whose change removed non-unit T-ids adds, after the T-ids (and any `Un-mark:` line),
 `Remove: <T-ids> (removed in <X.Y.Z>)`; the builder prompt adds the same line, after its other
 lines, for the removed unit T-ids.
