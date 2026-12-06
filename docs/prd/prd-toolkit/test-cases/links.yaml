@@ -454,7 +454,7 @@ T-436.2:
     runs: ["LINKS sync DASH orders"]
   expect:
     output: {run_1: {exit: 0, stdout_contains_line: "links.md: locked orders 1.1.0 at <HU> (main)"}}
-    effects: ["<tmp>/cache/prd-toolkit/links holds one folder"]
+    effects: ["<tmp>/cache/prd-toolkit/links holds exactly one folder; a file there is not counted"]
     errors: []
     leaks: none
 
