@@ -317,7 +317,7 @@ T-434.3:
   input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH '`../up`'"]}
   expect:
     output: {run_1: {exit: 0, stdout_contains_line: "links.md: added Upstreams row orders `../up`"}}
-    effects: ["line 7 of DASH/links.md is `| orders | `../up` |  |  |  |`, the same as a run given ../up without backticks"]
+    effects: ["line 7 of DASH/links.md is `| orders | `../up` |  |  |  |`"]
     errors: []
     leaks: none
 

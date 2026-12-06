@@ -58,7 +58,7 @@ Acceptance (EARS):
   git URL whose PRD folder is empty, the links command shall reject it with `<cell>: location must be a backticked path or a backticked <git URL>#<folder>`,
   `<cell>` written as Python's repr of the cell.
 - AC-434.3 When `add` or `changeset new --member` is given a location without backticks, the links command shall
-  read it as that text in backticks.
+  read it as that text in backticks, and a location given in backticks as it is.
 Errors: -
 Edge cases: in check and impact a malformed row is an unreachable side → AC-444.3, AC-449.2
 Tests: T-434.1 [integration], T-434.2 [integration], T-434.3 [integration]  (test-cases/links.yaml)
@@ -356,7 +356,7 @@ Acceptance (EARS):
   row's Location being its repository's root relative to that root, backticked; a member that is the starting
   repository is skipped.
 - AC-450.2 The links command shall order the rows so that every member comes after each member its links.md
-  Upstreams table names, members free at the same time in slug order, numbered from 1.
+  Upstreams table names (each member's links.md read from its working tree, as for AC-450.3 and AC-450.4), members free at the same time in slug order, numbered from 1.
 - AC-450.3 The links command shall write each row's Waits for as `<upstream> <need>` for each upstream member, in
   Order, joined by `; `, the need being the row's Needs cell, or when empty `live in <env>` for the Environment of
   the first deploy-gate level in the downstream member's testing.md Levels order, else `verified`; `—` when none.
