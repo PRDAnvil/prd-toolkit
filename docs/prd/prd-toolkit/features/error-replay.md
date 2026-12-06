@@ -186,8 +186,8 @@ Tests: T-075.1 [integration], T-075.2 [integration], T-075.3 [integration], T-07
 Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:179 @b2c27988
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:208 @c61c9404
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
       tree of `<sha>^`, its test roots replaced by the proof commit's → 4. run each file on the tree of
@@ -607,7 +607,8 @@ Tests: T-322.1 [integration], T-322.2 [integration], T-322.3 [integration], T-32
 Traces: UJ-07; cli:prd_error; cli:prd_help
 
 ### FR-353 Name the argument a One test command takes
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/model.py:995 @9e7a1a5e
 Flow: 1. load testing.md → 2. find the Levels table's optional `One test argument` column by its header
       name, as `One test` and `Timeout` are found → 3. read each level's cell as its argument form, `path`
       or `name` → 4. a run of a cited file gives the One test command the file's path or its name → 5. lint

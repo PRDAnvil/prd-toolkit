@@ -222,7 +222,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
-| FR-076 | Replay an entry resolved with a T-id | approved | features/error-replay.md |  |
+| FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
 | FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
@@ -499,7 +499,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | approved | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
-| FR-353 | Name the argument a One test command takes | approved | features/error-replay.md |  |
+| FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
