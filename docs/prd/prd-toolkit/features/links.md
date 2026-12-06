@@ -275,13 +275,14 @@ Acceptance (EARS):
 - AC-446.1 The links command shall judge an item `same` when its canonical text in the snapshot equals the other
   side's, `changed` when they differ, and `removed` when the other side lacks the item.
 - AC-446.2 The canonical text of a table shall be its CREATE TABLE statement and its COMMENT ON statements, sorted,
-  each re-rendered by sqlglot (pretty, in the PRD's sql-dialect), so a change of spacing or comments alone is `same`.
+  each re-rendered by sqlglot (pretty, in the PRD's sql-dialect), so a change of spacing alone is `same`, and a
+  change to a `--` comment line directly above the CREATE TABLE statement is `changed`.
 - AC-446.3 The canonical text of an event or job shall be its section's text with trailing blanks dropped; of an
   operation, its path, method, operation, reachable components, path parameters and references outside components,
   dumped as YAML with sorted keys; of a custom item, the item dumped as YAML with sorted keys.
 Errors: -
 Edge cases: impact uses the same text → AC-449.1
-Tests: T-446.1 [integration], T-446.2 [integration], T-446.3 [integration]  (test-cases/links.yaml)
+Tests: T-446.1 [integration], T-446.2 [integration], T-446.3 [integration], T-446.4 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
 ### FR-447 Exit a check by drift, then by reach

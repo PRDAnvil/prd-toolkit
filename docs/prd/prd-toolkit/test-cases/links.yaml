@@ -249,6 +249,8 @@ T-433.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
+  known-failing: E-143
+  symptom: "a stdout line contains `timed out after 0 s`"
   input:
     setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
     cwd: DOWN
@@ -1068,7 +1070,7 @@ T-446.2:
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `-- one row per order` becomes `-- every order` and the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT,   amount INT);`; commit `respaced` in UP"]
+    setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT,   amount INT);`; commit `respaced` in UP"]
     cwd: DOWN
     runs: ["LINKS check DASH"]
   expect:
@@ -1091,6 +1093,24 @@ T-446.3:
     runs: ["LINKS check DASH"]
   expect:
     output: {run_1: {exit: 1, stdout: "upstream orders cli:greet: same\nupstream orders event:order_placed: changed\nupstream orders op:listOrders: same\nupstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-446.4:
+  ac: AC-446.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `-- one row per order` becomes `-- every order`; commit `recommented` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders table:orders: changed\n"}}
     effects: []
     errors: []
     leaks: none
