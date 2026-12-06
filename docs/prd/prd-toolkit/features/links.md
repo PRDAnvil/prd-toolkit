@@ -405,14 +405,14 @@ Acceptance (EARS):
   shall print `prd_links: <record>: a record is <PRD>/changes/CS-nnn.md` on stderr and exit 2.
 - AC-452.2 If the record does not exist, the links command shall refuse with `no record <record>`.
 - AC-452.3 If the record does not read back clean (a grammar fault, no Started or Status line, a Status, State or
-  Target outside the grammar, or no row), the links command shall refuse with `<record> is not a record this script wrote: line <n>: <the first fault>`
-  and leave it unchanged.
+  Target outside the grammar, or no row), the links command shall refuse with `<record> is not a record this script wrote: line <n>: <the first fault>`,
+  `<n>` being the line the fault is on, and leave it unchanged.
 - AC-452.4 While a record's Status is `done` or `abandoned`, the links command shall refuse every record command
   but `log` with `<CS-id> is <status>`.
 - AC-452.5 When a record command succeeds, the links command shall write the record whole through a temporary file
   beside it moved into place, keeping the file's mode, and print the record's path as given.
 Errors: -
-Edge cases: the record text layout → AC-450.5
+Edge cases: the record text layout → AC-450.5; a Status fault is refused as line 1, not the line it is on, an open error (E-147) → AC-452.3
 Tests: T-452.1 [integration], T-452.2 [integration], T-452.3 [integration], T-452.4 [integration], T-452.5 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 

@@ -1602,9 +1602,11 @@ T-452.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
+  known-failing: E-147
+  symptom: "a stderr line contains `this script wrote: line 1: status 'paused'`"
   input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: paused`"], cwd: DOWN, runs: ["LINKS changeset log REC x"]}
   expect:
-    output: {run_1: {exit: 1, stdout: "", stderr: "refused: REC is not a record this script wrote: line 1: status 'paused' is outside the grammar\n"}}
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: REC is not a record this script wrote: line 4: status 'paused' is outside the grammar\n"}}
     effects: ["REC unchanged"]
     errors: []
     leaks: none
