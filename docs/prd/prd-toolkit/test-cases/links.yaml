@@ -10,7 +10,7 @@
 #   GIT_WORK_TREE, GIT_INDEX_FILE, GIT_COMMON_DIR and PRD_PLUGINS_FILE, plus GIT_CONFIG_GLOBAL=/dev/null and
 #   GIT_CONFIG_NOSYSTEM=1), minus PRD_LINKS_TIMEOUT, GIT_SSH_COMMAND and every variable whose lowercased name ends
 #   in _proxy, plus XDG_CACHE_HOME=<tmp>/cache and PRD_LINKS_TODAY=2026-12-06; a run written as a mapping adds its
-#   `env`. Every command of a step runs in the same environment and must exit 0 unless the step names another
+#   `env`. A step's LINKS or LINT command runs with DOWN as its working directory. Every command of a step runs in the same environment and must exit 0 unless the step names another
 #   exit; a step that fails, or does not find the line it is to change, ends the test as an error. A setup entry
 #   that is not a step name below is a step in words on the same terms. "commit <m> in X" is `git -C X add -A`
 #   then `git -C X commit -q -m <m>`. Every line a step writes ends in a newline. "line N of F becomes L" replaces
@@ -2152,7 +2152,7 @@ T-459.1:
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [LU, LD, LS, LL, "write DASH/features/extra.md with the lines `# Extra`, ``, `### FR-099 Extra`, `Status: approved`, `Traces: UJ-01; `table:orders/Refunds``", "append to DASH/test-cases/import.yaml the lines `T-099.1:`, `  ac: AC-001.1`, `  target: code:orders/payments`"]
+    setup: [LU, LD, LS, LL, "write DASH/features/extra.md with the lines `# Extra`, ``, `### FR-099 Extra`, `Status: approved` and a fifth line that is `Traces: UJ-01; ` followed by the token table:orders/Refunds between two backticks", "append to DASH/test-cases/import.yaml the lines `T-099.1:`, `  ac: AC-001.1`, `  target: code:orders/payments`"]
     cwd: DOWN
     runs: ["LINKS sync DASH orders"]
   expect:
