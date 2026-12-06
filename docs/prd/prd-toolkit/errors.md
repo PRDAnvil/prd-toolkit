@@ -1677,3 +1677,31 @@ Explanation: I ran two deploys on scratch repositories and, for each, added an e
 Diagnosis: reproduced, two runs: (1) on DP0 after DHS (run `20261205T205029Z-all` stopped at step 3 and confirmed), with an uncommitted errors.md entry whose Detected line is `Detected: 2026-12-05, deploy run 20261205T205029Z-all-2, failed step 3` (step DE2), `python prd_deploy.py resume docs/prd/orders --run 20261205T205029Z-all` exited 3 and printed `resume: 20261205T205029Z-all`, `step 4 human production: human`; AC-412.1 with AC-412.3 expects exit 1 with `refused: the tracked tree has changes`. (2) on DP0 after DF1 and DFR (run `20261205T205035Z-all` failed at step 1), with the close commit adding an entry whose Detected line names `20261205T205035Z-all-2` and step 1, `python prd_deploy.py check docs/prd/orders --run 20261205T205035Z-all --diff <head>..HEAD` exited 0 and printed nothing; AC-425.4 with AC-412.3 expects exit 1 with `docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run 20261205T205035Z-all and failed step 1 in Detected:`. Root cause: prd-toolkit/scripts/prdlint/deploy.py:840 tests `run_id in detected`, a substring match, where the step beside it is matched with word boundaries.
 Resolution: open, intended: A Detected line names the run only when it holds the run id whole, with no letter, digit, ".", "_" or "-" right before or after it, so `<id>-2` does not name run `<id>`.
 Recurrence of: -
+
+### E-133 The site-docs coverage check fails on the prd_deploy and prd_drift contract keys the deploy adoption added to cli.yaml, which the help catalogue gives no text for
+Detected: 2026-12-05, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (scripts/ci-local.sh)
+Classification: unclassified
+Touches: FR-341, FR-315, FR-342
+Evidence: scripts/ci-local.sh at ed79a5d: test-integration fail; prd-lint, prd-trace, standards-1, standards-2, test-unit pass
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  4 failed, 1777 passed, 16 xfailed in 964.30s (0:16:04)
+  site_docs.py --site <tmp>/site --check exit=1, stdout:
+  coverage: prd_deploy.invocation: covered by no entry
+  coverage: prd_deploy.arguments: covered by no entry
+  coverage: prd_deploy.output: covered by no entry
+  coverage: prd_deploy.log: covered by no entry
+  coverage: prd_deploy.command_environment: covered by no entry
+  coverage: prd_deploy.errors_stderr: covered by no entry
+  coverage: prd_deploy.exit_codes: covered by no entry
+  coverage: prd_drift.invocation: covered by no entry
+  coverage: prd_drift.arguments: covered by no entry
+  coverage: prd_drift.command_environment: covered by no entry
+  coverage: prd_drift.output: covered by no entry
+  coverage: prd_drift.errors_stderr: covered by no entry
+  coverage: prd_drift.exit_codes: covered by no entry
+Diagnosis: -
+Resolution: -
+Recurrence of: -
