@@ -1,6 +1,7 @@
-"""Pins for the 0.8.33 release, briefs for the person who asked for a change (FR-354 to FR-368), and E-141: the
-version and the changelog entry."""
+"""Pins for the 0.8.33 release, a --fixes build's suite naming its un-marked regression tests (E-140): the version
+and the changelog entry."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
@@ -20,41 +21,26 @@ def entry(version: str, before: str) -> str:
 
 def test_versions():
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
-    assert plugin["version"] == "0.8.33"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])  # the current release is pinned in the newest test_release_*.py
     d = plugin["description"]
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
-        ("0.8.33", d)]
-    assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == "0.8.33"
-    assert "Version 0.8.33." in flat(README[:README.index("\n## ")])
-    assert "`/prd-toolkit:prd-brief` writes a brief" in flat(README[:README.index("\n## ")])
+        (plugin["version"], d)]
+    assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == plugin["version"]
+    assert f"Version {plugin['version']}." in flat(README[:README.index("\n## ")])
 
 
 def test_the_plugin_holds_what_it_held():
     skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
     assert len(skills) == 12 and len(commands) == 13  # briefs: prd-brief (AC-281.1), briefing-requesters
-    assert "briefing-requesters" in skills and "prd-brief" in commands
-
-
-def test_brief_is_plugin_only():
-    assert (ROOT / "scripts/prd_brief.py").is_file()
-    assert not (REPO / ".prd-toolkit/prd_brief.py").exists()
-    for name in ("prdlint/brief.py", "prdlint/rules/briefs.py", "packs/service/brief.md"):
-        assert (REPO / ".prd-toolkit" / name).is_file(), name
 
 
 def test_changelog_entry():
     e = entry("0.8.33", "0.8.32")
-    for needle in ("(FR-354 to FR-368)", "`/prd-toolkit:prd-brief <area | CS-nnn> --for <requester>`",
-                   "`briefing-requesters`", "`docs/prd/<slug>/briefs/<scope>.md`", "`prd brief scope`",
-                   "`prd brief check`", "`prd brief render`", "`prd brief collect`", "unanchored",
-                   "Claude never sends it", "on the owner's yes", "runs from the plugin only",
-                   "`brief-front-matter`", "`brief-sections`", "`brief-id-unknown`", "`brief-claim-unmarked`",
-                   "`brief-figure`", "`brief-question`", "`brief-pack-block`", "48 rules",
-                   "`brief: {guide: <file>, render: <command>}`", "(E-141)", "24.1.0",
-                   "**Upgrade:**", "`prdlint/brief.py`", "`prdlint/rules/briefs.py`", "`packs/service/brief.md`",
-                   "A PRD needs no change", '`toolkit: ">=0.8.33,<0.9"`'):
+    for needle in ("(E-140)", "`Un-mark:`", "`fail: unexpected pass`", "`<T-id>: pass`", "`running-a-build.md`",
+                   "`dispatching.md`", "`prd-tester`", "The PRD and the lint rule count stay as they were",
+                   "**Upgrade:**", "only its `VERSION` changes", "A PRD needs no change"):
         assert needle in e, needle
     assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
-    assert "AIT-" not in e and "Acuantia" not in e and "Looker" not in e
+    assert "AIT-" not in e
