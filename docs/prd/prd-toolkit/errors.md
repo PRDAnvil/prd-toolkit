@@ -1777,3 +1777,27 @@ Explanation: The local CI run of this branch, and then the docs-site generator's
 Diagnosis: reproduced at 587731a: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`, failing T-341.4, T-315.1, T-315.2 and T-342.2. AC-341.4 says "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text". T-341.4 expects no `coverage:` line; `site_docs.py --site <tmp>/site --check` exited 1 printing 13, `coverage: prd_deploy.invocation: covered by no entry` through `coverage: prd_drift.exit_codes: covered by no entry`. Root cause: the deploy adoption added the contract items `prd_deploy` and `prd_drift` to docs/prd/prd-toolkit/contracts/cli.yaml (the keys invocation, arguments, output, log, command_environment, errors_stderr and exit_codes, and for prd_drift invocation, arguments, command_environment, output, errors_stderr and exit_codes), and the `deploy` and `drift` entries of prd-toolkit/references/help/commands.yaml (lines 604 and 617) carry no `covers:` naming them nor text for their sub-keys, so the coverage check of AC-341.1 finds no entry for any of them. The same cause as resolved E-126 (the prd_error items of the errors adoption), for another contract item.
 Resolution: T-341.4 [integration], PRD 20.2.1, fixed in 10dd6db8
 Recurrence of: E-126
+
+### E-139 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
+Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:66 @24731a57)
+Classification: unclassified
+Touches: FR-460
+Diagnosis: read from the code, not reproduced: `links_format` checks each Upstreams row's name against the slug pattern and against the names seen before it, but for each Consumers row it checks only the Location (rules/links.py:66). prd-format.md (links.md) says an Upstream or a Consumer is the other PRD's `prd:` slug, unique within its table, so a Consumers row named `Billing`, or a second row `dash`, gets no finding.
+Resolution: open
+Recurrence of: -
+
+### E-140 The change-sets rule passes a done record whose row is live in another environment than its Target
+Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
+Classification: unclassified
+Touches: FR-463, FR-457
+Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
+Resolution: open
+Recurrence of: -
+
+### E-141 The change-set module's docstring says each later command reads the record alone
+Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/changeset.py:5 @24731a57)
+Classification: unclassified
+Touches: FR-454
+Diagnosis: read from the code, not reproduced: the module docstring says each command after `new` reads the record alone (changeset.py:5), but `set` with a `state=` value reads each member's operations.md Environments from its working tree through the row's Location (changeset.py:320, line 334), as the 0.7 design spec's section 6 says and since commit 8b28449b.
+Resolution: open
+Recurrence of: -
