@@ -42,7 +42,7 @@ Tests: T-097.1 [integration], T-097.2 [integration], T-097.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/hooks.py:215 @c21535cd
   prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
@@ -483,7 +483,7 @@ Tests: T-118.1 [integration], T-118.2 [integration]  (test-cases/hooks-install.y
 Traces: cli:prd_hooks
 
 ### FR-119 The dispatcher runs one script by its command name
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prd_dispatch.py:48 @0ff7b2f
 Acceptance (EARS):
 - AC-119.1 When `prd_dispatch.py <command> [arguments]` runs with one of the commands `block`, `brief`, `build-check`, `change`,
@@ -506,7 +506,7 @@ Tests: T-119.1 [integration], T-119.2 [integration], T-119.3 [integration], T-11
 Traces: cli:prd_dispatch; cli:prd_launcher
 
 ### FR-120 The dispatcher's help and version
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prd_dispatch.py:38 @0ff7b2f
   prd-toolkit/scripts/prd_dispatch.py:31 @0ff7b2f
 Acceptance (EARS):

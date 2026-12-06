@@ -7,7 +7,7 @@ and a short body of instructions that hands the run to a skill or a script. The 
 each file instructs the agent to do; what the skill or script then does belongs to its own area.
 
 ### FR-281 The commands folder holds thirteen command files of one shape
-Status: built
+Status: verified
 Source: prd-toolkit/commands/prd-adopt.md:2 @2b082aa
 Acceptance (EARS):
 - AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly thirteen tracked files: `prd-adopt.md`, `prd-brief.md`, `prd-build.md`,
@@ -307,7 +307,7 @@ Tests: T-294.1 [integration], T-294.2 [integration], T-294.3 [integration], T-29
 Traces: `code:prd-toolkit/commands/prd-pack.md`; `cli:prd_pack`
 
 ### FR-367 The prd-brief command hands the run to briefing-requesters
-Status: built
+Status: verified
 Source: prd-toolkit/commands/prd-brief.md:5 @5edeb8e8
 Acceptance (EARS):
 - AC-367.1 The prd-brief command file's body's first line shall name the arguments as

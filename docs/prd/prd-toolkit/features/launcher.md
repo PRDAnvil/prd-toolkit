@@ -13,7 +13,7 @@ Python first and hand uv that interpreter's path. The launcher is this area's on
 `prd_hooks.py vendor`, so it behaves the same. No other file changes.
 
 ### FR-069 The launcher runs on a system Python when uv finds one
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prd:7 @144d179
 Acceptance (EARS):
 - AC-069.1 When the launcher runs, it shall first run `uv python find --system ">=3.11"`, printing nothing that
@@ -29,7 +29,7 @@ Tests: T-069.1 [integration], T-069.2 [integration], T-069.3 [integration]  (tes
 Traces: cli:prd_launcher; E-022
 
 ### FR-366 The launcher gives prd publish and prd brief the publish requirements
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prd:6 @51858afb
 Acceptance (EARS):
 - AC-366.1 When the launcher runs with the command `publish` or `brief` and its folder holds the file
