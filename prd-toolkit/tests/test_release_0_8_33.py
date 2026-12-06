@@ -1,4 +1,4 @@
-"""Pins for the 0.8.33 release, briefs for the person who asked for a change (FR-353 to FR-367), and E-141: the
+"""Pins for the 0.8.33 release, briefs for the person who asked for a change (FR-354 to FR-368), and E-141: the
 version and the changelog entry."""
 import json
 from pathlib import Path
@@ -46,13 +46,13 @@ def test_brief_is_plugin_only():
 
 def test_changelog_entry():
     e = entry("0.8.33", "0.8.32")
-    for needle in ("(FR-353 to FR-367)", "`/prd-toolkit:prd-brief <area | CS-nnn> --for <requester>`",
+    for needle in ("(FR-354 to FR-368)", "`/prd-toolkit:prd-brief <area | CS-nnn> --for <requester>`",
                    "`briefing-requesters`", "`docs/prd/<slug>/briefs/<scope>.md`", "`prd brief scope`",
                    "`prd brief check`", "`prd brief render`", "`prd brief collect`", "unanchored",
                    "Claude never sends it", "on the owner's yes", "runs from the plugin only",
                    "`brief-front-matter`", "`brief-sections`", "`brief-id-unknown`", "`brief-claim-unmarked`",
                    "`brief-figure`", "`brief-question`", "`brief-pack-block`", "48 rules",
-                   "`brief: {guide: <file>, render: <command>}`", "(E-141)", "24.0.0",
+                   "`brief: {guide: <file>, render: <command>}`", "(E-141)", "24.1.0",
                    "**Upgrade:**", "`prdlint/brief.py`", "`prdlint/rules/briefs.py`", "`packs/service/brief.md`",
                    "A PRD needs no change", '`toolkit: ">=0.8.33,<0.9"`'):
         assert needle in e, needle

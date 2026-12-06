@@ -1,4 +1,4 @@
-"""The briefing-requesters skill, /prd-toolkit:prd-brief and their evals (FR-353..FR-367)."""
+"""The briefing-requesters skill, /prd-toolkit:prd-brief and their evals (FR-354..FR-368)."""
 import json
 import re
 import subprocess
