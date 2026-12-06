@@ -1783,15 +1783,15 @@ Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rul
 Classification: unclassified
 Touches: FR-460
 Diagnosis: read from the code, not reproduced: `links_format` checks each Upstreams row's name against the slug pattern and against the names seen before it, but for each Consumers row it checks only the Location (rules/links.py:66). prd-format.md (links.md) says an Upstream or a Consumer is the other PRD's `prd:` slug, unique within its table, so a Consumers row named `Billing`, or a second row `dash`, gets no finding.
-Resolution: open
+Resolution: open, intended: links-format reports a Consumers row whose name is not a PRD slug or repeats an earlier one, as it does for Upstreams rows.
 Recurrence of: -
 
 ### E-140 The change-sets rule passes a done record whose row is live in another environment than its Target
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
 Classification: unclassified
-Touches: FR-463, FR-457
+Touches: FR-463
 Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
-Resolution: open
+Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
 Recurrence of: -
 
 ### E-141 The change-set module's docstring says each later command reads the record alone

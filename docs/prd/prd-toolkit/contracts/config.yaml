@@ -36,14 +36,14 @@ settings:
     type: number
     default: 60
     environments: {local: unset, production: unset}
-    owner: "awaiting Q-78; the seconds one git call of prd_links may run; unset, empty or not a number means 60 (FR-433)"
+    owner: "Ivan Histand (Q-78, 2026-12-06); the seconds one git call of prd_links may run; unset, empty or not a number means 60 (FR-433)"
   PRD_LINKS_TODAY:
     type: string
     default: unset
     environments: {local: unset, production: unset}
-    owner: "awaiting Q-78; tests set it to fix the record date; unset or blank means the local date; any other value must be a real YYYY-MM-DD (FR-458)"
+    owner: "Ivan Histand (Q-78, 2026-12-06); tests set it to fix the record date; unset or blank means the local date; any other value must be a real YYYY-MM-DD (FR-458)"
   XDG_CACHE_HOME:
     type: string
     default: unset
     environments: {local: unset, production: unset}
-    owner: "awaiting Q-78; read, never set: an absolute value holds prd-toolkit/links/, else ~/.cache (FR-436)"
+    owner: "Ivan Histand (Q-78, 2026-12-06); read, never set: an absolute value holds prd-toolkit/links/, else ~/.cache (FR-436)"

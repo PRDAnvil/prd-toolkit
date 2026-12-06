@@ -549,38 +549,38 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
 | FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
-| FR-432 | Report every outcome as an exit code and one stderr line | as-built | features/links.md |  |
-| FR-433 | Bound every git call and keep it from prompting | as-built | features/links.md |  |
-| FR-434 | Read a Location cell | as-built | features/links.md |  |
-| FR-435 | Find the PRD at a path location | as-built | features/links.md |  |
-| FR-436 | Read a URL location through the cache | as-built | features/links.md |  |
-| FR-437 | Read the other repository at its default branch | as-built | features/links.md |  |
-| FR-438 | Add a link to a repository on disk | as-built | features/links.md |  |
-| FR-439 | Add a link to a repository known by URL | as-built | features/links.md |  |
-| FR-440 | Refuse a link that cannot be added | as-built | features/links.md |  |
-| FR-441 | Sync the cited items of an upstream | as-built | features/links.md |  |
-| FR-442 | Refuse a sync and write nothing | as-built | features/links.md |  |
-| FR-443 | What a snapshot file holds | as-built | features/links.md |  |
-| FR-444 | Check each upstream link | as-built | features/links.md |  |
-| FR-445 | Check each consumer link | as-built | features/links.md |  |
-| FR-446 | Compare items by their canonical text | as-built | features/links.md |  |
-| FR-447 | Exit a check by drift, then by reach | as-built | features/links.md |  |
-| FR-448 | Let an open change set's drift through in CI | as-built | features/links.md |  |
-| FR-449 | List the consumers a working-tree change reaches | as-built | features/links.md |  |
-| FR-450 | Number and write a change-set record | as-built | features/links.md |  |
-| FR-451 | Refuse a change set that cannot be written | as-built | features/links.md |  |
-| FR-452 | Load a record before changing it, and write it whole | as-built | features/links.md |  |
-| FR-453 | Set a row's Branch, Version or IDs | as-built | features/links.md |  |
-| FR-454 | Move a row's State | as-built | features/links.md |  |
-| FR-455 | Approve a change set | as-built | features/links.md |  |
-| FR-456 | Stop, log and abandon a change set | as-built | features/links.md |  |
-| FR-457 | Close a change set | as-built | features/links.md |  |
-| FR-458 | Keep free text on one line and today's date settable | as-built | features/links.md |  |
-| FR-459 | Collect a PRD's citations of upstream items | as-built | features/links.md |  |
-| FR-460 | The links-format lint rule | as-built | features/links.md |  |
-| FR-461 | The upstream-refs lint rule | as-built | features/links.md |  |
-| FR-462 | The snapshot-cited lint rule | as-built | features/links.md |  |
-| FR-463 | The change-sets lint rule | as-built | features/links.md |  |
+| FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.4.0 |
+| FR-433 | Bound every git call and keep it from prompting | approved | features/links.md |  |
+| FR-434 | Read a Location cell | live | features/links.md | 20.4.0 |
+| FR-435 | Find the PRD at a path location | live | features/links.md | 20.4.0 |
+| FR-436 | Read a URL location through the cache | live | features/links.md | 20.4.0 |
+| FR-437 | Read the other repository at its default branch | live | features/links.md | 20.4.0 |
+| FR-438 | Add a link to a repository on disk | live | features/links.md | 20.4.0 |
+| FR-439 | Add a link to a repository known by URL | live | features/links.md | 20.4.0 |
+| FR-440 | Refuse a link that cannot be added | live | features/links.md | 20.4.0 |
+| FR-441 | Sync the cited items of an upstream | live | features/links.md | 20.4.0 |
+| FR-442 | Refuse a sync and write nothing | live | features/links.md | 20.4.0 |
+| FR-443 | What a snapshot file holds | live | features/links.md | 20.4.0 |
+| FR-444 | Check each upstream link | live | features/links.md | 20.4.0 |
+| FR-445 | Check each consumer link | live | features/links.md | 20.4.0 |
+| FR-446 | Compare items by their canonical text | live | features/links.md | 20.4.0 |
+| FR-447 | Exit a check by drift, then by reach | live | features/links.md | 20.4.0 |
+| FR-448 | Let an open change set's drift through in CI | live | features/links.md | 20.4.0 |
+| FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.4.0 |
+| FR-450 | Number and write a change-set record | live | features/links.md | 20.4.0 |
+| FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.4.0 |
+| FR-452 | Load a record before changing it, and write it whole | live | features/links.md | 20.4.0 |
+| FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.4.0 |
+| FR-454 | Move a row's State | live | features/links.md | 20.4.0 |
+| FR-455 | Approve a change set | live | features/links.md | 20.4.0 |
+| FR-456 | Stop, log and abandon a change set | live | features/links.md | 20.4.0 |
+| FR-457 | Close a change set | live | features/links.md | 20.4.0 |
+| FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.4.0 |
+| FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.4.0 |
+| FR-460 | The links-format lint rule | approved | features/links.md |  |
+| FR-461 | The upstream-refs lint rule | live | features/links.md | 20.4.0 |
+| FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.4.0 |
+| FR-463 | The change-sets lint rule | approved | features/links.md |  |
 
 ## 12. Assumptions index
 
@@ -589,9 +589,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 
 ## 13. Open questions
 
-- Q-76 A `PRD_LINKS_TIMEOUT` of 0 or below is used unchanged as the limit of every git call the links command makes, so each call times out at once and every side reads as unreachable. What should such a value mean: the default of 60, a refusal, or no limit? (FR-433)
-- Q-77 `changeset new` fills an empty Needs cell with `live in` the Environment of the first deploy-gate level in the downstream member's testing.md, else `verified`, but `check` never tests an empty Needs against the upstream's Environments; prd-format.md says only "testing.md" without saying whose. Which PRD's testing.md gives the default, and should `check` judge it? (FR-450, FR-444)
-- Q-78 Who owns the settings `PRD_LINKS_TIMEOUT`, `PRD_LINKS_TODAY` and `XDG_CACHE_HOME`, the config.yaml owner field of each? (FR-433, FR-458, FR-436)
+None.
 
 ## 14. Changelog
 

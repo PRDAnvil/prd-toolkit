@@ -241,6 +241,28 @@ T-433.4:
     errors: []
     leaks: none
 
+T-433.5:
+  ac: AC-433.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
+    cwd: DOWN
+    runs:
+    - {command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "0"}}
+    - {command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "-5"}}
+    note: "each run takes about 60 seconds; the test waits up to 120 for each"
+  expect:
+    output:
+      each_run: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 60 s)\n"}
+    effects: ["each run takes at least 55 seconds"]
+    errors: []
+    leaks: none
+
 T-434.1:
   ac: AC-434.1
   level: integration
@@ -2257,6 +2279,23 @@ T-460.7:
     errors: []
     leaks: none
 
+T-460.8:
+  ac: AC-460.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-139
+  symptom: "no stdout line contains `consumer '`"
+  input: {setup: [LU, LD, LS, LL, "in UORD/links.md add after line 12 the lines `| dash | `../down` |` and `| Billing | `../b` |`"], cwd: UORD, runs: ["LINT UORD"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: ["links.md:13: links-format: consumer 'dash' appears twice", "links.md:14: links-format: consumer 'Billing' is not a PRD slug"]}}
+    effects: []
+    errors: []
+    leaks: none
+
 T-461.1:
   ac: AC-461.1
   level: integration
@@ -2478,6 +2517,26 @@ T-463.7:
   input: {setup: [LU, LD, LS, LL, LC, "copy REC to DASH/changes/CS-002.md"], cwd: DASH, runs: ["LINT DASH"]}
   expect:
     output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-002.md:1: change-sets: CS-001 is defined twice"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.8:
+  ac: AC-463.4
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-140
+  symptom: "no stdout line contains `row orders is live in staging`"
+  input:
+    setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: done`", "line 8 of REC ends `| live in production | live in staging |` in place of `| verified | proposed |`", "line 9 of REC ends `| verified | verified |` in place of `| verified | proposed |`"]
+    cwd: DASH
+    runs: ["LINT DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-001.md:8: change-sets: CS-001: Status done, but row orders is live in staging, not its target live in production", stdout_not_contains: "row dash is"}}
     effects: []
     errors: []
     leaks: none
