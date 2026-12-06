@@ -711,7 +711,7 @@ def DW1(st):
     st.git("checkout", "-q", "-b", "work")
 
 
-def _dash(st: State, rename_main: bool) -> None:
+def _dash(st: State, branch: str) -> None:
     dash = st.tmp / "dash"
     dash.mkdir()
     TP0(dash)
@@ -725,16 +725,16 @@ def _dash(st: State, rename_main: bool) -> None:
     lines[hits[0]] = "prd: dash"
     prd_md.write_bytes("\n".join(lines).encode("utf-8"))
     st.commit("dash", cwd=dash)
-    if rename_main:
-        st.git("branch", "-m", "main", cwd=dash)
+    st.git("branch", "-m", branch, cwd=dash)
 
 
 def DL1(st):
-    _dash(st, rename_main=True)
+    _dash(st, "main")
 
 
 def DL4(st):
-    _dash(st, rename_main=False)
+    """DL1 with its last command `git branch -m trunk` in place of `git branch -m main`."""
+    _dash(st, "trunk")
 
 
 def DL2(st):

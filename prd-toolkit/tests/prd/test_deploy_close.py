@@ -422,10 +422,11 @@ def test_an_entry_of_a_longer_run_id_is_refused(scratch):
     """@prd T-425.7 known-failing E-137"""
     st = scratch
     r = st.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
-    # symptom: check exits 0 with no output, taking the entry as the run's
+    # symptom, checked on the last run before any assertion:
+    # check exits 0 and prints nothing on stdout or on stderr, taking the entry as the run's
     if r.exit == 0 and r.out == b"" and r.err == b"":
-        raise KnownFailure("E-137: check exits 0 with no output, taking the entry as the run's")
-    assert r.exit == 1
+        raise KnownFailure("E-137: check exits 0 and prints nothing on stdout or on stderr, taking the entry as the run's")
+    assert r.exit == 1, r.stdout
     assert r.stdout_lines == [f"docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run "
                               f"{st.RUN} and failed step 1 in Detected:"]
 

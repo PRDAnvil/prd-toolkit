@@ -73,10 +73,12 @@ def test_an_unreachable_consumer_does_not_refuse(scratch):
     """@prd T-399.3"""
     st = scratch
     r = st.run("python DEPLOY run ORD")
-    assert r.exit == 3
+    assert r.exit == 3, r.stdout
     assert "refused:" not in r.stdout
-    assert r.run_id, r.stdout
-    assert f"prd-deploy: human step=3 run={r.run_id}" in r.stdout_lines
+    # <RUN>: the text after `run: ` on the first stdout line starting `run: `
+    rid = r.run_id
+    assert rid, r.stdout
+    assert f"prd-deploy: human step=3 run={rid}" in r.stdout_lines, r.stdout
 
 
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
@@ -86,10 +88,11 @@ def test_an_unreachable_consumer_is_printed_first(scratch):
     st = scratch
     r = st.run("python DEPLOY run ORD")
     lines = r.stdout_lines
-    # symptom: the first stdout line starts `run: `, and no stdout line contains `consumer dash`
+    # symptom, checked on the last run before any assertion:
+    # the first stdout line starts `run: `, and no stdout line contains `consumer dash`
     if lines and lines[0].startswith("run: ") and not any("consumer dash" in line for line in lines):
-        raise KnownFailure("E-135: the first stdout line starts `run: ` and no line contains `consumer dash`")
-    assert r.exit == 3
+        raise KnownFailure("E-135: the first stdout line starts `run: ` and no stdout line contains `consumer dash`")
+    assert r.exit == 3, r.stdout
     assert lines and lines[0].startswith("consumer dash: unreachable ("), r.stdout
 
 
