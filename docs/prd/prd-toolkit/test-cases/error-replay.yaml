@@ -3811,8 +3811,6 @@ T-353.1:
   - error-replay/files
   refs:
   - "testing.md#Setup steps"
-  known-failing: E-128
-  symptom: "exits 1, and stdout is `E-001: T-006.1 passes on <fix>^; <fix> did not turn it green`"
   input:
     setup: [R0, RNM, RT, RF, RE]
     resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
