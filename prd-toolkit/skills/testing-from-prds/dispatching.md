@@ -67,6 +67,7 @@ calling the API's SDK.
    <T_IDS>
    Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"   (suite only, optional, one line per affected T-id)
    Rewrite: <T-id>   (suite only; one line per stale T-id)
+   Un-mark: <T-ids> (known-failing <E-nnn>)   (write and suite of a --fixes build)
    Remove: <T-ids> (removed in <X.Y.Z>)   (write only, optional: non-unit T-ids a PRD change removed)
    ```
 

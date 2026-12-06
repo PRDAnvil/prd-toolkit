@@ -162,6 +162,12 @@ the tester removes the marker and the tag from each regression test it is given,
 regression test too (it is run at `/prd-toolkit:prd-deploy`, never by the build), and changes
 nothing else in it.
 
+In a suite whose prompt carries `Un-mark: <T-ids> (known-failing <E-nnn>)`, each T-id on that line is
+an ordinary test, though its case still carries `known-failing: <E-nnn>` (the build removes that line
+after this suite). Report it by what the harness printed: `<T-id>: pass` when it passed,
+`<T-id>: fail: <one line>` when it failed. Never `<T-id>: known-failing <E-nnn>` or
+`fail: unexpected pass` for it, and never put its marker or tag back.
+
 ## A judged case
 
 A test case whose `expect` has `rubric:` (and `threshold:`, and no `output:`) is **judged**: a
