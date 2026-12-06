@@ -29,6 +29,8 @@
 #       answer's text) and exits with that code;
 #     - any other string is printed as is.
 #   CALLS is the list of the log's lines parsed as JSON, or [] when the log is absent.
+#   An entry's argv0 "resolves to" X when Path(<its cwd>) / <its argv0>, resolved, equals X resolved: a relative
+#   argv0 is read against the cwd the same entry logged.
 #
 #   Texts:
 #     R1 = "Each step names one action"; R2 = "The guide lists its requirements"; RE = "Le guide liste ses prérequis"
