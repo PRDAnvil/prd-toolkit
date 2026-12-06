@@ -506,8 +506,8 @@ def render_page(b: brief.Brief) -> str:
             text = text[:at] + token + text[at + len(s.text):]
         return text
 
-    def figure(m: re.Match, block: bool) -> str:
-        fid = m.group(1)
+    def figure(m: re.Match) -> str:
+        fid = m.group(1) or m.group(2)
         if fid not in order:
             order.append(fid)
         return f"{_figure_html(figures[fid])}<sup>{order.index(fid) + 1}</sup>"
@@ -515,8 +515,8 @@ def render_page(b: brief.Brief) -> str:
     body = [f'<p class="state">{html.escape(BANNERS.get(str(b.fm.get("state")), ""), quote=False)}</p>']
     for heading, source in _section_markdown(b):
         rendered = md.render(hold_svgs(source))
-        rendered = re.sub(r"<p>\{\{(F\d+)\}\}</p>", lambda m: figure(m, True), rendered)
-        rendered = re.sub(r"\{\{(F\d+)\}\}", lambda m: figure(m, False), rendered)
+        # one pass, left to right: footnotes number in the order of first reference (AC-362.6)
+        rendered = re.sub(r"<p>\{\{(F\d+)\}\}</p>|\{\{(F\d+)\}\}", figure, rendered)
         for k, svg in enumerate(svg_store):
             token = f"BRIEFSVGSLOT{k}X"
             rendered = rendered.replace(f"<p>{token}</p>", svg).replace(token, svg)
@@ -663,8 +663,16 @@ def cmd_collect(args) -> int:
 
 # ---------------------------------------------------------------- the command line
 
+class _Parser(argparse.ArgumentParser):
+    """Every usage error, a subcommand's included, ends with a `prd_brief.py: error:` line (AC-353.1)."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(2, f"prd_brief.py: error: {message}\n")
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="prd_brief.py", description="Scope, check, render and collect a requester brief.")
+    parser = _Parser(prog="prd_brief.py", description="Scope, check, render and collect a requester brief.")
     sub = parser.add_subparsers(dest="cmd", required=True, metavar="{scope,check,render,collect}")
     s = sub.add_parser("scope", help="print what a brief of an area or CS-nnn may say, and refresh an existing brief")
     s.add_argument("prd_dir")
