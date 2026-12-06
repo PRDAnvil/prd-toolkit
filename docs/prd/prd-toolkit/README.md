@@ -26,6 +26,7 @@ Version 20.1.1 · Approved · Owner: Ivan Histand · Updated 2026-12-05
 | edit-hook | adopted | [features/edit-hook.md](features/edit-hook.md) |
 | error-reopen | adopted | [features/error-reopen.md](features/error-reopen.md) |
 | error-replay | adopted | [features/error-replay.md](features/error-replay.md) |
+| errors | adopted | [features/errors.md](features/errors.md) |
 | eval-scaffolds | adopted | [features/eval-scaffolds.md](features/eval-scaffolds.md) |
 | help | adopted | [features/help.md](features/help.md) |
 | hook-shims | adopted | [features/hook-shims.md](features/hook-shims.md) |

@@ -805,7 +805,7 @@ T-378.5:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-123
+  known-failing: E-130
   symptom: "the command runs past 5 seconds, CALLS holds 2 entries, and stderr's first line starts `prd_judge: cannot judge T-001.9: the grader gave two bad answers`"
   refs: ["testing.md#Setup steps"]
   input:
@@ -829,7 +829,7 @@ T-378.6:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-121
+  known-failing: E-128
   symptom: "stderr's last line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun`"
   refs: ["testing.md#Setup steps"]
   input:
@@ -1343,7 +1343,7 @@ T-383.7:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-122
+  known-failing: E-129
   symptom: "the record's model is 'sonnet'"
   refs: ["testing.md#Setup steps"]
   input:

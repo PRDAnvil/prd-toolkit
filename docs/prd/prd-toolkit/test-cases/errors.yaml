@@ -1,0 +1,1807 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below:
+#   <repo> is the repository root. <tmp> is the test's own tmp_path, resolved (Path.resolve()), the root of the
+#   scratch repository that step N0 builds from fixture status-next/base. ORDERS = <tmp>/docs/prd/orders. A
+#   relative path in a step or an expected value is inside ORDERS unless it starts with <tmp>.
+#   ERROR = <repo>/prd-toolkit/scripts/prd_error.py.
+#   A run's text becomes its argument list this way: ERROR and <tmp> are replaced by their values, the text is
+#   split into words with Python's shlex.split (quotes group words and are removed, nothing is expanded), and a
+#   first word `python` becomes the interpreter running the tests (sys.executable). The words are run with no
+#   shell, from <tmp>, as a subprocess. A run written as a mapping {env: …, command: …} adds that env for that run
+#   only (testing.md Harness, Subprocess environment). `run_<n>` names the n-th run of a case and `each_run` every
+#   run. <today> is as testing.md (Harness, Assertions) defines it. `files.<key>` is the text at that key of
+#   fixture status-next/files.
+#   Every run, every command of a step and the test's own git commands use the Subprocess environment (Harness)
+#   minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_COMMON_DIR and PRD_PLUGINS_FILE, plus
+#   GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1. The test sets those two in its own process, through
+#   pytest's monkeypatch, before its first step, so the `git init` of step N0 inherits them. A step's command
+#   must exit 0, and a step that does not find the line or the text it changes ends the test as an error, not a
+#   failure. Every line a step writes ends in a newline. "commit `<m>`" runs, with <tmp> as the working
+#   directory, `git add -A` and then `git commit -q -m '<m>'`; "commit `<m1>` and `<m2>`" passes both messages,
+#   each with its own -m. A setup item that is not a step name below is a step written out in full. "line <n>"
+#   of errors.md counts from 1. "errors.md is unchanged" means byte for byte as it was before the run.
+#   Steps run in the order a case lists them. N0, NE1, NE2, NT2, NR1 and NR3 are the status-next steps
+#   (testing.md, Setup steps); the steps below are this file's own.
+#     X0  N0; then run `git config user.name Sample`, `git config user.email sample@example.com`,
+#         `git config commit.gpgsign false` and `git config core.hooksPath /dev/null`
+#     XM  write errors.md with these 31 lines:
+#          1 `# Error ledger`
+#          2 ``
+#          3 `### E-001 The importer stops at row 1000`
+#          4 `Detected: 2026-11-03, a run on the October file`
+#          5 `Classification: code bug`
+#          6 `Touches: FR-003`
+#          7 `Resolution: -`
+#          8 `Recurrence of: -`
+#          9 ``
+#         10 `### E-002 A monthly report printed no total`
+#         11 `Detected: 2026-11-05, a reader of the October report`
+#         12 `Classification: unclassified`
+#         13 `Touches: FR-006`
+#         14 `Resolution: -`
+#         15 `Recurrence of: -`
+#         16 ``
+#         17 `### E-003 An import printed no count`
+#         18 `Detected: 2026-11-06, a run on the November file`
+#         19 `Classification: code bug`
+#         20 `Confirmed: 2026-11-07, "Yes."`
+#         21 `Touches: FR-004`
+#         22 `Resolution: not a defect: the file was empty`
+#         23 `Recurrence of: -`
+#         24 ``
+#         25 `### E-004 The staging deploy timed out`
+#         26 `Detected: 2026-11-08, a deploy to staging`
+#         27 `Classification: environment`
+#         28 `Confirmed: 2026-11-09, "Yes, the runner."`
+#         29 `Touches: -`
+#         30 `Resolution: -`
+#         31 `Recurrence of: -`
+#         (E-001 proposed, E-002 unclassified, E-003 resolved, E-004 confirmed)
+#     XT  write errors.md with the lines `# Error ledger`, ``, `### E-001 The importer stops at row 1000`,
+#         `Detected: 2026-11-03, a run on the October file`, `Classification: unclassified`, `Diagnosis: -`,
+#         `Resolution: -`, `Recurrence of: -`, ``, `### E-003 An import printed no count`,
+#         `Detected: 2026-11-06, a run on the November file`, `Classification: unclassified`, `Diagnosis: -`,
+#         `Resolution: -` and `Recurrence of: -` (no E-002)
+#     XQ  write errors.md with the lines `# Error ledger`, an empty line, line 3 of the text at key
+#         `docs/prd/orders/errors.md` of fixture status-next/base (the template's placeholder line), an empty
+#         line and `Notes kept below the ledger.` (the placeholder line, then other text, and no entry)
+#     XL  write errors.md with the lines `# Error ledger`, ``, `### E-001 The importer stops at row 1000`,
+#         `Detected: 2026-11-03, a run on the October file`, `Classification: code bug`, `Touches: FR-003`,
+#         `Diagnosis: the importer prints <name> on stderr`, `Resolution: -` and `Recurrence of: -` (E-001
+#         proposed; line 7 holds a placeholder finding)
+#     XU  write errors.md with the lines `# Error ledger`, ``, `### E-001 Le total du café manque`,
+#         `Detected: 2026-11-05, un lecteur`, `Classification: unclassified`, `Resolution: -` and
+#         `Recurrence of: -`
+#     XVA write errors.md with the lines `# Error ledger`, ``, `### E-001 The production deploy stopped`,
+#         `Detected: 2026-11-11, a deploy to production`, `Classification: environment`,
+#         `Confirmed: 2026-11-12, "Yes, the runner."`, `Touches: -`, `Resolution: -` and `Recurrence of: -`
+#     XVB XVA, with line 4 `Detected: 2026-11-10, deploy run 20261110T090000Z-all failed`
+#     XVC XVA, with line 4 `Detected: 2026-11-09, deploy run 20261109T090000Z-all failed`
+#     XK  commit `base`; then run `git tag start`
+#     XW  run `python ERROR confirm docs/prd/orders E-001 --reply 'Yes.'`; then commit `docs(prd): confirm E-001`
+#         and `Refs: E-001`
+#     XN  run `python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'`; then
+#         commit `docs(prd): record the new entry`
+#   <start7> is the first 7 hex digits of what `git rev-parse start` prints in <tmp>. <HEAD7> and <HEAD8> are the
+#   first 7 and 8 hex digits of what `git rev-parse HEAD` prints after the case's last step. <code8> is the first
+#   8 hex digits of what `git rev-parse code` prints.
+#   NEW_ENTRY(<n>, <title>) stands for the six lines `### E-00<n> <title>`, `Detected: <today>, a reader`,
+#   `Classification: unclassified`, `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`.
+
+T-343.1:
+  ac: AC-343.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - N0
+    - "write <tmp>/evidence.txt with five lines: `Traceback (most recent call last):` followed by three spaces, `  File importer.py, line 12`, `KeyError: row 1001`, an empty line and an empty line"
+    runs:
+    - "python ERROR new docs/prd/orders --title '  The importer   stops at row 1000 ' --source 'a run on   the October file' --touches FR-003 --evidence-file <tmp>/evidence.txt"
+    note: "the base ledger holds no entry, only the template's placeholder line; the title and the source collapse; the Evidence loses the spaces at the end of its first line and the two empty lines at its end"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001\n"
+        stderr: ""
+    effects:
+    - "after run_1, the lines of errors.md (str.splitlines()) are exactly, in this order: `# Error ledger`, an empty line, `### E-001 The importer stops at row 1000`, `Detected: <today>, a run on the October file`, `Classification: unclassified`, `Touches: FR-003`, `Evidence: Traceback (most recent call last):`, `    File importer.py, line 12` (four spaces), `  KeyError: row 1001` (two spaces), `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`, and the file ends in one newline"
+    errors: []
+    leaks: none
+
+T-343.2:
+  ac: AC-343.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XT]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+    note: "the ledger holds E-001 and E-003 and no E-002: the new number is one above the highest"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-004\n"
+        stderr: ""
+    effects:
+    - "after run_1, errors.md holds the line `### E-004 A report line is missing` and no line that starts with `### E-002`"
+    errors: []
+    leaks: none
+
+T-343.3:
+  ac: AC-343.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-002\n"
+        stderr: ""
+    effects:
+    - "after run_1, errors.md is files.errors_proposed with its newlines at the end removed, then two newlines, then NEW_ENTRY(2, A report line is missing) with a newline after each of its six lines"
+    errors: []
+    leaks: none
+
+T-343.4:
+  ac: AC-343.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, "delete errors.md"]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001\n"
+        stderr: ""
+    effects:
+    - "after run_1, errors.md exists and is exactly `# Error ledger`, a newline, a newline, then NEW_ENTRY(1, A report line is missing) with a newline after each of its six lines"
+    errors: []
+    leaks: none
+
+T-343.5:
+  ac: AC-343.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, "write errors.md as two empty lines (the text is two newlines)"]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001\n"
+        stderr: ""
+    effects:
+    - "after run_1, errors.md is exactly `# Error ledger`, a newline, a newline, then NEW_ENTRY(1, A report line is missing) with a newline after each of its six lines"
+    errors: []
+    leaks: none
+
+T-343.6:
+  ac: AC-343.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XQ]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+    note: "the ledger holds no entry, the placeholder line and other text after it"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001\n"
+        stderr: ""
+    effects:
+    - "after run_1, the lines of errors.md (str.splitlines()) are exactly, in this order: `# Error ledger`, an empty line, the six lines of NEW_ENTRY(1, A report line is missing), an empty line and `Notes kept below the ledger.`; the file ends in one newline"
+    errors: []
+    leaks: none
+
+T-343.7:
+  ac: AC-343.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader' --touches -"
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches ' FR-003 , ,FR-006'"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001\n", stderr: ""}
+      run_2: {exit: 0, stdout: "E-002\n", stderr: ""}
+    effects:
+    - "after run_2, the line directly after E-001's `Classification: unclassified` line is `Touches: -`, and the line directly after E-002's `Classification: unclassified` line is `Touches: FR-003, FR-006`"
+    errors: []
+    leaks: none
+
+T-343.8:
+  ac: AC-343.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - N0
+    - "write <tmp>/evidence.txt with three lines: `importer orders.csv`, `stopped at row 1000` followed by one tab, and `exit 2`"
+    runs:
+    - "python ERROR new docs/prd/orders --title 'The importer stops at row 1000' --source 'a reader' --evidence-file <tmp>/evidence.txt"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001\n", stderr: ""}
+    effects:
+    - "after run_1, the lines of errors.md directly after `Classification: unclassified` are exactly `Evidence: importer orders.csv`, `  stopped at row 1000` (two spaces, no tab) and `  exit 2`, followed by `Diagnosis: -`"
+    errors: []
+    leaks: none
+
+T-343.9:
+  ac: AC-343.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches -,FR-003"
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches FR-003,FR-099,UJ-09"
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches FR-099"
+    note: "in run_1 the word after --touches starts with -, and is still read as its value"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: Touches: - cannot be combined with IDs\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: Touches: FR-099, UJ-09 are not defined in the PRD\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: Touches: FR-099 is not defined in the PRD\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-343.10:
+  ac: AC-343.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - N0
+    - "write <tmp>/evidence.txt with 21 lines, line <n> being `line <n>` for n from 1 to 21, except line 3, which is `~~~ fenced`"
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches FR-099 --evidence-file <tmp>/evidence.txt"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr: "refused: Touches: FR-099 is not defined in the PRD\nrefused: Evidence: is 21 lines; at most 20\nrefused: Evidence: line 3 would open a code fence; drop it or put text before it\n"
+    effects:
+    - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-343.11:
+  ac: AC-343.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders --title '   ' --source 'a reader'"
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source '  '"
+    - "python ERROR new docs/prd/orders --title '``` A fenced title' --source 'a reader'"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: a title and a source are required\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: a title and a source are required\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: --title would open a code fence; drop it or put text before it\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-343.12:
+  ac: AC-343.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders --title '  ' --source 'a reader' --touches -,FR-003"
+    - "python ERROR new docs/prd/orders --title '``` x' --source 'a reader' --touches FR-099"
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --url ftp://example.com/x --touches FR-099"
+    note: "each run fails two checks; only the first in AC-343.7's order is printed"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: Touches: - cannot be combined with IDs\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: --title would open a code fence; drop it or put text before it\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: URL: must start with http:// or https:// and hold no white space\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-343.13:
+  ac: AC-343.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  known-failing: E-123
+  symptom: "the run is refused with `refused: Evidence: is 21 lines; at most 20` on stderr and exit 1"
+  input:
+    setup:
+    - N0
+    - "write <tmp>/evidence.txt with 21 lines: an empty line, then line <n> being `line <n>` for n from 2 to 21"
+    - "write <tmp>/blank.txt with three lines, each three spaces"
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --evidence-file <tmp>/evidence.txt"
+    - "python ERROR new docs/prd/orders --title 'A count is missing' --source 'a reader' --evidence-file <tmp>/blank.txt"
+    note: "the empty first line is dropped as the empty lines at a file's end are, so 20 Evidence lines are left; a file of white space alone gives no Evidence line"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001\n", stderr: ""}
+      run_2: {exit: 0, stdout: "E-002\n", stderr: ""}
+    effects:
+    - "after run_1, the line directly after E-001's `Classification: unclassified` line is `Evidence: line 2`, followed by the 19 lines `  line 3` to `  line 21` (two spaces each), then `Diagnosis: -`"
+    - "after run_2, the line directly after E-002's `Classification: unclassified` line is `Diagnosis: -`, and E-002 holds no line that starts with `Evidence:`"
+    errors: []
+    leaks: none
+
+T-343.14:
+  ac: AC-343.8
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  known-failing: E-124
+  symptom: "stderr starts with `prd_error: internal error: FileNotFoundError`"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches -,FR-003 --evidence-file <tmp>/missing.txt"
+    note: "<tmp>/missing.txt does not exist; the --touches value would also be refused, but the Evidence file's read comes first"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --evidence-file <tmp>/missing.txt: cannot be read\n"
+    effects:
+    - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-344.1:
+  ac: AC-344.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR list docs/prd/orders"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001 proposed code bug FR-003 The importer stops at row 1000\nE-002 unclassified FR-006 A monthly report printed no total\nE-003 resolved code bug FR-004 An import printed no count\nE-004 confirmed environment - The staging deploy timed out\n"
+        stderr: ""
+    effects:
+    - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-344.2:
+  ac: AC-344.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR list docs/prd/orders --open"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001 proposed code bug FR-003 The importer stops at row 1000\nE-002 unclassified FR-006 A monthly report printed no total\nE-004 confirmed environment - The staging deploy timed out\n"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-344.3:
+  ac: AC-344.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR list docs/prd/orders"
+    note: "the base ledger holds only its placeholder line"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-344.4:
+  ac: AC-344.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, "delete errors.md"]
+    runs:
+    - "python ERROR list docs/prd/orders"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects:
+    - "after run_1, errors.md does not exist"
+    errors: []
+    leaks: none
+
+T-345.1:
+  ac: AC-345.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR propose docs/prd/orders E-001 --class 'spec gap' --diagnosis '  the importer reads   at most 1000 rows '"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001 proposed spec gap\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md is files.errors_proposed with its line 5 replaced by `Classification: spec gap` and the line `Diagnosis: the importer reads at most 1000 rows` inserted directly after its line 6 (`Touches: FR-003`), every other byte as it was"
+    errors: []
+    leaks: none
+
+T-345.2:
+  ac: AC-345.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the report skips the last line' --touches FR-005,FR-006"
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the report skips the last line' --touches FR-006"
+    - "python ERROR propose docs/prd/orders E-001 --class 'spec gap' --diagnosis 'the report skips its last line'"
+    note: "run_2 inserts a Touches: line in an entry that has none, run_3 replaces it, and run_4, with no --touches, leaves it"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001\n", stderr: ""}
+      run_2: {exit: 0, stdout: "E-001 proposed code bug\n", stderr: ""}
+      run_3: {exit: 0, stdout: "E-001 proposed code bug\n", stderr: ""}
+      run_4: {exit: 0, stdout: "E-001 proposed spec gap\n", stderr: ""}
+    effects:
+    - "after run_2, the lines of errors.md (str.splitlines()) are exactly: `# Error ledger`, an empty line, `### E-001 A report line is missing`, `Detected: <today>, a reader`, `Classification: code bug`, `Touches: FR-005, FR-006`, `Diagnosis: the report skips the last line`, `Resolution: -` and `Recurrence of: -`"
+    - "after run_4, the lines of errors.md are exactly: `# Error ledger`, an empty line, `### E-001 A report line is missing`, `Detected: <today>, a reader`, `Classification: spec gap`, `Touches: FR-006`, `Diagnosis: the report skips its last line`, `Resolution: -` and `Recurrence of: -`"
+    errors: []
+    leaks: none
+
+T-345.3:
+  ac: AC-345.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR propose docs/prd/orders E-002 --class 'code bug' --diagnosis 'the total line is never written' --recurrence E-001"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-002 proposed code bug\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md is the text step XM wrote with its line 12 replaced by `Classification: code bug`, the line `Diagnosis: the total line is never written` inserted directly after its line 13 (`Touches: FR-006`), and its line 15 replaced by `Recurrence of: E-001`, every other byte as it was"
+    errors: []
+    leaks: none
+
+T-345.4:
+  ac: AC-345.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR propose docs/prd/orders E-001 --class code-bug --diagnosis 'the importer reads at most 1000 rows'"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got 'code-bug'\n"
+    effects:
+    - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-345.5:
+  ac: AC-345.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis '   '"
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis '~~~ the fence'"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: a diagnosis is required\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: --diagnosis would open a code fence; drop it or put text before it\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-345.6:
+  ac: AC-345.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR propose docs/prd/orders E-004 --class 'code bug' --diagnosis 'the runner stops'"
+    - "python ERROR propose docs/prd/orders E-003 --class 'code bug' --diagnosis 'the count is never printed'"
+    - "python ERROR propose docs/prd/orders E-009 --class 'code bug' --diagnosis 'the count is never printed'"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: E-004 is confirmed; its class is settled\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: E-003 is resolved\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: E-009 is not an entry\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-345.7:
+  ac: AC-345.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the importer reads at most 1000 rows' --recurrence E-009"
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the importer reads at most 1000 rows' --touches FR-099"
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the importer reads at most 1000 rows' --touches -,FR-003"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: Recurrence of: E-009 is not an entry\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: Touches: FR-099 is not defined in the PRD\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: Touches: - cannot be combined with IDs\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-345.8:
+  ac: AC-345.8
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR propose docs/prd/orders E-009 --class code-bug --diagnosis 'the count is never printed'"
+    - "python ERROR propose docs/prd/orders E-009 --class 'code bug' --diagnosis '  '"
+    - "python ERROR propose docs/prd/orders E-004 --class 'code bug' --diagnosis 'the runner stops' --recurrence E-009 --touches FR-099"
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the importer reads at most 1000 rows' --recurrence E-009 --touches FR-099"
+    note: "each run fails more than one check; only the first in AC-345.8's order is printed"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got 'code-bug'\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: a diagnosis is required\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: E-004 is confirmed; its class is settled\n"}
+      run_4: {exit: 1, stdout: "", stderr: "refused: Recurrence of: E-009 is not an entry\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-346.1:
+  ac: AC-346.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-001 --reply '  Yes,   it is a code bug. '"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001 confirmed code bug\n", stderr: ""}
+    effects:
+    - 'after run_1, errors.md is files.errors_proposed with the line `Confirmed: <today>, "Yes, it is a code bug."` inserted directly after its line 5 (`Classification: code bug`), every other byte as it was'
+    errors: []
+    leaks: none
+
+T-346.2:
+  ac: AC-346.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-001 --reply 'No, it is a spec gap.' --class 'spec gap'"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001 confirmed spec gap\n", stderr: ""}
+    effects:
+    - 'after run_1, errors.md is files.errors_proposed with its line 5 replaced by `Classification: spec gap` and the line `Confirmed: <today>, "No, it is a spec gap."` inserted directly after it, every other byte as it was'
+    errors: []
+    leaks: none
+
+T-346.3:
+  ac: AC-346.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-001 --reply 'Yes.' --class unclassified"
+    - "python ERROR confirm docs/prd/orders E-001 --reply 'Yes.' --class code-bug"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got 'unclassified'\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got 'code-bug'\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-346.4:
+  ac: AC-346.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-001 --reply '  '"
+    - "python ERROR confirm docs/prd/orders E-001 --reply '``` yes'"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: the reply is empty\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: --reply would open a code fence; drop it or put text before it\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-346.5:
+  ac: AC-346.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-002 --reply 'Yes.'"
+    - "python ERROR confirm docs/prd/orders E-003 --reply 'Yes.'"
+    - "python ERROR confirm docs/prd/orders E-004 --reply 'Yes.'"
+    - "python ERROR confirm docs/prd/orders E-009 --reply 'Yes.'"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: E-002 is unclassified; propose a class first\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: E-003 is resolved\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: E-004 is already confirmed\n"}
+      run_4: {exit: 1, stdout: "", stderr: "refused: E-009 is not an entry\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-346.6:
+  ac: AC-346.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-009 --reply '  '"
+    - "python ERROR confirm docs/prd/orders E-009 --reply 'Yes.' --class code-bug"
+    - "python ERROR confirm docs/prd/orders E-004 --reply '``` yes'"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: the reply is empty\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got 'code-bug'\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: --reply would open a code fence; drop it or put text before it\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-347.1:
+  ac: AC-347.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --run 20261111T090000Z-all --version 1.0.0"
+    note: "no deploy run log exists; resolve reads none"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-004 resolved environment\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md is the text step XM wrote with its line 30 replaced by `Resolution: -, PRD 1.0.0, run 20261111T090000Z-all`, every other byte as it was"
+    errors: []
+    leaks: none
+
+T-347.2:
+  ac: AC-347.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --not-a-defect 'the runner was down' --version 1.0.0"
+    - "python ERROR resolve docs/prd/orders E-004 --not-a-defect 'the runner was down' --run 20261111T090000Z-all"
+    - "python ERROR resolve docs/prd/orders E-004 --not-a-defect 'the runner was down' --t T-003.1"
+    - "python ERROR resolve docs/prd/orders E-004 --not-a-defect '   '"
+    - "python ERROR resolve docs/prd/orders E-004 --not-a-defect '``` down'"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: --not-a-defect stands alone\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: --not-a-defect stands alone\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_error: --not-a-defect stands alone\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_error: say why it is not a defect\n"}
+      run_5: {exit: 1, stdout: "", stderr: "refused: --not-a-defect would open a code fence; drop it or put text before it\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-347.3:
+  ac: AC-347.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004"
+    - "python ERROR resolve docs/prd/orders E-009 --run 20261111T090000Z-all --version 1.0"
+    - "python ERROR resolve docs/prd/orders E-004 --run 20261111T090000Z-all --t T003.1 --version 1.0.0"
+    - "python ERROR resolve docs/prd/orders E-004 --run 20261111T090000Z-all --version 1.0.0 --commit abcdef1"
+    - "python ERROR resolve docs/prd/orders E-009 --version 1.0.0 --commit abcdef1"
+    - "python ERROR resolve docs/prd/orders E-004 --t T-003.1 --version 1.0.0"
+    - "python ERROR resolve docs/prd/orders E-004 --t T-003.1 --version 1.0.0 --commit ABCDEF1"
+    note: "T-003.1 has a test case with level integration; E-009 names no entry, and the usage error still comes first"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z; got ''\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z; got '1.0'\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_error: not a T-id: 'T003.1'\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_error: --run takes a run id and no commit\n"}
+      run_5: {exit: 2, stdout: "", stderr: "prd_error: a fix needs a T-id, its level and a commit\n"}
+      run_6: {exit: 2, stdout: "", stderr: "prd_error: a fix needs a T-id, its level and a commit\n"}
+      run_7: {exit: 2, stdout: "", stderr: "prd_error: commit must be 7 to 40 lowercase hex digits; got 'ABCDEF1'\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-347.4:
+  ac: AC-347.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM, "in test-cases/import.yaml, delete the line `  level: integration` that directly follows the line `  ac: AC-003.1`"]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --t T-009.1 --version 1.0.0 --commit abcdef1"
+    - "python ERROR resolve docs/prd/orders E-004 --t T-003.1 --version 1.0.0 --commit abcdef1"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: T-009.1 has no test case\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: T-003.1 has no level in its test case\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-347.5:
+  ac: AC-347.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-009 --not-a-defect 'the file was empty'"
+    - "python ERROR resolve docs/prd/orders E-003 --not-a-defect 'the file was empty'"
+    - "python ERROR resolve docs/prd/orders E-001 --t T-003.1 --version 1.0.0 --commit abcdef1"
+    - "python ERROR resolve docs/prd/orders E-002 --run 20261111T090000Z-all --version 1.0.0"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: E-009 is not an entry\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: E-003 is already resolved\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: E-001 is not confirmed\n"}
+      run_4: {exit: 1, stdout: "", stderr: "refused: E-002 is not confirmed\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-347.6:
+  ac: AC-347.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  known-failing: E-125
+  symptom: "stderr is `prd_error: --run takes a run id and no commit`"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0"
+    note: "run_1 gives no --commit, so its message names the malformed run id; T-347.3 covers --run with --commit"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: --run takes one run id with no white space and no comma; got 'a,b'\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-347.7:
+  ac: AC-347.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  known-failing: E-122
+  symptom: "the run is refused with `refused: foo has no test case` on stderr and exit 1"
+  input:
+    setup: [N0, XM]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --t foo --version 1.0.0 --commit abcdef1"
+    - "python ERROR resolve docs/prd/orders E-004 --t T-009.1 --commit abcdef1"
+    note: "foo is no T-id and has no test case; T-009.1 has no test case and no --version is given: the usage errors come before the test case is looked up"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: not a T-id: 'foo'\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z; got ''\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-348.1:
+  ac: AC-348.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, NE2]
+    runs:
+    - "python ERROR propose docs/prd/orders E-001 --class 'code bug' --diagnosis 'the importer prints <name> on stderr'"
+    note: "the Diagnosis line the write would add, line 7, holds a bare angle-bracket name, a placeholder finding"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr: "refused: the entry would fail lint: errors.md:7: placeholder: placeholder '<name>' in prose; if this is literal text, put it in backticks\nhint: put quoted output in backticks\n"
+    effects:
+    - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-348.2:
+  ac: AC-348.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, "delete errors.md"]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'The importer stops' --source 'the log of <name>'"
+    note: "the Detected: line, line 4 of the file the write would create, holds a placeholder finding"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr: "refused: the entry would fail lint: errors.md:4: placeholder: placeholder '<name>' in prose; if this is literal text, put it in backticks\nhint: put quoted output in backticks\n"
+    effects:
+    - "after run_1, errors.md does not exist"
+    errors: []
+    leaks: none
+
+T-348.3:
+  ac: AC-348.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XL]
+    runs:
+    - "python ERROR confirm docs/prd/orders E-001 --reply 'Yes.'"
+    note: "the placeholder finding of line 7 was there before the write; the write only moves it to line 8"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-001 confirmed code bug\n", stderr: ""}
+    effects:
+    - 'after run_1, errors.md is the text step XL wrote with the line `Confirmed: <today>, "Yes."` inserted directly after its line 5 (`Classification: code bug`), every other byte as it was'
+    errors: []
+    leaks: none
+
+T-349.1:
+  ac: AC-349.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "write errors.md with lines 1 and 2 and lines 10 to 31 of the text step XM wrote, line 10 written as `### E-005 A monthly report printed no total`; commit `renumber`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "E-001 is gone, and E-002's entry now carries the ID E-005 with the same title"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: deleted\nerrors.md: E-002: renumbered to E-005\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.2:
+  ac: AC-349.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "write errors.md with these lines of the text step XM wrote, in this order: 1 to 9, 17 to 24, 10 to 16, 25 to 31; commit `move`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "E-003 now stands before E-002"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-003: moved before E-002\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.3:
+  ac: AC-349.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "in errors.md the line `Detected: 2026-11-05, a reader of the October report` becomes `Detected: 2026-11-05, a reader of the report`; commit `edit`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-002: Detected: changed\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.4:
+  ac: AC-349.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - 'in errors.md the line `Classification: environment` becomes `Classification: standard` and the line `Confirmed: 2026-11-09, "Yes, the runner."` becomes `Confirmed: 2026-11-09, "Yes."`; commit `edit`'
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-004: Classification: changed after Confirmed:\nerrors.md: E-004: Confirmed: changed\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.5:
+  ac: AC-349.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - "commit `base`"
+    - "run `git switch -q -c side`; write <tmp>/notes.txt with the one line `notes`; commit `side`; run `git switch -q -`"
+    - "in errors.md the line `Detected: 2026-11-05, a reader of the October report` becomes `Detected: 2026-11-05, a reader of the report`; commit `main`; run `git tag start`"
+    - "run `git merge -q --no-ff -m merge side`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the range holds the commit `side` and the merge; only the merge's comparison with its second parent, `side`, shows the change"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-002: Detected: changed\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.6:
+  ac: AC-349.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [X0, NE2, XK, XW, XN]
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "a Confirmed: line filled in and an entry added are no findings"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.7:
+  ac: AC-349.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XK
+    - "in errors.md the line `Detected: 2026-11-05, a reader of the October report` becomes `Detected: 2026-11-05, a reader of the report`; commit `edit 1`"
+    - "in errors.md the line `Detected: 2026-11-05, a reader of the report` becomes `Detected: 2026-11-06, a reader of the report`; commit `edit 2`"
+    - "write <tmp>/src/importer.py with the one line `x = 1`; commit `Fix the importer` and `Refs: E-002`; run `git tag code`"
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD 1.1.0, fixed in <start7>`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "two commits each change E-002's Detected:, and its finding is printed once; the write findings come first, then the code commit's, then the resolution's"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: "errors.md: E-002: Detected: changed\nerrors.md: E-002: commit <code8> changes code and cites E-002, which was not confirmed at that commit\nerrors.md: E-001: PRD 1.1.0 is above the PRD version 1.0.0\n"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.8:
+  ac: AC-349.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [X0, NE1, XK]
+    runs:
+    - "python ERROR check docs/prd/orders start"
+    - "python ERROR check docs/prd/orders start...HEAD"
+    - "python ERROR check docs/prd/orders start..nosuch"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: bad range start: expected <base>..<head>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: bad range start...HEAD: expected <base>..<head>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_error: bad range start..nosuch: nosuch is not a commit\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.9:
+  ac: AC-349.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: not a defect: the row limit is documented`; delete prd.md; commit `resolve`"
+    - "write prd.md with the text at the key `docs/prd/orders/prd.md` of fixture status-next/base, with no commit"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the working tree's PRD folder loads; the one at HEAD has no prd.md"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_single_line_starts: "prd_error: cannot load the PRD at <HEAD7>: "
+    effects: []
+    errors: []
+    leaks: none
+
+T-350.1:
+  ac: AC-350.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XK
+    - "write <tmp>/src/importer.py with the one line `x = 1`; commit `Fix the importer` and `Refs: FR-003, E-001, E-002, E-009`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "E-001 is confirmed, E-002 is unclassified, and E-009 is no entry"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: "errors.md: E-002: commit <HEAD8> changes code and cites E-002, which was not confirmed at that commit\nerrors.md: E-009: commit <HEAD8> changes code and cites E-009, which was not confirmed at that commit\n"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-350.2:
+  ac: AC-350.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XK
+    - "in errors.md the line `Touches: FR-006` becomes `Touches: FR-006, FR-007`; commit `touch E-002` and `Refs: E-002`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.1:
+  ac: AC-351.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - "in errors.md the line `Resolution: not a defect: the file was empty` becomes `Resolution: closed by hand`"
+    - XK
+    - XN
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "E-003's line is none of the five forms, but it is the same at start and at HEAD"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.2:
+  ac: AC-351.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "in errors.md line 7, `Resolution: -`, becomes `Resolution: not a defect: the limit is documented`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "E-001 is proposed: it holds no Confirmed: line"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: resolved without Confirmed:\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.3:
+  ac: AC-351.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD 1.1.0, fixed in 0000000`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "T-003.1 has a test case and is cited by tests/test_orders.py; the PRD is at 1.0.0; 0000000 names no commit"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: PRD 1.1.0 is above the PRD version 1.0.0\nerrors.md: E-001: commit 0000000 is not an ancestor of HEAD\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.4:
+  ac: AC-351.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - "in <tmp>/tests/test_orders.py the line `# @prd T-003.1` becomes `# @prd T-003.1 known-failing E-001`"
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD 0.9.0, fixed in <start7>`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the test file tags T-003.1 known-failing on E-001; 0.9.0 is below 1.0.0 and has no section 14 row; the commit is an ancestor; the working tree equals HEAD"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: T-003.1 is still known-failing on E-001\nerrors.md: E-001: PRD 0.9.0 has no changelog row\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.5:
+  ac: AC-351.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - NT2
+    - "in test-cases/import.yaml, insert the line `  known-failing: E-001` directly after the line `  ac: AC-003.1`"
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD 1.0.0, fixed in <start7>`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "no test file cites T-003.1, and its test case is known-failing on E-001; the working tree equals HEAD"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: T-003.1 is cited by no test\nerrors.md: E-001: T-003.1 is still known-failing on E-001\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.6:
+  ac: AC-351.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVA
+    - NR3
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T090000Z-all`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "Detected: names no run; the run's log passed step 1 on staging and stopped at the human step 2 on production, so its plan's environment production is not finished"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: run 20261111T090000Z-all did not finish production\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.7:
+  ac: AC-351.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVB
+    - NR1
+    - NR3
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T090000Z-all`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "Detected: names the run 20261110T090000Z-all, which failed at step 1 on staging; the run 20261111T090000Z-all finished staging"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.8:
+  ac: AC-351.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVC
+    - NR3
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T090000Z-all`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "Detected: names the run 20261109T090000Z-all, which has no log"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: the failed run 20261109T090000Z-all named in Detected: has no log in <tmp>/.git/prd-toolkit/deploys\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.9:
+  ac: AC-351.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  known-failing: E-121
+  symptom: "stdout is `errors.md: E-001: T-003.1 is cited by no test` and the exit is 1"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD 1.0.0, fixed in <start7>`; commit `resolve`"
+    - "delete <tmp>/tests/test_orders.py, with no commit"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "at HEAD, tests/test_orders.py cites T-003.1 and tags it known-failing on no entry; only the working tree has lost the file"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-352.1:
+  ac: AC-352.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: ["create the empty folder <tmp>/empty"]
+    runs:
+    - "python ERROR list <tmp>/empty"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: <tmp>/empty: no prd.md\n"}
+    effects:
+    - "after run_1, <tmp>/empty is still empty"
+    errors: []
+    leaks: none
+
+T-352.2:
+  ac: AC-352.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0]
+    runs:
+    - "python ERROR new docs/prd/orders"
+    - "python ERROR frob docs/prd/orders"
+    - "python ERROR --help"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr_last_line: "prd_error.py new: error: the following arguments are required: --title, --source"
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr_contains: "invalid choice: 'frob'"
+      run_3:
+        exit: 0
+        stdout_contains: "usage: prd_error.py"
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-352.3:
+  ac: AC-352.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XU]
+    runs:
+    - env: {LC_ALL: C, LANG: C, PYTHONUTF8: "0", PYTHONCOERCECLOCALE: "0"}
+      command: "python ERROR list docs/prd/orders"
+    note: "the title holds a letter outside ASCII; the locale is C with no UTF-8 coercion"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001 unclassified - Le total du café manque\n"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none

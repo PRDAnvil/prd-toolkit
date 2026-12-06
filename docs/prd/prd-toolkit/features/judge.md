@@ -5,7 +5,7 @@
 `prd judge <prd_dir> <T-id> <output file>` grades the built output of one judged test case (a case whose `expect` has `rubric:`). It gets the grades from a model grader: headless `claude -p`, or the `grader:` command of the area's pack. It checks every quote the grader gives against the output, scores each run, compares the median score with the case's threshold, and records every run. The test that calls it asserts its exit code and grades nothing itself. Its modules are `prd-toolkit/scripts/prd_judge.py` and `prd-toolkit/scripts/prdlint/judge.py`. The launcher runs it as `prd judge`, and install vendors it into `.prd-toolkit/`.
 
 ### FR-373 Print a judged case's verdict
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_judge.py:68 @51d1cd73
 Flow: 1. read the arguments → 2. load the PRD folder → 3. judge the case (FR-374 to FR-383) → 4. print the verdict line and, on a fail, the failed items → 5. exit 0 or 1
 Acceptance (EARS):
@@ -21,7 +21,7 @@ Tests: T-373.1 [integration], T-373.2 [integration], T-373.3 [integration], T-37
 Traces: cli:prd_judge
 
 ### FR-374 Score each run with the quote check
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/judge.py:103 @51d1cd73
 Flow: 1. one grading gives each rubric item pass or fail and a quote → 2. a pass counts only when its quote is in the output → 3. score = counted ÷ items → 4. median of the run scores against the threshold
 Acceptance (EARS):
@@ -35,7 +35,7 @@ Tests: T-374.1 [integration], T-374.2 [integration], T-374.3 [integration], T-37
 Traces: cli:prd_judge
 
 ### FR-375 Grade the number of runs asked for
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/judge.py:285 @51d1cd73
 Acceptance (EARS):
 - AC-375.1 When `--runs N` is given, the judge command shall grade the output N times, whatever the case's `runs:` says.
@@ -60,10 +60,10 @@ Acceptance (EARS):
 - AC-376.8 The judge command shall write each grader call's stdin as UTF-8, for the default grader and a pack's `grader:` command alike, and read its stdout and stderr as UTF-8, each byte that is not UTF-8 read as U+FFFD, and shall run each call with the judge command's own environment, unchanged.
 Errors: -
 Tests: T-376.1 [integration], T-376.2 [integration], T-376.3 [integration], T-376.4 [integration], T-376.5 [integration], T-376.6 [integration], T-376.7 [integration], T-376.8 [integration], T-376.9 [integration]  (test-cases/judge.yaml)
-Traces: cli:prd_judge; setting PRD_JUDGE_CLAUDE (contracts/config.yaml); E-122
+Traces: cli:prd_judge; setting PRD_JUDGE_CLAUDE (contracts/config.yaml); E-129
 
 ### FR-377 Read each grader answer
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/judge.py:153 @51d1cd73
 Flow: 1. parse stdout as JSON → 2. find the answer (a bare object, structured_output, or result) → 3. match each entry to a rubric item → 4. a bad answer gets one more call → 5. a second bad answer ends the case
 Acceptance (EARS):
@@ -96,10 +96,10 @@ Acceptance (EARS):
 - AC-378.5 The judge command shall take the grader timeout, in seconds, from the setting `PRD_JUDGE_TIMEOUT`, and shall use 600 when the setting is unset, empty, or not a whole number of at least 1.
 Errors: -
 Tests: T-378.1 [integration], T-378.2 [integration], T-378.3 [integration], T-378.4 [integration], T-378.5 [integration], T-378.6 [integration], T-378.7 [integration]  (test-cases/judge.yaml)
-Traces: cli:prd_judge; setting PRD_JUDGE_TIMEOUT (contracts/config.yaml); E-121; E-123
+Traces: cli:prd_judge; setting PRD_JUDGE_TIMEOUT (contracts/config.yaml); E-128; E-130
 
 ### FR-379 Refuse a case that cannot be judged
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/judge.py:234 @51d1cd73
 Acceptance (EARS):
 - AC-379.1 If no test case of the PRD folder has the T-id, the judge command shall refuse it with the message `no test case <T-id> in <PRD folder>/test-cases/` and the hint `check the T-id`.
@@ -114,7 +114,7 @@ Tests: T-379.1 [integration], T-379.2 [integration], T-379.3 [integration], T-37
 Traces: cli:prd_judge; lint-testcases FR-157 (the same checks, at lint)
 
 ### FR-380 Refuse an output file it cannot read
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/judge.py:289 @51d1cd73
 Acceptance (EARS):
 - AC-380.1 If the output file cannot be read, the judge command shall print `prd_judge: cannot judge <T-id>: output file <path>: <reason>` and `prd_judge: hint: build the output first, then judge it` to stderr, call no grader, and exit 2. `<path>` is the path as the argument gives it, and `<reason>` is the operating system's message, such as `No such file or directory` or `Is a directory`.
@@ -124,7 +124,7 @@ Tests: T-380.1 [integration], T-380.2 [integration]  (test-cases/judge.yaml)
 Traces: cli:prd_judge
 
 ### FR-381 Refuse a folder it cannot load
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prd_judge.py:47 @51d1cd73
 Acceptance (EARS):
 - AC-381.1 If the folder argument holds no file named exactly `prd.md`, the judge command shall print `prd_judge: <the folder's absolute path>: no prd.md` to stderr, call no grader, and exit 2.
@@ -135,7 +135,7 @@ Tests: T-381.1 [integration], T-381.2 [integration], T-381.3 [integration]  (tes
 Traces: cli:prd_judge
 
 ### FR-382 Use the area's pack grader
-Status: live (since 20.1.0)
+Status: live (since 20.2.0)
 Source: prd-toolkit/scripts/prdlint/judge.py:268 @51d1cd73
 Flow: 1. the area is the test-cases file's name → 2. its pack: Target:, else §1 Pack:, else the service pack → 3. with `grader:`, that command grades each run; without one, the default grader does
 Acceptance (EARS):
@@ -171,4 +171,4 @@ Acceptance (EARS):
 - AC-383.4 If the case ends with exit 2, the judge command shall write no record.
 Errors: -
 Tests: T-383.1 [integration], T-383.2 [integration], T-383.3 [integration], T-383.4 [integration], T-383.5 [integration], T-383.6 [integration], T-383.7 [integration]  (test-cases/judge.yaml)
-Traces: cli:prd_judge; hooks-install FR-100 (`.prd-judge/` in .gitignore); E-122
+Traces: cli:prd_judge; hooks-install FR-100 (`.prd-judge/` in .gitignore); E-129
