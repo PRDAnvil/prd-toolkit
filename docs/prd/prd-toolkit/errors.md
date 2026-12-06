@@ -1878,3 +1878,18 @@ Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/t
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-146 With PRD_LINKS_TIMEOUT=0, links check sometimes does not end within 120 s when git clone hangs
+Detected: 2026-12-06, failing test T-433.5 (adoption suite of links, round 4)
+Classification: unclassified
+Touches: FR-433
+Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted links tests, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ (first of three runs, none concurrent):
+    FAILED tests/prd/test_links_git.py::test_timeout_zero_or_below[LU+LD+LS+LL+LG+_url_row]
+    1 failed, 153 passed, 2 xfailed in 184.36s
+    with PRD_LINKS_TIMEOUT=0 the run 'LINKS check DASH' did not end within 120 s (the git wrapper of step LG sleeps 300 s on clone)
+    the next two runs of the same command: 153 passed, 3 xfailed (T-433.5 ended at once with timed out after 0 s, the E-145 symptom)
+  AC-433.3 expects: with a value of 0 or below, a limit of 60 s, and the run ends after about 60 s with timed out after 60 s
+Diagnosis: -
+Resolution: -
+Recurrence of: -
