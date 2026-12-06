@@ -1829,3 +1829,16 @@ Explanation: I ran the toolkit's site-docs checks after writing the links area i
 Diagnosis: reproduced at b7b77fe5: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with `coverage: prd_lint.links_findings: covered by no entry`, seven `coverage: prd_links.<key>: covered by no entry` lines (invocation, arguments, output, record, cache, git_environment, exit_codes) and `coverage: setting <NAME>: no text` for PRD_LINKS_TIMEOUT, PRD_LINKS_TODAY and XDG_CACHE_HOME. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the links extraction (b7b77fe5) added the `prd_links` item and `prd_lint.links_findings` to contracts/cli.yaml and three settings to contracts/config.yaml; the help catalogue's `links` entry (prd-toolkit/references/help/commands.yaml) has `covers: []`, the `lint` entry does not cover `prd_lint.links_findings`, and its `settings` mapping holds none of the three names. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: -
 Recurrence of: E-138
+
+### E-143 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
+Detected: 2026-12-06, failing test T-433.5 (adoption suite of links)
+Classification: unclassified
+Touches: FR-433
+Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ --tb=line -rfEX: 2 failed, 151 passed, 2 xfailed
+    T-433.5: fail: with PRD_LINKS_TIMEOUT=0 stdout was
+      upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 0 s)
+    AC-433.3 expects ... git clone timed out after 60 s (a value that is not a number above 0 means 60)
+Diagnosis: -
+Resolution: -
+Recurrence of: -
