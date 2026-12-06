@@ -1724,6 +1724,7 @@ Recurrence of: -
 ### E-134 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I1)
 Classification: spec gap
+Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I1), reproduced on a toy repo:
     Lines placed in ## Why of a brief:
@@ -1740,6 +1741,7 @@ Recurrence of: -
 ### E-135 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I2)
 Classification: code bug
+Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
 Touches: FR-357
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I2):
     <svg><image title="a>b" href="https://evil.example/x.png"/></svg>
@@ -1753,6 +1755,7 @@ Recurrence of: -
 ### E-136 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I3)
 Classification: spec gap
+Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I3). Each passes check and render:
     <svg><style>@import "https://evil.example/x.css";</style></svg>
@@ -1767,6 +1770,7 @@ Recurrence of: -
 ### E-137 A figure with no label passes prd brief check, then render stops with an internal error
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I4)
 Classification: spec gap
+Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
 Touches: FR-354, FR-356, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I4):
     A brief whose figure has id, sql, as-of and value but no label gives check exit 0,
@@ -1780,6 +1784,7 @@ Recurrence of: -
 ### E-138 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I5)
 Classification: invalid requirement
+Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
 Touches: FR-361
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I5):
     render: python3 ${PACK}/render.py under a pack root such as .../My Projects/repo/.prd-toolkit/packs/x
@@ -1793,6 +1798,7 @@ Recurrence of: -
 ### E-139 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I6)
 Classification: invalid requirement
+Confirmed: 2026-12-06, "Confirm all six; E-139: match the page text"
 Touches: FR-363
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I6):
     The page text "You type greet and a name" (source: You type `greet` and a name) came back unanchored from collect.
