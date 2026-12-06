@@ -564,7 +564,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
 | FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
-| FR-368 | The brief command line | approved | features/briefs.md |  |
+| FR-368 | The brief command line | verified | features/briefs.md |  |
 
 ## 12. Assumptions index
 

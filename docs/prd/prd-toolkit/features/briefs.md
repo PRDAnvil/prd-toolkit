@@ -46,7 +46,7 @@ Words used below:
 ## Requirements
 
 ### FR-368 The brief command line
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_brief.py:49 @51858afb
 Acceptance (EARS):
 - AC-368.1 If `prd_brief.py` is run with no subcommand, or with one that is not `scope`, `check`, `render` or
