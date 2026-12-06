@@ -1627,3 +1627,25 @@ Explanation: I ran the tester guard on its own, in a throwaway copy of the repos
 Diagnosis: Reproduced once against the guard alone, in a scratch clone of 7a3211a: a hook input for `prd-toolkit:prd-tester` with a Read of `<base>/<project>/<session id>/tasks/b1.output`, its `session_id` and `scratchpad_dir` `<base>/s/<n>/scratchpad` (this session's layout) exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; the same Read with `scratchpad_dir` `<base>/<project>/<session id>/scratchpad` (beside `tasks`) exits 0, and with no `scratchpad_dir` exits 0 (AC-331.3). Root cause: this Claude Code session keeps its scratchpad at `<tmp>/claude-<uid>/s/<n>/scratchpad` and its background output at `<tmp>/claude-<uid>/<project>/<session id>/tasks/`, so the scratchpad's parent holds no `tasks` folder, and FR-331 allows the Read only from the `tasks` folder beside a named scratchpad. AC-331.1: "whose resolved parent is the folder `tasks` beside the scratchpad (in the scratchpad's parent, a folder and no symbolic link)". AC-331.4: "or if the hook input names a scratchpad, the guard shall refuse such a Read with read." The guard does what both say; FR-331's Edge cases already note that the guard "does not pin where Claude Code keeps" the `<session id>/tasks` folder, but only for a session with no scratchpad. The tester's rule 7 in skills/testing-from-prds/SKILL.md says "the guard lets you read only an `<id>.output` file there", a Read AC-331.4 refuses in this layout. Same symptom as resolved E-032, another cause: E-032 (no `scratchpad_dir`) is fixed by AC-331.3, and that fix holds.
 Resolution: -
 Recurrence of: -
+
+### E-128 prd error replay appends a file path to a One test command that takes a test selector, and counts a run of no tests as a pass
+Detected: 2026-12-06, user report (/prd-toolkit:prd-error), issue #118
+Classification: unclassified
+Touches: FR-075, FR-076
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/118
+Evidence: Issue PRDAnvil/prd-toolkit#118, from an XCTest project (Incise, vendored 0.8.30):
+    prd error replay docs/prd/incise E-001
+    E-001: T-005.6 passes on 94965a2…^; 94965a2… did not turn it green
+    prd-error-exit=1
+  The fix is real: un-marked, T-005.6 crashes the test host before the fix and passes after it.
+  The replay ran the level's One test command with the cited file's path appended:
+    scripts/test.sh integration InciseIntegrationTests/DataConvertTests.swift
+  The harness reads its second argument as an XCTest selector (<Class>[/<test>]), so a path selects nothing:
+    Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+    ** TEST SUCCEEDED **
+  Exit 0 on both <sha>^ and <sha> reads as passes before, did not turn green.
+  Every build-gate entry of that project (E-001 to E-006, E-008 to E-010) is refused the same way.
+  Related: #116 (the tester guard reads the same selector as a path).
+Diagnosis: -
+Resolution: -
+Recurrence of: -
