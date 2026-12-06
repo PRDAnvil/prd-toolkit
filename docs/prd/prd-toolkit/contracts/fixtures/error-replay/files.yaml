@@ -205,7 +205,7 @@ one_py: |
 
 # tools/byname.py: runs tests/<argument>.py with the interpreter that runs it, and exits with that file's
 # status; an argument that names no such file selects no test, and it exits 0, as a harness whose argument is
-# a test name does when it is given a path (E-128).
+# a test name does when it is given a path (E-139).
 byname_py: |
   import subprocess
   import sys

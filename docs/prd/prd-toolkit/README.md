@@ -5,7 +5,7 @@ This folder is the living PRD for **prd-toolkit**: the requirements that say wha
 step with the code. The code implements this PRD, and a change in behaviour starts here, not in
 the code. It is maintained with prd-toolkit, a Claude Code plugin (see [../README.md](../README.md) to set it up).
 
-Version 20.2.0 · Approved · Owner: Ivan Histand · Updated 2026-12-06
+Version 20.3.0 · Approved · Owner: Ivan Histand · Updated 2026-12-06
 
 ## What this PRD covers
 
@@ -23,6 +23,7 @@ Version 20.2.0 · Approved · Owner: Ivan Histand · Updated 2026-12-06
 | commands | adopted | [features/commands.md](features/commands.md) |
 | context-notes | adopted | [features/context-notes.md](features/context-notes.md) |
 | context | adopted | [features/context.md](features/context.md) |
+| deploy | adopted | [features/deploy.md](features/deploy.md) |
 | edit-hook | adopted | [features/edit-hook.md](features/edit-hook.md) |
 | error-reopen | adopted | [features/error-reopen.md](features/error-reopen.md) |
 | error-replay | adopted | [features/error-replay.md](features/error-replay.md) |
@@ -32,6 +33,7 @@ Version 20.2.0 · Approved · Owner: Ivan Histand · Updated 2026-12-06
 | hook-shims | adopted | [features/hook-shims.md](features/hook-shims.md) |
 | hooks-install | adopted | [features/hooks-install.md](features/hooks-install.md) |
 | inbox-cards | adopted | [features/inbox-cards.md](features/inbox-cards.md) |
+| judge | adopted | [features/judge.md](features/judge.md) |
 | launcher | adopted | [features/launcher.md](features/launcher.md) |
 | lint-cli | adopted | [features/lint-cli.md](features/lint-cli.md) |
 | lint-contracts | adopted | [features/lint-contracts.md](features/lint-contracts.md) |

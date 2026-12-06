@@ -22,3 +22,13 @@ settings:
     default: 120
     environments: {local: unset, production: unset}
     owner: "Ivan Histand (2026-11-22); the seconds a section 7 custom type's validator may run; tests set it to 1 for a run (T-182.5); unset or not an integer means 120 (FR-182)"
+  PRD_JUDGE_CLAUDE:
+    type: string
+    default: unset
+    environments: {local: unset, production: unset}
+    owner: "Ivan Histand (2026-12-05); tests set it to a stub grader; unset or empty means claude (FR-376)"
+  PRD_JUDGE_TIMEOUT:
+    type: integer
+    default: 600
+    environments: {local: unset, production: unset}
+    owner: "Ivan Histand (2026-12-05); the seconds a grader call may run; tests set it to 2 for a run (T-378.5); unset, empty or not a whole number of at least 1 means 600 (FR-378)"

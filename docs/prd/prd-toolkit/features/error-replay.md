@@ -635,8 +635,8 @@ is named `test_x`, a file `tests/.hidden` keeps the name `.hidden`, and a file w
 name → AC-353.2; two cited files with the same name in two folders give their runs the same argument →
 AC-353.2; a red run passes its test id as it was given, whatever the argument form → AC-077.1; the replay
 cannot tell a run that selects no test from one that passes, so a One test command that exits 0 when its
-argument selects no test leaves a real fix unproven (E-128): the harness, not the replay, must exit other
+argument selects no test leaves a real fix unproven (E-139): the harness, not the replay, must exit other
 than 0 then → AC-076.3; the cell of a level with no One test command changes nothing → AC-353.1; the
 finding belongs to the rule `runbook-tests`, so the rule count stays the same → AC-353.3
 Tests: T-353.1 [integration], T-353.2 [integration], T-353.3 [integration], T-353.4 [integration]  (test-cases/error-replay.yaml)
-Traces: UJ-07; cli:prd_error; cli:prd_lint; testing.md Levels; E-128
+Traces: UJ-07; cli:prd_error; cli:prd_lint; testing.md Levels; E-139
