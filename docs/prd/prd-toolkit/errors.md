@@ -1898,3 +1898,19 @@ Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted li
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-147 A record's Status fault is refused as line 1, not the line it is on
+Detected: 2026-12-06, adoption dry run of links (T-452.3)
+Classification: unclassified
+Touches: FR-452
+Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
+    T-452.3 passed as written: setup LU, LD, LS, LL, LC, then line 4 of REC becomes `Status: paused`;
+    LINKS changeset log REC x printed on stderr, exit 1:
+      refused: REC is not a record this script wrote: line 1: status 'paused' is outside the grammar
+    T-463.3 passed: lint reports the same fault at the line it is on:
+      changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar
+  The owner's answer in the links dry run (2026-12-06): the refusal should name line 4, the line the fault is on.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
