@@ -153,7 +153,7 @@ Flow: 1. an entry is resolved, with a T-id by `/prd-toolkit:prd-build --fixes`, 
       → 2. `prd error replay <prd_dir> <E-id>` runs the entry's test on `<sha>^` and on `<sha>`
       → 3. it prints that the test fails on `<sha>^` and passes on `<sha>`, a skip and its reason, or each
       finding → 4. `prd error check <prd_dir> <base>..<head>` reads the red run, as it reads the other forms
-Traces: FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-322
+Traces: FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-322, FR-353
 
 ### FR-075 The One test column of the Levels table
 Status: verified
@@ -187,7 +187,7 @@ Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:179 @b2c27988
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:208 @c61c9404
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
       tree of `<sha>^`, its test roots replaced by the proof commit's → 4. run each file on the tree of
@@ -197,8 +197,8 @@ Acceptance (EARS):
   with a T-id, whose level is a row of the Levels table with Gate `build` and a One test command, and whose
   `<sha>` names one commit that has a parent, the error command shall take as the cited files each file
   under a test root, in the proof commit's tree, whose text cites the T-id, and shall make one run per
-  cited file, in the sorted order of their paths, with the file's path from the repository root as its one
-  argument, on the tree of `<sha>^` and then on the tree of `<sha>`, each tree in a clone with every
+  cited file, in the sorted order of their paths, with the argument AC-353.2 gives the file (its path from
+  the repository root, unless the level's argument form is `name`) as its one argument, on the tree of `<sha>^` and then on the tree of `<sha>`, each tree in a clone with every
   test root replaced, whole, by that root of the proof commit's tree and every other path as the
   commit holds it.
 - AC-076.2 When at least one cited file fails on `<sha>^` and every cited file passes on `<sha>`, the error
@@ -605,3 +605,38 @@ fix as none of the four forms it knows, so a repository re-vendors before its le
 AC-081.2; the replay leaves nothing behind, as FR-079 says of every run → AC-079.1, AC-079.2
 Tests: T-322.1 [integration], T-322.2 [integration], T-322.3 [integration], T-322.4 [integration], T-322.5 [integration], T-322.6 [integration], T-322.7 [integration], T-322.8 [integration], T-322.9 [integration], T-322.10 [integration], T-322.11 [integration], T-322.12 [integration], T-322.13 [integration], T-322.14 [integration], T-322.15 [integration], T-322.16 [integration], T-322.17 [integration], T-322.18 [integration], T-322.19 [integration], T-322.20 [integration], T-322.21 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error; cli:prd_help
+
+### FR-353 Name the argument a One test command takes
+Status: verified
+Source: prd-toolkit/scripts/prdlint/model.py:995 @9e7a1a5e
+Flow: 1. load testing.md → 2. find the Levels table's optional `One test argument` column by its header
+      name, as `One test` and `Timeout` are found → 3. read each level's cell as its argument form, `path`
+      or `name` → 4. a run of a cited file gives the One test command the file's path or its name → 5. lint
+      reports a cell that is neither
+Acceptance (EARS):
+- AC-353.1 Where the Levels table of `testing.md` has a column whose header, the white space around it and
+  its backticks removed, is `One test argument` in any letter case, the error command shall take as a
+  level's argument form its cell in that column, the white space around it and its backticks removed, in
+  lowercase, when that is `path` or `name`; and a level whose cell is empty or holds anything else, or any
+  level of a Levels table with no such column, shall have the argument form `path`.
+- AC-353.2 When a level's argument form is `name`, the error command shall give each run of a cited file
+  (AC-076.1) the file's name as its one argument: the last part of the file's path from the repository
+  root, after its last `/`, without the last `.` of that part and the text after it when that `.` is not
+  the part's first character; and when the form is `path`, the file's path from the repository root.
+- AC-353.3 If a level's One test argument cell, the white space around it and its backticks removed, is not
+  empty and is not `path` or `name` in any letter case, the lint command shall report `runbook-tests` at
+  that level's row in `testing.md` with `level '<level>': One test argument '<cell>' is not path or name`,
+  where `<cell>` is the cell with the white space around it removed.
+Errors: -
+Edge cases: `name` fits a One test command that selects a test by its class or test name, such as an
+XCTest harness whose argument is `<Class>` and whose test files are named after their classes; `path`, the
+default, keeps every Levels table without the column as it was → AC-353.1; a file `tests/a.b/test_x.py`
+is named `test_x`, a file `tests/.hidden` keeps the name `.hidden`, and a file with no `.` keeps its whole
+name → AC-353.2; two cited files with the same name in two folders give their runs the same argument →
+AC-353.2; a red run passes its test id as it was given, whatever the argument form → AC-077.1; the replay
+cannot tell a run that selects no test from one that passes, so a One test command that exits 0 when its
+argument selects no test leaves a real fix unproven (E-139): the harness, not the replay, must exit other
+than 0 then → AC-076.3; the cell of a level with no One test command changes nothing → AC-353.1; the
+finding belongs to the rule `runbook-tests`, so the rule count stays the same → AC-353.3
+Tests: T-353.1 [integration], T-353.2 [integration], T-353.3 [integration], T-353.4 [integration]  (test-cases/error-replay.yaml)
+Traces: UJ-07; cli:prd_error; cli:prd_lint; testing.md Levels; E-139

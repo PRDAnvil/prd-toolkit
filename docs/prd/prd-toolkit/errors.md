@@ -1778,7 +1778,44 @@ Diagnosis: reproduced at 587731a: `uv run --directory prd-toolkit pytest -q -n a
 Resolution: T-341.4 [integration], PRD 20.2.1, fixed in 10dd6db8
 Recurrence of: E-126
 
-### E-139 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
+### E-139 prd error replay appends a file path to a One test command that takes a test selector, and counts a run of no tests as a pass
+Detected: 2026-12-06, user report (/prd-toolkit:prd-error), issue #118
+Classification: invalid requirement
+Confirmed: 2026-12-06, "Confirm the class (form)"
+Touches: FR-075, FR-076
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/118
+Evidence: Issue PRDAnvil/prd-toolkit#118, from an XCTest project (Incise, vendored 0.8.30):
+    prd error replay docs/prd/incise E-001
+    E-001: T-005.6 passes on 94965a2…^; 94965a2… did not turn it green
+    prd-error-exit=1
+  The fix is real: un-marked, T-005.6 crashes the test host before the fix and passes after it.
+  The replay ran the level's One test command with the cited file's path appended:
+    scripts/test.sh integration InciseIntegrationTests/DataConvertTests.swift
+  The harness reads its second argument as an XCTest selector (<Class>[/<test>]), so a path selects nothing:
+    Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+    ** TEST SUCCEEDED **
+  Exit 0 on both <sha>^ and <sha> reads as passes before, did not turn green.
+  Every build-gate entry of that project (E-001 to E-006, E-008 to E-010) is refused the same way.
+  Related: #116 (the tester guard reads the same selector as a path).
+Explanation: What was run: in Incise, an XCTest app on toolkit 0.8.30, the replay of a fix that is real (E-008: its test fails before the fix and passes after it), then the command the replay runs, by hand, once with the test file's path and once with the test class's name. What it printed: the replay refused the fix, saying the test passes before it. With the file path, the project's test script ran 0 tests and reported success; with the class name it ran all 83. What the PRD says: the replay runs the level's One test command with the cited file's path appended, and a run that exits 0 passes. The code does exactly that, so this is not a code bug; the requirement is wrong for any runner that names a test by its class or its name rather than by its file (XCTest, and the filter flags of several other runners): the replay can then never prove a fix, and nine fixed Incise entries stay open. Do you want the One test cell to say how one test is named, the way a standards row already says how its command takes files (a second backticked span such as `test: name`, meaning the file name without its extension, with `path` the default so every existing PRD runs as today)? Or do you want the replay to keep appending the path, and each project to make its One test command accept one? The first makes it an invalid requirement fixed in the PRD and the replay; the second makes it not a defect for the toolkit.
+Diagnosis: Root cause: AC-076.1 makes one run per cited file "with the file's path from the repository root as its one argument", and the area's definition of a run says "A run that exits 0 **passes**"; `_runs` in prdlint/errorreplay.py does both (`_execute(command + [arg], ...)`, line 436, `arg` from `_cited_files`). A One test command whose argument is a test selector selects nothing from a path and exits 0, so AC-076.3 prints `passes on <sha>^` for a real fix. Runs, in Incise (vendored 0.8.30) on 2026-12-05/06: `prd error replay docs/prd/incise E-008` printed `E-008: T-007.5 passes on c16b673...^; c16b673... did not turn it green` (exit 1), though the suite and the full run passed T-007.5 after the fix and it failed as known-failing before it; `scripts/test.sh integration InciseIntegrationTests/DataConvertTests.swift` printed `Executed 0 tests, with 0 failures` and `** TEST SUCCEEDED **` (exit 0); `scripts/test.sh integration DataConvertTests` printed `Executed 83 tests, with 0 failures` (exit 0). The One test command is read from the working tree's testing.md (`one_test_command(prd, level)`, errorreplay.py:528), so a cell that names its argument form also replays the old fixes. Precedent: E-074 (FR-264) gave a standards row a files mode in a second backticked span of its cell. Related: #116, the tester guard reads the same selector as a path.
+Resolution: T-353.1 [integration], PRD 20.2.0, fixed in 9e7a1a5e
+Recurrence of: -
+
+### E-140 A --fixes build cannot clear a non-unit regression case: the suite reports its un-marked test as fail: unexpected pass while the case keeps known-failing:, and the build removes that line only after a pass
+Detected: 2026-12-06, build error-replay FR-076,FR-353 --fixes E-139
+Classification: unclassified
+Evidence: build error-replay FR-076,FR-353 --fixes E-139 (prd-toolkit 0.8.30 skills), 2026-12-06:
+  write round with Un-mark: T-353.1 (known-failing E-139): the tester wrote T-353.1 unmarked (commit 41408c98).
+  running-a-build.md step 5 removes a regression case's known-failing: line only once its suite RESULTS line is pass.
+  suite round 1 RESULTS: T-353.1: fail: unexpected pass: the run exited 0 with stdout `E-001: T-006.1 fails on <fix>^ and passes on <fix>`, so the E-139 symptom ... did not show. The test has no strict marker, so the harness reported PASSED.
+  testing-from-prds SKILL.md gives `fail: unexpected pass` only for a strict marker; the suite still judged the unmarked test by the case's known-failing: line.
+  suite round 2 (Misread: with the ac/expect quote): the tester re-added xfail(strict=True) and the tag `@prd T-353.1 known-failing E-139`, then reported T-353.1: fail: unexpected pass (XPASS(strict)).
+  so the case keeps known-failing: until a pass, and the suite never reports pass while the case keeps it: the third round would stop the build.
+  the owner chose to remove the case's known-failing: and symptom: lines (4a3c507d) on the round-1 evidence; a Rewrite: round then reported T-353.1: pass.
+Diagnosis: -
+
+### E-141 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
 Detected: 2026-12-05, build briefs FR-353 to FR-367, FR-003, FR-033, FR-035, FR-037, FR-069, FR-098, FR-119, FR-120, FR-272, FR-281, FR-305, FR-318, FR-341
 Classification: code bug
 Confirmed: 2026-12-06, "Confirm the class (form)"
@@ -1797,14 +1834,14 @@ Evidence: Step 7 full run of the unit Levels command `uv run --directory prd-too
   1 failed in 45.57s
   The test cites no T-id. The toolkit PRD's text has held `@import` since 7aa9b30d (approve 21.0.0): features/briefs.md:294 (AC-362.3) and test-cases/briefs.yaml:1346 (T-362.3 page_lacks); the test renders that PRD. The builders of rounds 3, 4 and 5 saw the same failure before and after their changes.
 Explanation: We ran the test that publishes the toolkit's own PRD as a page and checks that the page fetches nothing from outside. It fails with `@import`, the CSS instruction that pulls in another stylesheet. On the page, though, every `@import` is ordinary text: the toolkit PRD now talks about @import in its briefs requirement and in this very entry, and the page shows those words as text, which loads nothing. None of the page's three style blocks holds one. The test's own rule is that the page loads nothing, and the page keeps it. The test is what is wrong: it looks for `@import` anywhere on the page, where for its sibling check on `url(` it already looks only in the stylesheet. So this is a code bug in code no adopted area covers (publish is not started), and the faulty code is the test's check, not the publisher. It is not a spec gap or an invalid requirement, because no PRD line governs publish yet, and it is not a defect of the page, because the page fetches nothing.
-Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right. Recorded as E-121 on the briefs branch, renumbered E-133 when the branch merged main, which had taken E-121, and renumbered E-139 when it merged main again, which had taken E-133; its fix commit 4910b9c and its resolve commit c022ce1 cite E-121.
+Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right. Recorded as E-121 on the briefs branch, renumbered E-133 when the branch merged main, which had taken E-121, renumbered E-139 when it merged main again, which had taken E-133, and renumbered E-141 when it merged main a third time, which had taken E-139 and E-140; its fix commit 4910b9c and its resolve commit c022ce1 cite E-121.
 Resolution: fixed in 4910b9c20312ea76634323afe1b6d5eba323a188, red run prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real [unit]
 Recurrence of: -
 
-### E-140 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
+### E-142 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I1)
 Classification: spec gap
-Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-147: match the page text"
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I1), reproduced on a toy repo:
     Lines placed in ## Why of a brief:
@@ -1818,10 +1855,10 @@ Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py
 Resolution: -
 Recurrence of: -
 
-### E-141 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
+### E-143 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I2)
 Classification: code bug
-Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-147: match the page text"
 Touches: FR-357
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I2):
     <svg><image title="a>b" href="https://evil.example/x.png"/></svg>
@@ -1832,10 +1869,10 @@ Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py
 Resolution: -
 Recurrence of: -
 
-### E-142 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
+### E-144 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I3)
 Classification: spec gap
-Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-147: match the page text"
 Touches: FR-357, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I3). Each passes check and render:
     <svg><style>@import "https://evil.example/x.css";</style></svg>
@@ -1847,10 +1884,10 @@ Diagnosis: reproduced: probes on toy repos from `evals/scaffolds/brief_repo.py <
 Resolution: -
 Recurrence of: -
 
-### E-143 A figure with no label passes prd brief check, then render stops with an internal error
+### E-145 A figure with no label passes prd brief check, then render stops with an internal error
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I4)
 Classification: spec gap
-Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-147: match the page text"
 Touches: FR-354, FR-356, FR-362
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I4):
     A brief whose figure has id, sql, as-of and value but no label gives check exit 0,
@@ -1861,10 +1898,10 @@ Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py
 Resolution: -
 Recurrence of: -
 
-### E-144 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
+### E-146 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I5)
 Classification: invalid requirement
-Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-147: match the page text"
 Touches: FR-361
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I5):
     render: python3 ${PACK}/render.py under a pack root such as .../My Projects/repo/.prd-toolkit/packs/x
@@ -1875,10 +1912,10 @@ Diagnosis: reproduced: a probe, two toy repos from `evals/scaffolds/brief_repo.p
 Resolution: -
 Recurrence of: -
 
-### E-145 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
+### E-147 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
 Detected: 2026-12-06, final whole-branch review of the briefs branch (I6)
 Classification: invalid requirement
-Confirmed: 2026-12-06, "Confirm all six; E-145: match the page text"
+Confirmed: 2026-12-06, "Confirm all six; E-147: match the page text"
 Touches: FR-363
 Evidence: Final whole-branch review of the briefs branch (final-review.md, I6):
     The page text "You type greet and a name" (source: You type `greet` and a name) came back unanchored from collect.

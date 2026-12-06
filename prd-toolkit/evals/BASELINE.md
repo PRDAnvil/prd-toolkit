@@ -2,7 +2,7 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
-## 0.8.32: the briefing-requesters cases
+## 0.8.33: the briefing-requesters cases
 
 Recorded 2026-12-06 on `docs/prd-toolkit-briefs-spec`, model `sonnet`, Claude Code 2.1.337, one run per case,
 `--ablation none`, from a clean copy of the plugin (`git archive HEAD prd-toolkit`, HEAD `cd00bb2`) with the cases
