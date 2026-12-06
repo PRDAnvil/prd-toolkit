@@ -2174,7 +2174,7 @@ T-459.2:
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [LU, LD, LS, LL, "DASH/notes.md becomes the five lines ``Reads `orders/orders.amount`.``, ``Path `orders/refunds.py` is code.``, ```` ``` ````, `` `orders/refunds.id` ``, ```` ``` ````", "write DASH/errors.md's end with the extra line ``See `orders/refunds.id`.``"]
+    setup: [LU, LD, LS, LL, "DASH/notes.md becomes the five lines ``Reads `orders/orders.amount`.``, ``Path `orders/refunds.py` is code.``, ```` ``` ````, `` `orders/refunds.id` ``, ```` ``` ````", "append the line ``See `orders/refunds.id`.`` to DASH/errors.md"]
     cwd: DOWN
     runs: ["LINKS sync DASH orders"]
   expect:
