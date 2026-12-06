@@ -11,12 +11,15 @@ RESOLUTION = "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
 LINT_RUN = "python LINT docs/prd/orders"
 
 
-@given("R0", "RNM", "RT", "RF", "RE", resolution=RESOLUTION)
+@given("R0", "RNM", "RT", "RF", "RE", resolution="T-006.1 [integration], PRD 1.0.0, fixed in <fix>")
 def test_replay_runs_one_test_by_name(case):
     """@prd T-353.1"""
-    res = case.run(REPLAY)
-    case.expect(res, exit=0, stdout="E-001: T-006.1 fails on <fix>^ and passes on <fix>\n", stderr="")
-    assert_left_as_it_was(res)
+    # cwd <tmp>/repo; run_1: python ERROR replay docs/prd/orders E-001
+    run_1 = case.run("python ERROR replay docs/prd/orders E-001", cwd=case.repo)
+    # each_run: exit 0, the whole stdout, an empty stderr
+    case.expect(run_1, exit=0, stdout="E-001: T-006.1 fails on <fix>^ and passes on <fix>\n", stderr="")
+    # effects: LEFT_AS_IT_WAS for run_1
+    assert_left_as_it_was(run_1)
 
 
 @given("R0", "RNU", "RT", "RF", "RE", resolution=RESOLUTION)
