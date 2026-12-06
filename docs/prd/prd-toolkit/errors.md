@@ -1805,6 +1805,7 @@ Recurrence of: -
 ### E-140 A --fixes build cannot clear a non-unit regression case: the suite reports its un-marked test as fail: unexpected pass while the case keeps known-failing:, and the build removes that line only after a pass
 Detected: 2026-12-06, build error-replay FR-076,FR-353 --fixes E-139
 Classification: code bug
+Confirmed: 2026-12-06, "Confirm the class (form)"
 Evidence: build error-replay FR-076,FR-353 --fixes E-139 (prd-toolkit 0.8.30 skills), 2026-12-06:
   write round with Un-mark: T-353.1 (known-failing E-139): the tester wrote T-353.1 unmarked (commit 41408c98).
   running-a-build.md step 5 removes a regression case's known-failing: line only once its suite RESULTS line is pass.
