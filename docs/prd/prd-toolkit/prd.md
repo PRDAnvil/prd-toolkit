@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 20.1.1
+version: 20.2.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -222,7 +222,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
-| FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
+| FR-076 | Replay an entry resolved with a T-id | approved | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
 | FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
@@ -499,6 +499,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | approved | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
+| FR-353 | Name the argument a One test command takes | approved | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
@@ -587,3 +588,4 @@ None.
 | 20.0.0 | 2026-12-02 | prd-toolkit/CS-001 amendment: AC-341.1 reports `no entry for '<word>'` only for an entry that is not internal, since an internal entry names a piece nobody types (`hook shims`, `edit hook`, `eval scaffolds`, `site docs`) and AC-341.4 could never otherwise hold; FR-341 gains that edge case and T-341.1 adds the internal entry `deep part`, which gives no finding; major because a finding AC-341.1 required is no longer printed; dry run T-341.1, 0 open questions, 0 dismissed by quote | FR-341, AC-341.1, T-341.1 |
 | 20.1.0 | 2026-12-05 | errors area adopted; suite T-343.1 to T-352.3 pass (60), T-343.13 known-failing E-123, T-343.14 known-failing E-124, T-347.6 known-failing E-125, T-347.7 known-failing E-122, T-351.9 known-failing E-121; dry run T-343.2, T-343.6, T-343.9, T-344.4, T-345.8, T-346.6, T-347.1, T-347.6, T-348.3, T-349.8, T-351.7, T-352.3, 0 open questions | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, AC-343.1, AC-343.2, AC-343.3, AC-343.4, AC-343.5, AC-343.6, AC-343.7, AC-343.8, AC-344.1, AC-344.2, AC-344.3, AC-345.1, AC-345.2, AC-345.3, AC-345.4, AC-345.5, AC-345.6, AC-345.7, AC-345.8, AC-346.1, AC-346.2, AC-346.3, AC-346.4, AC-346.5, AC-347.1, AC-347.2, AC-347.3, AC-347.4, AC-347.5, AC-348.1, AC-348.2, AC-349.1, AC-349.2, AC-349.3, AC-349.4, AC-349.5, AC-349.6, AC-349.7, AC-350.1, AC-350.2, AC-351.1, AC-351.2, AC-351.3, AC-351.4, AC-352.1, AC-352.2, AC-352.3, T-343.1, T-343.2, T-343.3, T-343.4, T-343.5, T-343.6, T-343.7, T-343.8, T-343.9, T-343.10, T-343.11, T-343.12, T-343.13, T-343.14, T-344.1, T-344.2, T-344.3, T-344.4, T-345.1, T-345.2, T-345.3, T-345.4, T-345.5, T-345.6, T-345.7, T-345.8, T-346.1, T-346.2, T-346.3, T-346.4, T-346.5, T-346.6, T-347.1, T-347.2, T-347.3, T-347.4, T-347.5, T-347.6, T-347.7, T-348.1, T-348.2, T-348.3, T-349.1, T-349.2, T-349.3, T-349.4, T-349.5, T-349.6, T-349.7, T-349.8, T-349.9, T-350.1, T-350.2, T-351.1, T-351.2, T-351.3, T-351.4, T-351.5, T-351.6, T-351.7, T-351.8, T-351.9, T-352.1, T-352.2, T-352.3 |
 | 20.1.1 | 2026-12-05 | regression test for E-126; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
+| 20.2.0 | 2026-12-06 | invalid requirement E-128 (error-replay): a Levels table may name the argument of a One test command in an optional One test argument column, path (the default, as before) or name (the cited file's name without its extension), so the replay can prove a fix where the One test command selects a test by its class or name; lint reports a form that is neither; dry run T-353.1, T-353.2, T-353.3, T-353.4, 0 open questions, 0 dismissed by quote (1 gap fixed: how an error-replay symptom is checked; T-353.1 dry-run again) | UJ-07, FR-076, FR-353, AC-076.1, AC-353.1, AC-353.2, AC-353.3, T-353.1, T-353.2, T-353.3, T-353.4 |

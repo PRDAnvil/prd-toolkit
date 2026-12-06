@@ -3799,3 +3799,122 @@ T-322.21:
     effects: []
     errors: []
     leaks: none
+
+T-353.1:
+  ac: AC-353.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  known-failing: E-128
+  symptom: "exits 1, and stdout is `E-001: T-006.1 passes on <fix>^; <fix> did not turn it green`"
+  input:
+    setup: [R0, RNM, RT, RF, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "RNM gives integration the One test command `python3 tools/byname.py` and the argument form name, so the one cited file, tests/test_total.py, is run as `python3 tools/byname.py test_total`, which runs it; it fails on <fix>^, whose src/calc.py holds the bug, and passes on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-353.2:
+  ac: AC-353.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RNU, RT, RF, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "RNU writes the column's header as `ONE TEST ARGUMENT` and integration's cell as `NAME`, each in backticks: the header and the form are found in any letter case, and the backticks are removed, so the run is `python3 tools/byname.py test_total`"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-353.3:
+  ac: AC-353.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RNP, RT, RF, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "RNP leaves integration's One test argument cell empty, so its form is path: each run is `python3 tools/byname.py tests/test_total.py`, which selects no test and exits 0 on both trees"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 passes on <fix>^; <fix> did not turn it green\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-353.4:
+  ac: AC-353.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RNB]
+    cwd: "<tmp>/repo"
+    runs:
+    - python LINT docs/prd/orders
+    note: "RNB gives integration the One test argument cell `stem`, which is neither path nor name; the other levels' argument cells are empty"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_lines_in_this_relative_order:
+        - "docs/prd/orders/testing.md:8: runbook-tests: level 'integration': One test argument 'stem' is not path or name"
+      relations:
+      - "run_1's stdout holds no line that contains `: runbook-tests: ` other than the line listed above"
+    effects: []
+    errors: []
+    leaks: none
