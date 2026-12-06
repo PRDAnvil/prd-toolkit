@@ -104,6 +104,35 @@ def malformed_one_test(cell: str) -> bool:
     return bool(cell.strip()) and simple_command(cell) is None
 
 
+_ARGUMENT_FORMS = ("path", "name")
+
+
+def _argument_cell(cell: str) -> str:
+    """A One test argument cell, the white space around it and its backticks removed (AC-353.1, AC-353.3)."""
+    return cell.strip().replace("`", "").strip()
+
+
+def argument_form(prd: Prd, level: str) -> str:
+    """A level's argument form (AC-353.1): its One test argument cell in lowercase when that is path or name, else
+    path, as for every level of a Levels table with no such column."""
+    form = _argument_cell(prd.testing.one_test_args.get(level, "")).lower()
+    return form if form in _ARGUMENT_FORMS else "path"
+
+
+def malformed_one_test_argument(cell: str) -> bool:
+    """A One test argument cell lint reports (AC-353.3): not empty, and not path or name in any letter case."""
+    text = _argument_cell(cell)
+    return bool(text) and text.lower() not in _ARGUMENT_FORMS
+
+
+def file_name(path: str) -> str:
+    """A cited file's name (AC-353.2): the last part of its path, without its last `.` and what follows when that `.`
+    is not the part's first character."""
+    part = path.rsplit("/", 1)[-1]
+    dot = part.rfind(".")
+    return part[:dot] if dot > 0 else part
+
+
 def _timeout(prd: Prd, level: str, given: int | None) -> int:
     """The --timeout value, else the level's Timeout cell when it holds a whole number of at least 1, else 600 s."""
     if given is not None:
@@ -422,13 +451,16 @@ def _quiet_cleanup(fn) -> None:
 
 
 def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str], arguments: list[str],
-          timeout: int, proof: str | None, roots: list[str]) -> None:
-    """Every run on <sha>^, then every run on <sha>, each in its own clone; then the findings (AC-078.8)."""
+          timeout: int, proof: str | None, roots: list[str], form: str = "path") -> None:
+    """Every run on <sha>^, then every run on <sha>, each in its own clone; then the findings (AC-078.8). Each run of a
+    cited file takes the argument its level's form gives it (AC-353.2); a finding names the file by its path."""
     before = _parent(repo_root, commit)
     trees = _Clones(repo_root)
+    shown: dict[int, str] = {}  # the index of a run in rep.runs -> the file or test id its finding names
     try:
         for when, rev in (("before", before), ("after", commit)):
-            for arg in arguments:
+            for item in arguments:
+                arg = file_name(item) if form == "name" else item
                 wt = trees.add(rev)
                 try:
                     if proof is not None:
@@ -436,11 +468,12 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
                     code, seconds, timed_out, cannot_start = _execute(command + [arg], wt, timeout)
                 finally:
                     _quiet_cleanup(lambda: trees.drop(wt))
+                shown[len(rep.runs)] = item
                 rep.runs.append(Run(rev, when, arg, code, seconds, timed_out, cannot_start))
     finally:
         _quiet_cleanup(trees.close)
     first = [r for r in rep.runs if r.when == "before"]
-    then = [r for r in rep.runs if r.when == "after"]
+    then = [(i, r) for i, r in enumerate(rep.runs) if r.when == "after"]
     out = []
     for r in first:
         if r.timed_out:
@@ -449,13 +482,13 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
             out.append(f"{rep.entry}: {command[0]} cannot start on {sha}^")
     if all(r.passed for r in first):
         out.append(f"{rep.entry}: {rep.subject} passes on {sha}^; {sha} did not turn it green")
-    for r in then:
+    for i, r in then:
         if r.timed_out:
             out.append(f"{rep.entry}: timed out after {timeout} s on {sha}")
         elif r.cannot_start:
             out.append(f"{rep.entry}: {command[0]} cannot start on {sha}")
         elif r.failed:
-            out.append(f"{rep.entry}: {rep.subject} fails on {sha}: {r.argument}")
+            out.append(f"{rep.entry}: {rep.subject} fails on {sha}: {shown.get(i, r.argument)}")
     rep.findings = out
     rep.outcome = "findings" if out else "holds"
 
@@ -533,7 +566,7 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
     if commit is None:
         rep.findings = [f"{eid}: {sha} {why}"]
         return rep
-    proof, roots, arguments = None, [], [subject]
+    proof, roots, arguments, form = None, [], [subject], "path"  # a red run passes its test id as given
     if fix:
         roots = replay_roots(prd)
         resolving = _resolving_commit(prd, repo_root, eid, line)
@@ -542,7 +575,8 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
             return rep
         proof = _proof_commit(prd, repo_root, commit, resolving, roots, subject, eid)
         arguments = _cited_files(repo_root, proof, roots, subject)
-    _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots)
+        form = argument_form(prd, level)  # FR-353
+    _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots, form)
     return rep
 
 

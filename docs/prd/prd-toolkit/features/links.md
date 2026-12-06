@@ -3,7 +3,7 @@
 # links: linked PRDs, their snapshots, checks and change-set records
 
 ### FR-432 Report every outcome as an exit code and one stderr line
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prd_links.py:88 @24731a57
   prd-toolkit/scripts/prd_links.py:146 @24731a57
 Acceptance (EARS):
@@ -47,7 +47,7 @@ Tests: T-433.1 [integration], T-433.2 [integration], T-433.3 [integration], T-43
 Traces: cli:prd_links; PRD_LINKS_TIMEOUT (contracts/config.yaml)
 
 ### FR-434 Read a Location cell
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:120 @24731a57
 Acceptance (EARS):
 - AC-434.1 When a Location's backticked text starts with `<scheme>://` (a letter, then letters, digits, `+`, `.` or
@@ -65,7 +65,7 @@ Tests: T-434.1 [integration], T-434.2 [integration], T-434.3 [integration]  (tes
 Traces: cli:prd_links
 
 ### FR-435 Find the PRD at a path location
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:271 @24731a57
   prd-toolkit/scripts/prdlint/links.py:100 @24731a57
 Acceptance (EARS):
@@ -86,7 +86,7 @@ Tests: T-435.1 [integration], T-435.2 [integration], T-435.3 [integration], T-43
 Traces: cli:prd_links
 
 ### FR-436 Read a URL location through the cache
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:142 @24731a57
   prd-toolkit/scripts/prdlint/links.py:136 @24731a57
 Acceptance (EARS):
@@ -106,7 +106,7 @@ Tests: T-436.1 [integration], T-436.2 [integration], T-436.3 [integration], T-43
 Traces: cli:prd_links; XDG_CACHE_HOME (contracts/config.yaml)
 
 ### FR-437 Read the other repository at its default branch
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:187 @24731a57
   prd-toolkit/scripts/prdlint/links.py:208 @24731a57
 Acceptance (EARS):
@@ -120,7 +120,7 @@ Tests: T-437.1 [integration], T-437.2 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
 ### FR-438 Add a link to a repository on disk
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:361 @24731a57
   prd-toolkit/scripts/prdlint/links.py:310 @24731a57
 Acceptance (EARS):
@@ -140,7 +140,7 @@ Tests: T-438.1 [integration], T-438.2 [integration], T-438.3 [integration], T-43
 Traces: cli:prd_links
 
 ### FR-439 Add a link to a repository known by URL
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:392 @24731a57
 Acceptance (EARS):
 - AC-439.1 When `add` names a git URL location, the links command shall write only this PRD's Upstreams row and
@@ -154,7 +154,7 @@ Tests: T-439.1 [integration], T-439.2 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
 ### FR-440 Refuse a link that cannot be added
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:366 @24731a57
 Acceptance (EARS):
 - AC-440.1 If the location holds this PRD (its slug, or, for a path, this very folder), the links command shall
@@ -169,7 +169,7 @@ Tests: T-440.1 [integration], T-440.2 [integration], T-440.3 [integration]  (tes
 Traces: cli:prd_links
 
 ### FR-441 Sync the cited items of an upstream
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:415 @24731a57
   prd-toolkit/scripts/prdlint/links.py:333 @24731a57
 Acceptance (EARS):
@@ -190,7 +190,7 @@ Tests: T-441.1 [integration], T-441.2 [integration], T-441.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-442 Refuse a sync and write nothing
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:418 @24731a57
   prd-toolkit/scripts/prdlint/links.py:400 @24731a57
 Acceptance (EARS):
@@ -207,7 +207,7 @@ Tests: T-442.1 [integration], T-442.2 [integration], T-442.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-443 What a snapshot file holds
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/snapshot.py:258 @24731a57
   prd-toolkit/scripts/prdlint/snapshot.py:307 @24731a57
 Acceptance (EARS):
@@ -234,7 +234,7 @@ Tests: T-443.1 [integration], T-443.2 [integration], T-443.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-444 Check each upstream link
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:588 @24731a57
 Acceptance (EARS):
 - AC-444.1 When `check` runs, the links command shall read each Upstreams row's upstream at `--ref` (default: its
@@ -253,7 +253,7 @@ Tests: T-444.1 [integration], T-444.2 [integration], T-444.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-445 Check each consumer link
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:626 @24731a57
 Acceptance (EARS):
 - AC-445.1 When `check` runs, the links command shall read each Consumers row's consumer at its default branch,
@@ -268,7 +268,7 @@ Tests: T-445.1 [integration], T-445.2 [integration], T-445.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-446 Compare items by their canonical text
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/snapshot.py:238 @24731a57
   prd-toolkit/scripts/prdlint/links.py:564 @24731a57
 Acceptance (EARS):
@@ -286,7 +286,7 @@ Tests: T-446.1 [integration], T-446.2 [integration], T-446.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-447 Exit a check by drift, then by reach
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:492 @24731a57
   prd-toolkit/scripts/prdlint/links.py:650 @24731a57
 Acceptance (EARS):
@@ -302,7 +302,7 @@ Tests: T-447.1 [integration], T-447.2 [integration], T-447.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-448 Let an open change set's drift through in CI
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prd_links.py:126 @24731a57
   prd-toolkit/scripts/prdlint/links.py:499 @24731a57
   prd-toolkit/scripts/prdlint/links.py:530 @24731a57
@@ -323,7 +323,7 @@ Tests: T-448.1 [integration], T-448.2 [integration], T-448.3 [integration], T-44
 Traces: cli:prd_links; FR-399
 
 ### FR-449 List the consumers a working-tree change reaches
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/links.py:671 @24731a57
   prd-toolkit/scripts/prd_links.py:133 @24731a57
 Acceptance (EARS):
@@ -346,7 +346,7 @@ Tests: T-449.1 [integration], T-449.2 [integration], T-449.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-450 Number and write a change-set record
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:175 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:125 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:239 @24731a57
@@ -376,7 +376,7 @@ Tests: T-450.1 [integration], T-450.2 [integration], T-450.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-451 Refuse a change set that cannot be written
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:175 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:125 @24731a57
 Acceptance (EARS):
@@ -397,7 +397,7 @@ Tests: T-451.1 [integration], T-451.2 [integration], T-451.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-452 Load a record before changing it, and write it whole
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:252 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:297 @24731a57
 Acceptance (EARS):
@@ -417,7 +417,7 @@ Tests: T-452.1 [integration], T-452.2 [integration], T-452.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-453 Set a row's Branch, Version or IDs
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:341 @24731a57
 Acceptance (EARS):
 - AC-453.1 When `changeset set <record> <prd> branch=<b>` runs, the links command shall write `<b>` in the row's
@@ -435,7 +435,7 @@ Tests: T-453.1 [integration], T-453.2 [integration], T-453.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-454 Move a row's State
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:375 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:71 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:82 @24731a57
@@ -461,7 +461,7 @@ Tests: T-454.1 [integration], T-454.2 [integration], T-454.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-455 Approve a change set
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:395 @24731a57
 Acceptance (EARS):
 - AC-455.1 When `changeset approve <record> --reply R` runs on a proposed record, the links command shall add the
@@ -482,7 +482,7 @@ Tests: T-455.1 [integration], T-455.2 [integration], T-455.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-456 Stop, log and abandon a change set
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:423 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:434 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:454 @24731a57
@@ -502,7 +502,7 @@ Tests: T-456.1 [integration], T-456.2 [integration], T-456.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-457 Close a change set
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:441 @24731a57
 Acceptance (EARS):
 - AC-457.1 If a row's State is not exactly its Target, the links command shall refuse `close` with `<CS-id>: <prd> is <state>, not its target <target>`,
@@ -516,7 +516,7 @@ Tests: T-457.1 [integration], T-457.2 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
 ### FR-458 Keep free text on one line and today's date settable
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/changeset.py:48 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:36 @24731a57
 Acceptance (EARS):
@@ -532,7 +532,7 @@ Tests: T-458.1 [integration], T-458.2 [integration], T-458.3 [integration]  (tes
 Traces: cli:prd_links; PRD_LINKS_TODAY (contracts/config.yaml)
 
 ### FR-459 Collect a PRD's citations of upstream items
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/citations.py:45 @24731a57
 Acceptance (EARS):
 - AC-459.1 Where the PRD has links.md, the links command and lint shall read as a citation each test-case `target:`
@@ -564,12 +564,12 @@ Acceptance (EARS):
   checked for a name that is not a slug) and the AC-434.2 location message without its cell, each when it applies.
 - AC-460.4 While the PRD has no links.md, lint shall report no `links-format` finding.
 Errors: -
-Edge cases: a Consumers row's name is checked as an Upstreams row's is, the owner's answer to E-139 (2026-12-06) → AC-460.3
+Edge cases: a Consumers row's name is checked as an Upstreams row's is, the owner's answer to E-141 (2026-12-06) → AC-460.3
 Tests: T-460.1 [integration], T-460.2 [integration], T-460.3 [integration], T-460.4 [integration], T-460.5 [integration], T-460.6 [integration], T-460.7 [integration], T-460.8 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_lint
 
 ### FR-461 The upstream-refs lint rule
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/rules/links.py:90 @24731a57
 Acceptance (EARS):
 - AC-461.1 Where the PRD has links.md, lint shall report `<T-id>: target <target>: kind '<kind>' does not cross repositories`
@@ -585,7 +585,7 @@ Tests: T-461.1 [integration], T-461.2 [integration], T-461.3 [integration], T-46
 Traces: cli:prd_lint
 
 ### FR-462 The snapshot-cited lint rule
-Status: live (since 20.4.0)
+Status: live (since 20.5.0)
 Source: prd-toolkit/scripts/prdlint/rules/links.py:131 @24731a57
 Acceptance (EARS):
 - AC-462.1 Where the PRD has links.md, lint shall report `contracts/upstream/<f>/: no Upstreams row '<f>'` at
@@ -620,6 +620,6 @@ Acceptance (EARS):
   after the first for one ID across the records.
 - AC-463.6 While the PRD has no links.md, lint shall report no `change-sets` finding.
 Errors: -
-Edge cases: a row at `live in staging` whose Target is `live in production` is reported, as `close` refuses it, the owner's answer to E-140 (2026-12-06) → AC-463.4
+Edge cases: a row at `live in staging` whose Target is `live in production` is reported, as `close` refuses it, the owner's answer to E-142 (2026-12-06) → AC-463.4
 Tests: T-463.1 [integration], T-463.2 [integration], T-463.3 [integration], T-463.4 [integration], T-463.5 [integration], T-463.6 [integration], T-463.7 [integration], T-463.8 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_lint

@@ -203,6 +203,29 @@ one_py: |
 
   sys.exit(subprocess.run([sys.executable, sys.argv[1]]).returncode)
 
+# tools/byname.py: runs tests/<argument>.py with the interpreter that runs it, and exits with that file's
+# status; an argument that names no such file selects no test, and it exits 0, as a harness whose argument is
+# a test name does when it is given a path (E-139).
+byname_py: |
+  import subprocess
+  import sys
+  from pathlib import Path
+
+  test = Path("tests") / (sys.argv[1] + ".py")
+  sys.exit(subprocess.run([sys.executable, str(test)]).returncode if test.is_file() else 0)
+
+# Lines 5 to 11 of docs/prd/orders/testing.md with the One test argument column: integration runs
+# `python3 tools/byname.py` with the argument form name; the other levels keep their cells and have an empty
+# argument cell.
+levels_name: |
+  | Level | Harness command | Environment | Gate | One test | Timeout | One test argument |
+  |---|---|---|---|---|---|---|
+  | unit | `pytest tests/unit` | local | build |  |  |  |
+  | integration | `pytest tests/integration` | local | build | `python3 tools/byname.py` |  | name |
+  | judged | `pytest tests/judged` | local | build |  |  |  |
+  | slow | `pytest tests/slow` | local | build | `python3 tools/slow.py` | 2 |  |
+  | system | `pytest tests/system` | staging | deploy | `python3 tools/one.py` |  |  |
+
 # tools/slow.py: writes its process ID to the file ONE_STARTED names, when that is set, then sleeps 30 seconds
 # and exits 0, whatever it is given.
 slow_py: |

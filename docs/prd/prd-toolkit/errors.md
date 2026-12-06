@@ -1778,7 +1778,43 @@ Diagnosis: reproduced at 587731a: `uv run --directory prd-toolkit pytest -q -n a
 Resolution: T-341.4 [integration], PRD 20.2.1, fixed in 10dd6db8
 Recurrence of: E-126
 
-### E-139 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
+### E-139 prd error replay appends a file path to a One test command that takes a test selector, and counts a run of no tests as a pass
+Detected: 2026-12-06, user report (/prd-toolkit:prd-error), issue #118
+Classification: invalid requirement
+Confirmed: 2026-12-06, "Confirm the class (form)"
+Touches: FR-075, FR-076
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/118
+Evidence: Issue PRDAnvil/prd-toolkit#118, from an XCTest project (Incise, vendored 0.8.30):
+    prd error replay docs/prd/incise E-001
+    E-001: T-005.6 passes on 94965a2…^; 94965a2… did not turn it green
+    prd-error-exit=1
+  The fix is real: un-marked, T-005.6 crashes the test host before the fix and passes after it.
+  The replay ran the level's One test command with the cited file's path appended:
+    scripts/test.sh integration InciseIntegrationTests/DataConvertTests.swift
+  The harness reads its second argument as an XCTest selector (<Class>[/<test>]), so a path selects nothing:
+    Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+    ** TEST SUCCEEDED **
+  Exit 0 on both <sha>^ and <sha> reads as passes before, did not turn green.
+  Every build-gate entry of that project (E-001 to E-006, E-008 to E-010) is refused the same way.
+  Related: #116 (the tester guard reads the same selector as a path).
+Explanation: What was run: in Incise, an XCTest app on toolkit 0.8.30, the replay of a fix that is real (E-008: its test fails before the fix and passes after it), then the command the replay runs, by hand, once with the test file's path and once with the test class's name. What it printed: the replay refused the fix, saying the test passes before it. With the file path, the project's test script ran 0 tests and reported success; with the class name it ran all 83. What the PRD says: the replay runs the level's One test command with the cited file's path appended, and a run that exits 0 passes. The code does exactly that, so this is not a code bug; the requirement is wrong for any runner that names a test by its class or its name rather than by its file (XCTest, and the filter flags of several other runners): the replay can then never prove a fix, and nine fixed Incise entries stay open. Do you want the One test cell to say how one test is named, the way a standards row already says how its command takes files (a second backticked span such as `test: name`, meaning the file name without its extension, with `path` the default so every existing PRD runs as today)? Or do you want the replay to keep appending the path, and each project to make its One test command accept one? The first makes it an invalid requirement fixed in the PRD and the replay; the second makes it not a defect for the toolkit.
+Diagnosis: Root cause: AC-076.1 makes one run per cited file "with the file's path from the repository root as its one argument", and the area's definition of a run says "A run that exits 0 **passes**"; `_runs` in prdlint/errorreplay.py does both (`_execute(command + [arg], ...)`, line 436, `arg` from `_cited_files`). A One test command whose argument is a test selector selects nothing from a path and exits 0, so AC-076.3 prints `passes on <sha>^` for a real fix. Runs, in Incise (vendored 0.8.30) on 2026-12-05/06: `prd error replay docs/prd/incise E-008` printed `E-008: T-007.5 passes on c16b673...^; c16b673... did not turn it green` (exit 1), though the suite and the full run passed T-007.5 after the fix and it failed as known-failing before it; `scripts/test.sh integration InciseIntegrationTests/DataConvertTests.swift` printed `Executed 0 tests, with 0 failures` and `** TEST SUCCEEDED **` (exit 0); `scripts/test.sh integration DataConvertTests` printed `Executed 83 tests, with 0 failures` (exit 0). The One test command is read from the working tree's testing.md (`one_test_command(prd, level)`, errorreplay.py:528), so a cell that names its argument form also replays the old fixes. Precedent: E-074 (FR-264) gave a standards row a files mode in a second backticked span of its cell. Related: #116, the tester guard reads the same selector as a path.
+Resolution: T-353.1 [integration], PRD 20.2.0, fixed in 9e7a1a5e
+Recurrence of: -
+
+### E-140 A --fixes build cannot clear a non-unit regression case: the suite reports its un-marked test as fail: unexpected pass while the case keeps known-failing:, and the build removes that line only after a pass
+Detected: 2026-12-06, build error-replay FR-076,FR-353 --fixes E-139
+Classification: unclassified
+Evidence: build error-replay FR-076,FR-353 --fixes E-139 (prd-toolkit 0.8.30 skills), 2026-12-06:
+  write round with Un-mark: T-353.1 (known-failing E-139): the tester wrote T-353.1 unmarked (commit 41408c98).
+  running-a-build.md step 5 removes a regression case's known-failing: line only once its suite RESULTS line is pass.
+  suite round 1 RESULTS: T-353.1: fail: unexpected pass: the run exited 0 with stdout `E-001: T-006.1 fails on <fix>^ and passes on <fix>`, so the E-139 symptom ... did not show. The test has no strict marker, so the harness reported PASSED.
+  testing-from-prds SKILL.md gives `fail: unexpected pass` only for a strict marker; the suite still judged the unmarked test by the case's known-failing: line.
+  suite round 2 (Misread: with the ac/expect quote): the tester re-added xfail(strict=True) and the tag `@prd T-353.1 known-failing E-139`, then reported T-353.1: fail: unexpected pass (XPASS(strict)).
+  so the case keeps known-failing: until a pass, and the suite never reports pass while the case keeps it: the third round would stop the build.
+  the owner chose to remove the case's known-failing: and symptom: lines (4a3c507d) on the round-1 evidence; a Rewrite: round then reported T-353.1: pass.
+
+### E-141 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:66 @24731a57)
 Classification: unclassified
 Touches: FR-460
@@ -1786,7 +1822,7 @@ Diagnosis: read from the code, not reproduced: `links_format` checks each Upstre
 Resolution: open, intended: links-format reports a Consumers row whose name is not a PRD slug or repeats an earlier one, as it does for Upstreams rows.
 Recurrence of: -
 
-### E-140 The change-sets rule passes a done record whose row is live in another environment than its Target
+### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
 Classification: unclassified
 Touches: FR-463
@@ -1794,7 +1830,7 @@ Diagnosis: read from the code, not reproduced: with Status `done`, the rule repo
 Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
 Recurrence of: -
 
-### E-141 The change-set module's docstring says each later command reads the record alone
+### E-143 The change-set module's docstring says each later command reads the record alone
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/changeset.py:5 @24731a57)
 Classification: unclassified
 Touches: FR-454
@@ -1802,7 +1838,7 @@ Diagnosis: read from the code, not reproduced: the module docstring says each co
 Resolution: open
 Recurrence of: -
 
-### E-142 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
+### E-144 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
 Detected: 2026-12-06, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (tests/prd/test_site_docs_*.py)
 Classification: code bug
 Confirmed: 2026-12-06, "Confirm the class (form)"
@@ -1830,7 +1866,7 @@ Diagnosis: reproduced at b7b77fe5: `uv run --directory prd-toolkit pytest -q -n 
 Resolution: -
 Recurrence of: E-138
 
-### E-143 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
+### E-145 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
 Detected: 2026-12-06, failing test T-433.5 (adoption suite of links)
 Classification: unclassified
 Touches: FR-433

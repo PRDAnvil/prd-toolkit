@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 20.3.0
+version: 20.4.0
 status: In review
 owner: Ivan Histand
 updated: 2026-12-06
@@ -549,37 +549,38 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
 | FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
-| FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.4.0 |
+| FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
+| FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |
 | FR-433 | Bound every git call and keep it from prompting | approved | features/links.md |  |
-| FR-434 | Read a Location cell | live | features/links.md | 20.4.0 |
-| FR-435 | Find the PRD at a path location | live | features/links.md | 20.4.0 |
-| FR-436 | Read a URL location through the cache | live | features/links.md | 20.4.0 |
-| FR-437 | Read the other repository at its default branch | live | features/links.md | 20.4.0 |
-| FR-438 | Add a link to a repository on disk | live | features/links.md | 20.4.0 |
-| FR-439 | Add a link to a repository known by URL | live | features/links.md | 20.4.0 |
-| FR-440 | Refuse a link that cannot be added | live | features/links.md | 20.4.0 |
-| FR-441 | Sync the cited items of an upstream | live | features/links.md | 20.4.0 |
-| FR-442 | Refuse a sync and write nothing | live | features/links.md | 20.4.0 |
-| FR-443 | What a snapshot file holds | live | features/links.md | 20.4.0 |
-| FR-444 | Check each upstream link | live | features/links.md | 20.4.0 |
-| FR-445 | Check each consumer link | live | features/links.md | 20.4.0 |
-| FR-446 | Compare items by their canonical text | live | features/links.md | 20.4.0 |
-| FR-447 | Exit a check by drift, then by reach | live | features/links.md | 20.4.0 |
-| FR-448 | Let an open change set's drift through in CI | live | features/links.md | 20.4.0 |
-| FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.4.0 |
-| FR-450 | Number and write a change-set record | live | features/links.md | 20.4.0 |
-| FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.4.0 |
-| FR-452 | Load a record before changing it, and write it whole | live | features/links.md | 20.4.0 |
-| FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.4.0 |
-| FR-454 | Move a row's State | live | features/links.md | 20.4.0 |
-| FR-455 | Approve a change set | live | features/links.md | 20.4.0 |
-| FR-456 | Stop, log and abandon a change set | live | features/links.md | 20.4.0 |
-| FR-457 | Close a change set | live | features/links.md | 20.4.0 |
-| FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.4.0 |
-| FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.4.0 |
+| FR-434 | Read a Location cell | live | features/links.md | 20.5.0 |
+| FR-435 | Find the PRD at a path location | live | features/links.md | 20.5.0 |
+| FR-436 | Read a URL location through the cache | live | features/links.md | 20.5.0 |
+| FR-437 | Read the other repository at its default branch | live | features/links.md | 20.5.0 |
+| FR-438 | Add a link to a repository on disk | live | features/links.md | 20.5.0 |
+| FR-439 | Add a link to a repository known by URL | live | features/links.md | 20.5.0 |
+| FR-440 | Refuse a link that cannot be added | live | features/links.md | 20.5.0 |
+| FR-441 | Sync the cited items of an upstream | live | features/links.md | 20.5.0 |
+| FR-442 | Refuse a sync and write nothing | live | features/links.md | 20.5.0 |
+| FR-443 | What a snapshot file holds | live | features/links.md | 20.5.0 |
+| FR-444 | Check each upstream link | live | features/links.md | 20.5.0 |
+| FR-445 | Check each consumer link | live | features/links.md | 20.5.0 |
+| FR-446 | Compare items by their canonical text | live | features/links.md | 20.5.0 |
+| FR-447 | Exit a check by drift, then by reach | live | features/links.md | 20.5.0 |
+| FR-448 | Let an open change set's drift through in CI | live | features/links.md | 20.5.0 |
+| FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.5.0 |
+| FR-450 | Number and write a change-set record | live | features/links.md | 20.5.0 |
+| FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.5.0 |
+| FR-452 | Load a record before changing it, and write it whole | live | features/links.md | 20.5.0 |
+| FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.5.0 |
+| FR-454 | Move a row's State | live | features/links.md | 20.5.0 |
+| FR-455 | Approve a change set | live | features/links.md | 20.5.0 |
+| FR-456 | Stop, log and abandon a change set | live | features/links.md | 20.5.0 |
+| FR-457 | Close a change set | live | features/links.md | 20.5.0 |
+| FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.5.0 |
+| FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.5.0 |
 | FR-460 | The links-format lint rule | approved | features/links.md |  |
-| FR-461 | The upstream-refs lint rule | live | features/links.md | 20.4.0 |
-| FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.4.0 |
+| FR-461 | The upstream-refs lint rule | live | features/links.md | 20.5.0 |
+| FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.5.0 |
 | FR-463 | The change-sets lint rule | approved | features/links.md |  |
 
 ## 12. Assumptions index
@@ -671,3 +672,4 @@ None.
 | 20.1.1 | 2026-12-05 | regression test for E-126; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
 | 20.2.0 | 2026-12-05 | judge area adopted; suite T-373.1 to T-383.7 pass (58), T-378.5 known-failing E-130, T-378.6 known-failing E-128, T-383.7 known-failing E-129; E-131 (the help catalogue gave the judge contract and settings no text) recorded, fixed and resolved; the site-docs PAGES catalogue run stated in testing.md; dry run T-378.5, T-378.6, T-383.7, T-341.4 after the merge of main, 0 open questions (two runs; the first question answered by a PRD fix); earlier judge and site-docs dry runs, 0 open questions | FR-010, FR-373, FR-374, FR-375, FR-376, FR-377, FR-378, FR-379, FR-380, FR-381, FR-382, FR-383, AC-373.1, AC-373.2, AC-373.3, AC-373.4, AC-373.5, AC-373.6, AC-373.7, AC-374.1, AC-374.2, AC-374.3, AC-374.4, AC-375.1, AC-375.2, AC-375.3, AC-376.1, AC-376.2, AC-376.3, AC-376.4, AC-376.5, AC-376.6, AC-376.7, AC-376.8, AC-377.1, AC-377.2, AC-377.3, AC-377.4, AC-378.1, AC-378.2, AC-378.3, AC-378.4, AC-378.5, AC-379.1, AC-379.2, AC-379.3, AC-379.4, AC-379.5, AC-379.6, AC-379.7, AC-380.1, AC-380.2, AC-381.1, AC-381.2, AC-381.3, AC-382.1, AC-382.2, AC-382.3, AC-382.4, AC-382.5, AC-383.1, AC-383.2, AC-383.3, AC-383.4, T-373.1, T-373.2, T-373.3, T-373.4, T-373.5, T-373.6, T-373.7, T-374.1, T-374.2, T-374.3, T-374.4, T-374.5, T-375.1, T-375.2, T-375.3, T-375.4, T-376.1, T-376.2, T-376.3, T-376.4, T-376.5, T-376.6, T-376.7, T-376.8, T-376.9, T-377.1, T-377.2, T-377.3, T-377.4, T-378.1, T-378.2, T-378.3, T-378.4, T-378.5, T-378.6, T-378.7, T-379.1, T-379.2, T-379.3, T-379.4, T-379.5, T-379.6, T-379.7, T-379.8, T-380.1, T-380.2, T-381.1, T-381.2, T-381.3, T-382.1, T-382.2, T-382.3, T-382.4, T-382.5, T-383.1, T-383.2, T-383.3, T-383.4, T-383.5, T-383.6, T-383.7 |
 | 20.3.0 | 2026-12-06 | deploy area adopted; suite T-393.1 to T-431.5 pass (122, T-404.3 run by the caller since the tester cannot read its own background output, E-127), T-399.4 known-failing E-135, T-402.6 known-failing E-134, T-412.3 known-failing E-137, T-425.7 known-failing E-137, T-431.4 known-failing E-133, T-431.5 known-failing E-136; E-138 (the help catalogue gave the prd_deploy and prd_drift contract keys no text) fixed under its regression patch, recorded as 20.2.1 before main took 20.2.0, and testing.md says a site-docs case asserts a run before its --check run only after the symptom check; dry run T-399.3, T-399.4, T-402.6, T-412.3, T-425.7, T-431.4, T-431.5, T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions (an earlier round's 3 gaps in the deploy cases were fixed in the PRD; the 20.2.0 adoption's rounds sampled the other T-ids) | FR-010, FR-393, FR-394, FR-395, FR-396, FR-397, FR-398, FR-399, FR-400, FR-401, FR-402, FR-403, FR-404, FR-405, FR-406, FR-407, FR-408, FR-409, FR-410, FR-411, FR-412, FR-413, FR-414, FR-415, FR-416, FR-417, FR-418, FR-419, FR-420, FR-421, FR-422, FR-423, FR-424, FR-425, FR-426, FR-427, FR-428, FR-429, FR-430, FR-431, AC-393.1, AC-393.2, AC-394.1, AC-394.2, AC-394.3, AC-395.1, AC-395.2, AC-396.1, AC-396.2, AC-396.3, AC-397.1, AC-397.2, AC-397.3, AC-397.4, AC-397.5, AC-397.6, AC-398.1, AC-398.2, AC-399.1, AC-399.2, AC-399.3, AC-400.1, AC-400.2, AC-401.1, AC-401.2, AC-401.3, AC-401.4, AC-402.1, AC-402.2, AC-402.3, AC-402.4, AC-402.5, AC-403.1, AC-403.2, AC-404.1, AC-404.2, AC-404.3, AC-405.1, AC-405.2, AC-405.3, AC-406.1, AC-406.2, AC-406.3, AC-406.4, AC-407.1, AC-408.1, AC-408.2, AC-409.1, AC-409.2, AC-409.3, AC-409.4, AC-410.1, AC-410.2, AC-411.1, AC-411.2, AC-412.1, AC-412.2, AC-412.3, AC-413.1, AC-413.2, AC-413.3, AC-413.4, AC-413.5, AC-413.6, AC-414.1, AC-414.2, AC-415.1, AC-415.2, AC-415.3, AC-415.4, AC-416.1, AC-416.2, AC-416.3, AC-417.1, AC-417.2, AC-417.3, AC-417.4, AC-417.5, AC-418.1, AC-418.2, AC-418.3, AC-419.1, AC-419.2, AC-420.1, AC-420.2, AC-421.1, AC-422.1, AC-422.2, AC-422.3, AC-422.4, AC-423.1, AC-423.2, AC-423.3, AC-423.4, AC-423.5, AC-424.1, AC-424.2, AC-424.3, AC-424.4, AC-424.5, AC-424.6, AC-424.7, AC-425.1, AC-425.2, AC-425.3, AC-425.4, AC-425.5, AC-425.6, AC-426.1, AC-426.2, AC-427.1, AC-427.2, AC-427.3, AC-428.1, AC-428.2, AC-428.3, AC-429.1, AC-429.2, AC-430.1, AC-430.2, AC-431.1, AC-431.2, AC-431.3, T-393.1, T-393.2, T-394.1, T-394.2, T-394.3, T-395.1, T-395.2, T-396.1, T-396.2, T-396.3, T-397.1, T-397.2, T-397.3, T-397.4, T-397.5, T-397.6, T-398.1, T-398.2, T-399.1, T-399.2, T-399.3, T-399.4, T-400.1, T-400.2, T-401.1, T-401.2, T-401.3, T-401.4, T-402.1, T-402.2, T-402.3, T-402.4, T-402.5, T-402.6, T-403.1, T-403.2, T-404.1, T-404.2, T-404.3, T-405.1, T-405.2, T-405.3, T-406.1, T-406.2, T-406.3, T-406.4, T-407.1, T-408.1, T-408.2, T-409.1, T-409.2, T-409.3, T-409.4, T-410.1, T-410.2, T-411.1, T-411.2, T-412.1, T-412.2, T-412.3, T-413.1, T-413.2, T-413.3, T-413.4, T-413.5, T-413.6, T-414.1, T-414.2, T-415.1, T-415.2, T-415.3, T-415.4, T-416.1, T-416.2, T-416.3, T-417.1, T-417.2, T-417.3, T-417.4, T-417.5, T-418.1, T-418.2, T-418.3, T-419.1, T-419.2, T-420.1, T-420.2, T-421.1, T-422.1, T-422.2, T-422.3, T-422.4, T-423.1, T-423.2, T-423.3, T-423.4, T-423.5, T-424.1, T-424.2, T-424.3, T-424.4, T-424.5, T-424.6, T-424.7, T-425.1, T-425.2, T-425.3, T-425.4, T-425.5, T-425.6, T-425.7, T-426.1, T-426.2, T-427.1, T-427.2, T-427.3, T-428.1, T-428.2, T-428.3, T-429.1, T-429.2, T-430.1, T-430.2, T-431.1, T-431.2, T-431.3, T-431.4, T-431.5 |
+| 20.4.0 | 2026-12-06 | invalid requirement E-139 (error-replay): a Levels table may name the argument of a One test command in an optional One test argument column, path (the default, as before) or name (the cited file's name without its extension), so the replay can prove a fix where the One test command selects a test by its class or name; lint reports a form that is neither; dry run T-353.1, T-353.2, T-353.3, T-353.4, 0 open questions, 1 dismissed by quote | UJ-07, FR-076, FR-353, AC-076.1, AC-353.1, AC-353.2, AC-353.3, T-353.1, T-353.2, T-353.3, T-353.4 |
