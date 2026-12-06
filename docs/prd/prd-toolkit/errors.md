@@ -1720,3 +1720,78 @@ Explanation: We ran the test that publishes the toolkit's own PRD as a page and 
 Diagnosis: Code no adopted area covers: publish is `not started` in adoption.md, and `prd-toolkit/tests/test_publish.py` is under no Boundary. Run on 1eb657e: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` expected a pass and printed `AssertionError: @import` at `tests/test_publish.py:43`, `1 failed in 3.63s`. Probe: `uv run --script prd-toolkit/scripts/prd_publish.py render docs/prd/prd-toolkit --out <TMP>/page.html`, then a search of the page: `style blocks: 3 | @import in a style block: 0`, and three `@import` hits, all body text: `<code>@import</code>` (the AC-362.3 text of features/briefs.md) and twice the E-121 title in the rendered errors.md. Root cause: `assert_loads_nothing` (tests/test_publish.py:40) checks the literal tuple member `"@import"` against the whole page, while its account, the check beside it, scopes the CSS loader `url(` to the stylesheet: `assert "url(" not in page.split("</style>")[0]`. The `<img`, `<script` and `<link` members hold because the renderer escapes `<` in text; `@import` has nothing to escape, so prose trips it. Since 7aa9b30d (approve 21.0.0) the toolkit PRD holds that text. Fix: the test, checking `@import` inside every `<style>` block of the page, as the diagnosis names; the publisher is right. Recorded as E-121 on the briefs branch and renumbered E-133 when the branch merged main, which had taken E-121; its fix commit 4910b9c and its resolve commit c022ce1 cite E-121.
 Resolution: fixed in 4910b9c20312ea76634323afe1b6d5eba323a188, red run prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real [unit]
 Recurrence of: -
+
+### E-134 A tag split by an HTML comment passes prd brief check, and render puts it on the page as a live script or event handler
+Detected: 2026-12-06, final whole-branch review of the briefs branch (I1)
+Classification: unclassified
+Touches: FR-357, FR-362
+Evidence: Final whole-branch review of the briefs branch (final-review.md, I1), reproduced on a toy repo:
+    Lines placed in ## Why of a brief:
+    <svg><scr<!-- -->ipt>alert(1)</scr<!-- -->ipt></svg>
+    check exit 0, render exit 0, and the page holds <svg><script>alert(1)</script></svg>.
+    <svg><image href="#x" on<!-- -->error="alert(1)"/></svg>
+    same result, and the page holds onerror="alert(1)".
+    Reviewer: render strips HTML comments before it lifts SVGs onto the page, but check scans the raw text.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-135 The brief SVG check ends a tag at the first > inside a quoted attribute value, so an external href after it passes
+Detected: 2026-12-06, final whole-branch review of the briefs branch (I2)
+Classification: unclassified
+Touches: FR-357
+Evidence: Final whole-branch review of the briefs branch (final-review.md, I2):
+    <svg><image title="a>b" href="https://evil.example/x.png"/></svg>
+    passes both check and render, and the page holds the external href.
+    Reviewer: the attribute scanner ends a tag at the first > even inside a quoted value, so the attributes after it are never scanned; the same hides an on*= attribute.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-136 An SVG that loads through @import in a style, image-set() or an animated href passes check and render, and the page has no Content-Security-Policy
+Detected: 2026-12-06, final whole-branch review of the briefs branch (I3)
+Classification: unclassified
+Touches: FR-357, FR-362
+Evidence: Final whole-branch review of the briefs branch (final-review.md, I3). Each passes check and render:
+    <svg><style>@import "https://evil.example/x.css";</style></svg>
+    style="...background-image:image-set(&quot;https://...&quot; 1x)"
+    <image><set attributeName="href" to="https://..."/></image>
+    Reviewer: the PRD's definition of a self-contained SVG covers <script, <foreignObject, on*, href/xlink:href/src and url( only; the page template has no Content-Security-Policy behind it.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-137 A figure with no label passes prd brief check, then render stops with an internal error
+Detected: 2026-12-06, final whole-branch review of the briefs branch (I4)
+Classification: unclassified
+Touches: FR-354, FR-356, FR-362
+Evidence: Final whole-branch review of the briefs branch (final-review.md, I4):
+    A brief whose figure has id, sql, as-of and value but no label gives check exit 0,
+    then render gives: prd_brief: internal error: KeyError: 'label', exit 2.
+    Reviewer: no rule checks label; the briefing-requesters skill and the service brief guide name only sql, as-of and value/rows.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-138 A pack renderer command breaks when the pack path holds a space: PACK is replaced before the command is split into words
+Detected: 2026-12-06, final whole-branch review of the briefs branch (I5)
+Classification: unclassified
+Touches: FR-361
+Evidence: Final whole-branch review of the briefs branch (final-review.md, I5):
+    render: python3 ${PACK}/render.py under a pack root such as .../My Projects/repo/.prd-toolkit/packs/x
+    splits into two words, and scope fails exit 2 with "renderer failed".
+    Reviewer: ${PACK} is replaced before the command is split into words; packs.expand, used for harness commands, splits first so a spaced path stays one argument.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-139 prd brief collect matches a quote from the page against the Markdown source, so a quote across formatting or a figure comes back unanchored
+Detected: 2026-12-06, final whole-branch review of the briefs branch (I6)
+Classification: unclassified
+Touches: FR-363
+Evidence: Final whole-branch review of the briefs branch (final-review.md, I6):
+    The page text "You type greet and a name" (source: You type `greet` and a name) came back unanchored from collect.
+    Reviewer: a quote taken from the rendered page is matched against the Markdown source, so a quote across bold, inline code, a link, a backslash escape or a figure ({{F1}} in the source, its value on the page) never matches, and the claim's IDs are lost.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
