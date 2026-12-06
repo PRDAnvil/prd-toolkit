@@ -1631,6 +1631,7 @@ Recurrence of: -
 ### E-128 prd error replay appends a file path to a One test command that takes a test selector, and counts a run of no tests as a pass
 Detected: 2026-12-06, user report (/prd-toolkit:prd-error), issue #118
 Classification: invalid requirement
+Confirmed: 2026-12-06, "Confirm the class (form)"
 Touches: FR-075, FR-076
 URL: https://github.com/PRDAnvil/prd-toolkit/issues/118
 Evidence: Issue PRDAnvil/prd-toolkit#118, from an XCTest project (Incise, vendored 0.8.30):
