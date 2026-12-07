@@ -43,7 +43,7 @@ commands:
     usage: prd lint [--json] [--ci] <prd folder> | prd lint --list-rules | prd lint --list-packs | prd lint <prd folder> --sample-tids N
     covers: [prd_lint.invocation, prd_lint.arguments, prd_lint.output, prd_lint.encoding, prd_lint.exit_codes,
              prd_lint.structure_findings, prd_lint.registries_findings, prd_lint.testcases_findings,
-             prd_lint.contracts_findings]
+             prd_lint.contracts_findings, prd_lint.links_findings]
     arguments:
       prd_dir: The PRD folder to lint, such as `docs/prd/<slug>`. Not needed with --list-rules, --list-packs or --interface.
       --list-rules: Prints every lint rule and its severity, one per line, without reading a folder.
@@ -905,7 +905,38 @@ commands:
     what: Links PRDs in different repositories, so a consumer's PRD cites an upstream's contract items and both sides see a change coming.
     when: When one repository's PRD depends on another's contracts, and when a change crosses them.
     usage: prd links add | sync | check | impact | changeset …
-    covers: []
+    covers: [prd_links.invocation, prd_links.arguments, prd_links.output, prd_links.record, prd_links.cache,
+             prd_links.git_environment, prd_links.exit_codes]
+    arguments:
+      add: Adds an Upstreams row to this PRD's links.md and the Consumers row to the upstream's. The location is a path to the other repository's root, or `<git URL>#<PRD folder>`, backticks optional; --needs is `verified`, or `live in <env>`.
+      sync: Copies the upstream's items this PRD cites into its snapshot, contracts/upstream/<upstream>/, and locks the version and commit it copied in links.md. --ref names the upstream ref to copy from, by default its default branch.
+      check: Compares every snapshot with its upstream, and the rows on both sides, writing nothing. --ref names the ref to read each upstream at; consumers are read at their own. With --ci, an unreachable side alone exits 0, and drift between members of an open change set is allowed.
+      impact: Lists the contract items this working tree changes against --base, by default HEAD, and the consumers that cite them.
+      changeset new: Numbers a change-set record, changes/CS-nnn.md, titled by --title, and writes this PRD and each --member repository as a row, in order, with Status proposed.
+      changeset set: Sets a row's branch, version, ids or state, given as `<field>=<value>`, the field in any case.
+      changeset approve: Records your approval reply, given by --reply; the proposed rows and the Status become approved. --amendment marks the reply an amendment.
+      changeset stop: Records a stop of one member, with its reason, on the Status and in the Log.
+      changeset log: Adds a dated line to the record's Log.
+      changeset close: Sets the Status to done and writes the Merge order, once every row's State equals its Target.
+      changeset abandon: Sets the Status to abandoned, with its reason. The branches are left for you.
+    outputs:
+      add_upstream: The Upstreams row add wrote to this PRD's links.md.
+      add_consumer: The Consumers row add wrote to the upstream's links.md, or that it already has one for this PRD.
+      add_url: The upstream is not on disk, so add could not write its Consumers row. Add the row the line gives to the upstream's links.md yourself.
+      sync: Each snapshot file sync wrote or removed, in sorted order, then the version and commit it locked. A note says when nothing in this PRD cites the upstream, so the snapshot is empty.
+      check_line: One item or row of a snapshot or a consumer, and its verdict, such as same, changed, removed, newer than lock, orphaned lock, missing row or unreachable, with the reason when there is one.
+      allowed: With --ci, a check line whose drift an open change set allows, and the change set that allows it.
+      impact: Each contract item the working tree changes, in sorted order, then each consumer that cites one, or that could not be reached.
+      changeset: The path of the record a changeset command wrote.
+      refused: The command was refused, and the line says why.
+      usage: The usage text, then that no command, or no changeset action, was given.
+      tool_error: An argument was malformed, git could not run, or impact refused or failed. The line says why.
+      not_a_prd: The PRD folder could not be loaded, and the line says why.
+      internal_error: *internal_error
+    details:
+      record: A change-set record, changes/CS-nnn.md, holds its title, the date and PRD it started in, its Status, each approval with its date and reply, a table of its members, one row each with its order, branch, version, IDs, what it waits for, its target and its state, a Log of dated lines, and once closed its Merge order.
+      cache: Each upstream that is not on disk is read from a bare partial clone, under prd-toolkit/links/ in XDG_CACHE_HOME when that is an absolute path, else in ~/.cache.
+      git_environment: Every git call runs without a terminal prompt, without optional locks and with ssh in batch mode unless you set GIT_SSH_COMMAND, and is stopped after PRD_LINKS_TIMEOUT seconds.
     exit_codes:
       0: Done, or nothing drifted.
       1: Refused, or a snapshot drifted from its upstream; for impact, a consumer cites a changed item.
@@ -1201,3 +1232,6 @@ settings:
   PRD_VALIDATOR_TIMEOUT: How many seconds a custom contract type's validator may run before lint reports it timed out, 120 by default.
   PRD_JUDGE_CLAUDE: The program `prd judge` runs as its default grader, `claude` when unset or empty. Tests point it at a stub grader.
   PRD_JUDGE_TIMEOUT: How many seconds one grader call of `prd judge` may run, 600 by default, and also when it is empty or not a whole number of at least 1.
+  PRD_LINKS_TIMEOUT: How many seconds one git call of `prd links` may run, 60 by default, and also when it is empty or not a number.
+  PRD_LINKS_TODAY: The date `prd links changeset` writes in a change-set record, as YYYY-MM-DD; unset or blank, the local date. Tests set it to fix the date.
+  XDG_CACHE_HOME: Read, never set. When it is an absolute path, `prd links` keeps its clones of upstreams that are not on disk under prd-toolkit/links/ in it; otherwise under ~/.cache.
