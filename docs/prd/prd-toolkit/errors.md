@@ -2034,3 +2034,13 @@ Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacf
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-156 A character reference such as `@&#105;mport` in a brief SVG passes prd brief check, though the page reads it as `@import`
+Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
+Classification: unclassified
+Touches: FR-357
+Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
+  Character references are not decoded before the checks, as the definition is worded on the text, so `&#105;` in `@&#105;mport` slips past; the CSP covers it too.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
