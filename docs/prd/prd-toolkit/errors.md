@@ -2027,11 +2027,12 @@ Recurrence of: -
 
 ### E-155 An HTML element such as `<p>` inside a brief SVG ends the SVG on the page, so the markup after it is not judged as SVG
 Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
-Classification: unclassified
+Classification: spec gap
 Touches: FR-357, FR-362
 Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
   A security limit you should know about: a check that matches the text cannot copy every way a browser parses HTML. One example is an HTML break-out element such as `<p>` inside an SVG, followed by a raw-text `<style>`. I made the attribute scan over-cautious (a tag is read from every `<`-letter), so attribute-based loads are caught. A browser can still end up inside an unclosed quote at the end of an SVG and carry it into later page content. The CSP of AC-362.7 is the PRD's backstop for such cases.
-Diagnosis: -
+Explanation: I added a small SVG holding an ordinary HTML paragraph to a test brief, then ran the brief check and render. The check reported nothing, and render put the paragraph on the page inside the SVG. The PRD lists what makes an SVG unsafe (scripts, foreign objects, event handlers, outside links and two style tricks), and it says nothing about HTML elements inside an SVG. A browser ends the SVG at such an element and reads what follows as page HTML, which the check never judged; an unclosed quote there can run on into later page content. This is a spec gap, not a code bug: the code does what the PRD says, and the PRD is silent. The fix is a PRD change that refuses those elements, then a build.
+Diagnosis: Reproduced on d398655c by a probe in a scratch clone: a toy repo from evals/scaffolds/brief_repo.py with the line `<svg><p>x</p><style>a{}</style></svg>` added under ## Why. `prd brief check` should report the SVG; it printed nothing and exited 0. `prd brief render --out e155.html` exited 0, and the page holds `<svg><p>x</p>`. Root cause: the SVG definition in features/briefs.md (the glossary FR-357 relies on) names only `<script` and `<foreignObject` among elements, quoted: "It is **self-contained** when it holds no `<script` and no `<foreignObject` (either case)". The HTML parser ends an SVG at a breakout element such as `p`, `div`, `meta` or `img`, so the markup after it is read as HTML. No AC, test case or contract covers an HTML element inside an SVG.
 Resolution: -
 Recurrence of: -
 
