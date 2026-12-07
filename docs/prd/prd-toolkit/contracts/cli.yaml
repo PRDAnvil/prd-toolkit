@@ -78,6 +78,12 @@ prd_lint:
     contracts-valid: "contracts/openapi.yaml: openapi validation failed: <first line> (line 1) | <paths|webhooks> must be a mapping | <path>: must be a mapping | <METHOD> <path>: operation must be a mapping | <METHOD> <path>: missing operationId | <METHOD> <path>: x-prd-ids must be a non-empty list | <METHOD> <path>: x-prd-ids item <repr> is not a defined requirement or AC id | <METHOD> <path>: <x-error-codes|x-preconditions|x-effects> must be a list (use [] for none) (FR-170); <METHOD> <path>: responses must be a mapping | <METHOD> <path>: response <status> must be a mapping | <METHOD> <path>: response <status> has no content example (FR-171); contracts/asyncapi.yaml: missing top-level key asyncapi (FR-172); contracts/events.md, at the heading: event '<name>' has no <field>: line (FR-173); contracts/schema.sql: schema.sql does not parse (<dialect>|default dialect): <first line> | table <t> has no COMMENT ON TABLE or OPTIONS(description=...) | column <t>.<c> has no COMMENT ON COLUMN or OPTIONS(description=...) (FR-174); contracts/errors.yaml: error code <repr> must match ^[A-Z][A-Z0-9_]*$ | <code>: must be a mapping with meaning, when, status, message, log_level, retryable, metric | <code>: missing <key> | <code>: status must be an integer | <code>: retryable must be true or false (FR-175); contracts/permissions.yaml: roles must be a mapping of role to {identity} | role <r>: missing identity | role <r>: missing secret | operations must be a mapping of operation to {allow, deny} | operation <op>: must be a mapping with allow and deny lists | operation <op>: <allow|deny> must be a list | operation <op>: role <r> must appear in exactly one of allow and deny (found <n>) | operation <op>: unknown role <r> (FR-176); row_rules must be a list | row_rules item <i> must be a mapping | row_rules item <i>: missing <key> (FR-177); contracts/config.yaml: settings must be a mapping of name to {type, default, environments, owner} | setting <name>: must be a mapping | setting <name>: missing <key> | setting <name>: environments must be a mapping (FR-178); contracts/data-classification.yaml: tables must be a mapping | table <t>: must be a mapping | table <t>: missing <key> | table <t>: columns must be a mapping of column to class | <t>.<c>: class <repr> must be public, internal, confidential or pii | masking must be a mapping with logs, errors and fixtures | masking: missing <key> (FR-179); contracts/dependencies/<svc>.yaml: missing <key> | auth must be a mapping with secret | failures must be a mapping with timeout, 4xx, 5xx and outage | failures: missing <key> (FR-180); prd.md, at the section 7 row: custom type <type>: no named pack declares contract type <type> | custom type <type>: glob matches no file | custom type <type>: file <path> is outside the PRD folder (FR-181); custom type <type>: validator does not parse: <reason> | custom type <type>: validator not found: <word> | custom type <type>: validator not executable: <word> | custom type <type>: validator timed out after <t>s | custom type <type>: validator failed: <line> | custom type <type>: validator cannot run: <word>: <reason> (FR-182)"
     schema-refs: "any .md file but errors.md, at the line: `<t>.<c>`: table <t> has no column <c> (FR-183)"
     error-codes: "at the citation (the Errors: line, the x-error-codes line, the failures entry): error code <code> is not in contracts/errors.yaml (FR-184); contracts/errors.yaml, at the code: error code <code> is catalogued but cited nowhere (FR-185)"
+  links_findings:
+    links_format: "links.md:0: links.md: missing heading \"<h>\" | links.md:<n>: links.md:<n>: Upstreams header must be | Upstream | Location | Version | Commit | Needs | | upstream '<name>' is not a PRD slug | upstream '<name>' appears twice | location must be a backticked path or a backticked <git URL>#<folder> | version '<v>' must be X.Y.Z | commit '<c>' must be 7-40 hex digits | version and commit are both set or both empty | needs '<n>' must be verified or live in <env> | consumer '<name>' is not a PRD slug | consumer '<name>' appears twice, rule links-format (FR-460)"
+    upstream_refs: "<T-id>: target <t>: kind '<kind>' does not cross repositories | <who> names no Upstreams row '<prd>' | <who>: no <kind> '<name>' in the <prd> snapshot | <who>: no column '<c>' in table <t> in the <prd> snapshot, rule upstream-refs (FR-461)"
+    snapshot_cited: "contracts/upstream/<f>/: no Upstreams row '<f>' | <file>: no snapshot header line | <file>: <kind> <name> is cited nowhere | Upstreams row '<name>' is cited nowhere, rule snapshot-cited (FR-462)"
+    change_sets: "<parser fault> | <CS>: no Started: line | <CS>: no Status: line | <CS>: Status: appears twice | <CS>: no ## Log section | <CS>: status '<s>' is outside the grammar | <CS>: row <prd>: <state|target> '<v>' is outside the grammar | <CS>: Order must be 1, 2, … in table order | <CS>: Status done, but row <prd> is <state>, not its target <target> | <CS> is defined twice, rule change-sets (FR-463)"
+
 prd_publish:
   # Only what lint-cli's FR-010 needs so far; the publish area adds the rest when it is adopted.
   invocation: "uv run --script prd-toolkit/scripts/prd_publish.py <arguments>"
@@ -1068,3 +1074,40 @@ prd_judge:
     0: "the median reached the threshold, or --help (FR-373)"
     1: "the median fell below the threshold (FR-373)"
     2: "the case could not be judged: a usage error, no prd.md, an unmigrated PRD, a case it refuses, an unreadable output, a pack that does not resolve, no grader, a failing or silent grader, two bad answers, a missing dependency (lint-cli AC-010.2) or an internal error (FR-373, FR-376 to FR-382)"
+prd_links:
+  # The links area (FR-432 to FR-458): add, sync, check, impact and the change-set record's commands.
+  invocation: "uv run --script prd-toolkit/scripts/prd_links.py <command> …; -h | --help; through the launcher, prd links …"
+  arguments:
+    add: "add <PRD> <location> [--needs VALUE]: a path or <git URL>#<folder>, backticks optional (FR-434, FR-438 to FR-440)"
+    sync: "sync <PRD> <upstream> [--ref REF], REF default the upstream's default branch (FR-437, FR-441 to FR-443)"
+    check: "check <PRD> [--ref REF] [--ci]; --ref is the Upstreams side's only (FR-444 to FR-448)"
+    impact: "impact <PRD> [--base REF], REF default HEAD (FR-449)"
+    changeset new: "changeset new <PRD> --title TEXT [--member LOCATION]… (FR-450, FR-451)"
+    changeset set: "changeset set <record> <prd> <field>=<value>…, field branch, version, ids or state, any case (FR-453, FR-454)"
+    changeset approve: "changeset approve <record> --reply TEXT [--amendment] (FR-455)"
+    changeset stop: "changeset stop <record> <prd> <reason> (FR-456)"
+    changeset log: "changeset log <record> <text> (FR-456)"
+    changeset close: "changeset close <record> (FR-457)"
+    changeset abandon: "changeset abandon <record> <reason> (FR-456)"
+  output:
+    add_upstream: "stdout: links.md: added Upstreams row <other> <location> (FR-438)"
+    add_consumer: "stdout: <location>/<folder>/links.md: added Consumers row <this> <back location> | …: already has a Consumers row <this> (FR-438)"
+    add_url: "stdout: <other> is not on disk: add this row to the Consumers table of its links.md (<url>#<folder>): | <this> | `<origin or <git URL of this repository>>#<folder>` | (FR-439)"
+    sync: "stdout: wrote contracts/upstream/<up>/<file>, sorted; removed contracts/upstream/<up>/<path>, sorted; links.md: locked <up> <version> at <sha> (<ref>); note: nothing in this PRD cites <up>/; the snapshot is empty (FR-441)"
+    check_line: "stdout: <upstream|consumer> <name>[ <kind>:<item>]: <verdict>[ (<reason>)]; verdicts same, changed, removed, newer than lock, orphaned lock, missing row, unreachable, needs env <env> is not an environment of <name> (FR-444, FR-445)"
+    allowed: "stdout, check --ci: drift allowed by <start-prd>/CS-nnn: <check line> (FR-448)"
+    impact: "stdout: changed: <kind>:<name>, sorted; consumer <name>: <kind>:<name>, sorted; consumer <name>: unreachable (FR-449)"
+    changeset: "stdout: the record's path, as given or, for new, <PRD folder>/changes/CS-nnn.md (FR-450, FR-452)"
+    refused: "stderr, exit 1: refused: <why> (FR-432)"
+    usage: "stderr, exit 2: the usage, then prd_links: give a command | prd_links: changeset: give new, set, approve, stop, log, close or abandon (FR-432)"
+    tool_error: "stderr, exit 2: prd_links: <why> — a malformed argument, git cannot run, impact's own refusal or failure (FR-432, FR-433, FR-449)"
+    not_a_prd: "stderr, exit 2: prd_links: <loader's message> | prd_links: <folder>/prd.md: <unmigrated message> (FR-432)"
+    internal_error: "stderr, exit 2: prd_links: internal error: <exception type>: <message> (FR-432)"
+  record: "changes/CS-nnn.md: # CS-nnn <title>, empty line, Started: <date> in <prd>, Status: <status>, Approval: <date>, \"<reply>\"[ (amendment)] per approval, empty line, | Order | PRD | Location | Branch | Version | IDs | Waits for | Target | State |, its separator, one row per member, empty line, ## Log, then an empty line and - <date> <text> lines when any, then once closed an empty line, ## Merge order, an empty line and N. <prd> (<branch>) lines (FR-450, FR-452, FR-457)"
+  cache: "<XDG_CACHE_HOME when absolute, else ~/.cache>/prd-toolkit/links/<first 16 hex of sha256(url)>: a bare partial clone (FR-436)"
+  git_environment: "every git call: GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0, GIT_SSH_COMMAND=ssh -o BatchMode=yes unless set; bounded by PRD_LINKS_TIMEOUT (FR-433)"
+  exit_codes:
+    0: "done or clean; newer than lock alone; check --ci with only unreachable sides or allowed drift; impact with no cited change; --help"
+    1: "refused; check drift; impact: a consumer cites a changed item"
+    2: "usage or malformed argument; a PRD folder that cannot be loaded; git cannot run; impact's own refusal or failure; an internal error"
+    3: "check or impact: nothing drifted or cited, but a side was unreachable"

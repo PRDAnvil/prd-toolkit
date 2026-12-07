@@ -22,13 +22,13 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
 )
 def test_check_names_missing_and_differing_pages(site_case):
     """@prd T-315.1"""
-    before = snapshot(site_case.tmp)
-    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    after = snapshot(site_case.tmp)
     expected = [
         f"differs {DOCS_REL}/{page}" if page == "reference/settings.md" else f"missing {DOCS_REL}/{page}"
         for page in PAGES
     ]
+    before = snapshot(site_case.tmp)
+    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
+    after = snapshot(site_case.tmp)
     # One line per page of PAGES, in order; the repository's own catalogue gives no coverage line (AC-341.4).
     check(r, exit=1, stderr="", stdout_exact_lines=expected)
     assert after == before, "a file under <tmp> changed"

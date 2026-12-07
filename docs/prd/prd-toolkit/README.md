@@ -36,6 +36,7 @@ Version 24.1.0 · Approved · Owner: Ivan Histand · Updated 2026-12-06
 | inbox-cards | adopted | [features/inbox-cards.md](features/inbox-cards.md) |
 | judge | adopted | [features/judge.md](features/judge.md) |
 | launcher | adopted | [features/launcher.md](features/launcher.md) |
+| links | adopted | [features/links.md](features/links.md) |
 | lint-cli | adopted | [features/lint-cli.md](features/lint-cli.md) |
 | lint-contracts | adopted | [features/lint-contracts.md](features/lint-contracts.md) |
 | lint-ids | adopted | [features/lint-ids.md](features/lint-ids.md) |

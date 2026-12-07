@@ -96,12 +96,12 @@ _WRITE_342_2 = {
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
     """@prd T-342.2"""
-    before = snapshot(site_case.tmp)
-    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    after = snapshot(site_case.tmp)
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
         f"stale {DOCS_REL}/reference/lint-rules.md",
     ]
+    before = snapshot(site_case.tmp)
+    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
+    after = snapshot(site_case.tmp)
     check(r, exit=1, stderr="", stdout_exact_lines=expected)
     assert after == before, "a file under <tmp> changed"

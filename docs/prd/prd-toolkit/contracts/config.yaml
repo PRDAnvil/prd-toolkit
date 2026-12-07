@@ -32,3 +32,18 @@ settings:
     default: 600
     environments: {local: unset, production: unset}
     owner: "Ivan Histand (2026-12-05); the seconds a grader call may run; tests set it to 2 for a run (T-378.5); unset, empty or not a whole number of at least 1 means 600 (FR-378)"
+  PRD_LINKS_TIMEOUT:
+    type: number
+    default: 60
+    environments: {local: unset, production: unset}
+    owner: "Ivan Histand (Q-78, 2026-12-06); the seconds one git call of prd_links may run; unset, empty or not a number means 60 (FR-433)"
+  PRD_LINKS_TODAY:
+    type: string
+    default: unset
+    environments: {local: unset, production: unset}
+    owner: "Ivan Histand (Q-78, 2026-12-06); tests set it to fix the record date; unset or blank means the local date; any other value must be a real YYYY-MM-DD (FR-458)"
+  XDG_CACHE_HOME:
+    type: string
+    default: unset
+    environments: {local: unset, production: unset}
+    owner: "Ivan Histand (Q-78, 2026-12-06); read, never set: an absolute value holds prd-toolkit/links/, else ~/.cache (FR-436)"
