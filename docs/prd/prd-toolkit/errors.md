@@ -2044,3 +2044,13 @@ Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacf
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-157 A `<meta http-equiv=refresh>` inside a brief SVG passes check and render, and the page Content-Security-Policy does not stop the refresh
+Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
+Classification: unclassified
+Touches: FR-357, FR-362
+Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
+  Element breakouts like `<meta http-equiv=refresh>` and `srcset` are not in the definition. The CSP covers `srcset`, but it does not stop a meta refresh, which is a possible PRD change.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
