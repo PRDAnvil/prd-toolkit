@@ -223,7 +223,8 @@ def test_the_rules():
     rules = flat(SKILL).split("## Non-negotiable rules", 1)[1].split("## Making", 1)[0]
     for phrase in ("`.prd-toolkit/prd brief` refuses",
                    "not even as \"not supported\" or under \"What it won't do\": a gap is named in your reply",
-                   "recorded with `sql`, `as-of` and a `value` or `rows`",
+                   "with an `id` (`F<n>`), a `label` (its name in the page's footnotes), `sql`, `as-of` and a "
+                   "`value` or `rows`; `check` refuses a figure with no `label`",
                    "Never key one by a customer, a person, an order or an address",
                    "detail rows appear only as the pack renderer's placeholder rows, marked sample",
                    "**The owner reviews the source before any render for the requester.**",
