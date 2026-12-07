@@ -169,8 +169,8 @@ Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
-Status: approved
-Source: prd-toolkit/scripts/prdlint/brief.py:221 @024db352
+Status: verified
+Source: prd-toolkit/scripts/prdlint/brief.py:222 @f5e2043e
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
   opened inside another pack block, or a `<!-- /pack -->` closes no open block, the rule `brief-pack-block` shall
