@@ -84,3 +84,29 @@ def test_svg_loads_without_script_or_href(case_tmp):
         "R:32: brief-pack-block: svg is not self-contained: image-set function",
         "R:34: brief-pack-block: svg is not self-contained: animated reference href",
     ])
+
+
+@given("B0", r'I 28: ["", "<svg><p>x</p><style>a{}</style></svg>", "", '
+       r'"<svg><meta http-equiv=\"refresh\" content=\"0;url=https://example.com/\"></svg>", "", "<svg><BR></svg>", '
+       r'"", "<svg><path d=\"M0 0\"/></svg>"]')
+def test_svg_html_breakout_elements(case_tmp):
+    """@prd T-357.9"""
+    tmp = case_tmp
+    for command in ("BRIEF check R", "BRIEF render R --out out.html"):
+        assert_lines(run(tmp, command), 1, [
+            "R:30: brief-pack-block: svg is not self-contained: html element p",
+            "R:32: brief-pack-block: svg is not self-contained: html element meta",
+            "R:34: brief-pack-block: svg is not self-contained: html element br",
+        ])
+    assert not (tmp / "out.html").exists()
+
+
+@given("B0", r'I 28: ["", "<svg><style>@&#105;mport \"https://example.com/x.css\";</style></svg>", "", '
+       r'"<svg><rect style=\"background-image:image&#x2d;set(&quot;#a&quot; 1x)\"/></svg>", "", '
+       r'"<svg><text>&lt;p&gt;</text></svg>"]')
+def test_svg_character_references_decoded(case_tmp):
+    """@prd T-357.10"""
+    assert_lines(run(case_tmp, "BRIEF check R"), 1, [
+        "R:30: brief-pack-block: svg is not self-contained: import rule",
+        "R:32: brief-pack-block: svg is not self-contained: image-set function",
+    ])
