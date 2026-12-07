@@ -33,8 +33,9 @@ me questions" change nothing below.
    in the brief, not even as "not supported" or under "What it won't do": a gap is named in your
    reply. The brief is still written. `/prd-toolkit:prd-change` adds the claim first.
 3. **Figures are aggregates, detail rows are placeholders.** A figure is a count or a total from
-   the pack's harness, as its guide says, recorded with `sql`, `as-of` and a `value` or `rows`.
-   Never key one by a customer, a person, an order or an address. A row from a data file, the
+   the pack's harness, as its guide says, recorded as an item of the front matter's `figures` list
+   with an `id` (`F<n>`), a `label` (its name in the page's footnotes), `sql`, `as-of` and a
+   `value` or `rows`; `check` refuses a figure with no `label`. Never key one by a customer, a person, an order or an address. A row from a data file, the
    database or a CSV never goes in a brief, whatever the request: detail rows appear only as the
    pack renderer's placeholder rows, marked sample. Never read a data file to build a brief. Say so
    in one line of the reply.

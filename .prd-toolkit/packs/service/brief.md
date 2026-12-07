@@ -18,7 +18,8 @@ event that arrives, a file that is written.
 - Only from a read-only query the PRD's Harness allows, against the environment it names.
 - Aggregates only: a count, a total, a count per category. Never a value that identifies a customer,
   a person, an order or an address.
-- Each figure is recorded with its query, its value and its as-of time. A figure from a test or
+- Each figure is recorded with its label (what the page calls it), its query, its value and its
+  as-of time. A figure from a test or
   development environment says so in its `source`.
 
 ## What it won't do
