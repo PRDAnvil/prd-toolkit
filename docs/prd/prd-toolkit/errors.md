@@ -2038,13 +2038,14 @@ Recurrence of: -
 
 ### E-156 A character reference such as `@&#105;mport` in a brief SVG passes prd brief check, though the page reads it as `@import`
 Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
-Classification: unclassified
-Touches: FR-357
+Classification: spec gap
+Touches: FR-357, FR-362
 Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
   Character references are not decoded before the checks, as the definition is worded on the text, so `&#105;` in `@&#105;mport` slips past; the CSP covers it too.
-Diagnosis: -
+Explanation: I added an SVG whose style holds the import rule with one letter written as an HTML character code, so it reads "@&#105;mport" in the text, to a test brief, then ran the brief check and render. The check reported nothing, and the page holds the text as written; a browser turns the code back into the letter i and sees an ordinary import rule. The PRD refuses an import rule, but it judges the text as written and never says to decode character codes first, so this spelling slips past. The page's security policy blocks the load itself, but the check should refuse it. This is a spec gap, not a code bug: the code does what the PRD says, and the PRD is silent on character codes. It repeats E-151 by a new spelling. The fix is a PRD change that decodes character references before the check, then a build.
+Diagnosis: Reproduced on d398655c by a probe in a scratch clone: a toy repo from evals/scaffolds/brief_repo.py with the line `<svg><style>@&#105;mport "https://evil.example/x.css";</style></svg>` added under ## Why. `prd brief check` should report `svg is not self-contained: import rule`; it printed nothing and exited 0. `prd brief render --out e156.html` exited 0, and the page holds `@&#105;mport`. Root cause: the SVG definition in features/briefs.md reads the SVG as text with comments replaced, and its rule is quoted: "no `@import` and no `image-set(` (either case)". It never decodes a character reference, and inside an SVG a `<style>` is not raw text, so the browser decodes `&#105;` to `i`. No AC, test case or contract covers a character reference.
 Resolution: -
-Recurrence of: -
+Recurrence of: E-151
 
 ### E-157 A `<meta http-equiv=refresh>` inside a brief SVG passes check and render, and the page Content-Security-Policy does not stop the refresh
 Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
