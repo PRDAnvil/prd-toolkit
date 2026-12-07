@@ -2024,3 +2024,13 @@ Explanation: I gave collect an answer that quotes words exactly as the requester
 Diagnosis: reproduced: a probe on a toy repo from `evals/scaffolds/brief_repo.py <tmp> drafted`, whose brief holds the line ``You type `greet` and a name, and it prints a greeting with that name, such as "Hi, Ada!". <!-- ids: FR-001 -->``; an answers file `[{"who": "Dana", "when": "2026-12-06", "via": "doc comment", "text": "OK", "anchor": {"quote": "You type greet and a name,"}}]`; `prd brief collect docs/prd/greet/briefs/greet.md --answers <file>` exit 0, item 1 `"anchor": "unanchored", "question": null, "ids": []`, where the page text holds the quote and a match would give `anchor` `claim` with `ids` `["FR-001"]`. Root cause: prd-toolkit/scripts/prd_brief.py:577 @ea86d1f7 looks for the quote in each unit's Markdown source with only the markers removed. AC-363.3 prescribes that text: "is inside the text of a paragraph, list item or table row of the sections of AC-354.6, markers removed and white space collapsed the same way".
 Resolution: T-363.6 [integration], PRD 25.0.0, fixed in aacfab6d
 Recurrence of: -
+
+### E-155 An HTML element such as `<p>` inside a brief SVG ends the SVG on the page, so the markup after it is not judged as SVG
+Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
+Classification: unclassified
+Touches: FR-357, FR-362
+Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
+  A security limit you should know about: a check that matches the text cannot copy every way a browser parses HTML. One example is an HTML break-out element such as `<p>` inside an SVG, followed by a raw-text `<style>`. I made the attribute scan over-cautious (a tag is read from every `<`-letter), so attribute-based loads are caught. A browser can still end up inside an unclosed quote at the end of an SVG and carry it into later page content. The CSP of AC-362.7 is the PRD's backstop for such cases.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
