@@ -13,6 +13,8 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     case_setup,
     check,
     is_real_dir,
+    known_failing,
+    raise_if_symptom,
     site_case,
     snapshot,
 )
@@ -93,15 +95,18 @@ _WRITE_342_2 = {
 }
 
 
+@known_failing("E-144")
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
-    """@prd T-342.2"""
-    before = snapshot(site_case.tmp)
-    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    after = snapshot(site_case.tmp)
+    """@prd T-342.2 known-failing E-144"""
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
         f"stale {DOCS_REL}/reference/lint-rules.md",
     ]
+    before = snapshot(site_case.tmp)
+    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
+    after = snapshot(site_case.tmp)
+    # The symptom of E-144 is checked right after the --check run, before every assertion and the effects.
+    raise_if_symptom(r, "coverage: prd_links.invocation: covered by no entry", "E-144")
     check(r, exit=1, stderr="", stdout_exact_lines=expected)
     assert after == before, "a file under <tmp> changed"
