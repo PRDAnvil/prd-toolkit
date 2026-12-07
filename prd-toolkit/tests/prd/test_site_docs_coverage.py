@@ -13,8 +13,6 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     body_lines,
     case_setup,
     check,
-    known_failing,
-    raise_if_symptom,
     site_case,
     snapshot,
 )
@@ -163,16 +161,13 @@ def test_coverage_note_matching_no_message(site_case):
     assert after == before, "run 2 changed a file under SITE"
 
 
-@known_failing("E-144")
 @pytest.mark.parametrize("site_case", case_setup("D0"), indirect=True)
 def test_repository_sources_give_no_coverage_finding(site_case):
-    """@prd T-341.4 known-failing E-144"""
+    """@prd T-341.4"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.site)
-    # The symptom of E-144 is checked right after the --check run; run 1 is asserted only after the check.
-    raise_if_symptom(r2, "coverage: prd_links.invocation: covered by no entry", "E-144")
     check(r1, exit=0, stdout_exact_lines=WROTE, stderr="")
     check(r2, exit=0, stdout="", stderr="")
     assert after == before, "run 2 changed a file under SITE"
