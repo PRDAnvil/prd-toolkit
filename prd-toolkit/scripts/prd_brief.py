@@ -301,7 +301,7 @@ class RendererFailed(Exception):
 
 def _run_renderer(pack, m: brief.Member, area: str, render: str, figures) -> dict:
     root = brief.repository_root(m.dir)
-    words = shlex.split(render.replace("${PACK}", str(pack.root.resolve())))
+    words = [w.replace("${PACK}", str(pack.root.resolve())) for w in shlex.split(render)]  # a spaced folder stays one word
     words += ["--prd", Path(os.path.relpath(m.dir, root)).as_posix(), "--area", area]
     tmp = None
     try:
@@ -467,29 +467,9 @@ def _figure_html(item) -> str:
 
 
 def _section_markdown(b: brief.Brief) -> list[tuple[str, str]]:
-    """(heading text, Markdown source) of each of the seven sections, comments and pack markers removed."""
-    code = brief.fenced(b)
-    heads = brief.headings(b)
-    out = []
-    for i, (n, h) in enumerate(heads):
-        if h not in brief.SECTIONS:
-            continue
-        end = heads[i + 1][0] if i + 1 < len(heads) else len(b.lines) + 1
-        rows = [(k, b.lines[k - 1]) for k in range(n + 1, end)]
-        parts: list[str] = []
-        chunk: list[str] = []
-        for k, t in rows:
-            if k in code:
-                if chunk:
-                    parts.append(brief._COMMENT.sub("", "\n".join(chunk)))
-                    chunk = []
-                parts.append(t)
-            else:
-                chunk.append(t)
-        if chunk:
-            parts.append(brief._COMMENT.sub("", "\n".join(chunk)))
-        out.append((h[3:], "\n".join(parts)))
-    return out
+    """(heading text, Markdown source) of each of the seven sections, each comment and pack marker replaced by the line
+    breaks it held: the text brief-pack-block judges (brief.page_parts)."""
+    return [(h[3:], text) for _, h, text in brief.page_parts(b) if h in brief.SECTIONS]
 
 
 def render_page(b: brief.Brief) -> str:
@@ -500,10 +480,9 @@ def render_page(b: brief.Brief) -> str:
 
     def hold_svgs(text: str) -> str:
         for s in reversed(brief.svgs(text)):
-            at = text.find(s.text)
             token = f"BRIEFSVGSLOT{len(svg_store)}X"
             svg_store.append(s.text)
-            text = text[:at] + token + text[at + len(s.text):]
+            text = text[:s.at] + token + text[s.at + len(s.text):]
         return text
 
     def figure(m: re.Match) -> str:
@@ -566,15 +545,45 @@ def _question_ids(b: brief.Brief, qid: str) -> list[str] | None:
     return None
 
 
+def _cells(row: str) -> list[str]:
+    """The cells of a table row, split at each `|` that no backslash escapes."""
+    body = row.strip()
+    if body.startswith("|"):
+        body = body[1:]
+    if body.endswith("|") and not body.endswith("\\|"):
+        body = body[:-1]
+    return [c.strip() for c in re.split(r"(?<!\\)\|", body)]
+
+
+def page_text(b: brief.Brief, u: brief.Unit, md=None) -> str:
+    """A paragraph, list item or table row's text as the page shows it (AC-363.3), white space collapsed: comments
+    removed, Markdown formatting removed as render's Markdown reads it, a `value` figure's reference as its value with no
+    footnote number, a `rows` figure's as nothing, and a table row's cells joined by one space."""
+    md = md or _md()
+    figures = {it["id"]: it for _, it, _ in brief.figure_items(b) if isinstance(it, dict) and isinstance(it.get("id"), str)}
+
+    def figure(m: re.Match) -> str:
+        it = figures.get(m.group(1))
+        if it is None:
+            return m.group(0)
+        return "" if "rows" in it else html.escape(str(it.get("value", "")), quote=False)
+
+    text = brief.without_comments(u.text)
+    pieces = [md.renderInline(c) for c in _cells(text)] if u.kind == "table row" else [md.render(text)]
+    shown = [html.unescape(re.sub(r"<[^>]*>", "", re.sub(r"\{\{(F\d+)\}\}", figure, p))) for p in pieces]
+    return _collapse(" ".join(shown))
+
+
 def _anchor(b: brief.Brief, units, anchor) -> tuple[str, str | None, list[str]]:
+    """`units`: (unit, its page text) of each paragraph, list item and table row of the seven sections, in file order."""
     if isinstance(anchor, dict) and isinstance(anchor.get("question"), str) and "quote" not in anchor:
         ids = _question_ids(b, anchor["question"])
         if ids is not None:
             return "question", anchor["question"], ids
     elif isinstance(anchor, dict) and isinstance(anchor.get("quote"), str) and "question" not in anchor:
         quote = _collapse(anchor["quote"])
-        for u in units:
-            if quote in _collapse(brief._COMMENT.sub("", u.text)):
+        for u, shown in units:
+            if quote in shown:
                 if u.question is not None:
                     ids = _question_ids(b, u.question)
                     return "question", u.question, ids or []
@@ -598,7 +607,8 @@ def cmd_collect_answers(args, path: Path) -> int:
         if not (isinstance(a, dict) and all(isinstance(a.get(k), str) for k in ("who", "when", "via", "text"))):
             raise Stop(f"{PROG}: collect: {shown}: answer {n} needs who, when, via and text as strings")
     b = brief.read(path)
-    units = [u for u in brief.units(b) if u.section in brief.SECTIONS]
+    md = _md()
+    units = [(u, page_text(b, u, md)) for u in brief.units(b) if u.section in brief.SECTIONS]
     items = []
     for n, a in enumerate(answers, 1):
         kind, question, ids = _anchor(b, units, a.get("anchor"))

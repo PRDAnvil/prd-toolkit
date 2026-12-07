@@ -128,6 +128,7 @@ class PackBlock:
 class Svg:
     line: int
     text: str
+    at: int = 0  # its offset in the text it was read from
 
 
 @dataclass
@@ -325,47 +326,185 @@ def markers(b: Brief) -> list[Marker]:
     return out
 
 
-def svgs(text: str, first_line: int = 1) -> list[Svg]:
-    """Each SVG of `text`: from a `<svg` to the `</svg>` that closes it (nested ones inside it)."""
-    out: list[Svg] = []
-    tag = re.compile(r"<(/?)svg(?=[\s>/])", re.I)
-    depth = 0
-    start = 0
-    for m in tag.finditer(text):
-        if not m.group(1):
-            if depth == 0:
-                start = m.start()
-            depth += 1
-        elif depth:
-            depth -= 1
-            if depth == 0:
-                close = text.find(">", m.end())
-                end = close + 1 if close >= 0 else len(text)
-                out.append(Svg(first_line + text.count("\n", 0, start), text[start:end]))
+def without_comments(text: str) -> str:
+    """`text` with every HTML comment (a `<!--` to the next `-->`) replaced by the line breaks it held."""
+    return _COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+
+
+def page_parts(b: Brief) -> list[tuple[int, str | None, str]]:
+    """(first line, level-2 heading or None, text) of each part of the body as render reads it: the lines before the
+    first level-2 heading, each heading line alone, and the lines under each heading up to the next (heading given,
+    the text empty when no line is under it). In each run of
+    lines outside fenced code every HTML comment is replaced by the line breaks it held; fenced lines stay as written.
+    A part keeps its lines one for one, so its line k (from 0) is the file line `first + k`."""
+    code = fenced(b)
+    heads = headings(b)
+    rows = body_lines(b)
+    last = len(b.lines)
+
+    def part(first: int, end: int) -> str:
+        pieces: list[str] = []
+        chunk: list[str] = []
+        for k in range(first, end):
+            if k in code:
+                if chunk:
+                    pieces.append(without_comments("\n".join(chunk)))
+                    chunk = []
+                pieces.append(b.lines[k - 1])
+            else:
+                chunk.append(b.lines[k - 1])
+        if chunk:
+            pieces.append(without_comments("\n".join(chunk)))
+        return "\n".join(pieces)
+
+    out: list[tuple[int, str | None, str]] = []
+    start = rows[0][0] if rows else last + 1
+    first_head = heads[0][0] if heads else last + 1
+    if start < first_head:
+        out.append((start, None, part(start, first_head)))
+    for i, (n, h) in enumerate(heads):
+        end = heads[i + 1][0] if i + 1 < len(heads) else last + 1
+        out.append((n, None, b.lines[n - 1]))
+        out.append((n + 1, h, part(n + 1, end)))
     return out
 
 
-_ATTR = re.compile(r"""([^\s=/<>"']+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""")
-_TAG = re.compile(r"<[A-Za-z][^>]*>", re.S)
+_HTML_SPACE = "\t\n\f\r "
+_TAG_START = re.compile(r"<(/?)([A-Za-z][^\t\n\f\r />]*)")
+_SVG_OPEN = re.compile(r"<svg(?=[\t\n\f\r />])", re.I)
+
+
+@dataclass
+class Tag:
+    at: int  # the offset of its `<`
+    end: int  # the offset after its `>` (the text's end when it has none)
+    name: str
+    closing: bool
+    attrs: list[tuple[str, str]]  # (name as written, value as written; "" for an item with no value)
+
+
+def read_tag(text: str, at: int) -> Tag | None:
+    """The tag at `text[at]`, `<` and a letter or `</` and a letter, read as an HTML tokenizer reads one: its items are
+    `name`, `name=value`, `name="…"` and `name='…'`, and a `>` inside quotes is part of the value; None for no tag."""
+    m = _TAG_START.match(text, at)
+    if not m:
+        return None
+    n = len(text)
+    j = m.end()
+    attrs: list[tuple[str, str]] = []
+    while j < n:
+        ch = text[j]
+        if ch == ">":
+            return Tag(at, j + 1, m.group(2), bool(m.group(1)), attrs)
+        if ch in _HTML_SPACE or ch == "/":
+            j += 1
+            continue
+        k = j + 1  # a name's first character may be any but space, / and >
+        while k < n and text[k] not in _HTML_SPACE and text[k] not in "/>=":
+            k += 1
+        name = text[j:k]
+        j = k
+        while j < n and text[j] in _HTML_SPACE:
+            j += 1
+        if j < n and text[j] == "=":
+            j += 1
+            while j < n and text[j] in _HTML_SPACE:
+                j += 1
+            if j < n and text[j] in "\"'":
+                close = text.find(text[j], j + 1)
+                close = n if close < 0 else close
+                attrs.append((name, text[j + 1:close]))
+                j = close + 1
+            else:
+                k = j
+                while k < n and text[k] not in _HTML_SPACE and text[k] != ">":
+                    k += 1
+                attrs.append((name, text[j:k]))
+                j = k
+        else:
+            attrs.append((name, ""))
+    return Tag(at, n, m.group(2), bool(m.group(1)), attrs)
+
+
+def _tags_from(text: str, at: int):
+    """The tags of `text` from offset `at`, read in order as an HTML tokenizer reads them: a CDATA section runs to its
+    `]]>`, and a `<!`, `<?` or `</` with no letter after it to the next `>`."""
+    n = len(text)
+    j = at
+    while j < n:
+        j = text.find("<", j)
+        if j < 0:
+            return
+        tag = read_tag(text, j)
+        if tag is not None:
+            yield tag
+            j = tag.end
+        elif text.startswith("<![CDATA[", j):
+            close = text.find("]]>", j + 9)
+            j = n if close < 0 else close + 3
+        elif text.startswith(("<!", "<?", "</"), j):
+            close = text.find(">", j + 2)
+            j = n if close < 0 else close + 1
+        else:
+            j += 1
+
+
+def svgs(text: str, first_line: int = 1) -> list[Svg]:
+    """Each SVG of `text`: from a `<svg` to the `</svg>` tag that closes it (nested ones inside it), its tags read as
+    read_tag reads them, so a `</svg>` inside a quoted value closes nothing."""
+    out: list[Svg] = []
+    i = 0
+    while True:
+        m = _SVG_OPEN.search(text, i)
+        if not m:
+            return out
+        depth = 0
+        end = None
+        for tag in _tags_from(text, m.start()):
+            if tag.name.lower() == "svg":
+                depth += -1 if tag.closing else 1
+                if depth == 0:
+                    end = tag.end
+                    break
+        if end is None:
+            return out  # not closed: the rest of the text is inside it
+        out.append(Svg(first_line + text.count("\n", 0, m.start()), text[m.start():end], m.start()))
+        i = end
+
+
 _CSS_URL = re.compile(r"""url\(\s*(["']?)(.*?)\1\s*\)""", re.I | re.S)
+_REFS = ("href", "xlink:href", "src")
 
 
 def svg_problem(svg: str) -> str | None:
-    """The first reason, in AC-357.3's order, that an SVG is not self-contained; None when it is."""
+    """The first reason, in AC-357.3's order, that an SVG is not self-contained; None when it is. The SVG is read with
+    every HTML comment replaced by the line breaks it held, and a tag is read from every `<` and letter in it, so a tag
+    the page's reader may start there is judged whatever came before it."""
+    svg = without_comments(svg)
     if re.search(r"<script", svg, re.I):
         return "script element"
     if re.search(r"<foreignObject", svg, re.I):
         return "foreignObject element"
-    attrs = [(name, value[1:-1] if value[:1] in "\"'" else value) for t in _TAG.finditer(svg) for name, value in _ATTR.findall(t.group(0))]
+    tags = [t for t in (read_tag(svg, m.start()) for m in re.finditer(r"<[A-Za-z]", svg)) if t is not None]
+    attrs = [a for t in tags for a in t.attrs]
     for name, _ in attrs:
         if name.lower().startswith("on"):
             return f"event attribute {name}"
+    for t in tags:
+        if t.name.lower() == "set" or t.name.lower().startswith("animate"):
+            for name, value in t.attrs:
+                if name.lower() == "attributename" and value.strip().lower() in _REFS:
+                    return f"animated reference {value}"
     for name, value in attrs:
-        if name.lower() in ("href", "xlink:href", "src") and not value.startswith("#"):
+        if name.lower() in _REFS and not value.startswith("#"):
             return f"external reference {value}"
     for m in _CSS_URL.finditer(svg):
         if not m.group(2).strip().startswith("#"):
             return f"external reference {m.group(2).strip()}"
+    if re.search(r"@import", svg, re.I):
+        return "import rule"
+    if re.search(r"image-set\(", svg, re.I):
+        return "image-set function"
     return None
 
 
@@ -623,6 +762,9 @@ def _figures(c: _Ctx) -> list[Finding]:
         fid = item.get("id") if isinstance(item, dict) else None
         if not (isinstance(fid, str) and _FIG_ID.fullmatch(fid)):
             continue  # AC-354.5's id finding alone names it
+        label = item.get("label")
+        if not (isinstance(label, str) and label):
+            out.append(_f(b, line, R, f"figure {fid}: missing label"))
         sql = item.get("sql")
         if not (isinstance(sql, str) and sql.strip()):
             out.append(_f(b, line, R, f"figure {fid}: missing sql"))
@@ -742,10 +884,11 @@ def _packs(c: _Ctx) -> list[Finding]:
         uses = area_pack_name(prd, name)
         if uses != p.pack:
             out.append(_f(b, p.line, R, f"pack block names pack '{p.pack}', but area '{p.area}' uses pack '{uses}'"))
-    for s in svgs("\n".join(t for _, t in body_lines(b)), b.body_start):
-        why = svg_problem(s.text)
-        if why:
-            out.append(_f(b, s.line, R, f"svg is not self-contained: {why}"))
+    for first, _, text in page_parts(b):  # each SVG as render puts it on the page (AC-362.5)
+        for s in svgs(text, first):
+            why = svg_problem(s.text)
+            if why:
+                out.append(_f(b, s.line, R, f"svg is not self-contained: {why}"))
     return out
 
 
