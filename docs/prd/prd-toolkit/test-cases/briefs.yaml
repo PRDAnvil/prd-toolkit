@@ -857,6 +857,52 @@ T-357.8:
     errors: []
     leaks: none
 
+T-357.9:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><p>x</p><style>a{}</style></svg>", "", "<svg><meta http-equiv=\"refresh\" content=\"0;url=https://example.com/\"></svg>", "", "<svg><BR></svg>", "", "<svg><path d=\"M0 0\"/></svg>"]']
+    note: "HTML elements that end an SVG in the browser, on lines 30, 32 and 34 (the last in upper case); the path on line 36 is an SVG element whose name starts with p, and passes"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: html element p",
+          "R:32: brief-pack-block: svg is not self-contained: html element meta",
+          "R:34: brief-pack-block: svg is not self-contained: html element br"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-357.10:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><style>@&#105;mport \"https://example.com/x.css\";</style></svg>", "", "<svg><rect style=\"background-image:image&#x2d;set(&quot;#a&quot; 1x)\"/></svg>", "", "<svg><text>&lt;p&gt;</text></svg>"]']
+    note: "a decimal and a hex character reference that spell @import and image-set( once decoded, on lines 30 and 32; the &lt;p&gt; on line 34 is text, since tags are read as written, and passes"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: import rule",
+        "R:32: brief-pack-block: svg is not self-contained: image-set function"]
+    effects: []
+    errors: []
+    leaks: none
+
 T-358.1:
   ac: AC-358.1
   level: integration
