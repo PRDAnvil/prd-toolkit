@@ -660,6 +660,29 @@ T-356.7:
     errors: []
     leaks: none
 
+T-356.8:
+  ac: AC-356.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, D 10]
+    note: "F1, whose item starts on line 9, loses its label line; render stops at the finding instead of failing"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:9: brief-figure: figure F1: missing label"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
 T-357.1:
   ac: AC-357.1
   level: integration
@@ -764,6 +787,74 @@ T-357.5:
       exit: 1
       stderr: ""
       stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: script element"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.6:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  known-failing: E-150
+  symptom: "check prints nothing on stdout and exits 0"
+  input:
+    setup: [B0, 'I 28: ["", "<svg><image title=\"a>b\" href=\"https://example.com/x.png\"/></svg>"]']
+    note: "a > inside the quoted title does not end the tag, so the href after it is read"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: external reference https://example.com/x.png"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.7:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><scr<!-- -->ipt>x</scr<!-- -->ipt></svg>", "", "<svg><image href=\"#a\" on<!-- -->load=\"x()\"/></svg>"]']
+    note: "an element name and an attribute name each split by an HTML comment, on lines 30 and 32; the page would get them joined"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: script element",
+          "R:32: brief-pack-block: svg is not self-contained: event attribute onload"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-357.8:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><style>@import \"https://example.com/x.css\";</style></svg>", "", "<svg><rect style=\"fill:red;background-image:image-set(&quot;https://example.com/x.png&quot; 1x)\"/></svg>", "", "<svg><image href=\"#a\"><set attributeName=\"href\" to=\"https://example.com/x.png\"/></image></svg>"]']
+    note: "three SVGs that load from outside without a script, an on* attribute, an outside href or src, or url(), on lines 30, 32 and 34"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: import rule",
+        "R:32: brief-pack-block: svg is not self-contained: image-set function",
+        "R:34: brief-pack-block: svg is not self-contained: animated reference href"]
     effects: []
     errors: []
     leaks: none
@@ -1286,6 +1377,28 @@ T-361.6:
     errors: []
     leaks: none
 
+T-361.7:
+  ac: AC-361.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn, with <tmp>/my plug (a space in it) in place of <tmp>/plug in every path the step writes and in plugins.json", BK]
+    env: {BRIEF_STUB_LOG: <tmp>/stub.json}
+    note: "the pack folder <tmp>/my plug/prd-packs/drawn holds a space; the command `python3 ${PACK}/render.py` must still run render.py"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        members.0.renderer.blocks.0.kind: svg
+    effects: ["<tmp>/stub.json exists, written by the renderer, and its `argv` starts with `--prd`, `docs/prd/orders`, `--area`, `reports`"]
+    errors: []
+    leaks: none
+
 T-362.1:
   ac: AC-362.1
   level: integration
@@ -1460,6 +1573,28 @@ T-362.8:
     errors: []
     leaks: none
 
+T-362.9:
+  ac: AC-362.7
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds_in_order: ["<head", "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">", "<style", "</head>"]
+      relations:
+        - "the page's first `<style` comes after the end of that meta element: no `<style` lies between `<head` and it"
+    effects: []
+    errors: []
+    leaks: none
+
 T-363.1:
   ac: AC-363.1
   level: integration
@@ -1550,6 +1685,30 @@ T-363.4:
         items.3.anchor: unanchored
         items.4: {n: 5, who: Dana, when: "2026-12-08", via: conversation, text: Not sure., anchor: unanchored, question: null, ids: []}
         items.6: {n: 7, who: Dana, when: "2026-12-08", via: doc comment, text: Yes., anchor: unanchored, question: null, ids: []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-363.6:
+  ac: AC-363.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'L 59: A month with **no** orders prints `nothing`. <!-- ids: FR-007 -->',
+      'write <tmp>/q.json as the one line `[{"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Good.", "anchor": {"quote": "Last month held 1234 orders."}}, {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Fine.", "anchor": {"quote": "A month with no orders prints nothing."}}, {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Hm.", "anchor": {"quote": "held %LB%F1%RB% orders"}}]`']
+    note: "answer 1 quotes line 35 as the page shows it, F1 as its value 1234 without its footnote number; answer 2 quotes line 59 without its bold and code marks; answer 3 quotes the source's figure reference, which the page never shows"
+    command: BRIEF collect R --answers <tmp>/q.json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        items.0: {n: 1, who: Dana, when: "2026-12-08", via: doc comment, text: Good., anchor: claim, question: null, ids: [FR-006]}
+        items.1: {n: 2, who: Dana, when: "2026-12-08", via: doc comment, text: Fine., anchor: claim, question: null, ids: [FR-007]}
+        items.2: {n: 3, who: Dana, when: "2026-12-08", via: doc comment, text: Hm., anchor: unanchored, question: null, ids: []}
     effects: []
     errors: []
     leaks: none

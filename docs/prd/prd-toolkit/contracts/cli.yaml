@@ -52,7 +52,7 @@ prd_lint:
     brief-sections: "briefs/<name>.md: missing section '<heading>' | section '<heading>' is out of order | unexpected section '<heading>' (FR-354)"
     brief-claim-unmarked: "briefs/<name>.md, at the claim: a <paragraph|list item|table row> in '<heading>' has no ids marker (FR-355)"
     brief-id-unknown: "briefs/<name>.md, at the marker: <cited ID> is in no member PRD | <cited ID> is removed | '<token>' is not an ID | '<token>': an area brief cites its own PRD only | '<token>': <prd> is not a member of <scope> (FR-355)"
-    brief-figure: "briefs/<name>.md, at the item or the reference: figure <id>: missing sql | figure <id>: missing as-of | figure <id>: as-of '<value>' is not an ISO 8601 date and time | {{F<n>}} names no figure (FR-356)"
+    brief-figure: "briefs/<name>.md, at the item or the reference: figure <id>: missing label | figure <id>: missing sql | figure <id>: missing as-of | figure <id>: as-of '<value>' is not an ISO 8601 date and time | {{F<n>}} names no figure (FR-356)"
     brief-question: "briefs/<name>.md, at the heading or the marker: question heading must be ### Q<n> <title> | question Q<n> repeats an earlier Q<n> | question Q<n> has no q marker | question Q<n>: an open marker cites no ID | question Q<n>: a noticed marker needs evidence or figures | question Q<n>: evidence '<value>' must be <path>:<line> or <path>:<first>-<last> | question Q<n>: figures=<Fn> names no figure (FR-356)"
     brief-pack-block: "briefs/<name>.md, at the line: pack block is not closed | pack block opened inside the pack block at line <n> | <!-- /pack --> closes no pack block | pack block names area '<area>', which is not a member area | pack block names pack '<pack>', but area '<area>' uses pack '<its pack>' | svg is not self-contained: <reason> (FR-357)"
   registries_findings:
@@ -131,7 +131,7 @@ prd_brief:
     brief-sections: "the seven sections, in order, and Answers last (FR-354)"
     brief-claim-unmarked: "a claim with no ids marker (FR-355)"
     brief-id-unknown: "a cited ID no member holds, removed, malformed or of a non-member (FR-355)"
-    brief-figure: "a figure's sql and as-of, and a reference to no figure (FR-356)"
+    brief-figure: "a figure's label, sql and as-of, and a reference to no figure (FR-356)"
     brief-question: "a question's heading and marker (FR-356)"
     brief-pack-block: "pack blocks and self-contained SVGs (FR-357)"
   exit_codes:

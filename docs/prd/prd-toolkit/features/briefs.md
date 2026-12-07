@@ -38,10 +38,14 @@ Words used below:
   of a change-set brief, `<prd>` that member's PRD cell.
 - The **front matter** is read as YAML with every scalar a date or a time would be kept as the text written, so
   `as-of: 2026-12-05T15:20:00Z` is a string; the brief's rules and `scope` read it the same way.
-- An **SVG** is the text from a `<svg` to the `</svg>` that closes it. It is **self-contained** when it holds no
-  `<script` and no `<foreignObject` (either case), no attribute whose name starts with `on` (`onload=`), no `href`,
-  `xlink:href` or `src` attribute whose value does not start with `#`, and no `url(` whose argument does not start
-  with `#`.
+- An **SVG** is the text from a `<svg` to the `</svg>` that closes it, read in the text with every HTML comment (a
+  `<!--` to the next `-->`) replaced by the line breaks it held, the text render puts on the page (AC-362.5). A
+  tag's attributes are its items `name`, `name=value`, `name="…"` and `name='…'`, a `>` inside quotes being part of the
+  value, and an attribute's name is read in either case. It is **self-contained** when it holds no `<script` and no
+  `<foreignObject` (either case), no attribute whose name starts with `on` (`onload=`), no `<set` or `<animate…`
+  element (either case) whose `attributeName` is `href`, `xlink:href` or `src`, no `href`, `xlink:href` or `src`
+  attribute whose value does not start with `#`, no `url(` whose argument does not start with `#`, no `@import` and
+  no `image-set(` (either case).
 
 ## Requirements
 
@@ -128,7 +132,7 @@ Tests: T-355.1 [integration], T-355.2 [integration], T-355.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/brief.py:618 @51858afb
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
@@ -148,13 +152,16 @@ Acceptance (EARS):
   `question Q<n>: a noticed marker needs evidence or figures`,
   `question Q<n>: evidence '<value>' must be <path>:<line> or <path>:<first>-<last>` or
   `question Q<n>: figures=<Fn> names no figure`.
+- AC-356.5 If a `figures` item whose `id` is `F` and a number lacks a `label` that is a non-empty string, the rule
+  `brief-figure` shall report, at the item's first line, `figure <id>: missing label`, before that item's
+  `missing sql` and `missing as-of` findings.
 Errors: -
-Edge cases: `value` and `rows` are AC-354.5's; a `noticed` marker with `figures` alone and no `evidence` passes → AC-356.4; the evidence's file is not opened; an `open` marker's IDs are cited IDs, checked by `brief-id-unknown` → AC-355.3
-Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-356.4 [integration], T-356.5 [integration], T-356.6 [integration], T-356.7 [integration]  (test-cases/briefs.yaml)
+Edge cases: `value` and `rows` are AC-354.5's; a `noticed` marker with `figures` alone and no `evidence` passes → AC-356.4; the evidence's file is not opened; an `open` marker's IDs are cited IDs, checked by `brief-id-unknown` → AC-355.3; a figure with no label is stopped by check and render's AC-362.2, so the footnote list of AC-362.6 always has a label → AC-356.5
+Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-356.4 [integration], T-356.5 [integration], T-356.6 [integration], T-356.7 [integration], T-356.8 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/brief.py:220 @51858afb
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
@@ -167,10 +174,11 @@ Acceptance (EARS):
   or `pack block names pack '<pack>', but area '<area>' uses pack '<its pack>'`.
 - AC-357.3 If the body holds an SVG that is not self-contained, the rule `brief-pack-block` shall report it at
   the line of its `<svg` with `svg is not self-contained: <reason>`, `<reason>` the first of `script element`,
-  `foreignObject element`, `event attribute <name>` and `external reference <value>` that it holds, in that order.
+  `foreignObject element`, `event attribute <name>`, `animated reference <attributeName>`, `external reference <value>`,
+  `import rule` and `image-set function` that it holds, in that order.
 Errors: -
-Edge cases: an `area=<prd>:<area>` whose member is not found gives no finding → AC-357.2; an SVG outside a pack block is checked too → AC-357.3; an `href="#a"` passes → AC-357.3
-Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-357.4 [integration], T-357.5 [integration]  (test-cases/briefs.yaml)
+Edge cases: an `area=<prd>:<area>` whose member is not found gives no finding → AC-357.2; an SVG outside a pack block is checked too → AC-357.3; an `href="#a"` passes → AC-357.3; a tag or attribute name split by an HTML comment (`<scr<!-- -->ipt>`) is judged joined, as the page gets it → AC-357.3; a `>` inside a quoted attribute value does not end the tag → AC-357.3
+Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-357.4 [integration], T-357.5 [integration], T-357.6 [integration], T-357.7 [integration], T-357.8 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-358 Check one brief and report what is stale, jargon or unchecked
@@ -250,12 +258,12 @@ Tests: T-360.1 [integration], T-360.2 [integration], T-360.3 [integration], T-36
 Traces: cli:prd_brief; cli:prd_gates
 
 ### FR-361 Scope calls the pack's renderer and rewrites the brief's pack blocks
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_brief.py:298 @51858afb
 Acceptance (EARS):
 - AC-361.1 When a member area's pack gives `brief.render`, the brief command shall run it once for that area,
-  from the member's repository root, as the words `shlex.split` gives for the text with each `${PACK}` replaced by the
-  pack folder's absolute path, followed by `--prd <member PRD folder, relative to that root> --area <area>`, and, when
+  from the member's repository root, as the words `shlex.split` gives for the text, each `${PACK}` in each word then
+  replaced by the pack folder's absolute path, so a folder whose path holds a space stays one word, followed by `--prd <member PRD folder, relative to that root> --area <area>`, and, when
   the existing brief's front matter holds `figures`, `--figures <file>`, a file the brief command writes outside the PRD folder holding that list as JSON, each item a
   mapping of its keys and values as the front matter holds them.
 - AC-361.2 When the renderer exits 0 with one JSON object on stdout, the brief command shall add to that area's
@@ -279,11 +287,11 @@ Acceptance (EARS):
   last block's last line.
 Errors: -
 Edge cases: a renderer that exits 1 leaves its blocks empty and is not an error → AC-361.2; scope never inserts a pack block: the skill writes the empty pair of markers once → AC-361.4; figure values are Claude's, never the renderer's: the renderer writes `{{Fn}}` where a slot's value goes; the renderer makes no network call and reads only the PRD folder and the repository (the pack's contract, not checked)
-Tests: T-361.1 [integration], T-361.2 [integration], T-361.3 [integration], T-361.4 [integration], T-361.5 [integration], T-361.6 [integration]  (test-cases/briefs.yaml)
+Tests: T-361.1 [integration], T-361.2 [integration], T-361.3 [integration], T-361.4 [integration], T-361.5 [integration], T-361.6 [integration], T-361.7 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief
 
 ### FR-362 Render writes one self-contained page for the requester
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_brief.py:437 @51858afb
 Acceptance (EARS):
 - AC-362.1 If `--out` names a path inside the brief's own PRD folder, the path resolved, the brief command shall
@@ -306,13 +314,16 @@ Acceptance (EARS):
   and, when it has `total`, the row `Total` with it; each followed by a superscript footnote number, numbered from 1
   in the order of first reference; and shall end with a list whose item `<k>` reads
   `<label>: as of <as-of>` followed by `; <source>` when the figure has one.
+- AC-362.7 The page shall hold in its `<head>`, before its first `<style>` element, the element
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">`,
+  so a browser loads nothing for it, from an SVG of the brief included.
 Errors: -
-Edge cases: Review focus: `render --out docs/prd/<slug>/x.html` is refused, exit 1 → AC-362.1; a placeholder table keeps its *sample* mark from the pack block (AC-361.5); an `--out` that exists outside the PRD folder is replaced; a figure's `sql` is not on the page; the page is offered as a private Artifact by the skill and never committed
-Tests: T-362.1 [integration], T-362.2 [integration], T-362.3 [integration], T-362.4 [integration], T-362.5 [integration], T-362.6 [integration], T-362.7 [integration], T-362.8 [integration]  (test-cases/briefs.yaml)
+Edge cases: Review focus: `render --out docs/prd/<slug>/x.html` is refused, exit 1 → AC-362.1; a placeholder table keeps its *sample* mark from the pack block (AC-361.5); an `--out` that exists outside the PRD folder is replaced; a figure's `sql` is not on the page; the page is offered as a private Artifact by the skill and never committed; an SVG whose tag is split by an HTML comment is refused as a finding, since the rules judge the text the page gets → AC-362.2, AC-357.3
+Tests: T-362.1 [integration], T-362.2 [integration], T-362.3 [integration], T-362.4 [integration], T-362.5 [integration], T-362.6 [integration], T-362.7 [integration], T-362.8 [integration], T-362.9 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief
 
 ### FR-363 Collect matches each answer to its question or claim, and drops none
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_brief.py:557 @51858afb
 Acceptance (EARS):
 - AC-363.1 When `prd brief collect <brief> --answers <file>` runs, the brief command shall print on stdout one
@@ -324,8 +335,12 @@ Acceptance (EARS):
   shall write `anchor` as `question`, `question` as `Q<n>` and `ids` as the IDs of that question's `open` marker, `[]`
   for a `noticed` one.
 - AC-363.3 When an answer's `anchor` is `{"quote": <text>}` and the text, its white space collapsed to single
-  spaces, is inside the text of a paragraph, list item or table row of the sections of AC-354.6, markers removed and
-  white space collapsed the same way, the brief command shall write, for the first such one in file order, `anchor`
+  spaces, is inside the text of a paragraph, list item or table row of the sections of AC-354.6 as the page shows it
+  (FR-362), white space collapsed the same way: markers and other HTML comments removed, Markdown formatting removed
+  (the marks of emphasis, strong and inline code, a link's target, its text kept, and backslash escapes), each
+  `{{F<n>}}` of a `value` figure written as that value with no footnote number, the reference of a `rows` figure
+  written as nothing, and a table row's cells joined by one space, the brief command shall write, for the first such
+  one in file order, `anchor`
   `claim` with `ids` its `ids` marker's IDs (`[]` without one) and `question` null; or, when it lies under a question
   heading of `## Questions for you`, `anchor` `question` as AC-363.2 says.
 - AC-363.4 When an answer's `anchor` is null or absent, names a question the brief does not hold, or quotes text
@@ -336,8 +351,8 @@ Acceptance (EARS):
   `prd_brief: collect: <file>: <reason>` on stderr, `<reason>` `cannot read`, `not JSON`, `not a list` or
   `answer <n> needs who, when, via and text as strings`, print nothing on stdout and exit 2.
 Errors: -
-Edge cases: Review focus: after a revision, a comment whose quote is in no paragraph is `unanchored`, never matched to the nearest paragraph and never dropped → AC-363.4; the answers file lives outside the PRD folder; a quote in the section `## Answers` matches nothing → AC-363.3
-Tests: T-363.1 [integration], T-363.2 [integration], T-363.3 [integration], T-363.4 [integration], T-363.5 [integration]  (test-cases/briefs.yaml)
+Edge cases: Review focus: after a revision, a comment whose quote is in no paragraph is `unanchored`, never matched to the nearest paragraph and never dropped → AC-363.4; the answers file lives outside the PRD folder; a quote in the section `## Answers` matches nothing → AC-363.3; a quote holding the brief's source marks (a backtick, `**`, `{{F1}}`) is not page text and matches only where the page shows those characters → AC-363.3; a quote of a `rows` figure's table matches nothing → AC-363.4
+Tests: T-363.1 [integration], T-363.2 [integration], T-363.3 [integration], T-363.4 [integration], T-363.5 [integration], T-363.6 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief
 
 ### FR-364 Collect appends the approved answers to the Answers log
