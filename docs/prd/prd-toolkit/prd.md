@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 25.0.0
+version: 26.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-07
@@ -502,7 +502,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
 | FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
 | FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
-| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
+| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | approved | features/briefs.md |  |
 | FR-358 | Check one brief and report what is stale, jargon or unchecked | verified | features/briefs.md |  |
 | FR-359 | Scope prints what a brief may say, from every member | verified | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |
@@ -698,3 +698,4 @@ None.
 | 24.0.0 | 2026-12-05 | help: brief covers the six prd_brief keys and its four subcommand entries cover none; the five brief entries keep their order among themselves (AC-037.5, T-037.5); dry run T-037.5, 0 open questions, 1 dismissed by quote | FR-037, AC-037.5, T-037.5 |
 | 24.1.0 | 2026-12-06 | briefs: the brief command line FR-353 is renumbered FR-368 (AC-368.1 to AC-368.3, T-368.1 to T-368.3), since main took FR-353 for error-replay; no behaviour changes; dry run T-368.1, T-368.2, T-368.3, 0 open questions, 0 dismissed by quote | FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-365, FR-368, AC-368.1, AC-368.2, AC-368.3, T-368.1, T-368.2, T-368.3 |
 | 25.0.0 | 2026-12-07 | briefs fixes for E-149 to E-154: an SVG is judged as the page gets it (comments removed, a quoted > kept in its value), @import, image-set() and an animated href are refused, the page carries a Content-Security-Policy, a figure needs a label, the renderer command is split before ${PACK} is filled in, and collect matches a quote against the page text; dry run T-356.8, T-357.6, T-357.7, T-357.8, T-361.7, T-362.9, T-363.6, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-368, FR-460, FR-461, FR-462, FR-463, AC-356.5, AC-357.3, AC-361.1, AC-362.7, AC-363.3, T-356.8, T-357.6, T-357.7, T-357.8, T-361.7, T-362.9, T-363.6 |
+| 26.0.0 | 2026-12-07 | briefs fixes for E-155 to E-157: an SVG that holds an HTML breakout element (p, meta, br and the rest) is refused as `html element <name>`, and every check but the reading of tags reads attribute values and text with character references decoded, so `@&#105;mport` is an import rule; dry run T-357.9, T-357.10, 0 open questions, 0 dismissed by quote | FR-357, AC-357.3, T-357.9, T-357.10 |

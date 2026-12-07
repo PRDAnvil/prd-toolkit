@@ -41,8 +41,16 @@ Words used below:
 - An **SVG** is the text from a `<svg` to the `</svg>` that closes it, read in the text with every HTML comment (a
   `<!--` to the next `-->`) replaced by the line breaks it held, the text render puts on the page (AC-362.5). A
   tag's attributes are its items `name`, `name=value`, `name="…"` and `name='…'`, a `>` inside quotes being part of the
-  value, and an attribute's name is read in either case. It is **self-contained** when it holds no `<script` and no
-  `<foreignObject` (either case), no attribute whose name starts with `on` (`onload=`), no `<set` or `<animate…`
+  value, and an attribute's name is read in either case. Tags are read from the text as written; every other check
+  reads each attribute value and the text between tags with its character references (`&#105;`, `&#x2d;`, `&lt;`)
+  decoded, as the browser decodes them, so `@&#105;mport` is `@import` and a `&lt;p&gt;` between tags is text, not a
+  tag. An **HTML breakout element** is one whose start or end tag ends an SVG in the browser: `b`, `big`,
+  `blockquote`, `body`, `br`, `center`, `code`, `dd`, `div`, `dl`, `dt`, `em`, `embed`, `font`, `h1` to `h6`, `head`,
+  `hr`, `i`, `img`, `li`, `listing`, `menu`, `meta`, `nobr`, `ol`, `p`, `pre`, `ruby`, `s`, `small`, `span`, `strike`,
+  `strong`, `sub`, `sup`, `table`, `tt`, `u`, `ul` and `var`, a tag's name matching one in either case and in whole
+  (`<path` is not `p`). It is **self-contained** when it holds no `<script` and no
+  `<foreignObject` (either case), no start or end tag of an HTML breakout element, no attribute whose name starts
+  with `on` (`onload=`), no `<set` or `<animate…`
   element (either case) whose `attributeName` is `href`, `xlink:href` or `src`, no `href`, `xlink:href` or `src`
   attribute whose value does not start with `#`, no `url(` whose argument does not start with `#`, no `@import` and
   no `image-set(` (either case).
@@ -161,7 +169,7 @@ Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/brief.py:221 @024db352
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
@@ -174,11 +182,12 @@ Acceptance (EARS):
   or `pack block names pack '<pack>', but area '<area>' uses pack '<its pack>'`.
 - AC-357.3 If the body holds an SVG that is not self-contained, the rule `brief-pack-block` shall report it at
   the line of its `<svg` with `svg is not self-contained: <reason>`, `<reason>` the first of `script element`,
-  `foreignObject element`, `event attribute <name>`, `animated reference <attributeName>`, `external reference <value>`,
-  `import rule` and `image-set function` that it holds, in that order.
+  `foreignObject element`, `html element <name>` (`<name>` the breakout element's, in lower case),
+  `event attribute <name>`, `animated reference <attributeName>`, `external reference <value>`, `import rule` and
+  `image-set function` that it holds, in that order.
 Errors: -
-Edge cases: an `area=<prd>:<area>` whose member is not found gives no finding → AC-357.2; an SVG outside a pack block is checked too → AC-357.3; an `href="#a"` passes → AC-357.3; a tag or attribute name split by an HTML comment (`<scr<!-- -->ipt>`) is judged joined, as the page gets it → AC-357.3; a `>` inside a quoted attribute value does not end the tag → AC-357.3
-Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-357.4 [integration], T-357.5 [integration], T-357.6 [integration], T-357.7 [integration], T-357.8 [integration]  (test-cases/briefs.yaml)
+Edge cases: an `area=<prd>:<area>` whose member is not found gives no finding → AC-357.2; an SVG outside a pack block is checked too → AC-357.3; an `href="#a"` passes → AC-357.3; a tag or attribute name split by an HTML comment (`<scr<!-- -->ipt>`) is judged joined, as the page gets it → AC-357.3; a `>` inside a quoted attribute value does not end the tag → AC-357.3; a `<p>` or a `<meta http-equiv="refresh">` inside an SVG is refused, since the browser ends the SVG there and a refresh moves the reader to another page, which the page's Content-Security-Policy does not stop → AC-357.3; `<path` is an SVG element and passes → AC-357.3; `@&#105;mport` is refused as `import rule`, and a `&lt;p&gt;` between tags is text → AC-357.3
+Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-357.4 [integration], T-357.5 [integration], T-357.6 [integration], T-357.7 [integration], T-357.8 [integration], T-357.9 [integration], T-357.10 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-358 Check one brief and report what is stale, jargon or unchecked
