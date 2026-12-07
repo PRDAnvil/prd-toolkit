@@ -2,6 +2,7 @@
 
 Parsing and the rules only: `prd_lint.py` runs the rules through rules/briefs.py, and `prd_brief.py` (the plugin's
 alone) adds scope, check's report lines, render and collect on top of what is read here."""
+import html
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -474,36 +475,49 @@ def svgs(text: str, first_line: int = 1) -> list[Svg]:
 
 _CSS_URL = re.compile(r"""url\(\s*(["']?)(.*?)\1\s*\)""", re.I | re.S)
 _REFS = ("href", "xlink:href", "src")
+_BREAKOUT = frozenset((
+    "b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em", "embed", "font",
+    "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing", "menu", "meta", "nobr", "ol", "p",
+    "pre", "ruby", "s", "small", "span", "strike", "strong", "sub", "sup", "table", "tt", "u", "ul", "var",
+))  # the HTML breakout elements of the briefs area's SVG definition
 
 
 def svg_problem(svg: str) -> str | None:
     """The first reason, in AC-357.3's order, that an SVG is not self-contained; None when it is. The SVG is read with
-    every HTML comment replaced by the line breaks it held, and a tag is read from every `<` and letter in it, so a tag
-    the page's reader may start there is judged whatever came before it."""
+    every HTML comment replaced by the line breaks it held, and a tag is read from every `<` and letter (or `</` and
+    letter) in it, so a tag the page's reader may start there is judged whatever came before it. Tag and attribute
+    names are read as written; attribute values and the text are read with their character references decoded, as
+    the browser decodes them, so `@&#105;mport` is an import rule and a `&lt;p&gt;` is text, not a tag."""
     svg = without_comments(svg)
     if re.search(r"<script", svg, re.I):
         return "script element"
     if re.search(r"<foreignObject", svg, re.I):
         return "foreignObject element"
+    for m in re.finditer(r"</?[A-Za-z]", svg):
+        t = read_tag(svg, m.start())
+        if t is not None and t.name.lower() in _BREAKOUT:
+            return f"html element {t.name.lower()}"
     tags = [t for t in (read_tag(svg, m.start()) for m in re.finditer(r"<[A-Za-z]", svg)) if t is not None]
-    attrs = [a for t in tags for a in t.attrs]
+    attrs = [(name, html.unescape(value)) for t in tags for name, value in t.attrs]
     for name, _ in attrs:
         if name.lower().startswith("on"):
             return f"event attribute {name}"
     for t in tags:
         if t.name.lower() == "set" or t.name.lower().startswith("animate"):
             for name, value in t.attrs:
+                value = html.unescape(value)
                 if name.lower() == "attributename" and value.strip().lower() in _REFS:
                     return f"animated reference {value}"
     for name, value in attrs:
         if name.lower() in _REFS and not value.startswith("#"):
             return f"external reference {value}"
-    for m in _CSS_URL.finditer(svg):
+    text = html.unescape(svg)  # every attribute value and the text between tags, decoded
+    for m in _CSS_URL.finditer(text):
         if not m.group(2).strip().startswith("#"):
             return f"external reference {m.group(2).strip()}"
-    if re.search(r"@import", svg, re.I):
+    if re.search(r"@import", text, re.I):
         return "import rule"
-    if re.search(r"image-set\(", svg, re.I):
+    if re.search(r"image-set\(", text, re.I):
         return "image-set function"
     return None
 
