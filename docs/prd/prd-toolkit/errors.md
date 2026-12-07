@@ -1818,3 +1818,99 @@ Explanation: What was run: the fix build for E-139 (then E-128), whose regressio
 Diagnosis: Reproduced by the stopped build itself (build error-replay FR-076,FR-353 --fixes E-128, prd-toolkit 0.8.30 skills, 2026-12-06), from its round records: suite round 1 RESULTS `T-353.1: fail: unexpected pass: the run exited 0 ... The case carries known-failing: E-128, and E-128 is open (Resolution: -). The test has no strict marker, so the harness reported PASSED.`; expected by running-a-build.md step 5: `T-353.1: pass`. Round 2 (a Misread: line quoting the case) re-added `xfail(strict=True)` and the tag and printed `T-353.1: fail: unexpected pass (XPASS(strict))`. Root cause, in code no adopted area covers (agents, building-from-prds and testing-from-prds are all `not started` in adoption.md): running-a-build.md step 5 says `remove the known-failing: E-nnn line of each build-gate or unit regression T-id that is pass (a build-gate T-id on the suite RESULTS ...)`, but the suite dispatch carries no `Un-mark:` line (only the write round does), and testing-from-prds SKILL.md (A known-failing case) says only `In a suite, an expected failure still reports <T-id>: known-failing E-nnn, never pass; a strict marker that reports an unexpected pass is fail: unexpected pass` and (RESULTS) `known-failing is only for a test case that carries known-failing: E-nnn and fails as that entry describes`; agents/prd-tester.md says the same. Neither says what a suite reports for an un-marked regression test whose case still carries known-failing:, so the tester may judge the test by its case. The outcome depends on that reading: git log shows 59 `no longer known-failing` removals in prd-toolkit and 8 in Incise after a pass, against this one stall; while the case keeps the line, no round can report pass, and step 5 never removes it.
 Resolution: fixed in 7d973cced3a5780174a634a83d1369325f1cad72, red run prd-toolkit/tests/test_unmark_suite_reports.py [unit]
 Recurrence of: -
+
+### E-141 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
+Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:66 @24731a57)
+Classification: unclassified
+Touches: FR-460
+Diagnosis: read from the code, not reproduced: `links_format` checks each Upstreams row's name against the slug pattern and against the names seen before it, but for each Consumers row it checks only the Location (rules/links.py:66). prd-format.md (links.md) says an Upstream or a Consumer is the other PRD's `prd:` slug, unique within its table, so a Consumers row named `Billing`, or a second row `dash`, gets no finding.
+Resolution: open, intended: links-format reports a Consumers row whose name is not a PRD slug or repeats an earlier one, as it does for Upstreams rows.
+Recurrence of: -
+
+### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
+Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
+Classification: unclassified
+Touches: FR-463
+Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
+Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
+Recurrence of: -
+
+### E-143 The change-set module's docstring says each later command reads the record alone
+Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/changeset.py:5 @24731a57)
+Classification: unclassified
+Touches: FR-454
+Diagnosis: read from the code, not reproduced: the module docstring says each command after `new` reads the record alone (changeset.py:5), but `set` with a `state=` value reads each member's operations.md Environments from its working tree through the row's Location (changeset.py:320, line 334), as the 0.7 design spec's section 6 says and since commit 8b28449b.
+Resolution: open
+Recurrence of: -
+
+### E-144 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
+Detected: 2026-12-06, failing tests T-341.4, T-315.1, T-315.2 and T-342.2 (tests/prd/test_site_docs_*.py)
+Classification: code bug
+Confirmed: 2026-12-06, "Confirm the class (form)"
+Touches: FR-341, FR-315, FR-342
+Evidence: uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py, at b7b77fe5 (links area extracted):
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+    4 failed, 4 passed in 25.35s
+  site_docs.py --site <tmp>/site --check exit=1, stdout:
+    coverage: prd_lint.links_findings: covered by no entry
+    coverage: prd_links.invocation: covered by no entry
+    coverage: prd_links.arguments: covered by no entry
+    coverage: prd_links.output: covered by no entry
+    coverage: prd_links.record: covered by no entry
+    coverage: prd_links.cache: covered by no entry
+    coverage: prd_links.git_environment: covered by no entry
+    coverage: prd_links.exit_codes: covered by no entry
+    coverage: setting PRD_LINKS_TIMEOUT: no text
+    coverage: setting PRD_LINKS_TODAY: no text
+    coverage: setting XDG_CACHE_HOME: no text
+Explanation: I ran the toolkit's site-docs checks after writing the links area into the PRD. Four of them failed: the docs-site check printed eleven coverage lines, one for each new links command contract item and each new links setting, saying no help text covers it. The PRD says the repository's own sources give no such finding, so that adding a command item or a setting without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-138 had for the deploy commands, now for links.
+Diagnosis: reproduced at b7b77fe5: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with `coverage: prd_lint.links_findings: covered by no entry`, seven `coverage: prd_links.<key>: covered by no entry` lines (invocation, arguments, output, record, cache, git_environment, exit_codes) and `coverage: setting <NAME>: no text` for PRD_LINKS_TIMEOUT, PRD_LINKS_TODAY and XDG_CACHE_HOME. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the links extraction (b7b77fe5) added the `prd_links` item and `prd_lint.links_findings` to contracts/cli.yaml and three settings to contracts/config.yaml; the help catalogue's `links` entry (prd-toolkit/references/help/commands.yaml) has `covers: []`, the `lint` entry does not cover `prd_lint.links_findings`, and its `settings` mapping holds none of the three names. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
+Resolution: T-341.4 [integration], PRD 20.5.1, fixed in a241eddb
+Recurrence of: E-138
+
+### E-145 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
+Detected: 2026-12-06, failing test T-433.5 (adoption suite of links)
+Classification: unclassified
+Touches: FR-433
+Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ --tb=line -rfEX: 2 failed, 151 passed, 2 xfailed
+    T-433.5: fail: with PRD_LINKS_TIMEOUT=0 stdout was
+      upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 0 s)
+    AC-433.3 expects ... git clone timed out after 60 s (a value that is not a number above 0 means 60)
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-146 With PRD_LINKS_TIMEOUT=0, links check sometimes does not end within 120 s when git clone hangs
+Detected: 2026-12-06, failing test T-433.5 (adoption suite of links, round 4)
+Classification: unclassified
+Touches: FR-433
+Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted links tests, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ (first of three runs, none concurrent):
+    FAILED tests/prd/test_links_git.py::test_timeout_zero_or_below[LU+LD+LS+LL+LG+_url_row]
+    1 failed, 153 passed, 2 xfailed in 184.36s
+    with PRD_LINKS_TIMEOUT=0 the run 'LINKS check DASH' did not end within 120 s (the git wrapper of step LG sleeps 300 s on clone)
+    the next two runs of the same command: 153 passed, 3 xfailed (T-433.5 ended at once with timed out after 0 s, the E-145 symptom)
+  AC-433.3 expects: with a value of 0 or below, a limit of 60 s, and the run ends after about 60 s with timed out after 60 s
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-147 A record's Status fault is refused as line 1, not the line it is on
+Detected: 2026-12-06, adoption dry run of links (T-452.3)
+Classification: unclassified
+Touches: FR-452
+Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
+    T-452.3 passed as written: setup LU, LD, LS, LL, LC, then line 4 of REC becomes `Status: paused`;
+    LINKS changeset log REC x printed on stderr, exit 1:
+      refused: REC is not a record this script wrote: line 1: status 'paused' is outside the grammar
+    T-463.3 passed: lint reports the same fault at the line it is on:
+      changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar
+  The owner's answer in the links dry run (2026-12-06): the refusal should name line 4, the line the fault is on.
+Diagnosis: -
+Resolution: -
+Recurrence of: -

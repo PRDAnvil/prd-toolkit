@@ -1,0 +1,2568 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below:
+#   <repo> is the repository root; <tmp> is the test's tmp_path, resolved once (Path.resolve()). Two scratch
+#   repositories live under it: UP = <tmp>/up, holding UORD = UP/docs/prd/orders, and DOWN = <tmp>/down, holding
+#   DASH = DOWN/docs/prd/dash. LINKS = `python <repo>/prd-toolkit/scripts/prd_links.py` and
+#   LINT = `python <repo>/prd-toolkit/scripts/prd_lint.py`, "python" being the interpreter running the tests.
+#   REC = DASH/changes/CS-001.md. Every name is replaced by its absolute path in commands, outputs and effects.
+#   A run is a subprocess whose text is split with shlex.split and run without a shell, in the case's cwd, with
+#   the environment of testing.md, Setup steps (tester-paths paragraph: the Subprocess environment minus GIT_DIR,
+#   GIT_WORK_TREE, GIT_INDEX_FILE, GIT_COMMON_DIR and PRD_PLUGINS_FILE, plus GIT_CONFIG_GLOBAL=/dev/null and
+#   GIT_CONFIG_NOSYSTEM=1), minus PRD_LINKS_TIMEOUT, GIT_SSH_COMMAND and every variable whose lowercased name ends
+#   in _proxy, plus XDG_CACHE_HOME=<tmp>/cache and PRD_LINKS_TODAY=2026-12-06; a run written as a mapping adds its
+#   `env`. A step's LINKS or LINT command runs with DOWN as its working directory. Every command of a step runs in the same environment and must exit 0 unless the step names another
+#   exit; a step that fails, or does not find the line it is to change, ends the test as an error. A setup entry
+#   that is not a step name below is a step in words on the same terms. "commit <m> in X" is `git -C X add -A`
+#   then `git -C X commit -q -m <m>`. Every line a step writes ends in a newline. "line N of F becomes L" replaces
+#   that line. An effect that gives a file as lines ("F is SK followed by ...", "REC is CS1", "is exactly the
+#   lines ...") compares the file's lines (`str.splitlines()`), so whether its last line ends in a newline is not
+#   asserted. An effect "F is `<text>`" compares F's whole text, byte for byte as UTF-8, with <text>, each `\n`
+#   in it a newline. <the runner's PATH> is the PATH the test itself runs with.
+#   <HU> is `git -C UP rev-parse HEAD` after the case's setup. Output keys are the Harness Assertions
+#   keys; `exit` is the exit code.
+#
+# Steps of this area:
+#   LU  create UP and do TP0 (testing.md, Setup steps) with UP as the root, its own repository; `git -C UP branch -m main`
+#   LD  create DOWN and do TP0 with DOWN as the root; move DOWN/docs/prd/orders to DOWN/docs/prd/dash and change
+#       its prd.md line `prd: orders` to `prd: dash`; commit `dash` in DOWN; `git -C DOWN branch -m main`
+#   LS  write UORD/contracts/schema.sql with the four lines `-- one row per order`,
+#       `CREATE TABLE orders (id INT, amount INT);`, `COMMENT ON TABLE orders IS 'orders';` and
+#       `CREATE TABLE refunds (id INT);`; commit `schema` in UP
+#   LL  write DASH/links.md with the twelve lines `# Links`, ``, `## Upstreams`, ``,
+#       `| Upstream | Location | Version | Commit | Needs |`, `|---|---|---|---|---|`,
+#       `| orders | `../up` |  |  | verified |`, ``, `## Consumers`, ``, `| Consumer | Location |`, `|---|---|`
+#       (the Upstreams row is line 7); write UORD/links.md with the same lines less line 7, plus a last line
+#       `| dash | `../down` |` (line 12); write DASH/notes.md with the one line ``Reads `orders/orders.amount`.``;
+#       commit `links` in DOWN and in UP
+#   LY  `LINKS sync DASH orders` with cwd DOWN; commit `sync` in DOWN
+#   LX  write UORD/contracts/events.md with the eight lines `# Events`, ``, `### order_placed`,
+#       `Trigger: an order is stored`, `Payload: the order id`, ``, `### order_cancelled`,
+#       `Trigger: an order is cancelled`; write UORD/contracts/openapi.yaml with the lines `openapi: 3.1.0`,
+#       `info: {title: Orders, version: 1.0.0}`, `paths:`, `  /orders:`, `    get:`, `      operationId: listOrders`,
+#       `      responses:`, `        '200':`, `          description: ok`, `          content:`,
+#       `            application/json:`, `              schema: {$ref: '#/components/schemas/Order'}`, `    post:`,
+#       `      operationId: createOrder`, `      responses:`, `        '201': {description: created}`,
+#       `components:`, `  schemas:`, `    Order: {type: object}`, `    Refund: {type: object}`; write
+#       UORD/contracts/cli.yaml with the lines `greet: {args: none}` and `other: {args: one}`; in UORD/prd.md add
+#       after the line `| errors | `contracts/errors.yaml` | built-in |` the line `| cli | `contracts/cli.yaml` | true |`;
+#       commit `more contracts` in UP
+#   LT  append to DASH/test-cases/import.yaml the nine lines `T-099.1:`, `  ac: AC-001.1`,
+#       `  target: op:orders/listOrders`, `T-099.2:`, `  ac: AC-001.1`, `  target: event:orders/order_placed`,
+#       `T-099.3:`, `  ac: AC-001.1`, `  target: cli:orders/greet`
+#   LC  `LINKS changeset new DASH --title "Wider amount" --member ../up` with cwd DOWN; commit `cs` in DOWN
+#   LA  `LINKS changeset approve REC --reply yes`
+#   LW  LA; `LINKS changeset set REC orders state=built state=verified`; `LINKS changeset set REC dash state=built state=verified`
+#   LG  write <tmp>/slow/git, mode 755, as the three lines `#!/bin/sh`, `if [ "$1" = clone ]; then sleep 300; fi` and
+#       `exec <GIT> "$@"`, <GIT> the absolute path of the git the runner's PATH finds: a git whose clone hangs, so a
+#       case reaches the git call's time limit with no network
+#   LP  line 7 of DASH/links.md becomes `| orders | `../up` |  |  | live in production |`
+#   SK  the skeleton: the twelve lines of LL's DASH/links.md less line 7
+#   CS0 the eleven lines REC holds after LC: `# CS-001 Wider amount`, ``, `Started: 2026-12-06 in dash`,
+#       `Status: proposed`, ``, `| Order | PRD | Location | Branch | Version | IDs | Waits for | Target | State |`,
+#       `|---|---|---|---|---|---|---|---|---|`,
+#       `| 1 | orders | `../up` | cs-001-wider-amount | 1.0.0 | — | — | verified | proposed |`,
+#       `| 2 | dash | `.` | cs-001-wider-amount | 1.0.0 | — | orders verified | verified | proposed |`, ``, `## Log`
+#   CS1 CS0 after LA: line 4 `Status: approved`, then `Approval: 2026-12-06, "yes"` as line 5, the two rows (lines 9
+#       and 10) ending `| approved |`, `## Log` on line 12
+
+T-432.1:
+  ac: AC-432.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS", "LINKS changeset"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr_last_line: "prd_links: give a command"}
+      run_2: {exit: 2, stdout: "", stderr_last_line: "prd_links: changeset: give new, set, approve, stop, log, close or abandon"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-432.2:
+  ac: AC-432.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS check DASH --bogus", "LINKS changeset new DASH", "LINKS --help"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: ""}
+      run_2: {exit: 2, stdout: ""}
+      run_3: {exit: 0, stdout_contains: "usage: prd_links.py"}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-432.3:
+  ac: AC-432.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, "in DASH/prd.md the line `Not applicable: new project.` under `## 8. Adoption map` becomes the three lines `| Area | State | Boundary |`, `|---|---|---|` and `| import | adopted | `src/**` |`"]
+    cwd: DOWN
+    runs: ["LINKS check <tmp>/nope", "LINKS check DASH"]
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr_single_line_starts: "prd_links: "}
+      run_2: {exit: 2, stdout: "", stderr_single_line_starts: "prd_links: <tmp>/down/docs/prd/dash/prd.md: section 8: the adoption map moved to adoption.md"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-432.4:
+  ac: AC-432.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS sync DASH billing"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: no Upstreams row 'billing'\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-432.5:
+  ac: AC-432.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH ../up --needs soon"]}
+  expect:
+    output: {run_1: {exit: 2, stdout: "", stderr: "prd_links: --needs 'soon': must be verified or live in <env>\n"}}
+    effects: ["DASH/links.md and UORD/links.md do not exist"]
+    errors: []
+    leaks: none
+
+T-432.6:
+  ac: AC-432.6
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, "write REC as the bytes `# CS-001 x`, 0xff and a newline"]
+    cwd: DOWN
+    runs: ["LINKS changeset log REC note"]
+  expect:
+    output: {run_1: {exit: 2, stdout: "", stderr_single_line_starts: "prd_links: internal error: UnicodeDecodeError: "}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-433.1:
+  ac: AC-433.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "write <tmp>/bin/git, mode 755, as the three lines `#!/bin/sh`, `echo \"$1 prompt=$GIT_TERMINAL_PROMPT locks=$GIT_OPTIONAL_LOCKS ssh=$GIT_SSH_COMMAND\" >> \"$GIT_LOG\"` and `exec <GIT> \"$@\"`, <GIT> the absolute path of the git the runner's PATH finds"]
+    cwd: DOWN
+    runs:
+    - {command: "LINKS check DASH", env: {PATH: "<tmp>/bin:<the runner's PATH>", GIT_LOG: "<tmp>/git1.log"}}
+    - {command: "LINKS check DASH", env: {PATH: "<tmp>/bin:<the runner's PATH>", GIT_LOG: "<tmp>/git2.log", GIT_SSH_COMMAND: "ssh -v"}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "upstream orders table:orders: same\n"}
+      run_2: {exit: 0, stdout: "upstream orders table:orders: same\n"}
+    effects: ["<tmp>/git1.log has at least one line, and every line ends ` prompt=0 locks=0 ssh=ssh -o BatchMode=yes`", "<tmp>/git2.log has at least one line, and every line ends ` prompt=0 locks=0 ssh=ssh -v`"]
+    errors: []
+    leaks: none
+
+T-433.2:
+  ac: AC-433.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
+    cwd: DOWN
+    runs: [{command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "2"}}]
+  expect:
+    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 2 s)\n"}}
+    effects: ["the run ends within 20 seconds", "no folder under <tmp>/cache/prd-toolkit/links holds a file named HEAD"]
+    errors: []
+    leaks: none
+
+T-433.3:
+  ac: AC-433.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
+    cwd: DOWN
+    runs: [{command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "soon"}}]
+    note: "the run takes about 60 seconds; the test waits up to 120"
+  expect:
+    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 60 s)\n"}}
+    effects: ["the run takes at least 55 seconds"]
+    errors: []
+    leaks: none
+
+T-433.4:
+  ac: AC-433.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "create the empty folder <tmp>/nobin"]
+    cwd: DOWN
+    runs: [{command: "LINKS check DASH", env: {PATH: "<tmp>/nobin"}}]
+  expect:
+    output: {run_1: {exit: 2, stdout: "", stderr_single_line_starts: "prd_links: git cannot run: "}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-433.5:
+  ac: AC-433.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-145
+  symptom: "a stdout line contains `timed out after 0 s` or `timed out after -5 s`"
+  input:
+    setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
+    cwd: DOWN
+    runs:
+    - {command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "0"}}
+    - {command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "-5"}}
+    note: "each run takes about 60 seconds; the test waits up to 120 for each"
+  expect:
+    output:
+      each_run: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 60 s)\n"}
+    effects: ["each run takes at least 55 seconds"]
+    errors: []
+    leaks: none
+
+T-434.1:
+  ac: AC-434.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS], cwd: DOWN, runs: ["LINKS add DASH file://<tmp>/up#/docs/prd/orders/"]}
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+        - "links.md: added Upstreams row orders `file://<tmp>/up#/docs/prd/orders/`"
+        - "orders is not on disk: add this row to the Consumers table of its links.md (file://<tmp>/up#docs/prd/orders): | dash | `<git URL of this repository>#docs/prd/dash` |"
+    effects: ["UORD/links.md does not exist"]
+    errors: []
+    leaks: none
+
+T-434.2:
+  ac: AC-434.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH ssh://127.0.0.1/x.git", "LINKS add DASH file://<tmp>/up#/", "LINKS add DASH '` ../up`'"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: '`ssh://127.0.0.1/x.git`': location must be a backticked path or a backticked <git URL>#<folder>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: '`file://<tmp>/up#/`': location must be a backticked path or a backticked <git URL>#<folder>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_links: '` ../up`': location must be a backticked path or a backticked <git URL>#<folder>\n"}
+    effects: ["DASH/links.md does not exist"]
+    errors: []
+    leaks: none
+
+T-434.3:
+  ac: AC-434.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH '`../up`'"]}
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "links.md: added Upstreams row orders `../up`"}}
+    effects: ["line 7 of DASH/links.md is `| orders | `../up` |  |  |  |`"]
+    errors: []
+    leaks: none
+
+T-435.1:
+  ac: AC-435.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "`git -C DOWN worktree add -q --detach DOWN/.worktrees/b`"]
+    cwd: DOWN/.worktrees/b
+    runs: ["LINKS check DOWN/.worktrees/b/docs/prd/dash"]
+  expect:
+    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`../up` is unreachable: no directory <tmp>/down/.worktrees/up)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-435.2:
+  ac: AC-435.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "`git -C DOWN worktree add -q --detach DOWN/.worktrees/b`", "create the symbolic link DOWN/.worktrees/up pointing at UP"]
+    cwd: DOWN/.worktrees/b
+    runs: ["LINKS check DOWN/.worktrees/b/docs/prd/dash"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "upstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-435.3:
+  ac: AC-435.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "the test checks that `git -C <tmp> rev-parse --show-toplevel` exits other than 0", "copy DASH to <tmp>/loose/docs/prd/dash"]
+    cwd: "<tmp>"
+    runs: ["LINKS check <tmp>/loose/docs/prd/dash"]
+  expect:
+    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`../up` is unreachable: no directory <tmp>/loose/docs/prd/up)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-435.4:
+  ac: AC-435.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS add DASH ../nowhere"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: `../nowhere` is unreachable: no directory <tmp>/nowhere\n"}}
+    effects: ["DASH/links.md unchanged"]
+    errors: []
+    leaks: none
+
+T-435.5:
+  ac: AC-435.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| billing | `../up` |  |  | verified |`"], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: `../up` holds PRD orders, not billing\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-435.6:
+  ac: AC-435.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, "create the empty folder <tmp>/empty", "copy UORD to UP/docs/prd/extra and change its prd.md line `prd: orders` to `prd: extra`"]
+    cwd: DOWN
+    runs: ["LINKS add DASH ../empty", "LINKS add DASH ../up"]
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: `../empty` holds no PRD\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: `../up` holds PRDs extra, orders; a path location names a repository with one PRD\n"}
+    effects: ["DASH/links.md does not exist"]
+    errors: []
+    leaks: none
+
+T-436.1:
+  ac: AC-436.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "wrote contracts/upstream/orders/schema.sql\nlinks.md: locked orders 1.0.0 at <HU> (main)\n"}}
+    effects: ["<tmp>/cache/prd-toolkit/links/<K>/HEAD is a file, <K> the first 16 hex digits of the SHA-256 of the UTF-8 text `file://<tmp>/up`, and `git -C <tmp>/cache/prd-toolkit/links/<K> rev-parse --is-bare-repository` prints `true`", "UP unchanged: `git -C UP status --porcelain` prints nothing"]
+    errors: []
+    leaks: none
+
+T-436.2:
+  ac: AC-436.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`", "`LINKS sync DASH orders` with cwd DOWN", "in UORD/prd.md the line `version: 1.0.0` becomes `version: 1.1.0`; commit `bump` in UP"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "links.md: locked orders 1.1.0 at <HU> (main)"}}
+    effects: ["<tmp>/cache/prd-toolkit/links holds exactly one folder; a file there is not counted"]
+    errors: []
+    leaks: none
+
+T-436.3:
+  ac: AC-436.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/nothere#docs/prd/orders` |  |  | verified |`"], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 3, stdout_first_line: "<starts with> upstream orders: unreachable (`file://<tmp>/nothere#docs/prd/orders` is unreachable: git clone: ", stdout_count_of_line: {line: "", count: 0}}}
+    effects: ["stdout holds exactly one line", "no folder under <tmp>/cache/prd-toolkit/links holds a file named HEAD"]
+    errors: []
+    leaks: none
+
+T-436.4:
+  ac: AC-436.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| billing | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
+    cwd: DOWN
+    runs: ["LINKS check DASH", "LINKS add DASH file://<tmp>/up#docs/prd/nope"]
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: `file://<tmp>/up#docs/prd/orders` holds PRD orders, not billing\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: `file://<tmp>/up#docs/prd/nope` holds no PRD\n"}
+    effects: ["DASH/links.md as the setup left it"]
+    errors: []
+    leaks: none
+
+T-437.1:
+  ac: AC-437.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "`git -C UP update-ref refs/remotes/origin/trunk HEAD`", "`git -C UP symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk`"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "links.md: locked orders 1.0.0 at <HU> (origin/trunk)"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-437.2:
+  ac: AC-437.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "`git -C UP branch -m trunk`"], cwd: DOWN, runs: ["LINKS sync DASH orders", "LINKS sync DASH orders --ref nope", "LINKS check DASH"]}
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: `../up` has no ref main; pass --ref <branch>\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: `../up` has no ref nope\n"}
+      run_3: {exit: 3, stdout: "upstream orders: unreachable (`../up` has no ref main; pass --ref <branch>)\n"}
+    effects: ["DASH/links.md unchanged; DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-438.1:
+  ac: AC-438.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH ../up"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "links.md: added Upstreams row orders `../up`\n../up/docs/prd/orders/links.md: added Consumers row dash `../down`\n"}}
+    effects: ["DASH/links.md is SK with the line `| orders | `../up` |  |  |  |` as line 7"]
+    errors: []
+    leaks: none
+
+T-438.2:
+  ac: AC-438.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH ../up"]}
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "../up/docs/prd/orders/links.md: added Consumers row dash `../down`"}}
+    effects: ["UORD/links.md is SK followed by the line `| dash | `../down` |`"]
+    errors: []
+    leaks: none
+
+T-438.3:
+  ac: AC-438.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, "write UORD/links.md as SK followed by the line `| dash | `../down` |`"], cwd: DOWN, runs: ["LINKS add DASH ../up"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "links.md: added Upstreams row orders `../up`\n../up/docs/prd/orders/links.md: already has a Consumers row dash\n"}}
+    effects: ["UORD/links.md unchanged"]
+    errors: []
+    leaks: none
+
+T-438.4:
+  ac: AC-438.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, "write DASH/links.md as SK with the line `| billing | `../billing` |  |  |  |` as line 7"]
+    cwd: DOWN
+    runs: ["LINKS add DASH ../up --needs ' live in staging '"]
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "links.md: added Upstreams row orders `../up`"}}
+    effects: ["DASH/links.md is its setup text with the line `| orders | `../up` |  |  | live in staging |` inserted as line 8"]
+    errors: []
+    leaks: none
+
+T-438.5:
+  ac: AC-438.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, "write DASH/links.md as the six lines `# Links`, ``, `## Consumers`, ``, `| Consumer | Location |`, `|---|---|`"]
+    cwd: DOWN
+    runs: ["LINKS add DASH ../up"]
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "links.md: added Upstreams row orders `../up`"}}
+    effects: ["DASH/links.md is SK with the line `| orders | `../up` |  |  |  |` as line 7"]
+    errors: []
+    leaks: none
+
+T-439.1:
+  ac: AC-439.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS], cwd: DOWN, runs: ["LINKS add DASH file://<tmp>/up#docs/prd/orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "links.md: added Upstreams row orders `file://<tmp>/up#docs/prd/orders`\norders is not on disk: add this row to the Consumers table of its links.md (file://<tmp>/up#docs/prd/orders): | dash | `<git URL of this repository>#docs/prd/dash` |\n"}}
+    effects: ["DASH/links.md is SK with the line `| orders | `file://<tmp>/up#docs/prd/orders` |  |  |  |` as line 7", "UORD/links.md does not exist"]
+    errors: []
+    leaks: none
+
+T-439.2:
+  ac: AC-439.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, "`git -C DOWN remote add origin https://example.com/down.git`"], cwd: DOWN, runs: ["LINKS add DASH file://<tmp>/up#docs/prd/orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "orders is not on disk: add this row to the Consumers table of its links.md (file://<tmp>/up#docs/prd/orders): | dash | `https://example.com/down.git#docs/prd/dash` |"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-440.1:
+  ac: AC-440.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH ."]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: a PRD cannot link to itself\n"}}
+    effects: ["DASH/links.md does not exist"]
+    errors: []
+    leaks: none
+
+T-440.2:
+  ac: AC-440.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS add DASH ../up"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: links.md already has an Upstreams row 'orders'\n"}}
+    effects: ["DASH/links.md and UORD/links.md unchanged"]
+    errors: []
+    leaks: none
+
+T-440.3:
+  ac: AC-440.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS add DASH ../up --needs 'live in'", "LINKS add DASH ../up --needs soon"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: --needs 'live in': must be verified or live in <env>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: --needs 'soon': must be verified or live in <env>\n"}
+    effects: ["DASH/links.md and UORD/links.md do not exist"]
+    errors: []
+    leaks: none
+
+T-441.1:
+  ac: AC-441.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "wrote contracts/upstream/orders/schema.sql\nlinks.md: locked orders 1.0.0 at <HU> (main)\n"}}
+    effects: ["DASH/contracts/upstream/orders holds only schema.sql, whose text is `-- Snapshot of orders 1.0.0 at <HU>, written by prd_links.py sync. Do not edit.\\n-- one row per order\\nCREATE TABLE orders (id INT, amount INT);\\nCOMMENT ON TABLE orders IS 'orders';\\n`"]
+    errors: []
+    leaks: none
+
+T-441.2:
+  ac: AC-441.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "write DASH/contracts/upstream/orders/.keep with the line `x` and DASH/contracts/upstream/orders/old/extra.sql with the line `-- x`", "DASH/notes.md becomes the one line `Reads nothing.`"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "removed contracts/upstream/orders/old/extra.sql\nremoved contracts/upstream/orders/schema.sql\nlinks.md: locked orders 1.0.0 at <HU> (main)\nnote: nothing in this PRD cites orders/; the snapshot is empty\n"}}
+    effects: ["DASH/contracts/upstream/orders holds only .keep, unchanged"]
+    errors: []
+    leaks: none
+
+T-441.3:
+  ac: AC-441.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "`git -C UP tag v1`"], cwd: DOWN, runs: ["LINKS sync DASH orders --ref v1"]}
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "links.md: locked orders 1.0.0 at <HU> (v1)"}}
+    effects: ["DASH/links.md is LL's text with line 7 `| orders | `../up` | 1.0.0 | <HU> | verified |`"]
+    errors: []
+    leaks: none
+
+T-441.4:
+  ac: AC-441.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "DASH/notes.md becomes the one line `Reads nothing.`"], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "links.md: locked orders 1.0.0 at <HU> (main)\nnote: nothing in this PRD cites orders/; the snapshot is empty\n"}}
+    effects: ["DASH/contracts/upstream/orders does not exist"]
+    errors: []
+    leaks: none
+
+T-442.1:
+  ac: AC-442.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS sync DASH greet"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: no Upstreams row 'greet'\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-442.2:
+  ac: AC-442.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | ../up |  |  | verified |`"], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: Upstreams row 'orders': '../up': location must be a backticked path or a backticked <git URL>#<folder>\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-442.3:
+  ac: AC-442.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "DASH/notes.md becomes the one line ``Reads `orders/payments.id`, `orders/invoices.id` and `orders/orders.amount`.``"], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: table:invoices: not in orders at main; table:payments: not in orders at main\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-442.4:
+  ac: AC-442.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "in UORD/prd.md the line `version: 1.0.0` becomes `version: 1.0`; commit `short version` in UP"], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: orders at main has no X.Y.Z version (found '1.0')\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-442.5:
+  ac: AC-442.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "in UORD/prd.md the line `prd: orders` becomes `prd: other`; commit `rename` in UP; then the line becomes `prd: orders` again, not committed"], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: `../up` holds PRD other, not orders\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-442.6:
+  ac: AC-442.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "`git -C UP rm -r -q docs/prd/orders`; `git -C UP commit -q -m gone`; `git -C UP checkout -q HEAD~1 -- docs/prd/orders`"], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: `../up` holds no PRD at docs/prd/orders on <HU>\n"}}
+    effects: ["DASH/links.md unchanged", "DASH/contracts/upstream does not exist"]
+    errors: []
+    leaks: none
+
+T-443.1:
+  ac: AC-443.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, "write UORD/contracts/schema.sql with the six lines `-- not carried: a blank line follows`, ``, `-- one row per order`, `CREATE TABLE orders (id INT, amount INT); -- the amount in cents`, `CREATE TABLE refunds (id INT);` and `COMMENT ON TABLE orders IS 'orders';`; commit `schema` in UP", LL, "DASH/notes.md becomes the one line ``Reads `orders/Orders.amount`.``"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "wrote contracts/upstream/orders/schema.sql"}}
+    effects: ["DASH/contracts/upstream/orders/schema.sql after its first line is `-- one row per order\\nCREATE TABLE orders (id INT, amount INT); -- the amount in cents\\nCOMMENT ON TABLE orders IS 'orders';\\n`"]
+    errors: []
+    leaks: none
+
+T-443.2:
+  ac: AC-443.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LX, LL, LT], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "wrote contracts/upstream/orders/cli.yaml\nwrote contracts/upstream/orders/events.md\nwrote contracts/upstream/orders/openapi.yaml\nwrote contracts/upstream/orders/schema.sql\nlinks.md: locked orders 1.0.0 at <HU> (main)\n"}}
+    effects: ["DASH/contracts/upstream/orders/openapi.yaml after its first line, read with yaml.safe_load, equals {openapi: '3.1.0', info: {title: Orders, version: '1.0.0'}, paths: {/orders: {get: {operationId: listOrders, responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}}}}}, components: {schemas: {Order: {type: object}}}}, its top-level keys in the order openapi, info, paths, components"]
+    errors: []
+    leaks: none
+
+T-443.3:
+  ac: AC-443.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LX, LL, LT], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "wrote contracts/upstream/orders/events.md"}}
+    effects: ["DASH/contracts/upstream/orders/events.md is `<!-- Snapshot of orders 1.0.0 at <HU>, written by prd_links.py sync. Do not edit. -->\\n### order_placed\\nTrigger: an order is stored\\nPayload: the order id\\n`"]
+    errors: []
+    leaks: none
+
+T-443.4:
+  ac: AC-443.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LX, LL, LT], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout_contains_line: "wrote contracts/upstream/orders/cli.yaml"}}
+    effects: ["DASH/contracts/upstream/orders/cli.yaml is `# Snapshot of orders 1.0.0 at <HU>, written by prd_links.py sync. Do not edit. Type: cli.\\ngreet:\\n  args: none\\n`"]
+    errors: []
+    leaks: none
+
+T-443.5:
+  ac: AC-443.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, "in UORD/prd.md add after the line `updated: 2026-11-01` the line `sql-dialect: postgres`; commit `dialect` in UP", LL], cwd: DOWN, runs: ["LINKS sync DASH orders"]}
+  expect:
+    output: {run_1: {exit: 0}}
+    effects: ["the first line of DASH/contracts/upstream/orders/schema.sql is `-- Snapshot of orders 1.0.0 at <HU>, written by prd_links.py sync. Do not edit. Dialect: postgres.`"]
+    errors: []
+    leaks: none
+
+T-444.1:
+  ac: AC-444.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "`git -C UP checkout -q -b side`; write UORD/side.md with the line `x`; commit `side` in UP; <S> is `git -C UP rev-parse HEAD`; `git -C UP checkout -q main`", "in UORD/links.md delete the line `| dash | `../down` |`; in UORD/prd.md the line `version: 1.0.0` becomes `version: 1.1.0`; commit `drift` in UP", "line 7 of DASH/links.md becomes `| orders | `../up` | 1.0.0 | <S> | live in qa |`"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders: needs env qa is not an environment of orders\nupstream orders: missing row\nupstream orders: newer than lock\nupstream orders: orphaned lock\nupstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-444.2:
+  ac: AC-444.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LX, LL, LT, LY], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "upstream orders cli:greet: same\nupstream orders event:order_placed: same\nupstream orders op:listOrders: same\nupstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-444.3:
+  ac: AC-444.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `../nowhere` |  |  | verified |`"], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`../nowhere` is unreachable: no directory <tmp>/nowhere)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-444.4:
+  ac: AC-444.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | ../up |  |  | verified |`"], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable ('../up': location must be a backticked path or a backticked <git URL>#<folder>)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-445.1:
+  ac: AC-445.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "delete line 7 of DASH/links.md; commit `no row` in DOWN"], cwd: UP, runs: ["LINKS check UORD"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "consumer dash: missing row\nconsumer dash table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-445.2:
+  ac: AC-445.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "in UORD/prd.md the line `version: 1.0.0` becomes `version: 1.1.0`, not committed"], cwd: UP, runs: ["LINKS check UORD"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "consumer dash: newer than lock\nconsumer dash table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-445.3:
+  ac: AC-445.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`, not committed"], cwd: UP, runs: ["LINKS check UORD", "LINKS check UORD --ref nope"]}
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "consumer dash table:orders: changed\n"}
+      run_2: {exit: 1, stdout: "consumer dash table:orders: changed\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-445.4:
+  ac: AC-445.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "line 12 of UORD/links.md becomes `| dash | `../gone` |`"], cwd: UP, runs: ["LINKS check UORD"]}
+  expect:
+    output: {run_1: {exit: 3, stdout: "consumer dash: unreachable (`../gone` is unreachable: no directory <tmp>/gone)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-446.1:
+  ac: AC-446.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "DASH/notes.md becomes the one line ``Reads `orders/orders.amount` and `orders/refunds.id`.``", LY, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);` and the line `CREATE TABLE refunds (id INT);` is deleted; commit `wider` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders table:orders: changed\nupstream orders table:refunds: removed\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-446.2:
+  ac: AC-446.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT,   amount INT);`; commit `respaced` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "upstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-446.3:
+  ac: AC-446.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LX, LL, LT, LY, "in UORD/contracts/events.md the line `Payload: the order id` becomes `Payload: the order id and its total`; in UORD/contracts/cli.yaml the line `other: {args: one}` becomes `other: {args: two}`; commit `events` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders cli:greet: same\nupstream orders event:order_placed: changed\nupstream orders op:listOrders: same\nupstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-446.4:
+  ac: AC-446.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `-- one row per order` becomes `-- every order`; commit `recommented` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders table:orders: changed\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-447.1:
+  ac: AC-447.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "in DASH/links.md add after line 7 the line `| billing | `../nowhere` |  |  |  |`", "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`; commit `wider` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders table:orders: changed\nupstream billing: unreachable (`../nowhere` is unreachable: no directory <tmp>/nowhere)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-447.2:
+  ac: AC-447.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "in UORD/prd.md the line `version: 1.0.0` becomes `version: 1.1.0`; commit `bump` in UP"], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "upstream orders: newer than lock\nupstream orders table:orders: same\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-447.3:
+  ac: AC-447.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: ""}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-447.4:
+  ac: AC-447.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| dash | `.` |  |  |  |`"], cwd: DOWN, runs: ["LINKS check DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: a PRD cannot link to itself\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-448.1:
+  ac: AC-448.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, LC, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`; commit `wider` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH --ci"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "drift allowed by dash/CS-001: upstream orders table:orders: changed\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-448.2:
+  ac: AC-448.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "`LINKS changeset new UORD --title 'From up' --member ../down` with cwd UP", "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`; commit `cs and drift` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH --ci"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "drift allowed by orders/CS-001: upstream orders table:orders: changed\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-448.3:
+  ac: AC-448.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, "`LINKS changeset new UORD --title 'From up' --member ../down` with cwd UP", "`LINKS changeset abandon UORD/changes/CS-001.md gone`", "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`; commit `cs and drift` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH --ci"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders table:orders: changed\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-448.4:
+  ac: AC-448.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `../nowhere` |  |  | verified |`"], cwd: DOWN, runs: ["LINKS check DASH --ci"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "upstream orders: unreachable (`../nowhere` is unreachable: no directory <tmp>/nowhere)\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-448.5:
+  ac: AC-448.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LY, LC, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`; commit `wider` in UP"]
+    cwd: DOWN
+    runs: ["LINKS check DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout: "upstream orders table:orders: changed\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-449.1:
+  ac: AC-449.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `CREATE TABLE refunds (id INT);` becomes `CREATE TABLE refunds (id INT, reason TEXT);`, not committed"], cwd: UP, runs: ["LINKS impact UORD"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "changed: table:refunds\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-449.2:
+  ac: AC-449.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "in UORD/contracts/schema.sql the line `CREATE TABLE orders (id INT, amount INT);` becomes `CREATE TABLE orders (id INT, amount BIGINT);`, not committed"], cwd: UP, runs: ["LINKS impact UORD"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "changed: table:orders\nconsumer dash: table:orders\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-449.3:
+  ac: AC-449.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "line 12 of UORD/links.md becomes `| dash | `../gone` |`; in UORD/contracts/schema.sql the line `CREATE TABLE refunds (id INT);` becomes `CREATE TABLE refunds (id INT, reason TEXT);`, neither committed"], cwd: UP, runs: ["LINKS impact UORD"]}
+  expect:
+    output: {run_1: {exit: 3, stdout: "changed: table:refunds\nconsumer dash: unreachable\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-449.4:
+  ac: AC-449.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "`git -C UP mktree` with empty stdin; `git -C UP commit-tree <mktree's output> -m empty`; <E> is commit-tree's output, a commit"], cwd: UP, runs: ["LINKS impact UORD --base <E>"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "changed: table:orders\nchanged: table:refunds\nconsumer dash: table:orders\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-449.5:
+  ac: AC-449.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY], cwd: UP, runs: ["LINKS impact UORD --base nope"]}
+  expect:
+    output: {run_1: {exit: 2, stdout: "", stderr: "prd_links: this repository has no ref nope\n"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-450.1:
+  ac: AC-450.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS changeset new DASH --title 'Wider amount' --member '`../up`' --member ."]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is exactly the lines CS0"]
+    errors: []
+    leaks: none
+
+T-450.2:
+  ac: AC-450.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS changeset new DASH --title 'Wider amount' --member ../up"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["line 8 of REC starts `| 1 | orders |` and line 9 starts `| 2 | dash |`"]
+    errors: []
+    leaks: none
+
+T-450.3:
+  ac: AC-450.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `../up` |  |  |  |`", "in DASH/testing.md add after the line `| judged | `pytest tests/judged` | local | build |` the line `| system | `pytest tests/system` | staging | deploy |`"]
+    cwd: DOWN
+    runs: ["LINKS changeset new DASH --title 'Wider amount' --member ../up"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS0 with line 8 `| 1 | orders | `../up` | cs-001-wider-amount | 1.0.0 | — | — | live in staging | proposed |` and line 9 `| 2 | dash | `.` | cs-001-wider-amount | 1.0.0 | — | orders live in staging | verified | proposed |`"]
+    errors: []
+    leaks: none
+
+T-450.4:
+  ac: AC-450.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LP], cwd: DOWN, runs: ["LINKS changeset new DASH --title 'Wider amount' --member ../up"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS0 with line 8 `| 1 | orders | `../up` | cs-001-wider-amount | 1.0.0 | — | — | live in production | proposed |` and line 9 `| 2 | dash | `.` | cs-001-wider-amount | 1.0.0 | — | orders live in production | verified | proposed |`"]
+    errors: []
+    leaks: none
+
+T-450.5:
+  ac: AC-450.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "write DASH/changes/CS-004.md with the line `# CS-004 old`", "in DASH/prd.md the line `version: 1.0.0` becomes `version: 1.1.0`, not committed"]
+    cwd: DOWN
+    runs: ["LINKS changeset new DASH --title 'Wider amount' --member ../up"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "<tmp>/down/docs/prd/dash/changes/CS-005.md\n"}}
+    effects: ["DASH/changes/CS-005.md is CS0 with every `CS-001` and `cs-001` written `CS-005` and `cs-005`; its dash row's Version is 1.0.0"]
+    errors: []
+    leaks: none
+
+T-450.6:
+  ac: AC-450.6
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS changeset new DASH --title 'Aaaaaaaaa, bbbbbbbbb! ccccccccc / ddddddddd eeee' --member ../up"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["line 1 of REC is `# CS-001 Aaaaaaaaa, bbbbbbbbb! ccccccccc / ddddddddd eeee`, and both rows' Branch is `cs-001-aaaaaaaaa-bbbbbbbbb-ccccccccc-ddddddddd`"]
+    errors: []
+    leaks: none
+
+T-451.1:
+  ac: AC-451.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS changeset new DASH --title x --member file://<tmp>/up#docs/prd/orders"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: file://<tmp>/up#docs/prd/orders is not cloned on this machine\n"}}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-451.2:
+  ac: AC-451.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS changeset new DASH --title x"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: dash is linked to no other member\n"}}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-451.3:
+  ac: AC-451.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "in UORD/links.md add after line 6 the line `| dash | `../down` |  |  |  |`"], cwd: DOWN, runs: ["LINKS changeset new DASH --title x --member ../up"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: the members' links form a cycle: dash → orders → dash\n"}}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-451.4:
+  ac: AC-451.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "copy UP to <tmp>/up2"], cwd: DOWN, runs: ["LINKS changeset new DASH --title x --member ../up --member ../up2"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: two members hold PRD orders: `../up` and `../up2`\n"}}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-451.5:
+  ac: AC-451.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "in UORD/prd.md the line `version: 1.0.0` becomes `version: 1.0`; commit `short version` in UP"], cwd: DOWN, runs: ["LINKS changeset new DASH --title x --member ../up"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: orders has no X.Y.Z version (found '1.0')\n"}}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-451.6:
+  ac: AC-451.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 7 of DASH/links.md becomes `| orders | `../up` |  |  | live in a;b |`"], cwd: DOWN, runs: ["LINKS changeset new DASH --title x --member ../up"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: live in a;b cannot be written into the record table\n"}}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-451.7:
+  ac: AC-451.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "write DASH/changes/CS-999.md with the line `# CS-999 last`"], cwd: DOWN, runs: ["LINKS changeset new DASH --title x --member ../up"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: changes/ already holds CS-999; the record numbers have run out\n"}}
+    effects: ["DASH/changes holds only CS-999.md, unchanged"]
+    errors: []
+    leaks: none
+
+T-451.8:
+  ac: AC-451.6
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL], cwd: DOWN, runs: ["LINKS changeset new DASH --title '' --member ../up", "LINKS changeset new DASH --title '!!!' --member ../up"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: --title is empty\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: --title '!!!' has no letter or digit to name the branch\n"}
+    effects: ["DASH/changes does not exist"]
+    errors: []
+    leaks: none
+
+T-452.1:
+  ac: AC-452.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset log DASH/CS-001.md x", "LINKS changeset log DASH/changes/cs-001.md x"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: <tmp>/down/docs/prd/dash/CS-001.md: a record is <PRD>/changes/CS-nnn.md\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: <tmp>/down/docs/prd/dash/changes/cs-001.md: a record is <PRD>/changes/CS-nnn.md\n"}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-452.2:
+  ac: AC-452.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset log DASH/changes/CS-009.md x"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: no record <tmp>/down/docs/prd/dash/changes/CS-009.md\n"}}
+    effects: ["DASH/changes/CS-009.md does not exist"]
+    errors: []
+    leaks: none
+
+T-452.3:
+  ac: AC-452.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-147
+  symptom: "a stderr line contains `this script wrote: line 1: status 'paused'`"
+  input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: paused`"], cwd: DOWN, runs: ["LINKS changeset log REC x"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: REC is not a record this script wrote: line 4: status 'paused' is outside the grammar\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-452.4:
+  ac: AC-452.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LC, "`LINKS changeset abandon REC gone`"]
+    cwd: DOWN
+    runs: ["LINKS changeset set REC orders ids=FR-001", "LINKS changeset approve REC --reply yes", "LINKS changeset stop REC dash x", "LINKS changeset close REC", "LINKS changeset abandon REC again", "LINKS changeset log REC after"]
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: CS-001 is abandoned\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: CS-001 is abandoned\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: CS-001 is abandoned\n"}
+      run_4: {exit: 1, stdout: "", stderr: "refused: CS-001 is abandoned\n"}
+      run_5: {exit: 1, stdout: "", stderr: "refused: CS-001 is abandoned\n"}
+      run_6: {exit: 0, stdout: "REC\n"}
+    effects: ["REC's Log is the two lines `- 2026-12-06 abandoned: gone` and `- 2026-12-06 after`; Status abandoned"]
+    errors: []
+    leaks: none
+
+T-452.5:
+  ac: AC-452.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "`chmod 640 REC`"], cwd: DOWN, runs: ["LINKS changeset log REC kept"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC's mode is 0640", "DASH/changes holds only CS-001.md", "REC is CS0 followed by an empty line and `- 2026-12-06 kept`"]
+    errors: []
+    leaks: none
+
+T-453.1:
+  ac: AC-453.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset set REC orders Branch=cs-001-orders"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS0 with line 8 `| 1 | orders | `../up` | cs-001-orders | 1.0.0 | — | — | verified | proposed |`; line 4 is still `Status: proposed`"]
+    errors: []
+    leaks: none
+
+T-453.2:
+  ac: AC-453.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "`LINKS changeset set REC orders version=1.1.0`"], cwd: DOWN, runs: ["LINKS changeset set REC orders version=1.2.0"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["the Version cell of line 8 of REC is `1.0.0 → 1.2.0`"]
+    errors: []
+    leaks: none
+
+T-453.3:
+  ac: AC-453.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "`LINKS changeset set REC orders version=1.1.0`"], cwd: DOWN, runs: ["LINKS changeset set REC orders version=1.0.0"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-453.4:
+  ac: AC-453.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset set REC orders ids=FR-001,NFR-002", "LINKS changeset set REC dash 'ids=UJ-01 , FR-003'", "LINKS changeset set REC dash ids=-"]}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "REC\n"}
+      run_2: {exit: 0, stdout: "REC\n"}
+      run_3: {exit: 0, stdout: "REC\n"}
+    effects: ["the IDs cell of line 8 of REC is `FR-001, NFR-002` and that of line 9 is `—`"]
+    errors: []
+    leaks: none
+
+T-453.5:
+  ac: AC-453.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, LC]
+    cwd: DOWN
+    runs: ["LINKS changeset set REC orders color=red", "LINKS changeset set REC orders 'branch=a b'", "LINKS changeset set REC orders branch=a..b", "LINKS changeset set REC orders version=1.1", "LINKS changeset set REC orders ids=X-1", "LINKS changeset set REC nobody ids=FR-001"]
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: 'color=red': give branch=<value>, version=<value>, ids=<value>, state=<value>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: branch 'a b': must be a branch name without spaces\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_links: branch 'a..b': must be a branch name without spaces\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_links: version '1.1': must be X.Y.Z\n"}
+      run_5: {exit: 2, stdout: "", stderr: "prd_links: ids 'X-1': must be comma-separated UJ-, FR- or NFR- IDs, or —\n"}
+      run_6: {exit: 1, stdout: "", stderr: "refused: CS-001 has no row nobody\n"}
+    effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-454.1:
+  ac: AC-454.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA], cwd: DOWN, runs: ["LINKS changeset set REC orders state=done", "LINKS changeset set REC orders 'state=live in a|b'"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: state 'done': must be proposed, approved, built, verified or live in <env>, the environment a name of letters, digits, `_`, `.` or `-`\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: state 'live in a|b': must be proposed, approved, built, verified or live in <env>, the environment a name of letters, digits, `_`, `.` or `-`\n"}
+    effects: ["REC is CS1"]
+    errors: []
+    leaks: none
+
+T-454.2:
+  ac: AC-454.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "`LINKS changeset stop REC dash 'a human step'`"], cwd: DOWN, runs: ["LINKS changeset set REC orders state=built"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: CS-001 is not approved yet\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-454.3:
+  ac: AC-454.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA, "`LINKS changeset set REC orders state=built state=verified`"], cwd: DOWN, runs: ["LINKS changeset set REC orders state=approved"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: orders cannot go back from verified to approved\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-454.4:
+  ac: AC-454.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LP, LC, LA, "`LINKS changeset set REC orders state=verified 'state=live in production'`"], cwd: DOWN, runs: ["LINKS changeset set REC orders 'state=live in staging'"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: orders: live in staging is before live in production\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-454.5:
+  ac: AC-454.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA], cwd: DOWN, runs: ["LINKS changeset set REC orders 'state=live in staging'"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: orders: live in staging is past its Target verified\n"}}
+    effects: ["REC is CS1"]
+    errors: []
+    leaks: none
+
+T-454.6:
+  ac: AC-454.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA], cwd: DOWN, runs: ["LINKS changeset set REC dash state=built"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: dash waits for orders verified; orders is approved\n"}}
+    effects: ["REC is CS1"]
+    errors: []
+    leaks: none
+
+T-454.7:
+  ac: AC-454.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LP, LC, LA, "`LINKS changeset set REC orders state=verified 'state=live in staging'`"], cwd: DOWN, runs: ["LINKS changeset set REC dash state=built"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: dash waits for orders live in production; orders is live in staging\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-454.8:
+  ac: AC-454.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LP, LC, LA, "`LINKS changeset set REC orders state=verified 'state=live in production'`"], cwd: DOWN, runs: ["LINKS changeset set REC dash state=built"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["line 10 of REC ends `| verified | built |`; line 4 is `Status: running`"]
+    errors: []
+    leaks: none
+
+T-454.9:
+  ac: AC-454.7
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LP, LC, LA], cwd: DOWN, runs: ["LINKS changeset set REC orders 'state=live in qa'"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: orders's operations.md Environments has no qa\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-454.10:
+  ac: AC-454.6
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA], cwd: DOWN, runs: ["LINKS changeset set REC orders state=built state=verified"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS1 with line 4 `Status: running` and line 9 ending `| verified | verified |`"]
+    errors: []
+    leaks: none
+
+T-455.1:
+  ac: AC-455.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset approve REC --reply yes"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS1"]
+    errors: []
+    leaks: none
+
+T-455.2:
+  ac: AC-455.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA, "`LINKS changeset set REC orders state=built`"], cwd: DOWN, runs: ["LINKS changeset approve REC --reply 'scope grew' --amendment"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["line 4 of REC is `Status: approved`, line 5 `Approval: 2026-12-06, \"yes\"`, line 6 `Approval: 2026-12-06, \"scope grew\" (amendment)`; the orders row keeps State built"]
+    errors: []
+    leaks: none
+
+T-455.3:
+  ac: AC-455.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset approve REC --reply yes --amendment"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: CS-001 has no approval to amend\n"}}
+    effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-455.4:
+  ac: AC-455.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA], cwd: DOWN, runs: ["LINKS changeset approve REC --reply again"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: CS-001 is approved, not proposed; a later approval is an --amendment\n"}}
+    effects: ["REC is CS1"]
+    errors: []
+    leaks: none
+
+T-455.5:
+  ac: AC-455.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "`LINKS changeset stop REC dash 'a human step'`"], cwd: DOWN, runs: ["LINKS changeset approve REC --reply yes"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS1 followed by an empty line, `- 2026-12-06 dash stopped: a human step` and `- 2026-12-06 dash stop cleared by the first approval`"]
+    errors: []
+    leaks: none
+
+T-455.6:
+  ac: AC-455.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "`LINKS changeset stop REC dash 'a human step'`", "line 8 of REC ends `| verified | built |` in place of `| verified | proposed |`"], cwd: DOWN, runs: ["LINKS changeset approve REC --reply yes"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: CS-001 is stopped: dash: a human step with no approval, and orders is built; abandon it and start a new change set\n"}}
+    effects: ["REC unchanged"]
+    errors: []
+    leaks: none
+
+T-455.7:
+  ac: AC-455.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset approve REC --reply '  '"]}
+  expect:
+    output: {run_1: {exit: 2, stdout: "", stderr: "prd_links: --reply is empty\n"}}
+    effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-456.1:
+  ac: AC-456.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA, "`LINKS changeset set REC orders state=built`"], cwd: DOWN, runs: ["LINKS changeset stop REC orders 'a human step'"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["line 4 of REC is `Status: stopped: orders: a human step`, line 9 ends `| verified | built |`, and the Log is the one line `- 2026-12-06 orders stopped: a human step`"]
+    errors: []
+    leaks: none
+
+T-456.2:
+  ac: AC-456.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset stop REC nobody x"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: CS-001 has no row nobody\n"}}
+    effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-456.3:
+  ac: AC-456.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LW, "`LINKS changeset close REC`"], cwd: DOWN, runs: ["LINKS changeset log REC 'landed orders'"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["line 4 of REC is `Status: done`; its Log is `- 2026-12-06 closed: every row reached its target` then `- 2026-12-06 landed orders`"]
+    errors: []
+    leaks: none
+
+T-456.4:
+  ac: AC-456.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset abandon REC superseded"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is CS0 with line 4 `Status: abandoned`, followed by an empty line and `- 2026-12-06 abandoned: superseded`"]
+    errors: []
+    leaks: none
+
+T-456.5:
+  ac: AC-456.4
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset stop REC dash ''", "LINKS changeset log REC '  '", "LINKS changeset abandon REC ''"]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: the reason is empty\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: the Log text is empty\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_links: the reason is empty\n"}
+    effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-457.1:
+  ac: AC-457.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LA], cwd: DOWN, runs: ["LINKS changeset close REC"]}
+  expect:
+    output: {run_1: {exit: 1, stdout: "", stderr: "refused: CS-001: orders is approved, not its target verified\n"}}
+    effects: ["REC is CS1"]
+    errors: []
+    leaks: none
+
+T-457.2:
+  ac: AC-457.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, LW], cwd: DOWN, runs: ["LINKS changeset close REC"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["REC is exactly the lines `# CS-001 Wider amount`, ``, `Started: 2026-12-06 in dash`, `Status: done`, `Approval: 2026-12-06, \"yes\"`, ``, the table header and separator of CS0, `| 1 | orders | `../up` | cs-001-wider-amount | 1.0.0 | — | — | verified | verified |`, `| 2 | dash | `.` | cs-001-wider-amount | 1.0.0 | — | orders verified | verified | verified |`, ``, `## Log`, ``, `- 2026-12-06 closed: every row reached its target`, ``, `## Merge order`, ``, `1. orders (cs-001-wider-amount)`, `2. dash (cs-001-wider-amount)`"]
+    errors: []
+    leaks: none
+
+T-458.1:
+  ac: AC-458.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: ["LINKS changeset log REC 'first line\n   second line\n\nthird  '"]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["the last line of REC is `- 2026-12-06 first line second line third`"]
+    errors: []
+    leaks: none
+
+T-458.2:
+  ac: AC-458.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: [{command: "LINKS changeset log REC x", env: {PRD_LINKS_TODAY: "2026-02-30"}}, {command: "LINKS changeset log REC y", env: {PRD_LINKS_TODAY: "2027-01-02"}}]}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_links: PRD_LINKS_TODAY '2026-02-30': must be YYYY-MM-DD\n"}
+      run_2: {exit: 0, stdout: "REC\n"}
+    effects: ["the last line of REC is `- 2027-01-02 y`, and REC holds no line ending ` x`"]
+    errors: []
+    leaks: none
+
+T-458.3:
+  ac: AC-458.3
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC], cwd: DOWN, runs: [{command: "LINKS changeset log REC z", env: {PRD_LINKS_TODAY: " "}}]}
+  expect:
+    output: {run_1: {exit: 0, stdout: "REC\n"}}
+    effects: ["the last line of REC is `- <the local date, YYYY-MM-DD, when the run ended> z` (the test accepts the date at the start or the end of the run)"]
+    errors: []
+    leaks: none
+
+T-459.1:
+  ac: AC-459.1
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "write DASH/features/extra.md with the lines `# Extra`, ``, `### FR-099 Extra`, `Status: approved` and a fifth line that is `Traces: UJ-01; ` followed by the token table:orders/Refunds between two backticks", "append to DASH/test-cases/import.yaml the lines `T-099.1:`, `  ac: AC-001.1`, `  target: code:orders/payments`"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "wrote contracts/upstream/orders/schema.sql\nlinks.md: locked orders 1.0.0 at <HU> (main)\n"}}
+    effects: ["DASH/contracts/upstream/orders/schema.sql after its first line is `-- one row per order\\nCREATE TABLE orders (id INT, amount INT);\\nCOMMENT ON TABLE orders IS 'orders';\\nCREATE TABLE refunds (id INT);\\n`"]
+    errors: []
+    leaks: none
+
+T-459.2:
+  ac: AC-459.2
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [LU, LD, LS, LL, "DASH/notes.md becomes the five lines ``Reads `orders/orders.amount`.``, ``Path `orders/refunds.py` is code.``, ```` ``` ````, `` `orders/refunds.id` ``, ```` ``` ````", "append the line ``See `orders/refunds.id`.`` to DASH/errors.md"]
+    cwd: DOWN
+    runs: ["LINKS sync DASH orders"]
+  expect:
+    output: {run_1: {exit: 0, stdout: "wrote contracts/upstream/orders/schema.sql\nlinks.md: locked orders 1.0.0 at <HU> (main)\n"}}
+    effects: ["DASH/contracts/upstream/orders/schema.sql holds no line with `refunds`"]
+    errors: []
+    leaks: none
+
+T-459.3:
+  ac: AC-459.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, "append to DASH/test-cases/import.yaml the lines `T-099.1:`, `  ac: AC-001.1`, `  target: table:billing/invoices`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {stdout_not_contains: ["upstream-refs", "snapshot-cited", "links-format"]}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.1:
+  ac: AC-460.1
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "line 1 of DASH/links.md becomes `# Link map` and line 5 becomes `| Upstream | Location | Version | Commit |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "links.md:0: links-format: links.md: missing heading \"# Links\"", stdout_contains: "links-format: links.md:5: Upstreams header must be | Upstream | Location | Version | Commit | Needs |"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.2:
+  ac: AC-460.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "line 7 of DASH/links.md becomes `| orders | ../up |  |  | soon |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: ["links.md:7: links-format: location must be a backticked path or a backticked <git URL>#<folder>", "links.md:7: links-format: needs 'soon' must be verified or live in <env>"]}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.3:
+  ac: AC-460.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "line 7 of DASH/links.md becomes `| orders | `../up` | 1.0 | xyz | verified |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: ["links.md:7: links-format: version '1.0' must be X.Y.Z", "links.md:7: links-format: commit 'xyz' must be 7-40 hex digits"]}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.4:
+  ac: AC-460.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "line 7 of DASH/links.md becomes `| orders | `../up` | 1.0.0 |  | verified |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "links.md:7: links-format: version and commit are both set or both empty"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.5:
+  ac: AC-460.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "in DASH/links.md add after line 7 the lines `| orders | `../up` |  |  |  |` and `| Billing | `../b` |  |  |  |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "links.md:8: links-format: upstream 'orders' appears twice", stdout_contains: "links.md:9: links-format: upstream 'Billing' is not a PRD slug"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.6:
+  ac: AC-460.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, "line 12 of UORD/links.md becomes `| dash | ../down |`"], cwd: UORD, runs: ["LINT UORD"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "links.md:12: links-format: location must be a backticked path or a backticked <git URL>#<folder>"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.7:
+  ac: AC-460.4
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {stdout_not_contains: "links-format"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-460.8:
+  ac: AC-460.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-141
+  symptom: "no stdout line contains `consumer '`"
+  input: {setup: [LU, LD, LS, LL, "in UORD/links.md add after line 12 the lines `| dash | `../down` |` and `| Billing | `../b` |`"], cwd: UORD, runs: ["LINT UORD"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: ["links.md:13: links-format: consumer 'dash' appears twice", "links.md:14: links-format: consumer 'Billing' is not a PRD slug"]}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-461.1:
+  ac: AC-461.1
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "append to DASH/test-cases/import.yaml the lines `T-099.1:`, `  ac: AC-001.1`, `  target: component:orders/x`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: "upstream-refs: T-099.1: target component:orders/x: kind 'component' does not cross repositories"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-461.2:
+  ac: AC-461.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "append to DASH/test-cases/import.yaml the lines `T-099.2:`, `  ac: AC-001.1`, `  target: table:billing/invoices`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: "upstream-refs: T-099.2: target table:billing/invoices names no Upstreams row 'billing'"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-461.3:
+  ac: AC-461.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "DASH/notes.md becomes the one line ``Reads `orders/orders.total`.``"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "notes.md:1: upstream-refs: `orders/orders.total`: no column 'total' in table orders in the orders snapshot"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-461.4:
+  ac: AC-461.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "DASH/notes.md becomes the one line ``Reads `orders/orders.amount` and `orders/payments.id`.``"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "notes.md:1: upstream-refs: `orders/payments.id`: no table 'payments' in the orders snapshot"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-462.1:
+  ac: AC-462.1
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "write DASH/contracts/upstream/billing/schema.sql with the lines `-- Snapshot of billing 1.0.0 at abcdef1, written by prd_links.py sync. Do not edit.` and `CREATE TABLE invoices (id INT);`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "contracts/upstream/billing:0: snapshot-cited: contracts/upstream/billing/: no Upstreams row 'billing'"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-462.2:
+  ac: AC-462.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "delete line 1 of DASH/contracts/upstream/orders/schema.sql"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "contracts/upstream/orders/schema.sql:0: snapshot-cited: contracts/upstream/orders/schema.sql: no snapshot header line"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-462.3:
+  ac: AC-462.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "DASH/notes.md becomes the one line `Reads nothing.`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "contracts/upstream/orders/schema.sql:0: snapshot-cited: contracts/upstream/orders/schema.sql: table orders is cited nowhere"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-462.4:
+  ac: AC-462.4
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LY, "DASH/notes.md becomes the one line `Reads nothing.`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "links.md:7: snapshot-cited: Upstreams row 'orders' is cited nowhere"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.1:
+  ac: AC-463.1
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "delete line 11 (`## Log`) of REC"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-001.md:1: change-sets: CS-001: no ## Log section"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.2:
+  ac: AC-463.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: paused`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.3:
+  ac: AC-463.2
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "line 9 of REC ends `| verified | done |` in place of `| verified | proposed |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-001.md:9: change-sets: CS-001: row dash: state 'done' is outside the grammar"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.4:
+  ac: AC-463.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "line 8 of REC starts `| 3 | orders |` in place of `| 1 | orders |`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-001.md:8: change-sets: CS-001: Order must be 1, 2, … in table order"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.5:
+  ac: AC-463.4
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: done`"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains: ["changes/CS-001.md:8: change-sets: CS-001: Status done, but row orders is proposed, not its target verified", "changes/CS-001.md:9: change-sets: CS-001: Status done, but row dash is proposed, not its target verified"]}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.6:
+  ac: AC-463.6
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: paused`", "delete DASH/links.md"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {stdout_not_contains: "change-sets"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.7:
+  ac: AC-463.5
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [LU, LD, LS, LL, LC, "copy REC to DASH/changes/CS-002.md"], cwd: DASH, runs: ["LINT DASH"]}
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-002.md:1: change-sets: CS-001 is defined twice"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-463.8:
+  ac: AC-463.4
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-142
+  symptom: "no stdout line contains `row orders is live in staging`"
+  input:
+    setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: done`", "line 8 of REC ends `| live in production | live in staging |` in place of `| verified | proposed |`", "line 9 of REC ends `| verified | verified |` in place of `| verified | proposed |`"]
+    cwd: DASH
+    runs: ["LINT DASH"]
+  expect:
+    output: {run_1: {exit: 1, stdout_contains_line: "changes/CS-001.md:8: change-sets: CS-001: Status done, but row orders is live in staging, not its target live in production", stdout_not_contains: "row dash is"}}
+    effects: []
+    errors: []
+    leaks: none
