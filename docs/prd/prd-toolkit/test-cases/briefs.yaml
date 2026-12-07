@@ -798,8 +798,6 @@ T-357.6:
   environment: local
   identity: none
   preconditions: [briefs/files, status-next/base]
-  known-failing: E-150
-  symptom: "check prints nothing on stdout and exits 0"
   input:
     setup: [B0, 'I 28: ["", "<svg><image title=\"a>b\" href=\"https://example.com/x.png\"/></svg>"]']
     note: "a > inside the quoted title does not end the tag, so the href after it is read"
