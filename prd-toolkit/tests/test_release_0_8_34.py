@@ -52,7 +52,7 @@ def test_changelog_entry():
                    "Claude never sends it", "on the owner's yes", "runs from the plugin only",
                    "`brief-front-matter`", "`brief-sections`", "`brief-id-unknown`", "`brief-claim-unmarked`",
                    "`brief-figure`", "`brief-question`", "`brief-pack-block`", "48 rules",
-                   "`brief: {guide: <file>, render: <command>}`", "(E-148)", "24.1.0",
+                   "`brief: {guide: <file>, render: <command>}`", "(E-148)", "25.0.0",
                    "**Upgrade:**", "`prdlint/brief.py`", "`prdlint/rules/briefs.py`", "`packs/service/brief.md`",
                    "A PRD needs no change", '`toolkit: ">=0.8.34,<0.9"`'):
         assert needle in e, needle
