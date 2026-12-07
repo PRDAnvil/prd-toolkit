@@ -5,7 +5,7 @@
 Every `prd <command>` runs through the launcher `prd-toolkit/scripts/prd`, an sh script that execs one
 `uv run` line, `uv run --quiet --no-project --project <here> --python ">=3.11" --with-requirements <req> python <here>/prd_dispatch.py <arguments>`,
 `<here>` the folder that holds the launcher (as `cd` and `pwd` give it) and `<req>` `<here>/requirements.txt`, or
-`<here>/requirements-publish.txt` for `prd publish` where that file exists. Given `--python ">=3.11"`, uv inspects
+`<here>/requirements-publish.txt` for `prd publish` and `prd brief` where that file exists (FR-366). Given `--python ">=3.11"`, uv inspects
 a `.venv` in the working directory before any other interpreter and stops with an error when it cannot read that
 `.venv`'s interpreter, so no `prd` command runs there (E-022). This area makes the launcher ask uv for a system
 Python first and hand uv that interpreter's path. The launcher is this area's one module; the vendored launcher
@@ -27,3 +27,17 @@ Errors: -
 Edge cases: a path that holds a space is passed as one argument → AC-069.1; a working directory whose `.venv` interpreter cannot be read runs as anywhere else once the find answers a path → AC-069.1; with uv not on PATH the launcher prints `prd: uv is not on PATH; install uv` on stderr and exits 2, as before, and runs no find; `prd publish` takes `requirements-publish.txt` as before; the vendored launcher is the same file and needs no case of its own
 Tests: T-069.1 [integration], T-069.2 [integration], T-069.3 [integration]  (test-cases/launcher.yaml)
 Traces: cli:prd_launcher; E-022
+
+### FR-366 The launcher gives prd publish and prd brief the publish requirements
+Status: verified
+Source: prd-toolkit/scripts/prd:6 @51858afb
+Acceptance (EARS):
+- AC-366.1 When the launcher runs with the command `publish` or `brief` and its folder holds the file
+  `requirements-publish.txt`, it shall pass `<here>/requirements-publish.txt` as the one value of
+  `--with-requirements`, every other argument as FR-069 gives it.
+- AC-366.2 When the launcher runs with any other command, or with `publish` or `brief` and its folder holds no
+  `requirements-publish.txt`, it shall pass `<here>/requirements.txt` as the one value of `--with-requirements`.
+Errors: -
+Edge cases: the vendored launcher's folder holds no `requirements-publish.txt` (AC-098.5), so `.prd-toolkit/prd brief` takes `requirements.txt` and the dispatcher then refuses it (AC-119.4); `prd publish` took `requirements-publish.txt` before this block, which only names it
+Tests: T-366.1 [integration], T-366.2 [integration]  (test-cases/launcher.yaml)
+Traces: cli:prd_launcher; FR-069

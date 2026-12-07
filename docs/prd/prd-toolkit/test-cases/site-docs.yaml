@@ -10,7 +10,7 @@
 #   reference/prd-fields.md, reference/prd-format.md, reference/contract-types.md, reference/settings.md and whats-new.md.
 #   WROTE = one line "wrote docs-site/src/content/docs/<page>" per page of PAGES, in that order; FWROTE the same for FPAGES.
 #   NOWHY = one line "coverage: rule <rule>: no why" per rule of RULES but ac-ears and test-refs, in RULES' order, RULES
-#   being the 41 rule names test-cases/help.yaml names, sorted: the rules fixture help/catalogue gives no why.
+#   being the 48 rule names test-cases/help.yaml names, sorted: the rules fixture help/catalogue gives no why.
 #   In a list of expected lines, an item WROTE, FWROTE or NOWHY stands for its lines, in place.
 #   CLIFIX = the cli.yaml text the cases of the fixture catalogue write with step DR, written out in each case: the
 #   scripts tool_a, tool_b and tool_c that fixture help/catalogue's commands.yaml covers, and a prd_lint whose

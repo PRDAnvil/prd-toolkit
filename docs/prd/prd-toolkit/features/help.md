@@ -201,9 +201,14 @@ Acceptance (EARS):
 - AC-037.4 The shipped `fields.yaml` shall hold the entries `kind.S`, named `Source`, and `kind.P`, named
   `Practice`, and the entries `file.practices`, `table.sources` and `table.practices`, and each of the
   five shall name the lint rule `practices` in its `checked_by`.
+- AC-037.5 The shipped `commands.yaml` shall hold the entries `brief`, `brief scope`, `brief check`, `brief render`
+  and `brief collect`, each once and in that order among themselves, each with a `what`; the `covers` of `brief` shall name every key of
+  `prd_brief` in `contracts/cli.yaml`, as `prd_brief.<key>`, and the `covers` of the four subcommand entries shall
+  be empty; and the shipped `findings.yaml` shall give each of the seven `brief-*` rules a `why` and one or more
+  `notes`, a note per message its rule prints.
 Errors: -
-Edge cases: the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs)
-Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration]  (test-cases/help.yaml)
+Edge cases: every key of `prd_brief` describes all four subcommands, and AC-341.2 reports a key that two entries cover, so `brief` covers them all and its subcommands none → AC-037.5; the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs)
+Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration]  (test-cases/help.yaml)
 Traces: cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml)
 
 ### FR-038 Every lint rule carries a description

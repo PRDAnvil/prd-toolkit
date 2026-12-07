@@ -24,7 +24,7 @@ def test_versions():
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
     assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])  # the current release is pinned in the newest test_release_*.py
     d = plugin["description"]
-    assert "a class settled on a run and taken back when a run shows it wrong" in d and "a 41-rule linter" in d
+    assert "a class settled on a run and taken back when a run shows it wrong" in d and "a 48-rule linter" in d
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
         (plugin["version"], d)]
@@ -36,7 +36,7 @@ def test_versions():
 def test_the_plugin_holds_what_it_held():
     skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
-    assert len(skills) == 11 and len(commands) == 12
+    assert len(skills) == 12 and len(commands) == 13  # briefs: prd-brief (AC-281.1), briefing-requesters
 
 
 def test_changelog_entry():

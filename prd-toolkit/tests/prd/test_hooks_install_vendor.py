@@ -175,6 +175,7 @@ def test_install_writes_requirements_and_no_publish(built):
         b"openapi-spec-validator>=0.7\npyyaml>=6.0\nsqlglot>=25\n"
     )
     assert not (tmp / ".prd-toolkit/prd_publish.py").exists()
+    assert not (tmp / ".prd-toolkit/prd_brief.py").exists()
     assert not (tmp / ".prd-toolkit/requirements-publish.txt").exists()
 
 

@@ -10,7 +10,9 @@ def test_index(tmp_path):
     assert r.stdout_lines == [
         "alpha  inspect", "alpha run  inspect", "beta  change", "inner  internal", "",
         "block.ac  Acceptance criterion", "kind.FR  Requirement", "marker.assumption  Assumption marker", "",
-        "ac-ears  error", "ac-has-test  error", "assumption-indexed  error", "change-sets  error",
+        "ac-ears  error", "ac-has-test  error", "assumption-indexed  error", "brief-claim-unmarked  error",
+        "brief-figure  error", "brief-front-matter  error", "brief-id-unknown  error", "brief-pack-block  error",
+        "brief-question  error", "brief-sections  error", "change-sets  error",
         "classified-fixtures  error", "contracts-valid  error", "deny-tested  error", "drift-rows  error",
         "error-codes  error", "error-entries  error", "fr-has-ac  error", "frontmatter  error",
         "glossary-synonym  error", "id-format  error", "id-removed-reused  error", "id-unique  error",

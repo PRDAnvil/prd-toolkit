@@ -21,7 +21,7 @@
 #   'error resolve' is one word, its white space kept as written.
 #   "the description of <rule>" is the value at rules.<rule>.description of the document
 #   `python HELP --json` prints in the same case; the PRD does not fix its wording.
-#   RULES = the 41 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `platform-word` is the
+#   RULES = the 48 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `platform-word` is the
 #   only one of severity warn.
 #   "folder <tmp>/<d> with <file> <text>" in a setup means: create the folder <tmp>/<d>, copy FIX's three
 #   files into it byte for byte, then write <file> in it with that text, in place of its copy. A setup line
@@ -46,7 +46,9 @@ T-033.1:
       stderr: ""
       stdout_exact_lines: ["alpha  inspect", "alpha run  inspect", "beta  change", "inner  internal", "",
         "block.ac  Acceptance criterion", "kind.FR  Requirement", "marker.assumption  Assumption marker", "",
-        "ac-ears  error", "ac-has-test  error", "assumption-indexed  error", "change-sets  error",
+        "ac-ears  error", "ac-has-test  error", "assumption-indexed  error", "brief-claim-unmarked  error",
+        "brief-figure  error", "brief-front-matter  error", "brief-id-unknown  error", "brief-pack-block  error",
+        "brief-question  error", "brief-sections  error", "change-sets  error",
         "classified-fixtures  error", "contracts-valid  error", "deny-tested  error", "drift-rows  error",
         "error-codes  error", "error-entries  error", "fr-has-ac  error", "frontmatter  error",
         "glossary-synonym  error", "id-format  error", "id-removed-reused  error", "id-unique  error",
@@ -789,6 +791,30 @@ T-037.4:
         - "run_1's `entries` holds an entry with each of the keys file.practices, table.sources and table.practices"
         - "each of the five entries with the keys kind.S, kind.P, file.practices, table.sources and table.practices has a `checked_by` list that holds `practices`"
         - "run_2's first stdout line is `practices (error)`, and its last stdout line starts with `Checks: ` and, split after that at `, `, names each of the five keys kind.S, kind.P, file.practices, table.sources and table.practices"
+    effects: []
+    errors: []
+    leaks: none
+
+T-037.5:
+  ac: AC-037.5
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `command` values of the `commands` list hold brief, brief scope, brief check, brief render and brief collect, each once, in that order among themselves (other entries may stand between them)"
+        - "each of those five entries has a `what` of one or more characters"
+        - "the `covers` of the `brief` entry holds prd_brief.invocation, prd_brief.arguments, prd_brief.encoding, prd_brief.output, prd_brief.rules and prd_brief.exit_codes, each once, and no other item"
+        - "the `covers` of each of the entries brief scope, brief check, brief render and brief collect is an empty list"
+        - "the `rules` object holds brief-claim-unmarked, brief-figure, brief-front-matter, brief-id-unknown, brief-pack-block, brief-question and brief-sections, each with a `why` of one or more characters and a `notes` list of one or more items"
     effects: []
     errors: []
     leaks: none

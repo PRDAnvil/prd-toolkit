@@ -2,7 +2,7 @@
 # Conventions for every case below:
 #   <repo> is the repository root, found as in the testing.md paragraph on the release cases.
 #   A file is read from the checkout at <repo> as UTF-8.
-#   NAMES = prd-adopt, prd-build, prd-change-set, prd-change, prd-context, prd-deploy, prd-error, prd-new,
+#   NAMES = prd-adopt, prd-brief, prd-build, prd-change-set, prd-change, prd-context, prd-deploy, prd-error, prd-new,
 #   prd-pack, prd-practices, prd-publish, prd-status.
 #   CMD(<name>) = the text of <repo>/prd-toolkit/commands/<name>.md.
 #   FM(<name>) = the lines of CMD(<name>) after its first line, up to and not including the next line that is `---`.
@@ -30,7 +30,7 @@ T-281.1:
     read: "the lines `git -C <repo> ls-files prd-toolkit/commands` prints, sorted"
   expect:
     output:
-      equals: [prd-toolkit/commands/prd-adopt.md, prd-toolkit/commands/prd-build.md, prd-toolkit/commands/prd-change-set.md, prd-toolkit/commands/prd-change.md, prd-toolkit/commands/prd-context.md, prd-toolkit/commands/prd-deploy.md, prd-toolkit/commands/prd-error.md, prd-toolkit/commands/prd-new.md, prd-toolkit/commands/prd-pack.md, prd-toolkit/commands/prd-practices.md, prd-toolkit/commands/prd-publish.md, prd-toolkit/commands/prd-status.md]
+      equals: [prd-toolkit/commands/prd-adopt.md, prd-toolkit/commands/prd-brief.md, prd-toolkit/commands/prd-build.md, prd-toolkit/commands/prd-change-set.md, prd-toolkit/commands/prd-change.md, prd-toolkit/commands/prd-context.md, prd-toolkit/commands/prd-deploy.md, prd-toolkit/commands/prd-error.md, prd-toolkit/commands/prd-new.md, prd-toolkit/commands/prd-pack.md, prd-toolkit/commands/prd-practices.md, prd-toolkit/commands/prd-publish.md, prd-toolkit/commands/prd-status.md]
     effects: []
     errors: []
     leaks: none
@@ -978,6 +978,58 @@ T-294.4:
       holds:
         - 'Follow `${CLAUDE_PLUGIN_ROOT}/skills/authoring-packs/running-a-pack.md` exactly, steps 1 to 7, and report as its step 7 says.'
         - 'Every manifest item comes from a line of one or both PRDs; a difference is the owner''s to settle, never merged; nothing is written before the owner decides; no helper, clarify file or skill is drafted; the PRDs are not edited; and nothing is pushed, published or installed.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-367.1:
+  ac: AC-367.1
+  level: integration
+  target: "code:prd-toolkit/commands/prd-brief.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(BODY(prd-brief))"
+  expect:
+    output:
+      starts_with: 'Brief the requester of a change. Arguments, `<area | CS-nnn> --for <requester> | --collect <scope>`: $ARGUMENTS'
+    effects: []
+    errors: []
+    leaks: none
+
+T-367.2:
+  ac: AC-367.2
+  level: integration
+  target: "code:prd-toolkit/commands/prd-brief.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-brief, 1))"
+  expect:
+    output:
+      starts_with: '1. Invoke the prd-toolkit:briefing-requesters skill first and follow it exactly. Read nothing and run nothing before it.'
+      holds:
+        - 'The arguments are the area or change set to brief and the requester (`--for`), or `--collect` and the scope whose answers to collect.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-367.3:
+  ac: AC-367.3
+  level: integration
+  target: "code:prd-toolkit/commands/prd-brief.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(BODY(prd-brief))"
+  expect:
+    output:
+      holds:
+        - 'Never share the brief or its page: the owner shares them.'
+        - 'Never edit the PRD from an answer without the owner''s yes.'
     effects: []
     errors: []
     leaks: none

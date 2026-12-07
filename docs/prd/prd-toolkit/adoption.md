@@ -16,6 +16,7 @@
 | deploy | adopted | `prd-toolkit/scripts/prd_deploy.py`, `prd-toolkit/scripts/prdlint/deploy.py`, `prd-toolkit/scripts/prd_drift.py`, `prd-toolkit/scripts/prdlint/drift.py` |
 | errors | adopted | `prd-toolkit/scripts/prd_error.py`, `prd-toolkit/scripts/prdlint/errors.py` |
 | publish | not started | `prd-toolkit/scripts/prd_publish.py`, `prd-toolkit/scripts/requirements-publish.txt`, `prd-toolkit/scripts/prdlint/publish.py`, `prd-toolkit/scripts/prdlint/diagrams.py`, `prd-toolkit/templates/publish/**` |
+| briefs | adopted | `prd-toolkit/scripts/prd_brief.py`, `prd-toolkit/scripts/prdlint/brief.py`, `prd-toolkit/scripts/prdlint/rules/briefs.py`, `prd-toolkit/templates/brief/**` |
 | links | adopted | `prd-toolkit/scripts/prd_links.py`, `prd-toolkit/scripts/prdlint/links.py`, `prd-toolkit/scripts/prdlint/changeset.py`, `prd-toolkit/scripts/prdlint/snapshot.py`, `prd-toolkit/scripts/prdlint/citations.py`, `prd-toolkit/scripts/prdlint/rules/links.py` |
 | tester-guard | adopted | `prd-toolkit/scripts/prd_tester_guard.py`, `prd-toolkit/hooks/**` |
 | gates | not started | `prd-toolkit/scripts/prd_gates.py`, `prd-toolkit/scripts/prdlint/gates.py`, `prd-toolkit/scripts/prdlint/formserver.py`, `prd-toolkit/scripts/prd_confirm.py`, `prd-toolkit/scripts/prdlint/confirm.py` |
@@ -34,6 +35,7 @@
 | deploying-from-prds | not started | `prd-toolkit/skills/deploying-from-prds/**` |
 | handling-errors | not started | `prd-toolkit/skills/handling-errors/**` |
 | publishing-prds | not started | `prd-toolkit/skills/publishing-prds/**` |
+| briefing-requesters | not started | `prd-toolkit/skills/briefing-requesters/**` |
 | sourcing-practices | not started | `prd-toolkit/skills/sourcing-practices/**` |
 | testing-from-prds | not started | `prd-toolkit/skills/testing-from-prds/**` |
 | release | adopted | `prd-toolkit/.claude-plugin/**`, `prd-toolkit/README.md`, `prd-toolkit/CHANGELOG.md`, `prd-toolkit/LICENSE`, `prd-toolkit/NOTICE`, `prd-toolkit/pyproject.toml`, `prd-toolkit/uv.lock`, `.claude-plugin/marketplace.json`, `README.md` |

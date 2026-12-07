@@ -76,8 +76,8 @@ Acceptance (EARS):
   the file `.prd-toolkit/help.yaml`, which a copy vendored before the catalogue became a folder holds, install shall
   delete it.
 - AC-098.5 The `.prd-toolkit/requirements.txt` that install writes shall hold exactly the three lines
-  `openapi-spec-validator>=0.7`, `pyyaml>=6.0` and `sqlglot>=25`, and install shall write neither `prd_publish.py` nor
-  `requirements-publish.txt` into `.prd-toolkit/`.
+  `openapi-spec-validator>=0.7`, `pyyaml>=6.0` and `sqlglot>=25`, and install shall write none of `prd_publish.py`,
+  `prd_brief.py` and `requirements-publish.txt` into `.prd-toolkit/`.
 - AC-098.6 If the PRD folder is not inside a git checkout, install shall write no file (no `.prd-toolkit/`, hook,
   `.gitignore` line or managed block), print `prd_hooks: <folder> is not inside a git checkout` on stderr, `<folder>` the
   absolute path of the PRD folder, and exit 2.
@@ -486,21 +486,22 @@ Traces: cli:prd_hooks
 Status: verified
 Source: prd-toolkit/scripts/prd_dispatch.py:48 @0ff7b2f
 Acceptance (EARS):
-- AC-119.1 When `prd_dispatch.py <command> [arguments]` runs with one of the commands `block`, `build-check`, `change`,
+- AC-119.1 When `prd_dispatch.py <command> [arguments]` runs with one of the commands `block`, `brief`, `build-check`, `change`,
   `confirm`, `context`, `deploy`, `drift`, `error`, `gates`, `git-hook`, `help`, `hooks`, `judge`, `links`, `lint`,
   `pack`, `practices`, `publish`, `status`, `trace` and `trd`, the dispatcher shall run the script
   `prd_<command, each - written as _>.py` from its own folder with its own Python interpreter and the remaining
   arguments, so that stdout, stderr and the exit code are that script's.
 - AC-119.2 If the first argument is not one of those commands and is none of `-h`, `--help` and `--version`, the
-  dispatcher shall print `prd: unknown command '<command>'` and then `commands: <the twenty-one commands in name order, joined by , >`
+  dispatcher shall print `prd: unknown command '<command>'` and then `commands: <the twenty-two commands in name order, joined by , >`
   on stderr, and exit 2.
 - AC-119.3 If the command's script is absent from the dispatcher's folder, the dispatcher shall print
   `prd: <script> is not in <folder>; run prd_hooks.py install` on stderr, `<folder>` the absolute path of the
   dispatcher's folder, and exit 2.
-- AC-119.4 If the command is `publish`, its script is absent and the dispatcher's folder holds a file `VERSION`, the
-  dispatcher shall print `prd: publish runs from the plugin, not from a vendored copy` on stderr and exit 2.
+- AC-119.4 If the command is `publish` or `brief`, its script is absent and the dispatcher's folder holds a file
+  `VERSION`, the dispatcher shall print `prd: <command> runs from the plugin, not from a vendored copy` on stderr and
+  exit 2.
 Errors: -
-Edge cases: `prd <command> -h` is the script's own help → AC-119.1; `publish` with no `VERSION` beside the dispatcher prints AC-119.3's line → AC-119.3
+Edge cases: `prd <command> -h` is the script's own help → AC-119.1; `publish` or `brief` with no `VERSION` beside the dispatcher prints AC-119.3's line → AC-119.3
 Tests: T-119.1 [integration], T-119.2 [integration], T-119.3 [integration], T-119.4 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_dispatch; cli:prd_launcher
 

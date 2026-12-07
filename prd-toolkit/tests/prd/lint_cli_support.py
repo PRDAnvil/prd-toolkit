@@ -139,7 +139,7 @@ def run(args, cwd: Path, env: dict | None = None, unset=(), script: Path = PRD_L
     """
     full_env = dict(os.environ)
     for name in ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
-                 *unset):
+                 "PRD_HELP_DIR", *unset):
         full_env.pop(name, None)
     if env:
         full_env.update(env)
@@ -151,6 +151,29 @@ def run(args, cwd: Path, env: dict | None = None, unset=(), script: Path = PRD_L
         timeout=300,
     )
     return Run(proc)
+
+
+# The lint-cli cases of FR-365 (testing.md, the briefs paragraph): the variables their runs and steps never
+# inherit, beside the Subprocess environment's own.
+BRIEFS_UNSET = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "BRIEF_STUB", "BRIEF_STUB_LOG")
+
+
+def briefs_terms(tmp_path: Path, monkeypatch) -> Path:
+    """Set up the briefs cases' terms for a lint-cli case of FR-365, before its first step.
+
+    <tmp> is tmp_path resolved. Writes <tmp>/plugins.json as the one line `{"plugins": {}}`, and sets, in the
+    test's own process through monkeypatch (so the steps' git commands inherit them): GIT_CONFIG_GLOBAL=/dev/null,
+    GIT_CONFIG_NOSYSTEM=1 and PRD_PLUGINS_FILE=<tmp>/plugins.json; removes BRIEFS_UNSET. Returns <tmp>.
+    """
+    tmp = tmp_path.resolve()
+    plugins = tmp / "plugins.json"
+    plugins.write_bytes(b'{"plugins": {}}\n')
+    for name in BRIEFS_UNSET:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("PRD_PLUGINS_FILE", str(plugins))
+    return tmp
 
 
 def in_relative_order(lines: list[str], expected: list[str]) -> bool:

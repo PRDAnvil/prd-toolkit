@@ -199,7 +199,9 @@ T-003.1:
       each_run:
         exit: 0
         stderr: ""
-        stdout_exact_lines: ["ac-ears error", "ac-has-test error", "assumption-indexed error", "change-sets error",
+        stdout_exact_lines: ["ac-ears error", "ac-has-test error", "assumption-indexed error", "brief-claim-unmarked error",
+          "brief-figure error", "brief-front-matter error", "brief-id-unknown error", "brief-pack-block error",
+          "brief-question error", "brief-sections error", "change-sets error",
           "classified-fixtures error", "contracts-valid error", "deny-tested error", "drift-rows error",
           "error-codes error", "error-entries error", "fr-has-ac error", "frontmatter error",
           "glossary-synonym error", "id-format error", "id-removed-reused error", "id-unique error",
@@ -1272,6 +1274,69 @@ T-018.2:
         - "docs/prd/orders/operations.md:16: runbook-steps: step 1: matches pattern '^ok(' does not compile: missing ), unterminated subpattern at position 3"
         - "docs/prd/orders/operations.md:25: runbook-steps: step 4: Check: takes prints or matches, not both"
       stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+T-365.1:
+  ac: AC-365.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 32: One line per order of the month you ask for."]
+    note: "B0 and the edit `L` are the briefs cases' steps, run on their terms (their header): the orders PRD of status-next/base at <tmp>/docs/prd/orders with files.brief_reports as its briefs/reports.md, whose line 32 loses its ids marker"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_contains: "docs/prd/orders/briefs/reports.md:32: brief-claim-unmarked: a paragraph in '## What you'll see' has no ids marker\n"
+    effects: []
+    errors: []
+    leaks: none
+T-365.2:
+  ac: AC-365.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 34: - The report ends with the month's total. <!-- ids: FR-099 -->", "L 28: Dana wants <x> each month.",
+      "I 63: [\"%AS% A-09: Reports run monthly]\", \"%NC%: which month comes first?]\"]"]
+    note: "steps on the briefs cases' terms, as T-365.1 says; %AS% and %NC% stand for the openings of an assumption and a clarification marker, as the briefs cases' header says. The brief cites FR-099, which no block holds, and holds a bare angle-bracket name and two markers"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      relations:
+        - "the stdout lines that hold `briefs/` are exactly the one line `docs/prd/orders/briefs/reports.md:34: brief-id-unknown: FR-099 is in no member PRD`"
+        - "no stdout line holds `A-09`, `which month comes first` or `<x>`"
+    effects: []
+    errors: []
+    leaks: none
+T-365.3:
+  ac: AC-365.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "W briefs/old/reports.md: brief_reports", "W briefs/notes.txt: brief_reports",
+      "E briefs/old/reports.md 32: One line per order.", "E briefs/notes.txt 32: One line per order."]
+    note: "steps on the briefs cases' terms, as T-365.1 says; the two copies outside briefs/<name>.md would each give a brief-claim-unmarked finding at line 32, and R lints clean"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output:
+      stderr: ""
+      stdout_not_contains: "briefs/"
     effects: []
     errors: []
     leaks: none

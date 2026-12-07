@@ -111,7 +111,7 @@ def vendored_copy(dest, *scripts):
 
 
 def test_plugin_only_is_what_install_never_vendors():
-    assert prd_dispatch.PLUGIN_ONLY == ("publish",)
+    assert prd_dispatch.PLUGIN_ONLY == ("brief", "publish")  # AC-119.4
     assert set(prd_dispatch.PLUGIN_ONLY) == {c for c, f in prd_dispatch.COMMANDS.items() if f not in hooks.VENDORED}
 
 

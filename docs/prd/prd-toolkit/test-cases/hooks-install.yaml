@@ -275,7 +275,7 @@ T-098.5:
       exit: 0
     effects:
     - "<tmp>/.prd-toolkit/requirements.txt is \"openapi-spec-validator>=0.7\\npyyaml>=6.0\\nsqlglot>=25\\n\""
-    - "<tmp>/.prd-toolkit/prd_publish.py and <tmp>/.prd-toolkit/requirements-publish.txt do not exist"
+    - "<tmp>/.prd-toolkit/prd_publish.py, <tmp>/.prd-toolkit/prd_brief.py and <tmp>/.prd-toolkit/requirements-publish.txt do not exist"
     errors: []
     leaks: none
 
@@ -2095,7 +2095,7 @@ T-119.2:
     output:
       exit: 2
       stdout: ""
-      stderr: "prd: unknown command 'nope'\ncommands: block, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd\n"
+      stderr: "prd: unknown command 'nope'\ncommands: block, brief, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd\n"
     effects: []
     errors: []
     leaks: none
@@ -2142,6 +2142,7 @@ T-119.4:
     runs:
     - python <tmp>/d/prd_dispatch.py publish docs/prd/x
     - python <tmp>/d/prd_dispatch.py lint
+    - python <tmp>/d/prd_dispatch.py brief check docs/prd/x/briefs/a.md
   expect:
     output:
       run_1:
@@ -2151,6 +2152,10 @@ T-119.4:
       run_2:
         exit: 2
         stderr: "prd: prd_lint.py is not in <tmp/d, resolved as os.path.realpath gives it>; run prd_hooks.py install\n"
+      run_3:
+        exit: 2
+        stdout: ""
+        stderr: "prd: brief runs from the plugin, not from a vendored copy\n"
     effects: []
     errors: []
     leaks: none
@@ -2176,8 +2181,8 @@ T-120.1:
         stdout_first_line: "usage: prd <command> [arguments]"
         stdout_contains_line: "hooks        Vendor the toolkit into a repo and manage its git hooks: install | check | uninstall | vendor <prd-folder> (vendor refreshes .prd-toolkit/ alone, from the plugin); ci --gitlab|--github [--force] <prd-folder> writes the merge-gate CI include file. Exit 0 clean, 1 findings, 2 usage, dependency or internal error."
       relations:
-      - "in each run, stdout holds 22 lines, and the first word of lines 2 to 22 is, in order: block, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd"
-      - "in each run, each of lines 2 to 22 has its first non-space character after its command name at index 13 (11, the length of build-check, plus two spaces)"
+      - "in each run, stdout holds 23 lines, and the first word of lines 2 to 23 is, in order: block, brief, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd"
+      - "in each run, each of lines 2 to 23 has its first non-space character after its command name at index 13 (11, the length of build-check, plus two spaces)"
       - "the three runs' stdout are equal"
     effects: []
     errors: []

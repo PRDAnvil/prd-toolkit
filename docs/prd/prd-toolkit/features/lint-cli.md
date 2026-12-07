@@ -57,7 +57,7 @@ Acceptance (EARS):
   `<name> <severity>`, the severity `error` or `warn`, one per line sorted by name, and exit 0,
   whether or not a folder argument is given and without reading it.
 Errors: -
-Edge cases: 0.8.0 registers 40 rules, `platform-word` the only `warn` one, and 0.8.11 adds the 41st, `practices` (error), with the practices area; the format changed from names only in 2.0.0, a break the owner accepted for 0.8.0 (§9); a rule's description (FR-038) is `prd_help.py`'s to print, and `--list-rules` prints the name and severity only
+Edge cases: 0.8.0 registers 40 rules, `platform-word` the only `warn` one, and 0.8.11 adds the 41st, `practices` (error), with the practices area, and the briefs area the seven `brief-*` rules (error), 48 in all (FR-365); the format changed from names only in 2.0.0, a break the owner accepted for 0.8.0 (§9); a rule's description (FR-038) is `prd_help.py`'s to print, and `--list-rules` prints the name and severity only
 Tests: T-003.1 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; `prdlint/registry.py` RULES
 
@@ -344,3 +344,22 @@ Errors: -
 Edge cases: a pattern cannot hold a backtick, which ends it → AC-018.1; `prints` keeps its exact meaning, a whole stdout line equal to its text; how a deploy matches a pattern at run time belongs to the deploy runner (prd-toolkit 0.8.5, an unadopted area); a Check malformed in any other way keeps the existing `runbook-steps` message
 Tests: T-018.1 [integration], T-018.2 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; operations.md Runbook
+
+### FR-365 Lint reads a PRD folder's briefs through the brief rules alone
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/briefs.py:7 @51858afb
+Acceptance (EARS):
+- AC-365.1 When the PRD folder holds brief files (`briefs/<name>.md`), the lint command shall run the
+  seven brief rules (`brief-front-matter`, `brief-sections`, `brief-claim-unmarked`, `brief-id-unknown`,
+  `brief-figure`, `brief-question` and `brief-pack-block`) on each and print their findings with the file
+  `briefs/<name>.md`, as FR-001 prints any finding.
+- AC-365.2 The lint command shall report no finding of any rule other than the seven for a file under `briefs/`,
+  and shall read no ID, marker or placeholder from it for another rule: an ID a brief cites counts as no reference,
+  and a removed ID, a bare angle-bracket slot or an unknown ID in a brief gives no `id-*`, `placeholder` or
+  `id-removed-reused` finding.
+- AC-365.3 The lint command shall report nothing for a file under `briefs/` that is not directly in that folder or
+  whose name does not end in `.md`.
+Errors: -
+Edge cases: a PRD folder with no `briefs/` lints as before → AC-365.1; `briefs/` is kept out of the documents the other rules read, as a change-set record under `changes/` is kept out of the ID rules; what each rule reports is the briefs area's (FR-354 to FR-357); `prd brief check` adds report-only lines that lint never prints (FR-358)
+Tests: T-365.1 [integration], T-365.2 [integration], T-365.3 [integration]  (test-cases/lint-cli.yaml)
+Traces: cli:prd_lint; cli:prd_brief

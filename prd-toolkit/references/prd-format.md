@@ -15,6 +15,7 @@ test-cases/<area>.yaml   one entry per T-id                    mandatory
 testing.md  operations.md  errors.md                           mandatory
 links.md                                                       optional: present when the PRD links to others
 changes/CS-nnn.md                                              optional: change-set records
+briefs/<scope>.md                                              optional: requester briefs
 contracts/errors.yaml                                          mandatory
 contracts/openapi.yaml, schema.sql, events.md | asyncapi.yaml,
   permissions.yaml, config.yaml, data-classification.yaml,
@@ -574,6 +575,71 @@ glob, a Read that is not a date, and a section 5 row that names a missing or una
 `prd practices docs/prd/<slug>` lists the sources and then the practices, every row included;
 `--paths <path> …` lists only the `code` practices whose glob matches one of the paths; `--json` prints
 `{"interface": 1, "kind": "practices", "sources": […], "practices": […]}`.
+
+## briefs/
+
+Optional: a page for the person who asked for a change, the requester. Each brief is a Markdown file
+directly in the folder `briefs/` of the PRD folder, `briefs/<scope>.md`, whose scope is an area of this PRD
+or a change set `CS-nnn` with a record under `changes/`. A file under `briefs/` that is not directly in
+it, or whose name does not end in `.md`, is no brief. Lint reads a brief through the seven brief rules
+alone: no other rule reads an ID, a marker or a placeholder in it. `prd brief` (the plugin's, never the
+vendored copy's) scopes, checks, renders and collects a brief.
+
+**Front matter.** A YAML mapping between two `---` lines, every date or time kept as the text written:
+
+```
+---
+brief: <scope>                  the file's name without .md: an area, or CS-nnn
+title: <the page's title>
+requester: <a name, never an address>
+state: proposed | in-development | live
+made-from: {<prd>: <X.Y.Z>, …}  each member PRD's version, written by prd brief scope
+rev: <a whole number from 1>
+output: <where the rendered page goes>        optional
+figures:                                       optional
+  - id: F1
+    label: <what the figure is>
+    value: <one value>          or rows: {columns: [...], data: [[...], ...], more: {rows, total}, total}
+    sql: <the query it was read with>
+    as-of: 2026-12-05T15:20:00Z
+    source: <where it was read>  optional
+---
+```
+
+`brief`, `title`, `requester`, `state`, `made-from` and `rev` are required; `output` and `figures` are
+optional. A figure has `value` or `rows`, never both, at most 20 `data` rows, and the text cites it as
+`{{F1}}`.
+
+**Sections.** The body's level-2 headings are, in this order: `## Why`, `## What you'll see`,
+`## How the numbers are decided`, `## Questions for you`, `## What it won't do`,
+`## How you'll know it's right` and `## What happens next`, then optionally `## Answers` last, which
+`prd brief collect` writes. A section with nothing to say holds the one paragraph `Nothing yet.`
+
+**Markers.** HTML comments the page never shows:
+
+- `<!-- ids: … -->` ends each paragraph, list item or table row of What you'll see, How the numbers are
+  decided and What it won't do, naming the IDs the claim rests on (`FR-nnn`, `NFR-nnn`, `UJ-nn`,
+  `AC-nnn.n`).
+- `<!-- q: open … -->`, on the line after a question heading `### Q<n> <title>`, names the IDs the
+  question would settle; `<!-- q: noticed evidence="…" figures=… -->` marks a question raised by
+  something noticed, with `evidence="<path>:<line>"` or `"<path>:<first>-<last>"`, `figures=<Fn>[,<Fn>]`,
+  or both.
+- `<!-- pack: <pack> area=<area> -->` and `<!-- /pack -->` open and close a pack block, which
+  `prd brief scope` fills with the output of the area's pack renderer; blocks are never nested.
+
+An ID of this PRD is written alone; in a change-set brief, an ID of another member PRD is written
+`<prd>:<ID>` (`billing:FR-001`), and a pack block of another member's area is `area=<prd>:<area>`.
+
+**States.** `prd brief scope` writes the state, the least advanced of what the brief cites:
+
+- `proposed` while a member's `prd.md` is `Draft` or `In review`, or a member's approval gate is waiting on
+  its current branch;
+- `in-development` otherwise, while a cited block, a removed one aside, is `approved`, `built` or
+  `verified`;
+- `live` otherwise, every cited block `live` or `as-built`.
+
+**Rules.** `brief-front-matter`, `brief-sections`, `brief-claim-unmarked`, `brief-id-unknown`,
+`brief-figure`, `brief-question` and `brief-pack-block`, each of severity `error`.
 
 ## testing.md
 

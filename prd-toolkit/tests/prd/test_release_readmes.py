@@ -83,12 +83,12 @@ def test_rule_count(tmp_path):
     )
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
     lines = r.stdout.decode("utf-8").splitlines()
-    assert len(lines) == 41, f"--list-rules printed {len(lines)} lines"
+    assert len(lines) == 48, f"--list-rules printed {len(lines)} lines"
     # Every text flattened, as AC-272.1 says.
-    assert "a 41-rule linter" in flat(plugin()["description"]), "plugin.json description"
-    assert "a 41-rule linter" in flat(intro(preadme())), "intro of prd-toolkit/README.md"
-    assert "a 41-rule linter" in flat(intro(rreadme())), "intro of README.md"
-    assert "checks 41 rules" in flat(rreadme()), "README.md"
+    assert "a 48-rule linter" in flat(plugin()["description"]), "plugin.json description"
+    assert "a 48-rule linter" in flat(intro(preadme())), "intro of prd-toolkit/README.md"
+    assert "a 48-rule linter" in flat(intro(rreadme())), "intro of README.md"
+    assert "checks 48 rules" in flat(rreadme()), "README.md"
 
 
 def _file_lines(text):

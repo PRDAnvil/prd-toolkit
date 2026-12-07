@@ -30,10 +30,12 @@ SHIPPED = REPO / "prd-toolkit" / "references" / "help"
 # The three files of a catalogue folder (features/help.md).
 CATALOGUE_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")
 
-# RULES: the 41 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; platform-word is the
+# RULES: the 48 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; platform-word is the
 # only one of severity warn.
 RULES = [
-    "ac-ears", "ac-has-test", "assumption-indexed", "change-sets",
+    "ac-ears", "ac-has-test", "assumption-indexed",
+    "brief-claim-unmarked", "brief-figure", "brief-front-matter", "brief-id-unknown",
+    "brief-pack-block", "brief-question", "brief-sections", "change-sets",
     "classified-fixtures", "contracts-valid", "deny-tested", "drift-rows",
     "error-codes", "error-entries", "fr-has-ac", "frontmatter",
     "glossary-synonym", "id-format", "id-removed-reused", "id-unique",

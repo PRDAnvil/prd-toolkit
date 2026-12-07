@@ -19,17 +19,17 @@ commands:
     details:
       commands: The commands the launcher knows. `prd --help` lists each one whose script is present.
       script: Each command runs the script of the same name beside the dispatcher, `prd_` and the command with `-` written `_`, so `build-check` runs `prd_build_check.py`.
-      plugin_only: Commands that run only from the plugin. `publish` is one, so a vendored copy refuses it.
+      plugin_only: Commands that run only from the plugin. `brief` and `publish` are the two, so a vendored copy refuses them.
     outputs:
       help: The usage line, then one line per command, its name and the first line of what it does.
       version: The toolkit's version, from the vendored copy's VERSION file or else the plugin's own.
       unknown: You typed a command the launcher does not know. The second line lists the ones it does, so check the spelling.
       missing_script: The vendored copy lacks that command's script, usually because it predates the command. Run `prd hooks install <prd folder>` from the plugin to refresh it.
       no_uv: uv is not on PATH, so no command can run. Install uv.
-      plugin_only: "`publish` runs only from the plugin. Run the plugin's `scripts/prd publish` instead of the vendored copy."
+      plugin_only: "`brief` and `publish` run only from the plugin. Run the plugin's `scripts/prd brief` or `scripts/prd publish` instead of the vendored copy."
     exit_codes:
       0: Help or the version was printed.
-      2: The command is unknown, its script is missing, `publish` ran from a vendored copy, or uv is not on PATH. Read the line it printed; for uv, install it.
+      2: The command is unknown, its script is missing, `brief` or `publish` ran from a vendored copy, or uv is not on PATH. Read the line it printed; for uv, install it.
       other: Any other code is the command's own. See that command's page.
 
   # --- Inspect ------------------------------------------------------------------------------------------------
@@ -222,6 +222,79 @@ commands:
       0: The page was written.
       1: Refused, such as an --out file inside the PRD folder. The line says why.
       2: A usage error, a missing package or a bug. Read the stderr line.
+
+  - command: brief
+    stage: inspect
+    what: Writes a brief for the person who asked for a change, from one area or one change set, checks it, renders it as one page and collects the answers to it.
+    when: When the requester should see what they will get before or while it is built. /prd-toolkit:prd-brief runs it for you. It runs only from the plugin, not from a vendored copy.
+    usage: prd brief scope <prd folder> <area or CS-nnn> | check <brief> | render <brief> --out FILE | collect <brief> --answers FILE | --append WORKLIST
+    covers: [prd_brief.invocation, prd_brief.arguments, prd_brief.encoding, prd_brief.output, prd_brief.rules,
+             prd_brief.exit_codes]
+    arguments:
+      scope <prd_dir> <scope>: Prints, as one JSON line, what a brief of an area or a change set may say, from every PRD it covers, and refreshes an existing brief's state, made-from and pack blocks.
+      check <brief>: Lints one brief file, then reports what it cites that has changed since, what could not be checked and words the requester may not know.
+      render <brief> --out <path>: Writes the brief as one HTML page that loads nothing, outside the PRD folder.
+      collect <brief> --answers <file> | --append <worklist>: Matches the requester's answers to the questions and claims they answer, or appends an approved worklist to the brief's Answers section.
+      "-h, --help": *help_arg
+    outputs:
+      usage: The arguments could not be parsed. The usage line comes first, then what was wrong.
+      not_a_brief: The path is not a brief. A brief is a file `briefs/<name>.md` directly in a PRD folder.
+      internal_error: *internal_error
+      finding: One problem with the brief, its file, line, rule and message. `prd help --rule <rule>` says how to fix it.
+      stale: The IDs the brief cites whose requirement has changed since the version the brief was made from. Run scope again and revise the brief before you share it.
+      unchecked: An ID of a PRD whose checkout is not on this machine, so it could not be checked.
+      jargon: A word of the area's pack that a requester may not know, and its line. Say it in plain words.
+      scope: Everything a brief of that scope may say, for the skill that writes it.
+      scope_member: One area of one PRD the brief covers, its pack, its requirements, glossary, open questions and cited contracts, and the renderer's blocks when its pack has one.
+      states: The brief's state, the least advanced of what it cites. Proposed while the PRD is still being decided, in development while a cited requirement is being built, and live once all are.
+      no_prd: The folder holds no `prd.md`, so it is not a PRD folder.
+      no_area: The PRD has no area of that name. Check the spelling against its features files.
+      no_record: The PRD has no change-set record of that ID under changes/.
+      member_not_found: A PRD of the change set is not checked out where its Location says. Clone it there first.
+      renderer_failed: The pack's renderer failed, printed something other than its blocks, or drew a picture that loads something. The brief was left unchanged.
+      refused_out: The page would be written inside the PRD folder, which must hold only the brief's source. Choose a path outside it.
+      wrote: The page was written to that path.
+      worklist: Each answer with what it answers, a question, a claim and its IDs, or nothing it could be matched to.
+      anchors: What an answer was matched to. An unanchored answer is kept, never matched to the nearest paragraph.
+      answers_error: The answers file could not be read, is not a JSON list, or holds an answer without its who, when, via and text.
+      answers_line: The line the brief's Answers section gains for each approved answer.
+      appended: How many answers were appended to the brief.
+      worklist_error: The worklist could not be read, is not one, is for another brief, or holds an item with no outcome.
+      collect_options: collect needs exactly one of --answers or --append.
+    details:
+      rules: The seven lint rules a brief must pass, which lint also runs on every brief of the PRD folder.
+    exit_codes:
+      0: Scope or collect finished, or check or render found nothing wrong.
+      1: Check or render found a problem with the brief, or render was refused.
+      2: A usage error, a path that is not a brief, a scope, renderer or collect error, a missing package or a bug. Read the stderr line.
+
+  - command: brief scope
+    stage: inspect
+    what: Prints what a brief of an area or a change set may say, and refreshes an existing brief's state, made-from and pack blocks.
+    when: Before writing or revising a brief, and again whenever check reports it stale.
+    usage: prd brief scope <prd folder> <area or CS-nnn>
+    covers: []
+
+  - command: brief check
+    stage: inspect
+    what: Lints one brief file, then reports what has changed since it was made, what could not be checked and words a requester may not know.
+    when: After every edit to a brief, before you render or share it.
+    usage: prd brief check <brief>
+    covers: []
+
+  - command: brief render
+    stage: inspect
+    what: Writes a brief that passes its checks as one HTML page that loads nothing, outside the PRD folder.
+    when: To give the requester a page to read; the page is shared and never committed.
+    usage: prd brief render <brief> --out FILE
+    covers: []
+
+  - command: brief collect
+    stage: inspect
+    what: Matches the requester's answers to the questions and claims of a brief, then appends the approved ones to its Answers section.
+    when: When the requester has answered, once to make the worklist and again after the owner has approved each outcome.
+    usage: prd brief collect <brief> --answers FILE | --append WORKLIST
+    covers: []
 
   # --- Author -------------------------------------------------------------------------------------------------
 

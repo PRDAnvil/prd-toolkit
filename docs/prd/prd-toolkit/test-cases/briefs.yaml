@@ -1,0 +1,1818 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below (testing.md, the briefs paragraph, states the environment and the support file):
+#   <repo> is the repository root; <tmp> is the test's tmp_path resolved (Path.resolve()), written so wherever a case
+#   writes it, an expected value included. BRIEF = python <repo>/prd-toolkit/scripts/prd_brief.py, LINT =
+#   python <repo>/prd-toolkit/scripts/prd_lint.py, CONTEXT = python <repo>/prd-toolkit/scripts/prd_context.py; `python`
+#   is the test's own interpreter (sys.executable); a command is split with shlex.split and run with no shell, with the
+#   case's cwd (<tmp> unless the case or a run names another).
+#   R = docs/prd/orders/briefs/reports.md and C = docs/prd/orders/briefs/CS-007.md, paths from the cwd, written so in
+#   commands and in expected output lines. <P> is <tmp>/docs/prd/orders, the PRD folder of N0.
+#   `files.<key>` is the text at that key of fixture briefs/files. In any value below %LB% and %RB% stand for two left
+#   and two right braces, %NC% for the opening of a clarification marker and %AS% for the opening of an assumption
+#   marker (that fixture's keys lb, rb, nc and as); a test replaces each token by its text before it writes or compares.
+#
+# Steps, run in the order a case's setup lists them. A step that writes a file creates its parent folders and writes
+# the text byte for byte as UTF-8; every line it writes, the last one included, ends in a newline. A step whose command
+# exits other than 0, or that does not find the line or text it names, ends the test as an error, not a failure.
+#   BN     step N0 of the status-next steps with <tmp> as its tmp: the orders PRD at <P>, Approved, version 1.0.0; area
+#          import (FR-001 approved, FR-002 built, FR-003 verified, FR-004 live), area reports (FR-005 approved, FR-006
+#          and FR-007 live), and `git init -q` in <tmp>.
+#   B0     BN, then write files.brief_reports to <P>/briefs/reports.md (R).
+#   BCS    step N0 with <tmp>/up as its tmp and step N0 with <tmp>/down as its tmp; in <tmp>/down move the folder
+#          docs/prd/orders to docs/prd/billing, and in its prd.md the line `prd: orders` becomes `prd: billing`; write
+#          files.record_cs007 to <tmp>/up/docs/prd/orders/changes/CS-007.md and files.brief_cs to
+#          <tmp>/up/docs/prd/orders/briefs/CS-007.md. The record's member billing has the Location `../down`, which
+#          from up's repository root <tmp>/up is <tmp>/down. The cases run with <tmp>/up as the cwd.
+#   BX     in the CS-007 brief, line 18 becomes `A file with no header is refused. <!-- ids: billing:FR-001, billing:FR-064 -->`.
+#   BD     delete the folder <tmp>/down: the member billing is not found.
+#   BP:<d> for the pack <d> (drawn, plain or bare): write files.pack_<d> to <tmp>/plug/prd-packs/<d>/pack.yaml; for
+#          drawn and plain also files.guide to <tmp>/plug/prd-packs/<d>/brief.md; for drawn also files.render_drawn to
+#          <tmp>/plug/prd-packs/drawn/render.py; write <tmp>/plugins.json as the one line
+#          `{"plugins": {"<d>-kit@example": [{"installPath": "<tmp>/plug"}]}}`; then in <P>/features/reports.md
+#          insert after line 2 (an empty line after `# Reports`) the two lines `Target: pack <d> 1.0.0 (<d>-kit@example)`
+#          and an empty line, so the area reports uses the pack <d>.
+#   BK     in R insert after line 37 the three lines ``, `<!-- pack: drawn area=reports -->` and `<!-- /pack -->`: an
+#          empty pack block, its markers on lines 39 and 40.
+#   BG     in <tmp> run `git symbolic-ref HEAD refs/heads/brief`; append the line
+#          `| 1.1.0 | 2026-12-06 | a report change; pending | FR-005 |` to <P>/prd.md; run
+#          `python <repo>/prd-toolkit/scripts/prd_change.py digest docs/prd/orders` in <tmp> and take its one stdout line
+#          as <digest>; write <P>/.prd-review.json as the one line
+#          `{"digest": "<digest>", "touches": ["FR-005"], "dry_run": {"record": "dry run T-005.1"}, "ready": true}`;
+#          then run `python <repo>/prd-toolkit/scripts/prd_gates.py list docs/prd/orders` in <tmp> and end the test as
+#          an error when its stdout does not hold `approval:brief`. BG is the last step of a case that names it.
+#   BA     write files.answers to <tmp>/answers.json, and files.worklist to <tmp>/wl.json.
+#   L <n>: <text>        line <n> of R becomes <text>.
+#   CL <n>: <text>       line <n> of C becomes <text>.
+#   I <n>: [<lines>]     insert the lines after line <n> of R (CI for C); `I 0` inserts before line 1. [<lines>] is the
+#                        text after the colon, as YAML reads the step, parsed with json.loads: a list of strings.
+#   D <n>-<m>            delete lines <n> to <m> of R, both included (`D <n>` deletes one line).
+#   E <file> <n>: <text> line <n> of the file <file>, a path inside <P>, becomes <text>.
+#   W <path>: <key>      write files.<key> to <path>, a path inside <P>.
+#   A step's line numbers are those of the file as it stands when the step runs, after the steps listed before it.
+#
+# Before its first step (before its first run when it names no step) every case writes <tmp>/plugins.json as the one line `{"plugins": {}}` and sets
+# PRD_PLUGINS_FILE to its absolute path for every run and every command of a step, so no installed plugin of the runner
+# takes part; BP rewrites that file.
+#
+# expect.output keys, beside the Harness's Assertions: `page` names an HTML file a run writes; `page_holds`,
+# `page_lacks` and `page_holds_in_order` are substrings (a `re:` prefix makes a Python regular expression for re.search)
+# of html.unescape(the page's text): present, absent, and each found after the end of the one before; `file_lines`
+# maps a path from the cwd to the exact list of its lines (str.splitlines()) after the runs; `file_lines_at` maps a
+# path to a mapping from a line number to the exact text of that line after the runs; `unchanged` lists files that are
+# byte-identical after the runs to what the setup left; `absent` lists paths that do not exist after the runs.
+
+T-368.1:
+  ac: AC-368.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    runs:
+      - BRIEF
+      - BRIEF nope
+      - BRIEF check
+      - BRIEF render R
+      - BRIEF check R --bogus
+      - BRIEF scope docs/prd/orders
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_brief.py"}
+      relations:
+        - "in each run, the last stderr line starts with `prd_brief.py: error: `"
+    effects: ["R is unchanged and no other file under <tmp> is written"]
+    errors: []
+    leaks: none
+
+T-368.2:
+  ac: AC-368.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    runs:
+      - BRIEF -h
+      - BRIEF --help
+      - BRIEF check -h
+      - BRIEF collect --help
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in each run, the first stdout line starts with `usage: prd_brief.py`"
+        - "run_1's stdout and run_2's are equal, and each holds each of the words scope, check, render and collect as a whole word (the regular expression \\b<word>\\b)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-368.3:
+  ac: AC-368.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "W briefs/reports.txt: brief_reports", "write files.brief_reports to <tmp>/x/briefs/a.md"]
+    runs:
+      - BRIEF check docs/prd/orders/briefs/none.md
+      - BRIEF check docs/prd/orders/prd.md
+      - BRIEF check docs/prd/orders/briefs/reports.txt
+      - BRIEF check x/briefs/a.md
+      - BRIEF render docs/prd/orders/briefs --out out.html
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_brief: docs/prd/orders/briefs/none.md: not a brief file; a brief is briefs/<name>.md in a PRD folder\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_brief: docs/prd/orders/prd.md: not a brief file; a brief is briefs/<name>.md in a PRD folder\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_brief: docs/prd/orders/briefs/reports.txt: not a brief file; a brief is briefs/<name>.md in a PRD folder\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_brief: x/briefs/a.md: not a brief file; a brief is briefs/<name>.md in a PRD folder\n"}
+      run_5: {exit: 2, stdout: "", stderr: "prd_brief: docs/prd/orders/briefs: not a brief file; a brief is briefs/<name>.md in a PRD folder\n"}
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-354.1:
+  ac: AC-354.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "W briefs/broken.md: brief_reports", "L 1: brief: reports", "E briefs/broken.md 3: title: [unclosed"]
+    note: "R no longer starts with ---; in briefs/broken.md the front matter's title line is not YAML"
+    runs:
+      - BRIEF check R
+      - BRIEF check docs/prd/orders/briefs/broken.md
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "", stdout_exact_lines: ["R:1: brief-front-matter: no front matter: start the file with --- and a YAML mapping closed by ---"]}
+      run_2: {exit: 1, stderr: ""}
+      relations:
+        - "run_2's stdout is one line, and it starts with `docs/prd/orders/briefs/broken.md:1: brief-front-matter: front matter: `"
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.2:
+  ac: AC-354.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, D 7, D 4]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:1: brief-front-matter: missing key 'requester'", "R:1: brief-front-matter: missing key 'rev'"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.3:
+  ac: AC-354.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "W briefs/monthly.md: brief_reports", "L 4: requester: dana@example.com", "L 5: state: building", "L 6: made-from: {orders: one}", "L 7: rev: 0"]
+    runs:
+      - BRIEF check R
+      - BRIEF check docs/prd/orders/briefs/monthly.md
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:4: brief-front-matter: requester must be a name, not an address",
+          "R:5: brief-front-matter: state 'building' is not one of proposed, in-development, live",
+          "R:6: brief-front-matter: made-from must map each member to its version X.Y.Z",
+          "R:7: brief-front-matter: rev must be a whole number of at least 1"]
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["docs/prd/orders/briefs/monthly.md:2: brief-front-matter: brief 'reports' does not match the file name monthly"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.4:
+  ac: AC-354.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "W briefs/billing.md: brief_reports", "W briefs/CS-009.md: brief_cs", "E briefs/billing.md 2: brief: billing",
+      "E briefs/CS-009.md 2: brief: CS-009", "E briefs/CS-009.md 18: A file with no header is refused. <!-- ids: FR-001 -->"]
+    runs:
+      - BRIEF check docs/prd/orders/briefs/billing.md
+      - BRIEF check docs/prd/orders/briefs/CS-009.md
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "", stdout_exact_lines: ["docs/prd/orders/briefs/billing.md:2: brief-front-matter: brief 'billing': no area features/billing.md"]}
+      run_2: {exit: 1, stderr: "", stdout_exact_lines: ["docs/prd/orders/briefs/CS-009.md:2: brief-front-matter: brief 'CS-009': no change-set record changes/CS-009.md"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.5:
+  ac: AC-354.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 9:   - id: X1", "L 19:       data: [[\"S1\", 1], [\"S2\", 2], [\"S3\", 3], [\"S4\", 4], [\"S5\", 5], [\"S6\", 6], [\"S7\", 7], [\"S8\", 8], [\"S9\", 9], [\"S10\", 10], [\"S11\", 11], [\"S12\", 12], [\"S13\", 13], [\"S14\", 14], [\"S15\", 15], [\"S16\", 16], [\"S17\", 17], [\"S18\", 18], [\"S19\", 19], [\"S20\", 20], [\"S21\", 21]]"]
+    note: "the first figure's id is X1, so the references to F1 on lines 35 and 53 name no figure; the second figure holds 21 data rows"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:9: brief-front-matter: figure 1: id must be F and a number",
+        "R:15: brief-front-matter: figure F2: rows holds 21 rows; at most 20",
+        "R:35: brief-figure: %LB%F1%RB% names no figure",
+        "R:53: brief-question: question Q2: figures=F1 names no figure"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.6:
+  ac: AC-354.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 11:     note: none", "L 15:   - id: F1"]
+    note: "the first figure has neither value nor rows; the second repeats its id F1, so F2 names no figure"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:9: brief-front-matter: figure F1: has neither value nor rows",
+        "R:15: brief-front-matter: figure F1: id repeats figure 1",
+        "R:37: brief-figure: %LB%F2%RB% names no figure"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.7:
+  ac: AC-354.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "I 11: [\"    rows: {columns: [A], data: [[1]]}\"]"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:9: brief-front-matter: figure F1: has both value and rows"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.8:
+  ac: AC-354.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, D 39]
+    note: "the heading ## How the numbers are decided is gone; its table now sits in ## What you'll see, its row still marked"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:1: brief-sections: missing section '## How the numbers are decided'"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.9:
+  ac: AC-354.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 57: ## How you'll know it's right", "L 61: ## What it won't do", "I 67: [\"\", \"## Notes\"]"]
+    note: "the two headings swap, so ## What it won't do comes after ## How you'll know it's right; ## Notes is line 69"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:61: brief-sections: section '## What it won't do' is out of order",
+        "R:69: brief-sections: unexpected section '## Notes'"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.10:
+  ac: AC-354.7
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, D 68-71]
+    note: "Review focus 5: the brief keeps its two figures and has no ## Answers section"
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-354.11:
+  ac: AC-354.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 9:   - id: X1", "L 11:     note: none", "L 12:     query: SELECT 1"]
+    note: "the first figure's id is X1 and it has neither value nor rows and no sql; the references to F1 on lines 35 and 53 name no figure"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:9: brief-front-matter: figure 1: id must be F and a number",
+        "R:35: brief-figure: %LB%F1%RB% names no figure",
+        "R:53: brief-question: question Q2: figures=F1 names no figure"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.1:
+  ac: AC-355.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 32: One line per order of the month you ask for.", "L 35: - Last month held %LB%F1%RB% orders.",
+      "L 43: | Total | every order of the month |", "L 59: A month <!-- ids: FR-007 --> with no orders prints nothing."]
+    note: "line 37, the paragraph that holds only %LB%F2%RB%, and line 63, Nothing yet., are not reported"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:32: brief-claim-unmarked: a paragraph in '## What you'll see' has no ids marker",
+        "R:35: brief-claim-unmarked: a list item in '## What you'll see' has no ids marker",
+        "R:43: brief-claim-unmarked: a table row in '## How the numbers are decided' has no ids marker",
+        "R:59: brief-claim-unmarked: a paragraph in '## What it won't do' has no ids marker"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.2:
+  ac: AC-355.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 28: - Dana wants a list.", "L 63: - Compare the total with last month's.", "L 67: | Step | When |"]
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.3:
+  ac: AC-355.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 34: - The report ends with the month's total. <!-- ids: FR-099 -->"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:34: brief-id-unknown: FR-099 is in no member PRD"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.4:
+  ac: AC-355.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "E features/reports.md 18: Status: removed (since 1.1.0)",
+      "E features/reports.md 13: - AC-006.1 (removed in 1.1.0) When it prints a monthly report, the report command shall end it with the month's total."]
+    note: "line 18 of features/reports.md is FR-007's Status line and line 13 is AC-006.1"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:43: brief-id-unknown: AC-006.1 is removed", "R:59: brief-id-unknown: FR-007 is removed"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.5:
+  ac: AC-355.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BCS, BX]
+    cwd: <tmp>/up
+    note: "Review focus 2: the member billing is found and holds no FR-064"
+    command: BRIEF check C
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["C:18: brief-id-unknown: billing:FR-064 is in no member PRD"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.6:
+  ac: AC-355.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BCS, "L 34: - The report ends with the month's total. <!-- ids: fr-006 -->",
+      "L 35: - Last month held %LB%F1%RB% orders. <!-- ids: billing:FR-001 -->",
+      "L 59: A month with no orders prints nothing. <!-- ids: orders:FR-007 -->",
+      "CL 16: The report ends with the month's total. <!-- ids: FR-006, shipping:FR-002 -->"]
+    runs:
+      - BRIEF check R
+      - {cwd: <tmp>/up, command: BRIEF check C}
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:34: brief-id-unknown: 'fr-006' is not an ID",
+          "R:35: brief-id-unknown: 'billing:FR-001': an area brief cites its own PRD only"]
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["C:16: brief-id-unknown: 'shipping:FR-002': shipping is not a member of CS-007"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-355.7:
+  ac: AC-355.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BCS, BX, BD]
+    cwd: <tmp>/up
+    note: "Review focus 2: the member billing is not found, so lint does not check billing:FR-001 or billing:FR-064"
+    command: LINT docs/prd/orders
+  expect:
+    output:
+      stderr: ""
+      stdout_not_contains: "briefs/CS-007.md"
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.1:
+  ac: AC-356.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 13:     asof: 2026-12-05T15:20:00Z", "L 22:     query: SELECT 1"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:9: brief-figure: figure F1: missing as-of", "R:15: brief-figure: figure F2: missing sql"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.2:
+  ac: AC-356.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 23:     as-of: yesterday"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:15: brief-figure: figure F2: as-of 'yesterday' is not an ISO 8601 date and time"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.3:
+  ac: AC-356.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 35: - Last month held %LB%F9%RB% orders. <!-- ids: FR-006 -->",
+      "I 71: [\"- Q2, Dana, 2026-12-08 (email): \\\"%LB%F8%RB%\\\" → follow-up\"]"]
+    note: "the reference to F8 is in the section ## Answers and is not reported"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:35: brief-figure: %LB%F9%RB% names no figure"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.4:
+  ac: AC-356.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 47: ### Which month comes first?"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:47: brief-question: question heading must be ### Q<n> <title>"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.5:
+  ac: AC-356.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 48: <!-- note -->", "L 52: ### Q1 Some stores report late"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:47: brief-question: question Q1 has no q marker",
+        "R:52: brief-question: question Q1 repeats an earlier Q1"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.6:
+  ac: AC-356.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 48: <!-- q: open -->", "L 53: <!-- q: noticed -->"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:48: brief-question: question Q1: an open marker cites no ID",
+        "R:53: brief-question: question Q2: a noticed marker needs evidence or figures"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.7:
+  ac: AC-356.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 48: <!-- q: noticed figures=F7 -->", "L 53: <!-- q: noticed evidence=\"src/report.py\" -->"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:48: brief-question: question Q1: figures=F7 names no figure",
+        "R:53: brief-question: question Q2: evidence 'src/report.py' must be <path>:<line> or <path>:<first>-<last>"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-356.8:
+  ac: AC-356.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, D 10]
+    note: "F1, whose item starts on line 9, loses its label line; render stops at the finding instead of failing"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:9: brief-figure: figure F1: missing label"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-357.1:
+  ac: AC-357.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "I 71: [\"\", \"<!-- pack: service area=reports -->\"]",
+      "I 37: [\"\", \"<!-- pack: service area=reports -->\", \"<!-- pack: service area=reports -->\", \"<!-- /pack -->\", \"<!-- /pack -->\"]"]
+    note: "lines 39 and 40 open a block each, 41 closes the first, 42 closes none; the block opened on line 78, after the last answer, is never closed"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:40: brief-pack-block: pack block opened inside the pack block at line 39",
+        "R:42: brief-pack-block: <!-- /pack --> closes no pack block",
+        "R:78: brief-pack-block: pack block is not closed"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.2:
+  ac: AC-357.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "I 37: [\"\", \"<!-- pack: drawn area=reports -->\", \"<!-- /pack -->\", \"\", \"<!-- pack: service area=import -->\", \"<!-- /pack -->\"]"]
+    note: "the area reports uses the pack service; import is not the brief's member area"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:39: brief-pack-block: pack block names pack 'drawn', but area 'reports' uses pack 'service'",
+        "R:42: brief-pack-block: pack block names area 'import', which is not a member area"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.3:
+  ac: AC-357.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BCS, "CI 18: [\"\", \"<!-- pack: service area=billing:import -->\", \"<!-- /pack -->\", \"\", \"<!-- pack: service area=billing:nope -->\", \"<!-- /pack -->\"]"]
+    cwd: <tmp>/up
+    note: "billing:import is a member area of CS-007; billing has no area nope"
+    command: BRIEF check C
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["C:23: brief-pack-block: pack block names area 'billing:nope', which is not a member area"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.4:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "I 37: [\"\", \"<!-- pack: service area=reports -->\", \"<svg><image href=\\\"https://example.com/x.png\\\"/></svg>\", \"<svg onload=\\\"x()\\\"></svg>\", \"<svg><script>x</script></svg>\", \"<svg><use href=\\\"#a\\\"/></svg>\", \"<svg><foreignObject/></svg>\", \"<!-- /pack -->\"]"]
+    note: "Review focus 3: four SVGs that are not self-contained on lines 40, 41, 42 and 44; line 43's href starts with #"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:40: brief-pack-block: svg is not self-contained: external reference https://example.com/x.png",
+        "R:41: brief-pack-block: svg is not self-contained: event attribute onload",
+        "R:42: brief-pack-block: svg is not self-contained: script element",
+        "R:44: brief-pack-block: svg is not self-contained: foreignObject element"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.5:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "I 28: [\"\", \"<svg><script>x</script></svg>\"]"]
+    note: "an SVG outside any pack block, in ## Why, where a paragraph needs no marker"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: script element"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.6:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><image title=\"a>b\" href=\"https://example.com/x.png\"/></svg>"]']
+    note: "a > inside the quoted title does not end the tag, so the href after it is read"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: external reference https://example.com/x.png"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-357.7:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><scr<!-- -->ipt>x</scr<!-- -->ipt></svg>", "", "<svg><image href=\"#a\" on<!-- -->load=\"x()\"/></svg>"]']
+    note: "an element name and an attribute name each split by an HTML comment, on lines 30 and 32; the page would get them joined"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: script element",
+          "R:32: brief-pack-block: svg is not self-contained: event attribute onload"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-357.8:
+  ac: AC-357.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'I 28: ["", "<svg><style>@import \"https://example.com/x.css\";</style></svg>", "", "<svg><rect style=\"fill:red;background-image:image-set(&quot;https://example.com/x.png&quot; 1x)\"/></svg>", "", "<svg><image href=\"#a\"><set attributeName=\"href\" to=\"https://example.com/x.png\"/></image></svg>"]']
+    note: "three SVGs that load from outside without a script, an on* attribute, an outside href or src, or url(), on lines 30, 32 and 34"
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:30: brief-pack-block: svg is not self-contained: import rule",
+        "R:32: brief-pack-block: svg is not self-contained: image-set function",
+        "R:34: brief-pack-block: svg is not self-contained: animated reference href"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.1:
+  ac: AC-358.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 15:   - id: F1", "L 32: One line per order of the month you ask for.",
+      "append the line `| 1.1.0 | 2026-12-06 | the total counts refunds; no dry run (fixture) | FR-006 |` to <P>/prd.md"]
+    command: BRIEF check R
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:15: brief-front-matter: figure F1: id repeats figure 1",
+        "R:32: brief-claim-unmarked: a paragraph in '## What you'll see' has no ids marker",
+        "R:37: brief-figure: %LB%F2%RB% names no figure",
+        "stale: FR-006, AC-006.1"]
+    effects: ["no file under <tmp> changes"]
+    errors: []
+    leaks: none
+
+T-358.2:
+  ac: AC-358.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "append the line `| 1.1.0 | 2026-12-06 | the total counts refunds; no dry run (fixture) | FR-006 |` to <P>/prd.md"]
+    note: "the 1.1.0 row names FR-006, cited on lines 34 and 35, and the block of AC-006.1, cited on line 43; the 1.0.0 row is not above made-from"
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stderr: "", stdout_exact_lines: ["stale: FR-006, AC-006.1"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.3:
+  ac: AC-358.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 6: made-from: {}"]
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stderr: "", stdout_exact_lines: ["stale: FR-005, AC-005.1, FR-006, AC-006.1, FR-007"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.4:
+  ac: AC-358.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BCS, BX, BD]
+    cwd: <tmp>/up
+    note: "Review focus 2: the member billing's checkout is absent"
+    command: BRIEF check C
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_exact_lines: ["unchecked: billing:FR-001 (member checkout not found)", "unchecked: billing:FR-064 (member checkout not found)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.5:
+  ac: AC-358.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", "L 28: Dana wants each month's orders on one tile.", "L 59: A month with no orders <!-- tile --> prints nothing. <!-- ids: FR-007 -->",
+      "L 67: We build the Tile once you answer the questions.", "I 71: [\"- Q2, Dana, 2026-12-08 (email): \\\"a tile\\\" → follow-up\"]"]
+    note: "the pack drawn's vocabulary is [tile]; the word in a comment and in ## Answers is not prose"
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stderr: "", stdout_exact_lines: ["jargon: tile at 28", "jargon: tile at 67"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.6:
+  ac: AC-358.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: ["no file under <tmp> changes"]
+    errors: []
+    leaks: none
+
+T-359.1:
+  ac: AC-359.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [BN]
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_keys_at:
+        "": [interface, kind, scope, brief, exists, state, made-from, members]
+        members.0: [prd, dir, version, area, pack, blocks, glossary, questions, cited]
+        members.0.pack: [name, version, source, guide, render]
+      stdout_json_at:
+        interface: 1
+        kind: brief-scope
+        scope: reports
+        brief: briefs/reports.md
+        exists: false
+        state: in-development
+        made-from: {orders: 1.0.0}
+        members.0.prd: orders
+        members.0.dir: <tmp>/docs/prd/orders
+        members.0.version: 1.0.0
+        members.0.area: reports
+      relations:
+        - "the `members` list holds one item"
+    effects: ["no file under <tmp> changes"]
+    errors: []
+    leaks: none
+
+T-359.2:
+  ac: AC-359.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [BN, NQ1, NQ2]
+    runs:
+      - BRIEF scope docs/prd/orders reports
+      - CONTEXT docs/prd/orders --area reports
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      stdout_json_at:
+        members.0.blocks.0: {id: FR-005, title: Print the monthly report, status: approved, text: "### FR-005 Print the monthly report\nStatus: approved\nAcceptance (EARS):\n- AC-005.1 When asked for a month, the report command shall print one line per order of that month.\nErrors: -\nTests: T-005.1 [integration], T-005.2 [judged]  (test-cases/reports.yaml)"}
+        members.0.blocks.2.id: FR-007
+        members.0.blocks.2.status: live (since 1.0.0)
+        members.0.glossary: [{term: order, meaning: "A customer's request for goods, stored once per order key"}]
+        members.0.questions: ["Who signs off the monthly report?", "A-01: Reports count only shipped orders (awaiting Sample Owner)"]
+      relations:
+        - "run_1's `members.0.blocks` holds three items, with the ids FR-005, FR-006 and FR-007 in that order"
+        - "run_1's `members.0.cited` equals run_2's stdout lines from the line after the line `## Cited` up to the line before the next line that starts with `## `, or to its last line when none follows, joined by \\n, with empty lines removed at both ends"
+    note: "the stdout_json_at paths apply to run_1, the only run whose stdout is JSON"
+    effects: []
+    errors: []
+    leaks: none
+
+T-359.3:
+  ac: AC-359.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BN, "BP:plain"]
+    runs:
+      - BRIEF scope docs/prd/orders import
+      - BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1:
+        stdout_json_at:
+          members.0.pack: {name: service, version: 1.0.0, source: prd-toolkit, guide: "<repo>/prd-toolkit/packs/service/brief.md", render: null}
+      run_2:
+        stdout_json_at:
+          members.0.pack: {name: plain, version: 1.0.0, source: plain-kit@example, guide: "<tmp>/plug/prd-packs/plain/brief.md", render: null}
+    note: "<repo> is written resolved, as <tmp> is"
+    effects: []
+    errors: []
+    leaks: none
+
+T-359.4:
+  ac: AC-359.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BN, "BP:bare"]
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        members.0.pack: {name: bare, version: 1.0.0, source: bare-kit@example, guide: null, render: null}
+    effects: []
+    errors: []
+    leaks: none
+
+T-359.5:
+  ac: AC-359.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [BN]
+    runs:
+      - BRIEF scope docs/prd/nope reports
+      - BRIEF scope docs/prd/orders billing
+      - BRIEF scope docs/prd/orders CS-009
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_brief: scope: docs/prd/nope: no prd.md\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_brief: scope: no area 'billing' in orders\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_brief: scope: no change-set record changes/CS-009.md in orders\n"}
+    effects: ["no file under <tmp> changes"]
+    errors: []
+    leaks: none
+
+T-359.6:
+  ac: AC-359.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BCS, BD]
+    cwd: <tmp>/up
+    command: BRIEF scope docs/prd/orders CS-007
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_brief: scope: member billing not found at <tmp>/down/docs/prd/billing\n"}
+    effects: ["C is unchanged"]
+    errors: []
+    leaks: none
+
+T-359.7:
+  ac: AC-359.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [BCS]
+    cwd: <tmp>/up
+    command: BRIEF scope docs/prd/orders CS-007
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_keys_at:
+        made-from: [orders, billing]
+      stdout_json_at:
+        scope: CS-007
+        brief: briefs/CS-007.md
+        exists: true
+        state: in-development
+        made-from: {orders: 1.0.0, billing: 1.0.0}
+        members.0.prd: orders
+        members.0.area: reports
+        members.0.dir: <tmp>/up/docs/prd/orders
+        members.1.prd: billing
+        members.1.area: import
+        members.1.dir: <tmp>/down/docs/prd/billing
+      relations:
+        - "the `members` list holds two items"
+    note: "the brief cites FR-006 (live) of orders and billing's FR-001 (approved)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-360.1:
+  ac: AC-360.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [B0, NQ2]
+    note: "NQ2 sets the orders PRD's status to In review"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_at: {state: proposed, exists: true}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-360.2:
+  ac: AC-360.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BG]
+    note: "the PRD stays Approved and an approval:brief gate is pending on the branch brief"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_at: {state: proposed}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-360.3:
+  ac: AC-360.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    note: "the brief cites FR-005 (approved), FR-006 and FR-007 (live)"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_at: {state: in-development}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-360.4:
+  ac: AC-360.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [B0, NLV]
+    note: "NLV makes every block live"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_at: {state: live}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-360.5:
+  ac: AC-360.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 32: One line per order. <!-- ids: FR-006 -->", "L 48: <!-- q: open AC-007.1 -->"]
+    note: "the brief now cites only FR-006, AC-006.1, FR-007 and AC-007.1, all live, while the area also holds FR-005 (approved)"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_at: {state: live}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-361.1:
+  ac: AC-361.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", BK]
+    env: {BRIEF_STUB_LOG: <tmp>/stub.json}
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output: {exit: 0, stderr: ""}
+    effects:
+      - "<tmp>/stub.json, parsed as JSON, has `cwd` equal to <tmp>, and `argv` of six items: `--prd`, `docs/prd/orders`, `--area`, `reports`, `--figures` and a path that is not inside <P>"
+      - "its `figures` is a list of two mappings: the first {id: F1, label: Orders in November 2026, value: 1234, sql: \"SELECT COUNT(*) FROM orders WHERE month = '2026-11'\", as-of: \"2026-12-05T15:20:00Z\", source: development data}, the second with the id F2 and the as-of \"2026-12-05T15:20:00Z\", a string"
+    errors: []
+    leaks: none
+
+T-361.2:
+  ac: AC-361.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", BK]
+    runs:
+      - BRIEF scope docs/prd/orders reports
+      - {env: {BRIEF_STUB: empty}, command: BRIEF scope docs/prd/orders reports}
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1:
+        stdout_json_keys_at:
+          members.0.renderer: [blocks, figure_slots]
+        stdout_json_at:
+          members.0.pack.render: "python3 ${PACK}/render.py"
+          members.0.renderer.blocks.0.kind: svg
+          members.0.renderer.blocks.2: {kind: table, title: Detail, columns: [Order, Store], rows: [["100000001", Example Store]], placeholder: true}
+          members.0.renderer.blocks.3: {kind: markdown, markdown: "Total: %LB%F1%RB%"}
+          members.0.renderer.figure_slots: [{target: total, shape: value, note: "the month's total"}]
+      run_2:
+        stdout_json_at:
+          members.0.renderer: {blocks: [], figure_slots: []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-361.3:
+  ac: AC-361.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", BK]
+    runs:
+      - {env: {BRIEF_STUB: fail}, command: BRIEF scope docs/prd/orders reports}
+      - {env: {BRIEF_STUB: notjson}, command: BRIEF scope docs/prd/orders reports}
+      - {env: {BRIEF_STUB: svg-href}, command: BRIEF scope docs/prd/orders reports}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_brief: scope: pack drawn renderer failed for area reports: exit 2\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_brief: scope: pack drawn renderer failed for area reports: not a JSON object with blocks and figure_slots\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_brief: scope: pack drawn renderer failed for area reports: svg block 1 is not self-contained: external reference https://example.com/x.png\n"}
+    effects: ["R is unchanged after each run"]
+    errors: []
+    leaks: none
+
+T-361.4:
+  ac: AC-361.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", BK, "L 5: state: live", "L 6: made-from: {orders: 0.9.0}"]
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      file_lines_at:
+        R: {5: "state: in-development", 6: "made-from: {orders: 1.0.0}", 39: "<!-- pack: drawn area=reports -->"}
+    effects: ["every line of R before line 40 other than 5 and 6, and every line after the closing `<!-- /pack -->`, is the line the setup left, in order"]
+    errors: []
+    leaks: none
+
+T-361.5:
+  ac: AC-361.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, D 5]
+    note: "the brief has no state line; its front matter closes on line 23"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      file_lines_at:
+        R: {5: "made-from: {orders: 1.0.0}", 23: "state: in-development", 24: "---"}
+    effects: ["R has 71 lines, and its lines 1 to 22 and 25 to 71 are lines 1 to 22 and 24 to 70 of the file the setup left"]
+    errors: []
+    leaks: none
+
+T-361.6:
+  ac: AC-361.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", BK]
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the lines of R from line 39 up to and including the next line `<!-- /pack -->` are exactly: `<!-- pack: drawn area=reports -->`, `**Layout**`, ``, `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"/></svg>`, ``, `**Filters**`, ``, `| Filter | Starts as |`, `|---|---|`, `| Month | last month |`, ``, `**Detail** *(sample)*`, ``, `| Order | Store |`, `|---|---|`, `| 100000001 | Example Store |`, ``, `Total: %LB%F1%RB%`, `<!-- /pack -->`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-361.7:
+  ac: AC-361.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn, with <tmp>/my plug (a space in it) in place of <tmp>/plug in every path the step writes and in plugins.json", BK]
+    env: {BRIEF_STUB_LOG: <tmp>/stub.json}
+    note: "the pack folder <tmp>/my plug/prd-packs/drawn holds a space; the command `python3 ${PACK}/render.py` must still run render.py"
+    command: BRIEF scope docs/prd/orders reports
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        members.0.renderer.blocks.0.kind: svg
+    effects: ["<tmp>/stub.json exists, written by the renderer, and its `argv` starts with `--prd`, `docs/prd/orders`, `--area`, `reports`"]
+    errors: []
+    leaks: none
+
+T-362.1:
+  ac: AC-362.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    note: "Review focus 4"
+    runs:
+      - BRIEF render R --out docs/prd/orders/x.html
+      - BRIEF render R --out docs/prd/orders/briefs/../../orders/y.html
+  expect:
+    output:
+      each_run: {exit: 1, stdout: "", stderr: "refused: --out is inside the PRD folder\n"}
+    effects: ["no file under <tmp> changes, and <P>/x.html and <P>/y.html do not exist"]
+    errors: []
+    leaks: none
+
+T-362.2:
+  ac: AC-362.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 32: One line per order of the month you ask for."]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines: ["R:32: brief-claim-unmarked: a paragraph in '## What you'll see' has no ids marker"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-362.3:
+  ac: AC-362.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "BP:drawn", BK]
+    runs:
+      - BRIEF scope docs/prd/orders reports
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_2: {stdout: "wrote out.html\n"}
+      page: <tmp>/out.html
+      page_holds: ["<svg", "Detail", "(sample)"]
+      page_lacks: ["<script", "<link", "<iframe", "<img", "@import", "re:\\ssrc\\s*=", "re:href\\s*=\\s*[\"'](?!#)", "re:url\\((?![\"']?(#|data:))"]
+    note: "the page holds the pack's SVG, whose xmlns names a URL, which is not a load; the pack block's `**Detail** *(sample)*` line is written as HTML, so page_holds checks its words"
+    effects: []
+    errors: []
+    leaks: none
+
+T-362.4:
+  ac: AC-362.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds_in_order: ["<title>Monthly report — what you'll get</title>", "<h1>Monthly report — what you'll get</h1>", "This is being built. Some figures come from real data, but it isn't finished; don't use it for decisions until it's live.", "<h2"]
+      relations:
+        - "the page holds one <h1 element, and the disclaimer is the text of the first <p element after it, with no other text between the end of the h1 and that paragraph"
+    effects: []
+    errors: []
+    leaks: none
+
+T-362.5:
+  ac: AC-362.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 5: state: proposed"]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds_in_order: ["</h1>", "This describes a change that is still being decided. Some figures come from real data, but nothing here exists yet; don't use it for decisions.", "<h2"]
+      page_lacks: ["This is being built.", "This describes what is live today."]
+    effects: []
+    errors: []
+    leaks: none
+
+T-362.6:
+  ac: AC-362.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "L 5: state: live"]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds_in_order: ["</h1>", "This describes what is live today. Figures are as of the dates shown.", "<h2"]
+      page_lacks: ["This is being built.", "still being decided"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-362.7:
+  ac: AC-362.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds: ["One line per order of the month you ask for.", "Two stores send their orders a week late."]
+      page_lacks: ["<!--", "Start in October", "re:>\\s*Answers\\s*<"]
+      relations:
+        - "the text of the page's h2 elements, in order and with nothing else, is: Why, What you'll see, How the numbers are decided, Questions for you, What it won't do, How you'll know it's right, What happens next"
+    effects: []
+    errors: []
+    leaks: none
+
+T-362.8:
+  ac: AC-362.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds_in_order: ["Last month held 1234<sup>1</sup> orders.", "<table", "North", "600", "South", "400", "3 more", "234", "Total", "1234", "</table>", "<sup>2</sup>", "Orders in November 2026: as of 2026-12-05T15:20:00Z; development data", "Orders by store: as of 2026-12-05T15:20:00Z"]
+      page_lacks: ["%LB%", "SELECT"]
+      relations:
+        - "the last list (ol or ul) of the page has two items, whose texts are `Orders in November 2026: as of 2026-12-05T15:20:00Z; development data` and `Orders by store: as of 2026-12-05T15:20:00Z`, in that order"
+    note: "%LB% here stands for two left braces: no figure reference is left on the page, and no figure's sql is on it"
+    effects: []
+    errors: []
+    leaks: none
+
+T-362.9:
+  ac: AC-362.7
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0]
+    command: BRIEF render R --out out.html
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      page: <tmp>/out.html
+      page_holds_in_order: ["<head", "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">", "<style", "</head>"]
+      relations:
+        - "the page's first `<style` comes after the end of that meta element: no `<style` lies between `<head` and it"
+    effects: []
+    errors: []
+    leaks: none
+
+T-363.1:
+  ac: AC-363.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA]
+    command: BRIEF collect R --answers <tmp>/answers.json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_keys_at:
+        "": [interface, kind, brief, items]
+        items.0: [n, who, when, via, text, anchor, question, ids]
+      stdout_json_at:
+        interface: 1
+        kind: brief-worklist
+        brief: reports
+        items.3: {n: 4, who: Lee, when: "2026-12-09", via: email, text: "Looks right to me — thanks.", anchor: unanchored, question: null, ids: []}
+      relations:
+        - "`items` holds seven items, whose `n` are 1 to 7 in order, and whose `who`, `when`, `via` and `text` equal those of the answers file's items in the same order"
+    effects: ["no file under <tmp> changes"]
+    errors: []
+    leaks: none
+
+T-363.2:
+  ac: AC-363.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA]
+    command: BRIEF collect R --answers <tmp>/answers.json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        items.0: {n: 1, who: Dana, when: "2026-12-08", via: doc comment, text: "Start in February; older rows are noise.", anchor: question, question: Q1, ids: [AC-005.1]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-363.3:
+  ac: AC-363.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA]
+    command: BRIEF collect R --answers <tmp>/answers.json
+    note: "answer 2 quotes line 34's list item with its white space changed; answer 6 quotes the paragraph under ### Q2"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        items.1: {n: 2, who: Dana, when: "2026-12-08", via: doc comment, text: Keep the total., anchor: claim, question: null, ids: [FR-006]}
+        items.5: {n: 6, who: Dana, when: "2026-12-08", via: doc comment, text: Only North is late., anchor: question, question: Q2, ids: []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-363.4:
+  ac: AC-363.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA]
+    command: BRIEF collect R --answers <tmp>/answers.json
+    note: "Review focus 1: answer 3 quotes text the brief does not hold, answer 4 has no anchor, answer 5 names Q9, answer 7 quotes the ## Answers section"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        items.2: {n: 3, who: Dana, when: "2026-12-08", via: doc comment, text: "Can it go out weekly?", anchor: unanchored, question: null, ids: []}
+        items.3.anchor: unanchored
+        items.4: {n: 5, who: Dana, when: "2026-12-08", via: conversation, text: Not sure., anchor: unanchored, question: null, ids: []}
+        items.6: {n: 7, who: Dana, when: "2026-12-08", via: doc comment, text: Yes., anchor: unanchored, question: null, ids: []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-363.6:
+  ac: AC-363.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'L 59: A month with **no** orders prints `nothing`. <!-- ids: FR-007 -->',
+      'write <tmp>/q.json as the one line `[{"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Good.", "anchor": {"quote": "Last month held 1234 orders."}}, {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Fine.", "anchor": {"quote": "A month with no orders prints nothing."}}, {"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Hm.", "anchor": {"quote": "held %LB%F1%RB% orders"}}]`']
+    note: "answer 1 quotes line 35 as the page shows it, F1 as its value 1234 without its footnote number; answer 2 quotes line 59 without its bold and code marks; answer 3 quotes the source's figure reference, which the page never shows"
+    command: BRIEF collect R --answers <tmp>/q.json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        items.0: {n: 1, who: Dana, when: "2026-12-08", via: doc comment, text: Good., anchor: claim, question: null, ids: [FR-006]}
+        items.1: {n: 2, who: Dana, when: "2026-12-08", via: doc comment, text: Fine., anchor: claim, question: null, ids: [FR-007]}
+        items.2: {n: 3, who: Dana, when: "2026-12-08", via: doc comment, text: Hm., anchor: unanchored, question: null, ids: []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-363.5:
+  ac: AC-363.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, "write <tmp>/a1.json as the one line `not json`, <tmp>/a2.json as `{\"who\": \"Dana\"}`, and <tmp>/a3.json as `[{\"who\": \"Dana\", \"when\": \"2026-12-08\", \"text\": \"Hi\"}]`"]
+    runs:
+      - BRIEF collect R --answers <tmp>/a1.json
+      - BRIEF collect R --answers <tmp>/a2.json
+      - BRIEF collect R --answers <tmp>/a3.json
+      - BRIEF collect R --answers <tmp>/none.json
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/a1.json: not JSON\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/a2.json: not a list\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/a3.json: answer 1 needs who, when, via and text as strings\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/none.json: cannot read\n"}
+    effects: ["R is unchanged"]
+    errors: []
+    leaks: none
+
+T-364.1:
+  ac: AC-364.1
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA]
+    command: BRIEF collect R --append <tmp>/wl.json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "appended 4 answers to R\n"
+    effects:
+      - "R has 75 lines; lines 1 to 71 are the lines the setup left, and lines 72 to 75 are exactly: `- Q1, Dana, 2026-12-08 (doc comment): \"Start in \\\"February\\\"; older rows are noise.\" → CS-008 changes AC-005.1`, `- claim (FR-006), Dana, 2026-12-08 (doc comment): \"Keep the total.\" → confirmed, no change`, `- unanchored, Lee, 2026-12-09 (email): \"Looks right to me — thanks.\" → follow-up` and `- claim, Dana, 2026-12-08 (doc comment): \"Fine.\" → confirmed, no change`"
+    note: "in the effect, \\\" is a backslash and a quote, as json.dumps writes the quote marks of answer 1's text"
+    errors: []
+    leaks: none
+
+T-364.2:
+  ac: AC-364.2
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA, D 68-71]
+    note: "Review focus 5: the brief has no ## Answers section; its last line, 67, is `We build it once you answer the questions.`"
+    command: BRIEF collect R --append <tmp>/wl.json
+  expect:
+    output: {exit: 0, stderr: "", stdout: "appended 4 answers to R\n"}
+    effects:
+      - "R has 74 lines; lines 1 to 67 are the lines the setup left, line 68 is empty, line 69 is `## Answers`, line 70 is empty, and lines 71 to 74 are the four lines T-364.1's effect names, in its order"
+    errors: []
+    leaks: none
+
+T-364.3:
+  ac: AC-364.3
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA, "write <tmp>/w1.json as files.worklist with its text `\"brief\": \"reports\"` replaced by `\"brief\": \"monthly\"`, <tmp>/w2.json as files.worklist with its first `, \"outcome\": \"confirmed, no change\"` removed, and <tmp>/w3.json as the one line `[]`"]
+    runs:
+      - BRIEF collect R --append <tmp>/w1.json
+      - BRIEF collect R --append <tmp>/w2.json
+      - BRIEF collect R --append <tmp>/w3.json
+      - BRIEF collect R --append <tmp>/none.json
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/w1.json: the worklist is for monthly, not reports\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/w2.json: item 2 has no outcome\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/w3.json: not a worklist\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_brief: collect: <tmp>/none.json: cannot read\n"}
+    effects: ["R is unchanged"]
+    errors: []
+    leaks: none
+
+T-364.4:
+  ac: AC-364.4
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BA]
+    runs:
+      - BRIEF collect R
+      - BRIEF collect R --answers <tmp>/answers.json --append <tmp>/wl.json
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "prd_brief: collect needs exactly one of --answers or --append\n"}
+    effects: ["R is unchanged"]
+    errors: []
+    leaks: none

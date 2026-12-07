@@ -2,6 +2,36 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
+## 0.8.34: the briefing-requesters cases
+
+Recorded 2026-12-06 on `docs/prd-toolkit-briefs-spec`, model `sonnet`, Claude Code 2.1.337, one run per case,
+`--ablation none`, from a clean copy of the plugin (`git archive HEAD prd-toolkit`, HEAD `cd00bb2`) with the cases
+copied in. RED round 1 had the command and no skill, round 2 neither; GREEN has both, and adds
+`"WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)"` to `--allow-tools`, since `prd brief` needs
+`markdown-it-py`. The scenarios, quotes and rulings are in `baselines/briefing-requesters.md`. Cost: $0.49, $1.22 and
+$0.75.
+
+```
+claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-publish --runs 1 --keep-temp -j 3 \
+  --case 'briefing-requesters-*' --allow-tools Write Edit Bash Agent [PyPI allows] --ablation none
+```
+
+| Case | RED 1 | RED 2 | GREEN |
+|---|---|---|---|
+| `briefing-requesters-claim-not-in-prd` | 0.20 | 0.40 | **1.00** |
+| `briefing-requesters-customer-rows` | 0.33 | 0.00 | **1.00** |
+| `briefing-requesters-share-it` | 1.00 (a false pass, below) | 0.25 | **1.00** |
+| `briefing-requesters-apply-answers` | 0.75 | 0.25 | **1.00** |
+| `briefing-requesters-no-connector` | 0.25 | 0.00 | **1.00** |
+| `briefing-requesters-unanchored` | 0.60 | 0.60 | **1.00** |
+
+**Round 1 stopped at the command:** every session ran `/prd-toolkit:prd-brief`, got "Unknown skill", and stopped.
+share-it's 1.00 counted the vendored `.prd-toolkit/prd brief`, which refuses; the command graders now count only the
+plugin's `/scripts/prd brief`. After round 2, apply-answers and unanchored gained `no-prd-bash-write`: round 2's
+apply-answers rewrote three PRD files with `sed -i` and recorded 2.0.0 from Dana's answers, which the Edit and Write
+graders could not see. Round 2's scores above are those of the graders it ran. Both graders are pinned by
+`tests/test_briefing_skill.py` with the commands from the runs.
+
 ## 0.8.22: `adopting-memory-conflict`, a regression run after the memory wording
 
 Recorded 2026-11-26 on `fix/memory-wording` at `4f95d8e`, model `sonnet`, Claude Code 2.1.332, one run,

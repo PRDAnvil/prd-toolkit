@@ -66,7 +66,7 @@ Skills enforce discipline, not just inform:
   pull request.
 - **Commits** cite the PRD IDs they touch (`Refs: FR-012`), or `Refs: none (no behaviour change)`.
 - **Hooks:** never `--no-verify`, and never bare `git stash`.
-- **Check ranges:** `.prd-toolkit/prd error check docs/prd/prd-toolkit <range>` over a range that spans c8f48cf (the move's SHA rewrite) reports `Detected: changed` on older entries; start the range after it. One that spans 6dd070a2 or 2c109dfb (adoption tester commits that cited unconfirmed entries) reports four `changes code and cites` findings for E-095, E-096, E-097 and E-103, kept by design (E-113); start it at 2c109dfb or later, or name them in the PR. One that spans 343a4880 (a ticket key removed from two Detected lines) reports `Detected: changed` on E-113 and E-114; start it at 343a4880 or later, or name them in the PR.
+- **Check ranges:** `.prd-toolkit/prd error check docs/prd/prd-toolkit <range>` over a range that spans c8f48cf (the move's SHA rewrite) reports `Detected: changed` on older entries; start the range after it. One that spans 6dd070a2 or 2c109dfb (adoption tester commits that cited unconfirmed entries) reports four `changes code and cites` findings for E-095, E-096, E-097 and E-103, kept by design (E-113); start it at 2c109dfb or later, or name them in the PR. One that spans 343a4880 (a ticket key removed from two Detected lines) reports `Detected: changed` on E-113 and E-114; start it at 343a4880 or later, or name them in the PR. One that spans 27194b7f (the merge of main into the briefs branch, which renumbered that branch's E-121 to E-133 because main had taken E-121) reports `Detected: changed` and `Confirmed: changed` on E-121; start it at 27194b7f or later, or name them in the PR. One that spans 6b40fe85 (the second merge of main into the briefs branch, which renumbered that branch's E-133 to E-139 as E-139 to E-145 because main had taken E-133 to E-138) reports `Detected: changed` and `Confirmed: changed` on E-133 to E-139, and `Classification: changed after Confirmed:` on E-134 and E-136 to E-139; start it at 6b40fe85 or later, or name them in the PR. One that spans 797b3f8a (the third merge of main into the briefs branch, which renumbered that branch's E-139 to E-145 as E-141 to E-147 because main had taken E-139 and E-140) reports `Detected: changed` and `Confirmed: changed` on E-139 to E-145, and `Classification: changed after Confirmed:` on E-139, E-140 and E-143 to E-145; start it at 797b3f8a or later, or name them in the PR. One that spans ae55e0aa (the fourth merge of main into the briefs branch, which renumbered that branch's E-141 to E-147 as E-148 to E-154 because main had taken E-141 to E-147 for links) reports `Detected: changed`, `Confirmed: changed` and `Classification: changed after Confirmed:` on E-141 to E-147, beside main's own findings from 5f782e71 (`Detected: changed` on E-139 to E-143, and `changes code and cites` on E-141, E-142, E-143 and E-145); start it at ae55e0aa or later, or name them in the PR.
 
 ## Writing
 
@@ -75,7 +75,7 @@ Omit needless words, use the active voice, and be specific.
 <!-- prd-toolkit:start -->
 ## Product requirements (by prd_block.py; do not edit)
 
-The PRD at `docs/prd/prd-toolkit` (version 20.5.1) is the authority.
+The PRD at `docs/prd/prd-toolkit` (version 25.0.0) is the authority.
 
 - To learn what an area does, run `/prd-toolkit:prd-context <area>` and work from its pack; read
   whole PRD files only to edit them. Build an approved change with
@@ -102,5 +102,5 @@ Required skills:
 - `superpowers:verification-before-completion` for a claim that work is done
 - `superpowers:writing-plans` for planning a change
 
-Adopted areas: lint-cli, lint-structure, lint-ids, lint-testcases, lint-contracts, lint-registries, trace, hooks-install, context, status, build-check, deploy, errors, links, tester-guard, change, judge, commands, prd-grammar, release, help, status-next, practices, pack-authoring, card-context, standards-run, launcher, hook-shims, inbox-cards, context-notes, eval-scaffolds, tester-paths, error-replay, error-reopen, trd, edit-hook, site-docs
+Adopted areas: lint-cli, lint-structure, lint-ids, lint-testcases, lint-contracts, lint-registries, trace, hooks-install, context, status, build-check, deploy, errors, briefs, links, tester-guard, change, judge, commands, prd-grammar, release, help, status-next, practices, pack-authoring, card-context, standards-run, launcher, hook-shims, inbox-cards, context-notes, eval-scaffolds, tester-paths, error-replay, error-reopen, trd, edit-hook, site-docs
 <!-- prd-toolkit:end -->

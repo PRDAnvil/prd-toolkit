@@ -98,3 +98,68 @@ T-069.3:
     effects: []
     errors: []
     leaks: none
+
+T-366.1:
+  ac: AC-366.1
+  level: integration
+  target: "cli:prd_launcher"
+  environment: local
+  identity: none
+  preconditions:
+  - launcher/texts
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - LS0
+    cwd: "<tmp>"
+    runs:
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/brief.log"}
+      command: LAUNCHER brief check docs/prd/x/briefs/a.md
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/publish.log"}
+      command: LAUNCHER publish docs/prd/x
+    note: "the stub's find prints nothing and exits 0, so --python is >=3.11 (AC-069.2); SCRIPTS holds requirements-publish.txt"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "<tmp>/brief.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements-publish.txt, python, SCRIPTS/prd_dispatch.py, brief, check, docs/prd/x/briefs/a.md, --"
+    - "<tmp>/publish.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements-publish.txt, python, SCRIPTS/prd_dispatch.py, publish, docs/prd/x, --"
+    errors: []
+    leaks: none
+
+T-366.2:
+  ac: AC-366.2
+  level: integration
+  target: "cli:prd_launcher"
+  environment: local
+  identity: none
+  preconditions:
+  - launcher/texts
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - LS0
+    - LC
+    cwd: "<tmp>"
+    runs:
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/copy.log"}
+      command: <tmp>/v/prd brief check docs/prd/x/briefs/a.md
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/lint.log"}
+      command: LAUNCHER lint docs/prd/x
+    note: "run_1's launcher is the copy step LC makes in <tmp>/v, a folder with no requirements-publish.txt; run_2 is the plugin's launcher with another command"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "<tmp>/copy.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, <tmp>/v, --python, >=3.11, --with-requirements, <tmp>/v/requirements.txt, python, <tmp>/v/prd_dispatch.py, brief, check, docs/prd/x/briefs/a.md, --"
+    - "<tmp>/lint.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, lint, docs/prd/x, --"
+    errors: []
+    leaks: none

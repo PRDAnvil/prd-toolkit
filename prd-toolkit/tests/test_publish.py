@@ -39,8 +39,12 @@ def test_golden(prd):
 
 def assert_loads_nothing(page):
     import re
-    for tag in ("<img", "<iframe", "<object", "<embed", "<script", "<link", "@import"):
+    for tag in ("<img", "<iframe", "<object", "<embed", "<script", "<link"):
         assert tag not in page, tag
+    # @import loads only from a stylesheet; in the page's text (escaped, so no <style> can
+    # come from it) it is a word, as the PRD's own prose holds it.
+    for style in re.findall(r"<style[^>]*>(.*?)</style>", page, re.S):
+        assert "@import" not in style, "@import"
     assert "url(" not in page.split("</style>")[0]
     assert " src=" not in page
     for href in re.findall(r'href="([^"]*)"', page):

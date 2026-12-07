@@ -1,6 +1,6 @@
 # prd-toolkit
 
-A living PRD as the single authority agents build, test and deploy from: a PRD folder in the repo with contracts and black-box test cases, a 41-rule linter, standards and skills registries, and skills to author and change it, plus a builder that takes an approved change to verified code and a deploy script that takes it live.
+A living PRD as the single authority agents build, test and deploy from: a PRD folder in the repo with contracts and black-box test cases, a 48-rule linter, standards and skills registries, and skills to author and change it, plus a builder that takes an approved change to verified code and a deploy script that takes it live.
 
 **Features:** the main skills; the plugin README lists all eleven ([prd-toolkit/README.md](./prd-toolkit/README.md)).
 - **authoring-prds skill** - Interviews to `docs/prd/<project>/`, lints it, dry-runs it with prd-tester, and approves it
@@ -10,8 +10,8 @@ A living PRD as the single authority agents build, test and deploy from: a PRD f
 - **handling-errors skill** - Records any error in `errors.md` with `prd_error.py`, proposes its class for the user to confirm, and fixes it from a failing test through `/prd-toolkit:prd-change` and `/prd-toolkit:prd-build`
 - **publishing-prds skill** - Renders the PRD with `prd_publish.py` as one self-contained HTML page with per-area summaries that cite their IDs, outside the PRD folder and never committed, offered as a private Artifact
 - **coordinating-prds skill** - Links PRDs across repositories (`links.md`, a pinned snapshot of the cited upstream items, `prd_links.py`) and runs a change that crosses them as one change set: one record, one approval, a build per repository in dependency order
-- **Slash commands**: `/prd-toolkit:prd-new`, `/prd-toolkit:prd-adopt`, `/prd-toolkit:prd-change`, `/prd-toolkit:prd-change-set`, `/prd-toolkit:prd-context`, `/prd-toolkit:prd-build`, `/prd-toolkit:prd-status`, `/prd-toolkit:prd-deploy`, `/prd-toolkit:prd-error`, `/prd-toolkit:prd-publish`, `/prd-toolkit:prd-practices` and `/prd-toolkit:prd-pack`
-- **Lint CLI**: `prd_lint.py` checks 41 rules; `prd_block.py` writes the CLAUDE.md block
+- **Slash commands**: `/prd-toolkit:prd-new`, `/prd-toolkit:prd-adopt`, `/prd-toolkit:prd-change`, `/prd-toolkit:prd-change-set`, `/prd-toolkit:prd-context`, `/prd-toolkit:prd-build`, `/prd-toolkit:prd-status`, `/prd-toolkit:prd-deploy`, `/prd-toolkit:prd-error`, `/prd-toolkit:prd-publish`, `/prd-toolkit:prd-practices`, `/prd-toolkit:prd-pack` and `/prd-toolkit:prd-brief`
+- **Lint CLI**: `prd_lint.py` checks 48 rules; `prd_block.py` writes the CLAUDE.md block
 
 **For full documentation:** See [prd-toolkit/README.md](./prd-toolkit/README.md)
 
