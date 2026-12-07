@@ -69,7 +69,7 @@ Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:494 @51858afb
+Source: prd-toolkit/scripts/prdlint/brief.py:633 @024db352
 Acceptance (EARS):
 - AC-354.1 If a brief file does not start with a line `---`, a YAML mapping and a closing line `---`, the rule
   `brief-front-matter` shall report it at line 1 with `no front matter: start the file with --- and a YAML mapping closed by ---`,
@@ -132,8 +132,8 @@ Tests: T-355.1 [integration], T-355.2 [integration], T-355.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
-Status: approved
-Source: prd-toolkit/scripts/prdlint/brief.py:618 @51858afb
+Status: verified
+Source: prd-toolkit/scripts/prdlint/brief.py:757 @024db352
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
   8601 date and time (`2026-12-05T15:20:00Z`), the rule `brief-figure` shall report, at the item's first line,
@@ -161,8 +161,8 @@ Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
-Status: approved
-Source: prd-toolkit/scripts/prdlint/brief.py:220 @51858afb
+Status: verified
+Source: prd-toolkit/scripts/prdlint/brief.py:221 @024db352
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
   opened inside another pack block, or a `<!-- /pack -->` closes no open block, the rule `brief-pack-block` shall
@@ -258,7 +258,7 @@ Tests: T-360.1 [integration], T-360.2 [integration], T-360.3 [integration], T-36
 Traces: cli:prd_brief; cli:prd_gates
 
 ### FR-361 Scope calls the pack's renderer and rewrites the brief's pack blocks
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_brief.py:298 @51858afb
 Acceptance (EARS):
 - AC-361.1 When a member area's pack gives `brief.render`, the brief command shall run it once for that area,
@@ -291,7 +291,7 @@ Tests: T-361.1 [integration], T-361.2 [integration], T-361.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-362 Render writes one self-contained page for the requester
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_brief.py:437 @51858afb
 Acceptance (EARS):
 - AC-362.1 If `--out` names a path inside the brief's own PRD folder, the path resolved, the brief command shall
@@ -323,8 +323,8 @@ Tests: T-362.1 [integration], T-362.2 [integration], T-362.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-363 Collect matches each answer to its question or claim, and drops none
-Status: approved
-Source: prd-toolkit/scripts/prd_brief.py:557 @51858afb
+Status: verified
+Source: prd-toolkit/scripts/prd_brief.py:536 @024db352
 Acceptance (EARS):
 - AC-363.1 When `prd brief collect <brief> --answers <file>` runs, the brief command shall print on stdout one
   JSON object on one line, ending in a newline,

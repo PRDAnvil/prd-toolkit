@@ -501,14 +501,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
 | FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
 | FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
-| FR-356 | Figures carry their query and time, and questions their marker | approved | features/briefs.md |  |
-| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | approved | features/briefs.md |  |
+| FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
+| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
 | FR-358 | Check one brief and report what is stale, jargon or unchecked | verified | features/briefs.md |  |
 | FR-359 | Scope prints what a brief may say, from every member | verified | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |
-| FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | approved | features/briefs.md |  |
-| FR-362 | Render writes one self-contained page for the requester | approved | features/briefs.md |  |
-| FR-363 | Collect matches each answer to its question or claim, and drops none | approved | features/briefs.md |  |
+| FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | verified | features/briefs.md |  |
+| FR-362 | Render writes one self-contained page for the requester | verified | features/briefs.md |  |
+| FR-363 | Collect matches each answer to its question or claim, and drops none | verified | features/briefs.md |  |
 | FR-364 | Collect appends the approved answers to the Answers log | verified | features/briefs.md |  |
 | FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | verified | features/lint-cli.md |  |
 | FR-366 | The launcher gives prd publish and prd brief the publish requirements | verified | features/launcher.md |  |
