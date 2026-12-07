@@ -2049,10 +2049,11 @@ Recurrence of: E-151
 
 ### E-157 A `<meta http-equiv=refresh>` inside a brief SVG passes check and render, and the page Content-Security-Policy does not stop the refresh
 Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
-Classification: unclassified
+Classification: spec gap
 Touches: FR-357, FR-362
 Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
   Element breakouts like `<meta http-equiv=refresh>` and `srcset` are not in the definition. The CSP covers `srcset`, but it does not stop a meta refresh, which is a possible PRD change.
-Diagnosis: -
+Explanation: I added an SVG holding a refresh tag, one that tells the browser to leave the page for another address after 0 seconds, to a test brief, then ran the brief check and render. The check reported nothing, and the page holds the tag. A browser takes the tag out of the SVG and runs it, so the reader is sent to the other site. The page's security policy blocks loads, not a move to another page. The PRD says the policy means a browser loads nothing for the page, and nothing in it refuses this tag. This is a spec gap, not a code bug: the code does what the PRD says, and the PRD did not foresee a refresh tag. The fix is a PRD change that refuses HTML elements inside an SVG, this tag among them (the same change as E-155), then a build.
+Diagnosis: Reproduced on d398655c by a probe in a scratch clone: a toy repo from evals/scaffolds/brief_repo.py with the line `<svg><meta http-equiv="refresh" content="0;url=https://evil.example/"></svg>` added under ## Why. `prd brief check` should report the SVG; it printed nothing and exited 0. `prd brief render --out e157.html` exited 0, and the page holds `<meta http-equiv="refresh" content="0;url=https://evil.example/">` and the Content-Security-Policy meta. Root cause: the SVG definition in features/briefs.md checks only `href`, `xlink:href` and `src` values and `url(` arguments, so a `content` holding `url=` passes; `meta` is an HTML breakout element, so the parser moves it out of the SVG, and a refresh is a navigation that `default-src` does not govern. AC-362.7 says of the policy, quoted: "so a browser loads nothing for it, from an SVG of the brief included". No AC, test case or contract refuses a `meta` element.
 Resolution: -
 Recurrence of: -
