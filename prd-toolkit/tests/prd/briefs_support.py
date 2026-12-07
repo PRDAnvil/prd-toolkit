@@ -284,17 +284,18 @@ def BD(tmp: Path) -> None:
     shutil.rmtree(down)
 
 
-def BP(tmp: Path, d: str) -> None:
+def BP(tmp: Path, d: str, plug: str = "plug") -> None:
+    """Step BP:<d>; `plug` is the folder under <tmp> in place of `plug` (T-361.7 names `my plug`)."""
     if d not in ("drawn", "plain", "bare"):
         raise SetupError(f"BP: no pack {d!r}")
-    folder = tmp / "plug" / "prd-packs" / d
+    folder = tmp / plug / "prd-packs" / d
     write_text(folder / "pack.yaml", files(f"pack_{d}"))
     if d in ("drawn", "plain"):
         write_text(folder / "brief.md", files("guide"))
     if d == "drawn":
         write_text(folder / "render.py", files("render_drawn"))
     write_text(tmp / "plugins.json",
-               '{"plugins": {"' + d + '-kit@example": [{"installPath": "' + str(tmp / "plug") + '"}]}}')
+               '{"plugins": {"' + d + '-kit@example": [{"installPath": "' + str(tmp / plug) + '"}]}}')
     reports = P(tmp) / "features/reports.md"
     lines = read_lines(reports)
     if len(lines) < 2 or lines[0] != "# Reports" or lines[1] != "":

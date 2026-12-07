@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from briefs_support import (  # noqa: F401
-    P, R, assert_json_at, assert_keys_at, assert_refused, case_tmp, file_lines, given, one_json, run, tok,
+    BP, P, R, assert_json_at, assert_keys_at, assert_refused, case_tmp, file_lines, given, one_json, run, tok,
 )
 
 SQL_F1 = "SELECT COUNT(*) FROM orders WHERE month = '2026-11'"
@@ -134,3 +134,20 @@ def test_block_lines(case_tmp):
         "Total: %LB%F1%RB%",
         "<!-- /pack -->",
     ]]
+
+
+def _bp_drawn_in_my_plug(tmp):
+    """BP:drawn, with <tmp>/my plug (a space in it) in place of <tmp>/plug in every path it writes and in plugins.json."""
+    BP(tmp, "drawn", plug="my plug")
+
+
+@given("B0", _bp_drawn_in_my_plug, "BK")
+def test_renderer_in_a_folder_with_a_space(case_tmp):
+    """@prd T-361.7"""
+    tmp = case_tmp
+    res = _ok(run(tmp, "BRIEF scope docs/prd/orders reports", env={"BRIEF_STUB_LOG": "<tmp>/stub.json"}))
+    assert_json_at(one_json(res), {"members.0.renderer.blocks.0.kind": "svg"})
+    stub = tmp / "stub.json"
+    assert stub.is_file(), "the renderer wrote no <tmp>/stub.json"
+    argv = json.loads(stub.read_text(encoding="utf-8"))["argv"]
+    assert argv[:4] == ["--prd", "docs/prd/orders", "--area", "reports"], argv

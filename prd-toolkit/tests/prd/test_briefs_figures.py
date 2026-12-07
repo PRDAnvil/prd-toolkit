@@ -54,3 +54,12 @@ def test_bad_figures_and_evidence(case_tmp):
         "R:48: brief-question: question Q1: figures=F7 names no figure",
         "R:53: brief-question: question Q2: evidence 'src/report.py' must be <path>:<line> or <path>:<first>-<last>",
     ])
+
+
+@given("B0", "D 10")
+def test_missing_label_stops_render(case_tmp):
+    """@prd T-356.8"""
+    tmp = case_tmp
+    for command in ("BRIEF check R", "BRIEF render R --out out.html"):
+        assert_lines(run(tmp, command), 1, ["R:9: brief-figure: figure F1: missing label"])
+    assert not (tmp / "out.html").exists()

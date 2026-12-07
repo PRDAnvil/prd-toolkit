@@ -125,3 +125,18 @@ def test_figures_and_footnotes(case_tmp):
         "Orders in November 2026: as of 2026-12-05T15:20:00Z; development data",
         "Orders by store: as of 2026-12-05T15:20:00Z",
     ]
+
+
+CSP_META = ("<meta http-equiv=\"Content-Security-Policy\" "
+            "content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">")
+
+
+@given("B0")
+def test_content_security_policy_first(case_tmp):
+    """@prd T-362.9"""
+    text = page_text(_rendered(case_tmp))
+    assert_holds_in_order(text, ["<head", CSP_META, "<style", "</head>"])
+    head_at = text.find("<head")
+    meta_end = text.find(CSP_META, head_at) + len(CSP_META)
+    first_style = text.find("<style")
+    assert first_style >= meta_end, f"a <style at {first_style} comes before the end of the meta element at {meta_end}"

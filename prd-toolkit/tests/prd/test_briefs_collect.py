@@ -2,7 +2,8 @@
 import json
 
 from briefs_support import (  # noqa: F401
-    R, assert_json_at, assert_keys_at, assert_refused, case_tmp, files, given, one_json, run, snapshot, write_line_to,
+    R, assert_json_at, assert_keys_at, assert_refused, case_tmp, files, given, one_json, run, snapshot, tok,
+    write_line_to, write_text,
 )
 
 COLLECT = "BRIEF collect R --answers <tmp>/answers.json"
@@ -89,3 +90,32 @@ def test_bad_answers_files(case_tmp):
         assert_refused(run(tmp, f"BRIEF collect R --answers <tmp>/{name}"), 2,
                        f"prd_brief: collect: {tmp}/{name}: {reason}\n")
     assert (tmp / R).read_bytes() == r_before
+
+
+_Q_JSON = ('[{"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Good.", '
+           '"anchor": {"quote": "Last month held 1234 orders."}}, '
+           '{"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Fine.", '
+           '"anchor": {"quote": "A month with no orders prints nothing."}}, '
+           '{"who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Hm.", '
+           '"anchor": {"quote": "held %LB%F1%RB% orders"}}]')
+
+
+def _write_q_json(tmp):
+    """write <tmp>/q.json as the one line of the case, its %LB% and %RB% tokens replaced."""
+    write_text(tmp / "q.json", tok(_Q_JSON))
+
+
+@given("B0", "L 59: A month with **no** orders prints `nothing`. <!-- ids: FR-007 -->", _write_q_json)
+def test_quotes_match_the_page_text(case_tmp):
+    """@prd T-363.6"""
+    res = run(case_tmp, "BRIEF collect R --answers <tmp>/q.json")
+    assert res.exit == 0, res.stdout + res.stderr
+    assert res.err == b"", res.stderr
+    assert_json_at(one_json(res), {
+        "items.0": {"n": 1, "who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Good.",
+                    "anchor": "claim", "question": None, "ids": ["FR-006"]},
+        "items.1": {"n": 2, "who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Fine.",
+                    "anchor": "claim", "question": None, "ids": ["FR-007"]},
+        "items.2": {"n": 3, "who": "Dana", "when": "2026-12-08", "via": "doc comment", "text": "Hm.",
+                    "anchor": "unanchored", "question": None, "ids": []},
+    })
