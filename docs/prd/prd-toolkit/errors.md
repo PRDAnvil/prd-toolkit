@@ -2028,6 +2028,7 @@ Recurrence of: -
 ### E-155 An HTML element such as `<p>` inside a brief SVG ends the SVG on the page, so the markup after it is not judged as SVG
 Detected: 2026-12-07, build briefs FR-356 FR-357 FR-361 FR-362 FR-363 --fixes E-149 E-150 E-151 E-152 E-153 E-154 (builder report)
 Classification: spec gap
+Confirmed: 2026-12-07, "Confirm the class (form)"
 Touches: FR-357, FR-362
 Evidence: From the prd-builder's report on round prd-round/briefs-5 (commit aacfab6d), the build of E-149 to E-154:
   A security limit you should know about: a check that matches the text cannot copy every way a browser parses HTML. One example is an HTML break-out element such as `<p>` inside an SVG, followed by a raw-text `<style>`. I made the attribute scan over-cautious (a tag is read from every `<`-letter), so attribute-based loads are caught. A browser can still end up inside an unclosed quote at the end of an SVG and carry it into later page content. The CSP of AC-362.7 is the PRD's backstop for such cases.
