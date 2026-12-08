@@ -17,6 +17,9 @@
 #   `<section class="panel" id="overview">\n`, `<section class="panel" id="business">\n` or
 #   `<section class="panel" id="technical">\n` and the first `\n</section>` after it. BODY = PAGE's text after its first
 #   `</style>`. "X holds a, b, … in order" means each string is found in X, starting after the end of the one before.
+#   "X holds exactly once a, b, …" means the strings joined with nothing between them (a line break being `\n`) are
+#   found in X exactly once. "X holds a, b, … as text" means each string is found in X with every tag, from a `<` to
+#   the next `>`, removed, so in no tag and no attribute.
 #   NOTE = the line `prd_publish: diagram at prd.md:45 shown as source: the renderer cannot load: No module named 'mermaidx'`
 #   and a newline: line 45 of <P>/prd.md opens section 4's mermaid fence, and every PUBLISH run that renders prints it
 #   while no step adds lines above that fence (a case whose setup does names its own line).
@@ -29,7 +32,8 @@
 # Steps, run in the order a case's setup lists them. A step that writes a file creates its parent folders and writes
 # UTF-8. A step that does not find the text it replaces exactly once, or whose command exits other than 0, ends the
 # test as an error, not a failure. In a step's quoted text, \n is a line break and \" is a plain " (no backslash is
-# written).
+# written). A step that writes a file "as the line" or "as the lines" a, b, … (or "as one line") ends each line with a
+# newline, the last one included; one that writes a file "as" a backticked text writes that text and nothing after it.
 #   S0       write each entry of fixture lint-cli/orders (contracts/fixtures/lint-cli/orders.yaml) to <P>/<key>: the
 #            orders PRD, version 1.0.0, status Approved, owner Sample Owner, updated 2026-10-29, title line
 #            `# Orders service`; areas api (UJ-01, FR-002, FR-003) and import (FR-001), and nfr.md (NFR-004); no
