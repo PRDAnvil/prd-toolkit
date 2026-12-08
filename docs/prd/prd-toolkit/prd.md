@@ -2,7 +2,7 @@
 prd: prd-toolkit
 format: 1
 version: 26.1.1
-status: Approved
+status: In review
 owner: Ivan Histand
 updated: 2026-12-09
 ---
@@ -620,6 +620,20 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
 | FR-485 | The page chrome follows the PRD's language | approved | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
+| FR-494 | Load a pack manifest: its keys, its identity and its YAML | as-built | features/packs.md |  |
+| FR-495 | A pack manifest's value shapes | as-built | features/packs.md |  |
+| FR-496 | A pack manifest's file references | as-built | features/packs.md |  |
+| FR-497 | A pack's toolkit range, and the built-in validator | as-built | features/packs.md |  |
+| FR-498 | Resolve a named pack where its source says | as-built | features/packs.md |  |
+| FR-499 | A repository's vendored packs come first | as-built | features/packs.md |  |
+| FR-500 | The pack-resolves rule | as-built | features/packs.md |  |
+| FR-501 | An area's target profile | as-built | features/packs.md |  |
+| FR-502 | Read the installed-plugins file | as-built | features/packs.md |  |
+| FR-503 | List each pack once, and pass over one that cannot be read | as-built | features/packs.md |  |
+| FR-504 | Expand `${PACK}` in a pack's command | as-built | features/packs.md |  |
+| FR-505 | Name a pack's platform words: platform-word | as-built | features/packs.md |  |
+| FR-506 | Choose the PRD's language table | as-built | features/packs.md |  |
+| FR-507 | Report a language table that cannot be used | as-built | features/packs.md |  |
 
 ## 12. Assumptions index
 
@@ -628,7 +642,13 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 
 ## 13. Open questions
 
-None.
+- Q-85 platform-word checks the title of every block that is not removed, UJ blocks included, while the 0.8.0 design and the rule's own description speak of a requirement's or an FR or NFR title. Should a UJ title warn? (FR-505)
+- Q-86 platform-word finds a vocabulary word inside a code span too, so a backticked contract item such as `op:getOrder` warns for the entry `getOrder`. Should a word in a code span warn? (FR-505)
+- Q-87 prd-format.md says a language table's `language` key equals its file name, but the loader never reads the key, so `fr.yaml` holding `language: de` loads as the fr table. Should lint check it? (FR-506, FR-507)
+- Q-88 Only a pack whose folder is named `service` may declare `validator: built-in`, so a plugin's pack in a folder named `service` may declare it too; the 0.8.0 design says only the built-in service pack. Which is meant: the folder's name, or the toolkit's own service pack? (FR-497)
+- Q-89 A pack's `toolkit` key accepts only `>=`, `>`, `<=`, `<`, `==` and `!=` with a version X, X.Y or X.Y.Z (no `~=`, no wildcards), while the 0.8.0 design calls it a PEP 440 specifier. Is that subset the contract? (FR-497)
+- Q-90 One pack name named at one version from two sources (section 1 `document 1.0.0 (prd-toolkit)` and a `Target:` naming `document 1.0.0 (x@y)`) is two entries and gets no finding, though `.prd-toolkit/packs/` holds one folder per name. Should it be reported? (FR-500)
+- Q-91 A PRD that names no pack takes the service default, which pack-resolves never resolves, so a repository whose vendored `.prd-toolkit/packs/service/` lost its `pack.yaml` gets no pack-resolves finding. Should it get one? (FR-500)
 
 ## 14. Changelog
 
