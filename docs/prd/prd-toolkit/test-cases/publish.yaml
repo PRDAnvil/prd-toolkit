@@ -22,7 +22,8 @@
 #   with str.splitlines(), and its `expect.output.sorted_dependencies` is the second text's TOML `dependencies` list,
 #   each item kept as written, sorted with Python's sorted() (by the item's whole text, case-sensitive).
 #   "X holds exactly once a, b, …" means the strings joined with nothing between them (a line break being `\n`) are
-#   found in X exactly once. "X holds a, b, … as text" means each string is found in X with every tag, from a `<` to
+#   found in X exactly once. "X holds a, a line break and b" (any list that names a line break among its strings)
+#   means the strings joined with nothing between them are found in X. "X holds a, b, … as text" means each string is found in X with every tag, from a `<` to
 #   the next `>`, removed, so in no tag and no attribute.
 #   NOTE = the line `prd_publish: diagram at prd.md:45 shown as source: the renderer cannot load: No module named 'mermaidx'`
 #   and a newline: line 45 of <P>/prd.md opens section 4's mermaid fence, and every PUBLISH run that renders prints it
@@ -1321,7 +1322,7 @@ T-482.3:
   expect:
     output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: ""}
     effects:
-      - "OV and TE each hold `</svg></figure>`, a line break, `<details><summary>`, a text S and `</summary>`, where S is not `Diagram source` and is the value, in the `labels` of <repo>/prd-toolkit/references/languages/es.yaml, of the key whose value in the `labels` of <repo>/prd-toolkit/references/languages/en.yaml is `Diagram source`"
+      - "OV and TE each hold `</svg></figure>`, a line break, `<details><summary>`, a text S and `</summary>`, where S is not `Diagram source` and is the value, in the `labels` of <repo>/prd-toolkit/references/languages/es.yaml, of the key whose value in the `labels` of <repo>/prd-toolkit/references/languages/en.yaml is `Diagram source`; each file is YAML whose top-level key `labels` maps label keys to texts, and a count other than one of en.yaml keys with that value fails the test"
     errors: []
     leaks: none
 
