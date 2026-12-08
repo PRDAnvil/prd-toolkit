@@ -2124,3 +2124,20 @@ Touches: FR-471
 Diagnosis: read from the code, not reproduced: the header's Commit is `git rev-parse --short HEAD` alone (prdlint/publish.py:245), so a page rendered from a PRD folder with uncommitted edits names a commit that does not hold the text shown; the owner answered Q-82 on 2026-12-08 that the page say so.
 Resolution: open, intended: when a file under the PRD folder differs from HEAD, the header's Commit is the short hash followed by `(uncommitted changes)` on an English page (AC-471.4).
 Recurrence of: -
+
+### E-166 The toolkit page test fails on the text ` src=` that the publish requirements quote
+Detected: 2026-12-08, failing test tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
+Classification: unclassified
+Touches: FR-470
+Evidence: Unit Levels harness narrowed to the file, on a6a2e2a3 (branch prd/adopt-publish, after the publish area's extract):
+    uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py
+    FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
+    1 failed, 105 passed in 4.63s
+  The failing assertion, in assert_loads_nothing (tests/test_publish.py:49):
+    >       assert " src=" not in page
+    E       AssertionError: assert ' src=' not in '<!doctype h...>\n</html>\n'
+  The page is the toolkit's own PRD rendered by prd_publish.py; features/publish.md:123 (AC-470.1) reads
+    no `<script`, `<link`, `<img`, `<iframe`, `<object` or `<embed`, no ` src=`, no
+Diagnosis: -
+Resolution: -
+Recurrence of: -
