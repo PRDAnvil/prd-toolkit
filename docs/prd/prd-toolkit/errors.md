@@ -1179,6 +1179,7 @@ Recurrence of: -
 ### E-094 test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real failed once under the parallel unit run and passed alone
 Detected: 2026-11-26, unit harness run, 0.8.23 release tree (fix/ci-stale-standards)
 Classification: not a defect
+Confirmed: 2026-12-08, "Confirm the class (form)"
 Touches: FR-482, FR-483
 Evidence: Seen 2026-11-27 on branch fix/ci-stale-standards (the 0.8.23 release tree), by the unit Levels harness command:
   uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
