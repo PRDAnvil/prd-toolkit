@@ -2209,3 +2209,73 @@ Touches: FR-497
 Diagnosis: read from the code, not reproduced. `in_range` raises ValueError for both a malformed version and a malformed range (packs.py:144 and 151). `load_manifest` catches either one as `fits = None` (packs.py:265). It then refuses the pack with `toolkit must be a version range such as >=0.8.0,<0.9: …`. So a `.prd-toolkit/VERSION` or `plugin.json` version that is not X.Y.Z (such as `0.8.35-dev`) makes every pack, well-formed ranges included, report that its own `toolkit` key is malformed. The message names the wrong file. The docstring of `toolkit_version` gives `0.0.0` as the fallback only for a version that does not read, not for one that reads malformed.
 Resolution: open, intended: When this toolkit's own version is not X.Y.Z, the refusal names that version and its file, not the pack's toolkit range.
 Recurrence of: -
+
+### E-173 A plugin's pack in a folder named service may use the built-in validator
+Detected: 2026-12-08, failing test T-497.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-497
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-497.7: fail: a plugin pack in the folder service with validator built-in: stderr was empty and stdout listed
+        service 1.0.0 (demo@example)
+      AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
+    The owner's answer to Q-88 (2026-12-08): only the toolkit's own service pack (source prd-toolkit) may use the built-in validator.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-174 One pack named at one version from two sources gets no pack-resolves finding
+Detected: 2026-12-08, failing test T-500.9 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-500
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-500.9: fail: with section 1 Pack: service 1.0.0 (prd-toolkit) and the Target pack service 1.0.0 (demo@example), the one pack-resolves line was
+        docs/prd/orders/features/import.md:3: pack-resolves: pack service 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/service/
+      AC-500.5 expects: docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack
+    The owner's answer to Q-90 (2026-12-08): one pack name at one version from two sources is reported.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-175 platform-word warns on a user journey's title
+Detected: 2026-12-08, failing test T-505.6 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-505
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-505.6: fail: with vocabulary [Rep], the platform-word lines held, beside the two expected AC lines,
+        docs/prd/orders/features/api.md:3: warn: platform-word: UJ-01 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
+      AC-505.6 expects no platform-word finding for a UJ block's title.
+    The owner's answer to Q-85 (2026-12-08): check FR and NFR titles only.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-176 platform-word warns on a vocabulary word inside a code span
+Detected: 2026-12-08, failing test T-505.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-505
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-505.7: fail: with vocabulary [getOrder], the platform-word lines held, beside the expected nfr.md:6 line,
+        docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
+      AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-505.7 expects no finding there.
+    The owner's answer to Q-86 (2026-12-08): a word inside backticks does not warn.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-177 A language table whose language key differs from its file name loads and applies
+Detected: 2026-12-08, failing test T-507.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-507
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-507.7: fail: a pack table fr.yaml holding language: de loaded and applied: stdout held no line
+        docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name
+      and held 8 ac-ears lines from that table, where AC-507.3 and AC-506.3 expect none.
+    The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
+Diagnosis: -
+Resolution: -
+Recurrence of: -

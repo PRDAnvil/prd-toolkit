@@ -4,7 +4,8 @@
 #   Path(<tmp>).resolve(), the form git's top level and a resolved script path print (/private/var on macOS).
 #   ORDERS = <tmp>/docs/prd/orders. "python" is the interpreter running the tests (sys.executable). A run is a
 #   subprocess with <tmp> as its working directory and the Subprocess environment (testing.md Harness) minus
-#   GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE as the case's steps set it; a
+#   GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE as the case's steps set it (kept
+#   as the runner has it when no step or env sets it, since no expected value then depends on it); a
 #   run written as {env: ..., command: ...} adds that env for that run only. A command is split with shlex.split,
 #   after the names below are put in, and run with no shell.
 #   LINT   = <repo>/prd-toolkit/scripts/prd_lint.py     VLINT = <tmp>/.prd-toolkit/prd_lint.py (a vendored copy)
@@ -613,6 +614,8 @@ T-495.10:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-171
+  symptom: "a stderr line contains `target-kinds: 1 maps to notes, not a contract type of this pack`"
   input:
     setup: [KP, KW]
     packs:
@@ -971,6 +974,8 @@ T-497.7:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-173
+  symptom: "a stdout line contains `service 1.0.0 (demo@example)`"
   input:
     setup: [KP, KW]
     packs:
@@ -998,6 +1003,8 @@ T-497.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  known-failing: E-172
+  symptom: "a stderr line contains `pack service: pack.yaml: toolkit must be a version range`"
   input:
     setup: [K0, KV, KF]
     files:
@@ -1186,6 +1193,8 @@ T-498.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-168
+  symptom: "a stdout line contains `(holds None)`"
   input:
     setup: [K0, KP, KW, E]
     packs:
@@ -1520,6 +1529,8 @@ T-500.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-174
+  symptom: "a stdout line contains `pack service 1.0.0 (demo@example) not found`"
   input:
     setup: [K0, KP, E]
     edits:
@@ -1941,6 +1952,8 @@ T-505.6:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-175
+  symptom: "a stdout line contains `platform-word: UJ-01 names 'Rep'`"
   input:
     setup: [K0, KP, KW, E]
     packs:
@@ -1969,6 +1982,8 @@ T-505.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-176
+  symptom: "a stdout line contains `api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`"
   input:
     setup: [K0, KP, KW, E]
     packs:
@@ -2241,6 +2256,8 @@ T-506.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-169
+  symptom: "a stdout line contains `vague-word: '' with no measurable number on the line`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
@@ -2270,6 +2287,8 @@ T-506.10:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-170
+  symptom: "no stdout line contains `import.md:10: ac-ears: AC-001.2`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
@@ -2452,6 +2471,8 @@ T-507.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  known-failing: E-177
+  symptom: "no stdout line contains `does not match the file name`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
