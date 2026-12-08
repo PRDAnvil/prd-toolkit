@@ -1178,7 +1178,8 @@ Recurrence of: -
 
 ### E-094 test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real failed once under the parallel unit run and passed alone
 Detected: 2026-11-26, unit harness run, 0.8.23 release tree (fix/ci-stale-standards)
-Classification: unclassified
+Classification: not a defect
+Touches: FR-482, FR-483
 Evidence: Seen 2026-11-27 on branch fix/ci-stale-standards (the 0.8.23 release tree), by the unit Levels harness command:
   uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
     run 1 (before the 0.8.23 edits, at 77c0997): 4123 passed, 1 skipped
@@ -1188,7 +1189,8 @@ Evidence: Seen 2026-11-27 on branch fix/ci-stale-standards (the 0.8.23 release t
   uv run --directory prd-toolkit pytest -q "tests/test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real"
     1 passed in 2.13s
   The failure's own traceback was not kept (the run's output was cut to its last lines).
-Diagnosis: not reproduced: on HEAD 7f38c23 (0.8.24), `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` printed `106 passed in 16.79s`, and the full unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` printed `4132 passed, 1 skipped in 290.34s`, the test passing in both; the one failure (run 2 of 2026-11-27) kept no traceback, so which of its two assertions failed (the publish exit and stderr, or the count of drawn diagrams) is unknown; what would reproduce it is the failure output of the next run where it fails, kept whole (the run written to a file, never cut to its tail)
+Explanation: I ran the test twice more on this branch, each run kept whole in a file: once with its file alone and once inside the full unit suite, the run where it once failed. Both times it passed: the page was written, exit 0, and every diagram was either drawn or shown as its source with a note, as the publish requirements now say (a diagram that cannot be drawn shows its source and the page is still written). With the two earlier passing runs that makes four passes against the one failure of 27 November, whose output was cut before its reason, so nothing shows what failed then. Not a code bug: no run shows the code doing something the PRD forbids. Not unclassified: a run with the test's own input shows the system doing what the PRD says. If it fails again, its whole output is recorded as a new entry that names this one as its recurrence.
+Diagnosis: not a defect: AC-483.1 says `If a mermaid fence cannot be drawn, the page shall show its source, HTML escaped, in <pre class="mermaid">, and the publish command shall print prd_publish: diagram at <file>:<line> shown as source: <reason> on stderr once per file, line and reason ... and still write the page and exit 0`. On a6a2e2a3 `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` printed `1 failed, 105 passed` with test_a_raw_quote_in_a_label_never_stops_the_publish_for_real passing (the one failure is E-166); the full unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` printed `2 failed, 4162 passed, 1 skipped in 453.21s` with it passing again (the failures are E-166 and the README blocks the open adoption has not yet regenerated); on 7f38c23 it passed twice too. Ruled out: the shared uv test cache being deleted under a running worker, since conftest.py pytest_sessionfinish returns early on every xdist worker and deletes environments-v2 once, on the controller; the renderer result is cached per source, so the two tabs never disagree. The 2026-11-27 failure kept no traceback.
 Resolution: -
 Recurrence of: -
 
