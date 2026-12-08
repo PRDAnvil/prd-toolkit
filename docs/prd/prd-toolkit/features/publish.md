@@ -8,6 +8,19 @@ around it (writing the summaries, deleting them, offering the page as an Artifac
 `publishing-prds`, which no area of this PRD covers. Like `prd brief` (FR-368), `prd publish` runs from the plugin
 only (FR-119), and the launcher gives both the publish requirements (FR-366).
 
+Words used below:
+- The **page** is the one HTML file `prd publish render` writes. Its **panels** are its three
+  `<section class="panel">` elements, Overview, Business and Technical (FR-472).
+- The **summaries document** is the JSON value the `--summaries` file holds,
+  `{"version": <PRD version>, "areas": {<area>: {"text": <text>, "ids": [<IDs>]}}}`.
+- An **area of the PRD** is the name, without `.md`, of a `features/*.md` file that holds a requirement block, or
+  `nfr` for an `nfr.md` that holds one.
+- The page's **chrome** is the text the page prints around the PRD's own text: tab names, headings, fact names, table
+  headers, summary labels, the diagram source summary and the Overview lines. A **chrome label** is one entry of a
+  language table's `labels` (prd-format.md, Language tables), and the **page language** is the language whose table
+  the page takes them from (FR-485).
+- An **SVG drawing element** is a tag name of the list in FR-484's Edge cases, compared lowercased.
+
 ### FR-464 The publish command takes the render subcommand, a PRD folder and --out
 Status: live (since 26.1.0)
 Source: prd-toolkit/scripts/prd_publish.py:31 @06707c1e

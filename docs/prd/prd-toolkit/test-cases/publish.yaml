@@ -54,6 +54,7 @@ T-464.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     runs:
@@ -79,6 +80,7 @@ T-464.2:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     runs:
       - PUBLISH --help
@@ -99,6 +101,7 @@ T-465.1:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     setup: ["make the folder <tmp>/nowhere", "write <tmp>/caps/PRD.md with the line `# x`", "make the folder <tmp>/dir/prd.md"]
     runs:
@@ -122,6 +125,7 @@ T-465.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "in <P>/prd.md replace \"Not applicable: new project.\" with \"| Area | State | Boundary |\\n|---|---|---|\\n| api | adopted | `src/**` |\""]
     command: RENDER
@@ -141,6 +145,7 @@ T-465.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "set the mode of <P>/prd.md to 0o000; the test restores 0o644 when it ends"]
     command: RENDER
@@ -161,6 +166,7 @@ T-466.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     runs:
@@ -182,6 +188,7 @@ T-467.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/bad.json with the text `{not json`"]
     runs:
@@ -203,6 +210,7 @@ T-468.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s1.json as `[]`, <tmp>/s2.json as `\"text\"`, <tmp>/s3.json as `5` and <tmp>/s4.json as `{\"version\": \"1.0.0\", \"areas\": []}`"]
     runs:
@@ -224,6 +232,7 @@ T-468.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"0.9.0\", \"areas\": {}}`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
@@ -240,6 +249,7 @@ T-468.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <P>/features/empty.md as the line `# Empty`", "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"nope\": {\"text\": \"x\", \"ids\": []}, \"overview\": {\"text\": \"x\", \"ids\": []}, \"empty\": {\"text\": \"x\"}}}`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
@@ -259,6 +269,7 @@ T-468.4:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": \"text\", \"api\": {\"ids\": [\"FR-001\"]}, \"nfr\": {\"text\": 5}}}`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
@@ -279,6 +290,7 @@ T-468.5:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s1.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": {\"text\": \"x\", \"ids\": \"FR-001\"}}}`, <tmp>/s2.json the same with ids `[1]`, <tmp>/s3.json with ids `[[\"FR-001\"]]`, and <tmp>/s4.json with ids `[1]` and the text Y601"]
     runs:
@@ -300,6 +312,7 @@ T-468.6:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": {\"text\": \"x\", \"ids\": [\"FR-999\", \"FR-002\", \"AC-001.1\", \"FR-001\"]}}}`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
@@ -319,6 +332,7 @@ T-468.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s600.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": {\"text\": \"<Y600>\", \"ids\": []}}}` and <tmp>/s601.json the same with the text Y601"]
     runs:
@@ -339,6 +353,7 @@ T-468.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"2.0.0\", \"areas\": {\"api\": {\"text\": \"<Y601>\", \"ids\": [\"FR-001\"]}, \"nope\": {\"text\": \"x\"}}}`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
@@ -358,6 +373,7 @@ T-468.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-162
   symptom: "the run exits 0 and writes <tmp>/page.html"
   input:
@@ -377,6 +393,7 @@ T-468.10:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-163
   symptom: "the run exits 0 and writes <tmp>/page.html"
   input:
@@ -396,6 +413,7 @@ T-469.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/old.html with the line `stale`"]
     runs:
@@ -421,6 +439,7 @@ T-469.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write the file <tmp>/f with the line `x`"]
     command: PUBLISH render P --out <tmp>/f/page.html
@@ -441,6 +460,7 @@ T-469.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"área\": {\"text\": \"x\"}}}`"]
     env: {LC_ALL: C, LANG: C, PYTHONCOERCECLOCALE: "0", PYTHONUTF8: "0"}
@@ -458,6 +478,7 @@ T-470.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup:
       - S0
@@ -480,6 +501,7 @@ T-470.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup:
       - S0
@@ -501,6 +523,7 @@ T-470.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "in <P>/prd.md replace \"## 13. Open questions\\n\\nNone.\\n\" with \"## 13. Open questions\\n\""]
     command: RENDER
@@ -517,6 +540,7 @@ T-471.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:b", "in folder b's prd.md replace \"# Orders service\\n\" with \"\""]
     runs:
@@ -541,6 +565,7 @@ T-471.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:d", "in folder d's prd.md replace \"status: Approved\" with \"status: Draft\"", "COPY:r", "in folder r's prd.md replace \"status: Approved\" with \"status: In review\""]
     runs:
@@ -564,6 +589,7 @@ T-471.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, G, "COPY:e", "G0:<tmp>/e"]
     runs:
@@ -586,6 +612,7 @@ T-471.4:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-165
   symptom: "HEAD holds `<dt>Commit</dt><dd>H</dd>`, the hash with nothing after it"
   input:
@@ -606,6 +633,7 @@ T-472.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -625,6 +653,7 @@ T-472.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -641,6 +670,7 @@ T-473.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "PARTS:<P>", "LINKS:<P>"]
     command: RENDER
@@ -660,6 +690,7 @@ T-473.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -678,6 +709,7 @@ T-473.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup:
       - S0
@@ -698,6 +730,7 @@ T-473.4:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:one", "ERR2:<tmp>/one/docs/prd/orders", "COPY:two", "ERR2:<tmp>/two/docs/prd/orders", "ERR3:<tmp>/two/docs/prd/orders"]
     runs:
@@ -721,6 +754,7 @@ T-473.5:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "LINKS:<P>", "COPY:up", "in folder up's links.md replace \"\\n| dashboards | `git@example.com:org/bi.git#docs/prd/dashboards` |\" with \"\""]
     runs:
@@ -742,6 +776,7 @@ T-474.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -760,6 +795,7 @@ T-474.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:n", "in folder n's features/api.md delete the lines from `### UJ-01 Rep looks up an order` through the empty line after its line `Traces: FR-002, FR-003`, the whole UJ-01 block (five lines) and that empty line"]
     runs:
@@ -781,6 +817,7 @@ T-474.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:a", "in folder a's prd.md replace \"| A-01 | Reps see only their own orders | confirmed |\" with \"| A-01 | Reps see only their own orders | confirmed |\\n| A-02 | Admins work weekdays | open |\\n| A-03 | Files arrive nightly | awaiting Sam Rivera |\""]
     runs:
@@ -802,6 +839,7 @@ T-474.4:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:s", "in folder s's operations.md replace \"| production | 1.0.0 | 3f2c1a9 | 2026-11-02 | 20261102T103000Z-production |\" with \"| staging | 0.9.0 | 1a2b3c4 | 2026-10-30 | 20261030T090000Z-staging |\""]
     runs:
@@ -823,6 +861,7 @@ T-474.5:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:o", "ERR2:<tmp>/o/docs/prd/orders"]
     runs:
@@ -844,6 +883,7 @@ T-474.6:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-158
   symptom: "the User journeys paragraph ends at `by id →`, without `2. API returns it`"
   input:
@@ -863,6 +903,7 @@ T-474.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-161
   symptom: "BU holds `<td>A-02</td>`"
   input:
@@ -882,6 +923,7 @@ T-475.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -898,6 +940,7 @@ T-475.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "in <P>/features/import.md replace \"Status: live (since 1.0.0)\" with \"Status: as-built\"", "in <P>/features/import.md replace \"- AC-001.3 If the import file\" with \"- AC-001.3 (removed in 1.1.0) If the import file\""]
     command: RENDER
@@ -916,6 +959,7 @@ T-476.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"Reps look orders up. <b>x</b> **y**\", \"ids\": [\"UJ-01\", \"FR-002\", \"FR-003\"]}}}`"]
     runs:
@@ -938,6 +982,7 @@ T-476.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup:
       - S0
@@ -964,6 +1009,7 @@ T-476.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/e.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"x\", \"ids\": []}}}` and <tmp>/n.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"x\"}}}`"]
     runs:
@@ -983,6 +1029,7 @@ T-476.4:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"nfr\": {\"text\": \"Lookups are quick.\", \"ids\": [\"NFR-004\"]}}}`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
@@ -1001,6 +1048,7 @@ T-477.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -1019,6 +1067,7 @@ T-477.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "LINKS:<P>"]
     command: RENDER
@@ -1037,6 +1086,7 @@ T-477.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:x", "write folder x's nfr.md as the line `# Non-functional requirements`"]
     runs:
@@ -1058,6 +1108,7 @@ T-478.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -1074,6 +1125,7 @@ T-478.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "delete <P>/contracts/openapi.yaml, <P>/contracts/schema.sql and <P>/contracts/events.md", "write <P>/contracts/errors.yaml as the line `{}`"]
     command: RENDER
@@ -1090,6 +1142,7 @@ T-479.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup:
       - S0
@@ -1111,6 +1164,7 @@ T-479.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-164
   symptom: "the matrix has a row `UJ-01` with `no tests`"
   input:
@@ -1130,6 +1184,7 @@ T-480.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:q", "write folder q's operations.md as the lines `# Operations`, ``, `## Environments`, ``, `| Environment | URL | Production |`, `|---|---|---|` and `| production | https://orders.example.com | yes |`"]
     runs:
@@ -1151,6 +1206,7 @@ T-481.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "append to <P>/errors.md \"\\n### E-002 Lookup is slow\\nDetected: 2026-11-01, manual\\nClassification: environment\\nConfirmed: 2026-11-02, \\\"yes\\\"\\nTouches: FR-002, NFR-004\\nDiagnosis: the cache is cold\\nResolution: open\\nRecurrence of: E-001\\n\""]
     command: RENDER
@@ -1168,6 +1224,7 @@ T-481.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "in <P>/errors.md replace \"Diagnosis: the importer\" with \"Evidence: SECRET-TRACE-LINE\\n  and a second SECRET-TRACE-LINE\\nDiagnosis: the importer\""]
     command: RENDER
@@ -1184,6 +1241,7 @@ T-481.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-159
   symptom: "the E-002 entry holds no `<dt>Explanation</dt>`"
   input:
@@ -1203,6 +1261,7 @@ T-482.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: LAUNCH render P --out <tmp>/page.html
@@ -1225,6 +1284,7 @@ T-482.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, FENCES]
     command: LAUNCH render P --out <tmp>/page.html
@@ -1242,6 +1302,7 @@ T-482.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   known-failing: E-160
   symptom: "OV holds `<details><summary>Diagram source</summary>`"
   input:
@@ -1261,6 +1322,7 @@ T-483.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0]
     command: RENDER
@@ -1279,6 +1341,7 @@ T-483.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, FENCES]
     command: LAUNCH render P --out <tmp>/page.html
@@ -1303,6 +1366,7 @@ T-483.3:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "in <P>/prd.md replace \"Personas: a sales rep\" with \"```sh\\necho hi\\n```\\n\\nPersonas: a sales rep\""]
     command: RENDER
@@ -1319,6 +1383,7 @@ T-484.1:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: "the list [CHECK(SVG(\"\")), CHECK(\"\\n  <?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n\" + SVG(\"\") + \"\\n\")]"
   expect:
@@ -1334,6 +1399,7 @@ T-484.2:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: 'the list of CHECK(s) for s in order: "", <svg id="diagram-1"></svg><svg></svg>, <p></p><svg id="diagram-1"></svg>, SVG("<!-- c -->"), SVG("<?x?>"), <svg id="my-svg"></svg>, <svg id="diagram-1x"></svg>'
   expect:
@@ -1357,6 +1423,7 @@ T-484.3:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: 'the list of CHECK(SVG(x)) for x in order: <script>x</script>, <SCRIPT>x</SCRIPT>, <svg:script>x</svg:script>, <foreignObject></foreignObject>, <g onload="x"></g>, <g ONCLICK="x"></g>'
   expect:
@@ -1379,6 +1446,7 @@ T-484.4:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: 'the list of CHECK(SVG(x)) for x in order: <a href="https://evil.example/"></a>, <use href="#arrow"></use>, <use href="#diagram-2-x"></use>, <a href="&#x68;ttps://x"></a>, <path style="fill:url(http://x)"></path>, <path fill="url(#diagram-12-x)"></path>, <path style="fill:&#x75;rl(http://x)"></path>'
   expect:
@@ -1402,6 +1470,7 @@ T-484.5:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: 'the list of CHECK(SVG(x)) for x in order: <b>x</b>, <DIV>x</DIV>, <image></image>, <animate attributeName="x"></animate>, <g title="x></g>, <title><g></g></title>'
   expect:
@@ -1424,6 +1493,7 @@ T-484.6:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: 'the list of CHECK(SVG(x)) for x in order: <text>a\b</text> (one backslash), <style>@import "x.css";</style>, <style>@font-face{font-family:x}</style>, <style>a{background:image-set("x" 1x)}</style>, <g src="x"></g>'
   expect:
@@ -1445,6 +1515,7 @@ T-484.7:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     call: 'the list: CHECK(SVG(<b onclick="x"><script></script></b>)), CHECK(<svg id="my-svg"><!-- x --></svg>), CHECK(SVG(<b href="https://x"></b>))'
   expect:
@@ -1464,6 +1535,7 @@ T-485.1:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "in <P>/prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: es\""]
     command: RENDER
@@ -1486,6 +1558,7 @@ T-485.2:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
   input:
     setup: [S0, "COPY:fr", "in folder fr's prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: fr\""]
     runs:
@@ -1505,6 +1578,7 @@ T-486.1:
   environment: local
   identity: none
   preconditions: []
+  refs: ["testing.md#Setup steps"]
   input:
     read: "<repo>/prd-toolkit/scripts/requirements-publish.txt, and the `dependencies` list of the TOML between the lines `# /// script` and `# ///` of <repo>/prd-toolkit/scripts/prd_publish.py, each line's leading `# ` removed"
   expect:
