@@ -120,8 +120,8 @@ Traces: cli:prd_publish
 Status: live (since 26.1.0)
 Source: prd-toolkit/scripts/prdlint/publish.py:21 @06707c1e
 Acceptance (EARS):
-- AC-470.1 The page shall hold no `<script`, `<link`, `<img`, `<iframe`, `<object` or `<embed`, no ` src=`, no
-  `url(` before its first `</style>`, and no `href` value that starts with anything but `#`, `http://`, `https://`
+- AC-470.1 The page shall hold no `<script`, `<link`, `<img`, `<iframe`, `<object` or `<embed`, no tag with a `src`
+  attribute, no `url(` before its first `</style>`, and no `href` value that starts with anything but `#`, `http://`, `https://`
   or `mailto:`.
 - AC-470.2 When PRD text holds raw HTML, `$name` or a double-brace placeholder, the page shall show it as text,
   HTML escaped; an image `![alt](url)` shall show as `!` followed by a link when the URL starts with `http://` or
@@ -132,7 +132,8 @@ Acceptance (EARS):
   `<p class="none">None.</p>` in its place.
 Errors: -
 Edge cases: PRD text renders as CommonMark with tables, raw HTML off and images off; the template's own style
-sheet holds no `url(`
+sheet holds no `url(`; the PRD's own words may quote `src=`, since the page shows them as text (AC-470.2), which
+loads nothing (E-166)
 Tests: T-470.1 [integration], T-470.2 [integration], T-470.3 [integration]  (test-cases/publish.yaml)
 Traces: cli:prd_publish
 
