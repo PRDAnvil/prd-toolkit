@@ -2060,3 +2060,43 @@ Explanation: I added an SVG holding a refresh tag, one that tells the browser to
 Diagnosis: Reproduced on d398655c by a probe in a scratch clone: a toy repo from evals/scaffolds/brief_repo.py with the line `<svg><meta http-equiv="refresh" content="0;url=https://evil.example/"></svg>` added under ## Why. `prd brief check` should report the SVG; it printed nothing and exited 0. `prd brief render --out e157.html` exited 0, and the page holds `<meta http-equiv="refresh" content="0;url=https://evil.example/">` and the Content-Security-Policy meta. Root cause: the SVG definition in features/briefs.md checks only `href`, `xlink:href` and `src` values and `url(` arguments, so a `content` holding `url=` passes; `meta` is an HTML breakout element, so the parser moves it out of the SVG, and a refresh is a navigation that `default-src` does not govern. AC-362.7 says of the policy, quoted: "so a browser loads nothing for it, from an SVG of the brief included". No AC, test case or contract refuses a `meta` element.
 Resolution: T-357.9 [integration], PRD 26.0.0, fixed in bc754743
 Recurrence of: -
+
+### E-158 The published user journey drops a Flow's continuation lines
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:286 @06707c1e)
+Classification: unclassified
+Touches: FR-474
+Diagnosis: read from the code, not reproduced: `_journeys` takes the text after `Flow:` on the one body line that starts with it, so a Flow written over several lines shows only its first step. The PRD grammar (prd-format.md, "Requirement blocks") makes an indented line a continuation of its field, and its own example Flow runs over two lines. The toolkit's own UJ-01 (features/lint-cli.md:7) spans four lines, so its page would show `1. run prd_lint.py on docs/prd/<slug>` alone.
+Resolution: open
+Recurrence of: -
+
+### E-159 The published error ledger leaves out Explanation, URL and Reopened lines as well as Evidence
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:360 @06707c1e)
+Classification: unclassified
+Touches: FR-481
+Diagnosis: read from the code, not reproduced: `_ledger` shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only. The model reads `Explanation:`, `URL:` and `Reopened:` (model.py ErrorEntry), and none of them reaches the page. The publishing-prds skill says the ledger shows as the PRD holds it and only `Evidence:` is left out, by the renderer (SKILL.md rule 3, and its rationalization row "Only `Evidence:` is left out, by the renderer").
+Resolution: open
+Recurrence of: -
+
+### E-160 The diagram source summary is English whatever the PRD's language
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:24 @06707c1e)
+Classification: unclassified
+Touches: FR-482, FR-485
+Diagnosis: read from the code, not reproduced: the `<summary>` of a drawn diagram's `<details>` is the constant `DIAGRAM_SOURCE = "Diagram source"`, used at publish.py:49, not a language-table label. Every other chrome text goes through `L()`. prd-format.md says a table's `labels` are the page chrome prd_publish.py prints. Commit ddcbcf8a moved the last other hard-coded chrome text, `no commit`, into the tables so that it follows the page language. A Spanish PRD's page would show "Diagram source" under each drawn diagram.
+Resolution: open
+Recurrence of: -
+
+### E-161 Open assumptions on the Business tab include corrected assumptions
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:273 @06707c1e)
+Classification: unclassified
+Touches: FR-474
+Diagnosis: read from the code, not reproduced: `_assumptions` keeps every section 12 row whose status is not `confirmed`, so a `corrected` row is listed under the heading `Open assumptions`. The authoring-prds skill (sign-off step) treats `corrected`, like `confirmed`, as the owner's settled answer to an assumption, and prd-format.md makes only `open` block approval. The heading's name says the part lists open assumptions.
+Resolution: open
+Recurrence of: -
+
+### E-162 A summaries file holding JSON null renders with no refusal
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prd_publish.py:58 @06707c1e)
+Classification: unclassified
+Touches: FR-468
+Diagnosis: read from the code, not reproduced: prd_publish.py passes the parsed document to `render_page`. There, `None` stands for "no --summaries", so a file holding `null` skips `summary_problems` and writes a page with no summary box, exit 0. Every other document that is not an object (`[]`, a string, a number) is refused with `summaries: must be an object with version and areas` (publish.py:148, and the unit test test_summary_malformed pins `[]`). The skill's step 4 reads a bad summaries file as exit 1.
+Resolution: open
+Recurrence of: -

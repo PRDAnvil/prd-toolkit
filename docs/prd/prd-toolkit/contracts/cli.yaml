@@ -85,12 +85,32 @@ prd_lint:
     change_sets: "<parser fault> | <CS>: no Started: line | <CS>: no Status: line | <CS>: Status: appears twice | <CS>: no ## Log section | <CS>: status '<s>' is outside the grammar | <CS>: row <prd>: <state|target> '<v>' is outside the grammar | <CS>: Order must be 1, 2, … in table order | <CS>: Status done, but row <prd> is <state>, not its target <target> | <CS> is defined twice, rule change-sets (FR-463)"
 
 prd_publish:
-  # Only what lint-cli's FR-010 needs so far; the publish area adds the rest when it is adopted.
-  invocation: "uv run --script prd-toolkit/scripts/prd_publish.py <arguments>"
+  # The publish area. Plugin only: a vendored copy holds no prd_publish.py (FR-119).
+  invocation: "uv run --script prd-toolkit/scripts/prd_publish.py render <prd_dir> --out <path> [--summaries <json>]; through the plugin's launcher, prd publish render <arguments>"
+  arguments:
+    "render <prd_dir>": "the PRD folder (FR-464, FR-465)"
+    "--out <path>": "required: where the page is written, outside the PRD folder; missing parent folders are created (FR-464, FR-466, FR-469)"
+    "--summaries <json>": "optional: {\"version\": <PRD version>, \"areas\": {<area>: {\"text\": <at most 600 characters>, \"ids\": [<the area's block IDs>]}}} (FR-467, FR-468, FR-476)"
+    "-h, --help": "print the help to stdout (FR-464)"
+  encoding: "stdout and stderr are UTF-8 whatever the locale; the page is UTF-8 (FR-469)"
   output:
-    missing_package: "stderr: prd_publish: missing Python package '<package>'. Run with: uv run --script prd_publish.py …, or: pip install pyyaml sqlglot openapi-spec-validator markdown-it-py (FR-010)"
+    wrote: "stdout: wrote <out as given> (FR-469)"
+    usage: "stderr: argparse's usage line, then prd_publish.py: error: <message> or prd_publish.py render: error: <message> (FR-464)"
+    not_a_prd: "stderr: prd_publish: <resolved folder>: no prd.md, optionally followed by ; found <name>; the file name is lowercase prd.md | prd_publish: <resolved folder>: prd.md must be a file (FR-465)"
+    unmigrated: "stderr: prd_publish: <resolved folder>/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\" (FR-465)"
+    internal_error: "stderr: prd_publish: internal error: <exception type>: <message> (FR-465)"
+    refused_out: "stderr: refused: --out is inside the PRD folder (FR-466)"
+    cannot_read: "stderr: prd_publish: cannot read <summaries as given>: <reason> (FR-467)"
+    refused_summaries: "stderr, one line per problem: refused: summaries: must be an object with version and areas | refused: summaries: version <v> is not the PRD's <version> | refused: summaries: area '<name>' does not exist | refused: summaries: <area>: must be an object with text and ids | refused: summaries: <area>: ids must be a list of requirement IDs | refused: summaries: <area>: <ID> is not defined | refused: summaries: <area>: <ID> belongs to area '<owner>' | refused: summaries: <area>: text is <n> characters; at most 600 (FR-468)"
+    cannot_write: "stderr: prd_publish: cannot write <resolved out>: <reason> (FR-469)"
+    diagram_note: "stderr: prd_publish: diagram at <file>:<line> shown as source: <reason>, once per file, line and reason (FR-483)"
+    diagram_reasons: "the renderer cannot load: <first line> | the renderer failed: <first line> | the SVG could not be read: <type>: <first line> | a check_svg reason (FR-483, FR-484)"
+    check_svg_reasons: "the SVG is not one <svg> element | the SVG holds a comment, CDATA or processing instruction | the SVG's root has no diagram-<n> ID | the SVG holds <script | the SVG holds <foreignObject | the SVG holds an on…= attribute | the SVG holds an href that is not #… | the SVG holds a url( that is not url(#…) | the SVG holds <name>, which is not a drawing element | the SVG holds a tag that does not close | the SVG holds a tag inside <title|desc>, where HTML reads it | the SVG holds a backslash, which CSS can use to hide url( or @import | the SVG holds <@import|@font-face|image-set(|image(|src(|src=> (FR-484)"
+    missing_package: "stderr: prd_publish: missing Python package '<package>'. Run with: uv run --script prd_publish.py …, or: pip install pyyaml sqlglot openapi-spec-validator markdown-it-py mermaidx (FR-010)"
   exit_codes:
-    2: "missing dependency (FR-010)"
+    0: "the page written, each diagram drawn or shown as source; --help (FR-464, FR-469, FR-483)"
+    1: "refused: --out inside the PRD folder, or summaries that do not fit the PRD (FR-466, FR-468)"
+    2: "a usage error, a folder with no prd.md or an unmigrated adoption map, an internal error, a summaries file that cannot be read, a page that cannot be written, or a missing dependency (FR-010, FR-464, FR-465, FR-467, FR-469)"
 prd_brief:
   # The briefs area: a brief's grammar, its seven lint rules and the four subcommands. Plugin only (FR-119).
   invocation: "uv run --script prd-toolkit/scripts/prd_brief.py <subcommand> <arguments>; through the plugin's launcher, prd brief <subcommand> <arguments>"
