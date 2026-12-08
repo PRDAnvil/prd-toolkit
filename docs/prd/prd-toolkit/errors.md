@@ -2129,7 +2129,7 @@ Recurrence of: -
 
 ### E-166 The toolkit page test fails on the text ` src=` that the publish requirements quote
 Detected: 2026-12-08, failing test tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
-Classification: unclassified
+Classification: code bug
 Touches: FR-470
 Evidence: Unit Levels harness narrowed to the file, on a6a2e2a3 (branch prd/adopt-publish, after the publish area's extract):
     uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py
@@ -2140,6 +2140,7 @@ Evidence: Unit Levels harness narrowed to the file, on a6a2e2a3 (branch prd/adop
     E       AssertionError: assert ' src=' not in '<!doctype h...>\n</html>\n'
   The page is the toolkit's own PRD rendered by prd_publish.py; features/publish.md:123 (AC-470.1) reads
     no `<script`, `<link`, `<img`, `<iframe`, `<object` or `<embed`, no ` src=`, no
-Diagnosis: -
+Explanation: I ran the unit test that publishes the toolkit's own PRD as a page and checks that the page loads nothing from outside. It fails because the page holds the text " src=". That text comes from the new publish requirement FR-470, whose first criterion lists what the page must not hold and quotes " src=" in it; the page shows those words as text, inside a code span, and text loads nothing. The page itself loads nothing, which is what FR-470 is about, and the publisher is right. The test is what is wrong: it looks for " src=" anywhere on the page, the same mistake E-148 fixed for "@import". So this is a code bug in the test, which no adopted area covers, fixed by changing the test and proving it red then green. The PRD side needs one wording fix too: FR-470's first criterion should forbid a src attribute in the page's markup, not the text " src=" anywhere, since its second criterion already says the PRD's own words show as text. Do you want that: no src attribute in the markup, the PRD free to mention it? Or must the text " src=" never appear on the page at all, even in the PRD's words? The first makes this a code bug in the test plus a wording fix to FR-470 before it is approved; the second would make it a code bug in the publisher, which would have to write that text differently.
+Diagnosis: Code no adopted area covers: `prd-toolkit/tests/test_publish.py` and `tests/test_diagrams.py` are under no Boundary of adoption.md (publish covers scripts and templates only). Run on a6a2e2a3: `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` expected a pass and printed `FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` / `1 failed, 105 passed in 4.63s`, at `assert " src=" not in page` (tests/test_publish.py:49); the full unit Levels command printed the same failure. Root cause: `assert_loads_nothing` checks the literal ` src=` against the whole page, while its own account, the checks beside it, scopes `url(` to the stylesheet and `@import` to every `<style>` block (E-148). Since d1a5162b the toolkit PRD holds `no ` + "`" + ` src=` + "`" in AC-470.1 (features/publish.md:123), which the page shows as `<code> src=</code>`; AC-470.2 says `When PRD text holds raw HTML ... the page shall show it as text, HTML escaped`. Fix: the test checks for a src attribute inside tags only; and AC-470.1 is reworded, before its approval, to forbid a src attribute in the page markup rather than the text ` src=` anywhere.
 Resolution: -
-Recurrence of: -
+Recurrence of: E-148
