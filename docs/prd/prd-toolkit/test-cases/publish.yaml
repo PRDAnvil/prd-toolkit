@@ -28,7 +28,8 @@
 #   <repo>/prd-toolkit/scripts on sys.path (testing.md, In-process calls).
 # Steps, run in the order a case's setup lists them. A step that writes a file creates its parent folders and writes
 # UTF-8. A step that does not find the text it replaces exactly once, or whose command exits other than 0, ends the
-# test as an error, not a failure. In a step's quoted text, \n is a line break.
+# test as an error, not a failure. In a step's quoted text, \n is a line break and \" is a plain " (no backslash is
+# written).
 #   S0       write each entry of fixture lint-cli/orders (contracts/fixtures/lint-cli/orders.yaml) to <P>/<key>: the
 #            orders PRD, version 1.0.0, status Approved, owner Sample Owner, updated 2026-10-29, title line
 #            `# Orders service`; areas api (UJ-01, FR-002, FR-003) and import (FR-001), and nfr.md (NFR-004); no
