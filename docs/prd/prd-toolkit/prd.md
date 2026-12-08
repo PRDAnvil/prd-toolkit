@@ -597,29 +597,29 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-461 | The upstream-refs lint rule | live | features/links.md | 20.5.0 |
 | FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.5.0 |
 | FR-463 | The change-sets lint rule | approved | features/links.md |  |
-| FR-464 | The publish command takes the render subcommand, a PRD folder and --out | as-built | features/publish.md |  |
-| FR-465 | Render stops on a folder it cannot load as a PRD | as-built | features/publish.md |  |
-| FR-466 | Render refuses an --out inside the PRD folder | as-built | features/publish.md |  |
-| FR-467 | Render stops on a summaries file it cannot read | as-built | features/publish.md |  |
-| FR-468 | Render refuses summaries that do not fit the PRD | as-built | features/publish.md |  |
-| FR-469 | Render writes the page and names it | as-built | features/publish.md |  |
-| FR-470 | The page loads nothing and shows PRD text as text | as-built | features/publish.md |  |
-| FR-471 | The page header names the project, version, status, commit and date | as-built | features/publish.md |  |
-| FR-472 | The page has three tabs switched without script, Overview first | as-built | features/publish.md |  |
-| FR-473 | The Overview tab shows the PRD's own facts in a fixed order | as-built | features/publish.md |  |
-| FR-474 | The Business tab | as-built | features/publish.md |  |
-| FR-475 | Each requirement block shows its ID, title, status and criteria | as-built | features/publish.md |  |
-| FR-476 | A summary box sits under its area, labelled with its IDs | as-built | features/publish.md |  |
-| FR-477 | The Technical tab | as-built | features/publish.md |  |
-| FR-478 | The Technical tab indexes the contracts | as-built | features/publish.md |  |
-| FR-479 | The requirement to test matrix | as-built | features/publish.md |  |
-| FR-480 | The runbook | as-built | features/publish.md |  |
-| FR-481 | The error ledger, without evidence | as-built | features/publish.md |  |
-| FR-482 | A mermaid diagram is drawn as inline SVG with its source folded | as-built | features/publish.md |  |
-| FR-483 | A diagram that cannot be drawn shows its source | as-built | features/publish.md |  |
-| FR-484 | The SVG check admits only a self-contained numbered drawing | as-built | features/publish.md |  |
-| FR-485 | The page chrome follows the PRD's language | as-built | features/publish.md |  |
-| FR-486 | The publish requirements file lists the script's dependencies | as-built | features/publish.md |  |
+| FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
+| FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
+| FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
+| FR-467 | Render stops on a summaries file it cannot read | live | features/publish.md | 26.1.0 |
+| FR-468 | Render refuses summaries that do not fit the PRD | approved | features/publish.md |  |
+| FR-469 | Render writes the page and names it | live | features/publish.md | 26.1.0 |
+| FR-470 | The page loads nothing and shows PRD text as text | live | features/publish.md | 26.1.0 |
+| FR-471 | The page header names the project, version, status, commit and date | approved | features/publish.md |  |
+| FR-472 | The page has three tabs switched without script, Overview first | live | features/publish.md | 26.1.0 |
+| FR-473 | The Overview tab shows the PRD's own facts in a fixed order | live | features/publish.md | 26.1.0 |
+| FR-474 | The Business tab | approved | features/publish.md |  |
+| FR-475 | Each requirement block shows its ID, title, status and criteria | live | features/publish.md | 26.1.0 |
+| FR-476 | A summary box sits under its area, labelled with its IDs | live | features/publish.md | 26.1.0 |
+| FR-477 | The Technical tab | live | features/publish.md | 26.1.0 |
+| FR-478 | The Technical tab indexes the contracts | live | features/publish.md | 26.1.0 |
+| FR-479 | The requirement to test matrix | approved | features/publish.md |  |
+| FR-480 | The runbook | live | features/publish.md | 26.1.0 |
+| FR-481 | The error ledger, without evidence | approved | features/publish.md |  |
+| FR-482 | A mermaid diagram is drawn as inline SVG with its source folded | approved | features/publish.md |  |
+| FR-483 | A diagram that cannot be drawn shows its source | live | features/publish.md | 26.1.0 |
+| FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
+| FR-485 | The page chrome follows the PRD's language | approved | features/publish.md |  |
+| FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
 
 ## 12. Assumptions index
 
@@ -628,10 +628,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 
 ## 13. Open questions
 
-- Q-79 A summaries document that has `version` and no `areas` key is accepted and renders no summary box, though the refusal text names both keys as required. Should a missing `areas` be refused? (FR-468)
-- Q-80 An `awaiting <who>` row of section 12 is listed under Open assumptions on the Business tab, beside `open`. Should it count as open there? (FR-474)
-- Q-81 The requirement to test matrix lists every UJ block as a `no tests` row, though a UJ block never has tests. Should UJ rows stay in the matrix? (FR-479)
-- Q-82 The header's Commit is HEAD's short hash even when the PRD folder has uncommitted edits, so the page can show text that commit does not hold. Should a page rendered from a changed PRD folder say so? (FR-471)
+None.
 
 ## 14. Changelog
 

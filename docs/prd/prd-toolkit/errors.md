@@ -2066,7 +2066,7 @@ Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/p
 Classification: unclassified
 Touches: FR-474
 Diagnosis: read from the code, not reproduced: `_journeys` takes the text after `Flow:` on the one body line that starts with it, so a Flow written over several lines shows only its first step. The PRD grammar (prd-format.md, "Requirement blocks") makes an indented line a continuation of its field, and its own example Flow runs over two lines. The toolkit's own UJ-01 (features/lint-cli.md:7) spans four lines, so its page would show `1. run prd_lint.py on docs/prd/<slug>` alone.
-Resolution: open
+Resolution: open, intended: the User journeys part shows a UJ block's whole Flow in one paragraph, each continuation line joined to the line before it by one space (AC-474.6).
 Recurrence of: -
 
 ### E-159 The published error ledger leaves out Explanation, URL and Reopened lines as well as Evidence
@@ -2074,7 +2074,7 @@ Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/p
 Classification: unclassified
 Touches: FR-481
 Diagnosis: read from the code, not reproduced: `_ledger` shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only. The model reads `Explanation:`, `URL:` and `Reopened:` (model.py ErrorEntry), and none of them reaches the page. The publishing-prds skill says the ledger shows as the PRD holds it and only `Evidence:` is left out, by the renderer (SKILL.md rule 3, and its rationalization row "Only `Evidence:` is left out, by the renderer").
-Resolution: open
+Resolution: open, intended: the Error ledger shows an entry's Reopened, URL and Explanation lines like its other facts, and leaves out only Evidence (AC-481.1).
 Recurrence of: -
 
 ### E-160 The diagram source summary is English whatever the PRD's language
@@ -2082,7 +2082,7 @@ Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/p
 Classification: unclassified
 Touches: FR-482, FR-485
 Diagnosis: read from the code, not reproduced: the `<summary>` of a drawn diagram's `<details>` is the constant `DIAGRAM_SOURCE = "Diagram source"`, used at publish.py:49, not a language-table label. Every other chrome text goes through `L()`. prd-format.md says a table's `labels` are the page chrome prd_publish.py prints. Commit ddcbcf8a moved the last other hard-coded chrome text, `no commit`, into the tables so that it follows the page language. A Spanish PRD's page would show "Diagram source" under each drawn diagram.
-Resolution: open
+Resolution: open, intended: the summary of a drawn diagram's source is a language-table label, like every other piece of page chrome (AC-482.1).
 Recurrence of: -
 
 ### E-161 Open assumptions on the Business tab include corrected assumptions
@@ -2090,7 +2090,7 @@ Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/p
 Classification: unclassified
 Touches: FR-474
 Diagnosis: read from the code, not reproduced: `_assumptions` keeps every section 12 row whose status is not `confirmed`, so a `corrected` row is listed under the heading `Open assumptions`. The authoring-prds skill (sign-off step) treats `corrected`, like `confirmed`, as the owner's settled answer to an assumption, and prd-format.md makes only `open` block approval. The heading's name says the part lists open assumptions.
-Resolution: open
+Resolution: open, intended: Open assumptions lists only the section 12 rows whose status is `open` or `awaiting <who>` (AC-474.3).
 Recurrence of: -
 
 ### E-162 A summaries file holding JSON null renders with no refusal
@@ -2098,5 +2098,29 @@ Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prd_publi
 Classification: unclassified
 Touches: FR-468
 Diagnosis: read from the code, not reproduced: prd_publish.py passes the parsed document to `render_page`. There, `None` stands for "no --summaries", so a file holding `null` skips `summary_problems` and writes a page with no summary box, exit 0. Every other document that is not an object (`[]`, a string, a number) is refused with `summaries: must be an object with version and areas` (publish.py:148, and the unit test test_summary_malformed pins `[]`). The skill's step 4 reads a bad summaries file as exit 1.
-Resolution: open
+Resolution: open, intended: a summaries file holding JSON null is refused with the same line as one holding [] or a string (AC-468.9).
+Recurrence of: -
+
+### E-163 A summaries document with no areas key renders with no refusal
+Detected: 2026-12-08, confirmation of FR-468
+Classification: unclassified
+Touches: FR-468
+Diagnosis: read from the code, not reproduced: summary_problems reads a missing `areas` as an empty object (prdlint/publish.py:148), so a document holding only `version` passes and the page holds no summary box, exit 0; the refusal line says a summaries document must be an object with version and areas, and the owner answered Q-79 on 2026-12-08 that such a document be refused with that line.
+Resolution: open, intended: a summaries document that has no areas key is refused with `refused: summaries: must be an object with version and areas` (AC-468.10).
+Recurrence of: -
+
+### E-164 The requirement to test matrix lists user journeys as rows with no tests
+Detected: 2026-12-08, confirmation of FR-479
+Classification: unclassified
+Touches: FR-479
+Diagnosis: read from the code, not reproduced: the page's matrix takes every requirement block, UJ blocks included (prdlint/publish.py:332), so each UJ block shows as a `no tests` row, though the PRD grammar gives a UJ block no tests; the owner answered Q-81 on 2026-12-08 that UJ rows be left out of the page's matrix.
+Resolution: open, intended: the page's requirement to test matrix holds the FR and NFR blocks only, no UJ row (AC-479.1).
+Recurrence of: -
+
+### E-165 The page header names HEAD's commit when the PRD folder has uncommitted changes
+Detected: 2026-12-08, confirmation of FR-471
+Classification: unclassified
+Touches: FR-471
+Diagnosis: read from the code, not reproduced: the header's Commit is `git rev-parse --short HEAD` alone (prdlint/publish.py:245), so a page rendered from a PRD folder with uncommitted edits names a commit that does not hold the text shown; the owner answered Q-82 on 2026-12-08 that the page say so.
+Resolution: open, intended: when a file under the PRD folder differs from HEAD, the header's Commit is the short hash followed by `(uncommitted changes)` on an English page (AC-471.4).
 Recurrence of: -

@@ -350,6 +350,44 @@ T-468.8:
     errors: []
     leaks: none
 
+T-468.9:
+  ac: AC-468.9
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-162
+  symptom: "the run exits 0 and writes <tmp>/page.html"
+  input:
+    setup: [S0, "write <tmp>/s.json as `null`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: summaries: must be an object with version and areas\n"}
+    effects:
+      - "<tmp>/page.html does not exist"
+    errors: []
+    leaks: none
+
+T-468.10:
+  ac: AC-468.10
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-163
+  symptom: "the run exits 0 and writes <tmp>/page.html"
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\"}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: summaries: must be an object with version and areas\n"}
+    effects:
+      - "<tmp>/page.html does not exist"
+    errors: []
+    leaks: none
+
 T-469.1:
   ac: AC-469.1
   level: integration
@@ -537,6 +575,26 @@ T-471.3:
     effects:
       - "HEAD of <tmp>/page.html holds `<dt>Commit</dt><dd>H</dd>`, H in place"
       - "HEAD of <tmp>/e.html holds `<dt>Commit</dt><dd>no commit</dd>`"
+    errors: []
+    leaks: none
+
+T-471.4:
+  ac: AC-471.4
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-165
+  symptom: "HEAD holds `<dt>Commit</dt><dd>H</dd>`, the hash with nothing after it"
+  input:
+    setup: [S0, G, "ERR2:<P>"]
+    command: RENDER
+    note: "H = the stdout of `git -C <tmp> rev-parse --short HEAD`, stripped, read after G; ERR2 then changes the committed <P>/errors.md"
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n"}
+    effects:
+      - "HEAD holds `<dt>Commit</dt><dd>H (uncommitted changes)</dd>`, H in place"
     errors: []
     leaks: none
 
@@ -778,6 +836,44 @@ T-474.5:
     errors: []
     leaks: none
 
+T-474.6:
+  ac: AC-474.6
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-158
+  symptom: "the User journeys paragraph ends at `by id →`, without `2. API returns it`"
+  input:
+    setup: [S0, "in <P>/features/api.md replace \"Flow: 1. Rep asks for an order by id → 2. API\" with \"Flow: 1. Rep asks for an order by id →\\n  2. API\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds `<small class=\"none\"> since 1.0.0</small></h3><p>1. Rep asks for an order by id → 2. API returns it, or ORDER_NOT_FOUND.</p>`"
+    errors: []
+    leaks: none
+
+T-474.7:
+  ac: AC-474.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-161
+  symptom: "BU holds `<td>A-02</td>`"
+  input:
+    setup: [S0, "in <P>/prd.md replace \"| A-01 | Reps see only their own orders | confirmed |\" with \"| A-01 | Reps see only their own orders | confirmed |\\n| A-02 | Admins work weekdays | corrected |\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds \"<h2>Open assumptions</h2>\\n<p class=\\\"none\\\">None.</p>\", and no `<td>A-02</td>`"
+    errors: []
+    leaks: none
+
 T-475.1:
   ac: AC-475.1
   level: integration
@@ -1003,7 +1099,26 @@ T-479.1:
     note: "the fixture's testing.md gives `Test roots: tests/`, read from the repository root <tmp>"
   expect:
     output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
-    effects: ["TE holds `<table><thead><tr><th>Requirement</th><th>Status</th><th>Test</th><th>Level</th><th>Gate</th><th>In code</th></tr></thead><tbody><tr><td>UJ-01</td><td><span class=\"chip chip-live\">live</span></td><td>no tests</td><td></td><td></td><td></td></tr><tr><td>FR-002</td><td><span class=\"chip chip-live\">live</span></td><td>T-002.1</td><td>integration</td><td>build</td><td>cited</td></tr><tr><td>FR-002</td><td><span class=\"chip chip-live\">live</span></td><td>T-002.2</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-003</td><td><span class=\"chip chip-live\">live</span></td><td>T-003.1</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-003</td><td><span class=\"chip chip-live\">live</span></td><td>T-003.2</td><td>bench</td><td>-</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.1</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.2</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.3</td><td>unit</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.4</td><td>acceptance</td><td>deploy</td><td>missing</td></tr><tr><td>NFR-004</td><td><span class=\"chip chip-live\">live</span></td><td>T-004.1</td><td>system</td><td>deploy</td><td>missing</td></tr><tr><td>NFR-004</td><td><span class=\"chip chip-live\">live</span></td><td>T-004.2</td><td>smoke</td><td>deploy</td><td>missing</td></tr></tbody></table>`"]
+    effects: ["TE holds `<table><thead><tr><th>Requirement</th><th>Status</th><th>Test</th><th>Level</th><th>Gate</th><th>In code</th></tr></thead><tbody>` and, after it, `<tr><td>FR-002</td><td><span class=\"chip chip-live\">live</span></td><td>T-002.1</td><td>integration</td><td>build</td><td>cited</td></tr><tr><td>FR-002</td><td><span class=\"chip chip-live\">live</span></td><td>T-002.2</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-003</td><td><span class=\"chip chip-live\">live</span></td><td>T-003.1</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-003</td><td><span class=\"chip chip-live\">live</span></td><td>T-003.2</td><td>bench</td><td>-</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.1</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.2</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.3</td><td>unit</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.4</td><td>acceptance</td><td>deploy</td><td>missing</td></tr><tr><td>NFR-004</td><td><span class=\"chip chip-live\">live</span></td><td>T-004.1</td><td>system</td><td>deploy</td><td>missing</td></tr><tr><td>NFR-004</td><td><span class=\"chip chip-live\">live</span></td><td>T-004.2</td><td>smoke</td><td>deploy</td><td>missing</td></tr></tbody></table>`"]
+    errors: []
+    leaks: none
+
+T-479.2:
+  ac: AC-479.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-164
+  symptom: "the matrix has a row `UJ-01` with `no tests`"
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds `<th>In code</th></tr></thead><tbody><tr><td>FR-002</td>` and no `<td>UJ-01</td>`"
     errors: []
     leaks: none
 
@@ -1061,6 +1176,25 @@ T-481.2:
     errors: []
     leaks: none
 
+T-481.3:
+  ac: AC-481.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-159
+  symptom: "the E-002 entry holds no `<dt>Explanation</dt>`"
+  input:
+    setup: [S0, "append to <P>/errors.md \"\n### E-002 Lookup is slow\nDetected: 2026-11-01, manual\nClassification: environment\nReopened: 2026-11-03, \\\"it came back\\\"; was Confirmed: 2026-11-02, \\\"yes\\\"\nTouches: FR-002\nURL: https://example.com/issues/2\nExplanation: the database cache was cold after a restart\nDiagnosis: the cache is cold\nResolution: open\nRecurrence of: -\n\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds `<div class=\"entry\" id=\"E-002\"><h3>E-002 Lookup is slow</h3>` and then, in order, `<dt>Classification</dt><dd>environment</dd>`, `<dt>Reopened</dt><dd>2026-11-03, &quot;it came back&quot;; was Confirmed: 2026-11-02, &quot;yes&quot;</dd>`, `<dt>Touches</dt><dd>FR-002</dd>`, `<dt>URL</dt><dd>https://example.com/issues/2</dd>`, `<dt>Explanation</dt><dd>the database cache was cold after a restart</dd>`, `<dt>Diagnosis</dt><dd>the cache is cold</dd>` and `</dl></div>`"
+    errors: []
+    leaks: none
+
 T-482.1:
   ac: AC-482.1
   level: integration
@@ -1097,6 +1231,25 @@ T-482.2:
   expect:
     output: {exit: 0, stdout: "wrote <tmp>/page.html\n"}
     effects: ["the values of `<svg id=\"…\"` in PAGE, in order, are exactly diagram-1 and diagram-4; OV holds diagram-1 and TE holds diagram-4"]
+    errors: []
+    leaks: none
+
+T-482.3:
+  ac: AC-482.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-160
+  symptom: "OV holds `<details><summary>Diagram source</summary>`"
+  input:
+    setup: [S0, "in <P>/prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: es\""]
+    command: LAUNCH render P --out <tmp>/page.html
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: ""}
+    effects:
+      - "OV and TE each hold `</svg></figure>`, a line break, `<details><summary>`, a text S and `</summary>`, where S is not `Diagram source` and is the value, in the `labels` of <repo>/prd-toolkit/references/languages/es.yaml, of the key whose value in the `labels` of <repo>/prd-toolkit/references/languages/en.yaml is `Diagram source`"
     errors: []
     leaks: none
 
