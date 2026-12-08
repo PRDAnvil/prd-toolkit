@@ -5,8 +5,9 @@
 #   with no shell, and has its stdout and stderr captured as bytes. Before any setup the test checks that
 #   `git -C <tmp> rev-parse --git-dir` exits other than 0, and ends as an error, not a failure, when it exits 0.
 #   PUBLISH = python <repo>/prd-toolkit/scripts/prd_publish.py, `python` the test's own interpreter (sys.executable),
-#   which has prd-toolkit/pyproject.toml's packages and not the diagram renderer: the test ends as an error when
-#   `python -c "import mermaidx"` exits 0. So a PUBLISH run shows every mermaid fence as source.
+#   which has prd-toolkit/pyproject.toml's packages and not the diagram renderer: a test that runs PUBLISH checks,
+#   before any setup, that `python -c "import mermaidx"` exits other than 0, and ends as an error when it exits 0. So
+#   a PUBLISH run shows every mermaid fence as source. A test that runs only LAUNCH makes no such check.
 #   LAUNCH = <repo>/prd-toolkit/scripts/prd publish, the plugin's launcher, which runs prd_publish.py in a uv
 #   environment of requirements-publish.txt, the renderer mermaidx included (FR-366); it needs uv on PATH, and the
 #   package index on a first run (testing.md, Tools on the runner).
