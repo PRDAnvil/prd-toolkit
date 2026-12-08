@@ -18,6 +18,7 @@
 #   `<section class="panel" id="overview">\n`, `<section class="panel" id="business">\n` or
 #   `<section class="panel" id="technical">\n` and the first `\n</section>` after it. BODY = PAGE's text after its first
 #   `</style>`. "X holds a, b, … in order" means each string is found in X, starting after the end of the one before.
+#   A case whose input is a CHECK call (`input.call`) uses no <tmp> and makes neither check above.
 #   A case that reads files (`input.read`) runs no command, has no setup and makes neither check above; its `expect.output.lines` is the first text it names split
 #   with str.splitlines(), and its `expect.output.sorted_dependencies` is the second text's TOML `dependencies` list,
 #   each item kept as written, sorted with Python's sorted() (by the item's whole text, case-sensitive).
@@ -1322,7 +1323,7 @@ T-482.3:
   expect:
     output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: ""}
     effects:
-      - "OV and TE each hold `</svg></figure>`, a line break, `<details><summary>`, a text S and `</summary>`, where S is not `Diagram source` and is the value, in the `labels` of <repo>/prd-toolkit/references/languages/es.yaml, of the key whose value in the `labels` of <repo>/prd-toolkit/references/languages/en.yaml is `Diagram source`; each file is YAML whose top-level key `labels` maps label keys to texts, and a count other than one of en.yaml keys with that value fails the test"
+      - "OV and TE each hold `</svg></figure>`, a line break, `<details><summary>`, a text S as Python's html.escape(S) writes it and `</summary>`, where S is not `Diagram source` and is the value, in the `labels` of <repo>/prd-toolkit/references/languages/es.yaml, of the key whose value in the `labels` of <repo>/prd-toolkit/references/languages/en.yaml is `Diagram source`; each file is YAML whose top-level key `labels` maps label keys to texts, and a count other than one of en.yaml keys with that value fails the test"
     errors: []
     leaks: none
 
