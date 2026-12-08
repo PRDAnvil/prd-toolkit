@@ -147,14 +147,14 @@ Acceptance (EARS):
 - AC-497.4 If a pack other than the toolkit's own `service` pack (the folder `service` of the toolkit's own packs
   folder, loaded under the source `prd-toolkit`) declares a contract type whose `validator` is `built-in`,
   the manifest loader shall refuse the manifest, after the toolkit checks, with
-  `pack <folder name>: only the service pack may use validator built-in`.
+  `pack <folder name>: only the toolkit's own service pack may use validator built-in`.
 - AC-497.5 If this toolkit's version (AC-497.3) is not of the form `X.Y.Z` (digits only), the manifest loader shall
   refuse a manifest whose `toolkit` is well formed with
   `pack <folder name> cannot check toolkit <toolkit>: this toolkit's version '<version>' (<file>) is not X.Y.Z`,
   `<version>` as read and `<file>` the absolute, resolved path of the `plugin.json` or `VERSION` file it was read
   from, and shall not report the pack's `toolkit` as malformed.
 Errors: -
-Edge cases: the built-in packs declare `>=0.8.0,<0.9`, and the toolkit stays below 0.9 while they do (CLAUDE.md, Versions) → AC-497.2; `==0.8` equals 0.8.0 → AC-497.2; `~=`, wildcards and a trailing comma are refused: that subset, not PEP 440, is the contract, the owner's answer to Q-89 (2026-12-08) → AC-497.1; a VERSION file or plugin.json that holds a version not of the form `X.Y.Z` is named as the fault, the owner's answer to E-172 (2026-12-08) → AC-497.5; a plugin's pack in a folder named `service` may not use `built-in`, the owner's answer to Q-88 (2026-12-08) → AC-497.4
+Edge cases: the built-in packs declare `>=0.8.0,<0.9`, and the toolkit stays below 0.9 while they do (CLAUDE.md, Versions) → AC-497.2; `==0.8` equals 0.8.0 → AC-497.2; `~=`, wildcards and a trailing comma are refused: that subset, not PEP 440, is the contract, the owner's answer to Q-89 (2026-12-08) → AC-497.1; a VERSION file or plugin.json that holds a version not of the form `X.Y.Z` is named as the fault, the owner's answer to E-172 (2026-12-08) → AC-497.5; a plugin's pack in a folder named `service` may not use `built-in`, the owner's answer to Q-88 (2026-12-08), and the refusal names the toolkit's own service pack, the owner's wording (2026-12-08) → AC-497.4
 Tests: T-497.1 [integration], T-497.2 [integration], T-497.3 [integration], T-497.4 [integration], T-497.5 [integration], T-497.6 [integration], T-497.7 [integration], T-497.8 [integration]  (test-cases/packs.yaml)
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); `.prd-toolkit/VERSION`; FR-494
 

@@ -960,7 +960,7 @@ T-497.6:
     output:
       exit: 0
       stderr: |
-        prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the service pack may use validator built-in
+        prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
         prd_lint: skipped <tmp>/plug/prd-packs/z2: pack z2 needs toolkit >=0.9; this is TV
       stdout_lacks: ["(demo@example)"]
     effects: []
@@ -990,7 +990,7 @@ T-497.7:
     output:
       exit: 0
       stderr: |
-        prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
+        prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the toolkit's own service pack may use validator built-in
       stdout_lacks: ["(demo@example)"]
     effects: []
     errors: []
