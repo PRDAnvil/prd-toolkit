@@ -606,6 +606,34 @@ T-495.9:
     errors: []
     leaks: none
 
+T-495.10:
+  ac: AC-495.10
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      k3: |
+        pack: k3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: "python3 ${PACK}/check.py"}]
+        target-kinds: {1: notes}
+    command: python LINT --list-packs
+    note: notes is a contract type of k3; the fault is the kind 1, a YAML number
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/k3: pack k3: pack.yaml: target-kinds: 1 must be a string
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
 T-496.1:
   ac: AC-496.1
   level: integration
@@ -936,6 +964,56 @@ T-497.6:
     errors: []
     leaks: none
 
+T-497.7:
+  ac: AC-497.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      service: |
+        pack: service
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: built-in}]
+    command: python LINT --list-packs
+    note: a plugin's pack in a folder named service is not the toolkit's own service pack
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.8:
+  ac: AC-497.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  input:
+    setup: [K0, KV, KF]
+    files:
+      .prd-toolkit/VERSION: "0.8.35-dev\n"
+    env: {PRD_PLUGINS_FILE: "the absolute path of fixture lint-cli/plugins_none"}
+    command: python VLINT --list-packs
+    note: the vendored service pack's toolkit range is well formed; the fault is the VERSION file's text
+  expect:
+    output:
+      exit: 0
+      stderr_has: ["prd_lint: skipped <rtmp>/.prd-toolkit/packs/service: pack service cannot check toolkit >=0.8.0,<0.9: this toolkit's version '0.8.35-dev' (<rtmp>/.prd-toolkit/VERSION) is not X.Y.Z"]
+      stdout_lacks: ["service 1.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
 T-498.1:
   ac: AC-498.1
   level: integration
@@ -1097,6 +1175,31 @@ T-498.7:
     output:
       exit: 1
       stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack document 1.0.0 (prd-toolkit) not found; looked in: <rtmp>/.prd-toolkit/packs/document/"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.8:
+  ac: AC-498.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0
+        toolkit: ">=0.8.0,<0.9"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: leaf's version is the YAML number 1.0, not a string
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack leaf 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/leaf/ (no version)"]
     effects: []
     errors: []
     leaks: none
@@ -1406,6 +1509,49 @@ T-500.8:
     output:
       exit: 1
       stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack leaf: pack.yaml: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.9:
+  ac: AC-500.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, E]
+    edits:
+      - "S1 - Pack: service 1.0.0 (prd-toolkit)"
+      - "TG import.md Target: pack service 1.0.0 (demo@example)"
+    command: python LINT docs/prd/orders
+    note: the plugin demo@example ships no service pack, so a resolution of the second entry would also be reported
+  expect:
+    output:
+      exit: 1
+      lines_with:
+        "pack-resolves": ["docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.10:
+  ac: AC-500.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KV, KF]
+    files:
+      .prd-toolkit/packs/service/pack.yaml: delete
+    command: python VLINT docs/prd/orders
+    note: the fixture names no pack; the vendored service folder is left with no pack.yaml
+  expect:
+    output:
+      lines_with: {"pack-resolves": []}
     effects: []
     errors: []
     leaks: none
@@ -1788,6 +1934,60 @@ T-505.5:
     errors: []
     leaks: none
 
+T-505.6:
+  ac: AC-505.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [Rep]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: UJ-01's title, Rep looks up an order, is at features/api.md line 3
+  expect:
+    output:
+      lines_with:
+        "platform-word":
+          - "docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/api.md:28: warn: platform-word: AC-003.2 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.7:
+  ac: AC-505.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [getOrder]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-004.1 names it outside one
+  expect:
+    output:
+      lines_with:
+        "platform-word": ["docs/prd/orders/nfr.md:6: warn: platform-word: AC-004.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"]
+    effects: []
+    errors: []
+    leaks: none
+
 T-506.1:
   ac: AC-506.1
   level: integration
@@ -2034,6 +2234,67 @@ T-506.8:
     errors: []
     leaks: none
 
+T-506.9:
+  ac: AC-506.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+    note: the table has no vague key; the ac-ears line shows the table is the one applied
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:8: ac-ears: AC-001.1 must start with Quand, Lorsque or 'Le <chose> doit'"]
+      lines_with: {": vague-word: ": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.10:
+  ac: AC-506.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "LG fr"
+      - "line 8 of features/import.md becomes `- AC-001.1 Le importeur doit insérer la ligne`"
+    command: python LINT docs/prd/orders
+    note: the table has no openers; AC-001.1 matches its ubiquitous pattern, AC-001.2 starts with When
+  expect:
+    output:
+      exit: 1
+      stdout_starts: ["docs/prd/orders/features/import.md:10: ac-ears: AC-001.2 "]
+      lines_with: {"import.md:8: ac-ears: ": []}
+    effects: []
+    errors: []
+    leaks: none
+
 T-507.1:
   ac: AC-507.1
   level: integration
@@ -2180,6 +2441,34 @@ T-507.6:
     output:
       exit: 1
       stdout_has: ["docs/prd/orders/prd.md:8: language-table: language table <rtmp>/.prd-toolkit/languages/en.yaml: not found"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.7:
+  ac: AC-507.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: de\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name"]
+      lines_with: {": ac-ears: ": [], ": vague-word: ": []}
     effects: []
     errors: []
     leaks: none

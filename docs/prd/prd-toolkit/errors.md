@@ -2175,23 +2175,23 @@ Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/pac
 Classification: unclassified
 Touches: FR-498
 Diagnosis: read from the code, not reproduced. When a toolkit or plugin folder holds a `pack.yaml` whose `version` does not read as a string (a YAML number such as 1.0, or no `version` key), `_peek_version` returns None. The not-found message then lists that place as `<folder>/ (holds None)`, putting Python's None into user text. The sibling branch for the vendored copy (packs.py:304) handles the same condition by writing `(no version)`. The two branches report one condition in two ways, and only one of them is meant for a reader.
-Resolution: open
+Resolution: open, intended: A place whose `pack.yaml` version does not read is listed as `(no version)`, as the vendored branch already does.
 Recurrence of: -
 
 ### E-169 A language table with no vague words makes vague-word flag every AC that holds no digit
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:46 @06707c1e)
 Classification: unclassified
-Touches: FR-506, FR-028
+Touches: FR-506
 Diagnosis: read from the code, not reproduced. `_build` defaults a missing `vague` key to an empty list (`data.get("vague") or []`). It joins the list into `words` and compiles `\b(<words>)\b`. With an empty list the pattern is `\b()\b`, which matches the empty string at any word boundary. So `vague-word` (structure.py:333) finds a match in every AC and NFR line with a word character and no digit, and reports `'' with no measurable number on the line`. The default of an empty list implies a table with no vague words. prd-format.md says vague-word rejects "a word of the vague list", and an empty list holds none. A pack's language table that leaves `vague` out would hit this.
-Resolution: open
+Resolution: open, intended: A language table with no vague words reports no vague-word finding.
 Recurrence of: -
 
 ### E-170 A language table with no EARS openers lets ac-ears accept any AC that starts with a word character
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:38 @06707c1e)
 Classification: unclassified
-Touches: FR-506, FR-130
+Touches: FR-506
 Diagnosis: read from the code, not reproduced. `Table.opener()` builds `^(?:<openers joined by |>)\b`. A table with no `openers`, which `_build` allows by defaulting to an empty list, gives `^(?:)\b`. That pattern matches at the start of any text whose first character is a letter, digit or underscore. So `ac-ears` (ids.py:255) treats almost every AC as starting with an opener and never enforces the ubiquitous form. prd-format.md ("Language tables") says ac-ears accepts an AC "that starts with one of `openers` or matches `ubiquitous`". With no openers, no AC can start with one.
-Resolution: open
+Resolution: open, intended: With no openers, ac-ears accepts an AC only when it matches the table's ubiquitous pattern.
 Recurrence of: -
 
 ### E-171 A target-kinds entry whose kind is not a string is refused as naming no contract type
@@ -2199,7 +2199,7 @@ Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/pac
 Classification: unclassified
 Touches: FR-495
 Diagnosis: read from the code, not reproduced. One condition at packs.py:231 refuses an entry whose kind is not a string or whose value is not a declared type: `not isinstance(kind, str) or ctype not in types`. Both cases get one message: `target-kinds: <kind> maps to <value>, not a contract type of this pack`. For `target-kinds: {1: notes}` with `notes` declared, the message says `notes` is not a contract type of the pack when it is. The fault, a kind that is not a string, goes unnamed. Every other refusal of the loader names the fault it found.
-Resolution: open
+Resolution: open, intended: A target-kinds kind that is not a string is refused as `target-kinds: <kind> must be a string`.
 Recurrence of: -
 
 ### E-172 A toolkit version that is not X.Y.Z is reported as a fault in every pack's toolkit range
@@ -2207,5 +2207,5 @@ Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/pac
 Classification: unclassified
 Touches: FR-497
 Diagnosis: read from the code, not reproduced. `in_range` raises ValueError for both a malformed version and a malformed range (packs.py:144 and 151). `load_manifest` catches either one as `fits = None` (packs.py:265). It then refuses the pack with `toolkit must be a version range such as >=0.8.0,<0.9: …`. So a `.prd-toolkit/VERSION` or `plugin.json` version that is not X.Y.Z (such as `0.8.35-dev`) makes every pack, well-formed ranges included, report that its own `toolkit` key is malformed. The message names the wrong file. The docstring of `toolkit_version` gives `0.0.0` as the fallback only for a version that does not read, not for one that reads malformed.
-Resolution: open
+Resolution: open, intended: When this toolkit's own version is not X.Y.Z, the refusal names that version and its file, not the pack's toolkit range.
 Recurrence of: -
