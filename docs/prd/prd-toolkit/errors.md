@@ -2131,6 +2131,7 @@ Recurrence of: -
 ### E-166 The toolkit page test fails on the text ` src=` that the publish requirements quote
 Detected: 2026-12-08, failing test tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
 Classification: code bug
+Confirmed: 2026-12-08, "Confirm the class (form)"
 Touches: FR-470
 Evidence: Unit Levels harness narrowed to the file, on a6a2e2a3 (branch prd/adopt-publish, after the publish area's extract):
     uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py
