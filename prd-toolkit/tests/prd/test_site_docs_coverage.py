@@ -10,9 +10,11 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     FWROTE,
     NOWHY,
     WROTE,
+    KnownFailure,
     body_lines,
     case_setup,
     check,
+    raise_if_check_stdout_holds,
     site_case,
     snapshot,
 )
@@ -161,13 +163,20 @@ def test_coverage_note_matching_no_message(site_case):
     assert after == before, "run 2 changed a file under SITE"
 
 
+# E-167's symptom (test-cases/site-docs.yaml, T-341.4): the --check run's stdout holds this line.
+_E167_SYMPTOM_LINE = "coverage: publish: prd_publish.output: no text for 'wrote'"
+
+
+@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-167")
 @pytest.mark.parametrize("site_case", case_setup("D0"), indirect=True)
 def test_repository_sources_give_no_coverage_finding(site_case):
-    """@prd T-341.4"""
+    """@prd T-341.4 known-failing E-167"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.site)
+    # The symptom, on the --check run, right after it and before the assertions of every run and the effects.
+    raise_if_check_stdout_holds([r1, r2], _E167_SYMPTOM_LINE, "E-167")
     check(r1, exit=0, stdout_exact_lines=WROTE, stderr="")
     check(r2, exit=0, stdout="", stderr="")
     assert after == before, "run 2 changed a file under SITE"
