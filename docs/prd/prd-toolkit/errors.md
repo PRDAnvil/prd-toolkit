@@ -2146,3 +2146,25 @@ Explanation: I ran the unit test that publishes the toolkit's own PRD as a page 
 Diagnosis: Code no adopted area covers: `prd-toolkit/tests/test_publish.py` and `tests/test_diagrams.py` are under no Boundary of adoption.md (publish covers scripts and templates only). Run on a6a2e2a3: `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` expected a pass and printed `FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` / `1 failed, 105 passed in 4.63s`, at `assert " src=" not in page` (tests/test_publish.py:49); the full unit Levels command printed the same failure. Root cause: `assert_loads_nothing` checks the literal ` src=` against the whole page, while its own account, the checks beside it, scopes `url(` to the stylesheet and `@import` to every `<style>` block (E-148). Since d1a5162b the toolkit PRD holds `no ` + "`" + ` src=` + "`" in AC-470.1 (features/publish.md:123), which the page shows as `<code> src=</code>`; AC-470.2 says `When PRD text holds raw HTML ... the page shall show it as text, HTML escaped`. Fix: the test checks for a src attribute inside tags only; and AC-470.1 is reworded, before its approval, to forbid a src attribute in the page markup rather than the text ` src=` anywhere.
 Resolution: fixed in fdf8af44af8a5a26a24766141f3c9911f65e9dde, red run prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real [unit]
 Recurrence of: E-148
+
+### E-167 site_docs.py --check reports no help-catalogue entry for the prd_publish contract items
+Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
+Classification: unclassified
+Touches: FR-315, FR-341, FR-342
+Evidence: ci-local test-integration on 87a9609b (prd/adopt-publish, after the publish area's adoption):
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  4 failed, 2149 passed, 31 xfailed in 711.35s (0:11:51)
+  ci-local: test-integration fail
+  site_docs.py --check stdout in each:
+  coverage: publish: prd_publish.output: no text for 'wrote'
+  coverage: publish: prd_publish.output: no text for 'usage'
+  (the same line for 'not_a_prd', 'unmigrated', 'internal_error', 'refused_out', 'cannot_read',
+  'refused_summaries', 'cannot_write', 'diagram_note', 'diagram_reasons', 'check_svg_reasons')
+  coverage: prd_publish.arguments: covered by no entry
+  coverage: prd_publish.encoding: covered by no entry
+Diagnosis: -
+Resolution: -
+Recurrence of: -
