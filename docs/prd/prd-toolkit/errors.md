@@ -2149,7 +2149,7 @@ Recurrence of: E-148
 
 ### E-167 site_docs.py --check reports no help-catalogue entry for the prd_publish contract items
 Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
-Classification: unclassified
+Classification: code bug
 Touches: FR-315, FR-341, FR-342
 Evidence: ci-local test-integration on 87a9609b (prd/adopt-publish, after the publish area's adoption):
   FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
@@ -2165,6 +2165,7 @@ Evidence: ci-local test-integration on 87a9609b (prd/adopt-publish, after the pu
   'refused_summaries', 'cannot_write', 'diagram_note', 'diagram_reasons', 'check_svg_reasons')
   coverage: prd_publish.arguments: covered by no entry
   coverage: prd_publish.encoding: covered by no entry
-Diagnosis: -
+Explanation: I ran the toolkit's three site-docs test files after the publish area was written into the PRD. Four tests failed: the docs-site check printed fourteen coverage lines, one for each of the twelve new publish output messages the help text says nothing about, and one each for the new publish arguments and encoding items, which no help entry covers. The PRD says the repository's own sources give no such finding, so that adding a command item without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-144 had for links, now for publish.
+Diagnosis: reproduced at ef3a9e2: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with twelve `coverage: publish: prd_publish.output: no text for '<key>'` lines (wrote, usage, not_a_prd, unmigrated, internal_error, refused_out, cannot_read, refused_summaries, cannot_write, diagram_note, diagram_reasons, check_svg_reasons), `coverage: prd_publish.arguments: covered by no entry` and `coverage: prd_publish.encoding: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the publish extraction (d1a5162b) gave contracts/cli.yaml's `prd_publish` item the `arguments` and `encoding` keys and eleven new `output` keys beside `missing_package`; the help catalogue's `publish` entry (prd-toolkit/references/help/commands.yaml) covers only `prd_publish.invocation`, `prd_publish.output` and `prd_publish.exit_codes`, and its `outputs` mapping holds only `missing_package`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: -
-Recurrence of: -
+Recurrence of: E-144
