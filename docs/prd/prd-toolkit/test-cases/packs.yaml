@@ -941,6 +941,8 @@ T-497.6:
   environment: local
   identity: none
   preconditions: []
+  known-failing: E-178
+  symptom: "a stderr line contains `pack z1: only the service pack may use validator built-in`"
   input:
     setup: [KP, KW]
     packs:

@@ -2279,3 +2279,17 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
+Detected: 2026-12-09, failing test T-497.6 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-497
+Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the uncommitted packs tests):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_ -rA: 1 failed, 74 passed, 10 xfailed
+      T-497.6: fail: stderr line 1 was
+        prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the service pack may use validator built-in
+      AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
+    The owner's wording for AC-497.4 (2026-12-08): the refusal names the toolkit's own service pack.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
