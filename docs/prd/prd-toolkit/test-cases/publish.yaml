@@ -24,7 +24,8 @@
 #   each item kept as written, sorted with Python's sorted() (by the item's whole text, case-sensitive).
 #   "X holds exactly once a, b, …" means the strings joined with nothing between them (a line break being `\n`) are
 #   found in X exactly once. "X holds a, a line break and b" (any list that names a line break among its strings)
-#   means the strings joined with nothing between them are found in X. "X holds a, b, … as text" means each string is found in X with every tag, from a `<` to
+#   means the strings joined with nothing between them are found in X; so does "a followed by b" (or "a followed by
+#   b and c"), in any list. "X holds a, b, … as text" means each string is found in X with every tag, from a `<` to
 #   the next `>`, removed, so in no tag and no attribute.
 #   NOTE = the line `prd_publish: diagram at prd.md:45 shown as source: the renderer cannot load: No module named 'mermaidx'`
 #   and a newline: line 45 of <P>/prd.md opens section 4's mermaid fence, and every PUBLISH run that renders prints it
@@ -861,8 +862,8 @@ T-474.4:
     output:
       each_run: {exit: 0}
     effects:
-      - "BU of <tmp>/page.html holds `<h2>Running in each environment</h2>` followed by a line break and `<table><thead><tr><th>Environment</th><th>PRD version</th><th>Commit</th><th>Date</th></tr></thead><tbody><tr><td>production</td><td>1.0.0</td><td>3f2c1a9</td><td>2026-11-02</td></tr></tbody></table>`"
-      - "BU of <tmp>/s.html holds `<tbody><tr><td>staging</td><td>0.9.0</td><td>1a2b3c4</td><td>2026-10-30</td></tr><tr><td>production</td><td>not deployed</td><td></td><td></td></tr></tbody>`, and that table names neither local nor ci"
+      - "BU of <tmp>/page.html holds `<h2>Running in each environment</h2>`, a line break and `<table><thead><tr><th>Environment</th><th>PRD version</th><th>Commit</th><th>Date</th></tr></thead><tbody><tr><td>production</td><td>1.0.0</td><td>3f2c1a9</td><td>2026-11-02</td></tr></tbody></table>`"
+      - "BU of <tmp>/s.html holds `<tbody><tr><td>staging</td><td>0.9.0</td><td>1a2b3c4</td><td>2026-10-30</td></tr><tr><td>production</td><td>not deployed</td><td></td><td></td></tr></tbody>`, and that table (from its `<table>` to its `</table>`) holds no `<td>local</td>` and no `<td>ci</td>`"
     errors: []
     leaks: none
 
@@ -1283,7 +1284,7 @@ T-482.1:
       - "OV holds `<h2>Architecture</h2><figure class=\"diagram\"><svg id=\"diagram-1\"`, and TE holds `<h2>Architecture</h2>`, a line break and `<figure class=\"diagram\"><svg id=\"diagram-2\"`"
       - "OV and TE each hold exactly once `</svg></figure>`, a line break, `<details><summary>Diagram source</summary><pre class=\"mermaid-source\">`, SRC4 and `</pre></details>`"
       - "PAGE holds no `pre class=\"mermaid\"` and no `<details open`"
-      - "in each SVG, from `<svg id=\"diagram-N\"` to its `</svg></figure>`, read with Python's html.parser.HTMLParser (attribute names lowercased and values decoded, as it gives them): every `id` attribute's value (the attribute named `id` alone, not one whose name only ends in `id`) is diagram-N or starts with diagram-N-; every `href` or `xlink:href` value that starts with `#` starts with `#diagram-N`; and in every attribute value and every text, each `url(` target that starts with `#`, the `#` written bare or after one `\"` or `'`, starts with `#diagram-N`"
+      - "in each SVG, from `<svg id=\"diagram-N\"` to its `</svg></figure>`, read with Python's html.parser.HTMLParser (attribute names lowercased and values decoded, as it gives them): every `id` attribute's value (the attribute named `id` alone, not one whose name only ends in `id`) is diagram-N or starts with diagram-N-; every `href` or `xlink:href` value that starts with `#` is `#diagram-N` or starts with `#diagram-N-`; and in every attribute value and every text, each `url(` target that starts with `#`, the `#` written bare or after one `\"` or `'`, and taken up to the first `)`, quote or white space, is `#diagram-N` or starts with `#diagram-N-`"
       - "the text of each drawn SVG, its tags removed, holds Importer, PostgreSQL, Geocoder and API"
       - "PAGE meets T-470.1's three effects"
     errors: []
