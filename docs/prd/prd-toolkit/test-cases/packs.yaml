@@ -1,13 +1,15 @@
 # Format: references/prd-format.md, "Test cases". One entry per T-id.
 # Conventions for every case below:
-#   <repo> is the repository root and <tmp> the test's own tmp_path, each written as an absolute path; <rtmp> is
-#   Path(<tmp>).resolve(), the form git's top level and a resolved script path print (/private/var on macOS).
+#   <repo> is the repository root, resolved (Path.resolve()), and <tmp> the test's own tmp_path, written as an
+#   absolute path and not resolved; <rtmp> is Path(<tmp>).resolve(), the form git's top level and a resolved
+#   script path print (/private/var on macOS).
 #   ORDERS = <tmp>/docs/prd/orders. "python" is the interpreter running the tests (sys.executable). A run is a
 #   subprocess with <tmp> as its working directory and the Subprocess environment (testing.md Harness) minus
 #   GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE as the case's steps set it (kept
 #   as the runner has it when no step or env sets it, since no expected value then depends on it); a
 #   run written as {env: ..., command: ...} adds that env for that run only. A command is split with shlex.split,
-#   after the names below are put in, and run with no shell.
+#   after the names below are put in, and run with no shell. <repo>, <tmp> and <rtmp> are put into every command, every
+#   env value and every text a step writes (input.plugins, input.files and input.packs), before it is run or written.
 #   LINT   = <repo>/prd-toolkit/scripts/prd_lint.py     VLINT = <tmp>/.prd-toolkit/prd_lint.py (a vendored copy)
 #   STATUS = <repo>/prd-toolkit/scripts/prd_status.py   PACK  = <repo>/prd-toolkit/scripts/prd_pack.py
 #   TV is the "version" value of <repo>/prd-toolkit/.claude-plugin/plugin.json (0.8.35 at 06707c1e).
@@ -18,7 +20,7 @@
 #       the working directory; no commit is made.
 #   KP  write <tmp>/plugins.json holding the case's input.plugins, or, when it gives none, the one line
 #       {"plugins": {"superpowers@superpowers-marketplace": [{}], "demo@example": [{"installPath": "<tmp>/plug"}]}}
-#       (<tmp> put in), and set PRD_PLUGINS_FILE to that file's absolute path for every run of the case.
+#       (<tmp> put in either way), and set PRD_PLUGINS_FILE to that file's absolute path for every run of the case.
 #   KS  set PRD_PLUGINS_FILE to the absolute path of fixture lint-cli/plugins_superpowers for every run of the case.
 #   KW  write each entry <name>: <text> of input.packs to <tmp>/plug/prd-packs/<name>/pack.yaml.
 #   KF  write each entry <path>: <text> of input.files to <tmp>/<path>; the text `bytes ff fe 00` writes those three
