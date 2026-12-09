@@ -46,7 +46,10 @@ def assert_loads_nothing(page):
     for style in re.findall(r"<style[^>]*>(.*?)</style>", page, re.S):
         assert "@import" not in style, "@import"
     assert "url(" not in page.split("</style>")[0]
-    assert " src=" not in page
+    # a src attribute loads only from a tag; in the page's text (escaped, so no tag can come from it)
+    # ` src=` is words, as the PRD's own prose quotes it.
+    for tag in re.findall(r"<[^>]*>", page):
+        assert not re.search(r"\ssrc\s*=", tag), tag
     for href in re.findall(r'href="([^"]*)"', page):
         assert href.startswith(("#", "http://", "https://", "mailto:")), href
 

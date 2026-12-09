@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 26.0.0
+version: 26.1.1
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-07
+updated: 2026-12-09
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -597,6 +597,29 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-461 | The upstream-refs lint rule | live | features/links.md | 20.5.0 |
 | FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.5.0 |
 | FR-463 | The change-sets lint rule | approved | features/links.md |  |
+| FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
+| FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
+| FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
+| FR-467 | Render stops on a summaries file it cannot read | live | features/publish.md | 26.1.0 |
+| FR-468 | Render refuses summaries that do not fit the PRD | approved | features/publish.md |  |
+| FR-469 | Render writes the page and names it | live | features/publish.md | 26.1.0 |
+| FR-470 | The page loads nothing and shows PRD text as text | live | features/publish.md | 26.1.0 |
+| FR-471 | The page header names the project, version, status, commit and date | approved | features/publish.md |  |
+| FR-472 | The page has three tabs switched without script, Overview first | live | features/publish.md | 26.1.0 |
+| FR-473 | The Overview tab shows the PRD's own facts in a fixed order | live | features/publish.md | 26.1.0 |
+| FR-474 | The Business tab | approved | features/publish.md |  |
+| FR-475 | Each requirement block shows its ID, title, status and criteria | live | features/publish.md | 26.1.0 |
+| FR-476 | A summary box sits under its area, labelled with its IDs | live | features/publish.md | 26.1.0 |
+| FR-477 | The Technical tab | live | features/publish.md | 26.1.0 |
+| FR-478 | The Technical tab indexes the contracts | live | features/publish.md | 26.1.0 |
+| FR-479 | The requirement to test matrix | approved | features/publish.md |  |
+| FR-480 | The runbook | live | features/publish.md | 26.1.0 |
+| FR-481 | The error ledger, without evidence | approved | features/publish.md |  |
+| FR-482 | A mermaid diagram is drawn as inline SVG with its source folded | approved | features/publish.md |  |
+| FR-483 | A diagram that cannot be drawn shows its source | live | features/publish.md | 26.1.0 |
+| FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
+| FR-485 | The page chrome follows the PRD's language | approved | features/publish.md |  |
+| FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
 
 ## 12. Assumptions index
 
@@ -699,3 +722,5 @@ None.
 | 24.1.0 | 2026-12-06 | briefs: the brief command line FR-353 is renumbered FR-368 (AC-368.1 to AC-368.3, T-368.1 to T-368.3), since main took FR-353 for error-replay; no behaviour changes; dry run T-368.1, T-368.2, T-368.3, 0 open questions, 0 dismissed by quote | FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-365, FR-368, AC-368.1, AC-368.2, AC-368.3, T-368.1, T-368.2, T-368.3 |
 | 25.0.0 | 2026-12-07 | briefs fixes for E-149 to E-154: an SVG is judged as the page gets it (comments removed, a quoted > kept in its value), @import, image-set() and an animated href are refused, the page carries a Content-Security-Policy, a figure needs a label, the renderer command is split before ${PACK} is filled in, and collect matches a quote against the page text; dry run T-356.8, T-357.6, T-357.7, T-357.8, T-361.7, T-362.9, T-363.6, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-368, FR-460, FR-461, FR-462, FR-463, AC-356.5, AC-357.3, AC-361.1, AC-362.7, AC-363.3, T-356.8, T-357.6, T-357.7, T-357.8, T-361.7, T-362.9, T-363.6 |
 | 26.0.0 | 2026-12-07 | briefs fixes for E-155 to E-157: an SVG that holds an HTML breakout element (p, meta, br and the rest) is refused as `html element <name>`, and every check but the reading of tags reads attribute values and text with character references decoded, so `@&#105;mport` is an import rule; dry run T-357.9, T-357.10, 0 open questions, 0 dismissed by quote | FR-357, AC-357.3, T-357.9, T-357.10 |
+| 26.1.0 | 2026-12-09 | publish area adopted (FR-464 to FR-486): suite 66 pass and 8 known-failing on open E-158 to E-165; E-094 resolved not a defect, E-166 by a red run; dry run T-474.4, T-482.1, T-473.1, T-470.3, T-485.2, 0 open questions, 0 dismissed by quote | FR-010, FR-464, FR-465, FR-466, FR-467, FR-468, FR-469, FR-470, FR-471, FR-472, FR-473, FR-474, FR-475, FR-476, FR-477, FR-478, FR-479, FR-480, FR-481, FR-482, FR-483, FR-484, FR-485, FR-486, AC-464.1, AC-464.2, AC-465.1, AC-465.2, AC-465.3, AC-466.1, AC-467.1, AC-468.1, AC-468.2, AC-468.3, AC-468.4, AC-468.5, AC-468.6, AC-468.7, AC-468.8, AC-468.9, AC-468.10, AC-469.1, AC-469.2, AC-469.3, AC-470.1, AC-470.2, AC-470.3, AC-471.1, AC-471.2, AC-471.3, AC-471.4, AC-472.1, AC-472.2, AC-473.1, AC-473.2, AC-473.3, AC-473.4, AC-473.5, AC-474.1, AC-474.2, AC-474.3, AC-474.4, AC-474.5, AC-474.6, AC-475.1, AC-475.2, AC-476.1, AC-476.2, AC-476.3, AC-476.4, AC-477.1, AC-477.2, AC-477.3, AC-478.1, AC-478.2, AC-479.1, AC-480.1, AC-481.1, AC-481.2, AC-482.1, AC-482.2, AC-483.1, AC-483.2, AC-483.3, AC-484.1, AC-484.2, AC-484.3, AC-484.4, AC-484.5, AC-484.6, AC-484.7, AC-485.1, AC-485.2, AC-486.1, T-464.1, T-464.2, T-465.1, T-465.2, T-465.3, T-466.1, T-467.1, T-468.1, T-468.2, T-468.3, T-468.4, T-468.5, T-468.6, T-468.7, T-468.8, T-468.9, T-468.10, T-469.1, T-469.2, T-469.3, T-470.1, T-470.2, T-470.3, T-471.1, T-471.2, T-471.3, T-471.4, T-472.1, T-472.2, T-473.1, T-473.2, T-473.3, T-473.4, T-473.5, T-474.1, T-474.2, T-474.3, T-474.4, T-474.5, T-474.6, T-474.7, T-475.1, T-475.2, T-476.1, T-476.2, T-476.3, T-476.4, T-477.1, T-477.2, T-477.3, T-478.1, T-478.2, T-479.1, T-479.2, T-480.1, T-481.1, T-481.2, T-481.3, T-482.1, T-482.2, T-482.3, T-483.1, T-483.2, T-483.3, T-484.1, T-484.2, T-484.3, T-484.4, T-484.5, T-484.6, T-484.7, T-485.1, T-485.2, T-486.1 |
+| 26.1.1 | 2026-12-09 | regression test for E-167; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |

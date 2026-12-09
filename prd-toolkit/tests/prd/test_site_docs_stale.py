@@ -13,6 +13,7 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     case_setup,
     check,
     is_real_dir,
+    raise_if_check_stdout_holds,
     site_case,
     snapshot,
 )
@@ -93,15 +94,21 @@ _WRITE_342_2 = {
 }
 
 
+# E-167's symptom (test-cases/site-docs.yaml, T-342.2): the --check run's stdout holds this line.
+_E167_SYMPTOM_LINE = "coverage: publish: prd_publish.output: no text for 'wrote'"
+
+
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
     """@prd T-342.2"""
+    before = snapshot(site_case.tmp)
+    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
+    after = snapshot(site_case.tmp)
+    # The symptom, on the --check run, right after it and before every assertion and the effects.
+    raise_if_check_stdout_holds([r], _E167_SYMPTOM_LINE, "E-167")
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
         f"stale {DOCS_REL}/reference/lint-rules.md",
     ]
-    before = snapshot(site_case.tmp)
-    r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    after = snapshot(site_case.tmp)
     check(r, exit=1, stderr="", stdout_exact_lines=expected)
     assert after == before, "a file under <tmp> changed"

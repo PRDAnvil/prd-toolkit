@@ -1178,7 +1178,9 @@ Recurrence of: -
 
 ### E-094 test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real failed once under the parallel unit run and passed alone
 Detected: 2026-11-26, unit harness run, 0.8.23 release tree (fix/ci-stale-standards)
-Classification: unclassified
+Classification: not a defect
+Confirmed: 2026-12-08, "Confirm the class (form)"
+Touches: FR-482, FR-483
 Evidence: Seen 2026-11-27 on branch fix/ci-stale-standards (the 0.8.23 release tree), by the unit Levels harness command:
   uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
     run 1 (before the 0.8.23 edits, at 77c0997): 4123 passed, 1 skipped
@@ -1188,8 +1190,9 @@ Evidence: Seen 2026-11-27 on branch fix/ci-stale-standards (the 0.8.23 release t
   uv run --directory prd-toolkit pytest -q "tests/test_diagrams.py::test_a_raw_quote_in_a_label_never_stops_the_publish_for_real"
     1 passed in 2.13s
   The failure's own traceback was not kept (the run's output was cut to its last lines).
-Diagnosis: not reproduced: on HEAD 7f38c23 (0.8.24), `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` printed `106 passed in 16.79s`, and the full unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` printed `4132 passed, 1 skipped in 290.34s`, the test passing in both; the one failure (run 2 of 2026-11-27) kept no traceback, so which of its two assertions failed (the publish exit and stderr, or the count of drawn diagrams) is unknown; what would reproduce it is the failure output of the next run where it fails, kept whole (the run written to a file, never cut to its tail)
-Resolution: -
+Explanation: I ran the test twice more on this branch, each run kept whole in a file: once with its file alone and once inside the full unit suite, the run where it once failed. Both times it passed: the page was written, exit 0, and every diagram was either drawn or shown as its source with a note, as the publish requirements now say (a diagram that cannot be drawn shows its source and the page is still written). With the two earlier passing runs that makes four passes against the one failure of 27 November, whose output was cut before its reason, so nothing shows what failed then. Not a code bug: no run shows the code doing something the PRD forbids. Not unclassified: a run with the test's own input shows the system doing what the PRD says. If it fails again, its whole output is recorded as a new entry that names this one as its recurrence.
+Diagnosis: not a defect: AC-483.1 says `If a mermaid fence cannot be drawn, the page shall show its source, HTML escaped, in <pre class="mermaid">, and the publish command shall print prd_publish: diagram at <file>:<line> shown as source: <reason> on stderr once per file, line and reason ... and still write the page and exit 0`. On a6a2e2a3 `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` printed `1 failed, 105 passed` with test_a_raw_quote_in_a_label_never_stops_the_publish_for_real passing (the one failure is E-166); the full unit Levels command `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` printed `2 failed, 4162 passed, 1 skipped in 453.21s` with it passing again (the failures are E-166 and the README blocks the open adoption has not yet regenerated); on 7f38c23 it passed twice too. Ruled out: the shared uv test cache being deleted under a running worker, since conftest.py pytest_sessionfinish returns early on every xdist worker and deletes environments-v2 once, on the controller; the renderer result is cached per source, so the two tabs never disagree. The 2026-11-27 failure kept no traceback.
+Resolution: not a defect: two runs on a6a2e2a3, alone and in the full unit suite, passed, the page written and each diagram drawn or shown as source, as AC-483.1 says: If a mermaid fence cannot be drawn, the page shall show its source ... and still write the page and exit 0; the one failure of 2026-11-27 kept no output
 Recurrence of: -
 
 ### E-095 The prd-status command says exit 2 means a wrong path with nothing printed, but prd status also exits 2 with output and for other causes
@@ -2060,3 +2063,110 @@ Explanation: I added an SVG holding a refresh tag, one that tells the browser to
 Diagnosis: Reproduced on d398655c by a probe in a scratch clone: a toy repo from evals/scaffolds/brief_repo.py with the line `<svg><meta http-equiv="refresh" content="0;url=https://evil.example/"></svg>` added under ## Why. `prd brief check` should report the SVG; it printed nothing and exited 0. `prd brief render --out e157.html` exited 0, and the page holds `<meta http-equiv="refresh" content="0;url=https://evil.example/">` and the Content-Security-Policy meta. Root cause: the SVG definition in features/briefs.md checks only `href`, `xlink:href` and `src` values and `url(` arguments, so a `content` holding `url=` passes; `meta` is an HTML breakout element, so the parser moves it out of the SVG, and a refresh is a navigation that `default-src` does not govern. AC-362.7 says of the policy, quoted: "so a browser loads nothing for it, from an SVG of the brief included". No AC, test case or contract refuses a `meta` element.
 Resolution: T-357.9 [integration], PRD 26.0.0, fixed in bc754743
 Recurrence of: -
+
+### E-158 The published user journey drops a Flow's continuation lines
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:286 @06707c1e)
+Classification: unclassified
+Touches: FR-474
+Diagnosis: read from the code, not reproduced: `_journeys` takes the text after `Flow:` on the one body line that starts with it, so a Flow written over several lines shows only its first step. The PRD grammar (prd-format.md, "Requirement blocks") makes an indented line a continuation of its field, and its own example Flow runs over two lines. The toolkit's own UJ-01 (features/lint-cli.md:7) spans four lines, so its page would show `1. run prd_lint.py on docs/prd/<slug>` alone.
+Resolution: open, intended: the User journeys part shows a UJ block's whole Flow in one paragraph, each continuation line joined to the line before it by one space (AC-474.6).
+Recurrence of: -
+
+### E-159 The published error ledger leaves out Explanation, URL and Reopened lines as well as Evidence
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:360 @06707c1e)
+Classification: unclassified
+Touches: FR-481
+Diagnosis: read from the code, not reproduced: `_ledger` shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only. The model reads `Explanation:`, `URL:` and `Reopened:` (model.py ErrorEntry), and none of them reaches the page. The publishing-prds skill says the ledger shows as the PRD holds it and only `Evidence:` is left out, by the renderer (SKILL.md rule 3, and its rationalization row "Only `Evidence:` is left out, by the renderer").
+Resolution: open, intended: the Error ledger shows an entry's Reopened, URL and Explanation lines like its other facts, and leaves out only Evidence (AC-481.1).
+Recurrence of: -
+
+### E-160 The diagram source summary is English whatever the PRD's language
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:24 @06707c1e)
+Classification: unclassified
+Touches: FR-482, FR-485
+Diagnosis: read from the code, not reproduced: the `<summary>` of a drawn diagram's `<details>` is the constant `DIAGRAM_SOURCE = "Diagram source"`, used at publish.py:49, not a language-table label. Every other chrome text goes through `L()`. prd-format.md says a table's `labels` are the page chrome prd_publish.py prints. Commit ddcbcf8a moved the last other hard-coded chrome text, `no commit`, into the tables so that it follows the page language. A Spanish PRD's page would show "Diagram source" under each drawn diagram.
+Resolution: open, intended: the summary of a drawn diagram's source is a language-table label, like every other piece of page chrome (AC-482.1).
+Recurrence of: -
+
+### E-161 Open assumptions on the Business tab include corrected assumptions
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:273 @06707c1e)
+Classification: unclassified
+Touches: FR-474
+Diagnosis: read from the code, not reproduced: `_assumptions` keeps every section 12 row whose status is not `confirmed`, so a `corrected` row is listed under the heading `Open assumptions`. The authoring-prds skill (sign-off step) treats `corrected`, like `confirmed`, as the owner's settled answer to an assumption, and prd-format.md makes only `open` block approval. The heading's name says the part lists open assumptions.
+Resolution: open, intended: Open assumptions lists only the section 12 rows whose status is `open` or `awaiting <who>` (AC-474.3).
+Recurrence of: -
+
+### E-162 A summaries file holding JSON null renders with no refusal
+Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prd_publish.py:58 @06707c1e)
+Classification: unclassified
+Touches: FR-468
+Diagnosis: read from the code, not reproduced: prd_publish.py passes the parsed document to `render_page`. There, `None` stands for "no --summaries", so a file holding `null` skips `summary_problems` and writes a page with no summary box, exit 0. Every other document that is not an object (`[]`, a string, a number) is refused with `summaries: must be an object with version and areas` (publish.py:148, and the unit test test_summary_malformed pins `[]`). The skill's step 4 reads a bad summaries file as exit 1.
+Resolution: open, intended: a summaries file holding JSON null is refused with the same line as one holding [] or a string (AC-468.9).
+Recurrence of: -
+
+### E-163 A summaries document with no areas key renders with no refusal
+Detected: 2026-12-08, confirmation of FR-468
+Classification: unclassified
+Touches: FR-468
+Diagnosis: read from the code, not reproduced: summary_problems reads a missing `areas` as an empty object (prdlint/publish.py:148), so a document holding only `version` passes and the page holds no summary box, exit 0; the refusal line says a summaries document must be an object with version and areas, and the owner answered Q-79 on 2026-12-08 that such a document be refused with that line.
+Resolution: open, intended: a summaries document that has no areas key is refused with `refused: summaries: must be an object with version and areas` (AC-468.10).
+Recurrence of: -
+
+### E-164 The requirement to test matrix lists user journeys as rows with no tests
+Detected: 2026-12-08, confirmation of FR-479
+Classification: unclassified
+Touches: FR-479
+Diagnosis: read from the code, not reproduced: the page's matrix takes every requirement block, UJ blocks included (prdlint/publish.py:332), so each UJ block shows as a `no tests` row, though the PRD grammar gives a UJ block no tests; the owner answered Q-81 on 2026-12-08 that UJ rows be left out of the page's matrix.
+Resolution: open, intended: the page's requirement to test matrix holds the FR and NFR blocks only, no UJ row (AC-479.1).
+Recurrence of: -
+
+### E-165 The page header names HEAD's commit when the PRD folder has uncommitted changes
+Detected: 2026-12-08, confirmation of FR-471
+Classification: unclassified
+Touches: FR-471
+Diagnosis: read from the code, not reproduced: the header's Commit is `git rev-parse --short HEAD` alone (prdlint/publish.py:245), so a page rendered from a PRD folder with uncommitted edits names a commit that does not hold the text shown; the owner answered Q-82 on 2026-12-08 that the page say so.
+Resolution: open, intended: when a file under the PRD folder differs from HEAD, the header's Commit is the short hash followed by `(uncommitted changes)` on an English page (AC-471.4).
+Recurrence of: -
+
+### E-166 The toolkit page test fails on the text ` src=` that the publish requirements quote
+Detected: 2026-12-08, failing test tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
+Classification: code bug
+Confirmed: 2026-12-08, "Confirm the class (form)"
+Touches: FR-470
+Evidence: Unit Levels harness narrowed to the file, on a6a2e2a3 (branch prd/adopt-publish, after the publish area's extract):
+    uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py
+    FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real
+    1 failed, 105 passed in 4.63s
+  The failing assertion, in assert_loads_nothing (tests/test_publish.py:49):
+    >       assert " src=" not in page
+    E       AssertionError: assert ' src=' not in '<!doctype h...>\n</html>\n'
+  The page is the toolkit's own PRD rendered by prd_publish.py; features/publish.md:123 (AC-470.1) reads
+    no `<script`, `<link`, `<img`, `<iframe`, `<object` or `<embed`, no ` src=`, no
+Explanation: I ran the unit test that publishes the toolkit's own PRD as a page and checks that the page loads nothing from outside. It fails because the page holds the text " src=". That text comes from the new publish requirement FR-470, whose first criterion lists what the page must not hold and quotes " src=" in it; the page shows those words as text, inside a code span, and text loads nothing. The page itself loads nothing, which is what FR-470 is about, and the publisher is right. The test is what is wrong: it looks for " src=" anywhere on the page, the same mistake E-148 fixed for "@import". So this is a code bug in the test, which no adopted area covers, fixed by changing the test and proving it red then green. The PRD side needs one wording fix too: FR-470's first criterion should forbid a src attribute in the page's markup, not the text " src=" anywhere, since its second criterion already says the PRD's own words show as text. Do you want that: no src attribute in the markup, the PRD free to mention it? Or must the text " src=" never appear on the page at all, even in the PRD's words? The first makes this a code bug in the test plus a wording fix to FR-470 before it is approved; the second would make it a code bug in the publisher, which would have to write that text differently.
+Diagnosis: Code no adopted area covers: `prd-toolkit/tests/test_publish.py` and `tests/test_diagrams.py` are under no Boundary of adoption.md (publish covers scripts and templates only). Run on a6a2e2a3: `uv run --directory prd-toolkit pytest -q -n auto tests/test_diagrams.py` expected a pass and printed `FAILED tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real` / `1 failed, 105 passed in 4.63s`, at `assert " src=" not in page` (tests/test_publish.py:49); the full unit Levels command printed the same failure. Root cause: `assert_loads_nothing` checks the literal ` src=` against the whole page, while its own account, the checks beside it, scopes `url(` to the stylesheet and `@import` to every `<style>` block (E-148). Since d1a5162b the toolkit PRD holds `no ` + "`" + ` src=` + "`" in AC-470.1 (features/publish.md:123), which the page shows as `<code> src=</code>`; AC-470.2 says `When PRD text holds raw HTML ... the page shall show it as text, HTML escaped`. Fix: the test checks for a src attribute inside tags only; and AC-470.1 is reworded, before its approval, to forbid a src attribute in the page markup rather than the text ` src=` anywhere.
+Resolution: fixed in fdf8af44af8a5a26a24766141f3c9911f65e9dde, red run prd-toolkit/tests/test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real [unit]
+Recurrence of: E-148
+
+### E-167 site_docs.py --check reports no help-catalogue entry for the prd_publish contract items
+Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
+Classification: code bug
+Confirmed: 2026-12-09, "Confirm the class (form)"
+Touches: FR-315, FR-341, FR-342
+Evidence: ci-local test-integration on 87a9609b (prd/adopt-publish, after the publish area's adoption):
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+  4 failed, 2149 passed, 31 xfailed in 711.35s (0:11:51)
+  ci-local: test-integration fail
+  site_docs.py --check stdout in each:
+  coverage: publish: prd_publish.output: no text for 'wrote'
+  coverage: publish: prd_publish.output: no text for 'usage'
+  (the same line for 'not_a_prd', 'unmigrated', 'internal_error', 'refused_out', 'cannot_read',
+  'refused_summaries', 'cannot_write', 'diagram_note', 'diagram_reasons', 'check_svg_reasons')
+  coverage: prd_publish.arguments: covered by no entry
+  coverage: prd_publish.encoding: covered by no entry
+Explanation: I ran the toolkit's three site-docs test files after the publish area was written into the PRD. Four tests failed: the docs-site check printed fourteen coverage lines, one for each of the twelve new publish output messages the help text says nothing about, and one each for the new publish arguments and encoding items, which no help entry covers. The PRD says the repository's own sources give no such finding, so that adding a command item without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-144 had for links, now for publish.
+Diagnosis: reproduced at ef3a9e2: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with twelve `coverage: publish: prd_publish.output: no text for '<key>'` lines (wrote, usage, not_a_prd, unmigrated, internal_error, refused_out, cannot_read, refused_summaries, cannot_write, diagram_note, diagram_reasons, check_svg_reasons), `coverage: prd_publish.arguments: covered by no entry` and `coverage: prd_publish.encoding: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the publish extraction (d1a5162b) gave contracts/cli.yaml's `prd_publish` item the `arguments` and `encoding` keys and eleven new `output` keys beside `missing_package`; the help catalogue's `publish` entry (prd-toolkit/references/help/commands.yaml) covers only `prd_publish.invocation`, `prd_publish.output` and `prd_publish.exit_codes`, and its `outputs` mapping holds only `missing_package`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
+Resolution: T-341.4 [integration], PRD 26.1.1, fixed in 0c72f360054d703037383eb4f2b27c5d140c8758
+Recurrence of: E-144

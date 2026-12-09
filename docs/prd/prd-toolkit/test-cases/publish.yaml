@@ -1,0 +1,1603 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below (testing.md Harness):
+#   <repo> is the repository root; <tmp> is the test's tmp_path resolved (Path.resolve()), written so wherever a case
+#   writes it, an expected value included. Every command runs with the cwd <tmp>, is split with shlex.split and run
+#   with no shell, and has its stdout and stderr captured as bytes. Before any setup the test checks that
+#   `git -C <tmp> rev-parse --git-dir` exits other than 0, and ends as an error, not a failure, when it exits 0.
+#   PUBLISH = python <repo>/prd-toolkit/scripts/prd_publish.py, `python` the test's own interpreter (sys.executable),
+#   which has prd-toolkit/pyproject.toml's packages and not the diagram renderer: a test that runs PUBLISH checks,
+#   before any setup, that `python -c "import mermaidx"` exits other than 0, and ends as an error when it exits 0. So
+#   a PUBLISH run shows every mermaid fence as source. A test that runs only LAUNCH makes no such check.
+#   LAUNCH = <repo>/prd-toolkit/scripts/prd publish, the plugin's launcher, which runs prd_publish.py in a uv
+#   environment of requirements-publish.txt, the renderer mermaidx included (FR-366); it needs uv on PATH, and the
+#   package index on a first run (testing.md, Tools on the runner).
+#   P = docs/prd/orders, a path from the cwd; <P> = <tmp>/docs/prd/orders, the same folder.
+#   RENDER = PUBLISH render P --out <tmp>/page.html.
+#   PAGE = the text of the page file the case's run writes, read as UTF-8 (<tmp>/page.html unless the case names
+#   another). HEAD = PAGE's text between `<header>\n` and `\n</header>`. OV, BU and TE = PAGE's text between
+#   `<section class="panel" id="overview">\n`, `<section class="panel" id="business">\n` or
+#   `<section class="panel" id="technical">\n` and the first `\n</section>` after it. BODY = PAGE's text after its first
+#   `</style>`. "X holds a, b, … in order" means each string is found in X, starting after the end of the one before.
+#   A case whose input is a CHECK call (`input.call`) uses no <tmp> and makes neither check above.
+#   A case that reads files (`input.read`) runs no command, has no setup and makes neither check above; its `expect.output.lines` is the first text it names split
+#   with str.splitlines(), and its `expect.output.sorted_dependencies` is the second text's TOML `dependencies` list,
+#   each item kept as written, sorted with Python's sorted() (by the item's whole text, case-sensitive).
+#   "X holds exactly once a, b, …" means the strings joined with nothing between them (a line break being `\n`) are
+#   found in X exactly once. "X holds a, a line break and b" (any list that names a line break among its strings)
+#   means the strings joined with nothing between them are found in X; so does "a followed by b" (or "a followed by
+#   b and c"), in any list. "X holds a, b, … as text" means each string is found in X with every tag, from a `<` to
+#   the next `>`, removed, so in no tag and no attribute.
+#   NOTE = the line `prd_publish: diagram at prd.md:45 shown as source: the renderer cannot load: No module named 'mermaidx'`
+#   and a newline: line 45 of <P>/prd.md opens section 4's mermaid fence, and every PUBLISH run that renders prints it
+#   while no step adds lines above that fence (a case whose setup does names its own line).
+#   SRC4 = the text "flowchart LR\n  Importer --&gt; DB[(PostgreSQL)]\n  Importer --&gt; Geocoder\n  API --&gt; DB\n",
+#   section 4's fence source as the page escapes it.
+#   Y600 and Y601 = the letter y repeated 600 and 601 times.
+#   SVG(x) = the text `<svg id="diagram-1" xmlns="http://www.w3.org/2000/svg"><style>#diagram-1 .edge{stroke:#333;filter:url(#diagram-1-shadow)}</style><defs><filter id="diagram-1-shadow"></filter><marker id="diagram-1-arrow"></marker></defs><path marker-end="url(#diagram-1-arrow)"></path><use href="#diagram-1-arrow"></use><text>A &amp; B</text>`,
+#   then x, then `</svg>`. CHECK(s) = prdlint.diagrams.check_svg(s), called in the test process with
+#   <repo>/prd-toolkit/scripts on sys.path (testing.md, In-process calls).
+# Steps, run in the order a case's setup lists them. A step that writes a file creates its parent folders and writes
+# UTF-8. A step that does not find the text it replaces exactly once, or whose command exits other than 0, ends the
+# test as an error, not a failure. In every quoted or backticked text of this file (a step's, a case's, and the
+# names' above, SRC4 and HEAD's markers among them), \n is a line break and \" is a plain " (no backslash is
+# written). A step that writes a file "as the line" or "as the lines" a, b, … (or "as one line") ends each line with a
+# newline, the last one included; one that writes a file "as" a backticked text writes that text and nothing after it.
+#   S0       write each entry of fixture lint-cli/orders (contracts/fixtures/lint-cli/orders.yaml) to <P>/<key>: the
+#            orders PRD, version 1.0.0, status Approved, owner Sample Owner, updated 2026-10-29, title line
+#            `# Orders service`; areas api (UJ-01, FR-002, FR-003) and import (FR-001), and nfr.md (NFR-004); no
+#            adoption.md and no links.md; E-001 resolved; section 12 row A-01 confirmed; one Deployed row, production.
+#   COPY:d   copy the folder <P> to <tmp>/d/docs/prd/orders ("folder d" below).
+#   G0:dir   git init -q in dir.
+#   G        G0:<tmp>, then `git add -A` and `git -c user.name=t -c user.email=t@example.com commit -q -m x` in <tmp>.
+#   ERR2:f   append to f/errors.md "\n### E-002 Lookup is slow\nDetected: 2026-11-01, manual\nClassification: unclassified\nResolution: open\n".
+#   ERR3:f   append to f/errors.md "\n### E-003 Import is slow\nDetected: 2026-11-01, manual\nClassification: unclassified\nResolution: open\n".
+#   LINKS:f  write f/links.md as the lines `# Links`, ``, `## Upstreams`, ``, `| Upstream | Location | Version | Commit | Needs |`,
+#            `|---|---|---|---|---|`, "| greet | `../greet` |  |  | verified |", ``, `## Consumers`, ``, `| Consumer | Location |`,
+#            `|---|---|` and "| dashboards | `git@example.com:org/bi.git#docs/prd/dashboards` |".
+#   PARTS:f  in f/prd.md replace "Personas: a sales rep" with
+#            "Principles:\n\n- **Plain.** Say it once.\n\nGetting started:\n\n1. Install the service.\n\nPersonas: a sales rep".
+#   FENCES   in <P>/prd.md replace "Personas: a sales rep" with
+#            "```mermaid\nflowchart LR\n  A --> (((\n```\n\n```mermaid\nflowchart TB\n  X[\"href='#\"] --> A\n  A --> B[\"it's\"]\n  click A \"https://evil.example/\"\n```\n\nPersonas: a sales rep":
+#            the first fence opens at line 32, the second at line 37.
+
+T-464.1:
+  ac: AC-464.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    runs:
+      - PUBLISH
+      - PUBLISH render P
+      - PUBLISH render --out <tmp>/a.html
+      - PUBLISH show P --out <tmp>/a.html
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_publish.py"}
+      run_1: {stderr_contains: "prd_publish.py: error: "}
+      run_2: {stderr_contains: ["prd_publish.py render: error: ", "--out"]}
+      run_3: {stderr_contains: ["prd_publish.py render: error: ", "prd_dir"]}
+      run_4: {stderr_contains: ["prd_publish.py: error: ", "show"]}
+    effects: ["<tmp>/a.html does not exist", "no file under <P> changes"]
+    errors: []
+    leaks: none
+
+T-464.2:
+  ac: AC-464.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    runs:
+      - PUBLISH --help
+      - PUBLISH render -h
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {stdout_first_line: "usage: prd_publish.py [-h] {render} ..."}
+      run_2: {stdout_contains: ["usage: prd_publish.py render", "--out OUT", "--summaries JSON", "prd_dir"]}
+    effects: ["no file is written under <tmp>"]
+    errors: []
+    leaks: none
+
+T-465.1:
+  ac: AC-465.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: ["make the folder <tmp>/nowhere", "write <tmp>/caps/PRD.md with the line `# x`", "make the folder <tmp>/dir/prd.md"]
+    runs:
+      - PUBLISH render <tmp>/nowhere --out <tmp>/a.html
+      - PUBLISH render <tmp>/caps --out <tmp>/a.html
+      - PUBLISH render <tmp>/dir --out <tmp>/a.html
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_publish: <tmp>/nowhere: no prd.md\n"}
+      run_2: {stderr: "prd_publish: <tmp>/caps: no prd.md; found PRD.md; the file name is lowercase prd.md\n"}
+      run_3: {stderr: "prd_publish: <tmp>/dir: prd.md must be a file\n"}
+    effects: ["<tmp>/a.html does not exist"]
+    errors: []
+    leaks: none
+
+T-465.2:
+  ac: AC-465.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "in <P>/prd.md replace \"Not applicable: new project.\" with \"| Area | State | Boundary |\\n|---|---|---|\\n| api | adopted | `src/**` |\""]
+    command: RENDER
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr: "prd_publish: <tmp>/docs/prd/orders/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\"\n"
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-465.3:
+  ac: AC-465.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "set the mode of <P>/prd.md to 0o000; the test restores 0o644 when it ends"]
+    command: RENDER
+    note: "the test ends as an error, not a failure, when it runs as root (os.geteuid() == 0), whom the mode does not stop"
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr: "prd_publish: internal error: PermissionError: [Errno 13] Permission denied: '<tmp>/docs/prd/orders/prd.md'\n"
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-466.1:
+  ac: AC-466.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    runs:
+      - PUBLISH render P --out P/page.html
+      - PUBLISH render P --out P
+      - PUBLISH render P --out P/features/../page.html
+      - PUBLISH render P --out P/page.html --summaries <tmp>/missing.json
+  expect:
+    output:
+      each_run: {exit: 1, stdout: "", stderr: "refused: --out is inside the PRD folder\n"}
+    effects: ["<P>/page.html does not exist", "no file under <P> changes, and no file is added under <tmp>"]
+    errors: []
+    leaks: none
+
+T-467.1:
+  ac: AC-467.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/bad.json with the text `{not json`"]
+    runs:
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/missing.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/bad.json
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_publish: cannot read <tmp>/missing.json: [Errno 2] No such file or directory: '<tmp>/missing.json'\n"}
+      run_2: {stderr_single_line_starts: "prd_publish: cannot read <tmp>/bad.json: "}
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.1:
+  ac: AC-468.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s1.json as `[]`, <tmp>/s2.json as `\"text\"`, <tmp>/s3.json as `5` and <tmp>/s4.json as `{\"version\": \"1.0.0\", \"areas\": []}`"]
+    runs:
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s1.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s2.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s3.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s4.json
+  expect:
+    output:
+      each_run: {exit: 1, stdout: "", stderr: "refused: summaries: must be an object with version and areas\n"}
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.2:
+  ac: AC-468.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"0.9.0\", \"areas\": {}}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: summaries: version 0.9.0 is not the PRD's 1.0.0\n"}
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.3:
+  ac: AC-468.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <P>/features/empty.md as the line `# Empty`", "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"nope\": {\"text\": \"x\", \"ids\": []}, \"overview\": {\"text\": \"x\", \"ids\": []}, \"empty\": {\"text\": \"x\"}}}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output:
+      exit: 1
+      stdout: ""
+      stderr: "refused: summaries: area 'nope' does not exist\nrefused: summaries: area 'overview' does not exist\nrefused: summaries: area 'empty' does not exist\n"
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.4:
+  ac: AC-468.4
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": \"text\", \"api\": {\"ids\": [\"FR-001\"]}, \"nfr\": {\"text\": 5}}}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+    note: "api's FR-001 would be another area's ID; the entry is not checked past its shape"
+  expect:
+    output:
+      exit: 1
+      stdout: ""
+      stderr: "refused: summaries: import: must be an object with text and ids\nrefused: summaries: api: must be an object with text and ids\nrefused: summaries: nfr: must be an object with text and ids\n"
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.5:
+  ac: AC-468.5
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s1.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": {\"text\": \"x\", \"ids\": \"FR-001\"}}}`, <tmp>/s2.json the same with ids `[1]`, <tmp>/s3.json with ids `[[\"FR-001\"]]`, and <tmp>/s4.json with ids `[1]` and the text Y601"]
+    runs:
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s1.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s2.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s3.json
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s4.json
+  expect:
+    output:
+      each_run: {exit: 1, stdout: "", stderr: "refused: summaries: import: ids must be a list of requirement IDs\n"}
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.6:
+  ac: AC-468.6
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": {\"text\": \"x\", \"ids\": [\"FR-999\", \"FR-002\", \"AC-001.1\", \"FR-001\"]}}}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output:
+      exit: 1
+      stdout: ""
+      stderr: "refused: summaries: import: FR-999 is not defined\nrefused: summaries: import: FR-002 belongs to area 'api'\nrefused: summaries: import: AC-001.1 is not defined\n"
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.7:
+  ac: AC-468.7
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s600.json as `{\"version\": \"1.0.0\", \"areas\": {\"import\": {\"text\": \"<Y600>\", \"ids\": []}}}` and <tmp>/s601.json the same with the text Y601"]
+    runs:
+      - PUBLISH render P --out <tmp>/ok.html --summaries <tmp>/s600.json
+      - PUBLISH render P --out <tmp>/no.html --summaries <tmp>/s601.json
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "wrote <tmp>/ok.html\n", stderr: NOTE}
+      run_2: {exit: 1, stdout: "", stderr: "refused: summaries: import: text is 601 characters; at most 600\n"}
+    effects: ["<tmp>/ok.html exists and holds Y600", "<tmp>/no.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.8:
+  ac: AC-468.8
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"2.0.0\", \"areas\": {\"api\": {\"text\": \"<Y601>\", \"ids\": [\"FR-001\"]}, \"nope\": {\"text\": \"x\"}}}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output:
+      exit: 1
+      stdout: ""
+      stderr: "refused: summaries: version 2.0.0 is not the PRD's 1.0.0\nrefused: summaries: api: FR-001 belongs to area 'import'\nrefused: summaries: api: text is 601 characters; at most 600\nrefused: summaries: area 'nope' does not exist\n"
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-468.9:
+  ac: AC-468.9
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-162
+  symptom: "the run exits 0 and writes <tmp>/page.html"
+  input:
+    setup: [S0, "write <tmp>/s.json as `null`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: summaries: must be an object with version and areas\n"}
+    effects:
+      - "<tmp>/page.html does not exist"
+    errors: []
+    leaks: none
+
+T-468.10:
+  ac: AC-468.10
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-163
+  symptom: "the run exits 0 and writes <tmp>/page.html"
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\"}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: summaries: must be an object with version and areas\n"}
+    effects:
+      - "<tmp>/page.html does not exist"
+    errors: []
+    leaks: none
+
+T-469.1:
+  ac: AC-469.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/old.html with the line `stale`"]
+    runs:
+      - PUBLISH render P --out <tmp>/out/deep/page.html
+      - PUBLISH render P --out page2.html
+      - PUBLISH render P --out <tmp>/old.html
+  expect:
+    output:
+      each_run: {exit: 0, stderr: NOTE}
+      run_1: {stdout: "wrote <tmp>/out/deep/page.html\n"}
+      run_2: {stdout: "wrote page2.html\n"}
+      run_3: {stdout: "wrote <tmp>/old.html\n"}
+    effects:
+      - "<tmp>/out/deep/page.html, <tmp>/page2.html and <tmp>/old.html each decode as UTF-8 and start with \"<!doctype html>\\n<html lang=\\\"en\\\">\""
+      - "<tmp>/old.html no longer holds `stale`"
+    errors: []
+    leaks: none
+
+T-469.2:
+  ac: AC-469.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write the file <tmp>/f with the line `x`"]
+    command: PUBLISH render P --out <tmp>/f/page.html
+  expect:
+    output:
+      exit: 2
+      stdout: ""
+      stderr_first_line_starts: "prd_publish: diagram at prd.md:45 shown as source: "
+      stderr_contains: "\nprd_publish: cannot write <tmp>/f/page.html: "
+    effects: ["<tmp>/f is still the file holding `x`"]
+    errors: []
+    leaks: none
+
+T-469.3:
+  ac: AC-469.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"área\": {\"text\": \"x\"}}}`"]
+    env: {LC_ALL: C, LANG: C, PYTHONCOERCECLOCALE: "0", PYTHONUTF8: "0"}
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: summaries: area 'área' does not exist\n"}
+    effects: ["<tmp>/page.html does not exist"]
+    errors: []
+    leaks: none
+
+T-470.1:
+  ac: AC-470.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - S0
+      - "in <P>/features/import.md replace \"- AC-001.1 When\" with \"- AC-001.1 ![x](https://evil.example/a.png) ![d](data:image/png;base64,AAAA) [j](javascript:alert(1)) <script>alert(1)</script> When\""
+      - "in <P>/prd.md replace \"| customer |\" with \"| <iframe></iframe><object></object><embed><link rel=x> |\""
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "PAGE holds none of `<script`, `<link`, `<img`, `<iframe`, `<object`, `<embed` and ` src=`"
+      - "PAGE's text before its first `</style>` holds no `url(`"
+      - "every value of an `href=\"…\"` in PAGE starts with `#`, `http://`, `https://` or `mailto:`"
+    errors: []
+    leaks: none
+
+T-470.2:
+  ac: AC-470.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - S0
+      - "in <P>/features/import.md replace \"- AC-001.1 When an imported row\" with \"- AC-001.1 <b>bold</b> $title {{x}} ![x](https://evil.example/a.png) ![d](data:image/png;base64,AAAA) [j](javascript:alert(1)) [r](notes/a.md) When an imported row\""
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds `<li id=\"AC-001.1\"><strong>AC-001.1</strong> &lt;b&gt;bold&lt;/b&gt; $title {{x}} !<a href=\"https://evil.example/a.png\">x</a> `"
+      - "BU holds `data:image/png;base64,AAAA`, `javascript:alert(1)` and `notes/a.md` as text"
+      - "PAGE holds no `href=\"data:`, no `href=\"javascript:` and no `href=\"notes/a.md\"`"
+    errors: []
+    leaks: none
+
+T-470.3:
+  ac: AC-470.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "in <P>/prd.md replace \"## 13. Open questions\\n\\nNone.\\n\" with \"## 13. Open questions\\n\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["BU holds \"<h2>Open questions</h2>\\n<p class=\\\"none\\\">None.</p>\\n<h2>Running in each environment</h2>\""]
+    errors: []
+    leaks: none
+
+T-471.1:
+  ac: AC-471.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:b", "in folder b's prd.md replace \"# Orders service\\n\" with \"\""]
+    runs:
+      - RENDER
+      - PUBLISH render b/docs/prd/orders --out <tmp>/b.html
+  expect:
+    output:
+      each_run: {exit: 0, stderr_first_line_starts: "prd_publish: diagram at prd.md:"}
+      run_1: {stdout: "wrote <tmp>/page.html\n"}
+      run_2: {stdout: "wrote <tmp>/b.html\n"}
+    effects:
+      - "HEAD of <tmp>/page.html is exactly \"<h1>Orders service</h1>\\n<dl class=\\\"facts\\\"><dt>Project</dt><dd>orders</dd><dt>PRD version</dt><dd>1.0.0</dd><dt>Status</dt><dd>Approved</dd><dt>Commit</dt><dd>no commit</dd><dt>Generated</dt><dd><today></dd></dl>\""
+      - "<tmp>/page.html holds `<title>orders PRD 1.0.0</title>`"
+      - "HEAD of <tmp>/b.html starts with `<h1>orders</h1>`"
+    errors: []
+    leaks: none
+
+T-471.2:
+  ac: AC-471.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:d", "in folder d's prd.md replace \"status: Approved\" with \"status: Draft\"", "COPY:r", "in folder r's prd.md replace \"status: Approved\" with \"status: In review\""]
+    runs:
+      - RENDER
+      - PUBLISH render d/docs/prd/orders --out <tmp>/d.html
+      - PUBLISH render r/docs/prd/orders --out <tmp>/r.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "BODY of <tmp>/page.html holds no `status-flag`, and its HEAD holds `<dt>Status</dt><dd>Approved</dd>`"
+      - "HEAD of <tmp>/d.html holds `<dt>Status</dt><dd><span class=\"status-flag\">Draft</span></dd>`"
+      - "HEAD of <tmp>/r.html holds `<dt>Status</dt><dd><span class=\"status-flag\">In review</span></dd>`"
+    errors: []
+    leaks: none
+
+T-471.3:
+  ac: AC-471.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, G, "COPY:e", "G0:<tmp>/e"]
+    runs:
+      - RENDER
+      - PUBLISH render e/docs/prd/orders --out <tmp>/e.html
+    note: "H = the stdout of `git -C <tmp> rev-parse --short HEAD`, stripped, read after G; folder e is its own repository with no commit"
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "HEAD of <tmp>/page.html holds `<dt>Commit</dt><dd>H</dd>`, H in place"
+      - "HEAD of <tmp>/e.html holds `<dt>Commit</dt><dd>no commit</dd>`"
+    errors: []
+    leaks: none
+
+T-471.4:
+  ac: AC-471.4
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-165
+  symptom: "HEAD holds `<dt>Commit</dt><dd>H</dd>`, the hash with nothing after it"
+  input:
+    setup: [S0, G, "ERR2:<P>"]
+    command: RENDER
+    note: "H = the stdout of `git -C <tmp> rev-parse --short HEAD`, stripped, read after G; ERR2 then changes the committed <P>/errors.md"
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n"}
+    effects:
+      - "HEAD holds `<dt>Commit</dt><dd>H (uncommitted changes)</dd>`, H in place"
+    errors: []
+    leaks: none
+
+T-472.1:
+  ac: AC-472.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "PAGE starts with \"<!doctype html>\\n<html lang=\\\"en\\\">\""
+      - "PAGE holds in order `<input class=\"tab-input\" type=\"radio\" name=\"tab\" id=\"tab-overview\" checked>`, `<input class=\"tab-input\" type=\"radio\" name=\"tab\" id=\"tab-business\">`, `<input class=\"tab-input\" type=\"radio\" name=\"tab\" id=\"tab-technical\">`, `<label for=\"tab-overview\">Overview</label>`, `<label for=\"tab-business\">Business</label>`, `<label for=\"tab-technical\">Technical</label>`, `<section class=\"panel\" id=\"overview\">`, `<section class=\"panel\" id=\"business\">`, `<section class=\"panel\" id=\"technical\">`"
+      - "PAGE holds ` checked>` exactly once and no `<script`"
+    errors: []
+    leaks: none
+
+T-472.2:
+  ac: AC-472.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["PAGE's text before its first `</style>` holds `@media print { .panel { display: block; } .tabs { display: none; } }`"]
+    errors: []
+    leaks: none
+
+T-473.1:
+  ac: AC-473.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "PARTS:<P>", "LINKS:<P>"]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: "prd_publish: diagram at prd.md:53 shown as source: the renderer cannot load: No module named 'mermaidx'\n"}
+    effects:
+      - "OV starts with `<p class=\"none\">1.0.0 · Approved · Owner: Sample Owner · Updated 2026-10-29</p>`"
+      - "OV holds in order \"<h2>What it is</h2><p>The orders service imports order files from the warehouse and lets sales reps look up\\nand admins delete orders through an HTTP API.</p>\", `<h2>Principles</h2>`, `<li><strong>Plain.</strong> Say it once.</li>`, `<h2>Architecture</h2><pre class=\"mermaid\">` followed by SRC4 and `</pre>`, `<h2>Areas</h2>`, `<h2>Open errors</h2>`, `<h2>Linked PRDs</h2>`, `<h2>Getting started</h2>`, `Install the service.`"
+      - "OV ends with `<p class=\"none\">A snapshot of the PRD at version 1.0.0. The PRD in the repository is the authority.</p>`"
+    errors: []
+    leaks: none
+
+T-473.2:
+  ac: AC-473.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "OV holds none of `<h2>Principles</h2>`, `<h2>Linked PRDs</h2>` and `<h2>Getting started</h2>`"
+      - "OV holds `<h2>What it is</h2>`, `<h2>Architecture</h2>`, `<h2>Areas</h2>` and `<h2>Open errors</h2>`"
+    errors: []
+    leaks: none
+
+T-473.3:
+  ac: AC-473.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - S0
+      - "write <P>/adoption.md as the lines `# Adoption`, ``, `| Area | State | Boundary |`, `|---|---|---|` and \"| api | adopted | `src/api/**` |\""
+      - "replace line 22 of <P>/features/api.md, FR-003's `Status: live (since 1.0.0)`, with `Status: verified`"
+      - "in <P>/features/import.md replace \"Status: live (since 1.0.0)\" with \"Status: removed\""
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["OV holds `<h2>Areas</h2><table><thead><tr><th>Area</th><th>Adoption</th><th>Requirements</th></tr></thead><tbody><tr><td>api</td><td>adopted</td><td>1 live, 1 verified</td></tr><tr><td>import</td><td>-</td><td>-</td></tr></tbody></table>`"]
+    errors: []
+    leaks: none
+
+T-473.4:
+  ac: AC-473.4
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:one", "ERR2:<tmp>/one/docs/prd/orders", "COPY:two", "ERR2:<tmp>/two/docs/prd/orders", "ERR3:<tmp>/two/docs/prd/orders"]
+    runs:
+      - RENDER
+      - PUBLISH render one/docs/prd/orders --out <tmp>/one.html
+      - PUBLISH render two/docs/prd/orders --out <tmp>/two.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "OV of <tmp>/page.html holds `<h2>Open errors</h2><p>No open errors.</p>`"
+      - "OV of <tmp>/one.html holds `<h2>Open errors</h2><p>1 open error; the Technical tab lists them</p>`"
+      - "OV of <tmp>/two.html holds `<h2>Open errors</h2><p>2 open errors; the Technical tab lists them</p>`"
+    errors: []
+    leaks: none
+
+T-473.5:
+  ac: AC-473.5
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "LINKS:<P>", "COPY:up", "in folder up's links.md replace \"\\n| dashboards | `git@example.com:org/bi.git#docs/prd/dashboards` |\" with \"\""]
+    runs:
+      - RENDER
+      - PUBLISH render up/docs/prd/orders --out <tmp>/up.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "OV of <tmp>/page.html holds `<h2>Linked PRDs</h2><h3>Upstreams</h3><ul><li><code>../greet</code></li></ul><h3>Consumers</h3><ul><li><code>git@example.com:org/bi.git#docs/prd/dashboards</code></li></ul>`"
+      - "OV of <tmp>/up.html holds `<h2>Linked PRDs</h2><h3>Upstreams</h3><ul><li><code>../greet</code></li></ul><h3>Consumers</h3><p class=\"none\">None.</p>`"
+    errors: []
+    leaks: none
+
+T-474.1:
+  ac: AC-474.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds in order `<h2>Summary and goals</h2>`, `<p>Personas: a sales rep (looks up own orders) and an admin (also deletes orders).</p>`, `<h2>Glossary</h2>`, `<td>The person or company an order belongs to</td>`, `<h2>User journeys</h2>`, `<h2>Requirements: api</h2><h3 id=\"FR-002\">`, `<h3 id=\"FR-003\">`, `<h2>Requirements: import</h2><h3 id=\"FR-001\">`, `<h2>Open assumptions</h2>`, `<h2>Open questions</h2>`, `<h2>Running in each environment</h2>`, `<h2>Open error entries</h2>`"
+      - "BU holds `<h3 id=\"UJ-01\">` exactly once, and holds no `Requirements: nfr` and no `id=\"NFR-004\"`"
+    errors: []
+    leaks: none
+
+T-474.2:
+  ac: AC-474.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:n", "in folder n's features/api.md delete the lines from `### UJ-01 Rep looks up an order` through the empty line after its line `Traces: FR-002, FR-003`, the whole UJ-01 block (five lines) and that empty line"]
+    runs:
+      - RENDER
+      - PUBLISH render n/docs/prd/orders --out <tmp>/n.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "BU of <tmp>/page.html holds \"<h2>User journeys</h2>\\n<h3 id=\\\"UJ-01\\\">UJ-01 Rep looks up an order <span class=\\\"chip chip-live\\\">live</span><small class=\\\"none\\\"> since 1.0.0</small></h3><p>1. Rep asks for an order by id → 2. API returns it, or ORDER_NOT_FOUND.</p>\\n<h2>Requirements: api</h2>\""
+      - "BU of <tmp>/n.html holds \"<h2>User journeys</h2>\\n<p class=\\\"none\\\">None.</p>\\n<h2>Requirements: api</h2>\""
+    errors: []
+    leaks: none
+
+T-474.3:
+  ac: AC-474.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:a", "in folder a's prd.md replace \"| A-01 | Reps see only their own orders | confirmed |\" with \"| A-01 | Reps see only their own orders | confirmed |\\n| A-02 | Admins work weekdays | open |\\n| A-03 | Files arrive nightly | awaiting Sam Rivera |\""]
+    runs:
+      - RENDER
+      - PUBLISH render a/docs/prd/orders --out <tmp>/a.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "BU of <tmp>/page.html holds \"<h2>Open assumptions</h2>\\n<p class=\\\"none\\\">None.</p>\""
+      - "BU of <tmp>/a.html holds \"<h2>Open assumptions</h2>\\n<table><thead><tr><th>ID</th><th>Assumption</th><th>Status</th></tr></thead><tbody><tr><td>A-02</td><td>Admins work weekdays</td><td>open</td></tr><tr><td>A-03</td><td>Files arrive nightly</td><td>awaiting Sam Rivera</td></tr></tbody></table>\", and no `<td>A-01</td>`"
+    errors: []
+    leaks: none
+
+T-474.4:
+  ac: AC-474.4
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:s", "in folder s's operations.md replace \"| production | 1.0.0 | 3f2c1a9 | 2026-11-02 | 20261102T103000Z-production |\" with \"| staging | 0.9.0 | 1a2b3c4 | 2026-10-30 | 20261030T090000Z-staging |\""]
+    runs:
+      - RENDER
+      - PUBLISH render s/docs/prd/orders --out <tmp>/s.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "BU of <tmp>/page.html holds `<h2>Running in each environment</h2>`, a line break and `<table><thead><tr><th>Environment</th><th>PRD version</th><th>Commit</th><th>Date</th></tr></thead><tbody><tr><td>production</td><td>1.0.0</td><td>3f2c1a9</td><td>2026-11-02</td></tr></tbody></table>`"
+      - "BU of <tmp>/s.html holds `<tbody><tr><td>staging</td><td>0.9.0</td><td>1a2b3c4</td><td>2026-10-30</td></tr><tr><td>production</td><td>not deployed</td><td></td><td></td></tr></tbody>`, and that table (from its `<table>` to its `</table>`) holds no `<td>local</td>` and no `<td>ci</td>`"
+    errors: []
+    leaks: none
+
+T-474.5:
+  ac: AC-474.5
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:o", "ERR2:<tmp>/o/docs/prd/orders"]
+    runs:
+      - RENDER
+      - PUBLISH render o/docs/prd/orders --out <tmp>/o.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "BU of <tmp>/page.html ends with \"<h2>Open error entries</h2>\\n<p class=\\\"none\\\">None.</p>\""
+      - "BU of <tmp>/o.html ends with \"<h2>Open error entries</h2>\\n<ul><li>E-002 Lookup is slow</li></ul>\""
+    errors: []
+    leaks: none
+
+T-474.6:
+  ac: AC-474.6
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-158
+  symptom: "BU holds `<small class=\"none\"> since 1.0.0</small></h3><p>1. Rep asks for an order by id →</p>`"
+  input:
+    setup: [S0, "in <P>/features/api.md replace \"Flow: 1. Rep asks for an order by id → 2. API\" with \"Flow: 1. Rep asks for an order by id →\\n  2. API\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds `<small class=\"none\"> since 1.0.0</small></h3><p>1. Rep asks for an order by id → 2. API returns it, or ORDER_NOT_FOUND.</p>`"
+    errors: []
+    leaks: none
+
+T-474.7:
+  ac: AC-474.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-161
+  symptom: "BU holds `<td>A-02</td>`"
+  input:
+    setup: [S0, "in <P>/prd.md replace \"| A-01 | Reps see only their own orders | confirmed |\" with \"| A-01 | Reps see only their own orders | confirmed |\\n| A-02 | Admins work weekdays | corrected |\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds \"<h2>Open assumptions</h2>\\n<p class=\\\"none\\\">None.</p>\", and no `<td>A-02</td>`"
+    errors: []
+    leaks: none
+
+T-475.1:
+  ac: AC-475.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["BU holds `<h3 id=\"FR-002\">FR-002 Get an order <span class=\"chip chip-live\">live</span><small class=\"none\"> since 1.0.0</small></h3><ul><li id=\"AC-002.1\"><strong>AC-002.1</strong> When a rep requests an existing order through <code>op:getOrder</code>, the API shall return the order with its status.</li><li id=\"AC-002.2\"><strong>AC-002.2</strong> If the order id does not exist, the API shall respond 404 with error ORDER_NOT_FOUND.</li></ul>`"]
+    errors: []
+    leaks: none
+
+T-475.2:
+  ac: AC-475.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "in <P>/features/import.md replace \"Status: live (since 1.0.0)\" with \"Status: as-built\"", "in <P>/features/import.md replace \"- AC-001.3 If the import file\" with \"- AC-001.3 (removed in 1.1.0) If the import file\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "BU holds `<h3 id=\"FR-001\">FR-001 Import an orders file <span class=\"chip chip-asbuilt\">as-built</span><small class=\"none\"></small></h3>`"
+      - "BU holds `<li id=\"AC-001.3\"><span class=\"removed\"><strong>AC-001.3</strong> If the import file is empty, the importer shall finish with status <code>empty</code>, log <code>IMPORT_EMPTY</code> and insert no rows.</span> (removed)</li>`"
+    errors: []
+    leaks: none
+
+T-476.1:
+  ac: AC-476.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"Reps look orders up. <b>x</b> **y**\", \"ids\": [\"UJ-01\", \"FR-002\", \"FR-003\"]}}}`"]
+    runs:
+      - PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+      - PUBLISH render P --out <tmp>/plain.html
+  expect:
+    output:
+      each_run: {exit: 0, stderr: NOTE}
+    effects:
+      - "BU of <tmp>/page.html holds `<h2>Requirements: api</h2><div class=\"summary\"><p class=\"label\">Summary by Claude of UJ-01, FR-002, FR-003, PRD 1.0.0</p><p>Reps look orders up. &lt;b&gt;x&lt;/b&gt; **y**</p><p class=\"label\">Blocks: <a href=\"#UJ-01\">UJ-01</a> <a href=\"#FR-002\">FR-002</a> <a href=\"#FR-003\">FR-003</a></p></div><h3 id=\"FR-002\">`"
+      - "BU of <tmp>/page.html holds `<h2>Requirements: import</h2><h3 id=\"FR-001\">`"
+      - "<tmp>/plain.html holds no `class=\"summary\"`"
+    errors: []
+    leaks: none
+
+T-476.2:
+  ac: AC-476.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - S0
+      - "append to <P>/features/api.md \"\\n### FR-005 Five\\nStatus: approved\\n\\n### FR-006 Six\\nStatus: approved\\n\\n### FR-007 Seven\\nStatus: approved\\n\""
+      - "write <tmp>/a.json, <tmp>/b.json and <tmp>/c.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"x\", \"ids\": IDS}}}` with IDS `[\"FR-005\", \"FR-006\", \"FR-007\", \"FR-002\", \"UJ-01\"]`, `[\"FR-002\", \"FR-003\", \"FR-005\"]` and `[\"FR-007\", \"FR-006\", \"FR-005\"]`"
+    runs:
+      - PUBLISH render P --out <tmp>/a.html --summaries <tmp>/a.json
+      - PUBLISH render P --out <tmp>/b.html --summaries <tmp>/b.json
+      - PUBLISH render P --out <tmp>/c.html --summaries <tmp>/c.json
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "<tmp>/a.html holds `<p class=\"label\">Summary by Claude of FR-005–FR-007, FR-002, UJ-01, PRD 1.0.0</p>`"
+      - "<tmp>/b.html holds `<p class=\"label\">Summary by Claude of FR-002, FR-003, FR-005, PRD 1.0.0</p>`"
+      - "<tmp>/c.html holds `<p class=\"label\">Summary by Claude of FR-007, FR-006, FR-005, PRD 1.0.0</p>`"
+    errors: []
+    leaks: none
+
+T-476.3:
+  ac: AC-476.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/e.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"x\", \"ids\": []}}}` and <tmp>/n.json as `{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"x\"}}}`"]
+    runs:
+      - PUBLISH render P --out <tmp>/e.html --summaries <tmp>/e.json
+      - PUBLISH render P --out <tmp>/n.html --summaries <tmp>/n.json
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects: ["<tmp>/e.html and <tmp>/n.html each hold `<h2>Requirements: api</h2><div class=\"summary\"><p class=\"label\">Summary by Claude of area api, PRD 1.0.0</p><p>x</p></div><h3 id=\"FR-002\">` and no `Blocks:`"]
+    errors: []
+    leaks: none
+
+T-476.4:
+  ac: AC-476.4
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "write <tmp>/s.json as `{\"version\": \"1.0.0\", \"areas\": {\"nfr\": {\"text\": \"Lookups are quick.\", \"ids\": [\"NFR-004\"]}}}`"]
+    command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds \"<h2>Non-functional requirements</h2>\\n<div class=\\\"summary\\\"><p class=\\\"label\\\">Summary by Claude of NFR-004, PRD 1.0.0</p><p>Lookups are quick.</p><p class=\\\"label\\\">Blocks: <a href=\\\"#NFR-004\\\">NFR-004</a></p></div><h3 id=\\\"NFR-004\\\">\""
+      - "BU holds no `Lookups are quick.`"
+    errors: []
+    leaks: none
+
+T-477.1:
+  ac: AC-477.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds in order `<h2>Metadata and stack</h2>`, `<dl class=\"facts\"><dt>prd</dt><dd>orders</dd><dt>version</dt><dd>1.0.0</dd><dt>status</dt><dd>Approved</dd><dt>owner</dt><dd>Sample Owner</dd><dt>updated</dt><dd>2026-10-29</dd><dt>sql-dialect</dt><dd>postgres</dd></dl>`, `<li>Repository: <code>github.com/example/orders</code></li>`, `<h2>Architecture</h2>`, `<h2>Contracts</h2>`, `<h2>Non-functional requirements</h2>`, `<h2>Test levels</h2>`, `<td><code>pytest tests/unit</code></td>`, `<h2>Requirement to test matrix</h2>`, `<h2>Environments</h2>`, `<td>https://orders-staging.example.com</td>`, `<h2>Runbook</h2>`, `<h2>Standards registry</h2>`, `<td><code>**/*.sql</code></td>`, `<h2>Skills registry</h2>`, `<td>superpowers:writing-plans</td>`, `<h2>Contract types</h2>`, `<td><code>contracts/openapi.yaml</code></td>`, `<h2>Error ledger</h2>`"
+      - "TE holds no `<h2>Links</h2>`"
+    errors: []
+    leaks: none
+
+T-477.2:
+  ac: AC-477.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "LINKS:<P>"]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds in order `<h2>Environments</h2>`, `<h2>Links</h2>`, `<h2>Upstreams</h2>`, `<td><code>../greet</code></td>`, `<h2>Consumers</h2>`, `<h2>Runbook</h2>`"
+      - "TE holds no `<h1>`"
+    errors: []
+    leaks: none
+
+T-477.3:
+  ac: AC-477.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:x", "write folder x's nfr.md as the line `# Non-functional requirements`"]
+    runs:
+      - RENDER
+      - PUBLISH render x/docs/prd/orders --out <tmp>/x.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "TE of <tmp>/page.html holds \"<h2>Non-functional requirements</h2>\\n<h3 id=\\\"NFR-004\\\">NFR-004 Order lookup latency <span class=\\\"chip chip-live\\\">live</span><small class=\\\"none\\\"> since 1.0.0</small></h3><ul><li id=\\\"AC-004.1\\\"><strong>AC-004.1</strong> The API shall answer getOrder within 300 ms at p95 under 50 requests/s.</li></ul>\\n<h2>Test levels</h2>\""
+      - "TE of <tmp>/x.html holds \"<h2>Non-functional requirements</h2>\\n<p class=\\\"none\\\">None.</p>\\n<h2>Test levels</h2>\""
+    errors: []
+    leaks: none
+
+T-478.1:
+  ac: AC-478.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["TE holds `<h3>Operations</h3><ul><li><code>deleteOrder</code></li><li><code>getOrder</code></li></ul><h3>Tables</h3><ul><li><code>customers (email, id, name)</code></li><li><code>orders (customer_id, id, order_key, sales_rep_name, status)</code></li></ul><h3>Events</h3><ul><li><code>import_orders</code></li></ul><h3>Error codes</h3><table><thead><tr><th>Code</th><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td><code>IMPORT_DUPLICATE</code></td><td>0</td><td>An imported row's order_key already exists.</td></tr><tr><td><code>IMPORT_EMPTY</code></td><td>0</td><td>The import file holds no rows.</td></tr><tr><td><code>ORDER_NOT_FOUND</code></td><td>404</td><td>No order has the requested id.</td></tr><tr><td><code>FORBIDDEN</code></td><td>403</td><td>The caller's role may not perform the operation.</td></tr><tr><td><code>GEOCODER_TIMEOUT</code></td><td>504</td><td>The geocoder did not answer in time or failed.</td></tr></tbody></table>`"]
+    errors: []
+    leaks: none
+
+T-478.2:
+  ac: AC-478.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "delete <P>/contracts/openapi.yaml, <P>/contracts/schema.sql and <P>/contracts/events.md", "write <P>/contracts/errors.yaml as the line `{}`"]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["TE holds `<h3>Operations</h3><p class=\"none\">None.</p><h3>Tables</h3><p class=\"none\">None.</p><h3>Events</h3><p class=\"none\">None.</p><h3>Error codes</h3><p class=\"none\">None.</p>`"]
+    errors: []
+    leaks: none
+
+T-479.1:
+  ac: AC-479.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - S0
+      - "G0:<tmp>"
+      - "write <tmp>/tests/test_api.py as one line: three double quotes, the citation of T-002.1 (an at sign, `prd`, a space, `T-002.1`), three double quotes; the test builds the citation from parts (testing.md, Layout)"
+      - "in <P>/features/api.md replace \"T-003.2 [integration]\" with \"T-003.2 [bench]\""
+    command: RENDER
+    note: "the fixture's testing.md gives `Test roots: tests/`, read from the repository root <tmp>"
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["TE holds `<table><thead><tr><th>Requirement</th><th>Status</th><th>Test</th><th>Level</th><th>Gate</th><th>In code</th></tr></thead><tbody>` and, after it, `<tr><td>FR-002</td><td><span class=\"chip chip-live\">live</span></td><td>T-002.1</td><td>integration</td><td>build</td><td>cited</td></tr><tr><td>FR-002</td><td><span class=\"chip chip-live\">live</span></td><td>T-002.2</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-003</td><td><span class=\"chip chip-live\">live</span></td><td>T-003.1</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-003</td><td><span class=\"chip chip-live\">live</span></td><td>T-003.2</td><td>bench</td><td>-</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.1</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.2</td><td>integration</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.3</td><td>unit</td><td>build</td><td>missing</td></tr><tr><td>FR-001</td><td><span class=\"chip chip-live\">live</span></td><td>T-001.4</td><td>acceptance</td><td>deploy</td><td>missing</td></tr><tr><td>NFR-004</td><td><span class=\"chip chip-live\">live</span></td><td>T-004.1</td><td>system</td><td>deploy</td><td>missing</td></tr><tr><td>NFR-004</td><td><span class=\"chip chip-live\">live</span></td><td>T-004.2</td><td>smoke</td><td>deploy</td><td>missing</td></tr></tbody></table>`"]
+    errors: []
+    leaks: none
+
+T-479.2:
+  ac: AC-479.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-164
+  symptom: "the matrix has a row `UJ-01` with `no tests`"
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds `<th>In code</th></tr></thead><tbody><tr><td>FR-002</td>` and no `<td>UJ-01</td>`"
+    errors: []
+    leaks: none
+
+T-480.1:
+  ac: AC-480.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:q", "write folder q's operations.md as the lines `# Operations`, ``, `## Environments`, ``, `| Environment | URL | Production |`, `|---|---|---|` and `| production | https://orders.example.com | yes |`"]
+    runs:
+      - RENDER
+      - PUBLISH render q/docs/prd/orders --out <tmp>/q.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects:
+      - "TE of <tmp>/page.html holds \"<h2>Runbook</h2>\\n<ol><li>Deploy to staging (agent, staging)<ul><li><strong>Run:</strong> <code>./deploy.sh staging</code></li><li><strong>Check:</strong> <code>curl -fsS https://orders-staging.example.com/health</code> prints <code>ok</code></li><li><strong>Rollback:</strong> <code>./deploy.sh staging --previous</code></li></ul></li><li>System tests on staging (agent, staging)<ul><li><strong>Run:</strong> tests system, e2e</li></ul></li><li>Approve production (human, production)<ul><li><strong>Do:</strong> read the staging results and reply &quot;deploy production&quot;</li><li><strong>Check:</strong> the reply says &quot;deploy production&quot;</li></ul></li><li>Deploy to production (agent, production)<ul><li><strong>Run:</strong> <code>./deploy.sh production</code></li><li><strong>Check:</strong> <code>curl -fsS https://orders.example.com/health</code> prints <code>ok</code></li><li><strong>Rollback:</strong> <code>./deploy.sh production --previous</code></li></ul></li><li>Smoke on production (agent, production)<ul><li><strong>Run:</strong> tests smoke</li></ul></li></ol>\""
+      - "TE of <tmp>/q.html holds \"<h2>Runbook</h2>\\n<p class=\\\"none\\\">None.</p>\""
+    errors: []
+    leaks: none
+
+T-481.1:
+  ac: AC-481.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "append to <P>/errors.md \"\\n### E-002 Lookup is slow\\nDetected: 2026-11-01, manual\\nClassification: environment\\nConfirmed: 2026-11-02, \\\"yes\\\"\\nTouches: FR-002, NFR-004\\nDiagnosis: the cache is cold\\nResolution: open\\nRecurrence of: E-001\\n\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds `<h2>Error ledger</h2>` and then `<div class=\"entry\" id=\"E-001\"><h3>E-001 Empty import file crashed the importer</h3><dl class=\"facts\"><dt>State</dt><dd>resolved</dd><dt>Detected</dt><dd>2026-10-29, test failure in T-001.3</dd><dt>Classification</dt><dd>code bug</dd><dt>Diagnosis</dt><dd>the importer indexed the first row of an empty file; AC-001.3 was right</dd><dt>Resolution</dt><dd>the importer returns status <code>empty</code> before reading rows; T-001.3 passes</dd></dl></div><div class=\"entry\" id=\"E-002\"><h3>E-002 Lookup is slow</h3><dl class=\"facts\"><dt>State</dt><dd>confirmed</dd><dt>Detected</dt><dd>2026-11-01, manual</dd><dt>Classification</dt><dd>environment</dd><dt>Confirmed</dt><dd>2026-11-02, &quot;yes&quot;</dd><dt>Touches</dt><dd>FR-002, NFR-004</dd><dt>Diagnosis</dt><dd>the cache is cold</dd><dt>Resolution</dt><dd>open</dd><dt>Recurrence of</dt><dd>E-001</dd></dl></div>`"
+    errors: []
+    leaks: none
+
+T-481.2:
+  ac: AC-481.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "in <P>/errors.md replace \"Diagnosis: the importer\" with \"Evidence: SECRET-TRACE-LINE\\n  and a second SECRET-TRACE-LINE\\nDiagnosis: the importer\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects: ["PAGE holds no `SECRET-TRACE-LINE`", "TE holds `<h3>E-001 Empty import file crashed the importer</h3>` and `<dt>Diagnosis</dt><dd>the importer indexed the first row of an empty file; AC-001.3 was right</dd>`"]
+    errors: []
+    leaks: none
+
+T-481.3:
+  ac: AC-481.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-159
+  symptom: "TE holds `<div class=\"entry\" id=\"E-002\"><h3>E-002 Lookup is slow</h3>`, and its text from there to the first `</dl></div>` after it holds no `<dt>Explanation</dt>`"
+  input:
+    setup: [S0, "append to <P>/errors.md \"\n### E-002 Lookup is slow\nDetected: 2026-11-01, manual\nClassification: environment\nReopened: 2026-11-03, \\\"it came back\\\"; was Confirmed: 2026-11-02, \\\"yes\\\"\nTouches: FR-002\nURL: https://example.com/issues/2\nExplanation: the database cache was cold after a restart\nDiagnosis: the cache is cold\nResolution: open\nRecurrence of: -\n\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: NOTE}
+    effects:
+      - "TE holds `<div class=\"entry\" id=\"E-002\"><h3>E-002 Lookup is slow</h3>` and then, in order, `<dt>Classification</dt><dd>environment</dd>`, `<dt>Reopened</dt><dd>2026-11-03, &quot;it came back&quot;; was Confirmed: 2026-11-02, &quot;yes&quot;</dd>`, `<dt>Touches</dt><dd>FR-002</dd>`, `<dt>URL</dt><dd>https://example.com/issues/2</dd>`, `<dt>Explanation</dt><dd>the database cache was cold after a restart</dd>`, `<dt>Diagnosis</dt><dd>the cache is cold</dd>` and `</dl></div>`"
+    errors: []
+    leaks: none
+
+T-482.1:
+  ac: AC-482.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: LAUNCH render P --out <tmp>/page.html
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: ""}
+    effects:
+      - "OV holds `<h2>Architecture</h2><figure class=\"diagram\"><svg id=\"diagram-1\"`, and TE holds `<h2>Architecture</h2>`, a line break and `<figure class=\"diagram\"><svg id=\"diagram-2\"`"
+      - "OV and TE each hold exactly once `</svg></figure>`, a line break, `<details><summary>Diagram source</summary><pre class=\"mermaid-source\">`, SRC4 and `</pre></details>`"
+      - "PAGE holds no `pre class=\"mermaid\"` and no `<details open`"
+      - "in each SVG, from `<svg id=\"diagram-N\"` to its `</svg></figure>`, read with Python's html.parser.HTMLParser (attribute names lowercased and values decoded, as it gives them): every `id` attribute's value (the attribute named `id` alone, not one whose name only ends in `id`) is diagram-N or starts with diagram-N-; every `href` or `xlink:href` value that starts with `#` is `#diagram-N` or starts with `#diagram-N-`; and in every attribute value and every text, each `url(` target that starts with `#`, the `#` written bare or after one `\"` or `'`, and taken up to the first `)`, quote or white space, is `#diagram-N` or starts with `#diagram-N-`"
+      - "the text of each drawn SVG, its tags removed, holds Importer, PostgreSQL, Geocoder and API"
+      - "PAGE meets T-470.1's three effects"
+    errors: []
+    leaks: none
+
+T-482.2:
+  ac: AC-482.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, FENCES]
+    command: LAUNCH render P --out <tmp>/page.html
+    note: "the Overview's section 4 is diagram 1, the two section 2 fences on the Business tab take 2 and 3 and are not drawn (T-483.2), and the Technical tab's section 4 is 4"
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n"}
+    effects: ["the values of `<svg id=\"…\"` in PAGE, in order, are exactly diagram-1 and diagram-4; OV holds diagram-1 and TE holds diagram-4"]
+    errors: []
+    leaks: none
+
+T-482.3:
+  ac: AC-482.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  known-failing: E-160
+  symptom: "OV holds `<details><summary>Diagram source</summary>`"
+  input:
+    setup: [S0, "in <P>/prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: es\""]
+    command: LAUNCH render P --out <tmp>/page.html
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: ""}
+    effects:
+      - "OV and TE each hold `</svg></figure>`, a line break, `<details><summary>`, a text S as Python's html.escape(S) writes it and `</summary>`, where S is not `Diagram source` and is the value, in the `labels` of <repo>/prd-toolkit/references/languages/es.yaml, of the key whose value in the `labels` of <repo>/prd-toolkit/references/languages/en.yaml is `Diagram source`; each file is YAML whose top-level key `labels` maps label keys to texts, and a count other than one of en.yaml keys with that value fails the test"
+    errors: []
+    leaks: none
+
+T-483.1:
+  ac: AC-483.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: "prd_publish: diagram at prd.md:45 shown as source: the renderer cannot load: No module named 'mermaidx'\n"}
+    effects:
+      - "OV and TE each hold exactly once `<pre class=\"mermaid\">`, SRC4 and `</pre>`"
+      - "PAGE holds no `<figure` and no `mermaid-source`"
+    errors: []
+    leaks: none
+
+T-483.2:
+  ac: AC-483.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, FENCES]
+    command: LAUNCH render P --out <tmp>/page.html
+  expect:
+    output:
+      exit: 0
+      stdout: "wrote <tmp>/page.html\n"
+      stderr_first_line_starts: "prd_publish: diagram at prd.md:32 shown as source: the renderer failed: "
+      stderr_last_line: "prd_publish: diagram at prd.md:37 shown as source: the SVG holds an href that is not #…"
+      relations: ["run_1's stderr holds exactly two lines (str.splitlines())"]
+    effects:
+      - "BU holds \"<pre class=\\\"mermaid\\\">flowchart LR\\n  A --&gt; (((\\n</pre>\" and `<pre class=\"mermaid\">flowchart TB`"
+      - "PAGE with every `<pre class=\"mermaid\">…</pre>` element removed holds no `evil.example`"
+      - "OV holds `<svg id=\"diagram-1\"`: section 4 still draws"
+    errors: []
+    leaks: none
+
+T-483.3:
+  ac: AC-483.3
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "in <P>/prd.md replace \"Personas: a sales rep\" with \"```sh\\necho hi\\n```\\n\\nPersonas: a sales rep\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr: "prd_publish: diagram at prd.md:49 shown as source: the renderer cannot load: No module named 'mermaidx'\n"}
+    effects: ["BU holds \"<pre><code class=\\\"language-sh\\\">echo hi\\n</code></pre>\""]
+    errors: []
+    leaks: none
+
+T-484.1:
+  ac: AC-484.1
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: "the list [CHECK(SVG(\"\")), CHECK(\"\\n  <?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n\" + SVG(\"\") + \"\\n\")]"
+  expect:
+    output: {return: [null, null]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-484.2:
+  ac: AC-484.2
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: 'the list of CHECK(s) for s in order: "", <svg id="diagram-1"></svg><svg></svg>, <p></p><svg id="diagram-1"></svg>, SVG("<!-- c -->"), SVG("<?x?>"), <svg id="my-svg"></svg>, <svg id="diagram-1x"></svg>'
+  expect:
+    output:
+      return:
+        - "the SVG is not one <svg> element"
+        - "the SVG is not one <svg> element"
+        - "the SVG is not one <svg> element"
+        - "the SVG holds a comment, CDATA or processing instruction"
+        - "the SVG holds a comment, CDATA or processing instruction"
+        - "the SVG's root has no diagram-<n> ID"
+        - "the SVG's root has no diagram-<n> ID"
+    effects: []
+    errors: []
+    leaks: none
+
+T-484.3:
+  ac: AC-484.3
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: 'the list of CHECK(SVG(x)) for x in order: <script>x</script>, <SCRIPT>x</SCRIPT>, <svg:script>x</svg:script>, <foreignObject></foreignObject>, <g onload="x"></g>, <g ONCLICK="x"></g>'
+  expect:
+    output:
+      return:
+        - "the SVG holds <script"
+        - "the SVG holds <script"
+        - "the SVG holds <script"
+        - "the SVG holds <foreignObject"
+        - "the SVG holds an on…= attribute"
+        - "the SVG holds an on…= attribute"
+    effects: []
+    errors: []
+    leaks: none
+
+T-484.4:
+  ac: AC-484.4
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: 'the list of CHECK(SVG(x)) for x in order: <a href="https://evil.example/"></a>, <use href="#arrow"></use>, <use href="#diagram-2-x"></use>, <a href="&#x68;ttps://x"></a>, <path style="fill:url(http://x)"></path>, <path fill="url(#diagram-12-x)"></path>, <path style="fill:&#x75;rl(http://x)"></path>'
+  expect:
+    output:
+      return:
+        - "the SVG holds an href that is not #…"
+        - "the SVG holds an href that is not #…"
+        - "the SVG holds an href that is not #…"
+        - "the SVG holds an href that is not #…"
+        - "the SVG holds a url( that is not url(#…)"
+        - "the SVG holds a url( that is not url(#…)"
+        - "the SVG holds a url( that is not url(#…)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-484.5:
+  ac: AC-484.5
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: 'the list of CHECK(SVG(x)) for x in order: <b>x</b>, <DIV>x</DIV>, <image></image>, <animate attributeName="x"></animate>, <g title="x></g>, <title><g></g></title>'
+  expect:
+    output:
+      return:
+        - "the SVG holds <b>, which is not a drawing element"
+        - "the SVG holds <div>, which is not a drawing element"
+        - "the SVG holds <image>, which is not a drawing element"
+        - "the SVG holds <animate>, which is not a drawing element"
+        - "the SVG holds a tag that does not close"
+        - "the SVG holds a tag inside <title>, where HTML reads it"
+    effects: []
+    errors: []
+    leaks: none
+
+T-484.6:
+  ac: AC-484.6
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: 'the list of CHECK(SVG(x)) for x in order: <text>a\b</text> (one backslash), <style>@import "x.css";</style>, <style>@font-face{font-family:x}</style>, <style>a{background:image-set("x" 1x)}</style>, <g src="x"></g>'
+  expect:
+    output:
+      return:
+        - "the SVG holds a backslash, which CSS can use to hide url( or @import"
+        - "the SVG holds @import"
+        - "the SVG holds @font-face"
+        - "the SVG holds image-set("
+        - "the SVG holds src="
+    effects: []
+    errors: []
+    leaks: none
+
+T-484.7:
+  ac: AC-484.7
+  level: integration
+  target: code:prdlint.diagrams.check_svg
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    call: 'the list: CHECK(SVG(<b onclick="x"><script></script></b>)), CHECK(<svg id="my-svg"><!-- x --></svg>), CHECK(SVG(<b href="https://x"></b>))'
+  expect:
+    output:
+      return:
+        - "the SVG holds <script"
+        - "the SVG holds a comment, CDATA or processing instruction"
+        - "the SVG holds an href that is not #…"
+    effects: []
+    errors: []
+    leaks: none
+
+T-485.1:
+  ac: AC-485.1
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "in <P>/prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: es\""]
+    command: RENDER
+  expect:
+    output: {exit: 0, stdout: "wrote <tmp>/page.html\n", stderr_single_line_starts: "prd_publish: diagram at prd.md:46 shown as source: "}
+    effects:
+      - "PAGE starts with \"<!doctype html>\\n<html lang=\\\"es\\\">\" and holds `<title>orders PRD 1.0.0</title>`"
+      - "PAGE holds `<label for=\"tab-overview\">Resumen general</label>`, `<label for=\"tab-business\">Negocio</label>` and `<label for=\"tab-technical\">Técnico</label>`"
+      - "HEAD holds `<dt>Versión del PRD</dt>` and `<dd>sin commit</dd>`"
+      - "OV holds `Responsable: Sample Owner` and `Una instantánea del PRD en la versión 1.0.0. El PRD del repositorio es la autoridad.`"
+      - "BU holds `<h2>Supuestos abiertos</h2>` and `<h3 id=\"FR-002\">FR-002 Get an order `; TE holds `<h2>Matriz de requisitos y pruebas</h2>`"
+      - "PAGE holds no `>Business<`, no `no commit` and no `Open assumptions`"
+    errors: []
+    leaks: none
+
+T-485.2:
+  ac: AC-485.2
+  level: integration
+  target: cli:prd_publish
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [S0, "COPY:fr", "in folder fr's prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: fr\""]
+    runs:
+      - RENDER
+      - PUBLISH render fr/docs/prd/orders --out <tmp>/fr.html
+  expect:
+    output:
+      each_run: {exit: 0}
+    effects: ["<tmp>/page.html and <tmp>/fr.html each start with \"<!doctype html>\\n<html lang=\\\"en\\\">\" and hold `<label for=\"tab-business\">Business</label>` and `<h2>Open assumptions</h2>`"]
+    errors: []
+    leaks: none
+
+T-486.1:
+  ac: AC-486.1
+  level: integration
+  target: code:prd-toolkit/scripts/requirements-publish.txt
+  environment: local
+  identity: none
+  preconditions: []
+  refs: ["testing.md#Setup steps"]
+  input:
+    read: "<repo>/prd-toolkit/scripts/requirements-publish.txt, and the `dependencies` list of the TOML between the first line `# /// script` of <repo>/prd-toolkit/scripts/prd_publish.py and the first line `# ///` after it, each line's leading `# ` removed and a line `#` alone read as an empty line; a missing marker line, or a line between them that starts with neither, fails the test"
+  expect:
+    output:
+      lines: ["markdown-it-py>=3.0", "mermaidx==0.11.3", "openapi-spec-validator>=0.7", "pyyaml>=6.0", "sqlglot>=25"]
+      sorted_dependencies: ["markdown-it-py>=3.0", "mermaidx==0.11.3", "openapi-spec-validator>=0.7", "pyyaml>=6.0", "sqlglot>=25"]
+    effects: []
+    errors: []
+    leaks: none
