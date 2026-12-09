@@ -215,8 +215,26 @@ commands:
     what: Renders the PRD as one self-contained HTML page to share with people who do not read the repository.
     when: To show the PRD to the business or a reviewer. It runs only from the plugin, not from a vendored copy.
     usage: prd publish render <prd folder> --out FILE [--summaries JSON]
-    covers: [prd_publish.invocation, prd_publish.output, prd_publish.exit_codes]
+    covers: [prd_publish.invocation, prd_publish.arguments, prd_publish.encoding, prd_publish.output,
+             prd_publish.exit_codes]
+    arguments:
+      render <prd_dir>: Renders the PRD folder, such as `docs/prd/<slug>`, as one HTML page.
+      --out <path>: Required. Where the page is written. It must lie outside the PRD folder; missing parent folders are created.
+      --summaries <json>: Optional. A JSON file with a summary in plain words for each area, made for the PRD's current version, each text at most 600 characters and naming the area's requirement IDs it speaks for.
+      "-h, --help": *help_arg
     outputs:
+      wrote: The page was written, at the --out path as you gave it.
+      usage: The arguments could not be parsed. The usage line comes first, then what was wrong.
+      not_a_prd: The folder holds no `prd.md`, or its `prd.md` is not a file, so it is not a PRD folder. When a file of another case is there, the line names it; the name is lowercase `prd.md`.
+      unmigrated: The PRD's section 8 still holds the adoption map, which moved to `adoption.md` in prd-toolkit 0.3. Move the table there and leave "See adoption.md." in its place.
+      internal_error: *internal_error
+      refused_out: The --out path lies inside the PRD folder. Write the page somewhere else.
+      cannot_read: The summaries file could not be read, and the line says why.
+      refused_summaries: The summaries do not fit the PRD, one line per problem, such as a version that is not the PRD's, an area that does not exist, an ID that is not defined or belongs to another area, or a text longer than 600 characters. Fix the file and run again.
+      cannot_write: The page could not be written at --out, and the line says why.
+      diagram_note: A diagram could not be drawn, so the page shows its source instead. The line gives the file, the line and the reason, once for each; the page is still written.
+      diagram_reasons: Why a diagram is shown as source, the reason a diagram note gives. The renderer could not load or failed, its SVG could not be read, or the SVG failed a safety check.
+      check_svg_reasons: The safety checks a drawn diagram must pass before the page holds it. Its SVG is one `<svg>` element of drawing elements only, with no script, event handler, outside link or URL, foreign object, comment or tag left open. A diagram that fails one is shown as source.
       missing_package: *missing_package
     exit_codes:
       0: The page was written.
