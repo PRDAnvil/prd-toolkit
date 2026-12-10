@@ -37,3 +37,9 @@ def test_t331_5_session_id_tasks(guard):
 def test_t331_6_session_id_refusals(guard):
     """@prd T-331.6"""
     guard.check()
+
+
+@case("T-331.7")
+def test_t331_7_session_id_tasks_apart_from_scratchpad(guard):
+    """@prd T-331.7"""
+    guard.check()

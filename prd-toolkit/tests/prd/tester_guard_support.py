@@ -28,7 +28,7 @@ GUARD_SCRIPT = REPO / "prd-toolkit" / "scripts" / "prd_tester_guard.py"
 
 # testing.md, Subprocess environment (Harness) and the tester-guard Environment term.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
 )
 RUN_TIMEOUT = 600  # seconds; a harness choice (uv may fetch CPython 3.8 on the first run)
