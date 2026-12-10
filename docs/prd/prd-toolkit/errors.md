@@ -2090,9 +2090,10 @@ Recurrence of: -
 
 ### E-160 The diagram source summary is English whatever the PRD's language
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:24 @06707c1e)
-Classification: unclassified
+Classification: code bug
 Touches: FR-482, FR-485
-Diagnosis: read from the code, not reproduced: the `<summary>` of a drawn diagram's `<details>` is the constant `DIAGRAM_SOURCE = "Diagram source"`, used at publish.py:49, not a language-table label. Every other chrome text goes through `L()`. prd-format.md says a table's `labels` are the page chrome prd_publish.py prints. Commit ddcbcf8a moved the last other hard-coded chrome text, `no commit`, into the tables so that it follows the page language. A Spanish PRD's page would show "Diagram source" under each drawn diagram.
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: on a page in another language, the fold under each drawn diagram is still titled "Diagram source" in English. The PRD says that title is the page language's label, "Diagram source" only on an English page, as every other piece of page chrome is. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: The summary is the constant `DIAGRAM_SOURCE = "Diagram source"` (prd-toolkit/scripts/prdlint/publish.py:24, used at :49), not a language-table label through `L()` as the rest of the chrome is. AC-482.1: "When a `mermaid` fence renders and its SVG passes the check of FR-484, the page shall show a `<figure class="diagram">` holding the SVG, [...] followed by a closed `<details>` whose summary is the page language's label for the diagram source, `Diagram source` in `en`". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_diagrams.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_diagrams.py::test_publish_diagrams_source_label_language[case]`. Run 2, the same test with `--runxfail`: expected the page language's label; printed `KnownFailure: OV holds <details><summary>Diagram source</summary>`.
 Resolution: open, intended: the summary of a drawn diagram's source is a language-table label, like every other piece of page chrome (AC-482.1).
 Recurrence of: -
 
