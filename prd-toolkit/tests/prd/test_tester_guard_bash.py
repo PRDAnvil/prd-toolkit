@@ -1,13 +1,6 @@
 """tester-guard, FR-333 (every segment of a Bash command) and FR-334 (ls, mkdir and py_compile)."""
 
-import pytest
-
-from tester_guard_support import KNOWN_FAILURE, case, guard  # noqa: F401  (guard is the fixture)
-
-
-def _allowed(r) -> bool:
-    """The symptom `exits 0 with no stderr line: the guard allows the call`."""
-    return r.exit == 0 and r.stderr_text.splitlines() == []
+from tester_guard_support import case, guard  # noqa: F401  (guard is the fixture)
 
 
 @case("T-333.1")
@@ -65,14 +58,9 @@ def test_t333_9_expansions_in_redirection_target(guard):
 
 
 @case("T-333.10")
-@pytest.mark.xfail(strict=True, raises=KNOWN_FAILURE)
 def test_t333_10_tilde_inside_a_word(guard):
-    """@prd T-333.10 known-failing E-117"""
-    results = guard.run_all()
-    # symptom: the run exits 0 with no stderr line: the guard allows the call.
-    if all(_allowed(r) for r in results):
-        pytest.xfail("E-117: a ~ inside a word passes")
-    guard.assert_results(results)
+    """@prd T-333.10"""
+    guard.check()
 
 
 @case("T-334.1")
