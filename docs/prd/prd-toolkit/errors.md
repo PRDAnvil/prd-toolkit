@@ -2176,3 +2176,146 @@ Explanation: I ran the toolkit's three site-docs test files after the publish ar
 Diagnosis: reproduced at ef3a9e2: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with twelve `coverage: publish: prd_publish.output: no text for '<key>'` lines (wrote, usage, not_a_prd, unmigrated, internal_error, refused_out, cannot_read, refused_summaries, cannot_write, diagram_note, diagram_reasons, check_svg_reasons), `coverage: prd_publish.arguments: covered by no entry` and `coverage: prd_publish.encoding: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the publish extraction (d1a5162b) gave contracts/cli.yaml's `prd_publish` item the `arguments` and `encoding` keys and eleven new `output` keys beside `missing_package`; the help catalogue's `publish` entry (prd-toolkit/references/help/commands.yaml) covers only `prd_publish.invocation`, `prd_publish.output` and `prd_publish.exit_codes`, and its `outputs` mapping holds only `missing_package`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: T-341.4 [integration], PRD 26.1.1, fixed in 0c72f360054d703037383eb4f2b27c5d140c8758
 Recurrence of: E-144
+
+### E-168 A pack's not-found message prints Python's None for a version it cannot read
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:321 @06707c1e)
+Classification: unclassified
+Touches: FR-498
+Diagnosis: read from the code, not reproduced. When a toolkit or plugin folder holds a `pack.yaml` whose `version` does not read as a string (a YAML number such as 1.0, or no `version` key), `_peek_version` returns None. The not-found message then lists that place as `<folder>/ (holds None)`, putting Python's None into user text. The sibling branch for the vendored copy (packs.py:304) handles the same condition by writing `(no version)`. The two branches report one condition in two ways, and only one of them is meant for a reader.
+Resolution: open, intended: A place whose `pack.yaml` version does not read is listed as `(no version)`, as the vendored branch already does.
+Recurrence of: -
+
+### E-169 A language table with no vague words makes vague-word flag every AC that holds no digit
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:46 @06707c1e)
+Classification: unclassified
+Touches: FR-506
+Diagnosis: read from the code, not reproduced. `_build` defaults a missing `vague` key to an empty list (`data.get("vague") or []`). It joins the list into `words` and compiles `\b(<words>)\b`. With an empty list the pattern is `\b()\b`, which matches the empty string at any word boundary. So `vague-word` (structure.py:333) finds a match in every AC and NFR line with a word character and no digit, and reports `'' with no measurable number on the line`. The default of an empty list implies a table with no vague words. prd-format.md says vague-word rejects "a word of the vague list", and an empty list holds none. A pack's language table that leaves `vague` out would hit this.
+Resolution: open, intended: A language table with no vague words reports no vague-word finding.
+Recurrence of: -
+
+### E-170 A language table with no EARS openers lets ac-ears accept any AC that starts with a word character
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:38 @06707c1e)
+Classification: unclassified
+Touches: FR-506
+Diagnosis: read from the code, not reproduced. `Table.opener()` builds `^(?:<openers joined by |>)\b`. A table with no `openers`, which `_build` allows by defaulting to an empty list, gives `^(?:)\b`. That pattern matches at the start of any text whose first character is a letter, digit or underscore. So `ac-ears` (ids.py:255) treats almost every AC as starting with an opener and never enforces the ubiquitous form. prd-format.md ("Language tables") says ac-ears accepts an AC "that starts with one of `openers` or matches `ubiquitous`". With no openers, no AC can start with one.
+Resolution: open, intended: With no openers, ac-ears accepts an AC only when it matches the table's ubiquitous pattern.
+Recurrence of: -
+
+### E-171 A target-kinds entry whose kind is not a string is refused as naming no contract type
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:231 @06707c1e)
+Classification: unclassified
+Touches: FR-495
+Diagnosis: read from the code, not reproduced. One condition at packs.py:231 refuses an entry whose kind is not a string or whose value is not a declared type: `not isinstance(kind, str) or ctype not in types`. Both cases get one message: `target-kinds: <kind> maps to <value>, not a contract type of this pack`. For `target-kinds: {1: notes}` with `notes` declared, the message says `notes` is not a contract type of the pack when it is. The fault, a kind that is not a string, goes unnamed. Every other refusal of the loader names the fault it found.
+Resolution: open, intended: A target-kinds kind that is not a string is refused as `target-kinds: <kind> must be a string`.
+Recurrence of: -
+
+### E-172 A toolkit version that is not X.Y.Z is reported as a fault in every pack's toolkit range
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:263 @06707c1e)
+Classification: unclassified
+Touches: FR-497
+Diagnosis: read from the code, not reproduced. `in_range` raises ValueError for both a malformed version and a malformed range (packs.py:144 and 151). `load_manifest` catches either one as `fits = None` (packs.py:265). It then refuses the pack with `toolkit must be a version range such as >=0.8.0,<0.9: …`. So a `.prd-toolkit/VERSION` or `plugin.json` version that is not X.Y.Z (such as `0.8.35-dev`) makes every pack, well-formed ranges included, report that its own `toolkit` key is malformed. The message names the wrong file. The docstring of `toolkit_version` gives `0.0.0` as the fallback only for a version that does not read, not for one that reads malformed.
+Resolution: open, intended: When this toolkit's own version is not X.Y.Z, the refusal names that version and its file, not the pack's toolkit range.
+Recurrence of: -
+
+### E-173 A plugin's pack in a folder named service may use the built-in validator
+Detected: 2026-12-08, failing test T-497.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-497
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-497.7: fail: a plugin pack in the folder service with validator built-in: stderr was empty and stdout listed
+        service 1.0.0 (demo@example)
+      AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
+    The owner's answer to Q-88 (2026-12-08): only the toolkit's own service pack (source prd-toolkit) may use the built-in validator.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-174 One pack named at one version from two sources gets no pack-resolves finding
+Detected: 2026-12-08, failing test T-500.9 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-500
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-500.9: fail: with section 1 Pack: service 1.0.0 (prd-toolkit) and the Target pack service 1.0.0 (demo@example), the one pack-resolves line was
+        docs/prd/orders/features/import.md:3: pack-resolves: pack service 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/service/
+      AC-500.5 expects: docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack
+    The owner's answer to Q-90 (2026-12-08): one pack name at one version from two sources is reported.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-175 platform-word warns on a user journey's title
+Detected: 2026-12-08, failing test T-505.6 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-505
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-505.6: fail: with vocabulary [Rep], the platform-word lines held, beside the two expected AC lines,
+        docs/prd/orders/features/api.md:3: warn: platform-word: UJ-01 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
+      AC-505.6 expects no platform-word finding for a UJ block's title.
+    The owner's answer to Q-85 (2026-12-08): check FR and NFR titles only.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-176 platform-word warns on a vocabulary word inside a code span
+Detected: 2026-12-08, failing test T-505.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-505
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-505.7: fail: with vocabulary [getOrder], the platform-word lines held, beside the expected nfr.md:6 line,
+        docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
+      AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-505.7 expects no finding there.
+    The owner's answer to Q-86 (2026-12-08): a word inside backticks does not warn.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-177 A language table whose language key differs from its file name loads and applies
+Detected: 2026-12-08, failing test T-507.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-507
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-507.7: fail: a pack table fr.yaml holding language: de loaded and applied: stdout held no line
+        docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name
+      and held 8 ac-ears lines from that table, where AC-507.3 and AC-506.3 expect none.
+    The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
+Detected: 2026-12-09, failing test T-497.6 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-497
+Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the uncommitted packs tests):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_ -rA: 1 failed, 74 passed, 10 xfailed
+      T-497.6: fail: stderr line 1 was
+        prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the service pack may use validator built-in
+      AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
+    The owner's wording for AC-497.4 (2026-12-08): the refusal names the toolkit's own service pack.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-179 site_docs.py --check reports no help-catalogue entry for the prd_lint packs contract items
+Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
+Touches: FR-315, FR-341, FR-342
+Evidence: ci-local test-integration on 1eccbcee (prd/adopt-packs, after the packs area's adoption):
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+    ci-local: test-integration fail
+    site_docs.py --check stdout in each:
+    coverage: lint: prd_lint.output: no text for 'skipped_pack'
+    coverage: prd_lint.packs_findings: covered by no entry
+Explanation: I ran the toolkit's three site-docs test files after the packs area was written into the PRD. Four tests failed: the docs-site check printed two coverage lines, one for the new lint message that names a pack it skipped, which the help text says nothing about, and one for the new group of pack findings, which no help entry covers. The PRD says the repository's own sources give no such finding, so that adding a command item without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-167 had for publish, now for packs.
+Diagnosis: reproduced at 3e5ea749: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` printed `coverage: lint: prd_lint.output: no text for 'skipped_pack'` and `coverage: prd_lint.packs_findings: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the packs extraction (3d9ca010) gave contracts/cli.yaml's `prd_lint.output` the key `skipped_pack` and added the item `prd_lint.packs_findings`; the help catalogue's `lint` entry (prd-toolkit/references/help/commands.yaml) lists no `prd_lint.packs_findings` in `covers`, and its `outputs` mapping holds no `skipped_pack`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
+Resolution: T-341.4 [integration], PRD 26.2.1, fixed in d8891a084d3d439f88c9978e3e9576c21719ee59
+Recurrence of: E-167

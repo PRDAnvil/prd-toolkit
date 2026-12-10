@@ -1,0 +1,2499 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id.
+# Conventions for every case below:
+#   <repo> is the repository root, resolved (Path.resolve()), and <tmp> the test's own tmp_path, written as an
+#   absolute path and not resolved; <rtmp> is Path(<tmp>).resolve(), the form git's top level and a resolved
+#   script path print (/private/var on macOS).
+#   ORDERS = <tmp>/docs/prd/orders. "python" is the interpreter running the tests (sys.executable). A run is a
+#   subprocess with <tmp> as its working directory and the Subprocess environment (testing.md Harness) minus
+#   GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE as the case's steps set it (kept
+#   as the runner has it when no step or env sets it, since no expected value then depends on it); a
+#   run written as {env: ..., command: ...} adds that env for that run only. A command is split with shlex.split,
+#   after the names below are put in, and run with no shell. <repo>, <tmp> and <rtmp> are put into every command, every
+#   env value and every text a step writes (input.plugins, input.files and input.packs), before it is run or written.
+#   LINT   = <repo>/prd-toolkit/scripts/prd_lint.py     VLINT = <tmp>/.prd-toolkit/prd_lint.py (a vendored copy)
+#   STATUS = <repo>/prd-toolkit/scripts/prd_status.py   PACK  = <repo>/prd-toolkit/scripts/prd_pack.py
+#   TV is the "version" value of <repo>/prd-toolkit/.claude-plugin/plugin.json (0.8.35 at 06707c1e).
+# Steps, run in the order a case's setup lists them; a relative path in an edit is inside ORDERS; a written text is
+# written byte for byte as UTF-8, creating parent folders; every line an edit inserts ends in a newline; a step or
+# a git command that fails, or an edit that does not find its line, ends the test as an error, not a failure:
+#   K0  write fixture lint-cli/orders as its Load says (testing.md Fixtures), then run `git init -q` with <tmp> as
+#       the working directory; no commit is made.
+#   KP  write <tmp>/plugins.json holding the case's input.plugins, or, when it gives none, the one line
+#       {"plugins": {"superpowers@superpowers-marketplace": [{}], "demo@example": [{"installPath": "<tmp>/plug"}]}}
+#       (<tmp> put in either way), and set PRD_PLUGINS_FILE to that file's absolute path for every run of the case.
+#   KS  set PRD_PLUGINS_FILE to the absolute path of fixture lint-cli/plugins_superpowers for every run of the case.
+#   KW  write each entry <name>: <text> of input.packs to <tmp>/plug/prd-packs/<name>/pack.yaml.
+#   KF  write each entry <path>: <text> of input.files to <tmp>/<path>; the text `bytes ff fe 00` writes those three
+#       bytes (hexadecimal), the text `dir` makes the folder <tmp>/<path> (and its parents), and the text `delete`
+#       deletes the file <tmp>/<path>.
+#   KV  copy <repo>/.prd-toolkit to <tmp>/.prd-toolkit as fixture repo/vendored's Load says (testing.md Fixtures).
+#   E   apply each edit of input.edits in order. "S1 <line>" inserts <line> into prd.md below section 1's bullets:
+#       a case's first S1 after line 19 (it becomes line 20), its second after that one (line 21). "TG <file> <line>"
+#       inserts <line> before line 3 of features/<file> (it becomes line 3, right above the file's first level-3
+#       heading). "LG <code>" inserts `language: <code>` before line 8 of prd.md, the frontmatter's closing `---`
+#       (it becomes line 8, and S1 lines made before move down one). Any other edit is a sentence, done as written.
+# Keys of expect.output: exit is the exit code; stdout_has and stderr_has list whole lines the stream holds;
+#   stdout_lacks lists texts that no stdout line holds; stdout_starts and stderr_starts list texts that some line of
+#   the stream starts with, followed by at least one more character; stderr is the whole stderr text; lines_with maps
+#   a text to the exact list of stdout lines that hold it, in any order. <tmp>, <rtmp>, <repo> and TV are put in
+#   before comparing. A finding's path starts `docs/prd/orders/`, the folder as the command line names it (AC-002.1).
+#   input.env sets each variable it maps for the case's one run, beside the Subprocess environment, a value written as
+#   "the absolute path of fixture <name>" being that fixture file's absolute path; input.runs lists a case's runs in
+#   order, each a command or a mapping {env, command}, in place of input.command; each_run under expect.output holds
+#   keys that every run of the case must meet, each as this header defines it. input.note is a remark for the reader
+#   and drives nothing.
+
+T-494.1:
+  ac: AC-494.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    packs:
+      full: |
+        pack: full
+        version: 2.1.0
+        toolkit: ">=0.8.0,<0.9"
+        description: Every key.
+        contract-types: [{type: notes, files: [contracts/notes.yaml], validator: "python3 ${PACK}/check.py"}]
+        target-kinds: {note: notes}
+        levels: [{level: checks, command: "pytest tests/checks", environment: local, gate: build, timeout: 1200}]
+        harness: {Layout: "Test roots: `tests/`"}
+        standards: [{object: "docs/**/*.md", linter: "true", rules: none, applies: docs}]
+        skills: [{activity: writing, skill: "superpowers:writing-plans"}]
+        vocabulary: [explore, data tile]
+        builder-tests: none
+        rubrics: rubrics.md
+        clarify: clarify.md
+        grader: "python3 ${PACK}/grade.py"
+        languages: languages
+        sources: [{title: Guide, location: "https://example.com/guide", covers: docs}]
+        brief: {guide: brief.md, render: "python3 ${PACK}/render.py"}
+    files:
+      plug/prd-packs/full/rubrics.md: "x\n"
+      plug/prd-packs/full/clarify.md: "x\n"
+      plug/prd-packs/full/brief.md: "x\n"
+      plug/prd-packs/full/languages: dir
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stdout_has: ["full 2.1.0 (demo@example) — Every key."]
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-494.2:
+  ac: AC-494.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      o1: |
+        pack: o1
+        version: "1.0"
+        toolkit: ">=0.8.0,<0.9"
+        colour: blue
+      o2: |
+        pack: o2
+        version: "1.0"
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: explore
+    command: python LINT --list-packs
+    note: o1 has an unknown key and a bad version, o2 a bad version and a bad vocabulary; each names only its first fault
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/o1: pack o1: pack.yaml: unknown key colour
+        prd_lint: skipped <tmp>/plug/prd-packs/o2: pack o2: pack.yaml: version must be X.Y.Z
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-494.3:
+  ac: AC-494.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      y1: |
+        pack: y1
+        version: 1.0.0
+        version: 1.0.1
+        toolkit: ">=0.8.0,<0.9"
+      y2: |
+        - pack
+      y3: ""
+      y4: |
+        pack: [y4
+    command: python LINT --list-packs
+    note: y3 is an empty file
+  expect:
+    output:
+      exit: 0
+      stderr_has:
+        - "prd_lint: skipped <tmp>/plug/prd-packs/y1: pack y1: pack.yaml: duplicate key 'version' (first at line 2, again at line 3)"
+        - "prd_lint: skipped <tmp>/plug/prd-packs/y2: pack y2: pack.yaml: top level must be a mapping"
+        - "prd_lint: skipped <tmp>/plug/prd-packs/y3: pack y3: pack.yaml: top level must be a mapping"
+      stderr_starts: ["prd_lint: skipped <tmp>/plug/prd-packs/y4: pack y4: pack.yaml: YAML parse error: "]
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-494.4:
+  ac: AC-494.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      u1: |
+        pack: u1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        colour: blue
+        flavour: mint
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/u1: pack u1: pack.yaml: unknown key colour
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-494.5:
+  ac: AC-494.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      r1: |
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+      r2: |
+        pack: r2
+        version:
+        toolkit: ">=0.8.0,<0.9"
+      r3: |
+        pack: r3
+        version: 1.0.0
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/r1: pack r1: pack.yaml: pack is required
+        prd_lint: skipped <tmp>/plug/prd-packs/r2: pack r2: pack.yaml: version is required
+        prd_lint: skipped <tmp>/plug/prd-packs/r3: pack r3: pack.yaml: toolkit is required
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-494.6:
+  ac: AC-494.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      n1: |
+        pack: other
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+      n2: |
+        pack: n2
+        version: 1.0
+        toolkit: ">=0.8.0,<0.9"
+      n3: |
+        pack: n3
+        version: "1.0"
+        toolkit: ">=0.8.0,<0.9"
+    command: python LINT --list-packs
+    note: n2's version is a YAML number, n3's a string
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/n1: pack n1: pack.yaml: pack must equal the folder name n1
+        prd_lint: skipped <tmp>/plug/prd-packs/n2: pack n2: pack.yaml: version must be X.Y.Z
+        prd_lint: skipped <tmp>/plug/prd-packs/n3: pack n3: pack.yaml: version must be X.Y.Z
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-494.7:
+  ac: AC-494.3
+  level: integration
+  target: cli:prd_pack
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KF]
+    files:
+      empty: dir
+    command: python PACK check <tmp>/empty docs/prd/orders docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["<tmp>/empty/pack.yaml: pack empty: pack.yaml: is missing"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.1:
+  ac: AC-495.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      d1: |
+        pack: d1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: 5
+      d2: |
+        pack: d2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        grader: [a]
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/d1: pack d1: pack.yaml: description must be a string
+        prd_lint: skipped <tmp>/plug/prd-packs/d2: pack d2: pack.yaml: grader must be a string
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.2:
+  ac: AC-495.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      l1: |
+        pack: l1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: {}
+      l2: |
+        pack: l2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: explore
+      l3: |
+        pack: l3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        harness: []
+      l4: |
+        pack: l4
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        target-kinds: doc
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/l1: pack l1: pack.yaml: levels must be a list
+        prd_lint: skipped <tmp>/plug/prd-packs/l2: pack l2: pack.yaml: vocabulary must be a list
+        prd_lint: skipped <tmp>/plug/prd-packs/l3: pack l3: pack.yaml: harness must be a mapping
+        prd_lint: skipped <tmp>/plug/prd-packs/l4: pack l4: pack.yaml: target-kinds must be a mapping
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.3:
+  ac: AC-495.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      c1: |
+        pack: c1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes}]
+      c2: |
+        pack: c2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: a, files: [x.yaml, y.yaml], validator: "true"}, {type: b, files: [1], validator: "true"}]
+      c3: |
+        pack: c3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: a, files: [x.yaml, y.yaml], validator: "true"}]
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/c1: pack c1: pack.yaml: contract-types[0] must be a mapping with type, files and validator
+        prd_lint: skipped <tmp>/plug/prd-packs/c2: pack c2: pack.yaml: contract-types[1] must be a mapping with type, files and validator
+      lines_with: {"(demo@example)": ["c3 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.4:
+  ac: AC-495.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      i1: |
+        pack: i1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: [{level: checks}]
+      i2: |
+        pack: i2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        standards: [{object: x, linter: y}, {object: z}]
+      i3: |
+        pack: i3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        skills: [writing]
+      i4: |
+        pack: i4
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: [{level: checks, command: run, gate: build, note: extra}]
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/i1: pack i1: pack.yaml: levels[0] must be a mapping with level and command
+        prd_lint: skipped <tmp>/plug/prd-packs/i2: pack i2: pack.yaml: standards[1] must be a mapping with object and linter
+        prd_lint: skipped <tmp>/plug/prd-packs/i3: pack i3: pack.yaml: skills[0] must be a mapping with activity and skill
+      lines_with: {"(demo@example)": ["i4 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.5:
+  ac: AC-495.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      t1: |
+        pack: t1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: [{level: checks, command: run, timeout: 0}]
+      t2: |
+        pack: t2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: [{level: checks, command: run, timeout: true}]
+      t3: |
+        pack: t3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: [{level: checks, command: run, timeout: "60"}]
+      t4: |
+        pack: t4
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: [{level: checks, command: run, timeout: 1200}]
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/t1: pack t1: pack.yaml: levels[0]: timeout must be a whole number of seconds of at least 1
+        prd_lint: skipped <tmp>/plug/prd-packs/t2: pack t2: pack.yaml: levels[0]: timeout must be a whole number of seconds of at least 1
+        prd_lint: skipped <tmp>/plug/prd-packs/t3: pack t3: pack.yaml: levels[0]: timeout must be a whole number of seconds of at least 1
+      lines_with: {"(demo@example)": ["t4 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.6:
+  ac: AC-495.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      v1: |
+        pack: v1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [explore, "  "]
+      v2: |
+        pack: v2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [explore, 5]
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/v1: pack v1: pack.yaml: vocabulary must be a list of words
+        prd_lint: skipped <tmp>/plug/prd-packs/v2: pack v2: pack.yaml: vocabulary must be a list of words
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.7:
+  ac: AC-495.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      k1: |
+        pack: k1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: "true"}]
+        target-kinds: {doc: outline}
+      k2: |
+        pack: k2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: "true"}]
+        target-kinds: {note: notes}
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/k1: pack k1: pack.yaml: target-kinds: doc maps to outline, not a contract type of this pack
+      lines_with: {"(demo@example)": ["k2 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.8:
+  ac: AC-495.8
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      h1: |
+        pack: h1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        harness: {Lunch: x}
+      h2: |
+        pack: h2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        harness: {Layout: 5}
+      h3: |
+        pack: h3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        harness: {Layout: "Test roots: `tests/`", Waits: "Not applicable: nothing waits"}
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/h1: pack h1: pack.yaml: harness: 'Lunch' is not a Harness slot
+        prd_lint: skipped <tmp>/plug/prd-packs/h2: pack h2: pack.yaml: harness: 'Layout' must be a string
+      lines_with: {"(demo@example)": ["h3 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.9:
+  ac: AC-495.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      b1: |
+        pack: b1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        builder-tests: some
+      b2: |
+        pack: b2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        builder-tests:
+      b3: |
+        pack: b3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        builder-tests: none
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/b1: pack b1: pack.yaml: builder-tests must be unit or none
+        prd_lint: skipped <tmp>/plug/prd-packs/b2: pack b2: pack.yaml: builder-tests must be unit or none
+      lines_with: {"(demo@example)": ["b3 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-495.10:
+  ac: AC-495.10
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-171
+  symptom: "a stderr line contains `target-kinds: 1 maps to notes, not a contract type of this pack`"
+  input:
+    setup: [KP, KW]
+    packs:
+      k3: |
+        pack: k3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: "python3 ${PACK}/check.py"}]
+        target-kinds: {1: notes}
+    command: python LINT --list-packs
+    note: notes is a contract type of k3; the fault is the kind 1, a YAML number
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/k3: pack k3: pack.yaml: target-kinds: 1 must be a string
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-496.1:
+  ac: AC-496.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    packs:
+      f1: |
+        pack: f1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: guide.md
+      f2: |
+        pack: f2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {guide: brief.md, colour: x}
+    files:
+      plug/prd-packs/f1/guide.md: "x\n"
+      plug/prd-packs/f2/brief.md: "x\n"
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/f1: pack f1: pack.yaml: brief must be a mapping
+        prd_lint: skipped <tmp>/plug/prd-packs/f2: pack f2: pack.yaml: brief: 'colour' is not a brief key
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-496.2:
+  ac: AC-496.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    packs:
+      g1: |
+        pack: g1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {render: "python3 r.py"}
+      g2: |
+        pack: g2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {guide: ../outside.md}
+      g3: |
+        pack: g3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {guide: missing.md}
+    files:
+      plug/prd-packs/outside.md: "x\n"
+    command: python LINT --list-packs
+    note: outside.md exists, beside the pack folders rather than inside g2
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/g1: pack g1: pack.yaml: brief: guide is required
+        prd_lint: skipped <tmp>/plug/prd-packs/g2: pack g2: pack.yaml: brief: ../outside.md is not a file in the pack
+        prd_lint: skipped <tmp>/plug/prd-packs/g3: pack g3: pack.yaml: brief: missing.md is not a file in the pack
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-496.3:
+  ac: AC-496.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    packs:
+      e1: |
+        pack: e1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {guide: brief.md, render: "  "}
+      e2: |
+        pack: e2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {guide: brief.md, render: 5}
+      e3: |
+        pack: e3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        brief: {guide: brief.md, render: "python3 ${PACK}/r.py"}
+    files:
+      plug/prd-packs/e1/brief.md: "x\n"
+      plug/prd-packs/e2/brief.md: "x\n"
+      plug/prd-packs/e3/brief.md: "x\n"
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/e1: pack e1: pack.yaml: brief: render must be a string
+        prd_lint: skipped <tmp>/plug/prd-packs/e2: pack e2: pack.yaml: brief: render must be a string
+      lines_with: {"(demo@example)": ["e3 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-496.4:
+  ac: AC-496.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    packs:
+      m1: |
+        pack: m1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        rubrics: rubrics.md
+      m2: |
+        pack: m2
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        clarify: ../c.md
+      m3: |
+        pack: m3
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+      m4: |
+        pack: m4
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: tables.yaml
+    files:
+      plug/prd-packs/c.md: "x\n"
+      plug/prd-packs/m4/tables.yaml: "x: 1\n"
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/m1: pack m1: pack.yaml: rubrics: rubrics.md is not a file in the pack
+        prd_lint: skipped <tmp>/plug/prd-packs/m2: pack m2: pack.yaml: clarify: ../c.md is not a file in the pack
+        prd_lint: skipped <tmp>/plug/prd-packs/m3: pack m3: pack.yaml: languages: languages is not a folder in the pack
+        prd_lint: skipped <tmp>/plug/prd-packs/m4: pack m4: pack.yaml: languages: tables.yaml is not a folder in the pack
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.1:
+  ac: AC-497.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      w1: |
+        pack: w1
+        version: 1.0.0
+        toolkit: "~=0.8"
+      w2: |
+        pack: w2
+        version: 1.0.0
+        toolkit: 0.8
+      w3: |
+        pack: w3
+        version: 1.0.0
+        toolkit: ">=0.8,"
+    command: python LINT --list-packs
+    note: w2's toolkit is a YAML number
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/w1: pack w1: pack.yaml: toolkit must be a version range such as >=0.8.0,<0.9: comma-separated clauses of >=, >, <=, <, == or != and a version X, X.Y or X.Y.Z
+        prd_lint: skipped <tmp>/plug/prd-packs/w2: pack w2: pack.yaml: toolkit must be a version range such as >=0.8.0,<0.9: comma-separated clauses of >=, >, <=, <, == or != and a version X, X.Y or X.Y.Z
+        prd_lint: skipped <tmp>/plug/prd-packs/w3: pack w3: pack.yaml: toolkit must be a version range such as >=0.8.0,<0.9: comma-separated clauses of >=, >, <=, <, == or != and a version X, X.Y or X.Y.Z
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.2:
+  ac: AC-497.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      a1: |
+        pack: a1
+        version: 1.0.0
+        toolkit: " >= 0.8 , < 1 , != 0.7.1 "
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      lines_with: {"(demo@example)": ["a1 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.3:
+  ac: AC-497.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    packs:
+      x1: |
+        pack: x1
+        version: 1.0.0
+        toolkit: ">=0.9"
+      x2: |
+        pack: x2
+        version: 1.0.0
+        toolkit: "<0.8"
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/x1: pack x1 needs toolkit >=0.9; this is TV
+        prd_lint: skipped <tmp>/plug/prd-packs/x2: pack x2 needs toolkit <0.8; this is TV
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.4:
+  ac: AC-497.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  input:
+    setup: [K0, KV, KF]
+    files:
+      .prd-toolkit/VERSION: "0.7.0\n"
+    env: {PRD_PLUGINS_FILE: "the absolute path of fixture lint-cli/plugins_none"}
+    command: python VLINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr_has: ["prd_lint: skipped <rtmp>/.prd-toolkit/packs/service: pack service needs toolkit >=0.8.0,<0.9; this is 0.7.0"]
+      stdout_lacks: ["service 1.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.5:
+  ac: AC-497.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  input:
+    setup: [K0, KV, KF]
+    files:
+      .prd-toolkit/VERSION: delete
+    env: {PRD_PLUGINS_FILE: "the absolute path of fixture lint-cli/plugins_none"}
+    command: python VLINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr_has: ["prd_lint: skipped <rtmp>/.prd-toolkit/packs/service: pack service needs toolkit >=0.8.0,<0.9; this is 0.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.6:
+  ac: AC-497.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-178
+  symptom: "a stderr line contains `pack z1: only the service pack may use validator built-in`"
+  input:
+    setup: [KP, KW]
+    packs:
+      z1: |
+        pack: z1
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: built-in}]
+      z2: |
+        pack: z2
+        version: 1.0.0
+        toolkit: ">=0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: built-in}]
+    command: python LINT --list-packs
+    note: z2 shows the toolkit check comes first
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
+        prd_lint: skipped <tmp>/plug/prd-packs/z2: pack z2 needs toolkit >=0.9; this is TV
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.7:
+  ac: AC-497.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  known-failing: E-173
+  symptom: "a stdout line contains `service 1.0.0 (demo@example)`"
+  input:
+    setup: [KP, KW]
+    packs:
+      service: |
+        pack: service
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: built-in}]
+    command: python LINT --list-packs
+    note: a plugin's pack in a folder named service is not the toolkit's own service pack
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the toolkit's own service pack may use validator built-in
+      stdout_lacks: ["(demo@example)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.8:
+  ac: AC-497.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  known-failing: E-172
+  symptom: "a stderr line contains `pack service: pack.yaml: toolkit must be a version range`"
+  input:
+    setup: [K0, KV, KF]
+    files:
+      .prd-toolkit/VERSION: "0.8.35-dev\n"
+    env: {PRD_PLUGINS_FILE: "the absolute path of fixture lint-cli/plugins_none"}
+    command: python VLINT --list-packs
+    note: the vendored service pack's toolkit range is well formed; the fault is the VERSION file's text
+  expect:
+    output:
+      exit: 0
+      stderr_has: ["prd_lint: skipped <rtmp>/.prd-toolkit/packs/service: pack service cannot check toolkit >=0.8.0,<0.9: this toolkit's version '0.8.35-dev' (<rtmp>/.prd-toolkit/VERSION) is not X.Y.Z"]
+      stdout_lacks: ["service 1.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.1:
+  ac: AC-498.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits: ["S1 - Pack: document 1.0.0 (prd-toolkit)"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      stdout_lacks: [": pack-resolves: "]
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.2:
+  ac: AC-498.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: A leaf pack.
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      stdout_lacks: [": pack-resolves: "]
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.3:
+  ac: AC-498.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+    edits:
+      - "S1 - Pack: document 1.0.0 (demo@example)"
+      - "TG import.md Target: pack leaf 1.0.0 (prd-toolkit)"
+    command: python LINT docs/prd/orders
+    note: the toolkit ships document and the plugin ships leaf; each is named from the other source
+  expect:
+    output:
+      exit: 1
+      stdout_has:
+        - "docs/prd/orders/prd.md:20: pack-resolves: pack document 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/document/"
+        - "docs/prd/orders/features/import.md:3: pack-resolves: pack leaf 1.0.0 (prd-toolkit) not found; looked in: <repo>/prd-toolkit/packs/leaf/"
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.4:
+  ac: AC-498.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KF, E]
+    plugins: '{"plugins": {"superpowers@superpowers-marketplace": [{}], "demo@example": [{"installPath": "<tmp>/a"}, {"installPath": "<tmp>/b"}]}}'
+    files:
+      a/prd-packs/leaf/pack.yaml: "pack: leaf\nversion: 0.9.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+      b/prd-packs/leaf/pack.yaml: "pack: leaf\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      stdout_lacks: [": pack-resolves: "]
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.5:
+  ac: AC-498.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KF, E]
+    plugins: '{"plugins": {"superpowers@superpowers-marketplace": [{}], "demo@example": [{"installPath": "<tmp>/a"}, {"installPath": "<tmp>/b"}, {"installPath": "<tmp>/c"}]}}'
+    files:
+      a/prd-packs/leaf/pack.yaml: "pack: leaf\nversion: 0.9.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+      b/prd-packs/leaf/pack.yaml: "pack: leaf\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+    edits:
+      - "S1 - Pack: leaf 2.0.0 (demo@example)"
+      - "TG import.md Target: pack document 1.1.0 (prd-toolkit)"
+    command: python LINT docs/prd/orders
+    note: <tmp>/c holds no prd-packs folder
+  expect:
+    output:
+      exit: 1
+      stdout_has:
+        - "docs/prd/orders/prd.md:20: pack-resolves: pack leaf 2.0.0 (demo@example) not found; looked in: <tmp>/a/prd-packs/leaf/ (holds 0.9.0), <tmp>/b/prd-packs/leaf/ (holds 1.0.0), <tmp>/c/prd-packs/leaf/"
+        - "docs/prd/orders/features/import.md:3: pack-resolves: pack document 1.1.0 (prd-toolkit) not found; looked in: <repo>/prd-toolkit/packs/document/ (holds 1.0.0)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.6:
+  ac: AC-498.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (leafy@example)"
+      - "TG import.md Target: pack bark 1.0.0 (superpowers@superpowers-marketplace)"
+    command: python LINT docs/prd/orders
+    note: the fixture lists superpowers@superpowers-marketplace with one install that records no installPath
+  expect:
+    output:
+      exit: 1
+      stdout_has:
+        - "docs/prd/orders/prd.md:20: pack-resolves: pack leaf 1.0.0 (leafy@example) not found; looked in: plugin leafy@example (not installed)"
+        - "docs/prd/orders/features/import.md:3: pack-resolves: pack bark 1.0.0 (superpowers@superpowers-marketplace) not found; looked in: plugin superpowers@superpowers-marketplace (no installPath)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.7:
+  ac: AC-498.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KV, E]
+    edits: ["S1 - Pack: document 1.0.0 (prd-toolkit)"]
+    command: python VLINT docs/prd/orders
+    note: the vendored copy's packs/ holds only service
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack document 1.0.0 (prd-toolkit) not found; looked in: <rtmp>/.prd-toolkit/packs/document/"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-498.8:
+  ac: AC-498.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-168
+  symptom: "a stdout line contains `(holds None)`"
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0
+        toolkit: ">=0.8.0,<0.9"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: leaf's version is the YAML number 1.0, not a string
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack leaf 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/leaf/ (no version)"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-499.1:
+  ac: AC-499.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KF, E]
+    files:
+      .prd-toolkit/packs/document/pack.yaml: "pack: document\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\ncolour: blue\n"
+      .prd-toolkit/packs/leaf/pack.yaml: "pack: leaf\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+    edits:
+      - "S1 - Pack: document 1.0.0 (prd-toolkit)"
+      - "TG import.md Target: pack leaf 1.0.0 (demo@example)"
+    command: python LINT docs/prd/orders
+    note: the toolkit's own document pack is valid and no installed plugin is demo@example
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack document: pack.yaml: unknown key colour"]
+      stdout_lacks: ["features/import.md:3: pack-resolves"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-499.2:
+  ac: AC-499.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.1.0
+        toolkit: ">=0.8.0,<0.9"
+    files:
+      .prd-toolkit/packs/leaf/pack.yaml: "pack: leaf\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+    edits: ["S1 - Pack: leaf 1.1.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: the plugin holds leaf at the named version, and is not consulted
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: vendored leaf 1.0.0, the PRD names 1.1.0; run prd_hooks.py install"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-499.3:
+  ac: AC-499.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+    files:
+      .prd-toolkit/packs/leaf: dir
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: vendored leaf has no pack.yaml; run prd_hooks.py install"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-499.4:
+  ac: AC-499.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KF, E]
+    files:
+      .prd-toolkit: dir
+    edits: ["S1 - Pack: guide 1.0.0 (prd-toolkit)"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack guide 1.0.0 (prd-toolkit) not found; looked in: <rtmp>/.prd-toolkit/packs/guide/, <repo>/prd-toolkit/packs/guide/"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-499.5:
+  ac: AC-499.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits: ["S1 - Pack: guide 1.0.0 (prd-toolkit)"]
+    command: python LINT docs/prd/orders
+    note: the scratch repository holds no .prd-toolkit/
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack guide 1.0.0 (prd-toolkit) not found; looked in: <repo>/prd-toolkit/packs/guide/"]
+      stdout_lacks: [".prd-toolkit/packs/guide/"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.1:
+  ac: AC-500.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: document 1.0"
+      - "S1 - Output language: Spanish"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has:
+        - "docs/prd/orders/prd.md:20: pack-resolves: Pack: must be <name> <X.Y.Z> (<source>)"
+        - "docs/prd/orders/prd.md:21: pack-resolves: Output language: must be a BCP 47 tag such as es or pt-BR"
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.2:
+  ac: AC-500.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: document 1.0.0 (prd-toolkit)"
+      - "S1 - Pack: service 1.0.0 (prd-toolkit)"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:21: pack-resolves: Pack: repeated (first at line 20); one Pack: line per PRD"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.3:
+  ac: AC-500.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "insert the line `Target: output language es` after line 5 of features/import.md (it becomes line 6)"
+      - "insert the line `Target: output language es` before line 1 of features/api.md (it becomes line 1)"
+      - "write features/extra.md with the five lines `# Extra`, `Target: output language es`, `Target: output language pt-BR`, an empty line and `### FR-099 Extra heading`"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has:
+        - "docs/prd/orders/features/import.md:6: pack-resolves: Target: must come before the first requirement"
+        - "docs/prd/orders/features/api.md:1: pack-resolves: Target: must come after the file's level-1 heading"
+        - "docs/prd/orders/features/extra.md:3: pack-resolves: Target: repeated (first at line 2); one Target: line per area"
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.4:
+  ac: AC-500.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: guide 1.0.0 (prd-toolkit)"
+      - "TG import.md Target: pack guide 1.0.0 (prd-toolkit)"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      lines_with: {": pack-resolves: ": ["docs/prd/orders/prd.md:20: pack-resolves: pack guide 1.0.0 (prd-toolkit) not found; looked in: <repo>/prd-toolkit/packs/guide/"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.5:
+  ac: AC-500.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: document 1.0.0 (prd-toolkit)"
+      - "TG api.md Target: pack document 1.2.0 (prd-toolkit)"
+      - "TG import.md Target: pack document 1.1.0 (prd-toolkit)"
+    command: python LINT docs/prd/orders
+    note: features/api.md comes before features/import.md in path order
+  expect:
+    output:
+      exit: 1
+      lines_with: {": pack-resolves: ": ["docs/prd/orders/features/api.md:3: pack-resolves: pack document named at 1.0.0, 1.2.0 and 1.1.0; one version per PRD"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.6:
+  ac: AC-500.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: document 1.0.0 (prd-toolkit)"
+      - "TG import.md Target: pack document 1.1.0 (prd-toolkit)"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      lines_with: {": pack-resolves: ": ["docs/prd/orders/features/import.md:3: pack-resolves: pack document named at 1.0.0 and 1.1.0; one version per PRD"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.7:
+  ac: AC-500.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        levels: {}
+      x1: |
+        pack: x1
+        version: 1.0.0
+        toolkit: ">=0.9"
+    edits:
+      - "S1 - Pack: x1 1.0.0 (demo@example)"
+      - "TG import.md Target: pack leaf 1.0.0 (demo@example)"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has:
+        - "docs/prd/orders/prd.md:20: pack-resolves: pack x1 needs toolkit >=0.9; this is TV"
+        - "docs/prd/orders/features/import.md:3: pack-resolves: pack leaf: pack.yaml: levels must be a list"
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.8:
+  ac: AC-500.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KF, E]
+    files:
+      plug/prd-packs/leaf/pack.yaml: bytes ff fe 00
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:20: pack-resolves: pack leaf: pack.yaml: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.9:
+  ac: AC-500.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-174
+  symptom: "a stdout line contains `pack service 1.0.0 (demo@example) not found`"
+  input:
+    setup: [K0, KP, E]
+    edits:
+      - "S1 - Pack: service 1.0.0 (prd-toolkit)"
+      - "TG import.md Target: pack service 1.0.0 (demo@example)"
+    command: python LINT docs/prd/orders
+    note: the plugin demo@example ships no service pack, so a resolution of the second entry would also be reported
+  expect:
+    output:
+      exit: 1
+      lines_with:
+        "pack-resolves": ["docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-500.10:
+  ac: AC-500.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KV, KF]
+    files:
+      .prd-toolkit/packs/service/pack.yaml: delete
+    command: python VLINT docs/prd/orders
+    note: the fixture names no pack; the vendored service folder is left with no pack.yaml
+  expect:
+    output:
+      lines_with: {"pack-resolves": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-501.1:
+  ac: AC-501.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Pack: document 1.0.0 (prd-toolkit)"
+      - "S1 - Output language: es"
+      - "TG import.md Target: output language pt-BR"
+    command: python STATUS docs/prd/orders
+  expect:
+    output:
+      stdout_has:
+        - "api: pack document 1.0.0, output language es"
+        - "import: pack document 1.0.0, output language pt-BR"
+    effects: []
+    errors: []
+    leaks: none
+
+T-501.2:
+  ac: AC-501.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits:
+      - "S1 - Output language: es"
+      - "TG import.md Target: pack leaf 1.0.0 (demo@example)"
+    command: python STATUS docs/prd/orders
+    note: leaf is on no install path; status names a profile without resolving it
+  expect:
+    output:
+      stdout_has:
+        - "api: pack service (default), output language es"
+        - "import: pack leaf 1.0.0, output language es"
+    effects: []
+    errors: []
+    leaks: none
+
+T-501.3:
+  ac: AC-501.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits: ["LG es"]
+    command: python STATUS docs/prd/orders
+  expect:
+    output:
+      stdout_has:
+        - "api: pack service (default), output language es"
+        - "import: pack service (default), output language es"
+    effects: []
+    errors: []
+    leaks: none
+
+T-502.1:
+  ac: AC-502.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    plugins: '{"demo@example": {"installPath": "<tmp>/plug"}}'
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: A leaf pack.
+    command: python LINT --list-packs
+    note: no plugins key, and the plugin's value is one install, not a list
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      lines_with: {"(demo@example)": ["leaf 1.0.0 (demo@example) — A leaf pack."]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-502.2:
+  ac: AC-502.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    plugins: '{"plugins": {"demo@example": ["<tmp>/x", {"installPath": 5}, {"path": "<tmp>/x"}, {"installPath": "<tmp>/plug"}]}}'
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: A leaf pack.
+    files:
+      x/prd-packs/stem/pack.yaml: "pack: stem\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\n"
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      lines_with: {"(demo@example)": ["leaf 1.0.0 (demo@example) — A leaf pack."]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-502.3:
+  ac: AC-502.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KW, KF]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+    files:
+      p1.json: "not json\n"
+      p2.json: "{\"plugins\": [\"demo@example\"]}\n"
+      p3.json: "[{\"demo@example\": {\"installPath\": \"<tmp>/plug\"}}]\n"
+    runs:
+      - {env: {PRD_PLUGINS_FILE: "<tmp>/p1.json"}, command: python LINT --list-packs}
+      - {env: {PRD_PLUGINS_FILE: "<tmp>/p2.json"}, command: python LINT --list-packs}
+      - {env: {PRD_PLUGINS_FILE: "<tmp>/p3.json"}, command: python LINT --list-packs}
+      - {env: {PRD_PLUGINS_FILE: "<tmp>/none.json"}, command: python LINT --list-packs}
+    note: p3.json's <tmp> is put in before it is written; <tmp>/none.json does not exist
+  expect:
+    output:
+      each_run: {exit: 0, stderr: "", stdout_lacks: ["(demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-503.1:
+  ac: AC-503.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW]
+    plugins: '{"plugins": {"demo@example": [{"installPath": "<tmp>/plug"}, {"installPath": "<tmp>/plug"}], "other@example": [{"installPath": "<tmp>/plug"}]}}'
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: A leaf pack.
+    command: python LINT --list-packs
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      lines_with: {"leaf 1.0.0": ["leaf 1.0.0 (demo@example) — A leaf pack.", "leaf 1.0.0 (other@example) — A leaf pack."]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-503.2:
+  ac: AC-503.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    setup: [KP, KW, KF]
+    packs:
+      stem: |
+        pack: stem
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+    files:
+      plug/prd-packs/leaf/pack.yaml: bytes ff fe 00
+    command: python LINT --list-packs
+    note: leaf sorts before stem, so stem is listed after the skipped pack
+  expect:
+    output:
+      exit: 0
+      stderr: |
+        prd_lint: skipped <tmp>/plug/prd-packs/leaf: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+      lines_with: {"(demo@example)": ["stem 1.0.0 (demo@example)"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-504.1:
+  ac: AC-504.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KF, E]
+    plugins: '{"plugins": {"superpowers@superpowers-marketplace": [{}], "demo@example": [{"installPath": "<tmp>/my plug"}]}}'
+    files:
+      my plug/prd-packs/leaf/pack.yaml: "pack: leaf\nversion: 1.0.0\ntoolkit: \">=0.8.0,<0.9\"\ncontract-types: [{type: notes, files: contracts/notes.yaml, validator: \"python3 ${PACK}/check.py $HOME --strict\"}]\n"
+      my plug/prd-packs/leaf/check.py: "import sys\nprint(\"|\".join(sys.argv), file=sys.stderr)\nsys.exit(1)\n"
+      docs/prd/orders/contracts/notes.yaml: "a: 1\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "insert the row `| notes | `contracts/notes.yaml` | pack |` (the inner backticks are part of the cell) after the line of prd.md that starts with `| lookml |` (line 81 once S1 is made); it becomes line 82"
+    command: python LINT docs/prd/orders
+    note: the install path holds a space; check.py prints its argument list joined by | and exits 1
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:82: contracts-valid: custom type notes: validator failed: <tmp>/my plug/prd-packs/leaf/check.py|$HOME|--strict|contracts/notes.yaml"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.1:
+  ac: AC-505.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [importer, Lookup, row]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: imported and rows are not the whole words importer and row; NFR-004's title says lookup in lower case
+  expect:
+    output:
+      lines_with:
+        "platform-word":
+          - "docs/prd/orders/features/import.md:8: warn: platform-word: AC-001.1 names 'importer', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:8: warn: platform-word: AC-001.1 names 'row', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:10: warn: platform-word: AC-001.2 names 'importer', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:10: warn: platform-word: AC-001.2 names 'row', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:12: warn: platform-word: AC-001.3 names 'importer', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/nfr.md:3: warn: platform-word: NFR-004 names 'Lookup', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.2:
+  ac: AC-505.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [importer, Lookup, row]
+      bark: |
+        pack: bark
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: []
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "TG import.md Target: pack bark 1.0.0 (demo@example)"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      lines_with:
+        "platform-word": ["docs/prd/orders/nfr.md:3: warn: platform-word: NFR-004 names 'Lookup', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.3:
+  ac: AC-505.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [importer, Lookup, row]
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "line 8 of features/import.md becomes `- AC-001.1 (removed in 1.0.0) When an imported row has a new order_key, the importer shall insert the row`"
+      - "line 4 of nfr.md, `Status: live (since 1.0.0)`, becomes `Status: removed`"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      lines_with:
+        "platform-word":
+          - "docs/prd/orders/features/import.md:10: warn: platform-word: AC-001.2 names 'importer', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:10: warn: platform-word: AC-001.2 names 'row', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:12: warn: platform-word: AC-001.3 names 'importer', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.4:
+  ac: AC-505.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: no installed plugin is demo@example, so leaf does not resolve
+  expect:
+    output:
+      lines_with: {"platform-word": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.5:
+  ac: AC-505.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [ORDER_KEY, Import, get]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: order_key matches ORDER_KEY in another case; imported, importer and IMPORT_DUPLICATE are not the whole word Import, nor getOrder the whole word get
+  expect:
+    output:
+      lines_with:
+        "platform-word":
+          - "docs/prd/orders/features/api.md:9: warn: platform-word: FR-002 names 'get', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:3: warn: platform-word: FR-001 names 'Import', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:8: warn: platform-word: AC-001.1 names 'ORDER_KEY', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:10: warn: platform-word: AC-001.2 names 'ORDER_KEY', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/import.md:12: warn: platform-word: AC-001.3 names 'Import', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.6:
+  ac: AC-505.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-175
+  symptom: "a stdout line contains `platform-word: UJ-01 names 'Rep'`"
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [Rep]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: UJ-01's title, Rep looks up an order, is at features/api.md line 3
+  expect:
+    output:
+      lines_with:
+        "platform-word":
+          - "docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+          - "docs/prd/orders/features/api.md:28: warn: platform-word: AC-003.2 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"
+    effects: []
+    errors: []
+    leaks: none
+
+T-505.7:
+  ac: AC-505.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-176
+  symptom: "a stdout line contains `api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`"
+  input:
+    setup: [K0, KP, KW, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        vocabulary: [getOrder]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)"]
+    command: python LINT docs/prd/orders
+    note: AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-004.1 names it outside one
+  expect:
+    output:
+      lines_with:
+        "platform-word": ["docs/prd/orders/nfr.md:6: warn: platform-word: AC-004.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.1:
+  ac: AC-506.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\n  modal: '\\bdoit\\b'\n  modal_word: doit\nvague: [rapide]\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:8: ac-ears: AC-001.1 must start with Quand, Lorsque or 'Le <chose> doit'"]
+      stdout_lacks: [": language-table: "]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.2:
+  ac: AC-506.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/es.yaml: "language: es\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\n  modal: '\\bdoit\\b'\n  modal_word: doit\nvague: [rapide]\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG es"]
+    command: python LINT docs/prd/orders
+    note: the toolkit ships es, so the pack's es table is never read
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:8: ac-ears: AC-001.1 must start with Cuando, Mientras, Si, Donde or 'El/La/Los/Las <cosa> deberá'"]
+      stdout_lacks: ["Quand"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.3:
+  ac: AC-506.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+      bark: |
+        pack: bark
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+      plug/prd-packs/bark/languages/fr.yaml: "language: fr\nears:\n  openers: [Puisque]\n  ubiquitous: '^La \\S.*? doit\\b'\n  ubiquitous_hint: \"'La <chose> doit'\"\nvague: [rapide]\n"
+    edits:
+      - "TG import.md Target: pack leaf 1.0.0 (demo@example)"
+      - "TG api.md Target: pack bark 1.0.0 (demo@example)"
+      - "LG fr"
+    command: python LINT docs/prd/orders
+    note: no section 1 Pack line; features/api.md (bark) comes before features/import.md (leaf) in path order; import.md's AC-001.1 is on line 9 once its Target line is in
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:9: ac-ears: AC-001.1 must start with Puisque or 'La <chose> doit'"]
+      stdout_lacks: ["Quand"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.4:
+  ac: AC-506.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+      bark: |
+        pack: bark
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+      plug/prd-packs/bark/languages/fr.yaml: "language: fr\nears:\n  openers: [Puisque]\n  ubiquitous: '^La \\S.*? doit\\b'\n  ubiquitous_hint: \"'La <chose> doit'\"\nvague: [rapide]\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "TG api.md Target: pack bark 1.0.0 (demo@example)"
+      - "LG fr"
+    command: python LINT docs/prd/orders
+    note: section 1's pack is named first
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:8: ac-ears: AC-001.1 must start with Quand, Lorsque or 'Le <chose> doit'"]
+      stdout_lacks: ["Puisque"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.5:
+  ac: AC-506.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, E]
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+    note: leaf does not resolve, so it gives no table; the fixture's ACs are English
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:8: language-table: language 'fr' has no table"]
+      lines_with: {": ac-ears: ": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.6:
+  ac: AC-506.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand]\nvague: [rapide]\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "LG fr"
+      - "line 8 of features/import.md becomes `- AC-001.1 Bonjour, the importer is fast.`"
+    command: python LINT docs/prd/orders
+    note: the table has no ears.ubiquitous; under en, AC-001.1 would fail ac-ears and vague-word
+  expect:
+    output:
+      exit: 1
+      lines_with: {": ac-ears: ": [], ": vague-word: ": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.7:
+  ac: AC-506.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "LG fr"
+      - "line 8 of features/import.md becomes `- AC-001.1 Quand une ligne arrive, l'importateur insère la ligne`"
+    command: python LINT docs/prd/orders
+    note: the table has no ears.modal
+  expect:
+    output:
+      exit: 1
+      stdout_lacks: ["AC-001.1 must"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.8:
+  ac: AC-506.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\n  modal: '\\bdoit\\b'\n  modal_word: doit\nvague: [rapide]\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "LG fr"
+      - "line 8 of features/import.md becomes `- AC-001.1 Quand une ligne arrive, l'importateur insère la ligne`"
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:8: ac-ears: AC-001.1 must contain 'doit'"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.9:
+  ac: AC-506.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-169
+  symptom: "a stdout line contains `vague-word: '' with no measurable number on the line`"
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+    note: the table has no vague key; the ac-ears line shows the table is the one applied
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/features/import.md:8: ac-ears: AC-001.1 must start with Quand, Lorsque or 'Le <chose> doit'"]
+      lines_with: {": vague-word: ": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-506.10:
+  ac: AC-506.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-170
+  symptom: "no stdout line contains `import.md:10: ac-ears: AC-001.2`"
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+    edits:
+      - "S1 - Pack: leaf 1.0.0 (demo@example)"
+      - "LG fr"
+      - "line 8 of features/import.md becomes `- AC-001.1 Le importeur doit insérer la ligne`"
+    command: python LINT docs/prd/orders
+    note: the table has no openers; AC-001.1 matches its ubiquitous pattern, AC-001.2 starts with When
+  expect:
+    output:
+      exit: 1
+      stdout_starts: ["docs/prd/orders/features/import.md:10: ac-ears: AC-001.2 "]
+      lines_with: {"import.md:8: ac-ears: ": []}
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.1:
+  ac: AC-507.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand]\nvague: [rapide]\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: missing key ubiquitous"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.2:
+  ac: AC-507.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "- Quand\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: the top level must be a mapping"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.3:
+  ac: AC-507.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "ears: [Quand\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_starts: ["docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: "]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.4:
+  ac: AC-507.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: fr\nears:\n  openers: [Quand]\n  ubiquitous: '^(Le'\nvague: [rapide]\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_starts: ["docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: missing ), unterminated subpattern"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.5:
+  ac: AC-507.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KV, KF]
+    files:
+      .prd-toolkit/languages/en.yaml: delete
+    command: python VLINT docs/prd/orders
+    note: the fixture's frontmatter has no language key, so the finding is at line 1 (FR-021)
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:1: language-table: language table <rtmp>/.prd-toolkit/languages/en.yaml: not found"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.6:
+  ac: AC-507.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [K0, KS, KV, KF, E]
+    files:
+      .prd-toolkit/languages/en.yaml: delete
+    edits: ["LG fr"]
+    command: python VLINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:8: language-table: language table <rtmp>/.prd-toolkit/languages/en.yaml: not found"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-507.7:
+  ac: AC-507.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders]
+  known-failing: E-177
+  symptom: "no stdout line contains `does not match the file name`"
+  input:
+    setup: [K0, KP, KW, KF, E]
+    packs:
+      leaf: |
+        pack: leaf
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        languages: languages
+    files:
+      plug/prd-packs/leaf/languages/fr.yaml: "language: de\nears:\n  openers: [Quand, Lorsque]\n  ubiquitous: '^Le \\S.*? doit\\b'\n  ubiquitous_hint: \"'Le <chose> doit'\"\nvague: [rapide]\n"
+    edits: ["S1 - Pack: leaf 1.0.0 (demo@example)", "LG fr"]
+    command: python LINT docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_has: ["docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name"]
+      lines_with: {": ac-ears: ": [], ": vague-word: ": []}
+    effects: []
+    errors: []
+    leaks: none
