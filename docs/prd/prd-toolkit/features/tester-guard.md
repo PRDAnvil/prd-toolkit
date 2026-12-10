@@ -196,7 +196,7 @@ Tests: T-330.1 [integration], T-330.2 [integration], T-330.3 [integration]  (tes
 Traces: cli:prd_tester_guard
 
 ### FR-331 Let the tester Read its own background run's output
-Status: live (since 18.1.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_tester_guard.py:245 @e5de196c
   prd-toolkit/scripts/prd_tester_guard.py:166 @e5de196c
 Acceptance (EARS):
@@ -207,21 +207,23 @@ Acceptance (EARS):
 - AC-331.2 If a tester's call reaches that `tasks` folder in any other way, the guard shall refuse it with read, or
   with write for a write, as FR-328 and FR-334 say. That covers a Read of a file not named `<id>.output`, of one in a
   sub-folder, or of a link out of the folder; a Glob, Grep or `ls` of the folder; and a write. The same Read is
-  refused when the scratchpad's sibling `tasks` is missing or is a symbolic link.
-- AC-331.3 Where a tester's hook input names no scratchpad and has a `session_id` that matches
-  `^[A-Za-z0-9][A-Za-z0-9_-]*$`, the guard shall allow a Read when three things hold. The path's resolved file name is
+  refused when the scratchpad's sibling `tasks` is missing or is a symbolic link, unless AC-331.3 allows it.
+- AC-331.3 Where a tester's hook input has a `session_id` that matches `^[A-Za-z0-9][A-Za-z0-9_-]*$`, whether or not it
+  names a scratchpad, the guard shall allow a Read when three things hold. The path's resolved file name is
   `<id>.output`. Its resolved parent is a folder named `tasks` in a folder named that session id. The folder `tasks`,
   as the path names it, is no symbolic link.
-- AC-331.4 If the session id is absent, empty or does not match, if the file is in another session id's folder, a
-  file other than `<id>.output` or reached through a symbolic link named `tasks`, or if the hook input names a
-  scratchpad, the guard shall refuse such a Read with read.
+- AC-331.4 If the session id is absent, empty or does not match, if the file is in another session id's folder, or if
+  it is a file other than `<id>.output` or reached through a symbolic link named `tasks`, the guard shall refuse such
+  a Read with read, unless AC-331.1 allows it.
 Errors: -
-Edge cases: a headless session's hook input names `session_id` and no scratchpad (E-032) → AC-331.3; with a scratchpad,
-  only its sibling `tasks` counts → AC-331.4; the `<session id>/tasks` folder may lie anywhere on disk: the file must be
-  `<id>.output` in a `tasks` folder under a folder named for this session's own id, which Claude Code makes, and the
-  guard does not pin where Claude Code keeps it → AC-331.3
-Tests: T-331.1 [integration], T-331.2 [integration], T-331.3 [integration], T-331.4 [integration], T-331.5 [integration], T-331.6 [integration]  (test-cases/tester-guard.yaml)
-Traces: cli:prd_tester_guard; E-032
+Edge cases: a headless session's hook input names `session_id` and no scratchpad (E-032) → AC-331.3; Claude Code may
+  keep the scratchpad apart from the session's `tasks` folder, so that the scratchpad's parent holds no `tasks` (E-127):
+  with a scratchpad, its sibling `tasks` counts → AC-331.1, and so does the session's own `<session id>/tasks` →
+  AC-331.3; the `<session id>/tasks` folder may lie anywhere on disk: the file must be `<id>.output` in a `tasks` folder
+  under a folder named for this session's own id, which Claude Code makes, and the guard does not pin where Claude Code
+  keeps it → AC-331.3
+Tests: T-331.1 [integration], T-331.2 [integration], T-331.3 [integration], T-331.4 [integration], T-331.5 [integration], T-331.6 [integration], T-331.7 [integration]  (test-cases/tester-guard.yaml)
+Traces: cli:prd_tester_guard; E-032; E-127
 
 ### FR-332 Fail closed for the tester
 Status: approved
