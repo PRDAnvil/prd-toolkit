@@ -535,7 +535,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-401 | Start a run and its log | live | features/deploy.md | 20.3.0 |
 | FR-402 | Run an agent step's Run and Check | approved | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
-| FR-404 | Time out a command and kill its processes | approved | features/deploy.md |  |
+| FR-404 | Time out a command and kill its processes | verified | features/deploy.md |  |
 | FR-405 | End a run at a human step, a failure or the end | live | features/deploy.md | 20.3.0 |
 | FR-406 | Log each step's start and result | live | features/deploy.md | 20.3.0 |
 | FR-407 | Record the reply to the human step a run stopped at | live | features/deploy.md | 20.3.0 |

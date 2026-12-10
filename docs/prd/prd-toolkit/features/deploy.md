@@ -204,7 +204,7 @@ Tests: T-403.1 [integration], T-403.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-016
 
 ### FR-404 Time out a command and kill its processes
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/deploy.py:194 @51d1cd73
 Acceptance (EARS):
 - AC-404.1 The deploy command shall give each `Run:`, `Check:` and `Rollback:` command the `--timeout`
