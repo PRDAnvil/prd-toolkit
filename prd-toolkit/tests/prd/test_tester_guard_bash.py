@@ -53,14 +53,9 @@ def test_t333_7_other_commands(guard):
 
 
 @case("T-333.8")
-@pytest.mark.xfail(strict=True, raises=KNOWN_FAILURE)
 def test_t333_8_spaced_digits_before_redirection(guard):
-    """@prd T-333.8 known-failing E-115"""
-    results = guard.run_all()
-    # symptom: every run exits 0 with no stderr line: the guard allows the call.
-    if all(_allowed(r) for r in results):
-        pytest.xfail("E-115: a word of digits before a redirection escapes the guard's Bash checks")
-    guard.assert_results(results)
+    """@prd T-333.8"""
+    guard.check()
 
 
 @case("T-333.9")
