@@ -166,7 +166,8 @@ class Context:
         # Claude Code writes a background task's output in the `tasks` folder beside the scratchpad; a symlink is no tasks folder.
         tasks = self.scratch.parent / "tasks" if self.scratch else None
         self.tasks_dir: Path | None = tasks if tasks and tasks.is_dir() and not tasks.is_symlink() else None
-        # A headless session's hook input names no scratchpad: its tasks folder is then `<session id>/tasks`.
+        # The session's own `<session id>/tasks` folder holds background output too, with or without a scratchpad:
+        # Claude Code may keep the scratchpad apart from it.
         sid = data.get("session_id")
         self.session_id: str | None = sid if isinstance(sid, str) and _SESSION_ID.match(sid) else None
         # The vendored packs are part of the PRD's harness; a symlinked `.prd-toolkit` or `packs` is no pack folder,
@@ -250,11 +251,11 @@ class Context:
         p = (self.cwd / raw).resolve()
         if not _TASK_OUTPUT.match(p.name):
             return False
-        if self.tasks_dir is not None:
-            return p.parent == self.tasks_dir
-        if self.scratch is not None or self.session_id is None:
+        if self.tasks_dir is not None and p.parent == self.tasks_dir:
+            return True
+        if self.session_id is None:
             return False
-        # no scratchpad in the hook input: the folder `tasks` of this session's own folder, and no symlink to one
+        # the folder `tasks` of this session's own folder, scratchpad or none, and no symlink to one
         named = Path(os.path.normpath(self.cwd / raw)).parent
         return (p.parent.name == "tasks" and p.parent.parent.name == self.session_id
                 and named.name == "tasks" and not named.is_symlink())

@@ -1015,7 +1015,7 @@ prd_tester_guard:
     tool_name: "Read, Glob, Grep, Write, Edit, NotebookEdit or Bash (FR-332)"
     tool_input: "file_path (Read, Write, Edit), notebook_path (NotebookEdit), path (Glob, Grep), pattern (Glob), command (Bash) (FR-328, FR-333)"
     scratchpad_dir: "the session's scratchpad, a read and write root; the tasks folder beside it holds background output (FR-329, FR-331)"
-    session_id: "with no scratchpad_dir, names the folder <session id>/tasks of background output (FR-331)"
+    session_id: "names the folder <session id>/tasks of background output, with or without a scratchpad_dir (FR-331)"
   reads:
     prd_folders: "<root>/docs/prd/<name>/ holding prd.md (FR-324)"
     testing_md: "each PRD folder's testing.md: the Harness Layout Test roots and the Levels Harness command cells (FR-325, FR-335)"

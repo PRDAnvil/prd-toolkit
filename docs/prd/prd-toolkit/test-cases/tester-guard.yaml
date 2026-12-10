@@ -908,7 +908,8 @@ T-331.6:
       - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/notes.txt}}}
       - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Read, tool_input: {file_path: <tmp_path>/linked/<sid>/tasks/b1x9.output}}}
       - {stdin: {scratchpad_dir: ~, session_id: <sid>, tool_name: Glob, tool_input: {pattern: "*", path: <sessions>/<sid>/tasks}}}
-      - {stdin: {session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+      - {stdin: {session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid2>/tasks/b1x9.output}}}
+      - {stdin: {session_id: <sid>, tool_name: Read, tool_input: {file_path: <tmp_path>/linked/<sid>/tasks/b1x9.output}}}
   expect:
     output:
       run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
@@ -919,6 +920,27 @@ T-331.6:
       run_6: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
       run_7: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <tmp>/tests\n"}
       run_8: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<READ>\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-331.7:
+  ac: AC-331.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GTS]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+      - {stdin: {scratchpad_dir: <tmp_path>/s/7/scratchpad, session_id: <sid>, tool_name: Read, tool_input: {file_path: <sessions>/<sid>/tasks/b1x9.output}}}
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
     leaks: none
