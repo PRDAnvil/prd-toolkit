@@ -247,9 +247,9 @@ Tests: T-332.1 [integration], T-332.2 [integration], T-332.3 [integration], T-33
 Traces: cli:prd_tester_guard; E-119
 
 ### FR-333 Check every segment of a tester's Bash command
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_tester_guard.py:288 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:343 @e5de196c
+  prd-toolkit/scripts/prd_tester_guard.py:387 @a32ede88
 Acceptance (EARS):
 - AC-333.1 If a tester's Bash `command` is not a string, is empty or only white space, or holds `$(`, a backtick,
   `<(` or `>(` anywhere (inside quotes too), the guard shall refuse with run.

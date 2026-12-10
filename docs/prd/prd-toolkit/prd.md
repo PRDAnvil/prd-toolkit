@@ -479,7 +479,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | live | features/tester-guard.md | 18.1.0 |
 | FR-331 | Let the tester Read its own background run's output | live | features/tester-guard.md | 18.1.0 |
 | FR-332 | Fail closed for the tester | approved | features/tester-guard.md |  |
-| FR-333 | Check every segment of a tester's Bash command | approved | features/tester-guard.md |  |
+| FR-333 | Check every segment of a tester's Bash command | verified | features/tester-guard.md |  |
 | FR-334 | Allow ls, mkdir and py_compile on paths in the roots | approved | features/tester-guard.md |  |
 | FR-335 | Allow a Levels harness command, with the arguments added after it checked | approved | features/tester-guard.md |  |
 | FR-336 | Allow a checked grep on readable files | approved | features/tester-guard.md |  |

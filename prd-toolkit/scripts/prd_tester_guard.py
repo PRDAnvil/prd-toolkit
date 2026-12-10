@@ -321,8 +321,45 @@ def _mask_globs(line: str, deny: Block) -> str:
     return "".join(out)
 
 
+class _Fd(str):
+    """A token that is a redirection's file descriptor: unquoted digits written against `<` or `>`, as in 2>&1."""
+
+
+def _raw_words(line: str, whitespace: str) -> list[tuple[int, int]]:
+    """The (start, end) of each token the POSIX lexer gives for `line`, as written: a run of operator characters,
+    or a word whose quotes and escapes are kept."""
+    spans, i, n = [], 0, len(line)
+    while i < n:
+        if line[i] in whitespace:
+            i += 1
+            continue
+        start = i
+        if line[i] in _OP_CHARS:
+            while i < n and line[i] in _OP_CHARS:
+                i += 1
+        else:
+            quote = None
+            while i < n:
+                c = line[i]
+                if quote == "'":
+                    quote = None if c == "'" else quote
+                elif c == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                elif quote == '"':
+                    quote = None if c == '"' else quote
+                elif c in "'\"":
+                    quote = c
+                elif c in whitespace or c in _OP_CHARS:
+                    break
+                i += 1
+        spans.append((start, i))
+    return spans
+
+
 def _segments(line: str, deny: Block) -> list[list[str]]:
-    """The line's command segments, each a token list in which an unquoted glob character is still masked."""
+    """The line's command segments, each a token list in which an unquoted glob character is still masked, and a
+    file descriptor written against its redirection operator is an `_Fd`."""
     line = _mask_globs(line, deny)
     try:
         lex = shlex.shlex(line, posix=True, punctuation_chars=True)
@@ -331,6 +368,13 @@ def _segments(line: str, deny: Block) -> list[list[str]]:
         toks = list(lex)
     except ValueError:
         raise deny
+    spans = _raw_words(line, lex.whitespace)
+    if len(spans) != len(toks):
+        raise deny
+    toks = [
+        _Fd(t) if re.fullmatch(r"[0-9]+", line[s:e]) and e < len(line) and line[e] in "<>" else t
+        for t, (s, e) in zip(toks, spans)
+    ]
     segs: list[list[str]] = [[]]
     for t in toks:
         if set(t) <= _OP_CHARS and t in ("&&", "||", ";", "|", "&", "|&", ";;"):
@@ -351,8 +395,10 @@ def _check_segment(ctx: Context, masked: list[str], deny: Block) -> None:
             if t not in (">", ">>", "<", ">&", ">|") or i + 1 >= len(toks):
                 raise deny
             target = toks[i + 1]
-            if args and args[-1].isdigit():
-                args.pop()  # a file descriptor, as in 2>&1
+            if "$" in target or "{" in target or "~" in target:
+                raise deny  # the shell expands the target before it writes, so the checked path is not the written one
+            if margs and isinstance(masked[i - 1], _Fd) and margs[-1] is masked[i - 1]:
+                args.pop()  # a file descriptor written against the operator, as in 2>&1; `2026 >` keeps its argument
                 margs.pop()
             if not (t == ">&" and (target.isdigit() or target == "-")) and target != "/dev/null":
                 if t == "<":
@@ -362,7 +408,7 @@ def _check_segment(ctx: Context, masked: list[str], deny: Block) -> None:
                     raise ctx.deny("write")
             i += 2
             continue
-        if "$" in t or "{" in t or t.startswith("~"):
+        if "$" in t or "{" in t or "~" in t:
             raise deny
         args.append(t)
         margs.append(masked[i])
