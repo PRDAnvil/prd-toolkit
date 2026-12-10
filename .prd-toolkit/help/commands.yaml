@@ -43,7 +43,7 @@ commands:
     usage: prd lint [--json] [--ci] <prd folder> | prd lint --list-rules | prd lint --list-packs | prd lint <prd folder> --sample-tids N
     covers: [prd_lint.invocation, prd_lint.arguments, prd_lint.output, prd_lint.encoding, prd_lint.exit_codes,
              prd_lint.structure_findings, prd_lint.registries_findings, prd_lint.testcases_findings,
-             prd_lint.contracts_findings, prd_lint.links_findings]
+             prd_lint.contracts_findings, prd_lint.links_findings, prd_lint.packs_findings]
     arguments:
       prd_dir: The PRD folder to lint, such as `docs/prd/<slug>`. Not needed with --list-rules, --list-packs or --interface.
       --list-rules: Prints every lint rule and its severity, one per line, without reading a folder.
@@ -59,6 +59,7 @@ commands:
       rule_name: One rule and its severity, `error` or `warn`.
       pack: One pack, its version and where it comes from, with its description when it has one.
       vendored_note: Printed when --list-packs runs from the vendored copy, which lists only the packs it vendored. The plugin's own `prd lint --list-packs` lists every pack on this machine.
+      skipped_pack: A pack --list-packs could not load, with its folder and why its `pack.yaml` was refused or could not be read. That pack gets no line of its own and the exit code stays 0; fix its `pack.yaml` to list it.
       sample: One sampled test case and the file it is in.
       usage: The usage line, printed when the arguments cannot be parsed.
       json_document: The whole result for a program, the PRD and its version, every finding, and the error and warning counts.
