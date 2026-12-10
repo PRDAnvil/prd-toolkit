@@ -1708,8 +1708,6 @@ T-351.9:
   - status-next/base
   refs:
   - "testing.md#Setup steps"
-  known-failing: E-121
-  symptom: "stdout is `errors.md: E-001: T-003.1 is cited by no test` and the exit is 1"
   input:
     setup:
     - X0
