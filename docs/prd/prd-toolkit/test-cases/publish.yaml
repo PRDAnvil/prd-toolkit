@@ -897,8 +897,6 @@ T-474.6:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-158
-  symptom: "BU holds `<small class=\"none\"> since 1.0.0</small></h3><p>1. Rep asks for an order by id →</p>`"
   input:
     setup: [S0, "in <P>/features/api.md replace \"Flow: 1. Rep asks for an order by id → 2. API\" with \"Flow: 1. Rep asks for an order by id →\\n  2. API\""]
     command: RENDER
