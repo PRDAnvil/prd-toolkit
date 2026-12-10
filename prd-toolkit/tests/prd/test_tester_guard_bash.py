@@ -59,14 +59,9 @@ def test_t333_8_spaced_digits_before_redirection(guard):
 
 
 @case("T-333.9")
-@pytest.mark.xfail(strict=True, raises=KNOWN_FAILURE)
 def test_t333_9_expansions_in_redirection_target(guard):
-    """@prd T-333.9 known-failing E-116"""
-    results = guard.run_all()
-    # symptom: every run exits 0 with no stderr line: the guard allows the call.
-    if all(_allowed(r) for r in results):
-        pytest.xfail("E-116: a redirection's target is never checked for $, { or a leading ~")
-    guard.assert_results(results)
+    """@prd T-333.9"""
+    guard.assert_results(guard.run_all())
 
 
 @case("T-333.10")
