@@ -626,8 +626,6 @@ T-471.4:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-165
-  symptom: "HEAD holds `<dt>Commit</dt><dd>H</dd>`, the hash with nothing after it"
   input:
     setup: [S0, G, "ERR2:<P>"]
     command: RENDER
