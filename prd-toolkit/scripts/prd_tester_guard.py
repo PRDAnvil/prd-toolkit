@@ -395,6 +395,8 @@ def _check_segment(ctx: Context, masked: list[str], deny: Block) -> None:
             if t not in (">", ">>", "<", ">&", ">|") or i + 1 >= len(toks):
                 raise deny
             target = toks[i + 1]
+            if "$" in target or "{" in target or "~" in target:
+                raise deny  # the shell expands the target before it writes, so the checked path is not the written one
             if margs and isinstance(masked[i - 1], _Fd) and margs[-1] is masked[i - 1]:
                 args.pop()  # a file descriptor written against the operator, as in 2>&1; `2026 >` keeps its argument
                 margs.pop()
