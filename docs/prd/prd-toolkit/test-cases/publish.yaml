@@ -917,8 +917,6 @@ T-474.7:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-161
-  symptom: "BU holds `<td>A-02</td>`"
   input:
     setup: [S0, "in <P>/prd.md replace \"| A-01 | Reps see only their own orders | confirmed |\" with \"| A-01 | Reps see only their own orders | confirmed |\\n| A-02 | Admins work weekdays | corrected |\""]
     command: RENDER
