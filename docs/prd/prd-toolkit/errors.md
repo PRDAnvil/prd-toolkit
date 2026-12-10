@@ -2297,7 +2297,7 @@ Recurrence of: -
 
 ### E-179 site_docs.py --check reports no help-catalogue entry for the prd_lint packs contract items
 Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
-Classification: unclassified
+Classification: code bug
 Touches: FR-315, FR-341, FR-342
 Evidence: ci-local test-integration on 1eccbcee (prd/adopt-packs, after the packs area's adoption):
     FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
@@ -2308,6 +2308,7 @@ Evidence: ci-local test-integration on 1eccbcee (prd/adopt-packs, after the pack
     site_docs.py --check stdout in each:
     coverage: lint: prd_lint.output: no text for 'skipped_pack'
     coverage: prd_lint.packs_findings: covered by no entry
-Diagnosis: -
+Explanation: I ran the toolkit's three site-docs test files after the packs area was written into the PRD. Four tests failed: the docs-site check printed two coverage lines, one for the new lint message that names a pack it skipped, which the help text says nothing about, and one for the new group of pack findings, which no help entry covers. The PRD says the repository's own sources give no such finding, so that adding a command item without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-167 had for publish, now for packs.
+Diagnosis: reproduced at 3e5ea749: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` printed `coverage: lint: prd_lint.output: no text for 'skipped_pack'` and `coverage: prd_lint.packs_findings: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the packs extraction (3d9ca010) gave contracts/cli.yaml's `prd_lint.output` the key `skipped_pack` and added the item `prd_lint.packs_findings`; the help catalogue's `lint` entry (prd-toolkit/references/help/commands.yaml) lists no `prd_lint.packs_findings` in `covers`, and its `outputs` mapping holds no `skipped_pack`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: -
-Recurrence of: -
+Recurrence of: E-167
