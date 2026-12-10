@@ -438,8 +438,6 @@ T-343.14:
   - status-next/base
   refs:
   - "testing.md#Setup steps"
-  known-failing: E-124
-  symptom: "stderr starts with `prd_error: internal error: FileNotFoundError`"
   input:
     setup: [N0]
     runs:
