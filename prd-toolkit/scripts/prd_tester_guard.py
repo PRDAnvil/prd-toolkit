@@ -408,7 +408,7 @@ def _check_segment(ctx: Context, masked: list[str], deny: Block) -> None:
                     raise ctx.deny("write")
             i += 2
             continue
-        if "$" in t or "{" in t or t.startswith("~"):
+        if "$" in t or "{" in t or "~" in t:
             raise deny
         args.append(t)
         margs.append(masked[i])
