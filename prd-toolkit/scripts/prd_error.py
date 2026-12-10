@@ -88,7 +88,7 @@ def _level(prd: model.Prd, tid: str) -> str:
 
 def _run(args: argparse.Namespace, prd: model.Prd, today: date) -> list[str]:
     if args.cmd == "new":
-        evidence = Path(args.evidence_file).read_text(encoding="utf-8").splitlines() if args.evidence_file else []
+        evidence = _evidence(args.evidence_file) if args.evidence_file else []
         touches = errors.parse_touches(args.touches)
         return [errors.new(prd, args.title, args.source, touches, evidence, today, args.url)]
     if args.cmd == "check":
@@ -111,10 +111,20 @@ def _run(args: argparse.Namespace, prd: model.Prd, today: date) -> list[str]:
     elif args.ci_run is not None:  # FR-081: _ci_run_usage has passed
         errors.resolve_ci_run(prd, args.eid, args.ci_run, args.version)
     else:
+        if args.not_a_defect is None:  # AC-347.3: the usage errors before the T-id's test case is looked up (E-122)
+            errors.resolve_usage(t=args.t, version=args.version or "", commit=args.commit, run=args.run)
         level = _level(prd, args.t) if args.t and not args.run and args.not_a_defect is None else None
         errors.resolve(prd, args.eid, t=args.t, level=level, version=args.version or "", commit=args.commit,
                        run=args.run, not_a_defect=args.not_a_defect)
     return [f"{args.eid} {errors.summary(model.load(prd.root).errors_ledger[args.eid])}"]
+
+
+def _evidence(path: str) -> list[str]:
+    """AC-343.8: the `--evidence-file` lines; a file that cannot be read as UTF-8 text is a usage error (E-124)."""
+    try:
+        return Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError):  # missing, a folder, unopenable, not UTF-8 (UnicodeDecodeError), or a NUL in the path
+        raise ValueError(f"--evidence-file {path}: cannot be read") from None
 
 
 class LintRefused(deploy.Refused):
