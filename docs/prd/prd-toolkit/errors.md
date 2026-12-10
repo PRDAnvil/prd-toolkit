@@ -2072,9 +2072,10 @@ Recurrence of: -
 
 ### E-158 The published user journey drops a Flow's continuation lines
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:286 @06707c1e)
-Classification: unclassified
+Classification: code bug
 Touches: FR-474
-Diagnosis: read from the code, not reproduced: `_journeys` takes the text after `Flow:` on the one body line that starts with it, so a Flow written over several lines shows only its first step. The PRD grammar (prd-format.md, "Requirement blocks") makes an indented line a continuation of its field, and its own example Flow runs over two lines. The toolkit's own UJ-01 (features/lint-cli.md:7) spans four lines, so its page would show `1. run prd_lint.py on docs/prd/<slug>` alone.
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a user journey whose Flow runs over two lines shows only its first line on the Business tab of the published page. The PRD says the page shows the whole Flow in one paragraph, each continuation line joined to the one before it by one space. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_journeys` (prd-toolkit/scripts/prdlint/publish.py:286) takes only the text after `Flow:` on the one line that starts with it, so the continuation lines are dropped. AC-474.6: "When a UJ block's `Flow:` runs over continuation lines, the User journeys part shall show the whole Flow in its one paragraph, each continuation line, its leading white space removed, joined to the line before it by one space." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_business.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_business.py::test_publish_business_flow_continuation[case]`. Run 2, the same test with `--runxfail`: expected the whole Flow in one paragraph; printed `KnownFailure: BU holds <small class="none"> since 1.0.0</small></h3><p>1. Rep asks for an order by id →</p>`.
 Resolution: open, intended: the User journeys part shows a UJ block's whole Flow in one paragraph, each continuation line joined to the line before it by one space (AC-474.6).
 Recurrence of: -
 
