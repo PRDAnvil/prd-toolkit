@@ -1316,8 +1316,6 @@ T-482.3:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-160
-  symptom: "OV holds `<details><summary>Diagram source</summary>`"
   input:
     setup: [S0, "in <P>/prd.md replace \"updated: 2026-10-29\" with \"updated: 2026-10-29\\nlanguage: es\""]
     command: LAUNCH render P --out <tmp>/page.html
