@@ -61,7 +61,6 @@
 #   DX1  line 13 becomes `   Run: `python3 tools/step.py say $PRD_ENV && python3 tools/step.py ok deploy-staging``;
 #        commit `shell run`
 #   DS1  line 13 becomes `   Run: `python3 tools/step.py slow``; commit `slow run`
-#   DS2  line 13 becomes `   Run: `sleep 700``; commit `long run`
 #   DB1  line 13 becomes `   Run: `python3 tools/step.py big``; commit `big output`
 #   DR2  line 15 becomes `   Rollback: `python3 tools/step.py slow``; commit `slow rollback`
 #   DN1  delete line 15 (the step 1 Rollback); commit `no rollback`
@@ -1108,29 +1107,21 @@ T-404.2:
     errors: []
     leaks: none
 
-T-404.3:
+T-404.4:
   ac: AC-404.3
-  level: integration
-  target: "cli:prd_deploy"
+  level: unit
+  target: code:prdlint.deploy.command_timeout
   environment: local
   identity: none
-  preconditions: [status-next/base, deploy/texts]
-  refs: ["testing.md#Setup steps"]
+  preconditions: []
+  refs: []
   input:
-    setup: [DP0, DS2]
-    cwd: "<tmp>"
-    runs:
-    - python DEPLOY run ORD --until staging
-    note: "lasts about 600 s"
+    call: "prdlint.deploy.command_timeout(None), the timeout a `Run:`, `Check:` or `Rollback:` command gets when no `--timeout` is given (prd-toolkit/scripts on sys.path)"
+    note: "the default is read, not waited out: T-404.2 runs a command past its timeout and checks the kill and the `timed out after <t> s (<why>)` line"
   expect:
     output:
-      run_1:
-        exit: 4
-        stdout_contains_line: "step 1 agent staging: fail"
-      relations:
-        - "run_1 ends no sooner than 600 s and within 640 s of its start"
-    effects:
-      - "the step record of step 1 has stderr `timed out after 600 s (the default)`"
+      return: "the tuple (600, \"the default\"): the seconds, and the `<why>` of the line `timed out after 600 s (the default)`"
+    effects: []
     errors: []
     leaks: none
 
