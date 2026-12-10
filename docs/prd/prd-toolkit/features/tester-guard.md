@@ -196,8 +196,8 @@ Tests: T-330.1 [integration], T-330.2 [integration], T-330.3 [integration]  (tes
 Traces: cli:prd_tester_guard
 
 ### FR-331 Let the tester Read its own background run's output
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:245 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:246 @0a2b0623
   prd-toolkit/scripts/prd_tester_guard.py:166 @e5de196c
 Acceptance (EARS):
 - AC-331.1 When a tester's Read names a path whose resolved file name is `<id>.output` (`<id>` one or more ASCII

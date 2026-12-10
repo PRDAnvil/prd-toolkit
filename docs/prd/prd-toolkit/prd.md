@@ -477,7 +477,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-328 | Confine the file tools to the read and write roots | live | features/tester-guard.md | 18.1.0 |
 | FR-329 | Take the scratchpad from the hook input | live | features/tester-guard.md | 18.1.0 |
 | FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | live | features/tester-guard.md | 18.1.0 |
-| FR-331 | Let the tester Read its own background run's output | approved | features/tester-guard.md |  |
+| FR-331 | Let the tester Read its own background run's output | verified | features/tester-guard.md |  |
 | FR-332 | Fail closed for the tester | approved | features/tester-guard.md |  |
 | FR-333 | Check every segment of a tester's Bash command | approved | features/tester-guard.md |  |
 | FR-334 | Allow ls, mkdir and py_compile on paths in the roots | approved | features/tester-guard.md |  |
