@@ -499,14 +499,35 @@ files; if a test case changed since, run step 4 again.
      lint, and runs the dry run again on a fresh sample.
 2. **The adoption-map row.** Set only the area's row to `adopted`, uncommitted: trace scopes by
    that row. The status, the version and the §14 row stay untouched until the user approves.
-3. **Trace,** before the user's approval and before any commit:
+3. **Trace,** before the user's approval and before any commit, then the build-gate levels:
 
    ```bash
    <scripts>/prd trace docs/prd/<slug>; echo "prd-trace-exit=$?"
    ```
 
    `prd-trace-exit=2` is a tool error, never a pass: fix and rerun. A finding on `features/<area>.md`, or a `test-cites-live` finding that names one of the area's T-ids, blocks: set the row back to `confirmed` and return to step 4. Any other finding predates this area: show it to the user as pre-existing; it does not block.
-4. **Approval.** Show the user the gates, the suite's RESULTS, the trace result and the version
+
+   Then run every build-gate level: each row of `testing.md` Levels whose Gate is `build`, its
+   Harness command as it stands, each its own Bash call from the repository root, unpiped. The
+   suite ran only the area's T-ids, and CI gates the merge on these levels whole; they take in a
+   test of another area that the extraction breaks, such as a check over every contract item, which
+   an item the area adds can fail. A level that exits 0 passes. A failing test that cites none of
+   the area's T-ids is one of two:
+   - It fails on the adoption's base too (the level run once in a scratch clone of the commit the
+     adoption started from, as `prd-toolkit:handling-errors` step 2 runs a probe): it predates this
+     area. Show it to the user as pre-existing; it does not block.
+   - It passes there: the adoption caused it, a real bug in another area. Record it before the
+     approval, its own call, with the evidence file `prd-toolkit:handling-errors` **Evidence**
+     describes, and commit `errors.md` alone as its step 1 says:
+
+     ```bash
+     <scripts>/prd error new docs/prd/<slug> --title '<the failure in one line>' --source 'build-gate level <level>, adoption of <area>' --touches <the failing test's IDs> --evidence-file <TMP>/evidence.txt; echo "prd-error-exit=$?"
+     ```
+
+     It is fixed after the approval through `/prd-toolkit:prd-error`, never inside this adoption,
+     which changes no code.
+4. **Approval.** Show the user the gates, the suite's RESULTS, the trace result, the build-gate
+   levels' results (each failure with its entry, or as pre-existing) and the version
    the approval will set: 1.0.0 for the first area, its first approval; for a later area, the
    next minor and why it is minor (the area adds behaviour to the PRD and changes none). Wait for
    explicit approval. If the user declines, set the row back to `confirmed`. Only on approval:
