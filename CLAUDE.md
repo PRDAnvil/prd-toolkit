@@ -30,7 +30,19 @@ ignored.
 uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd   # unit
 uv run --directory prd-toolkit pytest -q -n auto tests/prd                  # integration (prd-tester's)
 scripts/ci-local.sh                                                         # every CI job, as CI runs it
+scripts/ci-local.sh --narrow                                                # the same, integration narrowed to the branch
 ```
+
+`--narrow` (or `CI_LOCAL_NARROW=1`) runs every job, but `test-integration` runs only the
+`tests/prd` files of the areas the branch touches against `origin/main` (Boundary, `features/`,
+`test-cases/` or the area's own test files), plus the site-docs tests; a shared file (`contracts/`,
+`testing.md`, `pyproject.toml`, `uv.lock`, a non-test file under `tests/`, a support file other areas
+import, a script no adopted area claims) runs all of `tests/prd`. It prints the files it chose and
+`test-integration pass (narrowed)`: a narrowed pass is not a full one, and the PR's CI still runs
+the whole suite. `scripts/ci_local_narrow.py` holds the rules.
+
+Run one test command at a time: the unit, integration and `ci-local.sh` runs share
+`prd-toolkit/.uv-test-cache`, and two at once crash at session finish.
 
 Never edit a test that cites a non-unit T-id (`@prd T-…`): those are prd-tester's.
 
