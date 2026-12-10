@@ -21,7 +21,7 @@ Words used below.
 ## Requirements
 
 ### FR-343 Record a new entry
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:98 @51d1cd73
   prd-toolkit/scripts/prd_error.py:89 @51d1cd73
 Flow: 1. read the flags → 2. check the Touches, the title, the source, the URL and the Evidence → 3. number the
@@ -168,8 +168,8 @@ Tests: T-346.1 [integration], T-346.2 [integration], T-346.3 [integration], T-34
 Traces: cli:prd_error; FR-251; FR-253; FR-254; FR-348
 
 ### FR-347 Resolve with a T-id, a run or not a defect: the flags and the refusals
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errors.py:235 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errors.py:237 @dc7be744
   prd-toolkit/scripts/prd_error.py:79 @51d1cd73
 Acceptance (EARS):
 - AC-347.1 When `prd_error.py resolve <prd_dir> <E-id> --run <run id> --version <X.Y.Z>` is run with no `--t`
@@ -300,10 +300,10 @@ Tests: T-350.1 [integration], T-350.2 [integration]  (test-cases/errors.yaml)
 Traces: cli:prd_error; FR-093; FR-252; E-113
 
 ### FR-351 Check a resolution added in the range: the fix with a T-id and the environment run
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errors.py:490 @51d1cd73
-  prd-toolkit/scripts/prdlint/errors.py:347 @51d1cd73
-  prd-toolkit/scripts/prdlint/errors.py:411 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errors.py:519 @dc7be744
+  prd-toolkit/scripts/prdlint/errors.py:361 @dc7be744
+  prd-toolkit/scripts/prdlint/errors.py:425 @dc7be744
 Acceptance (EARS):
 - AC-351.1 The check command shall read a Resolution line only for an entry that is resolved in errors.md at
   `<head>` and that either is not in errors.md at `<base>` or has another `Resolution:` value there. An entry
