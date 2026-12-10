@@ -409,8 +409,6 @@ T-343.13:
   - status-next/base
   refs:
   - "testing.md#Setup steps"
-  known-failing: E-123
-  symptom: "the run is refused with `refused: Evidence: is 21 lines; at most 20` on stderr and exit 1"
   input:
     setup:
     - N0
