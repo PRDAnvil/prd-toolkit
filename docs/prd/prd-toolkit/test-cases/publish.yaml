@@ -1255,8 +1255,6 @@ T-481.3:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-159
-  symptom: "TE holds `<div class=\"entry\" id=\"E-002\"><h3>E-002 Lookup is slow</h3>`, and its text from there to the first `</dl></div>` after it holds no `<dt>Explanation</dt>`"
   input:
     setup: [S0, "append to <P>/errors.md \"\n### E-002 Lookup is slow\nDetected: 2026-11-01, manual\nClassification: environment\nReopened: 2026-11-03, \\\"it came back\\\"; was Confirmed: 2026-11-02, \\\"yes\\\"\nTouches: FR-002\nURL: https://example.com/issues/2\nExplanation: the database cache was cold after a restart\nDiagnosis: the cache is cold\nResolution: open\nRecurrence of: -\n\""]
     command: RENDER
