@@ -2294,3 +2294,20 @@ Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the unco
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-179 site_docs.py --check reports no help-catalogue entry for the prd_lint packs contract items
+Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
+Classification: unclassified
+Touches: FR-315, FR-341, FR-342
+Evidence: ci-local test-integration on 1eccbcee (prd/adopt-packs, after the packs area's adoption):
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+    ci-local: test-integration fail
+    site_docs.py --check stdout in each:
+    coverage: lint: prd_lint.output: no text for 'skipped_pack'
+    coverage: prd_lint.packs_findings: covered by no entry
+Diagnosis: -
+Resolution: -
+Recurrence of: -
