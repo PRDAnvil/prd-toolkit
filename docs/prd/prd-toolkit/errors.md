@@ -2336,6 +2336,7 @@ Recurrence of: -
 ### E-181 An adoption adds contract items with no help-catalogue text, so site_docs.py --check fails on every adoption branch
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from E-126, E-131, E-138, E-144, E-167 and E-179
 Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-315, FR-341, FR-342
 Evidence: Owner's report: six adoptions running (errors, judge, deploy, links, publish, packs) added contract items to cli.yaml with no help-catalogue text.
   site_docs.py --check then failed on each adoption branch, and each needed a regression patch and a --fixes build before it could merge:
