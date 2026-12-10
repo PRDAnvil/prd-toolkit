@@ -2323,6 +2323,7 @@ Recurrence of: E-167
 ### E-180 A tester's `cd <repo> && uv run … pytest …` passes the guard, which AC-333.3 should refuse
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from the review notes of PR #132
 Classification: not a defect
+Confirmed: 2026-12-10, "confirm not a defect"
 Touches: FR-333, FR-323
 URL: https://github.com/PRDAnvil/prd-toolkit/pull/132
 Evidence: PR #132 (fix(tester-guard): close three redirection escapes), Review notes:
