@@ -4,7 +4,7 @@ format: 1
 version: 27.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -479,7 +479,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | live | features/tester-guard.md | 18.1.0 |
 | FR-331 | Let the tester Read its own background run's output | verified | features/tester-guard.md |  |
 | FR-332 | Fail closed for the tester | approved | features/tester-guard.md |  |
-| FR-333 | Check every segment of a tester's Bash command | approved | features/tester-guard.md |  |
+| FR-333 | Check every segment of a tester's Bash command | verified | features/tester-guard.md |  |
 | FR-334 | Allow ls, mkdir and py_compile on paths in the roots | approved | features/tester-guard.md |  |
 | FR-335 | Allow a Levels harness command, with the arguments added after it checked | approved | features/tester-guard.md |  |
 | FR-336 | Allow a checked grep on readable files | approved | features/tester-guard.md |  |
@@ -620,6 +620,20 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
 | FR-485 | The page chrome follows the PRD's language | approved | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
+| FR-494 | Load a pack manifest: its keys, its identity and its YAML | live | features/packs.md | 26.2.0 |
+| FR-495 | A pack manifest's value shapes | approved | features/packs.md |  |
+| FR-496 | A pack manifest's file references | live | features/packs.md | 26.2.0 |
+| FR-497 | A pack's toolkit range, and the built-in validator | approved | features/packs.md |  |
+| FR-498 | Resolve a named pack where its source says | approved | features/packs.md |  |
+| FR-499 | A repository's vendored packs come first | live | features/packs.md | 26.2.0 |
+| FR-500 | The pack-resolves rule | approved | features/packs.md |  |
+| FR-501 | An area's target profile | live | features/packs.md | 26.2.0 |
+| FR-502 | Read the installed-plugins file | live | features/packs.md | 26.2.0 |
+| FR-503 | List each pack once, and pass over one that cannot be read | live | features/packs.md | 26.2.0 |
+| FR-504 | Expand `${PACK}` in a pack's command | live | features/packs.md | 26.2.0 |
+| FR-505 | Name a pack's platform words: platform-word | approved | features/packs.md |  |
+| FR-506 | Choose the PRD's language table | approved | features/packs.md |  |
+| FR-507 | Report a language table that cannot be used | approved | features/packs.md |  |
 
 ## 12. Assumptions index
 
@@ -724,4 +738,6 @@ None.
 | 26.0.0 | 2026-12-07 | briefs fixes for E-155 to E-157: an SVG that holds an HTML breakout element (p, meta, br and the rest) is refused as `html element <name>`, and every check but the reading of tags reads attribute values and text with character references decoded, so `@&#105;mport` is an import rule; dry run T-357.9, T-357.10, 0 open questions, 0 dismissed by quote | FR-357, AC-357.3, T-357.9, T-357.10 |
 | 26.1.0 | 2026-12-09 | publish area adopted (FR-464 to FR-486): suite 66 pass and 8 known-failing on open E-158 to E-165; E-094 resolved not a defect, E-166 by a red run; dry run T-474.4, T-482.1, T-473.1, T-470.3, T-485.2, 0 open questions, 0 dismissed by quote | FR-010, FR-464, FR-465, FR-466, FR-467, FR-468, FR-469, FR-470, FR-471, FR-472, FR-473, FR-474, FR-475, FR-476, FR-477, FR-478, FR-479, FR-480, FR-481, FR-482, FR-483, FR-484, FR-485, FR-486, AC-464.1, AC-464.2, AC-465.1, AC-465.2, AC-465.3, AC-466.1, AC-467.1, AC-468.1, AC-468.2, AC-468.3, AC-468.4, AC-468.5, AC-468.6, AC-468.7, AC-468.8, AC-468.9, AC-468.10, AC-469.1, AC-469.2, AC-469.3, AC-470.1, AC-470.2, AC-470.3, AC-471.1, AC-471.2, AC-471.3, AC-471.4, AC-472.1, AC-472.2, AC-473.1, AC-473.2, AC-473.3, AC-473.4, AC-473.5, AC-474.1, AC-474.2, AC-474.3, AC-474.4, AC-474.5, AC-474.6, AC-475.1, AC-475.2, AC-476.1, AC-476.2, AC-476.3, AC-476.4, AC-477.1, AC-477.2, AC-477.3, AC-478.1, AC-478.2, AC-479.1, AC-480.1, AC-481.1, AC-481.2, AC-482.1, AC-482.2, AC-483.1, AC-483.2, AC-483.3, AC-484.1, AC-484.2, AC-484.3, AC-484.4, AC-484.5, AC-484.6, AC-484.7, AC-485.1, AC-485.2, AC-486.1, T-464.1, T-464.2, T-465.1, T-465.2, T-465.3, T-466.1, T-467.1, T-468.1, T-468.2, T-468.3, T-468.4, T-468.5, T-468.6, T-468.7, T-468.8, T-468.9, T-468.10, T-469.1, T-469.2, T-469.3, T-470.1, T-470.2, T-470.3, T-471.1, T-471.2, T-471.3, T-471.4, T-472.1, T-472.2, T-473.1, T-473.2, T-473.3, T-473.4, T-473.5, T-474.1, T-474.2, T-474.3, T-474.4, T-474.5, T-474.6, T-474.7, T-475.1, T-475.2, T-476.1, T-476.2, T-476.3, T-476.4, T-477.1, T-477.2, T-477.3, T-478.1, T-478.2, T-479.1, T-479.2, T-480.1, T-481.1, T-481.2, T-481.3, T-482.1, T-482.2, T-482.3, T-483.1, T-483.2, T-483.3, T-484.1, T-484.2, T-484.3, T-484.4, T-484.5, T-484.6, T-484.7, T-485.1, T-485.2, T-486.1 |
 | 26.1.1 | 2026-12-09 | regression test for E-167; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
+| 26.2.0 | 2026-12-09 | packs area adopted (FR-494 to FR-507): suite 74 pass and 11 known-failing on open E-168 to E-178; dry run T-494.6, T-495.4, T-496.2, T-497.7, T-498.3, T-499.4, T-500.9, T-501.2, T-503.1, T-505.3, T-506.9, T-507.5, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-501, FR-502, FR-503, FR-504, FR-505, FR-506, FR-507, AC-494.1, AC-494.2, AC-494.3, AC-494.4, AC-494.5, AC-494.6, AC-495.1, AC-495.2, AC-495.3, AC-495.4, AC-495.5, AC-495.6, AC-495.7, AC-495.8, AC-495.9, AC-495.10, AC-496.1, AC-496.2, AC-496.3, AC-496.4, AC-497.1, AC-497.2, AC-497.3, AC-497.4, AC-497.5, AC-498.1, AC-498.2, AC-498.3, AC-498.4, AC-499.1, AC-499.2, AC-499.3, AC-499.4, AC-500.1, AC-500.2, AC-500.3, AC-500.4, AC-500.5, AC-500.6, AC-501.1, AC-501.2, AC-502.1, AC-502.2, AC-502.3, AC-503.1, AC-503.2, AC-504.1, AC-505.1, AC-505.2, AC-505.3, AC-505.4, AC-505.5, AC-505.6, AC-505.7, AC-506.1, AC-506.2, AC-506.3, AC-506.4, AC-506.5, AC-506.6, AC-507.1, AC-507.2, AC-507.3, T-494.1, T-494.2, T-494.3, T-494.4, T-494.5, T-494.6, T-494.7, T-495.1, T-495.2, T-495.3, T-495.4, T-495.5, T-495.6, T-495.7, T-495.8, T-495.9, T-495.10, T-496.1, T-496.2, T-496.3, T-496.4, T-497.1, T-497.2, T-497.3, T-497.4, T-497.5, T-497.6, T-497.7, T-497.8, T-498.1, T-498.2, T-498.3, T-498.4, T-498.5, T-498.6, T-498.7, T-498.8, T-499.1, T-499.2, T-499.3, T-499.4, T-499.5, T-500.1, T-500.2, T-500.3, T-500.4, T-500.5, T-500.6, T-500.7, T-500.8, T-500.9, T-500.10, T-501.1, T-501.2, T-501.3, T-502.1, T-502.2, T-502.3, T-503.1, T-503.2, T-504.1, T-505.1, T-505.2, T-505.3, T-505.4, T-505.5, T-505.6, T-505.7, T-506.1, T-506.2, T-506.3, T-506.4, T-506.5, T-506.6, T-506.7, T-506.8, T-506.9, T-506.10, T-507.1, T-507.2, T-507.3, T-507.4, T-507.5, T-507.6, T-507.7 |
+| 26.2.1 | 2026-12-10 | regression test for E-179; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
 | 27.0.0 | 2026-12-09 | FR-331 revised for E-127: the guard lets the tester Read its own `<session id>/tasks/<id>.output` whether or not the hook input names a scratchpad; dry run T-331.6, T-331.7, 0 open questions | FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, AC-331.2, AC-331.3, AC-331.4, T-331.6, T-331.7 |

@@ -1478,26 +1478,32 @@ Recurrence of: -
 
 ### E-115 A word of digits before a redirection escapes the guard's Bash checks
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:354 @e5de196c)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Approved"
 Touches: FR-333, FR-334, FR-335, FR-336
-Diagnosis: read from the code, not reproduced: When `_check_segment` meets a redirection, it drops the word before it from the checked arguments whenever that word is all digits (`if args and args[-1].isdigit(): args.pop()`), so as to skip a file descriptor. The lexer (shlex with `punctuation_chars=True`) gives `ls tests 5 > /dev/null` and `ls tests 5>/dev/null` the same tokens (`ls`, `tests`, `5`, `>`, `/dev/null`), so the guard cannot tell a descriptor written against the operator from an argument set apart by a space. In each of these the shell passes `2026` to the command as a path, and the guard never checks it: `mkdir tests/a 2026 > /dev/null` creates `2026` at the working directory; `grep -rn x tests 2026 > tests/out.txt` reads a folder or file `2026` outside every root into a file the tester may Read; and `uv run python -m py_compile tests/a.py 2026 > /dev/null` compiles it. The comment on that line says the word is dropped as "a file descriptor, as in 2>&1", which a spaced word is not. The module docstring says that for the tester the guard "never fails open".
-Resolution: open, intended: A word of digits is skipped as a file descriptor only when it is written against the redirection operator with no space between (2>&1, 2>/dev/null); a word of digits set apart by a space (2026 > /dev/null) is an argument, checked as the command's other arguments are.
+Explanation: I ran the tester guard on its own, in a throwaway copy of the repository, with four tester commands. "mkdir prd-toolkit/tests/a 2026" (2026 is a folder outside the test roots) was refused, as it should be. The same command with " > /dev/null" added after it was allowed, and so was "grep -rn x prd-toolkit/tests 2026 > prd-toolkit/tests/out.txt", which reads a path outside every root into a file the tester may read. "mkdir prd-toolkit/tests/a 2>/dev/null", where 2 really is a stream number written against the arrow, was allowed, which is right. The existing test for this case, T-333.8, fails the same way. The PRD says a number is treated as a stream number only when it is written against the arrow with no space; a number set apart by a space is an ordinary argument and is checked like the rest. The guard instead drops any number just before an arrow, space or not, so that argument is never checked and the tester can create or read files outside its folders. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement or a spec gap: the PRD already states the behaviour exactly.
+Diagnosis: Reproduced twice. Test: `uv run --directory prd-toolkit pytest -q -n auto tests/prd tests/prd/test_tester_guard_bash.py -k test_t333_8 -rxX` printed `XFAIL … E-115: a word of digits before a redirection escapes the guard's Bash checks` (`1 xfailed`): its strict expected failure fires only when every run of T-333.8 exits 0 with no stderr, where the case expects exit 2 with `<WRITE>`, `<WRITE>` and `<READ>`. Probe in a scratch clone of 2a540dd8, the guard fed a `prd-toolkit:prd-tester` Bash hook input with a scratchpad: `mkdir prd-toolkit/tests/a 2026` exits 2 with `prd-tester may only write under: …` (expected); `mkdir prd-toolkit/tests/a 2026 > /dev/null` exits 0 with no stderr (expected exit 2, `prd-tester may only write under: …`); `grep -rn x prd-toolkit/tests 2026 > prd-toolkit/tests/out.txt` exits 0 (expected exit 2, read); `mkdir prd-toolkit/tests/a 2>/dev/null` exits 0 (expected, a real descriptor). Root cause: `_check_segment` in prd-toolkit/scripts/prd_tester_guard.py:354 runs `if args and args[-1].isdigit(): args.pop()` on every redirection operator, and the shlex lexer (`punctuation_chars=True`) gives `2026 > /dev/null` and `2026>/dev/null` the same tokens, so a spaced word of digits is dropped from the checked arguments. AC-333.6: "The guard shall take a word of digits as a redirection's descriptor only when it is written against the operator with no space between (`2>&1`, `2>/dev/null`); a word of digits set apart by a space before the operator (`2026 > /dev/null`) is an argument, checked as the segment's other arguments are." The guard drops it whatever the spacing.
+Resolution: T-333.8 [integration], PRD 26.1.1, fixed in 079dbeaee64cd41b0e248a14e111bc32c42e855c
 Recurrence of: -
 
 ### E-116 A redirection's target is never checked for $, { or a leading ~
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:353 @e5de196c)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-333
-Diagnosis: read from the code, not reproduced: `_check_segment` refuses a word that holds `$` or `{` or starts with `~` (line 365). A redirection's target, though, is taken from the next token and checked only for `*?[` and for lying in a root, resolved as a literal path (lines 353 to 363); the `$`, `{` and `~` test never sees it. EXPANSIONS (lines 23 and 292) refuses `$(` but not `$NAME` or `${…}`. So `ls tests > tests/${HOME:+../src/app.py}` resolves, as the guard reads it, to a path inside `tests/`, because the `..` sits inside one path part, and the guard allows it. The shell expands the target to `tests/../src/app.py` and overwrites a file outside the write roots. Likewise, from a working directory inside a test root, `ls tests > ~/notes` passes as a literal `~` folder there, while the shell writes into the home folder. The tester's skill (skills/testing-from-prds/SKILL.md, "Harness commands the guard accepts") and references/prd-format.md (Levels) both say the guard blocks a command "containing `$`, `{` or `~`". The docstring says the guard never fails open for the tester.
-Resolution: open, intended: A redirection's target that holds $ or {, or starts with ~, is refused with run, as a word outside a redirection is.
+Explanation: What was run: the guard was handed, as the tester's Bash commands, a listing whose output goes to a file name built from shell expansions (`$HOME`, `${HOME:+../…}`) or starting with `~`, and the regression test T-333.9 was run. What it printed: the guard allowed every one, with exit 0 and no message, while the same words outside a redirection are refused. What the PRD says: AC-333.7 says a redirection target that holds `$`, `{` or `~` is refused as a run, the same as any other word that holds them. The shell expands such a name before it writes, so the guard checks one path and the shell writes another: `tests/${HOME:+../src/app.py}` becomes `tests/../src/app.py`, outside the test roots. Why a code bug: the PRD already states the rule, the testing skill and prd-format.md promise the same, and the rule is right; only the code skips the check for redirection targets. It is not a spec gap, because AC-333.7 covers it, and not an invalid requirement, because allowing the tester to write through an expansion would let it write outside its roots.
+Diagnosis: Reproduced on 1d22428a. Run 1: `uv run --directory prd-toolkit pytest -q tests/prd/test_tester_guard_bash.py -k "test_t333_9 or test_t333_10" -rxX` printed `XFAIL … T-333.9 - E-116: a redirection's target is never checked for $, { or a leading ~`: both runs of T-333.9 exit 0 with no stderr, where the case expects exit 2 and `<RUN>`. Run 2, a probe in a scratch clone that feeds the guard a prd-tester Bash call: `ls prd-toolkit/tests > prd-toolkit/tests/${HOME:+../scripts/prd_tester_guard.py}`, `ls prd-toolkit/tests > prd-toolkit/tests/$HOME` and, with the working directory in prd-toolkit/tests, `ls . > ~/notes` each printed `exit 0` and an empty stderr, where `exit 2` and the run refusal were expected. Controls in the same probe: `ls prd-toolkit/tests/${HOME}` and `ls ~/x` each printed `exit 2` and `prd-tester may only run under: …`. Root cause: `_check_segment` (prd-toolkit/scripts/prd_tester_guard.py:387) checks a redirection target only with `has_glob` and `ctx.can_write` or `ctx.can_read`, as a literal path (lines 397 to 407), then skips it with `i += 2`; the test `if "$" in t or "{" in t or t.startswith("~")` (line 409) sees only words outside a redirection. AC-333.7: "If a redirection's target holds `$`, `{` or `~`, the guard shall refuse with run, as AC-333.3 refuses such a word outside a redirection." AC-333.4 allows a target only when it "holds none of `*`, `?`, `[`, `$`, `{` and `~`".
+Resolution: T-333.9 [integration], PRD 26.1.1, fixed in 39e4b6491d7b71b793fd819ed80dbf4d7b4fb8f1
 Recurrence of: -
 
 ### E-117 A ~ inside a word passes, though the docs say a command containing ~ is blocked
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:365 @e5de196c)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-333
-Diagnosis: read from the code, not reproduced: The test `if "$" in t or "{" in t or t.startswith("~")` looks for `$` and `{` anywhere in a word but for `~` only at its start, so `ls tests/a~b` passes. The tester's skill (skills/testing-from-prds/SKILL.md, "Harness commands the guard accepts") and references/prd-format.md (Levels) say the guard blocks a command "containing `$`, `{` or `~`". Outside POSIX mode, bash also expands a `~` after the `=` of an argument shaped like an assignment (`cache_dir=~/x`). No escape follows from that in the cases read here, because such a value is still checked against the roots as a literal path. The code and its docs disagree on what is blocked.
-Resolution: open, intended: A word that holds ~ anywhere, a redirection's target included, is refused with run, as the tester's skill and prd-format.md say.
+Explanation: What was run: the guard was handed, as a tester's Bash command, `ls prd-toolkit/tests/a~b`, a word with a `~` in its middle, and the regression test T-333.10 was run. What it printed: the guard allowed it, with exit 0 and no message. What the PRD says: AC-333.3 refuses as a run any word that holds `$`, `{` or `~`, wherever the `~` stands, and the testing skill and prd-format.md tell the tester that a command containing `~` is blocked. The code refuses a `~` only at the start of a word, so it checks less than the PRD and the docs promise. Why a code bug: the PRD rule is clear, and it is the safer one, because bash expands a `~` inside some words (after the `=` of `dir=~/x`), so a mid-word `~` can reach a path the guard never checked. The nearest other class, invalid requirement, would mean you want a mid-word `~` allowed and the PRD and docs narrowed to a leading one.
+Diagnosis: Reproduced on 1d22428a. Run 1: `uv run --directory prd-toolkit pytest -q tests/prd/test_tester_guard_bash.py -k "test_t333_9 or test_t333_10" -rxX` printed `XFAIL … T-333.10 - E-117: a ~ inside a word passes`: the run exits 0 with no stderr, where the case expects exit 2 and `<RUN>`. Run 2, a probe in a scratch clone that feeds the guard a prd-tester Bash call: `ls prd-toolkit/tests/a~b` printed `exit 0` and an empty stderr, where `exit 2` and the run refusal were expected; `ls prd-toolkit/tests > prd-toolkit/tests/a~b` also printed `exit 0` (that target is E-116's). Control in the same probe: `ls ~/x` printed `exit 2` and `prd-tester may only run under: …`. Root cause: the test `if "$" in t or "{" in t or t.startswith("~")` in `_check_segment` (prd-toolkit/scripts/prd_tester_guard.py:409) looks for `$` and `{` anywhere in a word but for `~` only at its start. AC-333.3: "If a segment holds any of the following, the guard shall refuse with run: … a word outside a redirection that holds `$`, `{` or `~`".
+Resolution: T-333.10 [integration], PRD 26.1.1, fixed in 8fe8e13803a4277647ed662387cc60a224fbabab
 Recurrence of: -
 
 ### E-118 A testing.md that is not UTF-8 blocks every call of the tester, reads of the PRD folders included
@@ -2170,3 +2176,146 @@ Explanation: I ran the toolkit's three site-docs test files after the publish ar
 Diagnosis: reproduced at ef3a9e2: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` exited 1 with twelve `coverage: publish: prd_publish.output: no text for '<key>'` lines (wrote, usage, not_a_prd, unmigrated, internal_error, refused_out, cannot_read, refused_summaries, cannot_write, diagram_note, diagram_reasons, check_svg_reasons), `coverage: prd_publish.arguments: covered by no entry` and `coverage: prd_publish.encoding: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the publish extraction (d1a5162b) gave contracts/cli.yaml's `prd_publish` item the `arguments` and `encoding` keys and eleven new `output` keys beside `missing_package`; the help catalogue's `publish` entry (prd-toolkit/references/help/commands.yaml) covers only `prd_publish.invocation`, `prd_publish.output` and `prd_publish.exit_codes`, and its `outputs` mapping holds only `missing_package`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: T-341.4 [integration], PRD 26.1.1, fixed in 0c72f360054d703037383eb4f2b27c5d140c8758
 Recurrence of: E-144
+
+### E-168 A pack's not-found message prints Python's None for a version it cannot read
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:321 @06707c1e)
+Classification: unclassified
+Touches: FR-498
+Diagnosis: read from the code, not reproduced. When a toolkit or plugin folder holds a `pack.yaml` whose `version` does not read as a string (a YAML number such as 1.0, or no `version` key), `_peek_version` returns None. The not-found message then lists that place as `<folder>/ (holds None)`, putting Python's None into user text. The sibling branch for the vendored copy (packs.py:304) handles the same condition by writing `(no version)`. The two branches report one condition in two ways, and only one of them is meant for a reader.
+Resolution: open, intended: A place whose `pack.yaml` version does not read is listed as `(no version)`, as the vendored branch already does.
+Recurrence of: -
+
+### E-169 A language table with no vague words makes vague-word flag every AC that holds no digit
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:46 @06707c1e)
+Classification: unclassified
+Touches: FR-506
+Diagnosis: read from the code, not reproduced. `_build` defaults a missing `vague` key to an empty list (`data.get("vague") or []`). It joins the list into `words` and compiles `\b(<words>)\b`. With an empty list the pattern is `\b()\b`, which matches the empty string at any word boundary. So `vague-word` (structure.py:333) finds a match in every AC and NFR line with a word character and no digit, and reports `'' with no measurable number on the line`. The default of an empty list implies a table with no vague words. prd-format.md says vague-word rejects "a word of the vague list", and an empty list holds none. A pack's language table that leaves `vague` out would hit this.
+Resolution: open, intended: A language table with no vague words reports no vague-word finding.
+Recurrence of: -
+
+### E-170 A language table with no EARS openers lets ac-ears accept any AC that starts with a word character
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:38 @06707c1e)
+Classification: unclassified
+Touches: FR-506
+Diagnosis: read from the code, not reproduced. `Table.opener()` builds `^(?:<openers joined by |>)\b`. A table with no `openers`, which `_build` allows by defaulting to an empty list, gives `^(?:)\b`. That pattern matches at the start of any text whose first character is a letter, digit or underscore. So `ac-ears` (ids.py:255) treats almost every AC as starting with an opener and never enforces the ubiquitous form. prd-format.md ("Language tables") says ac-ears accepts an AC "that starts with one of `openers` or matches `ubiquitous`". With no openers, no AC can start with one.
+Resolution: open, intended: With no openers, ac-ears accepts an AC only when it matches the table's ubiquitous pattern.
+Recurrence of: -
+
+### E-171 A target-kinds entry whose kind is not a string is refused as naming no contract type
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:231 @06707c1e)
+Classification: unclassified
+Touches: FR-495
+Diagnosis: read from the code, not reproduced. One condition at packs.py:231 refuses an entry whose kind is not a string or whose value is not a declared type: `not isinstance(kind, str) or ctype not in types`. Both cases get one message: `target-kinds: <kind> maps to <value>, not a contract type of this pack`. For `target-kinds: {1: notes}` with `notes` declared, the message says `notes` is not a contract type of the pack when it is. The fault, a kind that is not a string, goes unnamed. Every other refusal of the loader names the fault it found.
+Resolution: open, intended: A target-kinds kind that is not a string is refused as `target-kinds: <kind> must be a string`.
+Recurrence of: -
+
+### E-172 A toolkit version that is not X.Y.Z is reported as a fault in every pack's toolkit range
+Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:263 @06707c1e)
+Classification: unclassified
+Touches: FR-497
+Diagnosis: read from the code, not reproduced. `in_range` raises ValueError for both a malformed version and a malformed range (packs.py:144 and 151). `load_manifest` catches either one as `fits = None` (packs.py:265). It then refuses the pack with `toolkit must be a version range such as >=0.8.0,<0.9: …`. So a `.prd-toolkit/VERSION` or `plugin.json` version that is not X.Y.Z (such as `0.8.35-dev`) makes every pack, well-formed ranges included, report that its own `toolkit` key is malformed. The message names the wrong file. The docstring of `toolkit_version` gives `0.0.0` as the fallback only for a version that does not read, not for one that reads malformed.
+Resolution: open, intended: When this toolkit's own version is not X.Y.Z, the refusal names that version and its file, not the pack's toolkit range.
+Recurrence of: -
+
+### E-173 A plugin's pack in a folder named service may use the built-in validator
+Detected: 2026-12-08, failing test T-497.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-497
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-497.7: fail: a plugin pack in the folder service with validator built-in: stderr was empty and stdout listed
+        service 1.0.0 (demo@example)
+      AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
+    The owner's answer to Q-88 (2026-12-08): only the toolkit's own service pack (source prd-toolkit) may use the built-in validator.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-174 One pack named at one version from two sources gets no pack-resolves finding
+Detected: 2026-12-08, failing test T-500.9 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-500
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-500.9: fail: with section 1 Pack: service 1.0.0 (prd-toolkit) and the Target pack service 1.0.0 (demo@example), the one pack-resolves line was
+        docs/prd/orders/features/import.md:3: pack-resolves: pack service 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/service/
+      AC-500.5 expects: docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack
+    The owner's answer to Q-90 (2026-12-08): one pack name at one version from two sources is reported.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-175 platform-word warns on a user journey's title
+Detected: 2026-12-08, failing test T-505.6 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-505
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-505.6: fail: with vocabulary [Rep], the platform-word lines held, beside the two expected AC lines,
+        docs/prd/orders/features/api.md:3: warn: platform-word: UJ-01 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
+      AC-505.6 expects no platform-word finding for a UJ block's title.
+    The owner's answer to Q-85 (2026-12-08): check FR and NFR titles only.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-176 platform-word warns on a vocabulary word inside a code span
+Detected: 2026-12-08, failing test T-505.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-505
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-505.7: fail: with vocabulary [getOrder], the platform-word lines held, beside the expected nfr.md:6 line,
+        docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
+      AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-505.7 expects no finding there.
+    The owner's answer to Q-86 (2026-12-08): a word inside backticks does not warn.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-177 A language table whose language key differs from its file name loads and applies
+Detected: 2026-12-08, failing test T-507.7 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-507
+Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
+      T-507.7: fail: a pack table fr.yaml holding language: de loaded and applied: stdout held no line
+        docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name
+      and held 8 ac-ears lines from that table, where AC-507.3 and AC-506.3 expect none.
+    The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
+Detected: 2026-12-09, failing test T-497.6 (adoption suite of packs)
+Classification: unclassified
+Touches: FR-497
+Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the uncommitted packs tests):
+      uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_ -rA: 1 failed, 74 passed, 10 xfailed
+      T-497.6: fail: stderr line 1 was
+        prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the service pack may use validator built-in
+      AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
+    The owner's wording for AC-497.4 (2026-12-08): the refusal names the toolkit's own service pack.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-179 site_docs.py --check reports no help-catalogue entry for the prd_lint packs contract items
+Detected: 2026-12-09, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (ci-local)
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
+Touches: FR-315, FR-341, FR-342
+Evidence: ci-local test-integration on 1eccbcee (prd/adopt-packs, after the packs area's adoption):
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+    ci-local: test-integration fail
+    site_docs.py --check stdout in each:
+    coverage: lint: prd_lint.output: no text for 'skipped_pack'
+    coverage: prd_lint.packs_findings: covered by no entry
+Explanation: I ran the toolkit's three site-docs test files after the packs area was written into the PRD. Four tests failed: the docs-site check printed two coverage lines, one for the new lint message that names a pack it skipped, which the help text says nothing about, and one for the new group of pack findings, which no help entry covers. The PRD says the repository's own sources give no such finding, so that adding a command item without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-167 had for publish, now for packs.
+Diagnosis: reproduced at 3e5ea749: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` printed `coverage: lint: prd_lint.output: no text for 'skipped_pack'` and `coverage: prd_lint.packs_findings: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the packs extraction (3d9ca010) gave contracts/cli.yaml's `prd_lint.output` the key `skipped_pack` and added the item `prd_lint.packs_findings`; the help catalogue's `lint` entry (prd-toolkit/references/help/commands.yaml) lists no `prd_lint.packs_findings` in `covers`, and its `outputs` mapping holds no `skipped_pack`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
+Resolution: T-341.4 [integration], PRD 26.2.1, fixed in d8891a084d3d439f88c9978e3e9576c21719ee59
+Recurrence of: E-167

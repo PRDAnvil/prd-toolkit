@@ -10,6 +10,7 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     DOCS_REL,
     PAGES,
     WROTE,
+    KnownFailure,
     case_setup,
     check,
     is_real_dir,
@@ -94,8 +95,8 @@ _WRITE_342_2 = {
 }
 
 
-# E-167's symptom (test-cases/site-docs.yaml, T-342.2): the --check run's stdout holds this line.
-_E167_SYMPTOM_LINE = "coverage: publish: prd_publish.output: no text for 'wrote'"
+# E-179's symptom (test-cases/site-docs.yaml, T-342.2): the --check run's stdout holds this line.
+_E179_SYMPTOM_LINE = "coverage: lint: prd_lint.output: no text for 'skipped_pack'"
 
 
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
@@ -105,7 +106,7 @@ def test_check_names_stale_pages(site_case):
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.tmp)
     # The symptom, on the --check run, right after it and before every assertion and the effects.
-    raise_if_check_stdout_holds([r], _E167_SYMPTOM_LINE, "E-167")
+    raise_if_check_stdout_holds([r], _E179_SYMPTOM_LINE, "E-179")
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
         f"stale {DOCS_REL}/reference/lint-rules.md",
