@@ -1260,8 +1260,6 @@ T-333.10:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-117
-  symptom: "the run exits 0 with no stderr line: the guard allows the call"
   input:
     setup: [N0]
     cwd: <tmp>
