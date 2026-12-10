@@ -167,10 +167,9 @@ def test_coverage_note_matching_no_message(site_case):
 _E179_SYMPTOM_LINE = "coverage: lint: prd_lint.output: no text for 'skipped_pack'"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-179")
 @pytest.mark.parametrize("site_case", case_setup("D0"), indirect=True)
 def test_repository_sources_give_no_coverage_finding(site_case):
-    """@prd T-341.4 known-failing E-179"""
+    """@prd T-341.4"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")

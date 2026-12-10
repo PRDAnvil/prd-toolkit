@@ -99,10 +99,9 @@ _WRITE_342_2 = {
 _E179_SYMPTOM_LINE = "coverage: lint: prd_lint.output: no text for 'skipped_pack'"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-179")
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
-    """@prd T-342.2 known-failing E-179"""
+    """@prd T-342.2"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.tmp)
