@@ -1178,8 +1178,6 @@ T-479.2:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-164
-  symptom: "the matrix has a row `UJ-01` with `no tests`"
   input:
     setup: [S0]
     command: RENDER
