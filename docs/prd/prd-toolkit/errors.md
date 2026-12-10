@@ -2108,9 +2108,10 @@ Recurrence of: -
 
 ### E-162 A summaries file holding JSON null renders with no refusal
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prd_publish.py:58 @06707c1e)
-Classification: unclassified
+Classification: code bug
 Touches: FR-468
-Diagnosis: read from the code, not reproduced: prd_publish.py passes the parsed document to `render_page`. There, `None` stands for "no --summaries", so a file holding `null` skips `summary_problems` and writes a page with no summary box, exit 0. Every other document that is not an object (`[]`, a string, a number) is refused with `summaries: must be an object with version and areas` (publish.py:148, and the unit test test_summary_malformed pins `[]`). The skill's step 4 reads a bad summaries file as exit 1.
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a summaries file that holds only JSON null is accepted, and the page is written with no summaries and exit 0. The PRD says such a file is refused with the line "summaries: must be an object with version and areas", no page written, exit 1, the same as a file holding a list or a string. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: prd_publish.py (prd-toolkit/scripts/prd_publish.py:55-58) uses `None` for "no --summaries", and `json.loads` turns a file holding `null` into `None`, so `render_page` (prd-toolkit/scripts/prdlint/publish.py:440, `if summaries is not None`) never calls `summary_problems`. AC-468.9: "If the summaries document is JSON `null`, the publish command shall print `refused: summaries: must be an object with version and areas` as its one stderr line, write no file and exit 1." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_summaries.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_summaries.py::test_publish_summaries_null[case]`. Run 2, the same test with `--runxfail`: expected the refusal and exit 1; printed `KnownFailure: the run exits 0 and writes <tmp>/page.html`.
 Resolution: open, intended: a summaries file holding JSON null is refused with the same line as one holding [] or a string (AC-468.9).
 Recurrence of: -
 
