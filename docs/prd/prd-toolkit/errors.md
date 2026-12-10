@@ -2319,3 +2319,14 @@ Explanation: I ran the toolkit's three site-docs test files after the packs area
 Diagnosis: reproduced at 3e5ea749: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `site_docs.py --site <tmp>/site --check` printed `coverage: lint: prd_lint.output: no text for 'skipped_pack'` and `coverage: prd_lint.packs_findings: covered by no entry`. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the packs extraction (3d9ca010) gave contracts/cli.yaml's `prd_lint.output` the key `skipped_pack` and added the item `prd_lint.packs_findings`; the help catalogue's `lint` entry (prd-toolkit/references/help/commands.yaml) lists no `prd_lint.packs_findings` in `covers`, and its `outputs` mapping holds no `skipped_pack`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: T-341.4 [integration], PRD 26.2.1, fixed in d8891a084d3d439f88c9978e3e9576c21719ee59
 Recurrence of: E-167
+
+### E-180 A tester's `cd <repo> && uv run … pytest …` passes the guard, which AC-333.3 should refuse
+Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from the review notes of PR #132
+Classification: unclassified
+Touches: FR-333
+URL: https://github.com/PRDAnvil/prd-toolkit/pull/132
+Evidence: PR #132 (fix(tester-guard): close three redirection escapes), Review notes:
+  "Lead not yet recorded: a tester saw the guard allow `cd <repo> && uv run … pytest …`, which AC-333.3 should refuse. It needs its own entry."
+Diagnosis: -
+Resolution: -
+Recurrence of: -
