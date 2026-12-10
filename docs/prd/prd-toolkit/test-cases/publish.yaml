@@ -387,8 +387,6 @@ T-468.9:
   identity: none
   preconditions: [lint-cli/orders]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-162
-  symptom: "the run exits 0 and writes <tmp>/page.html"
   input:
     setup: [S0, "write <tmp>/s.json as `null`"]
     command: PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json
