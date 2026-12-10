@@ -1055,8 +1055,6 @@ T-347.6:
   - status-next/base
   refs:
   - "testing.md#Setup steps"
-  known-failing: E-125
-  symptom: "stderr is `prd_error: --run takes a run id and no commit`"
   input:
     setup: [N0, XM]
     runs:
