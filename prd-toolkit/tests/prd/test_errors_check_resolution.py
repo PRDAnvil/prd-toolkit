@@ -1,11 +1,8 @@
 """errors area, FR-351: `prd_error.py check` on a resolution added in the range (test-cases/errors.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from errors_support import (
-    AT_PRD, KnownFailure, commit, delete, expect, given, insert_after, replace_line, replace_numbered, run, scratch,
-    steps, symptom_stdout_is,
+    AT_PRD, commit, delete, expect, given, insert_after, replace_line, replace_numbered, run, scratch, steps,
 )
 
 CHECK = "python ERROR check docs/prd/orders start..HEAD"
@@ -88,10 +85,9 @@ def test_check_finds_a_failed_run_with_no_log(scratch):
         f" {scratch}/.git/prd-toolkit/deploys\n"))
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("X0", "NE1", "XK", resolve_line_8("Resolution: T-003.1 [integration], PRD 1.0.0, fixed in <start7>"),
        delete("<tmp>/tests/test_orders.py"))
 def test_check_reads_citations_from_the_head_tree(scratch):
-    """@prd T-351.9 known-failing E-121"""
-    r = run(scratch, CHECK, symptom=symptom_stdout_is("errors.md: E-001: T-003.1 is cited by no test", exit=1))
+    """@prd T-351.9"""
+    r = run(scratch, CHECK)
     expect(r, 0, stdout="", stderr="")
