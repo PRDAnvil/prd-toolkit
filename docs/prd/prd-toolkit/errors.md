@@ -2284,7 +2284,7 @@ Recurrence of: -
 
 ### E-177 A language table whose language key differs from its file name loads and applies
 Detected: 2026-12-08, failing test T-507.7 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
 Touches: FR-507
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2292,7 +2292,8 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name
       and held 8 ac-ears lines from that table, where AC-507.3 and AC-506.3 expect none.
     The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
-Diagnosis: -
+Explanation: I ran the packs tests twice. T-507.7 ships a pack language table in a file named fr.yaml that says inside it that its language is de. Lint loaded the table and applied its rules, and reported no fault with it. The PRD says such a table is reported as a language-table finding and is not used, your answer to Q-87 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-507.7 printed `KnownFailure: T-507.7 known-failing E-177: symptom seen: no stdout line contains does not match the file name`. Root cause: `load` (prd-toolkit/scripts/prdlint/languages.py:84-89) builds the table from any file named `<code>.yaml` without comparing its `language` value to `<code>`. AC-507.3: "If the table file AC-506.1 finds holds a `language` value other than the code its file name gives (`<code>.yaml`), the lint command shall report `language-table` as AC-507.1 places it, with `language table <path>: language '<value>' does not match the file name`, and the table cannot be used (AC-506.3)."
 Resolution: -
 Recurrence of: -
 
