@@ -325,7 +325,7 @@ def test_toolkit_range_excludes_this_toolkit(prd, tmp_path, monkeypatch):
     ({"target_kinds": {"doc": "outline"}}, "target-kinds", "pack demo: pack.yaml: target-kinds: doc maps to outline, not a contract type of this pack"),
     ({"rubrics": "rubrics.md"}, "rubrics", "pack demo: pack.yaml: rubrics: rubrics.md is not a file in the pack"),
     ({"contract_types": [{"type": "outline", "files": "contracts/outline.yaml", "validator": "built-in"}]}, "contract-types",
-     "pack demo: only the service pack may use validator built-in"),
+     "pack demo: only the toolkit's own service pack may use validator built-in"),
 ])
 def test_manifest_errors(tmp_path, keys, key, message):
     version = keys.pop("version", "1.0.0")

@@ -49,10 +49,9 @@ def test_packs_vendored_copy_looks_in_its_packs(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-168")
 @pytest.mark.parametrize("case", ["T-498.8"], indirect=True)
 def test_packs_place_with_no_version(case):
-    """@prd T-498.8 known-failing E-168"""
+    """@prd T-498.8"""
     check(case)
 
 

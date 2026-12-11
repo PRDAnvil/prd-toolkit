@@ -2,8 +2,6 @@
 import hashlib
 import json
 
-import pytest
-
 from judge_support import (  # noqa: F401  (jscratch is a fixture)
     NAME9, Q1, Q2, R1, RE, KnownFailure, check, given, jscratch,
 )
@@ -95,10 +93,9 @@ def test_no_record_on_exit_2(jscratch):
         assert not (s.tmp / "tests" / ".prd-judge").exists(), f"after {label} a folder <tmp>/tests/.prd-judge exists"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("J0", "JP")
 def test_pack_graded_record_names_no_model(jscratch):
-    """@prd T-383.7 known-failing E-129"""
+    """@prd T-383.7"""
     s = jscratch
     s.replies(["BOTH"])
     r = s.run(CMD + " --runs 1 --model sonnet")

@@ -103,10 +103,9 @@ def test_packs_builder_tests(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-171")
 @pytest.mark.parametrize("case", ["T-495.10"], indirect=True)
 def test_packs_target_kind_not_a_string(case):
-    """@prd T-495.10 known-failing E-171"""
+    """@prd T-495.10"""
     check(case)
 
 

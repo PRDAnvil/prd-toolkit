@@ -55,17 +55,15 @@ def test_packs_modal_word_named(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-169")
 @pytest.mark.parametrize("case", ["T-506.9"], indirect=True)
 def test_packs_no_vague_words(case):
-    """@prd T-506.9 known-failing E-169"""
+    """@prd T-506.9"""
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-170")
 @pytest.mark.parametrize("case", ["T-506.10"], indirect=True)
 def test_packs_no_openers_ubiquitous_only(case):
-    """@prd T-506.10 known-failing E-170"""
+    """@prd T-506.10"""
     check(case)
 
 
@@ -105,8 +103,7 @@ def test_packs_no_en_table_for_fallback(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-177")
 @pytest.mark.parametrize("case", ["T-507.7"], indirect=True)
 def test_packs_table_language_mismatch(case):
-    """@prd T-507.7 known-failing E-177"""
+    """@prd T-507.7"""
     check(case)
