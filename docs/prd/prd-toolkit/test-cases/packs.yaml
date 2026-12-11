@@ -616,8 +616,6 @@ T-495.10:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-171
-  symptom: "a stderr line contains `target-kinds: 1 maps to notes, not a contract type of this pack`"
   input:
     setup: [KP, KW]
     packs:
