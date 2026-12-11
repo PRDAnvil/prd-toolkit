@@ -1,12 +1,8 @@
 """links: every git call bounded and kept from prompting (test-cases/links.yaml, FR-433)."""
-import os
-import signal
-import subprocess
 import sys
-import time
 
 from links_support import (  # noqa: F401  (ws is the fixture)
-    KnownFailure, Result, expect, git_binary, given, links_env, no_head_under, runner_path, ws,
+    KnownFailure, expect, git_binary, given, no_head_under, ws,
 )
 
 URL_ROW = "| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |"
@@ -89,8 +85,9 @@ def test_timeout_zero_or_below(ws):
 
 
 def _orphaning_git(w):
-    """T-433.6's step in words: a git whose clone hangs and leaves a helper, in a session of its own, holding the
-    clone's stdout and stderr open for 180 seconds."""
+    """T-433.7's step in words: write <tmp>/slow/git, mode 755, a git whose clone hangs and leaves a helper, in a
+    session of its own, holding the clone's stdout and stderr open for 180 seconds, so the kill of the git call's
+    process group does not reach it. <PY> is the interpreter running the tests, <GIT> the runner's git."""
     path = w.tmp / "slow" / "git"
     w.write(path, [
         "#!/bin/sh",
@@ -101,39 +98,12 @@ def _orphaning_git(w):
     path.chmod(0o755)
 
 
-def _run_bounded(ws, command, cwd, env, wait):
-    """Run `command` and wait up to `wait` seconds for it to end: its process exited and its stdout and stderr at
-    end of file (testing.md, Harness: Waits). Returns (Result, None), or (None, seconds waited) when the wait ran
-    out; then the run's process group is killed and the pipes are closed without waiting for their end of file."""
-    extra = {k: ws.sub(v).replace("<the runner's PATH>", runner_path()) for k, v in env.items()}
-    start = time.monotonic()
-    proc = subprocess.Popen(ws.argv(command), cwd=cwd, env=links_env(ws.tmp, extra),
-                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            start_new_session=True)
-    try:
-        out, err = proc.communicate(timeout=wait)
-    except subprocess.TimeoutExpired:
-        waited = time.monotonic() - start
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        try:
-            proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            pass
-        for pipe in (proc.stdout, proc.stderr):
-            pipe.close()
-        return None, waited
-    return Result(proc.returncode, out, err, time.monotonic() - start), None
-
-
 @given("LU", "LD", "LS", "LL", _orphaning_git, _url_row)
 def test_timeout_with_orphaned_pipes(ws):
-    """@prd T-433.6"""
-    r, waited = _run_bounded(ws, "LINKS check DASH", ws.down,
-                             {"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": "2"}, wait=120)
-    if r is None:  # the case's symptom: "the run does not end within 120 seconds"
-        raise KnownFailure(f"'LINKS check DASH' did not end within 120 s (waited {waited:.1f} s)")
+    """@prd T-433.7"""
+    # testing.md, Harness: Waits: the run is waited for up to 120 seconds to end, its process exited and its
+    # stdout and stderr at end of file (ws.run's communicate waits for both); a wait that runs out fails the test.
+    r = ws.run("LINKS check DASH", ws.down,
+               env={"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": "2"}, timeout=120)
     expect(ws, r, exit=3, stdout=TIMED_OUT.format(n="2"))
-    assert r.seconds < 20, f"the run took {r.seconds:.1f} s"
+    assert r.seconds < 20, f"the run took {r.seconds:.1f} s, not within 20 seconds"
