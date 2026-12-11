@@ -2127,7 +2127,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-468
 Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a summaries document that has a version but no areas key is accepted, and the page is written with no summaries and exit 0. The PRD, from your answer to Q-79, says such a document is refused with the line "summaries: must be an object with version and areas", no page written, exit 1. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
 Diagnosis: `summary_problems` (prd-toolkit/scripts/prdlint/publish.py:148) reads a missing key as `summaries.get("areas", {})`, an empty object, so the document passes. AC-468.10: "If the summaries document is an object that has no `areas` key, the publish command shall print `refused: summaries: must be an object with version and areas` as its one stderr line, write no file and exit 1." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_summaries.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_summaries.py::test_publish_summaries_no_areas_key[case]`. Run 2, the same test with `--runxfail`: expected the refusal and exit 1; printed `KnownFailure: the run exits 0 and writes <tmp>/page.html`.
-Resolution: open, intended: a summaries document that has no areas key is refused with `refused: summaries: must be an object with version and areas` (AC-468.10).
+Resolution: T-468.10 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-164 The requirement to test matrix lists user journeys as rows with no tests
