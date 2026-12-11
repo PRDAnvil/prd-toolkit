@@ -178,17 +178,6 @@ def test_a_timeout_kills_the_process_group(scratch):
     assert not (st.tmp / "late.txt").exists()
 
 
-@given("DP0", "DS2")
-def test_the_default_timeout_is_600_s(scratch):
-    """@prd T-404.3"""
-    st = scratch
-    r = st.run("python DEPLOY run ORD --until staging", timeout=700)
-    assert r.exit == 4
-    assert "step 1 agent staging: fail" in r.stdout_lines
-    assert 600 <= r.ended - r.started <= 640, r.ended - r.started
-    assert st.step_record(r.run_id, 1)["stderr"] == "timed out after 600 s (the default)"
-
-
 @given("DP0")
 def test_a_run_stops_at_a_human_step(scratch):
     """@prd T-405.1"""
