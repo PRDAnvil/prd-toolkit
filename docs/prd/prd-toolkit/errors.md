@@ -2513,6 +2513,7 @@ Recurrence of: E-185
 ### E-187 prd error replay takes any failing run on the commit before the fix as the regression test failing, so a build or compile failure there proves a commit that fixed nothing
 Detected: 2026-12-11, found while diagnosing E-186 (/prd-toolkit:prd-error)
 Classification: invalid requirement
+Confirmed: 2026-12-11, "Please go with your recommendation."
 Touches: FR-076
 Evidence: Found while diagnosing E-186, with the probe /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py (variant C).
   Scratch history: builder round 1 fixes calc.total (T-006.1); the tester's un-mark adds tests/test_notice.py, which calls calc.notice_for;
