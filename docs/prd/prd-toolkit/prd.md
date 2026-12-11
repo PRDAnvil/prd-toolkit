@@ -566,7 +566,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |
-| FR-433 | Bound every git call and keep it from prompting | approved | features/links.md |  |
+| FR-433 | Bound every git call and keep it from prompting | verified | features/links.md |  |
 | FR-434 | Read a Location cell | live | features/links.md | 20.5.0 |
 | FR-435 | Find the PRD at a path location | live | features/links.md | 20.5.0 |
 | FR-436 | Read a URL location through the cache | live | features/links.md | 20.5.0 |
@@ -585,7 +585,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.5.0 |
 | FR-450 | Number and write a change-set record | live | features/links.md | 20.5.0 |
 | FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.5.0 |
-| FR-452 | Load a record before changing it, and write it whole | approved | features/links.md |  |
+| FR-452 | Load a record before changing it, and write it whole | verified | features/links.md |  |
 | FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.5.0 |
 | FR-454 | Move a row's State | live | features/links.md | 20.5.0 |
 | FR-455 | Approve a change set | live | features/links.md | 20.5.0 |
@@ -593,10 +593,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-457 | Close a change set | live | features/links.md | 20.5.0 |
 | FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.5.0 |
 | FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.5.0 |
-| FR-460 | The links-format lint rule | approved | features/links.md |  |
+| FR-460 | The links-format lint rule | verified | features/links.md |  |
 | FR-461 | The upstream-refs lint rule | live | features/links.md | 20.5.0 |
 | FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.5.0 |
-| FR-463 | The change-sets lint rule | approved | features/links.md |  |
+| FR-463 | The change-sets lint rule | verified | features/links.md |  |
 | FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
 | FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
 | FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
