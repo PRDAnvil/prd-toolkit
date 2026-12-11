@@ -2463,6 +2463,7 @@ Recurrence of: E-127
 ### E-185 prd error replay cannot prove a fix when a later patch corrected another case in the regression test's file: the proof commit holds that case's stale test, and the whole file runs
 Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-021
 Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, confirm E-185 as an invalid requirement"
 Touches: FR-076
 Evidence: Incise, E-021 (regression T-id T-051.5), a --fixes build on branch prd/e-021, prd-toolkit 0.8.35 vendored.
     Commits on the proof path, oldest first:
