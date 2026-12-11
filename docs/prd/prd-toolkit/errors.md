@@ -2206,9 +2206,10 @@ Recurrence of: -
 
 ### E-171 A target-kinds entry whose kind is not a string is refused as naming no contract type
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:231 @06707c1e)
-Classification: unclassified
+Classification: code bug
 Touches: FR-495
-Diagnosis: read from the code, not reproduced. One condition at packs.py:231 refuses an entry whose kind is not a string or whose value is not a declared type: `not isinstance(kind, str) or ctype not in types`. Both cases get one message: `target-kinds: <kind> maps to <value>, not a contract type of this pack`. For `target-kinds: {1: notes}` with `notes` declared, the message says `notes` is not a contract type of the pack when it is. The fault, a kind that is not a string, goes unnamed. Every other refusal of the loader names the fault it found.
+Explanation: I ran the packs tests twice. T-495.10 loads a pack whose target-kinds maps the number 1 to a contract type the pack does declare. The refusal said that type is not a contract type of this pack, which is false, and it never named the real fault, a kind that is not text. The PRD says the refusal names the kind and says it must be a string, your answer to E-171 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-495.10 printed `KnownFailure: T-495.10 known-failing E-171: symptom seen: a stderr line contains target-kinds: 1 maps to notes, not a contract type of this pack`. Root cause: one condition in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:231) refuses both a kind that is not a string and a value that is not a declared type, with the second message only (packs.py:232). AC-495.10: "If a `target-kinds` entry's kind is not a string, the manifest loader shall refuse the manifest with `pack <folder name>: pack.yaml: target-kinds: <kind> must be a string`, the entries taken in the file's order and the first faulty one, by AC-495.7 or by this AC, named."
 Resolution: open, intended: A target-kinds kind that is not a string is refused as `target-kinds: <kind> must be a string`.
 Recurrence of: -
 
