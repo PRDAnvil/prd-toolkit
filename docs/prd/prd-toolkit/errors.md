@@ -2214,7 +2214,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-495
 Explanation: I ran the packs tests twice. T-495.10 loads a pack whose target-kinds maps the number 1 to a contract type the pack does declare. The refusal said that type is not a contract type of this pack, which is false, and it never named the real fault, a kind that is not text. The PRD says the refusal names the kind and says it must be a string, your answer to E-171 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-495.10 printed `KnownFailure: T-495.10 known-failing E-171: symptom seen: a stderr line contains target-kinds: 1 maps to notes, not a contract type of this pack`. Root cause: one condition in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:231) refuses both a kind that is not a string and a value that is not a declared type, with the second message only (packs.py:232). AC-495.10: "If a `target-kinds` entry's kind is not a string, the manifest loader shall refuse the manifest with `pack <folder name>: pack.yaml: target-kinds: <kind> must be a string`, the entries taken in the file's order and the first faulty one, by AC-495.7 or by this AC, named."
-Resolution: open, intended: A target-kinds kind that is not a string is refused as `target-kinds: <kind> must be a string`.
+Resolution: T-495.10 [integration], PRD 28.1.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-172 A toolkit version that is not X.Y.Z is reported as a fault in every pack's toolkit range
