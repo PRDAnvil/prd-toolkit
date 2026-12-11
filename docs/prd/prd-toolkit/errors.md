@@ -2179,9 +2179,10 @@ Recurrence of: E-144
 
 ### E-168 A pack's not-found message prints Python's None for a version it cannot read
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:321 @06707c1e)
-Classification: unclassified
+Classification: code bug
 Touches: FR-498
-Diagnosis: read from the code, not reproduced. When a toolkit or plugin folder holds a `pack.yaml` whose `version` does not read as a string (a YAML number such as 1.0, or no `version` key), `_peek_version` returns None. The not-found message then lists that place as `<folder>/ (holds None)`, putting Python's None into user text. The sibling branch for the vendored copy (packs.py:304) handles the same condition by writing `(no version)`. The two branches report one condition in two ways, and only one of them is meant for a reader.
+Explanation: I ran the packs tests twice. T-498.8 asks lint for a pack whose only candidate folder holds a pack.yaml with no readable version. The not-found message listed that folder as "(holds None)", which is Python's word for no value, not text meant for a reader. The PRD says such a folder is listed as "(no version)", the wording you chose in answer to E-168 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-498.8 printed `KnownFailure: T-498.8 known-failing E-168: symptom seen: a stdout line contains (holds None)`, where AC-498.3 expects `<folder>/ (no version)`. Root cause: `_peek_version` (prd-toolkit/scripts/prdlint/packs.py:277) returns None for a version that is not a string, and `resolve` writes it unformatted as `(holds {have})` (packs.py:321); the vendored branch (packs.py:304) already writes `(no version)`. AC-498.3: "`<folder>/ (no version)` for one whose `pack.yaml` has no `version` that is a string (absent, null, a number, or a top level that is not a mapping)".
 Resolution: open, intended: A place whose `pack.yaml` version does not read is listed as `(no version)`, as the vendored branch already does.
 Recurrence of: -
 
