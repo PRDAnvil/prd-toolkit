@@ -723,5 +723,5 @@ Acceptance (EARS):
   `operations.md:<line>: drift <env> <check>: timed out after 120 s`.
 Errors: -
 Edge cases: E-133 (the code gives a `schema` row the reason `not supported (schema drift arrives in prd-toolkit 0.6)`) → AC-431.1; E-136 (the code says `does not exist` of a config.yaml that is empty, not YAML or not a mapping) → AC-431.1
-Tests: T-431.1 [integration], T-431.2 [integration], T-431.3 [integration], T-431.4 [integration], T-431.5 [integration]  (test-cases/deploy.yaml)
+Tests: T-431.1 [integration], T-431.2 [integration], T-431.4 [integration], T-431.5 [integration], T-431.6 [unit], T-431.7 [unit]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift

@@ -213,7 +213,7 @@ Tests: T-196.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-197 Stop a command that runs past 120 seconds
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:30 @2caf953
 Acceptance (EARS):
 - AC-197.1 If a git command or the vendor run of the check runs longer than 120 seconds, the check shall stop it,
@@ -222,7 +222,7 @@ Acceptance (EARS):
   stdout, and exit 2.
 Errors: -
 Edge cases: the git command that finds the repository root is not the check's and has its own limit (lint-cli) → AC-197.1
-Tests: T-197.1 [integration]  (test-cases/build-check.yaml)
+Tests: T-197.2 [unit], T-197.3 [unit]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-198 Stop when the report or SOURCES file cannot be read
