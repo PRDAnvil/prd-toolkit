@@ -1225,8 +1225,6 @@ T-498.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-168
-  symptom: "a stdout line contains `(holds None)`"
   input:
     setup: [K0, KP, KW, E]
     packs:
