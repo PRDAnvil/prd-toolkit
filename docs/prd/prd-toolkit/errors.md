@@ -2300,6 +2300,7 @@ Recurrence of: -
 ### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
 Detected: 2026-12-09, failing test T-497.6 (adoption suite of packs)
 Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-497
 Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the uncommitted packs tests):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_ -rA: 1 failed, 74 passed, 10 xfailed
