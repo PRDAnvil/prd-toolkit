@@ -709,8 +709,6 @@ T-076.16:
 
 T-076.17:
   ac: AC-076.1
-  known-failing: E-132
-  symptom: "exit 1, and stdout starts with the line `E-002: T-006.1 passes on <fix>^; <fix> did not turn it green`"
   level: integration
   target: "cli:prd_error"
   environment: local
@@ -753,8 +751,6 @@ T-076.17:
 
 T-076.18:
   ac: AC-076.1
-  known-failing: E-132
-  symptom: "exit 1, and stdout is `E-002: T-006.1 fails on <fix>: tests/test_total.py`"
   level: integration
   target: "cli:prd_error"
   environment: local
