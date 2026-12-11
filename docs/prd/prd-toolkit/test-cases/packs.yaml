@@ -978,8 +978,6 @@ T-497.7:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-173
-  symptom: "a stdout line contains `service 1.0.0 (demo@example)`"
   input:
     setup: [KP, KW]
     packs:
