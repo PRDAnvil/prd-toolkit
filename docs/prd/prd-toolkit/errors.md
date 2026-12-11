@@ -2272,7 +2272,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-85 (2026-12-08): check FR and NFR titles only.
 Explanation: I ran the packs tests twice. T-505.6 gives a pack the vocabulary word Rep and a user journey whose title uses it. Lint reported a platform-word finding on the journey's title. The PRD says lint reports no platform-word finding for a user journey's title (only requirement titles and ACs are checked), your answer to Q-85 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-505.6 printed `KnownFailure: T-505.6 known-failing E-175: symptom seen: a stdout line contains platform-word: UJ-01 names 'Rep'`. Root cause: `platform_word` (prd-toolkit/scripts/prdlint/rules/packs.py:48) adds every live block's title to the items it checks, UJ blocks included. AC-505.6: "The lint command shall report no `platform-word` finding for a UJ block's title."
-Resolution: -
+Resolution: T-505.6 [integration], PRD 28.1.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-176 platform-word warns on a vocabulary word inside a code span
