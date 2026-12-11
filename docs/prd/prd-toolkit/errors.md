@@ -1693,7 +1693,7 @@ Recurrence of: -
 
 ### E-132 prd error replay cannot prove an entry renumbered after its fix: it picks the fix commit, whose test is still marked, as the proof
 Detected: 2026-12-06, prd error replay docs/prd/prd-toolkit E-131, after the merge of main
-Classification: unclassified
+Classification: invalid requirement
 Touches: FR-076
 Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had taken E-124). Its loop's commits cite Refs: E-124 and its test tagged T-341.4 known-failing E-124.
     .prd-toolkit/prd error replay docs/prd/prd-toolkit E-131
@@ -1705,7 +1705,8 @@ Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had
     170:@pytest.mark.xfail(strict=True, raises=KnownFailure)
     173:    """@prd T-341.4 known-failing E-124"""
   The un-marking commit 3c3c2635 and the case corrections cite E-124, not E-131. Before the merge, the replay as E-124 held.
-Diagnosis: -
+Explanation: I replayed the help-catalogue fix that was recorded as E-124 and renumbered E-131 when its branch merged main. The replay said the fix is not proven: the test fails on the fix commit. That is because the replay picks as proof the first commit whose test is no longer marked as failing for this entry, and it looks for the mark under the entry's current number, E-131. The test was marked under its old number, E-124, so the fix commit itself, still marked, counts as unmarked and becomes the proof, and a test still expected to fail there fails. The code does exactly what the PRD's definition says, so this is not a code bug. The definition is what is wrong for an entry renumbered after its fix, as E-099 and E-112 were for other cases, which makes it an invalid requirement rather than a spec gap. Do you want the replay to recognise an entry's earlier number (the one its commits and test marks used), so a renumbered entry can still be proven? Or do you accept that a renumbered entry cannot be replayed? The first makes it an invalid requirement, fixed in the PRD and then the code; the second makes it not a defect.
+Diagnosis: Reproduced at 3b036e32: `.prd-toolkit/prd error replay docs/prd/prd-toolkit E-131` printed `E-131: T-341.4 passes on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c^; ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c did not turn it green` and `E-131: T-341.4 fails on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c: prd-toolkit/tests/prd/test_site_docs_coverage.py`, exit 1, where AC-076.2 expects `E-131: T-341.4 fails on <sha>^ and passes on <sha>`. Root cause: the area's definition, which `_proof_commit` (prd-toolkit/scripts/prdlint/errorreplay.py:311-343) follows: "A commit is **un-marked** when its tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id." The entry's E-id is now E-131; the fix commit ee682a2e tags `@prd T-341.4 known-failing E-124`, so it counts as un-marked, becomes the proof commit, and its strict expected failure fails on both trees. The case-correction rule reads `Refs:` for the current E-id too, and the commits cite E-124. prd error check already detects a renumbering (`errors.md: <E-id>: renumbered to <E-id2>`, FR-349). Related: E-099 and E-112, other proof-commit choices resolved as invalid requirement.
 Resolution: -
 Recurrence of: -
 
