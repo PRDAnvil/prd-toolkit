@@ -1647,9 +1647,10 @@ Recurrence of: -
 
 ### E-129 The record names the --model value for a case a pack grader graded
 Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:319 @51d1cd73)
-Classification: unclassified
+Classification: code bug
 Touches: FR-376, FR-383
-Diagnosis: read from the code, not reproduced: with a pack grader, `judge` never passes `--model` to the grader (judge.py:304), yet it writes the `--model` value into the record's `model` (judge.py:319-320). The option's help calls it "the model of the default grader" (prd_judge.py:40), so a pack-graded record names a model that graded nothing.
+Explanation: I ran the judge tests twice. T-383.7 grades a case with a pack's own grader and passes --model sonnet. The case passed, and its record named the model as sonnet, although the pack grader never received that option and no such model graded anything. The PRD says the record names no model whenever a pack grader graded the case, whatever --model says. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-383.7 printed `KnownFailure: E-129: the record's model is 'sonnet'; exit 0; stdout 'pass T-001.9 median 1 threshold 1'`, where AC-383.1 expects `model` null. Root cause: `judge` (prd-toolkit/scripts/prdlint/judge.py:319) passes the `--model` value to the Verdict whichever grader ran; only `default_argv` (judge.py:307, :110-116) uses it. AC-383.1: "`model`: the `--model` value when the default grader graded the case; null when `--model` is not given, and null whenever a pack's `grader:` command graded the case, whatever `--model` says"; AC-376.2: "the record of a case a pack grader graded names no model (AC-383.1)".
 Resolution: open, intended: When a pack's `grader:` command grades the case, the record's `model` is null, whatever `--model` says; `--model` reaches only the default grader.
 Recurrence of: -
 
