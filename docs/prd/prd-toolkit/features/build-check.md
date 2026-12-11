@@ -213,7 +213,7 @@ Tests: T-196.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-197 Stop a command that runs past 120 seconds
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:30 @2caf953
 Acceptance (EARS):
 - AC-197.1 If a git command or the vendor run of the check runs longer than 120 seconds, the check shall stop it,

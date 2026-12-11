@@ -343,7 +343,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-194 | Check a tester report's RESULTS block | live | features/build-check.md | 9.7.0 |
 | FR-195 | List the dispatched T-ids whose test case changed after their test | live | features/build-check.md | 9.7.0 |
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
-| FR-197 | Stop a command that runs past 120 seconds | approved | features/build-check.md |  |
+| FR-197 | Stop a command that runs past 120 seconds | verified | features/build-check.md |  |
 | FR-198 | Stop when the report or SOURCES file cannot be read | live | features/build-check.md | 9.7.0 |
 | FR-199 | The context command refuses a bad command line | live | features/context.md | 9.8.0 |
 | FR-200 | The context command's interface number | live | features/context.md | 9.8.0 |
