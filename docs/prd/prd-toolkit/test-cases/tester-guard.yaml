@@ -421,8 +421,6 @@ T-325.9:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-118
-  symptom: "every run exits 2 with one stderr line that starts `prd-tester guard error: UnicodeDecodeError:` and ends `(blocked)`"
   input:
     setup: [N0, GX]
     cwd: <tmp>
