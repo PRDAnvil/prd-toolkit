@@ -1839,9 +1839,10 @@ Recurrence of: -
 
 ### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
-Classification: unclassified
+Classification: code bug
 Touches: FR-463
-Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
+Explanation: I ran the links tests twice. T-463.8 lints a change-set record marked done whose row is live in staging while its target is live in production. Lint reported nothing, because it treats every live-in state as the same step and so sees the row as having reached its target. The PRD says that with Status done, lint reports every row whose State is not exactly its Target. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-463.8 printed `KnownFailure: no stdout line contains row orders is live in staging`. Root cause: with Status done, `change_sets` (prd-toolkit/scripts/prdlint/rules/links.py:213) reports a row only when `_rank(r.state) < _rank(r.target)`, and `_rank` (links.py:169-170) gives every `live in <env>` the same rank. AC-463.4: "While a record's Status is `done`, lint shall report `<CS-id>: Status done, but row <prd> is <state>, not its target <target>` at each row whose State and Target are both in the grammar and whose State is not exactly its Target."
 Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
 Recurrence of: -
 
