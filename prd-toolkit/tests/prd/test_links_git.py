@@ -142,10 +142,9 @@ def _run_bounded(ws, command, cwd, env, wait):
     return Result(proc.returncode, out, err, time.monotonic() - start), None
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-146")
 @given("LU", "LD", "LS", "LL", _orphaning_git, _url_row)
 def test_timeout_with_orphaned_pipes(ws):
-    """@prd T-433.6 known-failing E-146"""
+    """@prd T-433.6"""
     r, waited = _run_bounded(ws, "LINKS check DASH", ws.down,
                              {"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": "2"}, wait=120)
     if r is None:  # the case's symptom: "the run does not end within 120 seconds"
