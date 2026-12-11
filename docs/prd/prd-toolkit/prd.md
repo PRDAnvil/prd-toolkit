@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 29.0.0
+version: 30.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -621,19 +621,19 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-485 | The page chrome follows the PRD's language | verified | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
 | FR-494 | Load a pack manifest: its keys, its identity and its YAML | live | features/packs.md | 26.2.0 |
-| FR-495 | A pack manifest's value shapes | approved | features/packs.md |  |
+| FR-495 | A pack manifest's value shapes | verified | features/packs.md |  |
 | FR-496 | A pack manifest's file references | live | features/packs.md | 26.2.0 |
-| FR-497 | A pack's toolkit range, and the built-in validator | approved | features/packs.md |  |
-| FR-498 | Resolve a named pack where its source says | approved | features/packs.md |  |
+| FR-497 | A pack's toolkit range, and the built-in validator | verified | features/packs.md |  |
+| FR-498 | Resolve a named pack where its source says | verified | features/packs.md |  |
 | FR-499 | A repository's vendored packs come first | live | features/packs.md | 26.2.0 |
-| FR-500 | The pack-resolves rule | approved | features/packs.md |  |
+| FR-500 | The pack-resolves rule | verified | features/packs.md |  |
 | FR-501 | An area's target profile | live | features/packs.md | 26.2.0 |
 | FR-502 | Read the installed-plugins file | live | features/packs.md | 26.2.0 |
 | FR-503 | List each pack once, and pass over one that cannot be read | live | features/packs.md | 26.2.0 |
 | FR-504 | Expand `${PACK}` in a pack's command | live | features/packs.md | 26.2.0 |
-| FR-505 | Name a pack's platform words: platform-word | approved | features/packs.md |  |
-| FR-506 | Choose the PRD's language table | approved | features/packs.md |  |
-| FR-507 | Report a language table that cannot be used | approved | features/packs.md |  |
+| FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
+| FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
+| FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 
 ## 12. Assumptions index
 
@@ -743,3 +743,4 @@ None.
 | 27.0.0 | 2026-12-09 | FR-331 revised for E-127: the guard lets the tester Read its own `<session id>/tasks/<id>.output` whether or not the hook input names a scratchpad; dry run T-331.6, T-331.7, 0 open questions | FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, AC-331.2, AC-331.3, AC-331.4, T-331.6, T-331.7 |
 | 28.0.0 | 2026-12-10 | T-404.3, which waited out the 600 s default timeout and set a 10-minute floor on every integration run (issue #137), is replaced by the unit case T-404.4, which reads the default from prdlint.deploy.command_timeout without waiting; its step DS2 goes, and testing.md Waits no longer names it; no dry run (unit only) | FR-404, T-404.3, T-404.4 |
 | 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |
+| 30.0.0 | 2026-12-11 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question, re-recorded on main's 29.0.0 (it was 28.1.0); major because the diff from main also holds the E-168 to E-178 build's removed known-failing lines, under the revised AC-497.4 for T-497.6 and T-497.7; dry run T-497.6, T-497.7, T-497.9, 0 open questions, 0 dismissed by quote | FR-495, FR-497, FR-498, FR-500, FR-505, FR-506, FR-507, AC-497.4, T-495.10, T-497.6, T-497.7, T-497.8, T-497.9, T-498.8, T-500.9, T-505.6, T-505.7, T-506.9, T-506.10, T-507.7 |

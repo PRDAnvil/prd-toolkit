@@ -37,22 +37,25 @@ def test_packs_vendored_version_missing(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-178")
 @pytest.mark.parametrize("case", ["T-497.6"], indirect=True)
 def test_packs_built_in_validator_refused(case):
-    """@prd T-497.6 known-failing E-178"""
+    """@prd T-497.6"""
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-173")
 @pytest.mark.parametrize("case", ["T-497.7"], indirect=True)
 def test_packs_plugin_service_folder_not_built_in(case):
-    """@prd T-497.7 known-failing E-173"""
+    """@prd T-497.7"""
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-172")
 @pytest.mark.parametrize("case", ["T-497.8"], indirect=True)
 def test_packs_toolkit_version_not_x_y_z(case):
-    """@prd T-497.8 known-failing E-172"""
+    """@prd T-497.8"""
+    check(case)
+
+
+@pytest.mark.parametrize("case", ["T-497.9"], indirect=True)
+def test_packs_vendored_built_in_without_source_record(case):
+    """@prd T-497.9"""
     check(case)

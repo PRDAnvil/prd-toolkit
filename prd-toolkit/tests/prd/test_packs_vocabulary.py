@@ -37,15 +37,13 @@ def test_packs_whole_word_any_case(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-175")
 @pytest.mark.parametrize("case", ["T-505.6"], indirect=True)
 def test_packs_journey_title_not_checked(case):
-    """@prd T-505.6 known-failing E-175"""
+    """@prd T-505.6"""
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-176")
 @pytest.mark.parametrize("case", ["T-505.7"], indirect=True)
 def test_packs_code_span_not_checked(case):
-    """@prd T-505.7 known-failing E-176"""
+    """@prd T-505.7"""
     check(case)
