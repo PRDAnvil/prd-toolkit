@@ -2224,7 +2224,7 @@ Recurrence of: -
 
 ### E-173 A plugin's pack in a folder named service may use the built-in validator
 Detected: 2026-12-08, failing test T-497.7 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
 Touches: FR-497
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2232,7 +2232,8 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         service 1.0.0 (demo@example)
       AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
     The owner's answer to Q-88 (2026-12-08): only the toolkit's own service pack (source prd-toolkit) may use the built-in validator.
-Diagnosis: -
+Explanation: I ran the packs tests twice. T-497.7 installs a plugin whose pack sits in a folder named service and uses the built-in validator. Lint loaded it and listed it with no refusal, because the code only checks the folder name, not where the pack came from. The PRD says only the toolkit's own service pack may use the built-in validator, your answer to Q-88 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.7 printed `KnownFailure: T-497.7 known-failing E-173: symptom seen: a stdout line contains service 1.0.0 (demo@example)`, where AC-497.4 expects the pack refused. Root cause: `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:272) tests only `name != "service"`, the folder name, and never the source, so a pack in any folder named service passes. AC-497.4: "If a pack other than the toolkit's own `service` pack (the folder `service` of the toolkit's own packs folder, loaded under the source `prd-toolkit`) declares a contract type whose `validator` is `built-in`, the manifest loader shall refuse the manifest, after the toolkit checks".
 Resolution: -
 Recurrence of: -
 
