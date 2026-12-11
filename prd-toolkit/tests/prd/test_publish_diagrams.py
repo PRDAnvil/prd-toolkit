@@ -4,11 +4,10 @@ import html
 import re
 from html.parser import HTMLParser
 
-import pytest
 import yaml
 
 from publish_support import (  # noqa: F401  (tmp and built are fixtures)
-    FENCES, NOTE, P_REL, REPLACE, REPO, S0, SRC4, KnownFailure, BU, OV, TE, assert_exit, assert_stderr,
+    FENCES, NOTE, P_REL, REPLACE, REPO, S0, SRC4, BU, OV, TE, assert_exit, assert_stderr,
     assert_stderr_first_line_starts, assert_stderr_last_line, assert_stdout, built, holds, holds_not, page, run,
     steps, sub, t470_effects, tmp,
 )
@@ -138,21 +137,12 @@ def _source_label() -> str:
     return es[keys[0]]
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, REPLACE(P_REL + "/prd.md", "updated: 2026-10-29", "updated: 2026-10-29\nlanguage: es"), publish=False)
 def test_publish_diagrams_source_label_language(built):
-    """@prd T-482.3 known-failing E-160"""
+    """@prd T-482.3"""
     tmp = built
     r = run(tmp, LAUNCH_RENDER)
     out = tmp / "page.html"
-    # The symptom, checked right after the run: OV holds `<details><summary>Diagram source</summary>`.
-    if out.is_file():
-        try:
-            ov = OV(page(out))
-        except AssertionError:
-            ov = None
-        if ov is not None and "<details><summary>Diagram source</summary>" in ov:
-            raise KnownFailure("OV holds <details><summary>Diagram source</summary>")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, "")

@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 28.1.0
+version: 29.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-10
@@ -343,7 +343,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-194 | Check a tester report's RESULTS block | live | features/build-check.md | 9.7.0 |
 | FR-195 | List the dispatched T-ids whose test case changed after their test | live | features/build-check.md | 9.7.0 |
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
-| FR-197 | Stop a command that runs past 120 seconds | live | features/build-check.md | 9.7.0 |
+| FR-197 | Stop a command that runs past 120 seconds | verified | features/build-check.md |  |
 | FR-198 | Stop when the report or SOURCES file cannot be read | live | features/build-check.md | 9.7.0 |
 | FR-199 | The context command refuses a bad command line | live | features/context.md | 9.8.0 |
 | FR-200 | The context command's interface number | live | features/context.md | 9.8.0 |
@@ -489,15 +489,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
-| FR-343 | Record a new entry | approved | features/errors.md |  |
+| FR-343 | Record a new entry | verified | features/errors.md |  |
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
 | FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
-| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | approved | features/errors.md |  |
+| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | verified | features/errors.md |  |
 | FR-348 | A ledger write never adds a lint finding to errors.md | live | features/errors.md | 20.1.0 |
 | FR-349 | Check each write to errors.md in a range | live | features/errors.md | 20.1.0 |
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
-| FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | approved | features/errors.md |  |
+| FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
 | FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
 | FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
@@ -562,11 +562,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.3.0 |
 | FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
-| FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
+| FR-431 | Report a Drift row it cannot check as a tool error | built | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |
-| FR-433 | Bound every git call and keep it from prompting | approved | features/links.md |  |
+| FR-433 | Bound every git call and keep it from prompting | built | features/links.md |  |
 | FR-434 | Read a Location cell | live | features/links.md | 20.5.0 |
 | FR-435 | Find the PRD at a path location | live | features/links.md | 20.5.0 |
 | FR-436 | Read a URL location through the cache | live | features/links.md | 20.5.0 |
@@ -601,24 +601,24 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
 | FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
 | FR-467 | Render stops on a summaries file it cannot read | live | features/publish.md | 26.1.0 |
-| FR-468 | Render refuses summaries that do not fit the PRD | approved | features/publish.md |  |
+| FR-468 | Render refuses summaries that do not fit the PRD | verified | features/publish.md |  |
 | FR-469 | Render writes the page and names it | live | features/publish.md | 26.1.0 |
 | FR-470 | The page loads nothing and shows PRD text as text | live | features/publish.md | 26.1.0 |
-| FR-471 | The page header names the project, version, status, commit and date | approved | features/publish.md |  |
+| FR-471 | The page header names the project, version, status, commit and date | verified | features/publish.md |  |
 | FR-472 | The page has three tabs switched without script, Overview first | live | features/publish.md | 26.1.0 |
 | FR-473 | The Overview tab shows the PRD's own facts in a fixed order | live | features/publish.md | 26.1.0 |
-| FR-474 | The Business tab | approved | features/publish.md |  |
+| FR-474 | The Business tab | verified | features/publish.md |  |
 | FR-475 | Each requirement block shows its ID, title, status and criteria | live | features/publish.md | 26.1.0 |
 | FR-476 | A summary box sits under its area, labelled with its IDs | live | features/publish.md | 26.1.0 |
 | FR-477 | The Technical tab | live | features/publish.md | 26.1.0 |
 | FR-478 | The Technical tab indexes the contracts | live | features/publish.md | 26.1.0 |
-| FR-479 | The requirement to test matrix | approved | features/publish.md |  |
+| FR-479 | The requirement to test matrix | verified | features/publish.md |  |
 | FR-480 | The runbook | live | features/publish.md | 26.1.0 |
-| FR-481 | The error ledger, without evidence | approved | features/publish.md |  |
-| FR-482 | A mermaid diagram is drawn as inline SVG with its source folded | approved | features/publish.md |  |
+| FR-481 | The error ledger, without evidence | verified | features/publish.md |  |
+| FR-482 | A mermaid diagram is drawn as inline SVG with its source folded | verified | features/publish.md |  |
 | FR-483 | A diagram that cannot be drawn shows its source | live | features/publish.md | 26.1.0 |
 | FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
-| FR-485 | The page chrome follows the PRD's language | approved | features/publish.md |  |
+| FR-485 | The page chrome follows the PRD's language | verified | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
 | FR-494 | Load a pack manifest: its keys, its identity and its YAML | live | features/packs.md | 26.2.0 |
 | FR-495 | A pack manifest's value shapes | verified | features/packs.md |  |
@@ -742,4 +742,4 @@ None.
 | 26.2.1 | 2026-12-10 | regression test for E-179; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
 | 27.0.0 | 2026-12-09 | FR-331 revised for E-127: the guard lets the tester Read its own `<session id>/tasks/<id>.output` whether or not the hook input names a scratchpad; dry run T-331.6, T-331.7, 0 open questions | FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, AC-331.2, AC-331.3, AC-331.4, T-331.6, T-331.7 |
 | 28.0.0 | 2026-12-10 | T-404.3, which waited out the 600 s default timeout and set a 10-minute floor on every integration run (issue #137), is replaced by the unit case T-404.4, which reads the default from prdlint.deploy.command_timeout without waiting; its step DS2 goes, and testing.md Waits no longer names it; no dry run (unit only) | FR-404, T-404.3, T-404.4 |
-| 28.1.0 | 2026-12-10 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question; dry run T-497.9, 0 open questions, 0 dismissed by quote | FR-497, AC-497.4, T-497.9 |
+| 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |

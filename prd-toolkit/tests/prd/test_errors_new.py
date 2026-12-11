@@ -1,11 +1,9 @@
 """errors area, FR-343: `prd_error.py new` (test-cases/errors.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from errors_support import (
-    KnownFailure, entry_lines, errors_md, expect, files, given, line_after, lines_after, new_entry, one_of, run,
-    scratch, snapshot, symptom_line_on_stderr, symptom_stderr_starts, write_lines, write_text, delete,
+    entry_lines, errors_md, expect, files, given, line_after, lines_after, new_entry, one_of, run,
+    scratch, snapshot, write_lines, write_text, delete,
 )
 
 NEW_REPORT = "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
@@ -164,36 +162,30 @@ def test_new_stops_at_the_first_failing_check(scratch):
     ])
 
 
-E123 = symptom_line_on_stderr("refused: Evidence: is 21 lines; at most 20", exit=1)
-
-
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("N0",
        write_text("<tmp>/evidence.txt", "\n" + "".join(f"line {n}\n" for n in range(2, 22))),
        write_text("<tmp>/blank.txt", "   \n   \n   \n"))
 def test_new_drops_empty_lines_at_the_evidence_start(scratch):
-    """@prd T-343.13 known-failing E-123"""
+    """@prd T-343.13"""
     r1 = run(scratch, "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader'"
-                      " --evidence-file <tmp>/evidence.txt", symptom=E123)
+                      " --evidence-file <tmp>/evidence.txt")
     expect(r1, 0, stdout="E-001\n", stderr="")
     e1 = entry_lines(_text(scratch), "E-001")
     assert lines_after(e1, "Classification: unclassified", 21) == [
         "Evidence: line 2", *[f"  line {n}" for n in range(3, 22)], "Diagnosis: -"]
     r2 = run(scratch, "python ERROR new docs/prd/orders --title 'A count is missing' --source 'a reader'"
-                      " --evidence-file <tmp>/blank.txt", symptom=E123)
+                      " --evidence-file <tmp>/blank.txt")
     expect(r2, 0, stdout="E-002\n", stderr="")
     e2 = entry_lines(_text(scratch), "E-002")
     assert line_after(e2, "Classification: unclassified") == "Diagnosis: -"
     assert not [line for line in e2 if line.startswith("Evidence:")]
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("N0")
 def test_new_names_an_unreadable_evidence_file(scratch):
-    """@prd T-343.14 known-failing E-124"""
+    """@prd T-343.14"""
     before = snapshot(errors_md(scratch))
     r = run(scratch, "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader'"
-                     " --touches -,FR-003 --evidence-file <tmp>/missing.txt",
-            symptom=symptom_stderr_starts("prd_error: internal error: FileNotFoundError"))
+                     " --touches -,FR-003 --evidence-file <tmp>/missing.txt")
     expect(r, 2, stdout="", stderr=f"prd_error: --evidence-file {scratch}/missing.txt: cannot be read\n")
     assert snapshot(errors_md(scratch)) == before

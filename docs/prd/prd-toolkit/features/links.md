@@ -27,7 +27,7 @@ Tests: T-432.1 [integration], T-432.2 [integration], T-432.3 [integration], T-43
 Traces: cli:prd_links
 
 ### FR-433 Bound every git call and keep it from prompting
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/links.py:63 @24731a57
   prd-toolkit/scripts/prdlint/links.py:56 @24731a57
 Acceptance (EARS):
@@ -43,7 +43,7 @@ Acceptance (EARS):
   and exit 2.
 Errors: -
 Edge cases: a value of 0 or below means 60, the owner's answer to Q-76 (2026-12-06) → AC-433.3
-Tests: T-433.1 [integration], T-433.2 [integration], T-433.3 [integration], T-433.4 [integration], T-433.5 [integration]  (test-cases/links.yaml)
+Tests: T-433.1 [integration], T-433.2 [integration], T-433.4 [integration], T-433.5 [integration], T-433.6 [unit]  (test-cases/links.yaml)
 Traces: cli:prd_links; PRD_LINKS_TIMEOUT (contracts/config.yaml)
 
 ### FR-434 Read a Location cell

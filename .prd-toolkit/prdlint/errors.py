@@ -108,6 +108,8 @@ def new(prd: Prd, title: str, source: str, touches: list[str], evidence: list[st
     if unknown:
         reasons.append(f"Touches: {', '.join(unknown)} {'is' if len(unknown) == 1 else 'are'} not defined in the PRD")
     evidence = [ln.rstrip() for ln in evidence]
+    while evidence and not evidence[0]:  # AC-343.4: the empty lines at the file's start go too (E-123)
+        evidence.pop(0)
     while evidence and not evidence[-1]:
         evidence.pop()
     if len(evidence) > MAX_EVIDENCE:
@@ -243,19 +245,12 @@ def resolve(prd: Prd, eid: str, *, t: str | None, level: str | None, version: st
         _no_fence("--not-a-defect", why)
         value = f"not a defect: {why}"
     else:
-        if not _VERSION.fullmatch(version or ""):
-            raise ValueError(f"version must be X.Y.Z; got {version!r}")
-        if t is not None and not _TID.fullmatch(t):
-            raise ValueError(f"not a T-id: {t!r}")
+        resolve_usage(t=t, version=version or "", commit=commit, run=run)
         if run is not None:
-            if commit is not None or not _RUN.fullmatch(run):
-                raise ValueError("--run takes a run id and no commit")
             value = f"{t or '-'}, PRD {version}, run {run}"
         else:
-            if not t or not level or not commit:
+            if not level:
                 raise ValueError("a fix needs a T-id, its level and a commit")
-            if not _COMMIT.fullmatch(commit):
-                raise ValueError(f"commit must be 7 to 40 lowercase hex digits; got {commit!r}")
             value = f"{t} [{level}], PRD {version}, fixed in {commit}"
     text = _read(prd)
     e = _entry(text, eid)
@@ -264,6 +259,25 @@ def resolve(prd: Prd, eid: str, *, t: str | None, level: str | None, version: st
     if e.state != "confirmed":
         raise Refused([f"{eid} is not confirmed"])
     _write(prd, _set(text, eid, "Resolution", value))
+
+
+def resolve_usage(*, t: str | None, version: str, commit: str | None, run: str | None) -> None:
+    """AC-347.3: the usage errors of a T-id or run resolution, the first that applies, raised as ValueError before
+    anything looks up the T-id's test case (E-122)."""
+    if not _VERSION.fullmatch(version):
+        raise ValueError(f"version must be X.Y.Z; got {version!r}")
+    if t is not None and not _TID.fullmatch(t):
+        raise ValueError(f"not a T-id: {t!r}")
+    if run is not None:
+        if commit is not None:
+            raise ValueError("--run takes a run id and no commit")
+        if not _RUN.fullmatch(run):  # E-125: the run id's own form, named as such
+            raise ValueError(f"--run takes one run id with no white space and no comma; got '{run}'")
+        return
+    if not t or not commit:
+        raise ValueError("a fix needs a T-id, its level and a commit")
+    if not _COMMIT.fullmatch(commit):
+        raise ValueError(f"commit must be 7 to 40 lowercase hex digits; got {commit!r}")
 
 
 def resolve_ci_run(prd: Prd, eid: str, url: str, version: str) -> None:
@@ -445,6 +459,21 @@ def _changelog_versions(prd: Prd) -> set[str]:
     return set()
 
 
+def _head_citations(prd: Prd, repo_root: Path, head: str) -> tuple[dict, dict]:
+    """AC-351.3: the T-ids cited, and the (T-id, E-id) pairs tagged known-failing, by the files under a test root in
+    the tree of `head`, each a key; the working tree is never read for them (E-121)."""
+    from . import errorreplay  # the test roots, and the files under them in a commit, are the error-replay area's
+
+    files = errorreplay._root_blobs(repo_root, head, errorreplay.replay_roots(prd))
+    cited: dict[str, None] = {}
+    tagged: dict[tuple[str, str], None] = {}
+    for raw in errorreplay._blobs(repo_root, list(files.values())).values():
+        text = raw.decode("utf-8", "replace")
+        cited.update(dict.fromkeys(trace.cited_tids(text)))
+        tagged.update(dict.fromkeys((m.group(1), m.group(2)) for _, m in trace._line_matches(text, trace.TAG)))
+    return cited, tagged
+
+
 def check_findings(prd: Prd, repo_root: Path, rng: str) -> list[str]:
     """Findings for every change to errors.md in `base..head`, each `errors.md: E-nnn: <finding>`.
 
@@ -495,7 +524,8 @@ def check_findings(prd: Prd, repo_root: Path, rng: str) -> list[str]:
                 h_prd = load(deploy._tree(repo_root, head, prefix, Path(tmp)))
             except Exception as ex:
                 raise trace.BadRange(f"cannot load the PRD at {head[:7]}: {ex}") from None
-            cited, tagged, versions = trace.citations(prd, repo_root), trace.tagged_citations(prd, repo_root), _changelog_versions(h_prd)
+            cited, tagged = _head_citations(prd, repo_root, head)
+            versions = _changelog_versions(h_prd)
             for e in new:
                 if e.confirmed_raw is None:
                     out.append((e.id, "resolved without Confirmed:"))

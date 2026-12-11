@@ -1552,7 +1552,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-351, FR-081
 Explanation: The errors suite ran the error check over a range in a scratch repository after deleting, from the files on disk only, the test that the range's last commit still holds. The check printed that the fixed test case is cited by no test, and failed. The PRD says the check reads test citations and known-failing tags from the range's last commit and never from the files on disk, so it should have printed nothing and passed. The PRD is right and the code is wrong: a check of a range has to judge that range, whatever is checked out. That makes it a code bug, fixed in the code, and not an invalid requirement, which would mean the PRD asked for the wrong thing.
 Diagnosis: reproduced: the integration harness narrowed to the nine errors test files (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_check_resolution.py … -rx`, `60 passed, 5 xfailed`) ran T-351.9. It deletes the file that cites T-003.1 from the working tree, commits nothing, and runs `prd error check` over a range whose head still holds that file. AC-351.3 prints `errors.md: <E-id>: <T-id> is cited by no test` "when no file under a test root in the tree of `<head>` cites the T-id", and "the working tree is never read for either line", so the expected result is no output and exit 0. It printed `errors.md: E-001: T-003.1 is cited by no test` and exited 1, the case's symptom, held by its strict xfail. Root cause: `check_findings` (prd-toolkit/scripts/prdlint/errors.py:498 @51d1cd73) checks the T-id's test case and the changelog against the PRD as `<head>` holds it, but builds `cited` and `tagged` with `trace.citations(prd, repo_root)` and `trace.tagged_citations(prd, repo_root)`, which scan the files on disk under the working tree's test roots.
-Resolution: open, intended: `prd error check <base>..<head>` reads a resolution's test citations and known-failing tags from the tree of `<head>`, as it reads the T-id's test case and the changelog, never from the working tree; a range whose head is not checked out is judged the same as one whose head is.
+Resolution: T-351.9 [integration], PRD 27.0.0, fixed in 38ec15fda9a51fb873480d15a34814111f099641
 Recurrence of: -
 
 ### E-122 prd error resolve --t looks up the T-id's test case before it checks the flags, so a usage error comes out as a refusal
@@ -1562,7 +1562,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-347, FR-081
 Explanation: The errors suite ran the error command's resolve with a T-id that is not well formed (foo), a version and a commit. It refused with "foo has no test case" and exit 1. The PRD says resolve first checks the flags it was given and reports a malformed T-id as a usage error ("not a T-id: 'foo'", exit 2), and only then looks the T-id up. The PRD is right and the code is wrong: it looks the T-id up before it checks the flags, so a mistyped command reads as a refusal of the entry. That makes it a code bug, fixed in the code, and not an invalid requirement, which would mean the order the PRD gives is the wrong one.
 Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_resolve.py … -rx`, `60 passed, 5 xfailed`) ran T-347.7, whose first run is `prd error resolve docs/prd/orders E-004 --t foo --version 1.0.0 --commit abcdef1`. AC-347.3 makes the first usage error that applies "before it looks up the T-id's test case", here `prd_error: not a T-id: 'foo'` with exit 2. It printed `refused: foo has no test case` and exited 1, the case's symptom, held by its strict xfail. Root cause: for `--t` with no `--run` and no `--not-a-defect`, `_run` calls `_level(prd, args.t)` (prd-toolkit/scripts/prd_error.py:114 @51d1cd73) before `errors.resolve` checks the version, the T-id's form and the commit, so the lookup's refusal comes first and `errors.resolve`'s `not a T-id` check never fires for the fix form.
-Resolution: open, intended: `prd error resolve --t <T-id>` checks the version, the T-id's form and the commit first, each a usage error with exit 2 as AC-347.3 gives it, and looks up the T-id's test case only after them; so `--t foo` gets `prd_error: not a T-id: 'foo'`, and a missing `--version` gets the version usage error whether or not the T-id has a test case.
+Resolution: T-347.7 [integration], PRD 27.0.0, fixed in 38ec15fda9a51fb873480d15a34814111f099641
 Recurrence of: -
 
 ### E-123 prd error new counts an empty first Evidence line that the error-entries rule does not count
@@ -1572,7 +1572,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-343, FR-145
 Explanation: The errors suite recorded a new entry from an Evidence file of 21 lines whose first line is empty and whose other 20 lines hold text. The command refused it as "Evidence: is 21 lines; at most 20". The PRD says the empty lines at the start of the file are dropped, as those at its end are, so the file holds 20 lines and the entry should have been written. The PRD is right and the code is wrong: the code drops empty lines only at the end, so it counts a line that the ledger's own lint rule does not count. That makes it a code bug, fixed in the code, and not an invalid requirement.
 Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_new.py … -rx`, `60 passed, 5 xfailed`) ran T-343.13, whose first run is `prd error new docs/prd/orders … --evidence-file <tmp>/evidence.txt` on a 21-line file whose first line is empty. AC-343.4 says the command shall "drop the empty lines at the file's start and at its end", so the expected result is `E-001` with an entry of 20 Evidence lines and exit 0. It printed `refused: Evidence: is 21 lines; at most 20` and exited 1, the case's symptom, held by its strict xfail. Root cause: `new` (prd-toolkit/scripts/prdlint/errors.py:110-114 @51d1cd73) strips the end of each line and drops the empty lines at the end only, then counts the empty first line toward the limit of 20; the `error-entries` rule counts the `Evidence:` line only when its text is not empty (AC-145.2).
-Resolution: open, intended: `prd error new` drops the empty lines at the start of the Evidence file as it drops those at its end, so it counts and writes only the lines from the first one that holds text; an Evidence file that holds only white space writes no `Evidence:` line.
+Resolution: T-343.13 [integration], PRD 27.0.0, fixed in 38ec15fda9a51fb873480d15a34814111f099641
 Recurrence of: -
 
 ### E-124 prd error new reports an Evidence file it cannot read as an internal error
@@ -1582,7 +1582,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-343
 Explanation: The errors suite recorded a new entry with an Evidence file that does not exist. The command printed `internal error: FileNotFoundError` and stopped. The PRD says a file that cannot be read is a usage error naming the file (`--evidence-file <file>: cannot be read`, exit 2), reported before any other check. You chose that answer for this case at confirmation. The PRD is right and the code is wrong: an internal error is how the toolkit reports its own bugs, not a mistyped path. That makes it a code bug, fixed in the code, and not an invalid requirement.
 Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_new.py … -rx`, `60 passed, 5 xfailed`) ran T-343.14: `prd error new docs/prd/orders … --touches -,FR-003 --evidence-file <tmp>/missing.txt` with no such file. AC-343.8 makes the usage error `prd_error: --evidence-file <file>: cannot be read` "before any other check of `new`", with exit 2 and errors.md unchanged. Its stderr started `prd_error: internal error: FileNotFoundError`, the case's symptom, held by its strict xfail. Root cause: `_run` reads the file with `Path.read_text(encoding="utf-8")` (prd-toolkit/scripts/prd_error.py:91 @51d1cd73) and catches nothing there, so the OSError of a missing file or a folder reaches the catch-all in `main`, and a file that is not UTF-8 raises a ValueError printed as the decoder's own message.
-Resolution: open, intended: An `--evidence-file` that cannot be read as UTF-8 text (missing, a folder, unreadable or not UTF-8) is a usage error: the one stderr line `prd_error: --evidence-file <file>: cannot be read`, nothing on stdout, errors.md unchanged, exit 2, before any other check of `new`.
+Resolution: T-343.14 [integration], PRD 27.0.0, fixed in 38ec15fda9a51fb873480d15a34814111f099641
 Recurrence of: -
 
 ### E-125 prd error resolve --run names a commit when its run id is malformed
@@ -1592,7 +1592,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-347
 Explanation: The errors suite ran the error command's resolve with a run id that holds a comma (`a,b`) and no commit. It printed `--run takes a run id and no commit`, which blames a commit that was never given. The PRD says a run id with white space or a comma gets its own message naming the value (`--run takes one run id with no white space and no comma; got 'a,b'`), and the commit message is kept for a run given with a commit. You chose that answer at confirmation. The PRD is right and the code is wrong: the code tests both mistakes in one condition and gives them one message. That makes it a code bug, fixed in the code, and not an invalid requirement.
 Diagnosis: reproduced: the same run (`uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_errors_resolve.py … -rx`, `60 passed, 5 xfailed`) ran T-347.6: `prd error resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0`. AC-347.3 makes `prd_error: --run takes one run id with no white space and no comma; got '<value>'` "when `--run` is given without `--commit` and its value holds white space or a comma", so the expected stderr is `prd_error: --run takes one run id with no white space and no comma; got 'a,b'` with exit 2. Its stderr was `prd_error: --run takes a run id and no commit`, the case's symptom, held by its strict xfail. Root cause: `resolve` tests a `--commit` given with `--run` and a malformed run id in one condition (`if commit is not None or not _RUN.fullmatch(run)`, prd-toolkit/scripts/prdlint/errors.py:251 @51d1cd73), so both print the commit message.
-Resolution: open, intended: `prd error resolve --run` with a run id that holds white space or a comma gets the usage error `prd_error: --run takes one run id with no white space and no comma; got '<value>'`; `--run` with `--commit` keeps `prd_error: --run takes a run id and no commit`.
+Resolution: T-347.6 [integration], PRD 27.0.0, fixed in 38ec15fda9a51fb873480d15a34814111f099641
 Recurrence of: -
 
 ### E-126 The site-docs coverage check fails on the prd_error contract keys the errors adoption added to cli.yaml, which the help catalogue gives no text for
@@ -2072,66 +2072,82 @@ Recurrence of: -
 
 ### E-158 The published user journey drops a Flow's continuation lines
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:286 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-474
-Diagnosis: read from the code, not reproduced: `_journeys` takes the text after `Flow:` on the one body line that starts with it, so a Flow written over several lines shows only its first step. The PRD grammar (prd-format.md, "Requirement blocks") makes an indented line a continuation of its field, and its own example Flow runs over two lines. The toolkit's own UJ-01 (features/lint-cli.md:7) spans four lines, so its page would show `1. run prd_lint.py on docs/prd/<slug>` alone.
-Resolution: open, intended: the User journeys part shows a UJ block's whole Flow in one paragraph, each continuation line joined to the line before it by one space (AC-474.6).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a user journey whose Flow runs over two lines shows only its first line on the Business tab of the published page. The PRD says the page shows the whole Flow in one paragraph, each continuation line joined to the one before it by one space. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_journeys` (prd-toolkit/scripts/prdlint/publish.py:286) takes only the text after `Flow:` on the one line that starts with it, so the continuation lines are dropped. AC-474.6: "When a UJ block's `Flow:` runs over continuation lines, the User journeys part shall show the whole Flow in its one paragraph, each continuation line, its leading white space removed, joined to the line before it by one space." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_business.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_business.py::test_publish_business_flow_continuation[case]`. Run 2, the same test with `--runxfail`: expected the whole Flow in one paragraph; printed `KnownFailure: BU holds <small class="none"> since 1.0.0</small></h3><p>1. Rep asks for an order by id →</p>`.
+Resolution: T-474.6 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-159 The published error ledger leaves out Explanation, URL and Reopened lines as well as Evidence
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:360 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-481
-Diagnosis: read from the code, not reproduced: `_ledger` shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only. The model reads `Explanation:`, `URL:` and `Reopened:` (model.py ErrorEntry), and none of them reaches the page. The publishing-prds skill says the ledger shows as the PRD holds it and only `Evidence:` is left out, by the renderer (SKILL.md rule 3, and its rationalization row "Only `Evidence:` is left out, by the renderer").
-Resolution: open, intended: the Error ledger shows an entry's Reopened, URL and Explanation lines like its other facts, and leaves out only Evidence (AC-481.1).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: an entry that has an Explanation shows no Explanation on the published error ledger, and the same goes for URL and Reopened. The PRD lists the facts the ledger shows, Reopened, URL and Explanation among them, and leaves out Evidence alone. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_ledger` (prd-toolkit/scripts/prdlint/publish.py:357) shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only; the entry model reads `Explanation:`, `URL:` and `Reopened:`, and none reaches the page. AC-481.1: "The Error ledger part shall show each `errors.md` entry, in file order, as a `<div class="entry">` whose id is the entry's ID, holding an `<h3>` of the ID and title, then a facts list of State, Detected, Classification, Reopened, Confirmed, Touches, URL, Explanation, Diagnosis, Resolution and Recurrence of, in that order (the order of prd-format.md's entry shape, Evidence left out)". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_technical.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_technical.py::test_publish_technical_ledger_every_fact[case]`. Run 2, the same test with `--runxfail`: expected an Explanation fact; printed `KnownFailure: the E-002 entry, up to its </dl></div>, holds no <dt>Explanation</dt>`.
+Resolution: T-481.3 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-160 The diagram source summary is English whatever the PRD's language
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:24 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-482, FR-485
-Diagnosis: read from the code, not reproduced: the `<summary>` of a drawn diagram's `<details>` is the constant `DIAGRAM_SOURCE = "Diagram source"`, used at publish.py:49, not a language-table label. Every other chrome text goes through `L()`. prd-format.md says a table's `labels` are the page chrome prd_publish.py prints. Commit ddcbcf8a moved the last other hard-coded chrome text, `no commit`, into the tables so that it follows the page language. A Spanish PRD's page would show "Diagram source" under each drawn diagram.
-Resolution: open, intended: the summary of a drawn diagram's source is a language-table label, like every other piece of page chrome (AC-482.1).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: on a page in another language, the fold under each drawn diagram is still titled "Diagram source" in English. The PRD says that title is the page language's label, "Diagram source" only on an English page, as every other piece of page chrome is. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: The summary is the constant `DIAGRAM_SOURCE = "Diagram source"` (prd-toolkit/scripts/prdlint/publish.py:24, used at :49), not a language-table label through `L()` as the rest of the chrome is. AC-482.1: "When a `mermaid` fence renders and its SVG passes the check of FR-484, the page shall show a `<figure class="diagram">` holding the SVG, [...] followed by a closed `<details>` whose summary is the page language's label for the diagram source, `Diagram source` in `en`". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_diagrams.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_diagrams.py::test_publish_diagrams_source_label_language[case]`. Run 2, the same test with `--runxfail`: expected the page language's label; printed `KnownFailure: OV holds <details><summary>Diagram source</summary>`.
+Resolution: T-482.3 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-161 Open assumptions on the Business tab include corrected assumptions
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:273 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-474
-Diagnosis: read from the code, not reproduced: `_assumptions` keeps every section 12 row whose status is not `confirmed`, so a `corrected` row is listed under the heading `Open assumptions`. The authoring-prds skill (sign-off step) treats `corrected`, like `confirmed`, as the owner's settled answer to an assumption, and prd-format.md makes only `open` block approval. The heading's name says the part lists open assumptions.
-Resolution: open, intended: Open assumptions lists only the section 12 rows whose status is `open` or `awaiting <who>` (AC-474.3).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: an assumption the owner marked corrected is still listed under Open assumptions on the Business tab. The PRD says that part lists only assumptions that are open or awaiting someone, leaving out confirmed and corrected ones. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_assumptions` (prd-toolkit/scripts/prdlint/publish.py:273) keeps every section 12 row whose status is not `confirmed`, so a `corrected` row stays. AC-474.3: "The Open assumptions part shall be a table `ID | Assumption | Status` of the section 12 rows whose status is `open` or `awaiting <who>`, leaving out `confirmed` and `corrected` rows, or `None.` when no row is left." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_business.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_business.py::test_publish_business_corrected_assumption[case]`. Run 2, the same test with `--runxfail`: expected no row for the corrected assumption; printed `KnownFailure: BU holds <td>A-02</td>`.
+Resolution: T-474.7 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-162 A summaries file holding JSON null renders with no refusal
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prd_publish.py:58 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-468
-Diagnosis: read from the code, not reproduced: prd_publish.py passes the parsed document to `render_page`. There, `None` stands for "no --summaries", so a file holding `null` skips `summary_problems` and writes a page with no summary box, exit 0. Every other document that is not an object (`[]`, a string, a number) is refused with `summaries: must be an object with version and areas` (publish.py:148, and the unit test test_summary_malformed pins `[]`). The skill's step 4 reads a bad summaries file as exit 1.
-Resolution: open, intended: a summaries file holding JSON null is refused with the same line as one holding [] or a string (AC-468.9).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a summaries file that holds only JSON null is accepted, and the page is written with no summaries and exit 0. The PRD says such a file is refused with the line "summaries: must be an object with version and areas", no page written, exit 1, the same as a file holding a list or a string. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: prd_publish.py (prd-toolkit/scripts/prd_publish.py:55-58) uses `None` for "no --summaries", and `json.loads` turns a file holding `null` into `None`, so `render_page` (prd-toolkit/scripts/prdlint/publish.py:440, `if summaries is not None`) never calls `summary_problems`. AC-468.9: "If the summaries document is JSON `null`, the publish command shall print `refused: summaries: must be an object with version and areas` as its one stderr line, write no file and exit 1." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_summaries.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_summaries.py::test_publish_summaries_null[case]`. Run 2, the same test with `--runxfail`: expected the refusal and exit 1; printed `KnownFailure: the run exits 0 and writes <tmp>/page.html`.
+Resolution: T-468.9 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-163 A summaries document with no areas key renders with no refusal
 Detected: 2026-12-08, confirmation of FR-468
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-468
-Diagnosis: read from the code, not reproduced: summary_problems reads a missing `areas` as an empty object (prdlint/publish.py:148), so a document holding only `version` passes and the page holds no summary box, exit 0; the refusal line says a summaries document must be an object with version and areas, and the owner answered Q-79 on 2026-12-08 that such a document be refused with that line.
-Resolution: open, intended: a summaries document that has no areas key is refused with `refused: summaries: must be an object with version and areas` (AC-468.10).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a summaries document that has a version but no areas key is accepted, and the page is written with no summaries and exit 0. The PRD, from your answer to Q-79, says such a document is refused with the line "summaries: must be an object with version and areas", no page written, exit 1. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `summary_problems` (prd-toolkit/scripts/prdlint/publish.py:148) reads a missing key as `summaries.get("areas", {})`, an empty object, so the document passes. AC-468.10: "If the summaries document is an object that has no `areas` key, the publish command shall print `refused: summaries: must be an object with version and areas` as its one stderr line, write no file and exit 1." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_summaries.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_summaries.py::test_publish_summaries_no_areas_key[case]`. Run 2, the same test with `--runxfail`: expected the refusal and exit 1; printed `KnownFailure: the run exits 0 and writes <tmp>/page.html`.
+Resolution: T-468.10 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-164 The requirement to test matrix lists user journeys as rows with no tests
 Detected: 2026-12-08, confirmation of FR-479
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-479
-Diagnosis: read from the code, not reproduced: the page's matrix takes every requirement block, UJ blocks included (prdlint/publish.py:332), so each UJ block shows as a `no tests` row, though the PRD grammar gives a UJ block no tests; the owner answered Q-81 on 2026-12-08 that UJ rows be left out of the page's matrix.
-Resolution: open, intended: the page's requirement to test matrix holds the FR and NFR blocks only, no UJ row (AC-479.1).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: the published requirement to test matrix has a row for each user journey, marked "no tests". The PRD, from your answer to Q-81, says the matrix holds the FR and NFR blocks only, with user journeys left out. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_matrix` (prd-toolkit/scripts/prdlint/publish.py:332) takes every item of the status matrix, UJ blocks included, so each UJ shows as a `no tests` row. AC-479.1: "The matrix shall be a table `Requirement | Status | Test | Level | Gate | In code` holding, for each FR and NFR block in block order, UJ blocks left out, one row per T-id of its Tests line". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_technical.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_technical.py::test_publish_technical_matrix_no_uj[case]`. Run 2, the same test with `--runxfail`: expected no UJ row; printed `KnownFailure: the matrix has a row UJ-01 with no tests`.
+Resolution: T-479.2 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-165 The page header names HEAD's commit when the PRD folder has uncommitted changes
 Detected: 2026-12-08, confirmation of FR-471
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-471
-Diagnosis: read from the code, not reproduced: the header's Commit is `git rev-parse --short HEAD` alone (prdlint/publish.py:245), so a page rendered from a PRD folder with uncommitted edits names a commit that does not hold the text shown; the owner answered Q-82 on 2026-12-08 that the page say so.
-Resolution: open, intended: when a file under the PRD folder differs from HEAD, the header's Commit is the short hash followed by `(uncommitted changes)` on an English page (AC-471.4).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a page published from a PRD folder with uncommitted edits names the last commit in its header with nothing after it, though that commit does not hold the text shown. The PRD, from your answer to Q-82, says the header then shows the short hash followed by "(uncommitted changes)" on an English page. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `commit_of` (prd-toolkit/scripts/prdlint/publish.py:234) is `git rev-parse --short HEAD` alone and never looks at the PRD folder's working-tree state. AC-471.4: "When a file under the PRD folder differs from HEAD (changed, staged, deleted or untracked), the header's `Commit` shall be the short hash followed by one space and the page language's label for uncommitted changes, `(uncommitted changes)` in `en`." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_page.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_page.py::test_publish_page_commit_uncommitted[case]`. Run 2, the same test with `--runxfail`: expected the hash then `(uncommitted changes)`; printed `KnownFailure: HEAD holds <dt>Commit</dt><dd>H</dd>, the hash with nothing after it`.
+Resolution: T-471.4 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-166 The toolkit page test fails on the text ` src=` that the publish requirements quote
@@ -2368,3 +2384,43 @@ Explanation: I took the packs adoption's branch at its suite commit, just before
 Diagnosis: Run: in a scratch clone at 1eccbcee (the packs adoption's characterization-suite commit, the parent of 3e5ea749 `docs(prd): record E-179`), `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py`: AC-341.1/AC-341.2 expect `exit 0` and no coverage line for a catalogue that covers every cli.yaml item; it printed `1 failed, 3 passed`, `test_repository_sources_give_no_coverage_finding[D0]` with `exit=1` and stdout `coverage: lint: prd_lint.output: no text for 'skipped_pack'` and `coverage: prd_lint.packs_findings: covered by no entry`, the cli.yaml items the packs extraction added. The site-docs check does what FR-341 says; the fault is in prd-toolkit/skills/adopting-prds/SKILL.md, a path of the area adopting-prds (not started), so no adopted Boundary covers it. Its own account, step 5: "CI then gates every merge on lint, trace, the standards rows and the build-gate levels." Its steps before the approval run only the area's suite (Mode: suite on the area's T-ids) and step 3 trace, and step 4 shows "the gates, the suite's RESULTS, the trace result" and commits; no step runs the build-gate levels, so a test of another area that the extraction's contract additions break (T-341.4, integration, build gate) first runs in the full run or CI after the approval commit. Six adoptions running hit it: E-126 (errors), E-131 (judge), E-138 (deploy), E-144 (links), E-167 (publish), E-179 (packs), each fixed after approval by a regression patch and a --fixes build. The skill cannot write the help-catalogue text itself: it lies in the adopted help area (prd-toolkit/references/help/**), and an adoption changes no code. Fix route if confirmed (code no area covers): a failing unit test in prd-toolkit/tests/test_adopting_skill.py that the closing steps run every build-gate level before step 4 and record each failure as an entry, then the skill text.
 Resolution: fixed in da6a94c8594433194320d3ee970cc776c57735b9, red run prd-toolkit/tests/test_adopting_build_levels.py [unit]
 Recurrence of: E-179
+
+### E-182 prd error replay cannot prove a fix whose un-mark commit held a test misread that a later suite round fixed: the proof commit is the misread one
+Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
+Classification: unclassified
+Touches: FR-076
+URL: https://github.com/Incise-App/incise/pull/148
+Evidence: Incise (Incise-App/incise), E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
+  Commits on the proof path, oldest first:
+    008395d fix(formatter): the fix (resolve --commit 008395d)
+    2eafac1 test(formatter): T-055.1, T-055.3 from the PRD (T-055.3 un-marked; the write round also rewrote T-055.1 to compare a Set<String> as an ordered list, a misread)
+    aff6163 test(formatter): T-055.1 matches the PRD (the Misread: suite round put the Set comparison back)
+    01db873 docs(prd): T-055.3 no longer known-failing (Refs: FR-055, E-028; removes the case's known-failing and symptom lines)
+    68c384d docs(prd): FR-055 verified
+  prd error resolve docs/prd/incise E-028 --t T-055.3 --version 2.0.0 --commit 008395d printed: E-028 resolved code bug
+  prd error replay docs/prd/incise E-028 printed: E-028: T-055.3 fails on 008395d: InciseIntegrationTests/CLIFormatterPRDTests.swift
+  prd-error-exit=1
+  --json runs: before d16b77c argument CLIFormatterPRDTests exit 65; after 008395d argument CLIFormatterPRDTests exit 65
+  Probe (scratch clone at 008395d with 2eafac1's InciseIntegrationTests): T-055.3 passed; T-055.1 failed:
+    XCTAssertEqual failed: [["c", "h", "cxx", "m", "cpp", "mm", "cc"], ...] is not equal to [["c", "h", "cpp", "cc", "cxx", "m", "mm"], ...]
+  The suite round at aff6163 passed T-055.1 to T-055.4, and the full run passed (integration 420, 0 failures).
+  errors.md restored with git restore; E-028 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-183 The tester guard refuses a harness command's test name argument as a path not under a test root, where testing.md gives the One test argument form `name`
+Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
+Classification: unclassified
+Touches: FR-335, FR-353
+Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
+  Incise testing.md Levels row: | integration | `scripts/test.sh integration` | local | build | `scripts/test.sh integration` | name |
+  (the One test argument column says `name`: the run takes a test class name, not a path)
+  The tester ran: scripts/test.sh integration CLIFormatterPRDTests
+  The guard refused it: CLIFormatterPRDTests is not under a test root
+  Tester report: Lifecycle says a second argument to scripts/test.sh integration runs one class or one test, but the guard refused CLIFormatterPRDTests. I ran the whole level instead: scripts/test.sh integration.
+  The same refusal came in every tester round of both builds; each fell back to the whole level (420 tests, about 30 s, plus the build).
+  prd error replay runs the same level with a name argument (AC-353.2): CLIFormatterPRDTests, so the replay may run it but the tester may not.
+Diagnosis: -
+Resolution: -
+Recurrence of: -

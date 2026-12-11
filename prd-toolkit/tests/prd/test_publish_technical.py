@@ -1,27 +1,13 @@
 """The Technical tab (FR-477), its contracts (FR-478), matrix (FR-479), runbook (FR-480) and ledger (FR-481)."""
 
-import re
-
-import pytest
-
 from publish_support import (  # noqa: F401  (tmp and built are fixtures)
-    COPY, G0, LINKS, NOTE, P_REL, REPLACE, S0, KnownFailure, TE, append, assert_exit, assert_stderr, assert_stdout,
+    COPY, G0, LINKS, NOTE, P_REL, REPLACE, S0, TE, append, assert_exit, assert_stderr, assert_stdout,
     built, holds, holds_in_order, holds_not, page, run, steps, sub, tmp, WRITE,
 )
 
 
 def _render(tmp):
     return run(tmp, "RENDER")
-
-
-def _te_or_none(text: str):
-    """TE (the case file's header), or None when the page has no Technical section to read a symptom from."""
-    start = '<section class="panel" id="technical">\n'
-    i = text.find(start)
-    if i < 0:
-        return None
-    j = text.find("\n</section>", i + len(start))
-    return None if j < 0 else text[i + len(start):j]
 
 
 def _render_ok(tmp):
@@ -161,24 +147,12 @@ def test_publish_technical_matrix(built):
     holds_in_order(TE(page(tmp / "page.html")), [_MATRIX_HEAD, rows], "TE")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0)
 def test_publish_technical_matrix_no_uj(built):
-    """@prd T-479.2 known-failing E-164"""
+    """@prd T-479.2"""
     tmp = built
     r = _render(tmp)
     out = tmp / "page.html"
-    # The symptom, checked right after the run: the matrix (TE's table under its `Requirement to test matrix`
-    # heading) has a row `UJ-01` with `no tests`.
-    if out.is_file():
-        te = _te_or_none(page(out))
-        if te is not None:
-            h = te.find("<h2>Requirement to test matrix</h2>")
-            end = te.find("</table>", h) if h >= 0 else -1
-            if end >= 0:
-                for row in re.findall(r"<tr>.*?</tr>", te[h:end], flags=re.S):
-                    if row.startswith("<tr><td>UJ-01</td>") and "no tests" in row:
-                        raise KnownFailure("the matrix has a row UJ-01 with no tests")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
@@ -259,23 +233,12 @@ def _err_e002_reopened(tmp):
            "Diagnosis: the cache is cold\nResolution: open\nRecurrence of: -\n")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, _err_e002_reopened)
 def test_publish_technical_ledger_every_fact(built):
-    """@prd T-481.3 known-failing E-159"""
+    """@prd T-481.3"""
     tmp = built
     r = _render(tmp)
     out = tmp / "page.html"
-    # The symptom, checked right after the run: TE holds the E-002 entry's opening, and its text from there to the
-    # first `</dl></div>` after it holds no `<dt>Explanation</dt>`.
-    if out.is_file():
-        te = _te_or_none(page(out))
-        opening = '<div class="entry" id="E-002"><h3>E-002 Lookup is slow</h3>'
-        start = te.find(opening) if te is not None else -1
-        if start >= 0:
-            end = te.find("</dl></div>", start + len(opening))
-            if end >= 0 and "<dt>Explanation</dt>" not in te[start:end]:
-                raise KnownFailure("the E-002 entry, up to its </dl></div>, holds no <dt>Explanation</dt>")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)

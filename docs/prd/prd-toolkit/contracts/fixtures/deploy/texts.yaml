@@ -158,12 +158,6 @@ drift_bad: |
   | staging | version | `python3 tools/step.py fail 4` |
   | staging | version | `python3 tools/step.py say` |
   | staging | config | `cat tools/list.json` |
-drift_timeout: |
-  ## Drift
-
-  | Environment | Check | Introspection command |
-  |---|---|---|
-  | staging | version | `sleep 200` |
 drift_schema: |
   ## Drift
 

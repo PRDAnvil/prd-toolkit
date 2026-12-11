@@ -78,8 +78,8 @@ Tests: T-467.1 [integration]  (test-cases/publish.yaml)
 Traces: cli:prd_publish
 
 ### FR-468 Render refuses summaries that do not fit the PRD
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:146 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:145 @b679edaf
 Acceptance (EARS):
 - AC-468.1 If the summaries document is a JSON array, string, number or boolean, or its `areas` is not an object,
   the publish command shall print `refused: summaries: must be an object with version and areas` as its one
@@ -151,8 +151,8 @@ Tests: T-470.1 [integration], T-470.2 [integration], T-470.3 [integration]  (tes
 Traces: cli:prd_publish
 
 ### FR-471 The page header names the project, version, status, commit and date
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:245 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:261 @b679edaf
 Acceptance (EARS):
 - AC-471.1 The page shall open with a header holding an `<h1>` of the text of the first line of `prd.md` that
   starts with `# `, or the `prd:` slug when there is none, then a facts list of `Project` (the slug),
@@ -212,8 +212,8 @@ Tests: T-473.1 [integration], T-473.2 [integration], T-473.3 [integration], T-47
 Traces: cli:prd_publish; `prdlint/overview.py` facts
 
 ### FR-474 The Business tab
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:291 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:310 @b679edaf
 Acceptance (EARS):
 - AC-474.1 The Business panel shall hold, in this order, the `<h2>` headings `Summary and goals` (section 2),
   `Glossary` (section 3), `User journeys`, one `Requirements: <area>` per area other than `nfr` in the order of the
@@ -307,8 +307,8 @@ Tests: T-478.1 [integration], T-478.2 [integration]  (test-cases/publish.yaml)
 Traces: cli:prd_publish
 
 ### FR-479 The requirement to test matrix
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:332 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:351 @b679edaf
 Acceptance (EARS):
 - AC-479.1 The matrix shall be a table `Requirement | Status | Test | Level | Gate | In code` holding, for each
   FR and NFR block in block order, UJ blocks left out, one row per T-id of its Tests line with the block's status
@@ -334,8 +334,8 @@ Tests: T-480.1 [integration]  (test-cases/publish.yaml)
 Traces: cli:prd_publish
 
 ### FR-481 The error ledger, without evidence
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:357 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:378 @b679edaf
 Acceptance (EARS):
 - AC-481.1 The Error ledger part shall show each `errors.md` entry, in file order, as a `<div class="entry">` whose
   id is the entry's ID, holding an `<h3>` of the ID and title, then a facts list of State, Detected, Classification,
@@ -351,8 +351,8 @@ Tests: T-481.1 [integration], T-481.2 [integration], T-481.3 [integration]  (tes
 Traces: cli:prd_publish
 
 ### FR-482 A mermaid diagram is drawn as inline SVG with its source folded
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:35 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:34 @b679edaf
 Acceptance (EARS):
 - AC-482.1 When a `mermaid` fence renders and its SVG passes the check of FR-484, the page shall show a
   `<figure class="diagram">` holding the SVG, whose root id is `diagram-<n>` and every other id `diagram-<n>-<id>`,
@@ -428,8 +428,8 @@ Tests: T-484.1 [integration], T-484.2 [integration], T-484.3 [integration], T-48
 Traces: code:prdlint.diagrams.check_svg
 
 ### FR-485 The page chrome follows the PRD's language
-Status: approved
-Source: prd-toolkit/scripts/prdlint/publish.py:61 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/publish.py:60 @b679edaf
 Acceptance (EARS):
 - AC-485.1 When `prd.md` names a `language:` that has a table, the page shall show each chrome label the table's
   `labels` holds (tab names, headings, facts, table headers, summary labels, the diagram source summary and the

@@ -706,7 +706,7 @@ Tests: T-430.1 [integration], T-430.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift
 
 ### FR-431 Report a Drift row it cannot check as a tool error
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/drift.py:60 @51d1cd73
 Acceptance (EARS):
 - AC-431.1 If a row cannot be checked, the drift command shall keep the tool error
@@ -723,5 +723,5 @@ Acceptance (EARS):
   `operations.md:<line>: drift <env> <check>: timed out after 120 s`.
 Errors: -
 Edge cases: E-133 (the code gives a `schema` row the reason `not supported (schema drift arrives in prd-toolkit 0.6)`) → AC-431.1; E-136 (the code says `does not exist` of a config.yaml that is empty, not YAML or not a mapping) → AC-431.1
-Tests: T-431.1 [integration], T-431.2 [integration], T-431.3 [integration], T-431.4 [integration], T-431.5 [integration]  (test-cases/deploy.yaml)
+Tests: T-431.1 [integration], T-431.2 [integration], T-431.4 [integration], T-431.5 [integration], T-431.6 [unit], T-431.7 [unit]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift
