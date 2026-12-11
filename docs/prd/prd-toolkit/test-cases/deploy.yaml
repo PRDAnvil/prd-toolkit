@@ -977,8 +977,6 @@ T-402.6:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-134
-  symptom: 'check.stderr ends with the line `no stdout line equals "it''s done"`, the text in double quotes'
   input:
     setup: [DP0, DF5]
     cwd: "<tmp>"
