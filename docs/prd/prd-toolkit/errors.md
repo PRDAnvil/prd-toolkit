@@ -1726,7 +1726,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-431
 Explanation: I ran the drift command on a scratch repository whose runbook holds one Drift row with the check schema. It stopped with a tool error saying schema drift arrives in prd-toolkit 0.6, a release the toolkit passed long ago. The confirmed PRD line says a schema row gets the same reason as any other check the command cannot run, checks are version and config, and names no release. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: you settled this wording for lint under E-053, and the drift command kept the old one.
 Diagnosis: reproduced: on the deploy cases' DP0 state plus one Drift row whose Check is `schema` (step DY4), `python prd_drift.py docs/prd/orders --env staging` exited 2 and printed on stderr `operations.md:32: drift staging schema: not supported (schema drift arrives in prd-toolkit 0.6)`; AC-431.1 expects `operations.md:32: drift staging schema: not supported (checks are version and config)`, for "a Check other than `version` and `config`, `schema` included, naming no release". Root cause: prd-toolkit/scripts/prdlint/drift.py:61 picks the reason `schema drift arrives in prd-toolkit 0.6` when the Check is `schema`. Lint dropped the same wording under E-053 (AC-143.1).
-Resolution: open, intended: A schema Drift row gets the same tool error as any other unknown check, `operations.md:<line>: drift <env> schema: not supported (checks are version and config)`, naming no release, as lint does since E-053 (AC-143.1).
+Resolution: T-431.4 [integration], PRD 30.0.0, fixed in 00840c194a52586e8e57a48f8fc6b829cae217db
 Recurrence of: -
 
 ### E-134 A prints check's failure message quotes the text with Python repr
