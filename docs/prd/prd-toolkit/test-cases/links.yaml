@@ -208,25 +208,6 @@ T-433.2:
     errors: []
     leaks: none
 
-T-433.3:
-  ac: AC-433.3
-  level: integration
-  target: "cli:prd_links"
-  environment: local
-  identity: none
-  preconditions: [status-next/base]
-  refs: ["testing.md#Setup steps"]
-  input:
-    setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
-    cwd: DOWN
-    runs: [{command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "soon"}}]
-    note: "the run takes about 60 seconds; the test waits up to 120"
-  expect:
-    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 60 s)\n"}}
-    effects: ["the run takes at least 55 seconds"]
-    errors: []
-    leaks: none
-
 T-433.4:
   ac: AC-433.4
   level: integration
@@ -264,6 +245,24 @@ T-433.5:
     output:
       each_run: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 60 s)\n"}
     effects: ["each run takes at least 55 seconds"]
+    errors: []
+    leaks: none
+
+T-433.6:
+  ac: AC-433.3
+  level: unit
+  target: code:prdlint.links._timeout
+  environment: local
+  identity: none
+  preconditions: []
+  refs: []
+  input:
+    call: "prdlint.links._timeout(), three times: with PRD_LINKS_TIMEOUT unset, set to the empty string, and set to `soon` (prd-toolkit/scripts on sys.path)"
+    note: "the limit is read, not waited out: T-433.2 runs a git call past a limit of 2 s and checks the kill and the `git clone timed out after 2 s` reason, so the limit _timeout() gives is the one the git calls get; values of 0 and below stay with T-433.5 (known-failing E-145)"
+  expect:
+    output:
+      each_call: "returns the number 60"
+    effects: []
     errors: []
     leaks: none
 

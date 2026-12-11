@@ -755,12 +755,6 @@ def DY2(st):
     st.commit("bad drift")
 
 
-def DY3(st):
-    st.append_lines("ORD/operations.md", [""])
-    st.append_text("ORD/operations.md", texts()["drift_timeout"])
-    st.commit("slow drift")
-
-
 def DY4(st):
     st.append_lines("ORD/operations.md", [""])
     st.append_text("ORD/operations.md", texts()["drift_schema"])
@@ -900,7 +894,7 @@ STEPS = {
     "DP0": DP0, "DF1": DF1, "DF2": DF2, "DF3": DF3, "DF4": DF4, "DF5": DF5, "DX1": DX1, "DS1": DS1,
     "DB1": DB1, "DR2": DR2, "DN1": DN1, "DH1": DH1, "DM1": DM1, "DM2": DM2, "DM3": DM3, "DM4": DM4, "DM5": DM5,
     "DT1": DT1, "DT2": DT2, "DT3": DT3, "DT4": DT4, "DG1": DG1, "DU1": DU1, "DW1": DW1, "DL1": DL1, "DL4": DL4,
-    "DL2": DL2, "DL3": DL3, "DY1": DY1, "DY2": DY2, "DY3": DY3, "DY4": DY4, "DY5": DY5, "DE0": DE0,
+    "DL2": DL2, "DL3": DL3, "DY1": DY1, "DY2": DY2, "DY4": DY4, "DY5": DY5, "DE0": DE0,
     "DST": DST, "DHU": DHU, "DHS": DHS, "DPR": DPR, "DFR": DFR, "DLV": DLV,
 }
 

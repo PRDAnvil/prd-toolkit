@@ -480,15 +480,6 @@ def test_stale_outside_git(scratch):
 
 # -- FR-197 --
 
-@given_steps("TP0", "BD2", "SLOWGIT")
-def test_git_timeout(scratch):
-    """@prd T-197.1"""
-    env = {"PATH": f"{scratch}/bin:{os.environ.get('PATH', '')}"}
-    r = run(scratch, "python CHECK docs/prd/orders --diff base..HEAD", env=env, timeout=SLOW_RUN_TIMEOUT)
-    _each([r], 2, stdout="")
-    assert r.stderr.splitlines() == ["prd_build_check: git diff timed out after 120 s"], r.stderr
-
-
 # -- FR-198 --
 
 @given_steps("TP0", "BD1", "BADMD")

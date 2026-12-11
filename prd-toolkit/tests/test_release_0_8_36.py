@@ -1,6 +1,6 @@
-"""Pins for the 0.8.36 release, fixes in links (E-141, E-142, E-145, E-147), errors (E-121 to E-125), publish
-(E-158 to E-165), the tester guard (E-115, E-116, E-117, E-127) and adoption (E-179, E-181): the version and the
-changelog entry."""
+"""Pins for the 0.8.36 release, the fixes to the tester guard (E-115, E-116, E-117, E-127, E-184), the error ledger
+(E-121 to E-125), the published page (E-158 to E-165) and adoption (E-167, E-181): the version and the changelog
+entry."""
 import json
 from pathlib import Path
 
@@ -38,13 +38,12 @@ def test_the_plugin_holds_what_it_held():
 
 def test_changelog_entry():
     e = entry("0.8.36", "0.8.35")
-    for needle in ("(E-141)", "(E-142)", "(E-145)", "(E-147)", "`links-format`", "`change-sets`",
-                   "`PRD_LINKS_TIMEOUT`", "(E-121)", "(E-122)", "(E-123)", "(E-124)", "(E-125)",
-                   "`prd error check`", "`prd error resolve --t`", "`prd error new`",
-                   "(E-158)", "(E-159)", "(E-160)", "(E-161)", "(E-162)", "(E-163)", "(E-164)", "(E-165)",
-                   "`(uncommitted changes)`", "(E-115)", "(E-116)", "(E-117)", "(E-127)", "`2>&1`",
-                   "`adopting-prds`", "(E-179)", "(E-181)", "28.0.1", "48",
-                   "**Upgrade:**", "`prdlint/rules/links.py`", "`prdlint/publish.py`", "A PRD needs no change"):
+    for needle in ("(E-127; E-184", "`<session id>/tasks/<id>.output`", "`2>&1` (E-115)", "(E-116)", "(E-117)",
+                   "(E-121)", "(E-122)", "(E-125)", "(E-123)", "`prd_error: --evidence-file <file>: cannot be read`",
+                   "(E-158)", "(E-159)", "(E-160)", "(E-161)", "(E-162, E-163)", "(E-164)",
+                   "`(uncommitted changes)`", "(E-181)", "(E-167)", "29.0.0", "48", "**Upgrade:**",
+                   "`prd_error.py`", "`prdlint/errors.py`", "`prdlint/publish.py`", "`help/commands.yaml`",
+                   "`languages/en.yaml`", "`languages/es.yaml`", "A PRD needs no change"):
         assert needle in e, needle
     assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
     assert "AIT-" not in e and "Acuantia" not in e and "Looker" not in e
