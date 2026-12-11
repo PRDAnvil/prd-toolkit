@@ -1656,9 +1656,10 @@ Recurrence of: -
 
 ### E-130 The grader timeout is fixed at 600 seconds and cannot be set
 Detected: 2026-12-05, confirmation of Q-75 (FR-378)
-Classification: unclassified
+Classification: code bug
 Touches: FR-378
-Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
+Explanation: I ran the judge tests twice. T-378.5 sets PRD_JUDGE_TIMEOUT to a short limit and gives the judge a grader that answers slowly. The judge ignored the setting: it waited for each answer (11.8 seconds in all, two calls) and stopped on two bad answers, never on the time limit. The PRD says the grader timeout comes from PRD_JUDGE_TIMEOUT, 600 seconds when it is unset or not a whole number of at least 1, and the timeout message names the seconds used; that is your answer to Q-75. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-378.5 printed `KnownFailure: E-130: ran 11.8 s, CALLS holds 2 entries; exit 2`, stderr `prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: not JSON: ''`, where AC-378.4 expects `the grader did not answer in <seconds> s`. Root cause: the timeout is the constant `TIMEOUT = 600` (prd-toolkit/scripts/prdlint/judge.py:37), used by `_call` (judge.py:206, :212); nothing reads `PRD_JUDGE_TIMEOUT`. AC-378.5: "The judge command shall take the grader timeout, in seconds, from the setting `PRD_JUDGE_TIMEOUT`, and shall use 600 when the setting is unset, empty, or not a whole number of at least 1."
 Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
 Recurrence of: -
 
