@@ -2200,7 +2200,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-498
 Explanation: I ran the packs tests twice. T-498.8 asks lint for a pack whose only candidate folder holds a pack.yaml with no readable version. The not-found message listed that folder as "(holds None)", which is Python's word for no value, not text meant for a reader. The PRD says such a folder is listed as "(no version)", the wording you chose in answer to E-168 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-498.8 printed `KnownFailure: T-498.8 known-failing E-168: symptom seen: a stdout line contains (holds None)`, where AC-498.3 expects `<folder>/ (no version)`. Root cause: `_peek_version` (prd-toolkit/scripts/prdlint/packs.py:277) returns None for a version that is not a string, and `resolve` writes it unformatted as `(holds {have})` (packs.py:321); the vendored branch (packs.py:304) already writes `(no version)`. AC-498.3: "`<folder>/ (no version)` for one whose `pack.yaml` has no `version` that is a string (absent, null, a number, or a top level that is not a mapping)".
-Resolution: T-498.8 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-498.8 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-169 A language table with no vague words makes vague-word flag every AC that holds no digit
@@ -2210,7 +2210,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-506
 Explanation: I ran the packs tests twice. T-506.9 lints a PRD whose language table lists no vague words. Lint reported a vague-word finding on every AC without a number, naming an empty word. The PRD says a table with no vague words gives no vague-word finding at all, your answer to E-169 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-506.9 printed `KnownFailure: T-506.9 known-failing E-169: symptom seen: a stdout line contains vague-word: '' with no measurable number on the line`, where AC-506.5 expects no vague-word line. Root cause: `_build` (prd-toolkit/scripts/prdlint/languages.py:46 and :52) joins an absent or empty `vague` list into the pattern `\b()\b`, which matches the empty string at any word boundary, so `vague_word` (prd-toolkit/scripts/prdlint/rules/structure.py:334) matches every AC line. AC-506.5: "Where the table applied has no `vague` words (the key absent or its list empty), the lint command shall report no `vague-word` finding."
-Resolution: T-506.9 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-506.9 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-170 A language table with no EARS openers lets ac-ears accept any AC that starts with a word character
@@ -2220,7 +2220,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-506
 Explanation: I ran the packs tests twice. T-506.10 lints a PRD whose language table lists no EARS openers, with an AC that does not match the table's plain (ubiquitous) form. Lint accepted it and reported nothing: with no openers, it treats any AC that starts with a letter as starting with an opener. The PRD says that with no openers, an AC passes only when it matches the ubiquitous form, and every other AC is reported, your answer to E-170 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-506.10 printed `KnownFailure: T-506.10 known-failing E-170: symptom seen: no stdout line contains import.md:10: ac-ears: AC-001.2`, the line AC-506.6 expects. Root cause: `Table.opener` (prd-toolkit/scripts/prdlint/languages.py:38) joins an empty `openers` list into `^(?:)\b`, which matches any text that starts with a word character, so the ac-ears check (prd-toolkit/scripts/prdlint/rules/ids.py:254) takes nearly every AC as opened. AC-506.6: "Where the table applied has no `openers` (the key absent or its list empty), the lint command shall accept for `ac-ears` an AC only when it matches the table's `ubiquitous` pattern, and report every other live AC as `ac-ears` at its line."
-Resolution: T-506.10 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-506.10 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-171 A target-kinds entry whose kind is not a string is refused as naming no contract type
@@ -2230,7 +2230,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-495
 Explanation: I ran the packs tests twice. T-495.10 loads a pack whose target-kinds maps the number 1 to a contract type the pack does declare. The refusal said that type is not a contract type of this pack, which is false, and it never named the real fault, a kind that is not text. The PRD says the refusal names the kind and says it must be a string, your answer to E-171 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-495.10 printed `KnownFailure: T-495.10 known-failing E-171: symptom seen: a stderr line contains target-kinds: 1 maps to notes, not a contract type of this pack`. Root cause: one condition in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:231) refuses both a kind that is not a string and a value that is not a declared type, with the second message only (packs.py:232). AC-495.10: "If a `target-kinds` entry's kind is not a string, the manifest loader shall refuse the manifest with `pack <folder name>: pack.yaml: target-kinds: <kind> must be a string`, the entries taken in the file's order and the first faulty one, by AC-495.7 or by this AC, named."
-Resolution: T-495.10 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-495.10 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-172 A toolkit version that is not X.Y.Z is reported as a fault in every pack's toolkit range
@@ -2240,7 +2240,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-497
 Explanation: I ran the packs tests twice. T-497.8 gives the toolkit a version that is not three plain numbers and loads a pack whose toolkit range is well formed. The refusal blamed the pack, saying its toolkit range is malformed, and never named the toolkit's own version or the file it came from. The PRD says the refusal names this toolkit's version and its file, and does not call the pack's range malformed, your answer to E-172 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.8 printed `KnownFailure: T-497.8 known-failing E-172: symptom seen: a stderr line contains pack service: pack.yaml: toolkit must be a version range`. Root cause: `in_range` raises ValueError for a malformed version (prd-toolkit/scripts/prdlint/packs.py:144) as for a malformed range (packs.py:151), and `load_manifest` catches both as `fits = None` (packs.py:265-266) and reports the pack's `toolkit` (packs.py:268). AC-497.5: "If this toolkit's version (AC-497.3) is not of the form `X.Y.Z` (digits only), the manifest loader shall refuse a manifest whose `toolkit` is well formed with `pack <folder name> cannot check toolkit <toolkit>: this toolkit's version '<version>' (<file>) is not X.Y.Z`, ..., and shall not report the pack's `toolkit` as malformed."
-Resolution: T-497.8 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-497.8 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-173 A plugin's pack in a folder named service may use the built-in validator
@@ -2256,7 +2256,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-88 (2026-12-08): only the toolkit's own service pack (source prd-toolkit) may use the built-in validator.
 Explanation: I ran the packs tests twice. T-497.7 installs a plugin whose pack sits in a folder named service and uses the built-in validator. Lint loaded it and listed it with no refusal, because the code only checks the folder name, not where the pack came from. The PRD says only the toolkit's own service pack may use the built-in validator, your answer to Q-88 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.7 printed `KnownFailure: T-497.7 known-failing E-173: symptom seen: a stdout line contains service 1.0.0 (demo@example)`, where AC-497.4 expects the pack refused. Root cause: `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:272) tests only `name != "service"`, the folder name, and never the source, so a pack in any folder named service passes. AC-497.4: "If a pack other than the toolkit's own `service` pack (the folder `service` of the toolkit's own packs folder, loaded under the source `prd-toolkit`) declares a contract type whose `validator` is `built-in`, the manifest loader shall refuse the manifest, after the toolkit checks".
-Resolution: T-497.7 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-497.7 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-174 One pack named at one version from two sources gets no pack-resolves finding
@@ -2272,7 +2272,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-90 (2026-12-08): one pack name at one version from two sources is reported.
 Explanation: I ran the packs tests twice. T-500.9 names the pack service at version 1.0.0 twice: from the toolkit in section 1, and from a plugin in an area's Target line. Lint tried to resolve each from its own source and reported the plugin copy as not found. It never said the one pack was named from two sources. The PRD says lint reports one pack named from two sources once, and resolves only the first source, your answer to Q-90 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-500.9 printed `KnownFailure: T-500.9 known-failing E-174: symptom seen: a stdout line contains pack service 1.0.0 (demo@example) not found`, where AC-500.5 expects `pack service named from prd-toolkit and demo@example; one source per pack`. Root cause: `pack_resolves` (prd-toolkit/scripts/prdlint/rules/packs.py:19-30) groups the named refs by name and version only; it never compares their sources, so each ref resolves from its own source. AC-500.5: "If one pack name is named at one version from more than one source, the lint command shall report `pack-resolves` once, at the first naming line whose source differs from the first one named, with `pack <name> named from <sources>; one source per pack`, ...; and shall not resolve the entries from a source other than the first."
-Resolution: T-500.9 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-500.9 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-175 platform-word warns on a user journey's title
@@ -2288,7 +2288,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-85 (2026-12-08): check FR and NFR titles only.
 Explanation: I ran the packs tests twice. T-505.6 gives a pack the vocabulary word Rep and a user journey whose title uses it. Lint reported a platform-word finding on the journey's title. The PRD says lint reports no platform-word finding for a user journey's title (only requirement titles and ACs are checked), your answer to Q-85 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-505.6 printed `KnownFailure: T-505.6 known-failing E-175: symptom seen: a stdout line contains platform-word: UJ-01 names 'Rep'`. Root cause: `platform_word` (prd-toolkit/scripts/prdlint/rules/packs.py:48) adds every live block's title to the items it checks, UJ blocks included. AC-505.6: "The lint command shall report no `platform-word` finding for a UJ block's title."
-Resolution: T-505.6 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-505.6 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-176 platform-word warns on a vocabulary word inside a code span
@@ -2304,7 +2304,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-86 (2026-12-08): a word inside backticks does not warn.
 Explanation: I ran the packs tests twice. T-505.7 gives a pack the vocabulary word getOrder and an AC that uses it only inside backticks, as the name of a contract operation. Lint reported a platform-word finding on that AC. The PRD says a word inside a code span is not checked, since it already names a contract item, your answer to Q-86 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-505.7 printed `KnownFailure: T-505.7 known-failing E-176: symptom seen: a stdout line contains api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`, where AC-002.1 names it only in the code span `op:getOrder`. Root cause: `platform_word` (prd-toolkit/scripts/prdlint/rules/packs.py:52) searches the whole title or AC text, code spans included. AC-505.7: "The lint command shall not find a vocabulary entry inside a code span of a title or an AC, a code span being the text from a backtick to the next backtick."
-Resolution: T-505.7 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-505.7 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-177 A language table whose language key differs from its file name loads and applies
@@ -2320,7 +2320,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
 Explanation: I ran the packs tests twice. T-507.7 ships a pack language table in a file named fr.yaml that says inside it that its language is de. Lint loaded the table and applied its rules, and reported no fault with it. The PRD says such a table is reported as a language-table finding and is not used, your answer to Q-87 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-507.7 printed `KnownFailure: T-507.7 known-failing E-177: symptom seen: no stdout line contains does not match the file name`. Root cause: `load` (prd-toolkit/scripts/prdlint/languages.py:84-89) builds the table from any file named `<code>.yaml` without comparing its `language` value to `<code>`. AC-507.3: "If the table file AC-506.1 finds holds a `language` value other than the code its file name gives (`<code>.yaml`), the lint command shall report `language-table` as AC-507.1 places it, with `language table <path>: language '<value>' does not match the file name`, and the table cannot be used (AC-506.3)."
-Resolution: T-507.7 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-507.7 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
@@ -2336,7 +2336,7 @@ Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the unco
     The owner's wording for AC-497.4 (2026-12-08): the refusal names the toolkit's own service pack.
 Explanation: I ran the packs tests twice. T-497.6 loads a plugin pack that uses the built-in validator. It was refused, as it should be, but the message said only the service pack may use it. The PRD gives the wording as only the toolkit's own service pack, so a reader knows a plugin's pack named service does not count; that is your wording of 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.6 printed `KnownFailure: T-497.6 known-failing E-178: symptom seen: a stderr line contains pack z1: only the service pack may use validator built-in`. Root cause: the refusal text in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:273) predates the AC's wording. AC-497.4: "the manifest loader shall refuse the manifest, after the toolkit checks, with `pack <folder name>: only the toolkit's own service pack may use validator built-in`." The same condition (packs.py:272) is E-173's.
-Resolution: T-497.6 [integration], PRD 28.1.0, fixed in c8d5a335
+Resolution: T-497.6 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-179 site_docs.py --check reports no help-catalogue entry for the prd_lint packs contract items
