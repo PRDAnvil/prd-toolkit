@@ -2447,6 +2447,7 @@ Recurrence of: E-127
 ### E-185 T-378.5 fails on a loaded machine: the judge command ends after 5 seconds though it stops the grader at 2
 Detected: 2026-12-11, failing test T-378.5
 Classification: invalid requirement
+Confirmed: 2026-12-11, "confirm invalid requirement, fix it in the test case"
 Touches: FR-378
 Evidence: Merge check of the E-128/E-129/E-130 fix with main, load average about 29 on 10 cores:
   uv run --directory prd-toolkit pytest -q -n auto -p no:cacheprovider tests/test_vendored_copy.py tests/prd/test_judge_grader_fails.py tests/prd/test_judge_record.py tests/prd/test_judge_default_grader.py
