@@ -1,12 +1,7 @@
 """errors area, FR-347: `prd_error.py resolve`, the flags and the refusals (test-cases/errors.yaml)."""
 from __future__ import annotations
 
-import pytest
-
-from errors_support import (
-    KnownFailure, XM_LINES, delete_line_after, errors_md, expect, given, run, scratch, snapshot,
-    symptom_line_on_stderr, symptom_stderr_is,
-)
+from errors_support import XM_LINES, delete_line_after, errors_md, expect, given, run, scratch, snapshot
 
 
 def _unchanged_after_each(tmp, cases, symptom=None):
@@ -85,23 +80,21 @@ def test_resolve_refuses_by_the_entry_state(scratch):
     ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("N0", "XM")
 def test_resolve_names_a_malformed_run_id(scratch):
-    """@prd T-347.6 known-failing E-125"""
+    """@prd T-347.6"""
     _unchanged_after_each(scratch, [
         ("python ERROR resolve docs/prd/orders E-004 --run 'a,b' --version 1.0.0", 2,
          "prd_error: --run takes one run id with no white space and no comma; got 'a,b'\n"),
-    ], symptom=symptom_stderr_is("prd_error: --run takes a run id and no commit"))
+    ])
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("N0", "XM")
 def test_resolve_usage_errors_come_before_the_test_case_lookup(scratch):
-    """@prd T-347.7 known-failing E-122"""
+    """@prd T-347.7"""
     _unchanged_after_each(scratch, [
         ("python ERROR resolve docs/prd/orders E-004 --t foo --version 1.0.0 --commit abcdef1", 2,
          "prd_error: not a T-id: 'foo'\n"),
         ("python ERROR resolve docs/prd/orders E-004 --t T-009.1 --commit abcdef1", 2,
          "prd_error: version must be X.Y.Z; got ''\n"),
-    ], symptom=symptom_line_on_stderr("refused: foo has no test case", exit=1))
+    ])
