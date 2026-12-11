@@ -2288,8 +2288,6 @@ T-506.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-169
-  symptom: "a stdout line contains `vague-word: '' with no measurable number on the line`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
