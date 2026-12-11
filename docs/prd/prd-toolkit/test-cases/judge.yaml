@@ -829,8 +829,6 @@ T-378.6:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-128
-  symptom: "stderr's last line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun`"
   refs: ["testing.md#Setup steps"]
   input:
     setup: [J0, JP]
