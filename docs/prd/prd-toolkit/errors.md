@@ -2386,3 +2386,19 @@ Evidence: Incise (Incise-App/incise), E-028, a --fixes build on branch prd/e-028
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-183 The tester guard refuses a harness command's test name argument as a path not under a test root, where testing.md gives the One test argument form `name`
+Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
+Classification: unclassified
+Touches: FR-335, FR-353
+Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
+  Incise testing.md Levels row: | integration | `scripts/test.sh integration` | local | build | `scripts/test.sh integration` | name |
+  (the One test argument column says `name`: the run takes a test class name, not a path)
+  The tester ran: scripts/test.sh integration CLIFormatterPRDTests
+  The guard refused it: CLIFormatterPRDTests is not under a test root
+  Tester report: Lifecycle says a second argument to scripts/test.sh integration runs one class or one test, but the guard refused CLIFormatterPRDTests. I ran the whole level instead: scripts/test.sh integration.
+  The same refusal came in every tester round of both builds; each fell back to the whole level (420 tests, about 30 s, plus the build).
+  prd error replay runs the same level with a name argument (AC-353.2): CLIFormatterPRDTests, so the replay may run it but the tester may not.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
