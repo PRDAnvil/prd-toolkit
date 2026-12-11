@@ -2137,7 +2137,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-479
 Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: the published requirement to test matrix has a row for each user journey, marked "no tests". The PRD, from your answer to Q-81, says the matrix holds the FR and NFR blocks only, with user journeys left out. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
 Diagnosis: `_matrix` (prd-toolkit/scripts/prdlint/publish.py:332) takes every item of the status matrix, UJ blocks included, so each UJ shows as a `no tests` row. AC-479.1: "The matrix shall be a table `Requirement | Status | Test | Level | Gate | In code` holding, for each FR and NFR block in block order, UJ blocks left out, one row per T-id of its Tests line". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_technical.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_technical.py::test_publish_technical_matrix_no_uj[case]`. Run 2, the same test with `--runxfail`: expected no UJ row; printed `KnownFailure: the matrix has a row UJ-01 with no tests`.
-Resolution: open, intended: the page's requirement to test matrix holds the FR and NFR blocks only, no UJ row (AC-479.1).
+Resolution: T-479.2 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-165 The page header names HEAD's commit when the PRD folder has uncommitted changes
