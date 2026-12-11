@@ -2255,6 +2255,7 @@ Recurrence of: -
 ### E-175 platform-word warns on a user journey's title
 Detected: 2026-12-08, failing test T-505.6 (adoption suite of packs)
 Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-505
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
