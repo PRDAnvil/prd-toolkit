@@ -905,7 +905,12 @@ case, other than its `known-failing` and `symptom` lines (a patch that corrected
 the fix), moves the proof commit to the first commit after the last such one that changes a test file
 citing the T-id, un-marked (its tests cite the T-id without tagging it known-failing on the entry), so
 the corrected test is the one replayed; with no such commit after it, the proof commit stays the
-first un-marked one. For a
+first un-marked one. The proof commit then moves on through the commits right after it that change
+only paths under the test roots, keep the T-id un-marked and take no other entry's known-failing tag
+away, to the last of them, so a later round that put another test of a cited file right is the one
+replayed. A known-failing tag or a `Refs:` value that names the entry by an earlier number, one an
+entry with its title had in `errors.md` in a commit from the fix on, names the entry, so an entry a
+merge renumbered after its fix is still replayed. For a
 red run it runs the test id on each tree as committed. For a trace fix it runs the replaying
 toolkit's own trace (`prd_trace.py` beside its `prd_error.py`, never the copy vendored in the clone)
 on the PRD folder, in a clone of `<sha>^` and then of `<sha>`, each as committed: trace must print a
