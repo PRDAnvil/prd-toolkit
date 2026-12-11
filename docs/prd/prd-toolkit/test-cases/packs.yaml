@@ -2503,8 +2503,6 @@ T-507.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-177
-  symptom: "no stdout line contains `does not match the file name`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
