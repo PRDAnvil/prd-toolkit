@@ -373,8 +373,10 @@ def _resolution(prd: Prd, repo_root: Path, head: str, e: ErrorEntry, cited: dict
         return found + _version_findings(prd, ci.group(1), versions)
     if errorreplay.TRACE_FIX.fullmatch(text):  # AC-322.11: no run
         return errorreplay.check_trace(prd, repo_root, head, e, versions)
+    if errorreplay.TEST_CORRECTION.fullmatch(text):  # AC-508.13: no run
+        return errorreplay.check_correction(prd, repo_root, head, e, versions)
     if not (fix or env or nad):
-        return ["resolution is not one of the five forms"]
+        return ["resolution is not one of the six forms"]
     out: list[str] = []
     if nad:
         return out
