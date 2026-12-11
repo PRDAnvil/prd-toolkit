@@ -2468,8 +2468,8 @@ Recurrence of: -
 
 ### E-186 prd error replay cannot prove the fix of a test that fails only on a loaded machine: the old test passes on the commit before the fix
 Detected: 2026-12-11, prd error replay E-185
-Classification: unclassified
-Touches: FR-076
+Classification: spec gap
+Touches: FR-076, FR-081, FR-347
 Evidence: E-185 (invalid requirement, confirmed) records T-378.5 failing only on a loaded machine: 7.24 s at load about 29, 3.52 s and a pass at load about 10, on the same code.
   Its fix corrected the T-378.5 case (PRD 30.0.1) and the tester rewrote the test in 28f5831ac6fcc1acef02fe8c82268d84c2d72275.
   At load about 17:
@@ -2479,6 +2479,7 @@ Evidence: E-185 (invalid requirement, confirmed) records T-378.5 failing only on
   E-185: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green
   prd-error-exit=1
   The old test fails only under load, so on a quiet machine it passes on the commit before the fix, and no replay there can show the fix.
-Diagnosis: -
+Explanation: The replay proves a fix by running the regression test before and after the fix commit and wanting it to fail first and pass after. E-185's fix changed only the test, not the code, and the replay runs the new test on both sides, so it passes on both and the replay says the fix did nothing. That is what the replay is specified to do, so it is no code bug; the gap is that the PRD gives no way to close an entry whose fix is a corrected test, and it is the first such entry. This is spec gap rather than not a defect because E-185 cannot be closed at all today. The question for you is how such a fix should be proven. My recommendation: a resolve form for an invalid requirement entry whose fix commit changes only test files, which checks that and runs the corrected test once on the fix (it must pass), with no run before. The alternatives are letting the CI-run form cover these entries too, or having the replay run the old test from the commit before the fix (which here only fails when the machine is loaded, so it would not prove anything reliably).
+Diagnosis: Reproduced in a scratch clone of 005019f1: `prd error resolve docs/prd/prd-toolkit E-185 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275` exits 0, then `prd error replay docs/prd/prd-toolkit E-185` prints `E-185: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green` and exits 1. Root cause: the fix of E-185 is a test case corrected to match its own unchanged AC (the patch route of changing-prds), so its one commit, 28f5831a, changes only prd-toolkit/tests/prd/test_judge_grader_fails.py and no code. AC-076.1 runs the cited file on `<sha>^` and on `<sha>`, "each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree", so both runs hold the same code and the same corrected test: the run on `<sha>^` cannot fail, on a quiet machine or a loaded one, and AC-076.3 then says "If every cited file passes on `<sha>^`, the error command shall print the finding `<E-id>: <T-id> passes on <sha>^; <sha> did not turn it green`". The load in the title is not the cause: any fix that changes only a test meets the same finding. The earlier invalid requirement entries (E-007, E-021, E-036, E-084, E-099, E-112, E-127, E-139, E-153, E-154) each closed on a commit that changed code, so none met it. No other Resolution form fits: AC-081.4 writes `--t` lines that the replay proves, `--red-run` is for a code bug (AC-080.5), `--ci-run` is "for an `environment` or `standard` entry whose fix builds no T-id" (running-an-error.md), and `not a defect` would say E-185 was never an error, which its confirmation contradicts. The PRD (FR-076, FR-081, FR-347) says nothing of how a test-only correction is proven.
 Resolution: -
 Recurrence of: -
