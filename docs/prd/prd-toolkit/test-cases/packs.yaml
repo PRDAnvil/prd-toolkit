@@ -1007,8 +1007,6 @@ T-497.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders, lint-cli/plugins_none]
-  known-failing: E-172
-  symptom: "a stderr line contains `pack service: pack.yaml: toolkit must be a version range`"
   input:
     setup: [K0, KV, KF]
     files:
