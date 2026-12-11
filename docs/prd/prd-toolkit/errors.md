@@ -2402,3 +2402,15 @@ Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester su
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-184 The tester guard blocks a prd-tester suite agent's Read of its own background run's `tasks/<id>.output` file again under 0.8.35, after the E-127 fix
+Detected: 2026-12-11, prd-tester suite report, --fixes E-168 to E-178 build (packs)
+Classification: unclassified
+Touches: FR-331
+Evidence: prd-tester suite report, Mode: suite, --fixes E-168 to E-178 build (packs), prd-toolkit 0.8.35 installed (path's user and project parts redacted):
+    QUESTIONS
+    - The guard blocked my Read of the background run's output file, `/private/tmp/claude-<uid>/<project>/<session>/tasks/<id>.output`. Its allowed reads are the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, and this session's tasks folder is outside all of them, although rule 7 says the guard allows an `<id>.output` file there. The background run exited 0, but I could not see which test did what. I waited for it to end, then ran the same Levels command in the foreground with a 600000 ms timeout. Either the guard or rule 7 needs a fix.
+  Session scratchpad of the same session: /private/tmp/claude-<uid>/s/<n>/scratchpad (a sibling of the <project> folder, not its parent), the layout E-127 fixed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
