@@ -1841,7 +1841,7 @@ Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-460
 Explanation: I ran the links tests twice. T-460.8 lints a links.md whose Consumers table has a row whose name is not a PRD slug and a row that repeats an earlier name. Lint reported neither. The PRD says lint reports both on a Consumers row, as it already does on an Upstreams row. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-460.8 printed `KnownFailure: no stdout line contains consumer '`, where AC-460.3 expects `consumer '<name>' is not a PRD slug` and `consumer '<name>' appears twice`. Root cause: `links_format` (prd-toolkit/scripts/prdlint/rules/links.py:65-67) checks only the Location of each Consumers row; the slug and repeat checks run for Upstreams rows alone (links.py:50-54). AC-460.3: "Where the PRD has links.md, lint shall report at a Consumers row's line `consumer '<name>' is not a PRD slug`, `consumer '<name>' appears twice` (a name of an earlier Consumers row, not checked for a name that is not a slug) and the AC-434.2 location message without its cell, each when it applies."
-Resolution: T-460.8 [integration], PRD 28.0.1, fixed in 152aabb8
+Resolution: T-460.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
