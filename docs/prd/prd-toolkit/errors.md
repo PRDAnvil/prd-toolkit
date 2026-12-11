@@ -2459,3 +2459,51 @@ Explanation: I ran the tester guard on its own, in a throwaway copy of the repos
 Diagnosis: Reproduced against the guard alone, in a scratch clone of f1777964 (main 92301683 plus this entry). A hook input for `prd-toolkit:prd-tester`, Read of `/private/tmp/claude-<uid>/<project>/<session id>/tasks/bdnps9f02.output`, its `session_id` `<session id>` and `scratchpad_dir` `/private/tmp/claude-<uid>/s/<n>/scratchpad` (the layout E-127 names). Run 1, the installed guard: `python3 ~/.claude/plugins/cache/prdanvil/prd-toolkit/0.8.35/scripts/prd_tester_guard.py` exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; AC-331.3 expects exit 0. Run 2, main's guard: `python3 prd-toolkit/scripts/prd_tester_guard.py` with the same input exits 0, as AC-331.3 says. AC-331.3: "Where a tester's hook input has a `session_id` that matches `^[A-Za-z0-9][A-Za-z0-9_-]*$`, whether or not it names a scratchpad, the guard shall allow a Read when three things hold." Root cause: the 0.8.35 guard's `can_read_task_output` returns False whenever `self.scratch` is set and the scratchpad has no sibling `tasks` (the pre-E-127 AC-331.4); E-127's fix a1fd7c72 (2026-12-09, PRD 27.0.0) is on main but not in 0.8.35 (release merge 06707c1e, 2026-12-07; `git merge-base --is-ancestor a1fd7c72 06707c1e` exits 1), and `prd-toolkit/.claude-plugin/plugin.json` on main still says 0.8.35, so no installed plugin has it. Same symptom and Touches as resolved E-127, whose fix holds on main.
 Resolution: -, PRD 29.0.0, CI run https://github.com/PRDAnvil/prd-toolkit/actions/runs/48817971703
 Recurrence of: E-127
+
+### E-185 prd error replay cannot prove a fix when a later patch corrected another case in the regression test's file: the proof commit holds that case's stale test, and the whole file runs
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-021
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-021 (regression T-id T-051.5), a --fixes build on branch prd/e-021, prd-toolkit 0.8.35 vendored.
+    Commits on the proof path, oldest first:
+      65a0b5a the fix (resolve --commit 65a0b5a)
+      0075148 test(formatter): T-051.5 un-marked; same file FormatterManagerPRDTests.swift also holds T-052.2 and T-052.4, known-failing on E-022, whose symptom quotes "Prettier returned empty result", which the E-021 fix removes
+      21b0039 docs(prd): T-051.5 no longer known-failing (Refs: FR-051, E-021)
+      b52cb98 docs(prd): approve 2.0.1, a patch that rewords the E-022 symptom of T-052.2 and T-052.4 (Refs: FR-052, E-021)
+      ba8199a test(formatter): T-052.2 and T-052.4 rewritten to the new symptom, same file
+    The fix build then closed clean (integration 420, 0 failures); FR-051 reached verified in a later build.
+    prd error resolve docs/prd/incise E-021 --t T-051.5 --version 2.0.1 --commit 65a0b5a printed: E-021 resolved code bug
+    prd error replay docs/prd/incise E-021 printed: E-021: T-051.5 fails on 65a0b5a: InciseIntegrationTests/FormatterManagerPRDTests.swift
+    prd-error-exit=1
+    errorreplay._proof_commit(…, "65a0b5a", HEAD, roots, "T-051.5", "E-021") returns 0075148: _Cases compares only T-051.5's own case, which no commit changed (known-failing and symptom are left out), so ba8199a, a later rewrite of the same file, is never the proof.
+    Probe (scratch clone at 65a0b5a with 0075148's InciseIntegrationTests, scripts/test.sh integration FormatterManagerPRDTests, exit 65):
+      test_T051_5_unreadableConfigIsFormatFailed passed
+      test_T052_2 and test_T052_4 failed: Expected failure 'known-failing E-022: … "Format failed: Prettier returned empty result" …' but none recorded
+    errors.md restored with git restore; E-021 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-186 prd error replay cannot prove a fix when another T-id's test in the proof commit's test roots does not compile against the fix commit: the whole roots are swapped in, so a fix split over two builder rounds fails replay with the regression test never run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-022
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-022 (regression T-ids T-052.2, T-052.4), a --fixes build on branch prd/e-022, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures; FR-052 verified).
+      Commits on the proof path, oldest first:
+        c22b1fb builder round 1, the fix (resolve --commit c22b1fb); names the new AC-052.4 function statusNotice(forConfig:)
+        395adbb tester write: T-052.2 and T-052.4 un-marked; new file PrettierUnsupportedConfigNoticeTests.swift for T-052.5 (a new T-id of the same block) calls PrettierFormatter.unsupportedConfigNotice(configURL:)
+        b3b8875 test misread round: that call becomes unsupportedConfigNotice(for:), the PRD's signature
+        2f493ce builder round 2 (code bug on T-052.5): the function renamed to unsupportedConfigNotice(for:)
+        1719708 docs(prd): T-052.2, T-052.4 no longer known-failing (Refs: FR-052, E-022)
+      prd error resolve docs/prd/incise E-022 --t T-052.2 --version 2.1.0 --commit c22b1fb printed: E-022 resolved code bug
+      prd error replay docs/prd/incise E-022 printed: E-022: T-052.2 fails on c22b1fb: InciseIntegrationTests/FormatterManagerPRDTests.swift
+      prd-error-exit=1
+      _proof_commit returns 395adbb (no correction of T-052.2's case on the path; 1719708 edits only known-failing and symptom), and _replace_roots puts every test root of 395adbb on c22b1fb, so the T-052.5 file comes too.
+      Probe (scratch clone at c22b1fb with 395adbb's four test roots, scripts/test.sh integration, exit 65):
+        PrettierUnsupportedConfigNoticeTests.swift:37:44: error: type 'PrettierFormatter' has no member 'unsupportedConfigNotice' (also :41:44, :44:40)
+        the integration bundle does not compile, so T-052.2 never runs
+      No single commit proves the fix: the code it needs is split over c22b1fb and 2f493ce, and 2f493ce^ already holds the fix.
+      errors.md restored with git restore; E-022 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
