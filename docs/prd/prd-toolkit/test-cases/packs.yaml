@@ -1984,8 +1984,6 @@ T-505.6:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-175
-  symptom: "a stdout line contains `platform-word: UJ-01 names 'Rep'`"
   input:
     setup: [K0, KP, KW, E]
     packs:
