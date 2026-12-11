@@ -2319,8 +2319,6 @@ T-506.10:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-170
-  symptom: "no stdout line contains `import.md:10: ac-ears: AC-001.2`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
