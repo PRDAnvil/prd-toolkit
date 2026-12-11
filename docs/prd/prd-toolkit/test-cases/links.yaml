@@ -2313,8 +2313,6 @@ T-460.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-141
-  symptom: "no stdout line contains `consumer '`"
   input: {setup: [LU, LD, LS, LL, "in UORD/links.md add after line 12 the lines `| dash | `../down` |` and `| Billing | `../b` |`"], cwd: UORD, runs: ["LINT UORD"]}
   expect:
     output: {run_1: {exit: 1, stdout_contains: ["links.md:13: links-format: consumer 'dash' appears twice", "links.md:14: links-format: consumer 'Billing' is not a PRD slug"]}}
