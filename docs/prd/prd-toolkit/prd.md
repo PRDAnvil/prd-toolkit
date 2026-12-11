@@ -566,7 +566,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |
-| FR-433 | Bound every git call and keep it from prompting | approved | features/links.md |  |
+| FR-433 | Bound every git call and keep it from prompting | built | features/links.md |  |
 | FR-434 | Read a Location cell | live | features/links.md | 20.5.0 |
 | FR-435 | Find the PRD at a path location | live | features/links.md | 20.5.0 |
 | FR-436 | Read a URL location through the cache | live | features/links.md | 20.5.0 |

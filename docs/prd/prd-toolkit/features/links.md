@@ -27,7 +27,7 @@ Tests: T-432.1 [integration], T-432.2 [integration], T-432.3 [integration], T-43
 Traces: cli:prd_links
 
 ### FR-433 Bound every git call and keep it from prompting
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/links.py:63 @24731a57
   prd-toolkit/scripts/prdlint/links.py:56 @24731a57
 Acceptance (EARS):
