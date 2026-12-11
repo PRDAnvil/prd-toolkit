@@ -2299,7 +2299,7 @@ Recurrence of: -
 
 ### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
 Detected: 2026-12-09, failing test T-497.6 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
 Touches: FR-497
 Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the uncommitted packs tests):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_ -rA: 1 failed, 74 passed, 10 xfailed
@@ -2307,7 +2307,8 @@ Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the unco
         prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the service pack may use validator built-in
       AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
     The owner's wording for AC-497.4 (2026-12-08): the refusal names the toolkit's own service pack.
-Diagnosis: -
+Explanation: I ran the packs tests twice. T-497.6 loads a plugin pack that uses the built-in validator. It was refused, as it should be, but the message said only the service pack may use it. The PRD gives the wording as only the toolkit's own service pack, so a reader knows a plugin's pack named service does not count; that is your wording of 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.6 printed `KnownFailure: T-497.6 known-failing E-178: symptom seen: a stderr line contains pack z1: only the service pack may use validator built-in`. Root cause: the refusal text in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:273) predates the AC's wording. AC-497.4: "the manifest loader shall refuse the manifest, after the toolkit checks, with `pack <folder name>: only the toolkit's own service pack may use validator built-in`." The same condition (packs.py:272) is E-173's.
 Resolution: -
 Recurrence of: -
 
