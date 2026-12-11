@@ -3346,8 +3346,6 @@ T-431.4:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-133
-  symptom: "the stderr line ends `not supported (schema drift arrives in prd-toolkit 0.6)`"
   input:
     setup: [DP0, DY4]
     cwd: "<tmp>"
