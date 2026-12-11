@@ -571,6 +571,23 @@ class Case:
         _write(root / "tests/test_two.py", files("test_two_done"))
         self._commit(root, "fix 2")
 
+    def _step_R2D(self, root: Path, resolution) -> None:
+        """T-008.1's tag on E-002 taken away with no change to the code: a commit that changes tests only."""
+        _write(root / "tests/test_two.py", files("test_two_done"))
+        self._commit(root, "un-mark 2")
+
+    # the repaired-file case (T-076.15, E-182): a file un-marked with a misread check, then a test-only repair
+
+    def _step_RUM(self, root: Path, resolution) -> None:
+        """T-006.1's test un-marked, in a file whose T-007.1 check is misread, so it fails on every tree."""
+        _write(root / "tests/test_total.py", files("test_misread"))
+        self._commit(root, "un-mark")
+
+    def _step_RMR(self, root: Path, resolution) -> None:
+        """A later round that puts the T-007.1 check right: a commit that changes tests only."""
+        _write(root / "tests/test_total.py", files("test_repaired"))
+        self._commit(root, "repair")
+
     # the corrected-case cases (T-076.11 to T-076.14, E-112): a case correction, then a test rewrite after it
 
     def _commit_with(self, root: Path, *messages: str) -> None:
@@ -629,6 +646,11 @@ class Case:
 
     def _step_RE(self, root: Path, resolution) -> None:
         self._write_ledger(root, resolution)
+        self._commit(root, "resolve")
+
+    def _step_RER(self, root: Path, resolution) -> None:
+        """RE, with files.ledger_renumbered in place of files.ledger: the entry renumbered E-002 (E-132)."""
+        self._write_ledger(root, resolution, "ledger_renumbered")
         self._commit(root, "resolve")
 
     def _step_REC(self, root: Path, resolution) -> None:

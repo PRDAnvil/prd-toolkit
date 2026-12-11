@@ -182,3 +182,84 @@ def test_case_correction_with_no_rewrite_after_it(case):
     res = case.run(REPLAY)
     case.expect(res, exit=1, stdout="E-001: T-006.1 fails on <fix>: tests/test_total.py\n", stderr="")
     assert_left_as_it_was(res)
+
+
+@given("R0", "RKM", "RF", "RUM", "RMR", "RKD", "RE", resolution=FIX)
+def test_test_only_repair_after_the_unmark_is_the_proof(case):
+    """@prd T-076.15"""
+    # E-182: the commit un-mark's file also holds a misread T-007.1 check and fails on every tree; the commit
+    # repair is test-only, un-marked and takes no tag away, so it is the proof commit; RKD ends the move.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "runs.0.argument": "tests/test_total.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_total.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+@given("R0", "R2T", "R2F", "R2U", "R2D", "RE", resolution=FIX)
+def test_move_ends_before_a_commit_taking_another_entrys_tag(case):
+    """@prd T-076.16"""
+    # E-099 beside E-182: the commit un-mark 2 is test-only, but it takes away T-008.1's tag on E-002, not one of
+    # E-001's numbers, so the move ends before it and the proof commit stays the commit un-mark.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "runs.0.argument": "tests/test_two.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_two.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+REPLAY_2 = "python ERROR replay docs/prd/orders E-002"
+HOLDS_2 = "E-002: T-006.1 fails on <fix>^ and passes on <fix>\n"
+
+
+@given("R0", "RKM", "RO", "RF", "RTW", "RER", resolution=FIX)
+def test_renumbered_entry_tag_on_its_old_number(case):
+    """@prd T-076.17"""
+    # E-132: the entry was E-001 when its test was tagged; <fix>'s errors.md gives E-001 its title, so <fix> is not
+    # un-marked and the commit rewrite is the proof commit.
+    run_1 = case.run(REPLAY_2)
+    case.expect(run_1, exit=0, stdout=HOLDS_2, stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY_2 + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "entry": "E-002",
+        "outcome": "holds",
+        "runs.0.argument": "tests/test_total.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_total.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+@given("R0", "RO", "RF", "RUW", "RCC", "RTW", "RER", resolution=FIX)
+def test_renumbered_entry_case_correction_on_its_old_number(case):
+    """@prd T-076.18"""
+    # E-132: the commit correct cites E-001, one of the entry's numbers, so it is a case correction and the commit
+    # rewrite after it is the proof commit.
+    res = case.run(REPLAY_2)
+    case.expect(res, exit=0, stdout=HOLDS_2, stderr="")
+    assert_left_as_it_was(res)
