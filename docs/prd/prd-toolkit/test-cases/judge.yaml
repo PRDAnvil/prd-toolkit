@@ -1341,8 +1341,6 @@ T-383.7:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-129
-  symptom: "the record's model is 'sonnet'"
   refs: ["testing.md#Setup steps"]
   input:
     setup: [J0, JP]
