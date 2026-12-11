@@ -2304,7 +2304,7 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
     The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
 Explanation: I ran the packs tests twice. T-507.7 ships a pack language table in a file named fr.yaml that says inside it that its language is de. Lint loaded the table and applied its rules, and reported no fault with it. The PRD says such a table is reported as a language-table finding and is not used, your answer to Q-87 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-507.7 printed `KnownFailure: T-507.7 known-failing E-177: symptom seen: no stdout line contains does not match the file name`. Root cause: `load` (prd-toolkit/scripts/prdlint/languages.py:84-89) builds the table from any file named `<code>.yaml` without comparing its `language` value to `<code>`. AC-507.3: "If the table file AC-506.1 finds holds a `language` value other than the code its file name gives (`<code>.yaml`), the lint command shall report `language-table` as AC-507.1 places it, with `language table <path>: language '<value>' does not match the file name`, and the table cannot be used (AC-506.3)."
-Resolution: -
+Resolution: T-507.7 [integration], PRD 28.1.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
