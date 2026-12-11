@@ -2406,6 +2406,7 @@ Recurrence of: -
 ### E-184 The tester guard blocks a prd-tester suite agent's Read of its own background run's `tasks/<id>.output` file again under 0.8.35, after the E-127 fix
 Detected: 2026-12-11, prd-tester suite report, --fixes E-168 to E-178 build (packs)
 Classification: environment
+Confirmed: 2026-12-11, "Confirm the class (form)"
 Touches: FR-331
 Evidence: prd-tester suite report, Mode: suite, --fixes E-168 to E-178 build (packs), prd-toolkit 0.8.35 installed (path's user and project parts redacted):
     QUESTIONS
