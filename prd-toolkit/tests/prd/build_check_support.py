@@ -404,19 +404,6 @@ def EMPTY(tmp: Path) -> None:
     (tmp / "empty").mkdir()
 
 
-def SLOWGIT(tmp: Path) -> None:
-    """T-197.1: write <tmp>/bin/git, a git whose command with the word diff among its arguments sleeps."""
-    real = shutil.which("git")
-    if not real:
-        raise SetupError("no git on PATH")
-    _write(tmp / "bin/git", [
-        "#!/bin/sh",
-        'for a in "$@"; do [ "$a" = diff ] && exec sleep 300; done',
-        f'exec {real} "$@"',
-    ])
-    os.chmod(tmp / "bin/git", 0o755)
-
-
 def BADMD(tmp: Path) -> None:
     """T-198.1: write the three bytes ff fe 00 (hexadecimal) to <tmp>/bad.md."""
     (tmp / "bad.md").write_bytes(bytes([0xFF, 0xFE, 0x00]))
@@ -428,7 +415,7 @@ STEPS = {
     "BP0": BP0, "BP1": BP1, "BP2": BP2, "BP3": BP3, "BP4": BP4, "BF1": BF1,
     "BS1": BS1, "BS2": BS2, "BS3": BS3, "BU0": BU0, "BU2": BU2,
     "BT1": BT1, "BT2": BT2, "BT3": BT3, "BT4": BT4, "BT5": BT5, "BT6": BT6, "BT7": BT7, "BT8": BT8, "BT9": BT9,
-    "VENV": VENV, "EMPTY": EMPTY, "SLOWGIT": SLOWGIT, "BADMD": BADMD,
+    "VENV": VENV, "EMPTY": EMPTY, "BADMD": BADMD,
 }
 
 

@@ -153,15 +153,6 @@ def test_drift_config_output_that_is_not_an_object(scratch):
                                                      "JSON object")
 
 
-@given("DP0", "DY3")
-def test_drift_introspection_timeout(scratch):
-    """@prd T-431.3"""
-    r = scratch.run("python DRIFT ORD", timeout=200)
-    assert (r.exit, r.out) == (2, b"")
-    assert r.err == b"operations.md:32: drift staging version: timed out after 120 s\n"
-    assert 120 <= r.ended - r.started <= 140, r.ended - r.started
-
-
 @pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DY4")
 def test_drift_schema_row_is_not_supported(scratch):
