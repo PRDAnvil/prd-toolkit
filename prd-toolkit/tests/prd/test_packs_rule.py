@@ -55,10 +55,9 @@ def test_packs_manifest_not_utf8(case):
     check(case)
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-174")
 @pytest.mark.parametrize("case", ["T-500.9"], indirect=True)
 def test_packs_two_sources(case):
-    """@prd T-500.9 known-failing E-174"""
+    """@prd T-500.9"""
     check(case)
 
 

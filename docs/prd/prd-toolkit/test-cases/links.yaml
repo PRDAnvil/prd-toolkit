@@ -208,25 +208,6 @@ T-433.2:
     errors: []
     leaks: none
 
-T-433.3:
-  ac: AC-433.3
-  level: integration
-  target: "cli:prd_links"
-  environment: local
-  identity: none
-  preconditions: [status-next/base]
-  refs: ["testing.md#Setup steps"]
-  input:
-    setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
-    cwd: DOWN
-    runs: [{command: "LINKS check DASH", env: {PATH: "<tmp>/slow:<the runner's PATH>", PRD_LINKS_TIMEOUT: "soon"}}]
-    note: "the run takes about 60 seconds; the test waits up to 120"
-  expect:
-    output: {run_1: {exit: 3, stdout: "upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 60 s)\n"}}
-    effects: ["the run takes at least 55 seconds"]
-    errors: []
-    leaks: none
-
 T-433.4:
   ac: AC-433.4
   level: integration
@@ -253,8 +234,6 @@ T-433.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-145
-  symptom: "a stdout line contains `timed out after 0 s` or `timed out after -5 s`"
   input:
     setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
     cwd: DOWN
@@ -270,6 +249,24 @@ T-433.5:
     leaks: none
 
 T-433.6:
+  ac: AC-433.3
+  level: unit
+  target: code:prdlint.links._timeout
+  environment: local
+  identity: none
+  preconditions: []
+  refs: []
+  input:
+    call: "prdlint.links._timeout(), three times: with PRD_LINKS_TIMEOUT unset, set to the empty string, and set to `soon` (prd-toolkit/scripts on sys.path)"
+    note: "the limit is read, not waited out: T-433.2 runs a git call past a limit of 2 s and checks the kill and the `git clone timed out after 2 s` reason, so the limit _timeout() gives is the one the git calls get; values of 0 and below stay with T-433.5 (known-failing E-145)"
+  expect:
+    output:
+      each_call: "returns the number 60"
+    effects: []
+    errors: []
+    leaks: none
+
+T-433.7:
   ac: AC-433.2
   level: integration
   target: "cli:prd_links"
@@ -1621,8 +1618,6 @@ T-452.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-147
-  symptom: "a stderr line contains `this script wrote: line 1: status 'paused'`"
   input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: paused`"], cwd: DOWN, runs: ["LINKS changeset log REC x"]}
   expect:
     output: {run_1: {exit: 1, stdout: "", stderr: "refused: REC is not a record this script wrote: line 4: status 'paused' is outside the grammar\n"}}
@@ -2332,8 +2327,6 @@ T-460.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-141
-  symptom: "no stdout line contains `consumer '`"
   input: {setup: [LU, LD, LS, LL, "in UORD/links.md add after line 12 the lines `| dash | `../down` |` and `| Billing | `../b` |`"], cwd: UORD, runs: ["LINT UORD"]}
   expect:
     output: {run_1: {exit: 1, stdout_contains: ["links.md:13: links-format: consumer 'dash' appears twice", "links.md:14: links-format: consumer 'Billing' is not a PRD slug"]}}
@@ -2574,8 +2567,6 @@ T-463.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-142
-  symptom: "no stdout line contains `row orders is live in staging`"
   input:
     setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: done`", "line 8 of REC ends `| live in production | live in staging |` in place of `| verified | proposed |`", "line 9 of REC ends `| verified | verified |` in place of `| verified | proposed |`"]
     cwd: DASH

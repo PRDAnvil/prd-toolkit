@@ -1038,29 +1038,38 @@ T-196.1:
     errors: []
     leaks: none
 
-T-197.1:
+T-197.2:
   ac: AC-197.1
-  level: integration
-  target: "cli:prd_build_check"
+  level: unit
+  target: code:prdlint.buildcheck.TIMEOUT
   environment: local
   identity: none
-  preconditions: [status-next/base]
-  refs: ["testing.md#Setup steps"]
+  preconditions: []
+  refs: []
   input:
-    setup:
-    - TP0
-    - BD2
-    - "write <tmp>/bin/git with the three lines `#!/bin/sh`, `for a in \"$@\"; do [ \"$a\" = diff ] && exec sleep 300; done` and `exec <G> \"$@\"`, <G> the absolute path shutil.which(\"git\") gives before this step; set its mode to 0o755 (a git command with the word diff among its arguments, options before it or not, sleeps)"
-    cwd: "<tmp>"
-    runs:
-    - {env: {PATH: "<tmp>/bin:<the runner's PATH>"}, command: "python CHECK docs/prd/orders --diff base..HEAD"}
-    note: "every git command without the argument diff runs the real git; the run takes about 120 seconds"
+    call: "prdlint.buildcheck.TIMEOUT, the seconds any one git command or vendor run of the check may run (prd-toolkit/scripts on sys.path)"
+    note: "the limit is read, not waited out: T-197.3 runs a command past a shortened limit and checks the stop and its message"
   expect:
     output:
-      each_run:
-        exit: 2
-        stdout: ""
-        stderr_exact_lines: ["prd_build_check: git diff timed out after 120 s"]
+      return: "the number 120"
+    effects: []
+    errors: []
+    leaks: none
+
+T-197.3:
+  ac: AC-197.1
+  level: unit
+  target: code:prdlint.buildcheck._run
+  environment: local
+  identity: none
+  preconditions: []
+  refs: []
+  input:
+    call: "with prdlint.buildcheck.TIMEOUT set to 1 for the test and a directory first on PATH holding an executable `git` that sleeps 30 s (mode 0o755), first prdlint.buildcheck._run([\"git\", \"--no-pager\", \"diff\", \"base..HEAD\"]), then prdlint.buildcheck._run([\"sleep\", \"30\"], what=\"vendor\") (prd-toolkit/scripts on sys.path)"
+    note: "the stop and its message, under a 1 s limit: prd_build_check prints a ToolError as `prd_build_check: <message>` on stderr, prints nothing on stdout and exits 2, as the vendor-failure case of FR-192 shows (`prd_build_check: vendor at HEAD12: vendor broke`)"
+  expect:
+    output:
+      each_call: "raises prdlint.buildcheck.ToolError, the first with the message `git diff timed out after 1 s`, the second with `vendor timed out after 1 s`, each within 10 s of the call"
     effects: []
     errors: []
     leaks: none

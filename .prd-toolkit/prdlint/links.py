@@ -56,9 +56,10 @@ class GitMissing(Exception):
 
 def _timeout() -> float:
     try:
-        return float(os.environ.get("PRD_LINKS_TIMEOUT") or 60)
+        limit = float(os.environ.get("PRD_LINKS_TIMEOUT") or 60)
     except ValueError:
         return 60.0
+    return limit if limit > 0 else 60.0  # 0, a negative or nan is not a number above 0 (AC-433.3)
 
 
 def _git(cwd: Path, *args: str, input: bytes | None = None) -> subprocess.CompletedProcess:

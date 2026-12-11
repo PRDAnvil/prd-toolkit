@@ -616,8 +616,6 @@ T-495.10:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-171
-  symptom: "a stderr line contains `target-kinds: 1 maps to notes, not a contract type of this pack`"
   input:
     setup: [KP, KW]
     packs:
@@ -943,8 +941,6 @@ T-497.6:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-178
-  symptom: "a stderr line contains `pack z1: only the service pack may use validator built-in`"
   input:
     setup: [KP, KW]
     packs:
@@ -978,8 +974,6 @@ T-497.7:
   environment: local
   identity: none
   preconditions: []
-  known-failing: E-173
-  symptom: "a stdout line contains `service 1.0.0 (demo@example)`"
   input:
     setup: [KP, KW]
     packs:
@@ -1007,8 +1001,6 @@ T-497.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders, lint-cli/plugins_none]
-  known-failing: E-172
-  symptom: "a stderr line contains `pack service: pack.yaml: toolkit must be a version range`"
   input:
     setup: [K0, KV, KF]
     files:
@@ -1021,6 +1013,34 @@ T-497.8:
       exit: 0
       stderr_has: ["prd_lint: skipped <rtmp>/.prd-toolkit/packs/service: pack service cannot check toolkit >=0.8.0,<0.9: this toolkit's version '0.8.35-dev' (<rtmp>/.prd-toolkit/VERSION) is not X.Y.Z"]
       stdout_lacks: ["service 1.0.0"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-497.9:
+  ac: AC-497.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  input:
+    setup: [K0, KV, KF]
+    files:
+      .prd-toolkit/pack-sources.json: delete
+      .prd-toolkit/packs/service/pack.yaml: |
+        pack: service
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: Vendored, built-in.
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: built-in}]
+    env: {PRD_PLUGINS_FILE: "the absolute path of fixture lint-cli/plugins_none"}
+    command: python VLINT --list-packs
+    note: the vendored service pack declares a built-in validator, and no file records its source
+  expect:
+    output:
+      exit: 0
+      stdout_has: ["service 1.0.0 (source not recorded) — Vendored, built-in."]
     effects: []
     errors: []
     leaks: none
@@ -1197,8 +1217,6 @@ T-498.8:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-168
-  symptom: "a stdout line contains `(holds None)`"
   input:
     setup: [K0, KP, KW, E]
     packs:
@@ -1533,8 +1551,6 @@ T-500.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-174
-  symptom: "a stdout line contains `pack service 1.0.0 (demo@example) not found`"
   input:
     setup: [K0, KP, E]
     edits:
@@ -1956,8 +1972,6 @@ T-505.6:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-175
-  symptom: "a stdout line contains `platform-word: UJ-01 names 'Rep'`"
   input:
     setup: [K0, KP, KW, E]
     packs:
@@ -1986,8 +2000,6 @@ T-505.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-176
-  symptom: "a stdout line contains `api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`"
   input:
     setup: [K0, KP, KW, E]
     packs:
@@ -2260,8 +2272,6 @@ T-506.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-169
-  symptom: "a stdout line contains `vague-word: '' with no measurable number on the line`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
@@ -2291,8 +2301,6 @@ T-506.10:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-170
-  symptom: "no stdout line contains `import.md:10: ac-ears: AC-001.2`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:
@@ -2475,8 +2483,6 @@ T-507.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-177
-  symptom: "no stdout line contains `does not match the file name`"
   input:
     setup: [K0, KP, KW, KF, E]
     packs:

@@ -1,6 +1,4 @@
 """FR-378: stop when a grader call fails (test-cases/judge.yaml)."""
-import pytest
-
 from judge_support import KnownFailure, check, given, jscratch  # noqa: F401  (jscratch is a fixture)
 
 CMD = "python JUDGE docs/prd/orders T-001.9 out/guide.md"
@@ -68,10 +66,9 @@ def test_pack_grader_not_executable(jscratch):
     s.assert_no_record()
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("J0")
 def test_grader_timeout(jscratch):
-    """@prd T-378.5 known-failing E-130"""
+    """@prd T-378.5"""
     s = jscratch
     s.replies([{"sleep": 5}])
     r = s.run(CMD + " --runs 1", env={"PRD_JUDGE_TIMEOUT": "2"})
@@ -88,10 +85,9 @@ def test_grader_timeout(jscratch):
     s.assert_no_record()
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("J0", "JP")
 def test_pack_grader_exits_non_zero(jscratch):
-    """@prd T-378.6 known-failing E-128"""
+    """@prd T-378.6"""
     s = jscratch
     s.replies([{"exit": 1, "stderr": "\n  pack grader broke  \nsecond line\n"}])
     r = s.run(CMD + " --runs 3")

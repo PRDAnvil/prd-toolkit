@@ -46,8 +46,8 @@ Tests: T-375.1 [integration], T-375.2 [integration], T-375.3 [integration], T-37
 Traces: cli:prd_judge
 
 ### FR-376 Call the default grader
-Status: approved
-Source: prd-toolkit/scripts/prdlint/judge.py:111 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/judge.py:114 @a035b24d
 Flow: 1. the program is `PRD_JUDGE_CLAUDE`, else `claude` → 2. it must be on PATH → 3. each call runs in a new empty temporary folder, with the prompt on stdin → 4. the folder is removed
 Acceptance (EARS):
 - AC-376.1 When the area's pack has no `grader:` (FR-382), the judge command shall make each grader call by running the program that `PRD_JUDGE_CLAUDE` names, or `claude` when that variable is unset or empty. The arguments are `-p`, `--output-format`, `json`, `--json-schema`, SCHEMA, `--tools`, an empty argument, `--strict-mcp-config`, `--setting-sources`, an empty argument, `--disable-slash-commands` and `--no-session-persistence`, in that order. SCHEMA is the compact JSON text `{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"item":{"type":"string"},"pass":{"type":"boolean"},"quote":{"type":"string"}},"required":["item","pass","quote"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}`.
@@ -86,8 +86,8 @@ Tests: T-377.1 [integration], T-377.2 [integration], T-377.3 [integration], T-37
 Traces: cli:prd_judge
 
 ### FR-378 Stop when a grader call fails
-Status: approved
-Source: prd-toolkit/scripts/prdlint/judge.py:218 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/judge.py:228 @a035b24d
 Acceptance (EARS):
 - AC-378.1 If a grader call exits with a code other than 0, the judge command shall make no other call. It shall print nothing to stdout, print `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and a hint line to stderr, and exit 2. The hint line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun` for the default grader, and `prd_judge: hint: check the pack's grader: command` for a pack's `grader:` command. `<line>` is the first non-blank line of the call's stderr, with the white space around it removed.
 - AC-378.2 If that call's stderr has no non-blank line, the judge command shall take as `<line>` the first non-blank line of the `result` of the JSON object on the call's stdout, else the first non-blank line of its stdout. When neither yields a line, the message is `the grader exited <code>`.
@@ -153,8 +153,8 @@ Tests: T-382.1 [integration], T-382.2 [integration], T-382.3 [integration], T-38
 Traces: cli:prd_judge
 
 ### FR-383 Record every judged case
-Status: approved
-Source: prd-toolkit/scripts/prdlint/judge.py:321 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/judge.py:332 @a035b24d
 Acceptance (EARS):
 - AC-383.1 When every run is graded, the judge command shall write `<record dir>/<T-id>.json` for a pass and for a fail alike, creating the folder and its parents and replacing an existing file. The file is one JSON object, indented by two spaces, characters outside ASCII written as themselves, followed by a newline. Its keys, in this order:
   - `tid`

@@ -5,8 +5,6 @@ import subprocess
 import sys
 import time
 
-import pytest
-
 from links_support import (  # noqa: F401  (ws is the fixture)
     KnownFailure, Result, expect, git_binary, given, links_env, no_head_under, runner_path, ws,
 )
@@ -60,15 +58,6 @@ def test_timeout_kills_the_call(ws):
     assert no_head_under(ws.cache), f"a folder under {ws.cache} holds a file named HEAD"
 
 
-@given("LU", "LD", "LS", "LL", "LG", _url_row)
-def test_timeout_not_a_number(ws):
-    """@prd T-433.3"""
-    r = ws.run("LINKS check DASH", ws.down,
-               env={"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": "soon"}, timeout=120)
-    expect(ws, r, exit=3, stdout=TIMED_OUT.format(n="60"))
-    assert r.seconds >= 55, f"the run took {r.seconds:.1f} s"
-
-
 @given("LU", "LD", "LS", "LL", lambda w: (w.tmp / "nobin").mkdir())
 def test_git_cannot_run(ws):
     """@prd T-433.4"""
@@ -84,18 +73,15 @@ def _shows_e145(r):
     return [text for text in SYMPTOM_E145 if any(text in line for line in r.stdout.splitlines())]
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-145")
 @given("LU", "LD", "LS", "LL", "LG", _url_row)
 def test_timeout_zero_or_below(ws):
-    """@prd T-433.5 known-failing E-145"""
-    seen = []
+    """@prd T-433.5"""
     for value in ("0", "-5"):
         r = ws.run("LINKS check DASH", ws.down,
                    env={"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": value}, timeout=120)
         shown = _shows_e145(r)
         if shown:
-            seen.append(f"PRD_LINKS_TIMEOUT={value}: a stdout line contains `{shown[0]}`")
-            continue
+            raise KnownFailure(f"PRD_LINKS_TIMEOUT={value}: a stdout line contains `{shown[0]}`")
         expect(ws, r, exit=3, stdout=TIMED_OUT.format(n="60"))
         assert r.seconds >= 55, f"PRD_LINKS_TIMEOUT={value}: the run took {r.seconds:.1f} s"
     if seen:

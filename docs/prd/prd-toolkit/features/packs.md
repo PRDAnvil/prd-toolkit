@@ -62,8 +62,8 @@ Tests: T-494.1 [integration], T-494.2 [integration], T-494.3 [integration], T-49
 Traces: cli:prd_lint; cli:prd_pack; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-013; FR-056; FR-059
 
 ### FR-495 A pack manifest's value shapes
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:206 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:226 @b244f04e
 Acceptance (EARS):
 - AC-495.1 If `description` or `grader` is present and not a string, the manifest loader shall refuse the manifest
   with `pack <folder name>: pack.yaml: <key> must be a string`.
@@ -129,9 +129,9 @@ Tests: T-496.1 [integration], T-496.2 [integration], T-496.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-494
 
 ### FR-497 A pack's toolkit range, and the built-in validator
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:262 @06707c1e
-  prd-toolkit/scripts/prdlint/packs.py:142 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:284 @b244f04e
+  prd-toolkit/scripts/prdlint/packs.py:162 @b244f04e
   prd-toolkit/scripts/prdlint/packs.py:129 @06707c1e
 Acceptance (EARS):
 - AC-497.1 If `toolkit` is not a string of one or more comma-separated clauses, each an operator `>=`, `>`, `<=`,
@@ -145,7 +145,9 @@ Acceptance (EARS):
   when run from the plugin, the text of `.prd-toolkit/VERSION` with white space trimmed when run from a vendored
   copy, and `0.0.0` when that file cannot be read or holds no `version`.
 - AC-497.4 If a pack other than the toolkit's own `service` pack (the folder `service` of the toolkit's own packs
-  folder, loaded under the source `prd-toolkit`) declares a contract type whose `validator` is `built-in`,
+  folder, loaded under the source `prd-toolkit`, or the folder `service` of a vendored copy's `.prd-toolkit/packs/`
+  whose source `.prd-toolkit/pack-sources.json` does not record, AC-013.3) declares a contract type whose
+  `validator` is `built-in`,
   the manifest loader shall refuse the manifest, after the toolkit checks, with
   `pack <folder name>: only the toolkit's own service pack may use validator built-in`.
 - AC-497.5 If this toolkit's version (AC-497.3) is not of the form `X.Y.Z` (digits only), the manifest loader shall
@@ -154,13 +156,13 @@ Acceptance (EARS):
   `<version>` as read and `<file>` the absolute, resolved path of the `plugin.json` or `VERSION` file it was read
   from, and shall not report the pack's `toolkit` as malformed.
 Errors: -
-Edge cases: the built-in packs declare `>=0.8.0,<0.9`, and the toolkit stays below 0.9 while they do (CLAUDE.md, Versions) → AC-497.2; `==0.8` equals 0.8.0 → AC-497.2; `~=`, wildcards and a trailing comma are refused: that subset, not PEP 440, is the contract, the owner's answer to Q-89 (2026-12-08) → AC-497.1; a VERSION file or plugin.json that holds a version not of the form `X.Y.Z` is named as the fault, the owner's answer to E-172 (2026-12-08) → AC-497.5; a plugin's pack in a folder named `service` may not use `built-in`, the owner's answer to Q-88 (2026-12-08), and the refusal names the toolkit's own service pack, the owner's wording (2026-12-08) → AC-497.4
-Tests: T-497.1 [integration], T-497.2 [integration], T-497.3 [integration], T-497.4 [integration], T-497.5 [integration], T-497.6 [integration], T-497.7 [integration], T-497.8 [integration]  (test-cases/packs.yaml)
+Edge cases: the built-in packs declare `>=0.8.0,<0.9`, and the toolkit stays below 0.9 while they do (CLAUDE.md, Versions) → AC-497.2; `==0.8` equals 0.8.0 → AC-497.2; `~=`, wildcards and a trailing comma are refused: that subset, not PEP 440, is the contract, the owner's answer to Q-89 (2026-12-08) → AC-497.1; a VERSION file or plugin.json that holds a version not of the form `X.Y.Z` is named as the fault, the owner's answer to E-172 (2026-12-08) → AC-497.5; a plugin's pack in a folder named `service` may not use `built-in`, the owner's answer to Q-88 (2026-12-08), and the refusal names the toolkit's own service pack, the owner's wording (2026-12-08) → AC-497.4; a vendored `service` pack whose source `.prd-toolkit/pack-sources.json` does not record (`source not recorded`, AC-013.3) is the toolkit's own and may use `built-in`, the owner's answer to the E-173 build's question (2026-12-10) → AC-497.4
+Tests: T-497.1 [integration], T-497.2 [integration], T-497.3 [integration], T-497.4 [integration], T-497.5 [integration], T-497.6 [integration], T-497.7 [integration], T-497.8 [integration], T-497.9 [integration]  (test-cases/packs.yaml)
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); `.prd-toolkit/VERSION`; FR-494
 
 ### FR-498 Resolve a named pack where its source says
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:293 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:319 @b244f04e
 Acceptance (EARS):
 - AC-498.1 When a PRD names a pack with the source `prd-toolkit`, the pack resolver shall look for
   `<name>/pack.yaml` only in the toolkit's own packs folder (`prd-toolkit/packs/` beside the plugin's scripts, or
@@ -207,8 +209,8 @@ Tests: T-499.1 [integration], T-499.2 [integration], T-499.3 [integration], T-49
 Traces: cli:prd_lint; `.prd-toolkit/packs/`; FR-110
 
 ### FR-500 The pack-resolves rule
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/packs.py:12 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/packs.py:14 @b244f04e
 Acceptance (EARS):
 - AC-500.1 If section 1 of `prd.md` or a features file holds a profile line the PRD loader reads as malformed,
   repeated or misplaced, the lint command shall report `pack-resolves` at that line with the loader's message:
@@ -300,8 +302,8 @@ Tests: T-504.1 [integration]  (test-cases/packs.yaml)
 Traces: cli:prd_lint; FR-181; FR-182
 
 ### FR-505 Name a pack's platform words: platform-word
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/packs.py:41 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/packs.py:57 @b244f04e
 Acceptance (EARS):
 - AC-505.1 When an FR or NFR block that is not removed belongs to an area whose pack resolves with a non-empty
   `vocabulary`, the lint command shall report `platform-word`, severity `warn`, at the block's heading line for each
@@ -324,9 +326,9 @@ Tests: T-505.1 [integration], T-505.2 [integration], T-505.3 [integration], T-50
 Traces: cli:prd_lint; FR-501
 
 ### FR-506 Choose the PRD's language table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/languages.py:64 @06707c1e
-  prd-toolkit/scripts/prdlint/languages.py:117 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/languages.py:67 @b244f04e
+  prd-toolkit/scripts/prdlint/languages.py:122 @b244f04e
 Acceptance (EARS):
 - AC-506.1 When the PRD's language (its frontmatter `language:`, `en` when absent) fully matches `[a-z]{2,3}`, the
   lint command shall take as its language table the first file `<code>.yaml` found in the toolkit's own tables
@@ -351,8 +353,8 @@ Tests: T-506.1 [integration], T-506.2 [integration], T-506.3 [integration], T-50
 Traces: cli:prd_lint; FR-021; FR-028; FR-130; `references/languages/`
 
 ### FR-507 Report a language table that cannot be used
-Status: approved
-Source: prd-toolkit/scripts/prdlint/languages.py:98 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/languages.py:103 @b244f04e
 Acceptance (EARS):
 - AC-507.1 If the table file AC-506.1 finds cannot be used, the lint command shall report `language-table` at the
   frontmatter's `language:` line (AC-021.1's placement) with `language table <path>: <problem>`, `<path>` being the

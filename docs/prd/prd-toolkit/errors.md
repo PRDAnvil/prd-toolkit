@@ -1508,17 +1508,21 @@ Recurrence of: -
 
 ### E-118 A testing.md that is not UTF-8 blocks every call of the tester, reads of the PRD folders included
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:201 @e5de196c)
-Classification: unclassified
-Touches: FR-325, FR-326, FR-332
-Diagnosis: read from the code, not reproduced: `_load_prds` reads each testing.md with `read_text(encoding="utf-8")` and catches only OSError (lines 200 to 204). A missing file is recorded as `<name>/testing.md is missing`: its PRD folder stays readable (degraded mode), and the other PRD folders keep their roots, which the builder's test `test_one_broken_prd_leaves_the_others_roots_alone` pins. A testing.md that is not UTF-8 instead raises UnicodeDecodeError, a ValueError, which leaves `Context` and reaches the catch-all in `main` (line 639). Every call of the tester then exits 2 with `prd-tester guard error: UnicodeDecodeError: … (blocked)`, including a Read of its own PRD folder and calls under another PRD's valid roots. The 0.2 design (docs/superpowers/specs/2026-10-29-prd-toolkit-0.2-design.md, section 3, Failure) says: "A missing or unparsable `testing.md` blocks every tool except reads inside the PRD folder, so the tester can report the gap."
+Classification: code bug
+Confirmed: 2026-12-11, "confirm E-118 and E-119 as code bugs"
+Touches: FR-325
+Explanation: I ran the tester-guard tests twice. T-325.9 gives one PRD folder a testing.md that is not valid UTF-8 and then lets the tester read inside that folder and write under another PRD's test root. The guard blocked both calls with an internal decoding error. The PRD says such a testing.md is recorded as a problem, the same way a missing one is: that folder stays readable, and the other PRD folders keep their test roots. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 3b036e32, the integration harness on `tests/prd/test_tester_guard_fail_closed.py tests/prd/test_tester_guard_test_roots.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `12 passed, 2 xfailed`; with `--runxfail`, T-325.9 printed for both runs `exit 2` and stderr `prd-tester guard error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 2056: invalid start byte (blocked)`, where run_1 expects exit 0 and run_2 `prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is not UTF-8)`. Root cause: `_load_prds` (prd-toolkit/scripts/prd_tester_guard.py:202-205) reads testing.md with `read_text(encoding="utf-8")` and catches only OSError, so UnicodeDecodeError reaches the catch-all in `main` (prd_tester_guard.py:686-689). AC-325.6: "If a PRD folder's `testing.md` cannot be read as UTF-8, the guard shall record the problem `<name>/testing.md is not UTF-8`, as AC-325.3 records a missing one: that PRD folder stays a read root, and the other PRD folders keep their test roots and harness commands (AC-325.4)."
 Resolution: open, intended: A testing.md that cannot be read as UTF-8 is recorded as the problem `<name>/testing.md is not UTF-8`, as a missing one is recorded: its PRD folder stays readable, and the other PRD folders keep their test roots and harness commands.
 Recurrence of: -
 
 ### E-119 The raw-text test for prd-tester blocks a session that is not the tester
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:620 @e5de196c)
-Classification: unclassified
-Touches: FR-323, FR-332
-Diagnosis: read from the code, not reproduced: In two places `main` decides whether the input is the tester's by whether the raw stdin text holds `prd-tester` anywhere, not by its `agent_type`. The first is under a python3 older than 3.9 (lines 618 to 623), where the input is valid JSON and `agent_type` could be read. The second is for stdin that is not JSON (lines 627 to 632). An input from another session whose text mentions the word is then blocked with exit 2: a Read of `prd-toolkit/agents/prd-tester.md`, or a Bash command or path that holds it. The comment at line 619 says "an older python3 blocks the tester, never anyone else". The comment at lines 627 and 628 says "garbage never blocks the user's own session". The builder's unit test is named `test_an_interpreter_older_than_3_9_blocks_only_the_tester` (prd-toolkit/tests/test_guard.py).
+Classification: code bug
+Confirmed: 2026-12-11, "confirm E-118 and E-119 as code bugs"
+Touches: FR-332, FR-323
+Explanation: I ran the tester-guard tests twice. T-332.4 runs the guard under a Python older than 3.9 with a call from a session that is not the tester, whose text happens to mention prd-tester. The guard blocked it, saying python3 is older than 3.9, because under an old Python it only looks for the word anywhere in the input. The PRD says that under an old Python the guard still reads who is calling: it blocks only the tester, and lets any other session through whatever its text mentions. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 3b036e32, the integration harness on `tests/prd/test_tester_guard_fail_closed.py tests/prd/test_tester_guard_test_roots.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `12 passed, 2 xfailed`; with `--runxfail`, T-332.4 printed `run_1: exit 2, expected 0` with stderr `prd-tester guard error: python3 is older than 3.9 (blocked)`, where AC-332.3 expects nothing printed and exit 0. Root cause: `main` (prd-toolkit/scripts/prd_tester_guard.py:665-670) blocks under `sys.version_info < (3, 9)` whenever the raw stdin text holds `prd-tester`, before the input is parsed and its `agent_type` read. The non-JSON branch (prd_tester_guard.py:676-678) matches AC-323.3 and is not at fault. AC-332.3: "If the interpreter that runs the guard is older than Python 3.9, the guard shall read the input's `agent_type` as FR-323 does: for a tester's hook input it shall print the one stderr line `prd-tester guard error: python3 is older than 3.9 (blocked)` and exit 2, and for another session's input it shall print nothing and exit 0, whatever its text mentions."
 Resolution: open, intended: Under a python3 older than 3.9, the guard reads the input's agent_type as FR-323 does and blocks only a tester's call; another session's call passes, whatever its text mentions. A stdin that is not one JSON document is still blocked when its text holds prd-tester, since its agent type cannot be read.
 Recurrence of: -
 
@@ -1638,26 +1642,32 @@ Resolution: T-331.7 [integration], PRD 27.0.0, fixed in a1fd7c72
 
 ### E-128 A pack grader that exits non-zero gets the hint to sign in to Claude Code
 Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:226 @51d1cd73)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "confirm all three as code bugs"
 Touches: FR-378
-Diagnosis: read from the code, not reproduced: `grade_once` raises CannotJudge with the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun` for every grader that exits non-zero (judge.py:225-226), a pack's `grader:` command included, which never runs Claude Code. Its sibling `_call` picks the hint by grader: a pack grader that is missing or not executable gets `check the pack's grader: command` (judge.py:203, :207-210).
-Resolution: open, intended: When a pack's `grader:` command exits with a code other than 0, the judge command prints `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and `prd_judge: hint: check the pack's grader: command` to stderr, and exits 2. The default grader keeps the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun`.
+Explanation: I ran the judge tests twice. T-378.6 grades a case with a pack's own grader command that fails with exit code 1. The judge stopped and named the failure, as it should, but its hint said to sign in to Claude Code, which a pack grader never uses. The PRD says a failing pack grader gets the hint to check the pack's grader command, and only the default grader gets the sign-in hint. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-378.6 printed `KnownFailure: E-128: stderr's last line is the sign-in hint; exit 2`, stderr `prd_judge: cannot judge T-001.9: the grader exited 1: pack grader broke` then `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun`. Root cause: `grade_once` (prd-toolkit/scripts/prdlint/judge.py:225-226) raises CannotJudge with the sign-in hint for every grader that exits non-zero; `_call` (judge.py:199-212) already tells a pack grader from the default one for its other failures. AC-378.1: "The hint line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun` for the default grader, and `prd_judge: hint: check the pack's grader: command` for a pack's `grader:` command."
+Resolution: T-378.6 [integration], PRD 28.0.0, fixed in 6e5e2afde9420debd787fa96a85b5a23cc020279
 Recurrence of: -
 
 ### E-129 The record names the --model value for a case a pack grader graded
 Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:319 @51d1cd73)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "confirm all three as code bugs"
 Touches: FR-376, FR-383
-Diagnosis: read from the code, not reproduced: with a pack grader, `judge` never passes `--model` to the grader (judge.py:304), yet it writes the `--model` value into the record's `model` (judge.py:319-320). The option's help calls it "the model of the default grader" (prd_judge.py:40), so a pack-graded record names a model that graded nothing.
-Resolution: open, intended: When a pack's `grader:` command grades the case, the record's `model` is null, whatever `--model` says; `--model` reaches only the default grader.
+Explanation: I ran the judge tests twice. T-383.7 grades a case with a pack's own grader and passes --model sonnet. The case passed, and its record named the model as sonnet, although the pack grader never received that option and no such model graded anything. The PRD says the record names no model whenever a pack grader graded the case, whatever --model says. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-383.7 printed `KnownFailure: E-129: the record's model is 'sonnet'; exit 0; stdout 'pass T-001.9 median 1 threshold 1'`, where AC-383.1 expects `model` null. Root cause: `judge` (prd-toolkit/scripts/prdlint/judge.py:319) passes the `--model` value to the Verdict whichever grader ran; only `default_argv` (judge.py:307, :110-116) uses it. AC-383.1: "`model`: the `--model` value when the default grader graded the case; null when `--model` is not given, and null whenever a pack's `grader:` command graded the case, whatever `--model` says"; AC-376.2: "the record of a case a pack grader graded names no model (AC-383.1)".
+Resolution: T-383.7 [integration], PRD 28.0.0, fixed in 6e5e2afde9420debd787fa96a85b5a23cc020279
 Recurrence of: -
 
 ### E-130 The grader timeout is fixed at 600 seconds and cannot be set
 Detected: 2026-12-05, confirmation of Q-75 (FR-378)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "confirm all three as code bugs"
 Touches: FR-378
-Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
-Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
+Explanation: I ran the judge tests twice. T-378.5 sets PRD_JUDGE_TIMEOUT to a short limit and gives the judge a grader that answers slowly. The judge ignored the setting: it waited for each answer (11.8 seconds in all, two calls) and stopped on two bad answers, never on the time limit. The PRD says the grader timeout comes from PRD_JUDGE_TIMEOUT, 600 seconds when it is unset or not a whole number of at least 1, and the timeout message names the seconds used; that is your answer to Q-75. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-378.5 printed `KnownFailure: E-130: ran 11.8 s, CALLS holds 2 entries; exit 2`, stderr `prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: not JSON: ''`, where AC-378.4 expects `the grader did not answer in <seconds> s`. Root cause: the timeout is the constant `TIMEOUT = 600` (prd-toolkit/scripts/prdlint/judge.py:37), used by `_call` (judge.py:206, :212); nothing reads `PRD_JUDGE_TIMEOUT`. AC-378.5: "The judge command shall take the grader timeout, in seconds, from the setting `PRD_JUDGE_TIMEOUT`, and shall use 600 when the setting is unset, empty, or not a whole number of at least 1."
+Resolution: T-378.5 [integration], PRD 28.0.0, fixed in 6e5e2afde9420debd787fa96a85b5a23cc020279
 Recurrence of: -
 
 ### E-131 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
@@ -1691,7 +1701,8 @@ Recurrence of: -
 
 ### E-132 prd error replay cannot prove an entry renumbered after its fix: it picks the fix commit, whose test is still marked, as the proof
 Detected: 2026-12-06, prd error replay docs/prd/prd-toolkit E-131, after the merge of main
-Classification: unclassified
+Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, record E-132 and start E-182"
 Touches: FR-076
 Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had taken E-124). Its loop's commits cite Refs: E-124 and its test tagged T-341.4 known-failing E-124.
     .prd-toolkit/prd error replay docs/prd/prd-toolkit E-131
@@ -1703,7 +1714,8 @@ Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had
     170:@pytest.mark.xfail(strict=True, raises=KnownFailure)
     173:    """@prd T-341.4 known-failing E-124"""
   The un-marking commit 3c3c2635 and the case corrections cite E-124, not E-131. Before the merge, the replay as E-124 held.
-Diagnosis: -
+Explanation: I replayed the help-catalogue fix that was recorded as E-124 and renumbered E-131 when its branch merged main. The replay said the fix is not proven: the test fails on the fix commit. That is because the replay picks as proof the first commit whose test is no longer marked as failing for this entry, and it looks for the mark under the entry's current number, E-131. The test was marked under its old number, E-124, so the fix commit itself, still marked, counts as unmarked and becomes the proof, and a test still expected to fail there fails. The code does exactly what the PRD's definition says, so this is not a code bug. The definition is what is wrong for an entry renumbered after its fix, as E-099 and E-112 were for other cases, which makes it an invalid requirement rather than a spec gap. Do you want the replay to recognise an entry's earlier number (the one its commits and test marks used), so a renumbered entry can still be proven? Or do you accept that a renumbered entry cannot be replayed? The first makes it an invalid requirement, fixed in the PRD and then the code; the second makes it not a defect.
+Diagnosis: Reproduced at 3b036e32: `.prd-toolkit/prd error replay docs/prd/prd-toolkit E-131` printed `E-131: T-341.4 passes on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c^; ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c did not turn it green` and `E-131: T-341.4 fails on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c: prd-toolkit/tests/prd/test_site_docs_coverage.py`, exit 1, where AC-076.2 expects `E-131: T-341.4 fails on <sha>^ and passes on <sha>`. Root cause: the area's definition, which `_proof_commit` (prd-toolkit/scripts/prdlint/errorreplay.py:311-343) follows: "A commit is **un-marked** when its tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id." The entry's E-id is now E-131; the fix commit ee682a2e tags `@prd T-341.4 known-failing E-124`, so it counts as un-marked, becomes the proof commit, and its strict expected failure fails on both trees. The case-correction rule reads `Refs:` for the current E-id too, and the commits cite E-124. prd error check already detects a renumbering (`errors.md: <E-id>: renumbered to <E-id2>`, FR-349). Related: E-099 and E-112, other proof-commit choices resolved as invalid requirement.
 Resolution: -
 Recurrence of: -
 
@@ -1830,26 +1842,32 @@ Recurrence of: -
 
 ### E-141 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:66 @24731a57)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-460
-Diagnosis: read from the code, not reproduced: `links_format` checks each Upstreams row's name against the slug pattern and against the names seen before it, but for each Consumers row it checks only the Location (rules/links.py:66). prd-format.md (links.md) says an Upstream or a Consumer is the other PRD's `prd:` slug, unique within its table, so a Consumers row named `Billing`, or a second row `dash`, gets no finding.
-Resolution: open, intended: links-format reports a Consumers row whose name is not a PRD slug or repeats an earlier one, as it does for Upstreams rows.
+Explanation: I ran the links tests twice. T-460.8 lints a links.md whose Consumers table has a row whose name is not a PRD slug and a row that repeats an earlier name. Lint reported neither. The PRD says lint reports both on a Consumers row, as it already does on an Upstreams row. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-460.8 printed `KnownFailure: no stdout line contains consumer '`, where AC-460.3 expects `consumer '<name>' is not a PRD slug` and `consumer '<name>' appears twice`. Root cause: `links_format` (prd-toolkit/scripts/prdlint/rules/links.py:65-67) checks only the Location of each Consumers row; the slug and repeat checks run for Upstreams rows alone (links.py:50-54). AC-460.3: "Where the PRD has links.md, lint shall report at a Consumers row's line `consumer '<name>' is not a PRD slug`, `consumer '<name>' appears twice` (a name of an earlier Consumers row, not checked for a name that is not a slug) and the AC-434.2 location message without its cell, each when it applies."
+Resolution: T-460.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-463
-Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
-Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
+Explanation: I ran the links tests twice. T-463.8 lints a change-set record marked done whose row is live in staging while its target is live in production. Lint reported nothing, because it treats every live-in state as the same step and so sees the row as having reached its target. The PRD says that with Status done, lint reports every row whose State is not exactly its Target. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-463.8 printed `KnownFailure: no stdout line contains row orders is live in staging`. Root cause: with Status done, `change_sets` (prd-toolkit/scripts/prdlint/rules/links.py:213) reports a row only when `_rank(r.state) < _rank(r.target)`, and `_rank` (links.py:169-170) gives every `live in <env>` the same rank. AC-463.4: "While a record's Status is `done`, lint shall report `<CS-id>: Status done, but row <prd> is <state>, not its target <target>` at each row whose State and Target are both in the grammar and whose State is not exactly its Target."
+Resolution: T-463.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-143 The change-set module's docstring says each later command reads the record alone
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/changeset.py:5 @24731a57)
-Classification: unclassified
+Classification: not a defect
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-454
-Diagnosis: read from the code, not reproduced: the module docstring says each command after `new` reads the record alone (changeset.py:5), but `set` with a `state=` value reads each member's operations.md Environments from its working tree through the row's Location (changeset.py:320, line 334), as the 0.7 design spec's section 6 says and since commit 8b28449b.
-Resolution: open
+Explanation: I ran the links tests twice. The tests of changeset set that need each member's list of environments passed both times: set refused a state whose upstream was only live in an earlier environment, and one that named an environment the member does not list. That is what the PRD says set does, so the command behaves correctly. The entry is about the comment at the top of that module, which says every command after new reads the record alone; it is out of date, since set also reads each member's environments. The PRD is right and the code does what it says, so this is not a defect rather than a code bug: no behaviour is wrong and no test can fail on it. The stale comment stays until a build changes that module.
+Diagnosis: not a defect: run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py` printed `62 passed, 4 xfailed`, then with `--runxfail` `4 failed, 62 passed`, the four being T-433.5, T-452.3, T-460.8 and T-463.8; T-454.7 (`test_state_waits_for_later_environment`) and T-454.9 (`test_state_unknown_environment`), which pass only if `set` reads the member's operations.md Environments, passed both times. AC-454.5: "and `live in <e1>` for `live in <e2>` with `<e2>` at or after `<e1>` in the upstream's operations.md Environments"; AC-454.7: "If a `live in` comparison needs an environment the member's operations.md Environments lacks, the links command shall refuse with `<prd>'s operations.md Environments has no <env>`." The module docstring (prd-toolkit/scripts/prdlint/changeset.py:5) says each later command reads the record alone; that comment is stale, and no AC states it.
+Resolution: not a defect: changeset set reads each member's operations.md Environments, as AC-454.5 and AC-454.7 say ("in the upstream's operations.md Environments"; "the member's operations.md Environments lacks"), and T-454.7 and T-454.9 pass at 343c07b0; only the module docstring at changeset.py:5 is stale, and no AC states it
 Recurrence of: -
 
 ### E-144 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
@@ -1882,15 +1900,17 @@ Recurrence of: E-138
 
 ### E-145 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
 Detected: 2026-12-06, failing test T-433.5 (adoption suite of links)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-433
 Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ --tb=line -rfEX: 2 failed, 151 passed, 2 xfailed
     T-433.5: fail: with PRD_LINKS_TIMEOUT=0 stdout was
       upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 0 s)
     AC-433.3 expects ... git clone timed out after 60 s (a value that is not a number above 0 means 60)
-Diagnosis: -
-Resolution: -
+Explanation: I ran the links tests twice. T-433.5 runs links check with PRD_LINKS_TIMEOUT set to 0 and then to -5, against a git that hangs on clone. Each run gave up at once, reporting that git timed out after 0 s and after -5 s. The PRD says a value that is not a number above 0 means a limit of 60 seconds, your answer to Q-76 on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-433.5 printed `KnownFailure: PRD_LINKS_TIMEOUT=0: a stdout line contains timed out after 0 s; PRD_LINKS_TIMEOUT=-5: a stdout line contains timed out after -5 s`, where AC-433.3 expects `timed out after 60 s`. Root cause: `_timeout` (prd-toolkit/scripts/prdlint/links.py:56-60) returns `float(os.environ.get("PRD_LINKS_TIMEOUT") or 60)` for any number, 0 and negatives included; `_git` (links.py:76) passes it to `communicate` as the limit. AC-433.3: "Where `PRD_LINKS_TIMEOUT` is unset, empty, not a number or not a number above 0, the links command shall use a limit of 60 seconds."
+Resolution: T-433.5 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-146 With PRD_LINKS_TIMEOUT=0, links check sometimes does not end within 120 s when git clone hangs
@@ -1912,7 +1932,8 @@ Recurrence of: -
 
 ### E-147 A record's Status fault is refused as line 1, not the line it is on
 Detected: 2026-12-06, adoption dry run of links (T-452.3)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-452
 Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
@@ -1922,8 +1943,9 @@ Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the unco
     T-463.3 passed: lint reports the same fault at the line it is on:
       changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar
   The owner's answer in the links dry run (2026-12-06): the refusal should name line 4, the line the fault is on.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the links tests twice. T-452.3 changes line 4 of a change-set record to a Status outside the grammar, then runs a changeset command on it. The command refused the record, as it should, but said the fault is on line 1. The PRD says the refusal names the line the fault is on, line 4 here, your answer in the links dry run on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-452.3 printed `KnownFailure: E-147: a stderr line contains "this script wrote: line 1: status 'paused'"`, the line `refused: <tmp>/down/docs/prd/dash/changes/CS-001.md is not a record this script wrote: line 1: status 'paused' is outside the grammar`, where the fault is on line 4. Root cause: `load` (prd-toolkit/scripts/prdlint/changeset.py:261-265) appends its Started, Status and status-grammar faults at line 1, not at the Status line; the lint rule finds that line (rules/links.py:205). AC-452.3: "the links command shall refuse with `<record> is not a record this script wrote: line <n>: <the first fault>`, `<n>` being the line the fault is on, and leave it unchanged." FR-452 is `live (since 20.5.0)`; the AC was reworded at 1eab1e43 without moving the block back to approved.
+Resolution: T-452.3 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-148 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
@@ -2197,47 +2219,58 @@ Recurrence of: E-144
 
 ### E-168 A pack's not-found message prints Python's None for a version it cannot read
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:321 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-498
-Diagnosis: read from the code, not reproduced. When a toolkit or plugin folder holds a `pack.yaml` whose `version` does not read as a string (a YAML number such as 1.0, or no `version` key), `_peek_version` returns None. The not-found message then lists that place as `<folder>/ (holds None)`, putting Python's None into user text. The sibling branch for the vendored copy (packs.py:304) handles the same condition by writing `(no version)`. The two branches report one condition in two ways, and only one of them is meant for a reader.
-Resolution: open, intended: A place whose `pack.yaml` version does not read is listed as `(no version)`, as the vendored branch already does.
+Explanation: I ran the packs tests twice. T-498.8 asks lint for a pack whose only candidate folder holds a pack.yaml with no readable version. The not-found message listed that folder as "(holds None)", which is Python's word for no value, not text meant for a reader. The PRD says such a folder is listed as "(no version)", the wording you chose in answer to E-168 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-498.8 printed `KnownFailure: T-498.8 known-failing E-168: symptom seen: a stdout line contains (holds None)`, where AC-498.3 expects `<folder>/ (no version)`. Root cause: `_peek_version` (prd-toolkit/scripts/prdlint/packs.py:277) returns None for a version that is not a string, and `resolve` writes it unformatted as `(holds {have})` (packs.py:321); the vendored branch (packs.py:304) already writes `(no version)`. AC-498.3: "`<folder>/ (no version)` for one whose `pack.yaml` has no `version` that is a string (absent, null, a number, or a top level that is not a mapping)".
+Resolution: T-498.8 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-169 A language table with no vague words makes vague-word flag every AC that holds no digit
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:46 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-506
-Diagnosis: read from the code, not reproduced. `_build` defaults a missing `vague` key to an empty list (`data.get("vague") or []`). It joins the list into `words` and compiles `\b(<words>)\b`. With an empty list the pattern is `\b()\b`, which matches the empty string at any word boundary. So `vague-word` (structure.py:333) finds a match in every AC and NFR line with a word character and no digit, and reports `'' with no measurable number on the line`. The default of an empty list implies a table with no vague words. prd-format.md says vague-word rejects "a word of the vague list", and an empty list holds none. A pack's language table that leaves `vague` out would hit this.
-Resolution: open, intended: A language table with no vague words reports no vague-word finding.
+Explanation: I ran the packs tests twice. T-506.9 lints a PRD whose language table lists no vague words. Lint reported a vague-word finding on every AC without a number, naming an empty word. The PRD says a table with no vague words gives no vague-word finding at all, your answer to E-169 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-506.9 printed `KnownFailure: T-506.9 known-failing E-169: symptom seen: a stdout line contains vague-word: '' with no measurable number on the line`, where AC-506.5 expects no vague-word line. Root cause: `_build` (prd-toolkit/scripts/prdlint/languages.py:46 and :52) joins an absent or empty `vague` list into the pattern `\b()\b`, which matches the empty string at any word boundary, so `vague_word` (prd-toolkit/scripts/prdlint/rules/structure.py:334) matches every AC line. AC-506.5: "Where the table applied has no `vague` words (the key absent or its list empty), the lint command shall report no `vague-word` finding."
+Resolution: T-506.9 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-170 A language table with no EARS openers lets ac-ears accept any AC that starts with a word character
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:38 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-506
-Diagnosis: read from the code, not reproduced. `Table.opener()` builds `^(?:<openers joined by |>)\b`. A table with no `openers`, which `_build` allows by defaulting to an empty list, gives `^(?:)\b`. That pattern matches at the start of any text whose first character is a letter, digit or underscore. So `ac-ears` (ids.py:255) treats almost every AC as starting with an opener and never enforces the ubiquitous form. prd-format.md ("Language tables") says ac-ears accepts an AC "that starts with one of `openers` or matches `ubiquitous`". With no openers, no AC can start with one.
-Resolution: open, intended: With no openers, ac-ears accepts an AC only when it matches the table's ubiquitous pattern.
+Explanation: I ran the packs tests twice. T-506.10 lints a PRD whose language table lists no EARS openers, with an AC that does not match the table's plain (ubiquitous) form. Lint accepted it and reported nothing: with no openers, it treats any AC that starts with a letter as starting with an opener. The PRD says that with no openers, an AC passes only when it matches the ubiquitous form, and every other AC is reported, your answer to E-170 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-506.10 printed `KnownFailure: T-506.10 known-failing E-170: symptom seen: no stdout line contains import.md:10: ac-ears: AC-001.2`, the line AC-506.6 expects. Root cause: `Table.opener` (prd-toolkit/scripts/prdlint/languages.py:38) joins an empty `openers` list into `^(?:)\b`, which matches any text that starts with a word character, so the ac-ears check (prd-toolkit/scripts/prdlint/rules/ids.py:254) takes nearly every AC as opened. AC-506.6: "Where the table applied has no `openers` (the key absent or its list empty), the lint command shall accept for `ac-ears` an AC only when it matches the table's `ubiquitous` pattern, and report every other live AC as `ac-ears` at its line."
+Resolution: T-506.10 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-171 A target-kinds entry whose kind is not a string is refused as naming no contract type
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:231 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-495
-Diagnosis: read from the code, not reproduced. One condition at packs.py:231 refuses an entry whose kind is not a string or whose value is not a declared type: `not isinstance(kind, str) or ctype not in types`. Both cases get one message: `target-kinds: <kind> maps to <value>, not a contract type of this pack`. For `target-kinds: {1: notes}` with `notes` declared, the message says `notes` is not a contract type of the pack when it is. The fault, a kind that is not a string, goes unnamed. Every other refusal of the loader names the fault it found.
-Resolution: open, intended: A target-kinds kind that is not a string is refused as `target-kinds: <kind> must be a string`.
+Explanation: I ran the packs tests twice. T-495.10 loads a pack whose target-kinds maps the number 1 to a contract type the pack does declare. The refusal said that type is not a contract type of this pack, which is false, and it never named the real fault, a kind that is not text. The PRD says the refusal names the kind and says it must be a string, your answer to E-171 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-495.10 printed `KnownFailure: T-495.10 known-failing E-171: symptom seen: a stderr line contains target-kinds: 1 maps to notes, not a contract type of this pack`. Root cause: one condition in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:231) refuses both a kind that is not a string and a value that is not a declared type, with the second message only (packs.py:232). AC-495.10: "If a `target-kinds` entry's kind is not a string, the manifest loader shall refuse the manifest with `pack <folder name>: pack.yaml: target-kinds: <kind> must be a string`, the entries taken in the file's order and the first faulty one, by AC-495.7 or by this AC, named."
+Resolution: T-495.10 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-172 A toolkit version that is not X.Y.Z is reported as a fault in every pack's toolkit range
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/packs.py:263 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-497
-Diagnosis: read from the code, not reproduced. `in_range` raises ValueError for both a malformed version and a malformed range (packs.py:144 and 151). `load_manifest` catches either one as `fits = None` (packs.py:265). It then refuses the pack with `toolkit must be a version range such as >=0.8.0,<0.9: …`. So a `.prd-toolkit/VERSION` or `plugin.json` version that is not X.Y.Z (such as `0.8.35-dev`) makes every pack, well-formed ranges included, report that its own `toolkit` key is malformed. The message names the wrong file. The docstring of `toolkit_version` gives `0.0.0` as the fallback only for a version that does not read, not for one that reads malformed.
-Resolution: open, intended: When this toolkit's own version is not X.Y.Z, the refusal names that version and its file, not the pack's toolkit range.
+Explanation: I ran the packs tests twice. T-497.8 gives the toolkit a version that is not three plain numbers and loads a pack whose toolkit range is well formed. The refusal blamed the pack, saying its toolkit range is malformed, and never named the toolkit's own version or the file it came from. The PRD says the refusal names this toolkit's version and its file, and does not call the pack's range malformed, your answer to E-172 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.8 printed `KnownFailure: T-497.8 known-failing E-172: symptom seen: a stderr line contains pack service: pack.yaml: toolkit must be a version range`. Root cause: `in_range` raises ValueError for a malformed version (prd-toolkit/scripts/prdlint/packs.py:144) as for a malformed range (packs.py:151), and `load_manifest` catches both as `fits = None` (packs.py:265-266) and reports the pack's `toolkit` (packs.py:268). AC-497.5: "If this toolkit's version (AC-497.3) is not of the form `X.Y.Z` (digits only), the manifest loader shall refuse a manifest whose `toolkit` is well formed with `pack <folder name> cannot check toolkit <toolkit>: this toolkit's version '<version>' (<file>) is not X.Y.Z`, ..., and shall not report the pack's `toolkit` as malformed."
+Resolution: T-497.8 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-173 A plugin's pack in a folder named service may use the built-in validator
 Detected: 2026-12-08, failing test T-497.7 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-497
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2245,13 +2278,15 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         service 1.0.0 (demo@example)
       AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/service: pack service: only the service pack may use validator built-in
     The owner's answer to Q-88 (2026-12-08): only the toolkit's own service pack (source prd-toolkit) may use the built-in validator.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the packs tests twice. T-497.7 installs a plugin whose pack sits in a folder named service and uses the built-in validator. Lint loaded it and listed it with no refusal, because the code only checks the folder name, not where the pack came from. The PRD says only the toolkit's own service pack may use the built-in validator, your answer to Q-88 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.7 printed `KnownFailure: T-497.7 known-failing E-173: symptom seen: a stdout line contains service 1.0.0 (demo@example)`, where AC-497.4 expects the pack refused. Root cause: `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:272) tests only `name != "service"`, the folder name, and never the source, so a pack in any folder named service passes. AC-497.4: "If a pack other than the toolkit's own `service` pack (the folder `service` of the toolkit's own packs folder, loaded under the source `prd-toolkit`) declares a contract type whose `validator` is `built-in`, the manifest loader shall refuse the manifest, after the toolkit checks".
+Resolution: T-497.7 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-174 One pack named at one version from two sources gets no pack-resolves finding
 Detected: 2026-12-08, failing test T-500.9 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-500
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2259,13 +2294,15 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/features/import.md:3: pack-resolves: pack service 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/service/
       AC-500.5 expects: docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack
     The owner's answer to Q-90 (2026-12-08): one pack name at one version from two sources is reported.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the packs tests twice. T-500.9 names the pack service at version 1.0.0 twice: from the toolkit in section 1, and from a plugin in an area's Target line. Lint tried to resolve each from its own source and reported the plugin copy as not found. It never said the one pack was named from two sources. The PRD says lint reports one pack named from two sources once, and resolves only the first source, your answer to Q-90 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-500.9 printed `KnownFailure: T-500.9 known-failing E-174: symptom seen: a stdout line contains pack service 1.0.0 (demo@example) not found`, where AC-500.5 expects `pack service named from prd-toolkit and demo@example; one source per pack`. Root cause: `pack_resolves` (prd-toolkit/scripts/prdlint/rules/packs.py:19-30) groups the named refs by name and version only; it never compares their sources, so each ref resolves from its own source. AC-500.5: "If one pack name is named at one version from more than one source, the lint command shall report `pack-resolves` once, at the first naming line whose source differs from the first one named, with `pack <name> named from <sources>; one source per pack`, ...; and shall not resolve the entries from a source other than the first."
+Resolution: T-500.9 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-175 platform-word warns on a user journey's title
 Detected: 2026-12-08, failing test T-505.6 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-505
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2273,13 +2310,15 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/features/api.md:3: warn: platform-word: UJ-01 names 'Rep', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
       AC-505.6 expects no platform-word finding for a UJ block's title.
     The owner's answer to Q-85 (2026-12-08): check FR and NFR titles only.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the packs tests twice. T-505.6 gives a pack the vocabulary word Rep and a user journey whose title uses it. Lint reported a platform-word finding on the journey's title. The PRD says lint reports no platform-word finding for a user journey's title (only requirement titles and ACs are checked), your answer to Q-85 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-505.6 printed `KnownFailure: T-505.6 known-failing E-175: symptom seen: a stdout line contains platform-word: UJ-01 names 'Rep'`. Root cause: `platform_word` (prd-toolkit/scripts/prdlint/rules/packs.py:48) adds every live block's title to the items it checks, UJ blocks included. AC-505.6: "The lint command shall report no `platform-word` finding for a UJ block's title."
+Resolution: T-505.6 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-176 platform-word warns on a vocabulary word inside a code span
 Detected: 2026-12-08, failing test T-505.7 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-505
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2287,13 +2326,15 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
       AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-505.7 expects no finding there.
     The owner's answer to Q-86 (2026-12-08): a word inside backticks does not warn.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the packs tests twice. T-505.7 gives a pack the vocabulary word getOrder and an AC that uses it only inside backticks, as the name of a contract operation. Lint reported a platform-word finding on that AC. The PRD says a word inside a code span is not checked, since it already names a contract item, your answer to Q-86 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-505.7 printed `KnownFailure: T-505.7 known-failing E-176: symptom seen: a stdout line contains api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`, where AC-002.1 names it only in the code span `op:getOrder`. Root cause: `platform_word` (prd-toolkit/scripts/prdlint/rules/packs.py:52) searches the whole title or AC text, code spans included. AC-505.7: "The lint command shall not find a vocabulary entry inside a code span of a title or an AC, a code span being the text from a backtick to the next backtick."
+Resolution: T-505.7 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-177 A language table whose language key differs from its file name loads and applies
 Detected: 2026-12-08, failing test T-507.7 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-507
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2301,13 +2342,15 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/prd.md:8: language-table: language table <tmp>/plug/prd-packs/leaf/languages/fr.yaml: language 'de' does not match the file name
       and held 8 ac-ears lines from that table, where AC-507.3 and AC-506.3 expect none.
     The owner's answer to Q-87 (2026-12-08): report a mismatch as language-table.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the packs tests twice. T-507.7 ships a pack language table in a file named fr.yaml that says inside it that its language is de. Lint loaded the table and applied its rules, and reported no fault with it. The PRD says such a table is reported as a language-table finding and is not used, your answer to Q-87 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-507.7 printed `KnownFailure: T-507.7 known-failing E-177: symptom seen: no stdout line contains does not match the file name`. Root cause: `load` (prd-toolkit/scripts/prdlint/languages.py:84-89) builds the table from any file named `<code>.yaml` without comparing its `language` value to `<code>`. AC-507.3: "If the table file AC-506.1 finds holds a `language` value other than the code its file name gives (`<code>.yaml`), the lint command shall report `language-table` as AC-507.1 places it, with `language table <path>: language '<value>' does not match the file name`, and the table cannot be used (AC-506.3)."
+Resolution: T-507.7 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-178 The built-in validator refusal says the service pack, not the toolkit's own service pack
 Detected: 2026-12-09, failing test T-497.6 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-497
 Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the uncommitted packs tests):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_ -rA: 1 failed, 74 passed, 10 xfailed
@@ -2315,8 +2358,9 @@ Evidence: prd-tester suite of the packs area (round 3, at 01c0d086 plus the unco
         prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the service pack may use validator built-in
       AC-497.4 expects: prd_lint: skipped <tmp>/plug/prd-packs/z1: pack z1: only the toolkit's own service pack may use validator built-in
     The owner's wording for AC-497.4 (2026-12-08): the refusal names the toolkit's own service pack.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the packs tests twice. T-497.6 loads a plugin pack that uses the built-in validator. It was refused, as it should be, but the message said only the service pack may use it. The PRD gives the wording as only the toolkit's own service pack, so a reader knows a plugin's pack named service does not count; that is your wording of 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-497.6 printed `KnownFailure: T-497.6 known-failing E-178: symptom seen: a stderr line contains pack z1: only the service pack may use validator built-in`. Root cause: the refusal text in `load_manifest` (prd-toolkit/scripts/prdlint/packs.py:273) predates the AC's wording. AC-497.4: "the manifest loader shall refuse the manifest, after the toolkit checks, with `pack <folder name>: only the toolkit's own service pack may use validator built-in`." The same condition (packs.py:272) is E-173's.
+Resolution: T-497.6 [integration], PRD 30.0.0, fixed in c8d5a335
 Recurrence of: -
 
 ### E-179 site_docs.py --check reports no help-catalogue entry for the prd_lint packs contract items
@@ -2369,8 +2413,7 @@ Recurrence of: E-179
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
 Classification: unclassified
 Touches: FR-076
-URL: https://github.com/Incise-App/incise/pull/148
-Evidence: Incise (Incise-App/incise), E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
+Evidence: Incise, E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
   Commits on the proof path, oldest first:
     008395d fix(formatter): the fix (resolve --commit 008395d)
     2eafac1 test(formatter): T-055.1, T-055.3 from the PRD (T-055.3 un-marked; the write round also rewrote T-055.1 to compare a Set<String> as an ordered list, a misread)
@@ -2393,7 +2436,7 @@ Recurrence of: -
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
 Classification: unclassified
 Touches: FR-335, FR-353
-Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
+Evidence: Incise, prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
   Incise testing.md Levels row: | integration | `scripts/test.sh integration` | local | build | `scripts/test.sh integration` | name |
   (the One test argument column says `name`: the run takes a test class name, not a path)
   The tester ran: scripts/test.sh integration CLIFormatterPRDTests
@@ -2404,3 +2447,17 @@ Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester su
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-184 The tester guard blocks a prd-tester suite agent's Read of its own background run's `tasks/<id>.output` file again under 0.8.35, after the E-127 fix
+Detected: 2026-12-11, prd-tester suite report, --fixes E-168 to E-178 build (packs)
+Classification: environment
+Confirmed: 2026-12-11, "Confirm the class (form)"
+Touches: FR-331
+Evidence: prd-tester suite report, Mode: suite, --fixes E-168 to E-178 build (packs), prd-toolkit 0.8.35 installed (path's user and project parts redacted):
+    QUESTIONS
+    - The guard blocked my Read of the background run's output file, `/private/tmp/claude-<uid>/<project>/<session>/tasks/<id>.output`. Its allowed reads are the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, and this session's tasks folder is outside all of them, although rule 7 says the guard allows an `<id>.output` file there. The background run exited 0, but I could not see which test did what. I waited for it to end, then ran the same Levels command in the foreground with a 600000 ms timeout. Either the guard or rule 7 needs a fix.
+  Session scratchpad of the same session: /private/tmp/claude-<uid>/s/<n>/scratchpad (a sibling of the <project> folder, not its parent), the layout E-127 fixed.
+Explanation: I ran the tester guard on its own, in a throwaway copy of the repository, with the exact request the tester made: a read of its own background test run's output, in this session's real folder layout and with this session's own id. The guard installed on this machine, prd-toolkit 0.8.35, refused it with the same message the tester saw. The guard on main, given the same request, allowed it. The PRD has said since version 27.0.0 that the tester may read its own background output wherever Claude Code keeps it, matched by the session's id (the E-127 fix). That fix reached main two days after 0.8.35 was released, and no release since carries it. So the PRD and the code on main agree, and the only thing wrong is that this machine runs an older release. That makes it an environment problem, not a code bug, because there is nothing left to fix in the code, and not an invalid requirement, because the PRD already says the right thing. It closes once a release that carries the E-127 fix is installed: the next plugin version bump (0.8.36), which this branch and the packs branch both need under practice P-05.
+Diagnosis: Reproduced against the guard alone, in a scratch clone of f1777964 (main 92301683 plus this entry). A hook input for `prd-toolkit:prd-tester`, Read of `/private/tmp/claude-<uid>/<project>/<session id>/tasks/bdnps9f02.output`, its `session_id` `<session id>` and `scratchpad_dir` `/private/tmp/claude-<uid>/s/<n>/scratchpad` (the layout E-127 names). Run 1, the installed guard: `python3 ~/.claude/plugins/cache/prdanvil/prd-toolkit/0.8.35/scripts/prd_tester_guard.py` exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; AC-331.3 expects exit 0. Run 2, main's guard: `python3 prd-toolkit/scripts/prd_tester_guard.py` with the same input exits 0, as AC-331.3 says. AC-331.3: "Where a tester's hook input has a `session_id` that matches `^[A-Za-z0-9][A-Za-z0-9_-]*$`, whether or not it names a scratchpad, the guard shall allow a Read when three things hold." Root cause: the 0.8.35 guard's `can_read_task_output` returns False whenever `self.scratch` is set and the scratchpad has no sibling `tasks` (the pre-E-127 AC-331.4); E-127's fix a1fd7c72 (2026-12-09, PRD 27.0.0) is on main but not in 0.8.35 (release merge 06707c1e, 2026-12-07; `git merge-base --is-ancestor a1fd7c72 06707c1e` exits 1), and `prd-toolkit/.claude-plugin/plugin.json` on main still says 0.8.35, so no installed plugin has it. Same symptom and Touches as resolved E-127, whose fix holds on main.
+Resolution: -, PRD 29.0.0, CI run https://github.com/PRDAnvil/prd-toolkit/actions/runs/48817971703
+Recurrence of: E-127

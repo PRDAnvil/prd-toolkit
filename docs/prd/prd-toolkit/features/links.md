@@ -28,8 +28,8 @@ Traces: cli:prd_links
 
 ### FR-433 Bound every git call and keep it from prompting
 Status: verified
-Source: prd-toolkit/scripts/prdlint/links.py:64 @cacec3ef
-  prd-toolkit/scripts/prdlint/links.py:57 @cacec3ef
+Source: prd-toolkit/scripts/prdlint/links.py:64 @f5edc52a
+  prd-toolkit/scripts/prdlint/links.py:56 @24731a57
 Acceptance (EARS):
 - AC-433.1 The links command shall run every git call with `GIT_TERMINAL_PROMPT=0` and `GIT_OPTIONAL_LOCKS=0`, and
   with `GIT_SSH_COMMAND=ssh -o BatchMode=yes` unless the caller's environment sets `GIT_SSH_COMMAND`, whose value it
@@ -43,7 +43,7 @@ Acceptance (EARS):
   and exit 2.
 Errors: -
 Edge cases: a value of 0 or below means 60, the owner's answer to Q-76 (2026-12-06) → AC-433.3
-Tests: T-433.1 [integration], T-433.2 [integration], T-433.3 [integration], T-433.4 [integration], T-433.5 [integration], T-433.6 [integration]  (test-cases/links.yaml)
+Tests: T-433.1 [integration], T-433.2 [integration], T-433.4 [integration], T-433.5 [integration], T-433.6 [unit], T-433.7 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links; PRD_LINKS_TIMEOUT (contracts/config.yaml)
 
 ### FR-434 Read a Location cell
@@ -397,9 +397,9 @@ Tests: T-451.1 [integration], T-451.2 [integration], T-451.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-452 Load a record before changing it, and write it whole
-Status: live (since 20.5.0)
+Status: verified
 Source: prd-toolkit/scripts/prdlint/changeset.py:252 @24731a57
-  prd-toolkit/scripts/prdlint/changeset.py:297 @24731a57
+  prd-toolkit/scripts/prdlint/changeset.py:305 @f5edc52a
 Acceptance (EARS):
 - AC-452.1 If a record argument is not a file named `CS-nnn.md` in a folder named `changes`, the links command
   shall print `prd_links: <record>: a record is <PRD>/changes/CS-nnn.md` on stderr and exit 2.
@@ -412,7 +412,7 @@ Acceptance (EARS):
 - AC-452.5 When a record command succeeds, the links command shall write the record whole through a temporary file
   beside it moved into place, keeping the file's mode, and print the record's path as given.
 Errors: -
-Edge cases: the record text layout → AC-450.5; a Status fault is refused as line 1, not the line it is on, an open error (E-147) → AC-452.3
+Edge cases: the record text layout → AC-450.5; a Status fault is refused on the line it is on, not as line 1 (E-147, fixed) → AC-452.3
 Tests: T-452.1 [integration], T-452.2 [integration], T-452.3 [integration], T-452.4 [integration], T-452.5 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
@@ -548,7 +548,7 @@ Tests: T-459.1 [integration], T-459.2 [integration], T-459.3 [integration]  (tes
 Traces: cli:prd_links; cli:prd_lint
 
 ### FR-460 The links-format lint rule
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/rules/links.py:33 @24731a57
 Acceptance (EARS):
 - AC-460.1 Where the PRD has links.md, lint shall report `links.md: missing heading "<h>"` at line 0 for each of `# Links`,
@@ -603,8 +603,8 @@ Tests: T-462.1 [integration], T-462.2 [integration], T-462.3 [integration], T-46
 Traces: cli:prd_lint
 
 ### FR-463 The change-sets lint rule
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/links.py:174 @24731a57
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/links.py:176 @f5edc52a
 Acceptance (EARS):
 - AC-463.1 Where the PRD has links.md, lint shall report, rule `change-sets`, each fault the record parser finds,
   and `<CS-id>: no Started: line`, `<CS-id>: no Status: line`, `<CS-id>: Status: appears twice` (at the second) and
