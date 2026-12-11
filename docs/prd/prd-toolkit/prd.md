@@ -516,14 +516,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-373 | Print a judged case's verdict | live | features/judge.md | 20.2.0 |
 | FR-374 | Score each run with the quote check | live | features/judge.md | 20.2.0 |
 | FR-375 | Grade the number of runs asked for | live | features/judge.md | 20.2.0 |
-| FR-376 | Call the default grader | approved | features/judge.md |  |
+| FR-376 | Call the default grader | verified | features/judge.md |  |
 | FR-377 | Read each grader answer | live | features/judge.md | 20.2.0 |
-| FR-378 | Stop when a grader call fails | approved | features/judge.md |  |
+| FR-378 | Stop when a grader call fails | verified | features/judge.md |  |
 | FR-379 | Refuse a case that cannot be judged | live | features/judge.md | 20.2.0 |
 | FR-380 | Refuse an output file it cannot read | live | features/judge.md | 20.2.0 |
 | FR-381 | Refuse a folder it cannot load | live | features/judge.md | 20.2.0 |
 | FR-382 | Use the area's pack grader | live | features/judge.md | 20.2.0 |
-| FR-383 | Record every judged case | approved | features/judge.md |  |
+| FR-383 | Record every judged case | verified | features/judge.md |  |
 | FR-393 | Check the three packages before anything else | live | features/deploy.md | 20.3.0 |
 | FR-394 | Refuse a deploy command line it cannot parse | live | features/deploy.md | 20.3.0 |
 | FR-395 | Stop on a PRD folder the deploy command cannot load | live | features/deploy.md | 20.3.0 |

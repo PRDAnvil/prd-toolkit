@@ -1638,26 +1638,32 @@ Resolution: T-331.7 [integration], PRD 27.0.0, fixed in a1fd7c72
 
 ### E-128 A pack grader that exits non-zero gets the hint to sign in to Claude Code
 Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:226 @51d1cd73)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "confirm all three as code bugs"
 Touches: FR-378
-Diagnosis: read from the code, not reproduced: `grade_once` raises CannotJudge with the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun` for every grader that exits non-zero (judge.py:225-226), a pack's `grader:` command included, which never runs Claude Code. Its sibling `_call` picks the hint by grader: a pack grader that is missing or not executable gets `check the pack's grader: command` (judge.py:203, :207-210).
-Resolution: open, intended: When a pack's `grader:` command exits with a code other than 0, the judge command prints `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and `prd_judge: hint: check the pack's grader: command` to stderr, and exits 2. The default grader keeps the hint `sign in to Claude Code (claude /login) or fix the grader, then rerun`.
+Explanation: I ran the judge tests twice. T-378.6 grades a case with a pack's own grader command that fails with exit code 1. The judge stopped and named the failure, as it should, but its hint said to sign in to Claude Code, which a pack grader never uses. The PRD says a failing pack grader gets the hint to check the pack's grader command, and only the default grader gets the sign-in hint. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-378.6 printed `KnownFailure: E-128: stderr's last line is the sign-in hint; exit 2`, stderr `prd_judge: cannot judge T-001.9: the grader exited 1: pack grader broke` then `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun`. Root cause: `grade_once` (prd-toolkit/scripts/prdlint/judge.py:225-226) raises CannotJudge with the sign-in hint for every grader that exits non-zero; `_call` (judge.py:199-212) already tells a pack grader from the default one for its other failures. AC-378.1: "The hint line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun` for the default grader, and `prd_judge: hint: check the pack's grader: command` for a pack's `grader:` command."
+Resolution: T-378.6 [integration], PRD 28.0.0, fixed in 6e5e2afde9420debd787fa96a85b5a23cc020279
 Recurrence of: -
 
 ### E-129 The record names the --model value for a case a pack grader graded
 Detected: 2026-12-05, adoption extract of judge (prd-toolkit/scripts/prdlint/judge.py:319 @51d1cd73)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "confirm all three as code bugs"
 Touches: FR-376, FR-383
-Diagnosis: read from the code, not reproduced: with a pack grader, `judge` never passes `--model` to the grader (judge.py:304), yet it writes the `--model` value into the record's `model` (judge.py:319-320). The option's help calls it "the model of the default grader" (prd_judge.py:40), so a pack-graded record names a model that graded nothing.
-Resolution: open, intended: When a pack's `grader:` command grades the case, the record's `model` is null, whatever `--model` says; `--model` reaches only the default grader.
+Explanation: I ran the judge tests twice. T-383.7 grades a case with a pack's own grader and passes --model sonnet. The case passed, and its record named the model as sonnet, although the pack grader never received that option and no such model graded anything. The PRD says the record names no model whenever a pack grader graded the case, whatever --model says. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-383.7 printed `KnownFailure: E-129: the record's model is 'sonnet'; exit 0; stdout 'pass T-001.9 median 1 threshold 1'`, where AC-383.1 expects `model` null. Root cause: `judge` (prd-toolkit/scripts/prdlint/judge.py:319) passes the `--model` value to the Verdict whichever grader ran; only `default_argv` (judge.py:307, :110-116) uses it. AC-383.1: "`model`: the `--model` value when the default grader graded the case; null when `--model` is not given, and null whenever a pack's `grader:` command graded the case, whatever `--model` says"; AC-376.2: "the record of a case a pack grader graded names no model (AC-383.1)".
+Resolution: T-383.7 [integration], PRD 28.0.0, fixed in 6e5e2afde9420debd787fa96a85b5a23cc020279
 Recurrence of: -
 
 ### E-130 The grader timeout is fixed at 600 seconds and cannot be set
 Detected: 2026-12-05, confirmation of Q-75 (FR-378)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "confirm all three as code bugs"
 Touches: FR-378
-Diagnosis: from the owner's answer to Q-75, not reproduced: the judge ends a grader call after a fixed 600 seconds and reads no setting for it, so a test of the timeout waits ten minutes. Lint's validator timeout is already a setting, PRD_VALIDATOR_TIMEOUT (FR-182), and its test sets it to 1 second.
-Resolution: open, intended: The grader timeout is the setting PRD_JUDGE_TIMEOUT, in seconds; unset, empty, or not a whole number of at least 1 means 600. The cannot-judge line names the seconds used: `the grader did not answer in <seconds> s`.
+Explanation: I ran the judge tests twice. T-378.5 sets PRD_JUDGE_TIMEOUT to a short limit and gives the judge a grader that answers slowly. The judge ignored the setting: it waited for each answer (11.8 seconds in all, two calls) and stopped on two bad answers, never on the time limit. The PRD says the grader timeout comes from PRD_JUDGE_TIMEOUT, 600 seconds when it is unset or not a whole number of at least 1, and the timeout message names the seconds used; that is your answer to Q-75. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 54b79d76, the integration harness on `tests/prd/test_judge_record.py tests/prd/test_judge_grader_fails.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `11 passed, 3 xfailed`; with `--runxfail`, T-378.5 printed `KnownFailure: E-130: ran 11.8 s, CALLS holds 2 entries; exit 2`, stderr `prd_judge: cannot judge T-001.9: the grader gave two bad answers; the last: not JSON: ''`, where AC-378.4 expects `the grader did not answer in <seconds> s`. Root cause: the timeout is the constant `TIMEOUT = 600` (prd-toolkit/scripts/prdlint/judge.py:37), used by `_call` (judge.py:206, :212); nothing reads `PRD_JUDGE_TIMEOUT`. AC-378.5: "The judge command shall take the grader timeout, in seconds, from the setting `PRD_JUDGE_TIMEOUT`, and shall use 600 when the setting is unset, empty, or not a whole number of at least 1."
+Resolution: T-378.5 [integration], PRD 28.0.0, fixed in 6e5e2afde9420debd787fa96a85b5a23cc020279
 Recurrence of: -
 
 ### E-131 The help catalogue has no text for the prd_judge contract keys and the two judge settings the judge adoption added
