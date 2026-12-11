@@ -2487,6 +2487,7 @@ Recurrence of: -
 ### E-186 prd error replay cannot prove a fix when another T-id's test in the proof commit's test roots does not compile against the fix commit: the whole roots are swapped in, so a fix split over two builder rounds fails replay with the regression test never run
 Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-022
 Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, confirm E-186 as an invalid requirement and record the false proof"
 Touches: FR-076
 Evidence: Incise, E-022 (regression T-ids T-052.2, T-052.4), a --fixes build on branch prd/e-022, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures; FR-052 verified).
       Commits on the proof path, oldest first:
