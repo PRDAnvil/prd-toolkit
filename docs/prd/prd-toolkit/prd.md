@@ -562,7 +562,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.3.0 |
 | FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
-| FR-431 | Report a Drift row it cannot check as a tool error | approved | features/deploy.md |  |
+| FR-431 | Report a Drift row it cannot check as a tool error | built | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |

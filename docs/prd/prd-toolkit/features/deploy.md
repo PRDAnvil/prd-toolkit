@@ -706,7 +706,7 @@ Tests: T-430.1 [integration], T-430.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift
 
 ### FR-431 Report a Drift row it cannot check as a tool error
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/drift.py:60 @51d1cd73
 Acceptance (EARS):
 - AC-431.1 If a row cannot be checked, the drift command shall keep the tool error
