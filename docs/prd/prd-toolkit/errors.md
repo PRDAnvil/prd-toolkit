@@ -1913,7 +1913,7 @@ Recurrence of: -
 
 ### E-147 A record's Status fault is refused as line 1, not the line it is on
 Detected: 2026-12-06, adoption dry run of links (T-452.3)
-Classification: unclassified
+Classification: code bug
 Touches: FR-452
 Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
@@ -1923,7 +1923,8 @@ Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the unco
     T-463.3 passed: lint reports the same fault at the line it is on:
       changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar
   The owner's answer in the links dry run (2026-12-06): the refusal should name line 4, the line the fault is on.
-Diagnosis: -
+Explanation: I ran the links tests twice. T-452.3 changes line 4 of a change-set record to a Status outside the grammar, then runs a changeset command on it. The command refused the record, as it should, but said the fault is on line 1. The PRD says the refusal names the line the fault is on, line 4 here, your answer in the links dry run on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-452.3 printed `KnownFailure: E-147: a stderr line contains "this script wrote: line 1: status 'paused'"`, the line `refused: <tmp>/down/docs/prd/dash/changes/CS-001.md is not a record this script wrote: line 1: status 'paused' is outside the grammar`, where the fault is on line 4. Root cause: `load` (prd-toolkit/scripts/prdlint/changeset.py:261-265) appends its Started, Status and status-grammar faults at line 1, not at the Status line; the lint rule finds that line (rules/links.py:205). AC-452.3: "the links command shall refuse with `<record> is not a record this script wrote: line <n>: <the first fault>`, `<n>` being the line the fault is on, and leave it unchanged." FR-452 is `live (since 20.5.0)`; the AC was reworded at 1eab1e43 without moving the block back to approved.
 Resolution: -
 Recurrence of: -
 
