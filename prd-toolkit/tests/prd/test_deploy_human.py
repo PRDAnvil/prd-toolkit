@@ -1,8 +1,6 @@
 """Deploy human steps: confirm, resume and the refusals of resume (test-cases/deploy.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from deploy_support import (DE, DE2, KnownFailure, append, commit, git, given, is_iso_utc,  # noqa: F401
                             kill_when_started, must, only_keys, scratch)
 
@@ -198,10 +196,9 @@ def test_resume_refuses_a_classified_entry(scratch):
     assert r.stdout_lines == ["refused: the tracked tree has changes", f"prd-deploy: refused step=3 run={st.RUN}"]
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DHS", DE2(3, "unclassified"))
 def test_resume_refuses_an_entry_of_a_longer_run_id(scratch):
-    """@prd T-412.3 known-failing E-137"""
+    """@prd T-412.3"""
     st = scratch
     r = st.run("python DEPLOY resume ORD --run <RUN>")
     # symptom: resume exits 3 and prints `resume: <RUN>`, letting the entry through

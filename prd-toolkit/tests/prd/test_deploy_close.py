@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import re
 
-import pytest
-
 from deploy_support import (DC, DE, DE2, DLV_for, KnownFailure, SetupError, append, commit, git,  # noqa: F401
                             given, is_iso_utc, killed_in_setup, must, only_keys, runbook_digest, scratch, texts)
 
@@ -416,10 +414,9 @@ def test_a_human_stop_may_carry_an_entry(scratch):
     assert (r.exit, r.out, r.err) == (0, b"", b"")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DF1", "DFR", DE2(1, "unclassified"), DC())
 def test_an_entry_of_a_longer_run_id_is_refused(scratch):
-    """@prd T-425.7 known-failing E-137"""
+    """@prd T-425.7"""
     st = scratch
     r = st.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
     # symptom, checked on the last run before any assertion:
