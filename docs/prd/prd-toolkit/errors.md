@@ -2400,6 +2400,7 @@ Recurrence of: E-179
 ### E-182 prd error replay cannot prove a fix whose un-mark commit held a test misread that a later suite round fixed: the proof commit is the misread one
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
 Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, confirm E-182 as an invalid requirement"
 Touches: FR-076
 Evidence: Incise, E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
   Commits on the proof path, oldest first:
