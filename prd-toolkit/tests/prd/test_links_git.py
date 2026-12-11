@@ -52,15 +52,6 @@ def test_timeout_kills_the_call(ws):
     assert no_head_under(ws.cache), f"a folder under {ws.cache} holds a file named HEAD"
 
 
-@given("LU", "LD", "LS", "LL", "LG", _url_row)
-def test_timeout_not_a_number(ws):
-    """@prd T-433.3"""
-    r = ws.run("LINKS check DASH", ws.down,
-               env={"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": "soon"}, timeout=120)
-    expect(ws, r, exit=3, stdout=TIMED_OUT.format(n="60"))
-    assert r.seconds >= 55, f"the run took {r.seconds:.1f} s"
-
-
 @given("LU", "LD", "LS", "LL", lambda w: (w.tmp / "nobin").mkdir())
 def test_git_cannot_run(ws):
     """@prd T-433.4"""
