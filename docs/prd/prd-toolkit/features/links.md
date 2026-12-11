@@ -397,7 +397,7 @@ Tests: T-451.1 [integration], T-451.2 [integration], T-451.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-452 Load a record before changing it, and write it whole
-Status: live (since 20.5.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/changeset.py:252 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:297 @24731a57
 Acceptance (EARS):
