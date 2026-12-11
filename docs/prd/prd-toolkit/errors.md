@@ -2443,3 +2443,23 @@ Explanation: I ran the tester guard on its own, in a throwaway copy of the repos
 Diagnosis: Reproduced against the guard alone, in a scratch clone of f1777964 (main 92301683 plus this entry). A hook input for `prd-toolkit:prd-tester`, Read of `/private/tmp/claude-<uid>/<project>/<session id>/tasks/bdnps9f02.output`, its `session_id` `<session id>` and `scratchpad_dir` `/private/tmp/claude-<uid>/s/<n>/scratchpad` (the layout E-127 names). Run 1, the installed guard: `python3 ~/.claude/plugins/cache/prdanvil/prd-toolkit/0.8.35/scripts/prd_tester_guard.py` exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; AC-331.3 expects exit 0. Run 2, main's guard: `python3 prd-toolkit/scripts/prd_tester_guard.py` with the same input exits 0, as AC-331.3 says. AC-331.3: "Where a tester's hook input has a `session_id` that matches `^[A-Za-z0-9][A-Za-z0-9_-]*$`, whether or not it names a scratchpad, the guard shall allow a Read when three things hold." Root cause: the 0.8.35 guard's `can_read_task_output` returns False whenever `self.scratch` is set and the scratchpad has no sibling `tasks` (the pre-E-127 AC-331.4); E-127's fix a1fd7c72 (2026-12-09, PRD 27.0.0) is on main but not in 0.8.35 (release merge 06707c1e, 2026-12-07; `git merge-base --is-ancestor a1fd7c72 06707c1e` exits 1), and `prd-toolkit/.claude-plugin/plugin.json` on main still says 0.8.35, so no installed plugin has it. Same symptom and Touches as resolved E-127, whose fix holds on main.
 Resolution: -, PRD 29.0.0, CI run https://github.com/PRDAnvil/prd-toolkit/actions/runs/48817971703
 Recurrence of: E-127
+
+### E-185 T-378.5 fails on a loaded machine: the judge command ends after 5 seconds though it stops the grader at 2
+Detected: 2026-12-11, failing test T-378.5
+Classification: unclassified
+Touches: FR-378
+Evidence: Merge check of the E-128/E-129/E-130 fix with main, load average about 29 on 10 cores:
+  uv run --directory prd-toolkit pytest -q -n auto -p no:cacheprovider tests/test_vendored_copy.py tests/prd/test_judge_grader_fails.py tests/prd/test_judge_record.py tests/prd/test_judge_default_grader.py
+  >       assert 2 <= r.seconds < 5, f"the command took {r.seconds:.2f} s"
+  E       AssertionError: the command took 7.24 s
+  FAILED tests/prd/test_judge_grader_fails.py::test_grader_timeout[J0] - Assert...
+  1 failed, 24 passed in 47.16s
+  The exit, the stderr lines and CALLS holding 1 entry were checked before that assertion and passed.
+  Earlier, at load average 136 on 10 cores, prd error replay printed:
+  E-130: T-378.5 fails on 6e5e2afde9420debd787fa96a85b5a23cc020279: prd-toolkit/tests/prd/test_judge_grader_fails.py
+  The same replay at load average 3 printed:
+  E-130: T-378.5 fails on 6e5e2afde9420debd787fa96a85b5a23cc020279^ and passes on 6e5e2afde9420debd787fa96a85b5a23cc020279
+  T-378.5 also passed in the tester's suite, the full integration run, ci-local and GitHub CI on a quiet machine.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
