@@ -277,8 +277,6 @@ T-433.6:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-146
-  symptom: "the run does not end within 120 seconds"
   input:
     setup: [LU, LD, LS, LL, "write <tmp>/slow/git, mode 755, as the three lines `#!/bin/sh`, `if [ \"$1\" = clone ]; then <PY> -c 'import os, time; os.setsid(); time.sleep(180)' & sleep 300; fi` and `exec <GIT> \"$@\"`, <PY> the absolute path of the interpreter running the tests and <GIT> the absolute path of the git the runner's PATH finds: a git whose clone hangs and leaves a helper in a session of its own that holds the clone's stdout and stderr open for 180 seconds, so the kill of the git call's process group does not reach it", "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
     cwd: DOWN
