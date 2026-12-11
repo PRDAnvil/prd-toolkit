@@ -1904,7 +1904,7 @@ Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/t
     AC-433.3 expects ... git clone timed out after 60 s (a value that is not a number above 0 means 60)
 Explanation: I ran the links tests twice. T-433.5 runs links check with PRD_LINKS_TIMEOUT set to 0 and then to -5, against a git that hangs on clone. Each run gave up at once, reporting that git timed out after 0 s and after -5 s. The PRD says a value that is not a number above 0 means a limit of 60 seconds, your answer to Q-76 on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-433.5 printed `KnownFailure: PRD_LINKS_TIMEOUT=0: a stdout line contains timed out after 0 s; PRD_LINKS_TIMEOUT=-5: a stdout line contains timed out after -5 s`, where AC-433.3 expects `timed out after 60 s`. Root cause: `_timeout` (prd-toolkit/scripts/prdlint/links.py:56-60) returns `float(os.environ.get("PRD_LINKS_TIMEOUT") or 60)` for any number, 0 and negatives included; `_git` (links.py:76) passes it to `communicate` as the limit. AC-433.3: "Where `PRD_LINKS_TIMEOUT` is unset, empty, not a number or not a number above 0, the links command shall use a limit of 60 seconds."
-Resolution: T-433.5 [integration], PRD 28.0.1, fixed in 152aabb8
+Resolution: T-433.5 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-146 With PRD_LINKS_TIMEOUT=0, links check sometimes does not end within 120 s when git clone hangs
