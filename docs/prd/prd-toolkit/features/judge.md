@@ -86,7 +86,7 @@ Tests: T-377.1 [integration], T-377.2 [integration], T-377.3 [integration], T-37
 Traces: cli:prd_judge
 
 ### FR-378 Stop when a grader call fails
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/judge.py:228 @a035b24d
 Acceptance (EARS):
 - AC-378.1 If a grader call exits with a code other than 0, the judge command shall make no other call. It shall print nothing to stdout, print `prd_judge: cannot judge <T-id>: the grader exited <code>: <line>` and a hint line to stderr, and exit 2. The hint line is `prd_judge: hint: sign in to Claude Code (claude /login) or fix the grader, then rerun` for the default grader, and `prd_judge: hint: check the pack's grader: command` for a pack's `grader:` command. `<line>` is the first non-blank line of the call's stderr, with the white space around it removed.
