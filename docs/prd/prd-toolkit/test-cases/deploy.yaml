@@ -1638,8 +1638,6 @@ T-412.3:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-137
-  symptom: "resume exits 3 and prints `resume: <RUN>`, letting the entry through"
   input:
     setup: [DP0, DHS, "DE2(3, unclassified) (not committed)"]
     cwd: "<tmp>"
@@ -2932,8 +2930,6 @@ T-425.7:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-137
-  symptom: "check exits 0 and prints nothing on stdout or on stderr, taking the entry as the run's"
   input:
     setup: [DP0, DF1, DFR, "DE2(1, unclassified)", "DC[]"]
     cwd: "<tmp>"
