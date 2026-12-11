@@ -3367,8 +3367,6 @@ T-431.5:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-136
-  symptom: "the line for row 37 ends `contracts/config.yaml does not exist`"
   input:
     setup: [DP0, DY5]
     cwd: "<tmp>"
