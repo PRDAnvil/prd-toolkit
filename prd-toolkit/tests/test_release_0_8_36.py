@@ -41,7 +41,7 @@ def test_changelog_entry():
     for needle in ("(E-127; E-184", "`<session id>/tasks/<id>.output`", "`2>&1` (E-115)", "(E-116)", "(E-117)",
                    "(E-121)", "(E-122)", "(E-125)", "(E-123)", "`prd_error: --evidence-file <file>: cannot be read`",
                    "(E-158)", "(E-159)", "(E-160)", "(E-161)", "(E-162, E-163)", "(E-164)",
-                   "`(uncommitted changes)`", "(E-181)", "(E-167)", "28.0.0", "48", "**Upgrade:**",
+                   "`(uncommitted changes)`", "(E-181)", "(E-167)", "29.0.0", "48", "**Upgrade:**",
                    "`prd_error.py`", "`prdlint/errors.py`", "`prdlint/publish.py`", "`help/commands.yaml`",
                    "`languages/en.yaml`", "`languages/es.yaml`", "A PRD needs no change"):
         assert needle in e, needle
