@@ -1025,6 +1025,34 @@ T-497.8:
     errors: []
     leaks: none
 
+T-497.9:
+  ac: AC-497.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_none]
+  input:
+    setup: [K0, KV, KF]
+    files:
+      .prd-toolkit/pack-sources.json: delete
+      .prd-toolkit/packs/service/pack.yaml: |
+        pack: service
+        version: 1.0.0
+        toolkit: ">=0.8.0,<0.9"
+        description: Vendored, built-in.
+        contract-types: [{type: notes, files: contracts/notes.yaml, validator: built-in}]
+    env: {PRD_PLUGINS_FILE: "the absolute path of fixture lint-cli/plugins_none"}
+    command: python VLINT --list-packs
+    note: the vendored service pack declares a built-in validator, and no file records its source
+  expect:
+    output:
+      exit: 0
+      stdout_has: ["service 1.0.0 (source not recorded) — Vendored, built-in."]
+    effects: []
+    errors: []
+    leaks: none
+
 T-498.1:
   ac: AC-498.1
   level: integration
