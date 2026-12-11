@@ -2483,3 +2483,27 @@ Evidence: Incise, E-021 (regression T-id T-051.5), a --fixes build on branch prd
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-186 prd error replay cannot prove a fix when another T-id's test in the proof commit's test roots does not compile against the fix commit: the whole roots are swapped in, so a fix split over two builder rounds fails replay with the regression test never run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-022
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-022 (regression T-ids T-052.2, T-052.4), a --fixes build on branch prd/e-022, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures; FR-052 verified).
+      Commits on the proof path, oldest first:
+        c22b1fb builder round 1, the fix (resolve --commit c22b1fb); names the new AC-052.4 function statusNotice(forConfig:)
+        395adbb tester write: T-052.2 and T-052.4 un-marked; new file PrettierUnsupportedConfigNoticeTests.swift for T-052.5 (a new T-id of the same block) calls PrettierFormatter.unsupportedConfigNotice(configURL:)
+        b3b8875 test misread round: that call becomes unsupportedConfigNotice(for:), the PRD's signature
+        2f493ce builder round 2 (code bug on T-052.5): the function renamed to unsupportedConfigNotice(for:)
+        1719708 docs(prd): T-052.2, T-052.4 no longer known-failing (Refs: FR-052, E-022)
+      prd error resolve docs/prd/incise E-022 --t T-052.2 --version 2.1.0 --commit c22b1fb printed: E-022 resolved code bug
+      prd error replay docs/prd/incise E-022 printed: E-022: T-052.2 fails on c22b1fb: InciseIntegrationTests/FormatterManagerPRDTests.swift
+      prd-error-exit=1
+      _proof_commit returns 395adbb (no correction of T-052.2's case on the path; 1719708 edits only known-failing and symptom), and _replace_roots puts every test root of 395adbb on c22b1fb, so the T-052.5 file comes too.
+      Probe (scratch clone at c22b1fb with 395adbb's four test roots, scripts/test.sh integration, exit 65):
+        PrettierUnsupportedConfigNoticeTests.swift:37:44: error: type 'PrettierFormatter' has no member 'unsupportedConfigNotice' (also :41:44, :44:40)
+        the integration bundle does not compile, so T-052.2 never runs
+      No single commit proves the fix: the code it needs is split over c22b1fb and 2f493ce, and 2f493ce^ already holds the fix.
+      errors.md restored with git restore; E-022 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
