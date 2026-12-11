@@ -677,8 +677,6 @@ T-399.4:
   identity: none
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-135
-  symptom: "the first stdout line starts `run: `, and no stdout line contains `consumer dash`"
   input:
     setup: [DP0, DL4, DL2]
     cwd: "<tmp>"
