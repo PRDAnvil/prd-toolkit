@@ -2405,8 +2405,7 @@ Recurrence of: E-179
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
 Classification: unclassified
 Touches: FR-076
-URL: https://github.com/Incise-App/incise/pull/148
-Evidence: Incise (Incise-App/incise), E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
+Evidence: Incise, E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
   Commits on the proof path, oldest first:
     008395d fix(formatter): the fix (resolve --commit 008395d)
     2eafac1 test(formatter): T-055.1, T-055.3 from the PRD (T-055.3 un-marked; the write round also rewrote T-055.1 to compare a Set<String> as an ordered list, a misread)
@@ -2429,7 +2428,7 @@ Recurrence of: -
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
 Classification: unclassified
 Touches: FR-335, FR-353
-Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
+Evidence: Incise, prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
   Incise testing.md Levels row: | integration | `scripts/test.sh integration` | local | build | `scripts/test.sh integration` | name |
   (the One test argument column says `name`: the run takes a test class name, not a path)
   The tester ran: scripts/test.sh integration CLIFormatterPRDTests
@@ -2452,5 +2451,5 @@ Evidence: prd-tester suite report, Mode: suite, --fixes E-168 to E-178 build (pa
   Session scratchpad of the same session: /private/tmp/claude-<uid>/s/<n>/scratchpad (a sibling of the <project> folder, not its parent), the layout E-127 fixed.
 Explanation: I ran the tester guard on its own, in a throwaway copy of the repository, with the exact request the tester made: a read of its own background test run's output, in this session's real folder layout and with this session's own id. The guard installed on this machine, prd-toolkit 0.8.35, refused it with the same message the tester saw. The guard on main, given the same request, allowed it. The PRD has said since version 27.0.0 that the tester may read its own background output wherever Claude Code keeps it, matched by the session's id (the E-127 fix). That fix reached main two days after 0.8.35 was released, and no release since carries it. So the PRD and the code on main agree, and the only thing wrong is that this machine runs an older release. That makes it an environment problem, not a code bug, because there is nothing left to fix in the code, and not an invalid requirement, because the PRD already says the right thing. It closes once a release that carries the E-127 fix is installed: the next plugin version bump (0.8.36), which this branch and the packs branch both need under practice P-05.
 Diagnosis: Reproduced against the guard alone, in a scratch clone of f1777964 (main 92301683 plus this entry). A hook input for `prd-toolkit:prd-tester`, Read of `/private/tmp/claude-<uid>/<project>/<session id>/tasks/bdnps9f02.output`, its `session_id` `<session id>` and `scratchpad_dir` `/private/tmp/claude-<uid>/s/<n>/scratchpad` (the layout E-127 names). Run 1, the installed guard: `python3 ~/.claude/plugins/cache/prdanvil/prd-toolkit/0.8.35/scripts/prd_tester_guard.py` exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; AC-331.3 expects exit 0. Run 2, main's guard: `python3 prd-toolkit/scripts/prd_tester_guard.py` with the same input exits 0, as AC-331.3 says. AC-331.3: "Where a tester's hook input has a `session_id` that matches `^[A-Za-z0-9][A-Za-z0-9_-]*$`, whether or not it names a scratchpad, the guard shall allow a Read when three things hold." Root cause: the 0.8.35 guard's `can_read_task_output` returns False whenever `self.scratch` is set and the scratchpad has no sibling `tasks` (the pre-E-127 AC-331.4); E-127's fix a1fd7c72 (2026-12-09, PRD 27.0.0) is on main but not in 0.8.35 (release merge 06707c1e, 2026-12-07; `git merge-base --is-ancestor a1fd7c72 06707c1e` exits 1), and `prd-toolkit/.claude-plugin/plugin.json` on main still says 0.8.35, so no installed plugin has it. Same symptom and Touches as resolved E-127, whose fix holds on main.
-Resolution: -
+Resolution: -, PRD 29.0.0, CI run https://github.com/PRDAnvil/prd-toolkit/actions/runs/48817971703
 Recurrence of: E-127
