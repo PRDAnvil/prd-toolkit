@@ -621,19 +621,19 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-485 | The page chrome follows the PRD's language | approved | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
 | FR-494 | Load a pack manifest: its keys, its identity and its YAML | live | features/packs.md | 26.2.0 |
-| FR-495 | A pack manifest's value shapes | approved | features/packs.md |  |
+| FR-495 | A pack manifest's value shapes | verified | features/packs.md |  |
 | FR-496 | A pack manifest's file references | live | features/packs.md | 26.2.0 |
-| FR-497 | A pack's toolkit range, and the built-in validator | approved | features/packs.md |  |
-| FR-498 | Resolve a named pack where its source says | approved | features/packs.md |  |
+| FR-497 | A pack's toolkit range, and the built-in validator | verified | features/packs.md |  |
+| FR-498 | Resolve a named pack where its source says | verified | features/packs.md |  |
 | FR-499 | A repository's vendored packs come first | live | features/packs.md | 26.2.0 |
-| FR-500 | The pack-resolves rule | approved | features/packs.md |  |
+| FR-500 | The pack-resolves rule | verified | features/packs.md |  |
 | FR-501 | An area's target profile | live | features/packs.md | 26.2.0 |
 | FR-502 | Read the installed-plugins file | live | features/packs.md | 26.2.0 |
 | FR-503 | List each pack once, and pass over one that cannot be read | live | features/packs.md | 26.2.0 |
 | FR-504 | Expand `${PACK}` in a pack's command | live | features/packs.md | 26.2.0 |
-| FR-505 | Name a pack's platform words: platform-word | approved | features/packs.md |  |
-| FR-506 | Choose the PRD's language table | approved | features/packs.md |  |
-| FR-507 | Report a language table that cannot be used | approved | features/packs.md |  |
+| FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
+| FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
+| FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 
 ## 12. Assumptions index
 
