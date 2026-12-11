@@ -2469,6 +2469,7 @@ Recurrence of: -
 ### E-186 prd error replay cannot prove the fix of a test that fails only on a loaded machine: the old test passes on the commit before the fix
 Detected: 2026-12-11, prd error replay E-185
 Classification: spec gap
+Confirmed: 2026-12-11, "confirm spec gap, option 1"
 Touches: FR-076, FR-081, FR-347
 Evidence: E-185 (invalid requirement, confirmed) records T-378.5 failing only on a loaded machine: 7.24 s at load about 29, 3.52 s and a pass at load about 10, on the same code.
   Its fix corrected the T-378.5 case (PRD 30.0.1) and the tester rewrote the test in 28f5831ac6fcc1acef02fe8c82268d84c2d72275.
