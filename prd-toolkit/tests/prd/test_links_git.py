@@ -71,15 +71,13 @@ def _shows_e145(r):
 @given("LU", "LD", "LS", "LL", "LG", _url_row)
 def test_timeout_zero_or_below(ws):
     """@prd T-433.5 known-failing E-145"""
-    seen = []
+    # testing.md, the links paragraph: the symptom is checked right after each run, in run order, before that
+    # run's assertions and the case's effects; the first run that shows it makes the test the expected failure.
     for value in ("0", "-5"):
         r = ws.run("LINKS check DASH", ws.down,
                    env={"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": value}, timeout=120)
         shown = _shows_e145(r)
         if shown:
-            seen.append(f"PRD_LINKS_TIMEOUT={value}: a stdout line contains `{shown[0]}`")
-            continue
+            raise KnownFailure(f"PRD_LINKS_TIMEOUT={value}: a stdout line contains `{shown[0]}`")
         expect(ws, r, exit=3, stdout=TIMED_OUT.format(n="60"))
         assert r.seconds >= 55, f"PRD_LINKS_TIMEOUT={value}: the run took {r.seconds:.1f} s"
-    if seen:
-        raise KnownFailure("; ".join(seen))
