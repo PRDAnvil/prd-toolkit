@@ -2269,7 +2269,7 @@ Recurrence of: -
 
 ### E-176 platform-word warns on a vocabulary word inside a code span
 Detected: 2026-12-08, failing test T-505.7 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
 Touches: FR-505
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2277,7 +2277,8 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/features/api.md:14: warn: platform-word: AC-002.1 names 'getOrder', a word of pack leaf: move it to a contract, a Harness slot or the area's Target
       AC-002.1 names getOrder only inside the code span `op:getOrder`; AC-505.7 expects no finding there.
     The owner's answer to Q-86 (2026-12-08): a word inside backticks does not warn.
-Diagnosis: -
+Explanation: I ran the packs tests twice. T-505.7 gives a pack the vocabulary word getOrder and an AC that uses it only inside backticks, as the name of a contract operation. Lint reported a platform-word finding on that AC. The PRD says a word inside a code span is not checked, since it already names a contract item, your answer to Q-86 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-505.7 printed `KnownFailure: T-505.7 known-failing E-176: symptom seen: a stdout line contains api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`, where AC-002.1 names it only in the code span `op:getOrder`. Root cause: `platform_word` (prd-toolkit/scripts/prdlint/rules/packs.py:52) searches the whole title or AC text, code spans included. AC-505.7: "The lint command shall not find a vocabulary entry inside a code span of a title or an AC, a code span being the text from a backtick to the next backtick."
 Resolution: -
 Recurrence of: -
 
