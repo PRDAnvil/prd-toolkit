@@ -96,7 +96,6 @@
 #   DY1  append an empty line and texts.drift_tables to ORD/operations.md (Drift rows on lines 39 to 41);
 #        write texts.config_yaml to ORD/contracts/config.yaml; commit `drift`
 #   DY2  append an empty line and texts.drift_bad to ORD/operations.md (Drift rows on lines 32 to 37); commit `bad drift`
-#   DY3  append an empty line and texts.drift_timeout to ORD/operations.md (its row on line 32); commit `slow drift`
 #   DY4  append an empty line and texts.drift_schema to ORD/operations.md (its row on line 32); commit `schema drift`
 #   DY5  DY2; write the line `- a` to ORD/contracts/config.yaml; commit `config list`
 #   DE0  `git mktree` with empty stdin; `git commit-tree <its output> -m empty`; <E> is that output, a commit with
@@ -3303,28 +3302,38 @@ T-431.2:
     errors: []
     leaks: none
 
-T-431.3:
+T-431.6:
   ac: AC-431.3
-  level: integration
-  target: "cli:prd_drift"
+  level: unit
+  target: code:prdlint.drift.drift_findings
   environment: local
   identity: none
-  preconditions: [status-next/base, deploy/texts]
-  refs: ["testing.md#Setup steps"]
+  preconditions: []
+  refs: []
   input:
-    setup: [DP0, DY3]
-    cwd: "<tmp>"
-    runs:
-    - python DRIFT ORD
-    note: "lasts about 120 s, as T-197.1 does"
+    call: "inspect.signature(prdlint.drift.drift_findings).parameters[\"timeout\"].default, the limit a row's command gets when the caller gives none, as prd_drift.py does (prd-toolkit/scripts on sys.path)"
+    note: "the limit is read, not waited out: T-431.7 runs a row's command past a shortened limit and checks the kill and the line it keeps"
   expect:
     output:
-      run_1:
-        exit: 2
-        stdout: ""
-        stderr: "operations.md:32: drift staging version: timed out after 120 s\n"
-      relations:
-        - "run_1 ends no sooner than 120 s and within 140 s of its start"
+      return: "the number 120"
+    effects: []
+    errors: []
+    leaks: none
+
+T-431.7:
+  ac: AC-431.3
+  level: unit
+  target: code:prdlint.drift.drift_findings
+  environment: local
+  identity: none
+  preconditions: []
+  refs: []
+  input:
+    call: "prdlint.drift.drift_findings(prd, root, \"staging\", timeout=1), prd the PRD folder prdlint.model.load reads from a git repository root, whose operations.md holds a `## Drift` table with the one row `| staging | version | `sleep 30` |` on line <L> (prd-toolkit/scripts on sys.path)"
+    note: "the kill and the line, under a 1 s limit: the row's command runs through the deploy runner, whose kill of the process group T-404.2 checks; prd_drift prints each kept line on stderr and exits 2 on a tool error, as T-431.1 shows"
+  expect:
+    output:
+      return: "a pair: no drift-version finding, and the tool errors exactly [\"operations.md:<L>: drift staging version: timed out after 1 s\"]; the call returns within 10 s"
     effects: []
     errors: []
     leaks: none
