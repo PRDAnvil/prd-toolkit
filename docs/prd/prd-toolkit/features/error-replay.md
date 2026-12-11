@@ -147,7 +147,7 @@ Words used below.
 
 ### UJ-07 Anyone with the repository sees whether the commit an entry names fixed it
 Status: verified
-Source: prd-toolkit/scripts/prd_error.py:240 @cd79c672
+Source: prd-toolkit/scripts/prd_error.py:250 @54b79d76
 Flow: 1. an entry is resolved, with a T-id by `/prd-toolkit:prd-build --fixes`, or with a red run by
       `prd error resolve <prd_dir> <E-id> --commit <sha> --red-run <test id> --level <level>`
       → 2. `prd error replay <prd_dir> <E-id>` runs the entry's test on `<sha>^` and on `<sha>`
@@ -441,7 +441,7 @@ Traces: UJ-07; cli:prd_error
 
 ### FR-081 Check a red run, and the older forms as before
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errors.py:350 @682ed48
+Source: prd-toolkit/scripts/prdlint/errors.py:364 @54b79d76
 Flow: 1. `prd error check` finds the Resolution lines added in its range → 2. a red run is checked
       against the PRD at the range's head, with no run → 3. the three older forms are checked as before
       → 4. a CI run, which `resolve --ci-run` writes, is checked for its class and its version
