@@ -505,3 +505,30 @@ ledger_ci: |
   Diagnosis: the runner lacks the report's locale
   Resolution: RESOLUTION
   Recurrence of: -
+
+# One confirmed invalid requirement, E-001, whose fix is T-006.1's test case corrected to match its AC (E-186:
+# a test correction); the steps put the case's Resolution line in place of the word RESOLUTION, as in ledger.
+ledger_invalid: |
+  # Error ledger
+
+  ### E-001 The total's test expects the wrong total
+  Detected: 2026-11-20, a run of the monthly report
+  Classification: invalid requirement
+  Confirmed: 2026-11-20, "yes, the test case is wrong"
+  Touches: -
+  Diagnosis: T-006.1's test case expects a total of 7 where AC-006.1 gives 6
+  Resolution: RESOLUTION
+  Recurrence of: -
+
+# The same entry, confirmed and open.
+ledger_invalid_open: |
+  # Error ledger
+
+  ### E-001 The total's test expects the wrong total
+  Detected: 2026-11-20, a run of the monthly report
+  Classification: invalid requirement
+  Confirmed: 2026-11-20, "yes, the test case is wrong"
+  Touches: -
+  Diagnosis: T-006.1's test case expects a total of 7 where AC-006.1 gives 6
+  Resolution: -
+  Recurrence of: -

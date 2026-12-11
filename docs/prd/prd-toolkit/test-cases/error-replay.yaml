@@ -7,7 +7,7 @@
 #   and the case's cwd as its working directory.
 #   ERROR = <repo>/prd-toolkit/scripts/prd_error.py, LINT = <repo>/prd-toolkit/scripts/prd_lint.py,
 #   HELP = <repo>/prd-toolkit/scripts/prd_help.py.
-#   input.resolution is the Resolution line steps RE and REU write. <bug>, <test>, <fix>, <merge>, <removal>, <many>,
+#   input.resolution is the Resolution line steps RE, REU and REI write. <bug>, <test>, <fix>, <merge>, <removal>, <corr>, <many>,
 #   FULL(<rev>) and HEAD7 are as the error-replay steps define them, taken after the case's last step, and are
 #   replaced the same way in the commands and in every expected value.
 #   LEFT_AS_IT_WAS for a run is the effect: `git worktree list --porcelain` and `git status --porcelain`, each
@@ -888,7 +888,7 @@ T-078.3:
     output:
       each_run:
         exit: 1
-        stdout: "E-001: resolution is not one of the five forms\n"
+        stdout: "E-001: resolution is not one of the six forms\n"
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
@@ -2599,7 +2599,7 @@ T-081.6:
     output:
       each_run:
         exit: 1
-        stdout: "errors.md: E-001: resolution is not one of the five forms\n"
+        stdout: "errors.md: E-001: resolution is not one of the six forms\n"
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
@@ -3796,6 +3796,696 @@ T-322.21:
         - "`trace, PRD <X.Y.Z>, fixed in <commit>` (code bug)"
         - "`-, PRD <X.Y.Z>, CI run <url>` (environment, standard)"
         - "`fixed in <commit>, red run <test id> [<level>]` (code bug)"
+    effects: []
+    errors: []
+    leaks: none
+
+T-508.1:
+  ac: AC-508.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+    note: "RTC changes only tests/test_total.py, and its test passes on files.calc_fix, the code at <corr>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001 resolved invalid requirement\n"
+        stderr: ""
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is the text files.ledger_invalid_open with its line `Resolution: -` replaced by the line `Resolution: T-006.1 [integration], PRD 1.0.0, test corrected in <corr>`, every other line as it was"
+    - "`git worktree list --porcelain` in <tmp>/repo prints the same text just before and just after run_1, and <tmp>/scratch holds no entry after run_1"
+    errors: []
+    leaks: none
+
+T-508.2:
+  ac: AC-508.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --commit <corr> --version 1.0.0
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --commit <corr>
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr> --run 20261120T000000Z-a
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --not-a-defect gone
+    note: "no --commit, no --t, no --version, a --run, and --not-a-defect: each gets the --test-correction line"
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --test-correction takes --t, --commit and --version, and no --run, --red-run, --level, --ci-run, --trace or --not-a-defect\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    errors: []
+    leaks: none
+
+T-508.3:
+  ac: AC-508.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr> --level integration
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --ci-run https://ci.example.com/orders/runs/42 --t T-006.1 --version 1.0.0
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --trace --t T-006.1 --commit <corr> --version 1.0.0
+    note: "--level without --red-run is AC-080.2's, --ci-run with --t is AC-081.7's and --trace with --t is AC-322.2's; each comes before the --test-correction line"
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --red-run takes --commit and --level, and no --t, --version, --run or --not-a-defect\n"
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --ci-run takes --version, and no --t, --commit, --run, --red-run, --level or --not-a-defect\n"
+      run_3:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: --trace takes --commit and --version, and no --t, --run, --red-run, --level, --ci-run or --not-a-defect\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    errors: []
+    leaks: none
+
+T-508.4:
+  ac: AC-508.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t X-006.1 --version 1.0.0 --commit <corr>
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit ABCDEF1
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0 --commit <corr>
+  expect:
+    output:
+      run_1:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: not a T-id: 'X-006.1'\n"
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: commit must be 7 to 40 lowercase hex digits; got 'ABCDEF1'\n"
+      run_3:
+        exit: 2
+        stdout: ""
+        stderr: "prd_error: version must be X.Y.Z; got '1.0'\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    errors: []
+    leaks: none
+
+T-508.5:
+  ac: AC-508.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-009 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+    note: "files.ledger_open's E-001 is a confirmed code bug"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-009 is not an entry\n"
+      run_2:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is classed code bug; a test correction resolves an invalid requirement only\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_open"
+    errors: []
+    leaks: none
+
+T-508.6:
+  ac: AC-508.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RP]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is not confirmed\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_proposed"
+    errors: []
+    leaks: none
+
+T-508.7:
+  ac: AC-508.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is already resolved\n"
+    effects:
+    - "after run_1, docs/prd/orders/errors.md is byte for byte what it was just before run_1"
+    errors: []
+    leaks: none
+
+T-508.8:
+  ac: AC-508.4
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.9 --version 1.0.0 --commit <corr>
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-005.2 --version 1.0.0 --commit <corr>
+    note: "the scratch PRD holds no T-006.9; T-005.2's level is judged, a build-gate level with an empty One test cell"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr: "refused: T-006.9 has no test case\n"
+      run_2:
+        exit: 1
+        stdout: ""
+        stderr: "refused: judged has no One test command; add the One test column to testing.md Levels through /prd-toolkit:prd-change\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    errors: []
+    leaks: none
+
+T-508.9:
+  ac: AC-508.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCX, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: <corr> changes src/calc.py, which lies under no test root; a test correction changes tests only\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    errors: []
+    leaks: none
+
+T-508.10:
+  ac: AC-508.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCF, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+    note: "RTCF's test expects a total of 5, and the code at <corr> gives 6"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001: T-006.1 fails on <corr>: tests/test_total.py\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    - "`git worktree list --porcelain` in <tmp>/repo prints the same text just before and just after run_1, and <tmp>/scratch holds no entry after run_1"
+    errors: []
+    leaks: none
+
+T-508.11:
+  ac: AC-508.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCX, RG]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.1 --version 1.0.0 --commit <corr>
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.9 --version 1.0.0 --commit <corr>
+    note: "a spec gap whose commit also changes src/calc.py: the class is refused before the T-id's test case and before the paths"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: E-001 is classed spec gap; a test correction resolves an invalid requirement only\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_spec"
+    errors: []
+    leaks: none
+
+T-508.12:
+  ac: AC-508.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCX, RIO]
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR resolve docs/prd/orders E-001 --test-correction --t T-006.9 --version 1.0.0 --commit <corr>
+    note: "the T-id's test case is refused before the paths the commit changes"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: ""
+        stderr: "refused: T-006.9 has no test case\n"
+    effects:
+    - "after each run, docs/prd/orders/errors.md is byte for byte files.ledger_invalid_open"
+    errors: []
+    leaks: none
+
+T-508.13:
+  ac: AC-508.8
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCF, REI, RW]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "RW leaves a test that passes in the working tree, uncommitted: the run takes the tree of <corr> as committed"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 fails on <corr>: tests/test_total.py\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.14:
+  ac: AC-508.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 passes on <corr>, which changes tests only\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.15:
+  ac: AC-508.10
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCX, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "the test at <corr> passes, but the commit also changes src/calc.py: no run is made"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: <corr> changes src/calc.py, which lies under no test root\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.16:
+  ac: AC-508.10
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCN, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 is cited by no test in <corr>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.17:
+  ac: AC-508.10
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCK, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 is tagged known-failing on E-001 in <corr>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.18:
+  ac: AC-508.11
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCF, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 fails on <corr>: tests/test_total.py\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.19:
+  ac: AC-508.12
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001 --json
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          subject: T-006.1
+          reason: null
+          findings: []
+          runs.0.commit: "FULL(corr)"
+          runs.0.when: after
+          runs.0.argument: tests/test_total.py
+          runs.0.exit: 0
+          runs.0.timed_out: false
+        stderr: ""
+      relations:
+      - "the list at the key `runs` of run_1's document holds exactly one entry: no run is made on <corr>^"
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.20:
+  ac: AC-508.13
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RK, REI]
+    resolution: "T-006.1 [integration], PRD 1.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR check docs/prd/orders start..HEAD
+    note: "an invalid requirement; T-006.1 has a test case; 1.0.0 has a changelog row; <corr> is an ancestor of HEAD and changes only tests/test_total.py"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.21:
+  ac: AC-508.13
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTCX, RK, RE]
+    resolution: "T-006.9 [integration], PRD 2.0.0, test corrected in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR check docs/prd/orders start..HEAD
+    note: "files.ledger's E-001 is a code bug; the scratch PRD holds no T-006.9 and its version at HEAD is 1.0.0"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "errors.md: E-001: a test correction resolves an invalid requirement only\nerrors.md: E-001: T-006.9 has no test case\nerrors.md: E-001: PRD 2.0.0 is above the PRD version 1.0.0\nerrors.md: E-001: commit <corr> changes src/calc.py, which lies under no test root\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.22:
+  ac: AC-508.13
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RK, REI]
+    resolution: "T-006.1 [integration], PRD 0.9.0, test corrected in 0000000"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR check docs/prd/orders start..HEAD
+    note: "0000000 names no commit, so there are no paths to check; the scratch PRD's section 14 has the one row 1.0.0"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "errors.md: E-001: commit 0000000 is not an ancestor of HEAD\nerrors.md: E-001: PRD 0.9.0 has no changelog row\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-508.23:
+  ac: AC-508.14
+  level: integration
+  target: "cli:prd_help"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: "<tmp>"
+    runs:
+    - python HELP --key kind.E
+    note: "no step and no repository; PRD_HELP_DIR unset: the shipped catalogue"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        stdout_contains:
+        - "`<T-id> [<level>], PRD <X.Y.Z>, test corrected in <commit>` (invalid requirement)"
+        - "`trace, PRD <X.Y.Z>, fixed in <commit>` (code bug)"
     effects: []
     errors: []
     leaks: none

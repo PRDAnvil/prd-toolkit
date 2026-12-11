@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 30.0.1
+version: 31.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-11
@@ -224,10 +224,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
 | FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
-| FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
+| FR-078 | What the replay prints and how it exits | approved | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
-| FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
+| FR-081 | Check a red run, and the older forms as before | approved | features/error-replay.md |  |
 | FR-082 | Report a test that cites a T-id no live requirement owns | live | features/trace.md | 9.1.0 |
 | FR-083 | Read citations under the test roots | live | features/trace.md | 9.1.0 |
 | FR-084 | Report a T-id that no test cites | live | features/trace.md | 9.1.0 |
@@ -493,7 +493,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
 | FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
-| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | verified | features/errors.md |  |
+| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | approved | features/errors.md |  |
 | FR-348 | A ledger write never adds a lint finding to errors.md | live | features/errors.md | 20.1.0 |
 | FR-349 | Check each write to errors.md in a range | live | features/errors.md | 20.1.0 |
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
@@ -634,6 +634,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
+| FR-508 | Resolve, replay and check a corrected test case proven by one run | approved | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
@@ -745,3 +746,4 @@ None.
 | 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |
 | 30.0.0 | 2026-12-11 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question, re-recorded on main's 29.0.0 (it was 28.1.0); major because the diff from main also holds the E-168 to E-178 build's removed known-failing lines, under the revised AC-497.4 for T-497.6 and T-497.7; dry run T-497.6, T-497.7, T-497.9, 0 open questions, 0 dismissed by quote | FR-495, FR-497, FR-498, FR-500, FR-505, FR-506, FR-507, AC-497.4, T-495.10, T-497.6, T-497.7, T-497.8, T-497.9, T-498.8, T-500.9, T-505.6, T-505.7, T-506.9, T-506.10, T-507.7 |
 | 30.0.1 | 2026-12-11 | test case corrected for E-185: T-378.5 gives the grader a 30 s sleep and requires the command to end before it, so a slow start on a loaded machine no longer fails it; dry run T-378.5, 0 open questions, 1 dismissed by quote | FR-378, T-378.5 |
+| 31.0.0 | 2026-12-11 | spec gap E-186 (error-replay): a sixth Resolution form, the test correction (T-id [level], PRD X.Y.Z, test corrected in sha), closes an invalid requirement entry whose fix is a test case corrected to match its own unchanged AC; prd error resolve --test-correction --t T-id --version X.Y.Z --commit sha writes it only when the commit changes only paths under a test root and each test citing the T-id passes on sha, with no run on sha^, prd error replay makes the same runs, and prd error check reads it with no run; the no-form finding now says six forms; dry run T-078.3, T-081.6, T-508.1 to T-508.23, 0 open questions, 1 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, AC-078.2, AC-078.7, AC-081.2, AC-347.3, AC-508.1, AC-508.2, AC-508.3, AC-508.4, AC-508.5, AC-508.6, AC-508.7, AC-508.8, AC-508.9, AC-508.10, AC-508.11, AC-508.12, AC-508.13, AC-508.14, T-078.3, T-081.6, T-508.1, T-508.2, T-508.3, T-508.4, T-508.5, T-508.6, T-508.7, T-508.8, T-508.9, T-508.10, T-508.11, T-508.12, T-508.13, T-508.14, T-508.15, T-508.16, T-508.17, T-508.18, T-508.19, T-508.20, T-508.21, T-508.22, T-508.23 |

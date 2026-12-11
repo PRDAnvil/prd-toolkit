@@ -53,14 +53,28 @@ and the PRD version it was made under, followed by `prd error check`) and
 when an `errors.md` entry records the stale citations, the entry is resolved with `resolve --trace` and
 the removal round's commit, then checked); what each edit does is stated here.
 
+A sixth form, the **test correction**, closes an `invalid requirement` entry whose fix is a test case
+corrected to match its own unchanged AC (E-186). Such a fix changes tests only, so the corrected test runs
+the same on `<sha>^` and on `<sha>`, and the replay of a fix with a T-id can never show it failing first.
+Its proof is one run per cited file on `<sha>`, each of which must pass:
+`prd error resolve --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>` writes the line only
+when that holds and the commit changes only paths under a test root. The same build edits `prd_error.py`
+and `prdlint/errors.py` (area `errors`: the flag, its line and the check of it), `references/help/fields.yaml`
+(area `help`: `kind.E` names it), `references/prd-format.md` (area `prd-grammar`: the test correction
+among the forms, which become six) and `skills/handling-errors/running-an-error.md` (area
+`handling-errors`: step 6 lists `resolve --test-correction` among the resolve forms, for an
+`invalid requirement` entry whose fix commit changes only tests, with that commit and the PRD version it
+was made under, followed by `prd error check`); what each edit does is stated here.
+
 Words used below.
 
 - A **Resolution line** is the text after `Resolution:` in an entry, the white space around it removed. It
-  has one of five forms: a **fix with a T-id**, `<T-id> [<level>], PRD <X.Y.Z>, fixed in <sha>`; an
+  has one of six forms: a **fix with a T-id**, `<T-id> [<level>], PRD <X.Y.Z>, fixed in <sha>`; an
   **environment run**, `<T-id or ->, PRD <X.Y.Z>, run <run id>`, or a **CI run**,
   `-, PRD <X.Y.Z>, CI run <url>`; **not a defect**, `not a defect: <why>`;
   a **red run**, `fixed in <sha>, red run <test id> [<level>]`; and a **trace fix**,
-  `trace, PRD <X.Y.Z>, fixed in <sha>` (E-111). In each, `<sha>` is 7 to 40 lowercase hex digits and
+  `trace, PRD <X.Y.Z>, fixed in <sha>` (E-111); and a **test correction**,
+  `<T-id> [<level>], PRD <X.Y.Z>, test corrected in <sha>` (E-186). In each, `<sha>` is 7 to 40 lowercase hex digits and
   `<X.Y.Z>` three whole numbers joined by `.`; in a red run, `<test id>` is one or more characters, none of them white space and the first
   not `-`, and `<level>` is one or more characters, none of them white space or `]`; in a CI run, `<url>`
   starts with `http://` or `https://` and holds no white space, the address of a forge CI run. A CI run is
@@ -68,7 +82,7 @@ Words used below.
   the CI run. An entry whose line is
   empty, `-` or starts with `open` is open, as the format reference says.
 - An entry's **level** is the text between the brackets of its Resolution line, and its **subject** is the
-  T-id of a fix with a T-id, the test id of a red run, or `trace` for a trace fix, which has no level.
+  T-id of a fix with a T-id or of a test correction, the test id of a red run, or `trace` for a trace fix, which has no level.
 - `<sha>` in any output is the text the Resolution line holds (for `resolve --red-run`, the `--commit`
   value as given), and `<sha>^` is that text followed by `^`. `<sha>` **names one commit** when git
   resolves it to exactly one commit; `<sha>^` is that commit's first parent.
@@ -153,7 +167,7 @@ Flow: 1. an entry is resolved, with a T-id by `/prd-toolkit:prd-build --fixes`, 
       → 2. `prd error replay <prd_dir> <E-id>` runs the entry's test on `<sha>^` and on `<sha>`
       → 3. it prints that the test fails on `<sha>^` and passes on `<sha>`, a skip and its reason, or each
       finding → 4. `prd error check <prd_dir> <base>..<head>` reads the red run, as it reads the other forms
-Traces: FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-322, FR-353
+Traces: FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-322, FR-353, FR-508
 
 ### FR-075 The One test column of the Levels table
 Status: verified
@@ -261,7 +275,7 @@ Tests: T-077.1 [integration], T-077.2 [integration], T-077.3 [integration], T-07
 Traces: UJ-07; cli:prd_error
 
 ### FR-078 What the replay prints and how it exits
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errorreplay.py:484 @cd79c672
 Flow: 1. read the entry → 2. make the checks in order, the first that matches deciding → 3. make the runs
       → 4. print one line per finding, or the one line that the proof holds or that the entry is skipped
@@ -270,8 +284,8 @@ Acceptance (EARS):
   `refused: <E-id> is not an entry`, print nothing on stdout, with or without `--json`, make no run and
   exit 1.
 - AC-078.2 If the entry is open, the error command shall print the finding `<E-id> is not resolved`, and
-  if its Resolution line is none of the five forms, the finding
-  `<E-id>: resolution is not one of the five forms`; in either case it shall make no run and exit 1.
+  if its Resolution line is none of the six forms, the finding
+  `<E-id>: resolution is not one of the six forms`; in either case it shall make no run and exit 1.
 - AC-078.3 When the entry's Resolution line is an environment run, the error command shall print the one
   stdout line `skipped: <E-id>: resolved by an environment run`, and when it is not a defect, the line
   `skipped: <E-id>: resolved as not a defect`; in either case it shall make no run and exit 0.
@@ -285,11 +299,12 @@ Acceptance (EARS):
   `<E-id>: <sha> names more than one commit`; if it names one commit that has no parent, the finding
   `<E-id>: <sha> has no parent`; in each case it shall make no run and exit 1.
 - AC-078.7 The error command shall make its checks in this order and report only the first that matches:
-  the entry exists (AC-078.1); it is resolved, and its line is one of the five forms (AC-078.2); it is not
-  resolved by an environment run or as not a defect (AC-078.3); for a fix with a T-id or a red run, its
+  the entry exists (AC-078.1); it is resolved, and its line is one of the six forms (AC-078.2); it is not
+  resolved by an environment run or as not a defect (AC-078.3); for a fix with a T-id, a red run or a test correction, its
   level is a row of Levels (AC-078.4), then that level's Gate is not `deploy`, then it has a One test
   command (AC-078.5), and a trace fix, which has no level, takes none of these three; `<sha>` names one
-  commit, then that commit has a parent (AC-078.6); and, for a fix with a T-id, a file cites it (AC-076.4).
+  commit, then that commit has a parent (AC-078.6); and, for a fix with a T-id, a file cites it (AC-076.4); a test correction's own checks follow
+  (AC-508.10).
 - AC-078.8 When the checks pass, the error command shall make every run on `<sha>^` and then every run on
   `<sha>`, each group in its argument order, whatever the runs on `<sha>^` show, and shall print the
   findings of the runs on `<sha>^` and then those of the runs on `<sha>`, one stdout line each, each group
@@ -440,7 +455,7 @@ Tests: T-080.1 [integration], T-080.2 [integration], T-080.3 [integration], T-08
 Traces: UJ-07; cli:prd_error
 
 ### FR-081 Check a red run, and the older forms as before
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errors.py:364 @54b79d76
 Flow: 1. `prd error check` finds the Resolution lines added in its range → 2. a red run is checked
       against the PRD at the range's head, with no run → 3. the three older forms are checked as before
@@ -454,9 +469,9 @@ Acceptance (EARS):
   `errors.md: <E-id>: <level> is not a level of testing.md` when the level is not a row of the Levels
   table of the PRD at `<head>`; each a line of stdout, in that order, and it shall exit 1 when it prints
   any line.
-- AC-081.2 If a Resolution line added in the range is none of the five forms, the check command shall
-  print `errors.md: <E-id>: resolution is not one of the five forms`, the line that takes the place of
-  `errors.md: <E-id>: resolution is not one of the four forms`, and exit 1.
+- AC-081.2 If a Resolution line added in the range is none of the six forms, the check command shall
+  print `errors.md: <E-id>: resolution is not one of the six forms`, the line that takes the place of
+  `errors.md: <E-id>: resolution is not one of the five forms`, and exit 1.
 - AC-081.3 When `prd_error.py check <prd_dir> <base>..<head>` reads a Resolution line added in its range,
   of an entry that holds a `Confirmed:` line, the check command shall make no run and shall print: for a
   fix with a T-id whose T-id has no test case in the PRD at `<head>`, the stdout line
@@ -605,6 +620,107 @@ fix as none of the four forms it knows, so a repository re-vendors before its le
 AC-081.2; the replay leaves nothing behind, as FR-079 says of every run → AC-079.1, AC-079.2
 Tests: T-322.1 [integration], T-322.2 [integration], T-322.3 [integration], T-322.4 [integration], T-322.5 [integration], T-322.6 [integration], T-322.7 [integration], T-322.8 [integration], T-322.9 [integration], T-322.10 [integration], T-322.11 [integration], T-322.12 [integration], T-322.13 [integration], T-322.14 [integration], T-322.15 [integration], T-322.16 [integration], T-322.17 [integration], T-322.18 [integration], T-322.19 [integration], T-322.20 [integration], T-322.21 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error; cli:prd_help
+
+### FR-508 Resolve, replay and check a corrected test case proven by one run
+Status: approved
+Flow: 1. read the flags → 2. read the entry and its class → 3. read the T-id's test case and its level →
+      4. check the paths the fix commit changes → 5. replay the line it would write: one run per cited file
+      on `<sha>`, none on `<sha>^` → 6. write the line, or refuse and leave `errors.md` as it was →
+      7. `prd error replay` makes the same runs, and `prd error check` reads the line with no run
+Acceptance (EARS):
+- AC-508.1 When `prd_error.py resolve <prd_dir> <E-id> --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>`
+  is run on a `confirmed` entry of class `invalid requirement`, with a T-id whose test case has a `level:`
+  that is a row of the Levels table with Gate `build` and a One test command, a commit every path of which
+  lies under a test root, and a replay (AC-508.8) of the line
+  `<T-id> [<level>], PRD <X.Y.Z>, test corrected in <sha>` that holds, `<level>` being the `level:` of the
+  T-id's test case, the error command shall write
+  `Resolution: <T-id> [<level>], PRD <X.Y.Z>, test corrected in <sha>` into the entry, in place of its
+  `Resolution:` line when it has one, leaving every other line of `errors.md` as it was; shall print the
+  one stdout line `<E-id> resolved invalid requirement`; and shall exit 0.
+- AC-508.2 If `--test-correction` is given, and none of AC-080.2, AC-081.7 and AC-322.2 applies, the error
+  command shall print one stderr line, leave `errors.md` byte for byte as it was and exit 2: when
+  `--test-correction` is given with `--run`, `--red-run`, `--level`, `--ci-run`, `--trace` or
+  `--not-a-defect`, or without `--t`, without `--commit` or without `--version`, the line
+  `prd_error: --test-correction takes --t, --commit and --version, and no --run, --red-run, --level, --ci-run, --trace or --not-a-defect`;
+  else, when `<T-id>` is not `T-`, three digits, `.` and digits, the line `prd_error: not a T-id: '<T-id>'`;
+  else, when the `--commit` value is not 7 to 40 lowercase hex digits, the line
+  `prd_error: commit must be 7 to 40 lowercase hex digits; got '<value>'`; else, when `<X.Y.Z>` is not
+  three whole numbers joined by `.`, the line `prd_error: version must be X.Y.Z; got '<X.Y.Z>'`, each
+  `<…>` the value as given.
+- AC-508.3 If `resolve --test-correction` passes AC-508.2 and the entry is not an entry, is already
+  resolved or is not `confirmed`, the error command shall print the stderr line
+  `refused: <E-id> is not an entry`, `refused: <E-id> is already resolved` or
+  `refused: <E-id> is not confirmed`, as `resolve` refuses the other forms; else, if the entry's class is
+  not `invalid requirement`, the stderr line
+  `refused: <E-id> is classed <class>; a test correction resolves an invalid requirement only`; in each
+  case it shall leave `errors.md` byte for byte as it was and exit 1.
+- AC-508.4 If `resolve --test-correction` passes AC-508.3 and no test case of the PRD has the T-id, the
+  error command shall print the stderr line `refused: <T-id> has no test case`; else, if its test case has
+  no `level:`, the line `refused: <T-id> has no level in its test case`; else, if that level is not a row of
+  the Levels table, has Gate `deploy`, or has no One test command, the line AC-080.6 gives for it; in each
+  case it shall leave `errors.md` byte for byte as it was and exit 1.
+- AC-508.5 If `<sha>` names one commit that has a parent and a path it changes lies under no test root,
+  the error command shall print the stderr line
+  `refused: <sha> changes <path>, which lies under no test root; a test correction changes tests only` for
+  the first such path, leave `errors.md` byte for byte as it was and exit 1.
+- AC-508.6 If the replay of the line it would write does not hold, the error command shall print each of
+  the replay's findings as its own stderr line `refused: <finding>`, in the replay's order, leave
+  `errors.md` byte for byte as it was and exit 1.
+- AC-508.7 The error command shall make the refusals of `resolve --test-correction` in this order and
+  print only the first that matches: the flags (AC-508.2); the entry, then its class (AC-508.3); the T-id's
+  test case, then its level (AC-508.4); the paths the commit changes (AC-508.5); and last the replay
+  (AC-508.6), with the level's timeout.
+- AC-508.8 When `prd_error.py replay <prd_dir> <E-id>` is run on an entry whose Resolution line is a test
+  correction, whose level is a row of the Levels table with Gate `build` and a One test command, and whose
+  `<sha>` names one commit that has a parent, every path of which lies under a test root, the error command
+  shall take as the cited files each file under a test root, in the tree of `<sha>`, whose text cites the
+  T-id, and shall make one run per cited file, in the sorted order of their paths, with the argument
+  AC-353.2 gives the file as its one argument, in a clone of `<sha>` as committed; it shall make no run on
+  `<sha>^`.
+- AC-508.9 When every cited file passes on `<sha>`, the error command shall print the one stdout line
+  `<E-id>: <T-id> passes on <sha>, which changes tests only` and exit 0.
+- AC-508.10 When the checks AC-078.7 makes pass for a test correction, the error command shall make these
+  checks in this order, report only the first that matches, make no run and exit 1: a path `<sha>`
+  changes lies under no test root, the finding `<E-id>: <sha> changes <path>, which lies under no test root`
+  for the first such path; no file under a test root of the tree of `<sha>` cites the T-id, the finding
+  `<E-id>: <T-id> is cited by no test in <sha>`; a file under a test root of that tree has a line that tags
+  the T-id known-failing on the entry's E-id, the finding
+  `<E-id>: <T-id> is tagged known-failing on <E-id> in <sha>`.
+- AC-508.11 If a cited file fails on `<sha>`, the error command shall print the finding
+  `<E-id>: <T-id> fails on <sha>: <file>` for that file, `<file>` its path from the repository root, one
+  stdout line per such file in argument order, and exit 1; a run that times out or cannot start gives the
+  finding AC-078.9 or AC-078.14 gives, `<commit>` being `<sha>`.
+- AC-508.12 When the replay of a test correction is run with `--json`, the error command shall print the
+  document of AC-078.11 with the subject the T-id, and with each run's `when` `after`.
+- AC-508.13 When `prd_error.py check <prd_dir> <base>..<head>` reads a test correction added in its range,
+  of an entry that holds a `Confirmed:` line, the check command shall make no run, and shall print, each a
+  line of stdout in this order: `errors.md: <E-id>: a test correction resolves an invalid requirement only`
+  when the entry's class is not `invalid requirement`; `errors.md: <E-id>: <T-id> has no test case` when the
+  T-id has no test case in the PRD at `<head>`; `errors.md: <E-id>: commit <sha> is not an ancestor of HEAD`
+  when `<sha>` is not an ancestor of `<head>`;
+  `errors.md: <E-id>: PRD <X.Y.Z> is above the PRD version <version>` when `<X.Y.Z>` is above `<version>`,
+  the PRD's version at `<head>`, and otherwise `errors.md: <E-id>: PRD <X.Y.Z> has no changelog row` when
+  `<X.Y.Z>` has no section 14 row in the PRD at `<head>`; and
+  `errors.md: <E-id>: commit <sha> changes <path>, which lies under no test root` for the first path the
+  commit changes that lies under no test root of `testing.md` at `<head>`, when `<sha>` names one commit
+  that has a parent; and it shall exit 1 when it prints a line, else 0.
+- AC-508.14 The help catalogue the toolkit ships shall name, in the `rules` of its entry `kind.E`, the test
+  correction `<T-id> [<level>], PRD <X.Y.Z>, test corrected in <commit>` (invalid requirement) as a form of
+  resolution, beside the forms AC-081.5, AC-081.10 and AC-322.12 name.
+Errors: -
+Edge cases: a test case corrected to match its own unchanged AC changes no code, so the fix commit changes
+only tests and its test, the corrected one, can only pass or fail on both `<sha>^` and `<sha>`: a run on
+`<sha>^` would prove nothing, so none is made (E-186) → AC-508.8; a commit that also changes code is
+refused, since a code fix is proven by a run before it, with `--t` and `--commit` → AC-508.5; a test still
+tagged known-failing passes while it fails, so it proves nothing → AC-508.10; `--test-correction` with
+`--not-a-defect` gets this form's usage line, as `--trace` does → AC-508.2; a `<sha>` that names no commit,
+or one with no parent, has no paths to check, so the replay's finding is the refusal → AC-508.5, AC-508.6,
+AC-078.6; the version is the PRD version the correction was made under, which `check` reads as it reads a
+trace fix's → AC-508.13; an older vendored copy reports a test correction as none of the five forms it
+knows, so a repository re-vendors before its ledger holds one → AC-081.2; the replay leaves nothing behind,
+as FR-079 says of every run → AC-079.1, AC-079.2
+Tests: T-508.1 [integration], T-508.2 [integration], T-508.3 [integration], T-508.4 [integration], T-508.5 [integration], T-508.6 [integration], T-508.7 [integration], T-508.8 [integration], T-508.9 [integration], T-508.10 [integration], T-508.11 [integration], T-508.12 [integration], T-508.13 [integration], T-508.14 [integration], T-508.15 [integration], T-508.16 [integration], T-508.17 [integration], T-508.18 [integration], T-508.19 [integration], T-508.20 [integration], T-508.21 [integration], T-508.22 [integration], T-508.23 [integration]  (test-cases/error-replay.yaml)
+Traces: UJ-07; cli:prd_error; cli:prd_help; E-186
 
 ### FR-353 Name the argument a One test command takes
 Status: verified
