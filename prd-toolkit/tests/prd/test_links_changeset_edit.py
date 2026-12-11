@@ -2,8 +2,6 @@
 (test-cases/links.yaml, FR-452 to FR-458)."""
 import datetime
 
-import pytest
-
 from links_support import (CS0, CS1, REC_HEADER, REC_SEP, TODAY, KnownFailure, cells, expect, file_lines, given,
                            log_lines, ws)  # noqa: F401  (ws is the fixture)
 
@@ -46,10 +44,9 @@ def test_record_missing(ws):
 E147_SYMPTOM = "this script wrote: line 1: status 'paused'"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-147")
 @given("LU", "LD", "LS", "LL", "LC", lambda w: w.set_line(w.rec, 4, "Status: paused"))
 def test_record_not_clean(ws):
-    """@prd T-452.3 known-failing E-147"""
+    """@prd T-452.3"""
     before = ws.rec.read_bytes()
     r = ws.run("LINKS changeset log REC x", ws.down)
     if any(E147_SYMPTOM in line for line in r.stderr.splitlines()):

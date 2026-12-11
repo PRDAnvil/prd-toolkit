@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 30.0.0
+version: 30.0.1
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-11
@@ -566,7 +566,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |
-| FR-433 | Bound every git call and keep it from prompting | built | features/links.md |  |
+| FR-433 | Bound every git call and keep it from prompting | verified | features/links.md |  |
 | FR-434 | Read a Location cell | live | features/links.md | 20.5.0 |
 | FR-435 | Find the PRD at a path location | live | features/links.md | 20.5.0 |
 | FR-436 | Read a URL location through the cache | live | features/links.md | 20.5.0 |
@@ -585,7 +585,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.5.0 |
 | FR-450 | Number and write a change-set record | live | features/links.md | 20.5.0 |
 | FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.5.0 |
-| FR-452 | Load a record before changing it, and write it whole | live | features/links.md | 20.5.0 |
+| FR-452 | Load a record before changing it, and write it whole | verified | features/links.md |  |
 | FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.5.0 |
 | FR-454 | Move a row's State | live | features/links.md | 20.5.0 |
 | FR-455 | Approve a change set | live | features/links.md | 20.5.0 |
@@ -593,10 +593,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-457 | Close a change set | live | features/links.md | 20.5.0 |
 | FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.5.0 |
 | FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.5.0 |
-| FR-460 | The links-format lint rule | approved | features/links.md |  |
+| FR-460 | The links-format lint rule | verified | features/links.md |  |
 | FR-461 | The upstream-refs lint rule | live | features/links.md | 20.5.0 |
 | FR-462 | The snapshot-cited lint rule | live | features/links.md | 20.5.0 |
-| FR-463 | The change-sets lint rule | approved | features/links.md |  |
+| FR-463 | The change-sets lint rule | verified | features/links.md |  |
 | FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
 | FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
 | FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
@@ -744,3 +744,4 @@ None.
 | 28.0.0 | 2026-12-10 | T-404.3, which waited out the 600 s default timeout and set a 10-minute floor on every integration run (issue #137), is replaced by the unit case T-404.4, which reads the default from prdlint.deploy.command_timeout without waiting; its step DS2 goes, and testing.md Waits no longer names it; no dry run (unit only) | FR-404, T-404.3, T-404.4 |
 | 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |
 | 30.0.0 | 2026-12-11 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question, re-recorded on main's 29.0.0 (it was 28.1.0); major because the diff from main also holds the E-168 to E-178 build's removed known-failing lines, under the revised AC-497.4 for T-497.6 and T-497.7; dry run T-497.6, T-497.7, T-497.9, 0 open questions, 0 dismissed by quote | FR-495, FR-497, FR-498, FR-500, FR-505, FR-506, FR-507, AC-497.4, T-495.10, T-497.6, T-497.7, T-497.8, T-497.9, T-498.8, T-500.9, T-505.6, T-505.7, T-506.9, T-506.10, T-507.7 |
+| 30.0.1 | 2026-12-11 | regression test for E-147; FR-452 Edge cases names E-147 as fixed; dry run T-452.3, 0 open questions, 0 dismissed by quote | FR-433, FR-452, FR-460, FR-463, T-433.5, T-452.3, T-460.8, T-463.8 |
