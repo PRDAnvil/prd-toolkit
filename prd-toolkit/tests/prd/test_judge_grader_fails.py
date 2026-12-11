@@ -70,18 +70,14 @@ def test_pack_grader_not_executable(jscratch):
 def test_grader_timeout(jscratch):
     """@prd T-378.5"""
     s = jscratch
-    s.replies([{"sleep": 5}])
+    s.replies([{"sleep": 30}])
     r = s.run(CMD + " --runs 1", env={"PRD_JUDGE_TIMEOUT": "2"})
     calls = s.calls()
-    lines = r.err.splitlines()
-    if (r.seconds > 5 and len(calls) == 2 and lines
-            and lines[0].startswith("prd_judge: cannot judge T-001.9: the grader gave two bad answers")):
-        raise KnownFailure(f"E-130: ran {r.seconds:.1f} s, CALLS holds 2 entries; {r}")
     check(r, {"exit": 2, "stdout": "", "stderr_exact_lines": [
         "prd_judge: cannot judge T-001.9: the grader did not answer in 2 s",
         "prd_judge: hint: run it again, or check the grader by hand"]}, s)
     assert len(calls) == 1, f"CALLS holds {len(calls)} entries"
-    assert 2 <= r.seconds < 5, f"the command took {r.seconds:.2f} s"
+    assert 2 <= r.seconds < 30, f"the command took {r.seconds:.2f} s; expected at least 2 and less than 30"
     s.assert_no_record()
 
 
