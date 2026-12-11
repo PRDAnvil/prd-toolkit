@@ -2189,6 +2189,7 @@ Recurrence of: -
 ### E-169 A language table with no vague words makes vague-word flag every AC that holds no digit
 Detected: 2026-12-08, adoption extract of packs (prd-toolkit/scripts/prdlint/languages.py:46 @06707c1e)
 Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-506
 Explanation: I ran the packs tests twice. T-506.9 lints a PRD whose language table lists no vague words. Lint reported a vague-word finding on every AC without a number, naming an empty word. The PRD says a table with no vague words gives no vague-word finding at all, your answer to E-169 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-506.9 printed `KnownFailure: T-506.9 known-failing E-169: symptom seen: a stdout line contains vague-word: '' with no measurable number on the line`, where AC-506.5 expects no vague-word line. Root cause: `_build` (prd-toolkit/scripts/prdlint/languages.py:46 and :52) joins an absent or empty `vague` list into the pattern `\b()\b`, which matches the empty string at any word boundary, so `vague_word` (prd-toolkit/scripts/prdlint/rules/structure.py:334) matches every AC line. AC-506.5: "Where the table applied has no `vague` words (the key absent or its list empty), the lint command shall report no `vague-word` finding."
