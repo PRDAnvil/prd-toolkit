@@ -2014,8 +2014,6 @@ T-505.7:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-176
-  symptom: "a stdout line contains `api.md:14: warn: platform-word: AC-002.1 names 'getOrder'`"
   input:
     setup: [K0, KP, KW, E]
     packs:
