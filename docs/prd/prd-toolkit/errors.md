@@ -2107,7 +2107,7 @@ Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them 
 Touches: FR-474
 Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: an assumption the owner marked corrected is still listed under Open assumptions on the Business tab. The PRD says that part lists only assumptions that are open or awaiting someone, leaving out confirmed and corrected ones. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
 Diagnosis: `_assumptions` (prd-toolkit/scripts/prdlint/publish.py:273) keeps every section 12 row whose status is not `confirmed`, so a `corrected` row stays. AC-474.3: "The Open assumptions part shall be a table `ID | Assumption | Status` of the section 12 rows whose status is `open` or `awaiting <who>`, leaving out `confirmed` and `corrected` rows, or `None.` when no row is left." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_business.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_business.py::test_publish_business_corrected_assumption[case]`. Run 2, the same test with `--runxfail`: expected no row for the corrected assumption; printed `KnownFailure: BU holds <td>A-02</td>`.
-Resolution: open, intended: Open assumptions lists only the section 12 rows whose status is `open` or `awaiting <who>` (AC-474.3).
+Resolution: T-474.7 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-162 A summaries file holding JSON null renders with no refusal
