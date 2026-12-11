@@ -412,7 +412,7 @@ Acceptance (EARS):
 - AC-452.5 When a record command succeeds, the links command shall write the record whole through a temporary file
   beside it moved into place, keeping the file's mode, and print the record's path as given.
 Errors: -
-Edge cases: the record text layout → AC-450.5; a Status fault is refused as line 1, not the line it is on, an open error (E-147) → AC-452.3
+Edge cases: the record text layout → AC-450.5; a Status fault is refused on the line it is on, not as line 1 (E-147, fixed) → AC-452.3
 Tests: T-452.1 [integration], T-452.2 [integration], T-452.3 [integration], T-452.4 [integration], T-452.5 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
