@@ -2395,8 +2395,7 @@ Recurrence of: E-179
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
 Classification: unclassified
 Touches: FR-076
-URL: https://github.com/Incise-App/incise/pull/148
-Evidence: Incise (Incise-App/incise), E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
+Evidence: Incise, E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
   Commits on the proof path, oldest first:
     008395d fix(formatter): the fix (resolve --commit 008395d)
     2eafac1 test(formatter): T-055.1, T-055.3 from the PRD (T-055.3 un-marked; the write round also rewrote T-055.1 to compare a Set<String> as an ordered list, a misread)
@@ -2419,7 +2418,7 @@ Recurrence of: -
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
 Classification: unclassified
 Touches: FR-335, FR-353
-Evidence: Incise (Incise-App/incise), prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
+Evidence: Incise, prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
   Incise testing.md Levels row: | integration | `scripts/test.sh integration` | local | build | `scripts/test.sh integration` | name |
   (the One test argument column says `name`: the run takes a test class name, not a path)
   The tester ran: scripts/test.sh integration CLIFormatterPRDTests
