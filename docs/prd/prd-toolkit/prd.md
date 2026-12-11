@@ -518,7 +518,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-375 | Grade the number of runs asked for | live | features/judge.md | 20.2.0 |
 | FR-376 | Call the default grader | verified | features/judge.md |  |
 | FR-377 | Read each grader answer | live | features/judge.md | 20.2.0 |
-| FR-378 | Stop when a grader call fails | approved | features/judge.md |  |
+| FR-378 | Stop when a grader call fails | verified | features/judge.md |  |
 | FR-379 | Refuse a case that cannot be judged | live | features/judge.md | 20.2.0 |
 | FR-380 | Refuse an output file it cannot read | live | features/judge.md | 20.2.0 |
 | FR-381 | Refuse a folder it cannot load | live | features/judge.md | 20.2.0 |
