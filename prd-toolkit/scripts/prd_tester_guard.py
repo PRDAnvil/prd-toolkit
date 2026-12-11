@@ -203,6 +203,9 @@ class Context:
             except OSError:
                 self.problems.append(f"{name}/testing.md is missing")
                 continue
+            except UnicodeDecodeError:
+                self.problems.append(f"{name}/testing.md is not UTF-8")
+                continue
             roots = parse_test_roots(text)
             if not roots:
                 self.problems.append(f"{name}/testing.md has no `Test roots:` entries")
@@ -662,12 +665,6 @@ def is_tester(agent_type: object) -> bool:
 def main() -> int:
     try:
         raw = sys.stdin.buffer.read().decode("utf-8", "replace")
-        if sys.version_info < (3, 9):
-            # Path.is_relative_to and friends need 3.9: an older python3 blocks the tester, never anyone else.
-            if "prd-tester" in raw:
-                print("prd-tester guard error: python3 is older than 3.9 (blocked)", file=sys.stderr)
-                return 2
-            return 0
         try:
             data = json.loads(raw)
         except ValueError:
@@ -679,6 +676,10 @@ def main() -> int:
             return 0
         if not isinstance(data, dict) or not is_tester(data.get("agent_type")):
             return 0
+        if sys.version_info < (3, 9):
+            # Path.is_relative_to and friends need 3.9: an older python3 blocks the tester, never anyone else.
+            print("prd-tester guard error: python3 is older than 3.9 (blocked)", file=sys.stderr)
+            return 2
         check(data)
     except Block as e:
         print(str(e), file=sys.stderr)
