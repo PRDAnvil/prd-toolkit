@@ -1696,6 +1696,7 @@ Recurrence of: -
 ### E-132 prd error replay cannot prove an entry renumbered after its fix: it picks the fix commit, whose test is still marked, as the proof
 Detected: 2026-12-06, prd error replay docs/prd/prd-toolkit E-131, after the merge of main
 Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, record E-132 and start E-182"
 Touches: FR-076
 Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had taken E-124). Its loop's commits cite Refs: E-124 and its test tagged T-341.4 known-failing E-124.
     .prd-toolkit/prd error replay docs/prd/prd-toolkit E-131
