@@ -1,6 +1,4 @@
 """links: every git call bounded and kept from prompting (test-cases/links.yaml, FR-433)."""
-import pytest
-
 from links_support import KnownFailure, expect, git_binary, given, no_head_under, ws  # noqa: F401  (ws is the fixture)
 
 URL_ROW = "| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |"
@@ -76,10 +74,9 @@ def _shows_e145(r):
     return [text for text in SYMPTOM_E145 if any(text in line for line in r.stdout.splitlines())]
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-145")
 @given("LU", "LD", "LS", "LL", "LG", _url_row)
 def test_timeout_zero_or_below(ws):
-    """@prd T-433.5 known-failing E-145"""
+    """@prd T-433.5"""
     seen = []
     for value in ("0", "-5"):
         r = ws.run("LINKS check DASH", ws.down,
