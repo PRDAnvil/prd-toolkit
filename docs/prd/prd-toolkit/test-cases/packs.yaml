@@ -1561,8 +1561,6 @@ T-500.9:
   environment: local
   identity: none
   preconditions: [lint-cli/orders]
-  known-failing: E-174
-  symptom: "a stdout line contains `pack service 1.0.0 (demo@example) not found`"
   input:
     setup: [K0, KP, E]
     edits:
