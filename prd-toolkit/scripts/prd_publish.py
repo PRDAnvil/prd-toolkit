@@ -59,6 +59,8 @@ def main(argv: list[str]) -> int:
         except (OSError, ValueError) as e:
             print(f"prd_publish: cannot read {args.summaries}: {e}", file=sys.stderr)
             return 2
+        if summaries is None:  # a file holding JSON null is a document, refused like [] or a string (AC-468.9)
+            return _refuse(*publish.summary_problems(prd, summaries))
     notes: list[tuple[str, int, str]] = []
     try:
         page = publish.render_page(prd, model.repo_root(prd.root), summaries, date.today(), notes)

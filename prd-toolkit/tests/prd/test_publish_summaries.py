@@ -1,9 +1,7 @@
 """The summaries document: what render refuses (FR-468) and the summary box it shows (FR-476)."""
 
-import pytest
-
 from publish_support import (  # noqa: F401  (tmp and built are fixtures)
-    NOTE, P_REL, S0, Y600, Y601, KnownFailure, BU, TE, append, assert_exit, assert_stderr, assert_stdout,
+    NOTE, P_REL, S0, Y600, Y601, BU, TE, append, assert_exit, assert_stderr, assert_stdout,
     built, holds, holds_not, page, run, steps, sub, tmp, WRITE,
 )
 
@@ -130,28 +128,22 @@ def test_publish_summaries_several_problems(built):
     assert not (tmp / "page.html").exists()
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, WRITE("s.json", "null"))
 def test_publish_summaries_null(built):
-    """@prd T-468.9 known-failing E-162"""
+    """@prd T-468.9"""
     tmp = built
     r = _refused(tmp, "s.json")
-    if r.code == 0 and (tmp / "page.html").exists():
-        raise KnownFailure("the run exits 0 and writes <tmp>/page.html")
     assert_exit(r, 1)
     assert_stdout(r, "")
     assert_stderr(r, REFUSED_SHAPE)
     assert not (tmp / "page.html").exists()
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, WRITE("s.json", "{\"version\": \"1.0.0\"}"))
 def test_publish_summaries_no_areas_key(built):
-    """@prd T-468.10 known-failing E-163"""
+    """@prd T-468.10"""
     tmp = built
     r = _refused(tmp, "s.json")
-    if r.code == 0 and (tmp / "page.html").exists():
-        raise KnownFailure("the run exits 0 and writes <tmp>/page.html")
     assert_exit(r, 1)
     assert_stdout(r, "")
     assert_stderr(r, REFUSED_SHAPE)

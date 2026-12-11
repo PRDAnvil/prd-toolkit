@@ -4,10 +4,8 @@ import datetime
 import re
 import subprocess
 
-import pytest
-
 from publish_support import (  # noqa: F401  (tmp and built are fixtures)
-    COPY, ERR2, G, G0, NOTE, P_REL, REPLACE, S0, KnownFailure, BODY, BU, HEAD, assert_exit, assert_stderr,
+    COPY, ERR2, G, G0, NOTE, P_REL, REPLACE, S0, BODY, BU, HEAD, assert_exit, assert_stderr,
     assert_stderr_first_line_starts, assert_stdout, before_style_end, built, git, holds, holds_in_order,
     holds_not, page, run, steps, sub, t470_effects, tmp,
 )
@@ -133,21 +131,13 @@ def test_publish_page_commit(built):
     holds(HEAD(page(tmp / "e.html")), "<dt>Commit</dt><dd>no commit</dd>", "HEAD of e.html")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, G, _read_h, ERR2(P_REL))
 def test_publish_page_commit_uncommitted(built):
-    """@prd T-471.4 known-failing E-165"""
+    """@prd T-471.4"""
     tmp = built
     h = _H.pop(str(tmp))
     r = run(tmp, "RENDER")
     out = tmp / "page.html"
-    # The symptom, checked right after the run: HEAD holds `<dt>Commit</dt><dd>H</dd>`, the hash with nothing after it.
-    if out.is_file():
-        text = page(out)
-        i = text.find("<header>\n")
-        j = text.find("\n</header>", i + len("<header>\n")) if i >= 0 else -1
-        if j >= 0 and f"<dt>Commit</dt><dd>{h}</dd>" in text[i + len("<header>\n"):j]:
-            raise KnownFailure("HEAD holds <dt>Commit</dt><dd>H</dd>, the hash with nothing after it")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     holds(HEAD(page(out)), f"<dt>Commit</dt><dd>{h} (uncommitted changes)</dd>", "HEAD")

@@ -2072,66 +2072,82 @@ Recurrence of: -
 
 ### E-158 The published user journey drops a Flow's continuation lines
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:286 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-474
-Diagnosis: read from the code, not reproduced: `_journeys` takes the text after `Flow:` on the one body line that starts with it, so a Flow written over several lines shows only its first step. The PRD grammar (prd-format.md, "Requirement blocks") makes an indented line a continuation of its field, and its own example Flow runs over two lines. The toolkit's own UJ-01 (features/lint-cli.md:7) spans four lines, so its page would show `1. run prd_lint.py on docs/prd/<slug>` alone.
-Resolution: open, intended: the User journeys part shows a UJ block's whole Flow in one paragraph, each continuation line joined to the line before it by one space (AC-474.6).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a user journey whose Flow runs over two lines shows only its first line on the Business tab of the published page. The PRD says the page shows the whole Flow in one paragraph, each continuation line joined to the one before it by one space. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_journeys` (prd-toolkit/scripts/prdlint/publish.py:286) takes only the text after `Flow:` on the one line that starts with it, so the continuation lines are dropped. AC-474.6: "When a UJ block's `Flow:` runs over continuation lines, the User journeys part shall show the whole Flow in its one paragraph, each continuation line, its leading white space removed, joined to the line before it by one space." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_business.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_business.py::test_publish_business_flow_continuation[case]`. Run 2, the same test with `--runxfail`: expected the whole Flow in one paragraph; printed `KnownFailure: BU holds <small class="none"> since 1.0.0</small></h3><p>1. Rep asks for an order by id →</p>`.
+Resolution: T-474.6 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-159 The published error ledger leaves out Explanation, URL and Reopened lines as well as Evidence
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:360 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-481
-Diagnosis: read from the code, not reproduced: `_ledger` shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only. The model reads `Explanation:`, `URL:` and `Reopened:` (model.py ErrorEntry), and none of them reaches the page. The publishing-prds skill says the ledger shows as the PRD holds it and only `Evidence:` is left out, by the renderer (SKILL.md rule 3, and its rationalization row "Only `Evidence:` is left out, by the renderer").
-Resolution: open, intended: the Error ledger shows an entry's Reopened, URL and Explanation lines like its other facts, and leaves out only Evidence (AC-481.1).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: an entry that has an Explanation shows no Explanation on the published error ledger, and the same goes for URL and Reopened. The PRD lists the facts the ledger shows, Reopened, URL and Explanation among them, and leaves out Evidence alone. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_ledger` (prd-toolkit/scripts/prdlint/publish.py:357) shows State, Detected, Classification, Confirmed, Touches, Diagnosis, Resolution and Recurrence of only; the entry model reads `Explanation:`, `URL:` and `Reopened:`, and none reaches the page. AC-481.1: "The Error ledger part shall show each `errors.md` entry, in file order, as a `<div class="entry">` whose id is the entry's ID, holding an `<h3>` of the ID and title, then a facts list of State, Detected, Classification, Reopened, Confirmed, Touches, URL, Explanation, Diagnosis, Resolution and Recurrence of, in that order (the order of prd-format.md's entry shape, Evidence left out)". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_technical.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_technical.py::test_publish_technical_ledger_every_fact[case]`. Run 2, the same test with `--runxfail`: expected an Explanation fact; printed `KnownFailure: the E-002 entry, up to its </dl></div>, holds no <dt>Explanation</dt>`.
+Resolution: T-481.3 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-160 The diagram source summary is English whatever the PRD's language
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:24 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-482, FR-485
-Diagnosis: read from the code, not reproduced: the `<summary>` of a drawn diagram's `<details>` is the constant `DIAGRAM_SOURCE = "Diagram source"`, used at publish.py:49, not a language-table label. Every other chrome text goes through `L()`. prd-format.md says a table's `labels` are the page chrome prd_publish.py prints. Commit ddcbcf8a moved the last other hard-coded chrome text, `no commit`, into the tables so that it follows the page language. A Spanish PRD's page would show "Diagram source" under each drawn diagram.
-Resolution: open, intended: the summary of a drawn diagram's source is a language-table label, like every other piece of page chrome (AC-482.1).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: on a page in another language, the fold under each drawn diagram is still titled "Diagram source" in English. The PRD says that title is the page language's label, "Diagram source" only on an English page, as every other piece of page chrome is. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: The summary is the constant `DIAGRAM_SOURCE = "Diagram source"` (prd-toolkit/scripts/prdlint/publish.py:24, used at :49), not a language-table label through `L()` as the rest of the chrome is. AC-482.1: "When a `mermaid` fence renders and its SVG passes the check of FR-484, the page shall show a `<figure class="diagram">` holding the SVG, [...] followed by a closed `<details>` whose summary is the page language's label for the diagram source, `Diagram source` in `en`". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_diagrams.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_diagrams.py::test_publish_diagrams_source_label_language[case]`. Run 2, the same test with `--runxfail`: expected the page language's label; printed `KnownFailure: OV holds <details><summary>Diagram source</summary>`.
+Resolution: T-482.3 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-161 Open assumptions on the Business tab include corrected assumptions
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prdlint/publish.py:273 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "I confirmed all of them as code bugs. You can mark them that way and close down the inbox, seems to be hung"
 Touches: FR-474
-Diagnosis: read from the code, not reproduced: `_assumptions` keeps every section 12 row whose status is not `confirmed`, so a `corrected` row is listed under the heading `Open assumptions`. The authoring-prds skill (sign-off step) treats `corrected`, like `confirmed`, as the owner's settled answer to an assumption, and prd-format.md makes only `open` block approval. The heading's name says the part lists open assumptions.
-Resolution: open, intended: Open assumptions lists only the section 12 rows whose status is `open` or `awaiting <who>` (AC-474.3).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: an assumption the owner marked corrected is still listed under Open assumptions on the Business tab. The PRD says that part lists only assumptions that are open or awaiting someone, leaving out confirmed and corrected ones. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_assumptions` (prd-toolkit/scripts/prdlint/publish.py:273) keeps every section 12 row whose status is not `confirmed`, so a `corrected` row stays. AC-474.3: "The Open assumptions part shall be a table `ID | Assumption | Status` of the section 12 rows whose status is `open` or `awaiting <who>`, leaving out `confirmed` and `corrected` rows, or `None.` when no row is left." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_business.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_business.py::test_publish_business_corrected_assumption[case]`. Run 2, the same test with `--runxfail`: expected no row for the corrected assumption; printed `KnownFailure: BU holds <td>A-02</td>`.
+Resolution: T-474.7 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-162 A summaries file holding JSON null renders with no refusal
 Detected: 2026-12-08, adoption extract of publish (prd-toolkit/scripts/prd_publish.py:58 @06707c1e)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-468
-Diagnosis: read from the code, not reproduced: prd_publish.py passes the parsed document to `render_page`. There, `None` stands for "no --summaries", so a file holding `null` skips `summary_problems` and writes a page with no summary box, exit 0. Every other document that is not an object (`[]`, a string, a number) is refused with `summaries: must be an object with version and areas` (publish.py:148, and the unit test test_summary_malformed pins `[]`). The skill's step 4 reads a bad summaries file as exit 1.
-Resolution: open, intended: a summaries file holding JSON null is refused with the same line as one holding [] or a string (AC-468.9).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a summaries file that holds only JSON null is accepted, and the page is written with no summaries and exit 0. The PRD says such a file is refused with the line "summaries: must be an object with version and areas", no page written, exit 1, the same as a file holding a list or a string. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: prd_publish.py (prd-toolkit/scripts/prd_publish.py:55-58) uses `None` for "no --summaries", and `json.loads` turns a file holding `null` into `None`, so `render_page` (prd-toolkit/scripts/prdlint/publish.py:440, `if summaries is not None`) never calls `summary_problems`. AC-468.9: "If the summaries document is JSON `null`, the publish command shall print `refused: summaries: must be an object with version and areas` as its one stderr line, write no file and exit 1." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_summaries.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_summaries.py::test_publish_summaries_null[case]`. Run 2, the same test with `--runxfail`: expected the refusal and exit 1; printed `KnownFailure: the run exits 0 and writes <tmp>/page.html`.
+Resolution: T-468.9 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-163 A summaries document with no areas key renders with no refusal
 Detected: 2026-12-08, confirmation of FR-468
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-468
-Diagnosis: read from the code, not reproduced: summary_problems reads a missing `areas` as an empty object (prdlint/publish.py:148), so a document holding only `version` passes and the page holds no summary box, exit 0; the refusal line says a summaries document must be an object with version and areas, and the owner answered Q-79 on 2026-12-08 that such a document be refused with that line.
-Resolution: open, intended: a summaries document that has no areas key is refused with `refused: summaries: must be an object with version and areas` (AC-468.10).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a summaries document that has a version but no areas key is accepted, and the page is written with no summaries and exit 0. The PRD, from your answer to Q-79, says such a document is refused with the line "summaries: must be an object with version and areas", no page written, exit 1. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `summary_problems` (prd-toolkit/scripts/prdlint/publish.py:148) reads a missing key as `summaries.get("areas", {})`, an empty object, so the document passes. AC-468.10: "If the summaries document is an object that has no `areas` key, the publish command shall print `refused: summaries: must be an object with version and areas` as its one stderr line, write no file and exit 1." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_summaries.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_summaries.py::test_publish_summaries_no_areas_key[case]`. Run 2, the same test with `--runxfail`: expected the refusal and exit 1; printed `KnownFailure: the run exits 0 and writes <tmp>/page.html`.
+Resolution: T-468.10 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-164 The requirement to test matrix lists user journeys as rows with no tests
 Detected: 2026-12-08, confirmation of FR-479
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-479
-Diagnosis: read from the code, not reproduced: the page's matrix takes every requirement block, UJ blocks included (prdlint/publish.py:332), so each UJ block shows as a `no tests` row, though the PRD grammar gives a UJ block no tests; the owner answered Q-81 on 2026-12-08 that UJ rows be left out of the page's matrix.
-Resolution: open, intended: the page's requirement to test matrix holds the FR and NFR blocks only, no UJ row (AC-479.1).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: the published requirement to test matrix has a row for each user journey, marked "no tests". The PRD, from your answer to Q-81, says the matrix holds the FR and NFR blocks only, with user journeys left out. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `_matrix` (prd-toolkit/scripts/prdlint/publish.py:332) takes every item of the status matrix, UJ blocks included, so each UJ shows as a `no tests` row. AC-479.1: "The matrix shall be a table `Requirement | Status | Test | Level | Gate | In code` holding, for each FR and NFR block in block order, UJ blocks left out, one row per T-id of its Tests line". Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_technical.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_technical.py::test_publish_technical_matrix_no_uj[case]`. Run 2, the same test with `--runxfail`: expected no UJ row; printed `KnownFailure: the matrix has a row UJ-01 with no tests`.
+Resolution: T-479.2 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-165 The page header names HEAD's commit when the PRD folder has uncommitted changes
 Detected: 2026-12-08, confirmation of FR-471
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-471
-Diagnosis: read from the code, not reproduced: the header's Commit is `git rev-parse --short HEAD` alone (prdlint/publish.py:245), so a page rendered from a PRD folder with uncommitted edits names a commit that does not hold the text shown; the owner answered Q-82 on 2026-12-08 that the page say so.
-Resolution: open, intended: when a file under the PRD folder differs from HEAD, the header's Commit is the short hash followed by `(uncommitted changes)` on an English page (AC-471.4).
+Explanation: We ran the test of this rule on main with its expected-failure marker turned off. It failed: a page published from a PRD folder with uncommitted edits names the last commit in its header with nothing after it, though that commit does not hold the text shown. The PRD, from your answer to Q-82, says the header then shows the short hash followed by "(uncommitted changes)" on an English page. The PRD states this exactly and the code does not do it, so it is a code bug (the code is wrong), not a spec gap or an invalid requirement (the PRD is neither silent nor wrong).
+Diagnosis: `commit_of` (prd-toolkit/scripts/prdlint/publish.py:234) is `git rev-parse --short HEAD` alone and never looks at the PRD folder's working-tree state. AC-471.4: "When a file under the PRD folder differs from HEAD (changed, staged, deleted or untracked), the header's `Commit` shall be the short hash followed by one space and the page language's label for uncommitted changes, `(uncommitted changes)` in `en`." Run 1, `uv run --directory prd-toolkit pytest -q -n auto -rxX tests/prd/test_publish_page.py` (with the four other publish test files): printed `XFAIL tests/prd/test_publish_page.py::test_publish_page_commit_uncommitted[case]`. Run 2, the same test with `--runxfail`: expected the hash then `(uncommitted changes)`; printed `KnownFailure: HEAD holds <dt>Commit</dt><dd>H</dd>, the hash with nothing after it`.
+Resolution: T-471.4 [integration], PRD 27.0.0, fixed in 6fe095bf
 Recurrence of: -
 
 ### E-166 The toolkit page test fails on the text ` src=` that the publish requirements quote

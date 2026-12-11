@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 
 import pytest
 from deploy_fixture import deploy_repo
@@ -88,4 +89,6 @@ def test_publish_unchanged_by_a_root_readme(repo, tmp_path):
     (repo / PRD / "README.md").write_text(README_TEXT, encoding="utf-8")
     code, _, err = run(publish_main, "render", prd, "--out", str(b))
     assert code == 0, err
-    assert a.read_bytes() == b.read_bytes()
+    # the untracked README marks the header's Commit as uncommitted (AC-471.4); the rest of the page is unchanged
+    commit = re.compile(rb"<dt>Commit</dt><dd>[^<]*</dd>")
+    assert commit.sub(b"", a.read_bytes()) == commit.sub(b"", b.read_bytes())

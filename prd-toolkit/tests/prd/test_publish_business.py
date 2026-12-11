@@ -1,9 +1,7 @@
 """The Business tab (FR-474) and how a requirement block shows (FR-475)."""
 
-import pytest
-
 from publish_support import (  # noqa: F401  (tmp and built are fixtures)
-    COPY, ERR2, NOTE, P_REL, REPLACE, S0, KnownFailure, SetupError, BU, assert_exit, assert_stderr, assert_stdout,
+    COPY, ERR2, NOTE, P_REL, REPLACE, S0, SetupError, BU, assert_exit, assert_stderr, assert_stdout,
     between, built, holds, holds_in_order, holds_not, page, run, steps, sub, tmp,
 )
 
@@ -11,16 +9,6 @@ from publish_support import (  # noqa: F401  (tmp and built are fixtures)
 def _render(tmp):
     r = run(tmp, "RENDER")
     return r
-
-
-def _bu_or_none(text: str):
-    """BU (the case file's header), or None when the page has no Business section to read a symptom from."""
-    start = '<section class="panel" id="business">\n'
-    i = text.find(start)
-    if i < 0:
-        return None
-    j = text.find("\n</section>", i + len(start))
-    return None if j < 0 else text[i + len(start):j]
 
 
 def _render_ok(tmp):
@@ -143,20 +131,13 @@ def test_publish_business_open_error_entries(built):
         f"BU of o.html ends {bu[-120:]!r}"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, REPLACE(P_REL + "/features/api.md", "Flow: 1. Rep asks for an order by id → 2. API",
                    "Flow: 1. Rep asks for an order by id →\n  2. API"))
 def test_publish_business_flow_continuation(built):
-    """@prd T-474.6 known-failing E-158"""
+    """@prd T-474.6"""
     tmp = built
     r = _render(tmp)
     out = tmp / "page.html"
-    # The symptom, checked right after the run, exactly as the case quotes it.
-    symptom = '<small class="none"> since 1.0.0</small></h3><p>1. Rep asks for an order by id →</p>'
-    if out.is_file():
-        bu = _bu_or_none(page(out))
-        if bu is not None and symptom in bu:
-            raise KnownFailure("BU holds " + symptom)
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
@@ -164,19 +145,13 @@ def test_publish_business_flow_continuation(built):
                          'returns it, or ORDER_NOT_FOUND.</p>', "BU")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @steps(S0, REPLACE(P_REL + "/prd.md", "| A-01 | Reps see only their own orders | confirmed |",
                    "| A-01 | Reps see only their own orders | confirmed |\n| A-02 | Admins work weekdays | corrected |"))
 def test_publish_business_corrected_assumption(built):
-    """@prd T-474.7 known-failing E-161"""
+    """@prd T-474.7"""
     tmp = built
     r = _render(tmp)
     out = tmp / "page.html"
-    # The symptom, checked right after the run: BU holds `<td>A-02</td>`.
-    if out.is_file():
-        bu = _bu_or_none(page(out))
-        if bu is not None and "<td>A-02</td>" in bu:
-            raise KnownFailure("BU holds <td>A-02</td>")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
