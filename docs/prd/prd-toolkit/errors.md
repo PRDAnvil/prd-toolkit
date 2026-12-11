@@ -2509,3 +2509,19 @@ Explanation: I rebuilt the reported history in a scratch repository, with a test
 Diagnosis: Root cause: AC-076.1 runs each cited file `on the tree of <sha>^ and then on the tree of <sha>, each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree`. The proof commit (the first un-marked one, 395adbb in Incise E-022) holds a test of another T-id that calls code only builder round 2 (2f493ce) wrote. Swapped whole onto round 1 (c22b1fb), it breaks a harness that builds every file of the root, so the regression test never runs. A build merges its rounds --ff-only (running-a-build.md step 3), and running-an-error.md step 6 resolves with `the commit of the --fixes build that fixed the code (its merge, or the builder's commit)`. With no merge, no commit spans both rounds. Probe: /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py, run with `uv run -q python <probe>` from prd-toolkit/ of a scratch clone. Its tools/one.py exits 65 when any file under tests/ calls a `calc.<name>` the code lacks; the steps are R0, RKM, round 1 calc_fix, an un-mark plus tests/test_notice.py calling `calc.notice_for`, a rename to `calc.notice`, round 2 adding `notice`, RKD, RE. Expected for a proven fix: `E-001: T-006.1 fails on <sha>^ and passes on <sha>`. A, resolved with round 1: on 67b54a9c it printed `E-001: T-006.1 fails on bf2ad11: tests/test_total.py`, exit 1, and on fd563d0e `E-001: T-006.1 fails on 589c863: tests/test_total.py`, exit 1. B, the build on a branch merged --no-ff and resolved with the merge: `E-001: T-006.1 fails on 66f2ef4^ and passes on 66f2ef4`, exit 0 (fd563d0e the same). C, resolved with round 2: `E-001: T-006.1 fails on 7ec8f5f^ and passes on 7ec8f5f`, exit 0 (fd563d0e the same). C is a false proof: on 7ec8f5f^ the T-006.1 fix is already in, and the run fails only on the bundle's missing `calc.notice`. The replay counts any non-zero exit as the red test.
 Resolution: -
 Recurrence of: E-185
+
+### E-187 prd error replay takes any failing run on the commit before the fix as the regression test failing, so a build or compile failure there proves a commit that fixed nothing
+Detected: 2026-12-11, found while diagnosing E-186 (/prd-toolkit:prd-error)
+Classification: unclassified
+Touches: FR-076
+Evidence: Found while diagnosing E-186, with the probe /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py (variant C).
+  Scratch history: builder round 1 fixes calc.total (T-006.1); the tester's un-mark adds tests/test_notice.py, which calls calc.notice_for;
+  a test-only round renames the call to calc.notice; builder round 2 adds calc.notice; the known-failing removal; the resolve.
+  The One test tool stands for a compiled test bundle: it exits 65 when any file under tests/ calls a calc.<name> the code lacks.
+  Resolution line: T-006.1 [integration], PRD 1.0.0, fixed in 7ec8f5f (builder round 2, which does not touch calc.total).
+  prd error replay docs/prd/orders E-001 printed: E-001: T-006.1 fails on 7ec8f5f^ and passes on 7ec8f5f
+  exit 0 on 67b54a9c and on fd563d0e alike.
+  On 7ec8f5f^ the T-006.1 fix is already in; the run fails there only because the bundle lacks calc.notice (exit 65), not because T-006.1 fails.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
