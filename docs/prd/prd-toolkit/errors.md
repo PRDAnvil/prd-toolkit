@@ -1919,6 +1919,7 @@ Recurrence of: -
 ### E-147 A record's Status fault is refused as line 1, not the line it is on
 Detected: 2026-12-06, adoption dry run of links (T-452.3)
 Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-452
 Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
