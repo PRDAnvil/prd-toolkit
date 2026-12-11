@@ -37,6 +37,19 @@ adds that a later commit citing the entry in its `Refs:` line that changes the T
 than its `known-failing` and `symptom` lines, moves the proof commit to the first commit after the last
 such one that changes a test file citing the T-id, un-marked; what the edit does is stated here.
 
+An entry renumbered after its fix (E-132), as a merge of another branch renumbers one whose number that
+branch took first, keeps its earlier numbers: a known-failing tag or a `Refs:` value that names the entry
+by a number it had in a commit from the fix to the resolve counts as naming it, the entry being known in
+each commit by its title, as `prd error check` knows a renumbered entry (AC-349.1). And a later round that
+puts right another test in a cited file (E-182), a commit that changes tests only, moves the proof commit
+on to it, so the file is replayed as that round left it; the first commit that changes anything else, or
+that takes another entry's known-failing tag away, ends that move (E-099). The same build edits
+`references/prd-format.md` (area `prd-grammar`): where it says what the proof commit is, it adds that the
+proof commit moves on through the commits right after it that change only paths under the test roots,
+keep the T-id un-marked and take no other entry's known-failing tag away, to the last of them, and that a
+tag or `Refs:` value naming the entry by an earlier number, one an entry with its title had in a commit
+from the fix on, names the entry; what the edit does is stated here.
+
 A fifth form, the **trace fix**, closes an entry that a removal round fixed (E-111): a `code bug` whose
 fault is tests that cite T-ids the PRD removed, so trace's `test-cites-live` fails, fixed by a commit that
 deletes those tests (`skills/building-from-prds/running-a-build.md`, **A removal round**). Such a fix leaves
@@ -92,25 +105,40 @@ Words used below.
 - The **proof path** of an entry whose Resolution line is a fix with a T-id is the commit `<sha>` names and
   then the commits `git rev-list --topo-order --reverse --ancestry-path <sha>..<resolving commit>` prints,
   in that order. A commit is **un-marked** when its tree holds a file under a test root that cites the T-id
-  and no file under a test root with a line that tags the T-id known-failing on the entry's E-id.
+  and no file under a test root with a line that tags the T-id known-failing on one of the entry's numbers.
+- The **numbers** of an entry are its E-id and each E-id that `errors.md` of the PRD folder, in the tree
+  of a commit of its proof path, gives an entry whose title (the text after `### <E-id> `) is the entry's
+  title in `errors.md` in the working tree. An entry renumbered after its fix (E-132) has its earlier
+  number among them, as `prd error check` knows a renumbered entry by its title (AC-349.1).
 - The **test case** of a T-id in a commit is the mapping at the key `<T-id>` of a file `test-cases/*.yaml`
   of the PRD folder in that commit's tree, read as YAML, with its keys `known-failing` and `symptom` left
   out; when no such file holds the key, the commit has none.
 - A **case correction** is a commit of the proof path other than its first whose message holds a line that
-  starts with `Refs:` and has, among its values split on commas and each trimmed of white space, the
-  entry's E-id, as the commit rule reads a `Refs:` line, and whose T-id's test case differs from the one
+  starts with `Refs:` and has, among its values split on commas and each trimmed of white space, one of
+  the entry's numbers, as the commit rule reads a `Refs:` line, and whose T-id's test case differs from the one
   of its first parent (a case in one and none in the other differ). It is a patch that corrected the
   entry's test case after the fix (E-112); a commit that only adds or removes the case's `known-failing`
   or `symptom` line is none.
 - A **test rewrite** after a commit is a later commit of the proof path that is un-marked and among
   whose changed paths (`git diff --no-renames --name-only <commit>^ <commit>`) is a path under a test
   root whose file in its tree cites the T-id.
-- The **proof commit** of an entry whose Resolution line is a fix with a T-id is the first test rewrite
+- The **first proof** of an entry whose Resolution line is a fix with a T-id is the first test rewrite
   after the last case correction, when the proof path holds a case correction and a test rewrite after
   it; otherwise it is the first un-marked commit of the proof path; when no commit is un-marked, it is
-  the resolving commit. It is the state of the tests just after the fix was proven, before a later
-  entry's fix un-marked another test of the same file (E-099), and after the entry's own test was
-  rewritten to its corrected test case (E-112).
+  the resolving commit.
+- A commit is **test-only** when each of the paths it changes, as
+  `git diff --no-renames --name-only <commit>^ <commit>` prints them, lies under a test root. A commit
+  **takes another entry's tag away** when its first
+  parent's tree holds, in a file under a test root, a line that tags a T-id known-failing on an E-id that
+  is none of the entry's numbers, and no file under a test root of its own tree holds a line that tags
+  that T-id known-failing on that E-id.
+- The **proof commit** of such an entry is the last commit of the run of commits that follow the first
+  proof on the proof path, each test-only, un-marked and taking no other entry's tag away, the run
+  ending at the first commit that is not all three; when the commit right after the first proof is not
+  all three, or none follows it, the proof commit is the first proof. It is the state of the tests just
+  after the fix was proven, before a later entry's fix un-marked another test of the same file (E-099),
+  after the entry's own test was rewritten to its corrected test case (E-112), and after a later round
+  that changed tests only put another test of a cited file right (E-182).
 - A **run** starts the level's One test command with one more word appended, its argument, without a
   shell, from the root of a clone, with the environment the command itself has without the variables
   `git rev-parse --local-env-vars` lists, in a process group of its own, so a test that calls git finds
@@ -186,7 +214,7 @@ Tests: T-075.1 [integration], T-075.2 [integration], T-075.3 [integration], T-07
 Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errorreplay.py:208 @c61c9404
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
@@ -227,14 +255,25 @@ was un-marked only after the later fix, fails on `<sha>` and the proof does not 
 un-marked while it still holds the test case from before a later case correction for the entry is no
 proof commit: the first test rewrite after that correction is, so the corrected test is the one replayed
 (E-112) → AC-076.1; a change to the T-id's test case whose commit does not cite the entry in its `Refs:`
-line is no case correction, and the proof commit is the first un-marked one → AC-076.3; the build's
-removal of the case's `known-failing:` and `symptom:` lines, after the rewrite, is no case correction and
-leaves the proof at the rewrite → AC-076.1; a case correction with no test rewrite after it leaves the
-proof commit at the first un-marked one, whose test fails on `<sha>` → AC-076.3; a harness
+line is no case correction: the first proof is the first un-marked one, and that change, in the PRD
+folder, is not test-only, so the proof commit moves on no further than the commit before it → AC-076.3;
+the build's removal of the case's `known-failing:` and `symptom:` lines, after the rewrite, is no case
+correction and, not test-only, leaves the proof at the rewrite → AC-076.1; a case correction with no test
+rewrite after it leaves the first proof at the first un-marked one, and the correction, not test-only,
+stops the proof commit before it, so the test from before the correction fails on `<sha>` → AC-076.3; an
+entry renumbered after its fix, whose fix commit still tags the T-id known-failing on its earlier number,
+finds no proof in that commit, and a case correction whose `Refs:` line names the earlier number is one,
+since an entry with its title held that number in a commit of the proof path (E-132) → AC-076.1; a
+test-only commit after the first proof that puts right another T-id's test in a cited file moves the
+proof commit on to it, so the file is replayed as that round left it (E-182) → AC-076.1; a test-only
+commit after the first proof that takes a later entry's known-failing tag away in a cited file ends the
+move before it, so that test stays an expected failure on both trees (E-099) → AC-076.1; a commit after
+the first proof that changes code, the PRD folder or `errors.md` ends the move, so a test written for
+code later than `<sha>` is not replayed → AC-076.1; a harness
 that starts in a fresh clone and fails there for want of what only the repository's own checkout holds
 fails on `<sha>` too, so the proof never holds → AC-076.3; a One test program that the operating system
 cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14
-Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration]  (test-cases/error-replay.yaml)
+Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-077 Replay an entry resolved with a red run

@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 30.0.0
+version: 31.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-11
@@ -222,7 +222,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
-| FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
+| FR-076 | Replay an entry resolved with a T-id | approved | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
 | FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
@@ -744,3 +744,4 @@ None.
 | 28.0.0 | 2026-12-10 | T-404.3, which waited out the 600 s default timeout and set a 10-minute floor on every integration run (issue #137), is replaced by the unit case T-404.4, which reads the default from prdlint.deploy.command_timeout without waiting; its step DS2 goes, and testing.md Waits no longer names it; no dry run (unit only) | FR-404, T-404.3, T-404.4 |
 | 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |
 | 30.0.0 | 2026-12-11 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question, re-recorded on main's 29.0.0 (it was 28.1.0); major because the diff from main also holds the E-168 to E-178 build's removed known-failing lines, under the revised AC-497.4 for T-497.6 and T-497.7; dry run T-497.6, T-497.7, T-497.9, 0 open questions, 0 dismissed by quote | FR-495, FR-497, FR-498, FR-500, FR-505, FR-506, FR-507, AC-497.4, T-495.10, T-497.6, T-497.7, T-497.8, T-497.9, T-498.8, T-500.9, T-505.6, T-505.7, T-506.9, T-506.10, T-507.7 |
+| 31.0.0 | 2026-12-11 | invalid requirement E-132 and E-182 (error-replay): an entry keeps the numbers an entry with its title had in a commit from the fix to the resolve, so a known-failing tag or a Refs value on an earlier number names it after a merge renumbered it; and the proof commit of a replay with a T-id moves on from the first proof through the commits right after it that change only test files, keep the T-id un-marked and take away no other entry known-failing tag, so a later round that put another test of a cited file right is the one replayed; dry run T-076.15, T-076.16, T-076.17, T-076.18, 0 open questions, 0 dismissed by quote | FR-076, T-076.15, T-076.16, T-076.17, T-076.18 |
