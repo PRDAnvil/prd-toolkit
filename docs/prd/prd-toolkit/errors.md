@@ -2270,6 +2270,7 @@ Recurrence of: -
 ### E-176 platform-word warns on a vocabulary word inside a code span
 Detected: 2026-12-08, failing test T-505.7 (adoption suite of packs)
 Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-505
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
