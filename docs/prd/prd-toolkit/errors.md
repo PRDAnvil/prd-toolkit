@@ -1908,7 +1908,7 @@ Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted li
     with PRD_LINKS_TIMEOUT=0 the run 'LINKS check DASH' did not end within 120 s (the git wrapper of step LG sleeps 300 s on clone)
     the next two runs of the same command: 153 passed, 3 xfailed (T-433.5 ended at once with timed out after 0 s, the E-145 symptom)
   AC-433.3 expects: with a value of 0 or below, a limit of 60 s, and the run ends after about 60 s with timed out after 60 s
-Diagnosis: -
+Diagnosis: not reproduced: run twice at 343c07b0, `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py -rxX` printed `62 passed, 4 xfailed in 72.55s`, then with `--runxfail` `4 failed, 62 passed in 69.21s`; both times T-433.5 ended at once with E-145's `timed out after 0 s`, never the 120 s hang. Likely cause, from the code (prd-toolkit/scripts/prdlint/links.py:76-82) and the wrapper (prd-toolkit/tests/prd/links_support.py:411): with a limit of 0, `communicate` times out the instant git starts, and `killpg` can land while the wrapper's shell is forking `sleep 300`; a `sleep` that escapes the kill holds the pipes, and the second, unbounded `communicate()` waits for it. That needs the limit of 0, which is E-145. What would reproduce it: a run of T-433.5 after E-145's fix, where 0 means 60 s and the kill comes long after the fork; a hang there is this entry, and none means E-145 was its cause.
 Resolution: -
 Recurrence of: -
 
