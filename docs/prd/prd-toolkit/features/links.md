@@ -27,9 +27,9 @@ Tests: T-432.1 [integration], T-432.2 [integration], T-432.3 [integration], T-43
 Traces: cli:prd_links
 
 ### FR-433 Bound every git call and keep it from prompting
-Status: approved
-Source: prd-toolkit/scripts/prdlint/links.py:63 @24731a57
-  prd-toolkit/scripts/prdlint/links.py:56 @24731a57
+Status: verified
+Source: prd-toolkit/scripts/prdlint/links.py:64 @cacec3ef
+  prd-toolkit/scripts/prdlint/links.py:57 @cacec3ef
 Acceptance (EARS):
 - AC-433.1 The links command shall run every git call with `GIT_TERMINAL_PROMPT=0` and `GIT_OPTIONAL_LOCKS=0`, and
   with `GIT_SSH_COMMAND=ssh -o BatchMode=yes` unless the caller's environment sets `GIT_SSH_COMMAND`, whose value it
