@@ -2,7 +2,7 @@
 import sys
 
 from links_support import (  # noqa: F401  (ws is the fixture)
-    KnownFailure, expect, git_binary, given, no_head_under, ws,
+    expect, git_binary, given, no_head_under, ws,
 )
 
 URL_ROW = "| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |"
@@ -61,27 +61,16 @@ def test_git_cannot_run(ws):
     expect(ws, r, exit=2, stdout="", stderr_single_line_starts="prd_links: git cannot run: ")
 
 
-# The case's symptom: "a stdout line contains `timed out after 0 s` or `timed out after -5 s`".
-SYMPTOM_E145 = ("timed out after 0 s", "timed out after -5 s")
-
-
-def _shows_e145(r):
-    return [text for text in SYMPTOM_E145 if any(text in line for line in r.stdout.splitlines())]
-
-
 @given("LU", "LD", "LS", "LL", "LG", _url_row)
 def test_timeout_zero_or_below(ws):
     """@prd T-433.5"""
+    # testing.md, Harness: Waits: each run lasts about 60 seconds and the test waits up to 120 seconds for it to
+    # end; a wait that runs out fails the test (ws.run's timeout).
     for value in ("0", "-5"):
         r = ws.run("LINKS check DASH", ws.down,
                    env={"PATH": "<tmp>/slow:<the runner's PATH>", "PRD_LINKS_TIMEOUT": value}, timeout=120)
-        shown = _shows_e145(r)
-        if shown:
-            raise KnownFailure(f"PRD_LINKS_TIMEOUT={value}: a stdout line contains `{shown[0]}`")
         expect(ws, r, exit=3, stdout=TIMED_OUT.format(n="60"))
-        assert r.seconds >= 55, f"PRD_LINKS_TIMEOUT={value}: the run took {r.seconds:.1f} s"
-    if seen:
-        raise KnownFailure("; ".join(seen))
+        assert r.seconds >= 55, f"PRD_LINKS_TIMEOUT={value}: the run took {r.seconds:.1f} s, not at least 55 s"
 
 
 def _orphaning_git(w):
