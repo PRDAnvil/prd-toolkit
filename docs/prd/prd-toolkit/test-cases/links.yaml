@@ -2555,8 +2555,6 @@ T-463.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-142
-  symptom: "no stdout line contains `row orders is live in staging`"
   input:
     setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: done`", "line 8 of REC ends `| live in production | live in staging |` in place of `| verified | proposed |`", "line 9 of REC ends `| verified | verified |` in place of `| verified | proposed |`"]
     cwd: DASH
