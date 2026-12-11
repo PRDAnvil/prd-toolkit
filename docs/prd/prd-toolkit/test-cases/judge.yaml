@@ -807,8 +807,6 @@ T-378.5:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-130
-  symptom: "the command runs past 5 seconds, CALLS holds 2 entries, and stderr's first line starts `prd_judge: cannot judge T-001.9: the grader gave two bad answers`"
   refs: ["testing.md#Setup steps"]
   input:
     setup: [J0]
