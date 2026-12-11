@@ -2239,7 +2239,7 @@ Recurrence of: -
 
 ### E-174 One pack named at one version from two sources gets no pack-resolves finding
 Detected: 2026-12-08, failing test T-500.9 (adoption suite of packs)
-Classification: unclassified
+Classification: code bug
 Touches: FR-500
 Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/test_packs_*.py):
       uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_packs_: 10 failed, 75 passed
@@ -2247,7 +2247,8 @@ Evidence: prd-tester suite of the packs area at 798193f0 (prd-toolkit/tests/prd/
         docs/prd/orders/features/import.md:3: pack-resolves: pack service 1.0.0 (demo@example) not found; looked in: <tmp>/plug/prd-packs/service/
       AC-500.5 expects: docs/prd/orders/features/import.md:3: pack-resolves: pack service named from prd-toolkit and demo@example; one source per pack
     The owner's answer to Q-90 (2026-12-08): one pack name at one version from two sources is reported.
-Diagnosis: -
+Explanation: I ran the packs tests twice. T-500.9 names the pack service at version 1.0.0 twice: from the toolkit in section 1, and from a plugin in an area's Target line. Lint tried to resolve each from its own source and reported the plugin copy as not found. It never said the one pack was named from two sources. The PRD says lint reports one pack named from two sources once, and resolves only the first source, your answer to Q-90 on 2026-12-08. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 6de94816, the integration harness on the six `tests/prd/test_packs_*.py` files: `uv run --directory prd-toolkit pytest -q -n auto <the six files> -rxX` printed `65 passed, 11 xfailed`; with `--runxfail`, T-500.9 printed `KnownFailure: T-500.9 known-failing E-174: symptom seen: a stdout line contains pack service 1.0.0 (demo@example) not found`, where AC-500.5 expects `pack service named from prd-toolkit and demo@example; one source per pack`. Root cause: `pack_resolves` (prd-toolkit/scripts/prdlint/rules/packs.py:19-30) groups the named refs by name and version only; it never compares their sources, so each ref resolves from its own source. AC-500.5: "If one pack name is named at one version from more than one source, the lint command shall report `pack-resolves` once, at the first naming line whose source differs from the first one named, with `pack <name> named from <sources>; one source per pack`, ...; and shall not resolve the entries from a source other than the first."
 Resolution: -
 Recurrence of: -
 
