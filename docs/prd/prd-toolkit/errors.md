@@ -2362,3 +2362,27 @@ Explanation: I took the packs adoption's branch at its suite commit, just before
 Diagnosis: Run: in a scratch clone at 1eccbcee (the packs adoption's characterization-suite commit, the parent of 3e5ea749 `docs(prd): record E-179`), `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py`: AC-341.1/AC-341.2 expect `exit 0` and no coverage line for a catalogue that covers every cli.yaml item; it printed `1 failed, 3 passed`, `test_repository_sources_give_no_coverage_finding[D0]` with `exit=1` and stdout `coverage: lint: prd_lint.output: no text for 'skipped_pack'` and `coverage: prd_lint.packs_findings: covered by no entry`, the cli.yaml items the packs extraction added. The site-docs check does what FR-341 says; the fault is in prd-toolkit/skills/adopting-prds/SKILL.md, a path of the area adopting-prds (not started), so no adopted Boundary covers it. Its own account, step 5: "CI then gates every merge on lint, trace, the standards rows and the build-gate levels." Its steps before the approval run only the area's suite (Mode: suite on the area's T-ids) and step 3 trace, and step 4 shows "the gates, the suite's RESULTS, the trace result" and commits; no step runs the build-gate levels, so a test of another area that the extraction's contract additions break (T-341.4, integration, build gate) first runs in the full run or CI after the approval commit. Six adoptions running hit it: E-126 (errors), E-131 (judge), E-138 (deploy), E-144 (links), E-167 (publish), E-179 (packs), each fixed after approval by a regression patch and a --fixes build. The skill cannot write the help-catalogue text itself: it lies in the adopted help area (prd-toolkit/references/help/**), and an adoption changes no code. Fix route if confirmed (code no area covers): a failing unit test in prd-toolkit/tests/test_adopting_skill.py that the closing steps run every build-gate level before step 4 and record each failure as an entry, then the skill text.
 Resolution: fixed in da6a94c8594433194320d3ee970cc776c57735b9, red run prd-toolkit/tests/test_adopting_build_levels.py [unit]
 Recurrence of: E-179
+
+### E-182 prd error replay cannot prove a fix whose un-mark commit held a test misread that a later suite round fixed: the proof commit is the misread one
+Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
+Classification: unclassified
+Touches: FR-076
+URL: https://github.com/Incise-App/incise/pull/148
+Evidence: Incise (Incise-App/incise), E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
+  Commits on the proof path, oldest first:
+    008395d fix(formatter): the fix (resolve --commit 008395d)
+    2eafac1 test(formatter): T-055.1, T-055.3 from the PRD (T-055.3 un-marked; the write round also rewrote T-055.1 to compare a Set<String> as an ordered list, a misread)
+    aff6163 test(formatter): T-055.1 matches the PRD (the Misread: suite round put the Set comparison back)
+    01db873 docs(prd): T-055.3 no longer known-failing (Refs: FR-055, E-028; removes the case's known-failing and symptom lines)
+    68c384d docs(prd): FR-055 verified
+  prd error resolve docs/prd/incise E-028 --t T-055.3 --version 2.0.0 --commit 008395d printed: E-028 resolved code bug
+  prd error replay docs/prd/incise E-028 printed: E-028: T-055.3 fails on 008395d: InciseIntegrationTests/CLIFormatterPRDTests.swift
+  prd-error-exit=1
+  --json runs: before d16b77c argument CLIFormatterPRDTests exit 65; after 008395d argument CLIFormatterPRDTests exit 65
+  Probe (scratch clone at 008395d with 2eafac1's InciseIntegrationTests): T-055.3 passed; T-055.1 failed:
+    XCTAssertEqual failed: [["c", "h", "cxx", "m", "cpp", "mm", "cc"], ...] is not equal to [["c", "h", "cpp", "cc", "cxx", "m", "mm"], ...]
+  The suite round at aff6163 passed T-055.1 to T-055.4, and the full run passed (integration 420, 0 failures).
+  errors.md restored with git restore; E-028 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
