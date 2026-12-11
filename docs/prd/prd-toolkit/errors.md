@@ -2465,3 +2465,20 @@ Explanation: We ran the timeout test twice on the same code. With the machine bu
 Diagnosis: Root cause: the T-378.5 case (test-cases/judge.yaml) gives the fake grader `replies: [{sleep: 5}]` with `PRD_JUDGE_TIMEOUT: "2"` and the effect `the command takes at least 2 seconds and ends before 5`. Its test times the whole subprocess (prd-toolkit/tests/prd/judge_support.py:518-521, `time.monotonic()` around `subprocess.run` of `python prd_judge.py ...`): Python start-up, loading docs/prd/orders and the case, then the grader call that the timeout cuts at 2 s. Everything outside the call has to fit in 3 s. AC-378.4: "If a grader call has not ended after the grader timeout, the judge command shall end the call. It shall print `prd_judge: cannot judge <T-id>: the grader did not answer in <seconds> s` and `prd_judge: hint: run it again, or check the grader by hand` to stderr, and exit 2. `<seconds>` is the timeout used." It sets no limit on the whole run. Runs, on identical judge code, test and case (`git diff 09186328 54430e19` of judge.py, prd_judge.py, test_judge_grader_fails.py, judge_support.py and judge.yaml is empty): (1) merge check at load about 29: `uv run --directory prd-toolkit pytest -q -n auto -p no:cacheprovider tests/test_vendored_copy.py tests/prd/test_judge_grader_fails.py tests/prd/test_judge_record.py tests/prd/test_judge_default_grader.py` expected `ends before 5`, printed `AssertionError: the command took 7.24 s` at `assert 2 <= r.seconds < 5` (test_judge_grader_fails.py:84), after the exit, stderr and CALLS checks passed; `1 failed, 24 passed`. (2) at 54430e19, load about 10: `uv run --directory prd-toolkit pytest -q -n auto -p no:cacheprovider tests/prd/test_judge_grader_fails.py --durations=0` printed `3.52s call tests/prd/test_judge_grader_fails.py::test_grader_timeout[J0]` and `7 passed`. One failure and one pass on the same code: nondeterministic, set by machine load. Earlier, `prd error replay` of E-130 failed T-378.5 at load 136 and passed at load 3.
 Resolution: -
 Recurrence of: -
+
+### E-186 prd error replay cannot prove the fix of a test that fails only on a loaded machine: the old test passes on the commit before the fix
+Detected: 2026-12-11, prd error replay E-185
+Classification: unclassified
+Touches: FR-076
+Evidence: E-185 (invalid requirement, confirmed) records T-378.5 failing only on a loaded machine: 7.24 s at load about 29, 3.52 s and a pass at load about 10, on the same code.
+  Its fix corrected the T-378.5 case (PRD 30.0.1) and the tester rewrote the test in 28f5831ac6fcc1acef02fe8c82268d84c2d72275.
+  At load about 17:
+  prd error resolve docs/prd/prd-toolkit E-185 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275
+  E-185 resolved invalid requirement
+  prd error replay docs/prd/prd-toolkit E-185
+  E-185: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green
+  prd-error-exit=1
+  The old test fails only under load, so on a quiet machine it passes on the commit before the fix, and no replay there can show the fix.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
