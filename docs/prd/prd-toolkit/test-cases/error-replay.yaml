@@ -809,8 +809,6 @@ T-076.19:
 
 T-076.20:
   ac: AC-076.1
-  known-failing: E-186
-  symptom: "exit 1, and stdout is `E-001: T-006.1 fails on <fix>: tests/test_total.py`"
   level: integration
   target: "cli:prd_error"
   environment: local
