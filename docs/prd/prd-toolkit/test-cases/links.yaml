@@ -234,8 +234,6 @@ T-433.5:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-145
-  symptom: "a stdout line contains `timed out after 0 s` or `timed out after -5 s`"
   input:
     setup: [LU, LD, LS, LL, LG, "line 7 of DASH/links.md becomes `| orders | `file://<tmp>/up#docs/prd/orders` |  |  | verified |`"]
     cwd: DOWN
@@ -1601,8 +1599,6 @@ T-452.3:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-147
-  symptom: "a stderr line contains `this script wrote: line 1: status 'paused'`"
   input: {setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: paused`"], cwd: DOWN, runs: ["LINKS changeset log REC x"]}
   expect:
     output: {run_1: {exit: 1, stdout: "", stderr: "refused: REC is not a record this script wrote: line 4: status 'paused' is outside the grammar\n"}}
@@ -2312,8 +2308,6 @@ T-460.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-141
-  symptom: "no stdout line contains `consumer '`"
   input: {setup: [LU, LD, LS, LL, "in UORD/links.md add after line 12 the lines `| dash | `../down` |` and `| Billing | `../b` |`"], cwd: UORD, runs: ["LINT UORD"]}
   expect:
     output: {run_1: {exit: 1, stdout_contains: ["links.md:13: links-format: consumer 'dash' appears twice", "links.md:14: links-format: consumer 'Billing' is not a PRD slug"]}}
@@ -2554,8 +2548,6 @@ T-463.8:
   identity: none
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
-  known-failing: E-142
-  symptom: "no stdout line contains `row orders is live in staging`"
   input:
     setup: [LU, LD, LS, LL, LC, "line 4 of REC becomes `Status: done`", "line 8 of REC ends `| live in production | live in staging |` in place of `| verified | proposed |`", "line 9 of REC ends `| verified | verified |` in place of `| verified | proposed |`"]
     cwd: DASH

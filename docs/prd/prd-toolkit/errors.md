@@ -1513,7 +1513,7 @@ Confirmed: 2026-12-11, "confirm E-118 and E-119 as code bugs"
 Touches: FR-325
 Explanation: I ran the tester-guard tests twice. T-325.9 gives one PRD folder a testing.md that is not valid UTF-8 and then lets the tester read inside that folder and write under another PRD's test root. The guard blocked both calls with an internal decoding error. The PRD says such a testing.md is recorded as a problem, the same way a missing one is: that folder stays readable, and the other PRD folders keep their test roots. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 3b036e32, the integration harness on `tests/prd/test_tester_guard_fail_closed.py tests/prd/test_tester_guard_test_roots.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `12 passed, 2 xfailed`; with `--runxfail`, T-325.9 printed for both runs `exit 2` and stderr `prd-tester guard error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 2056: invalid start byte (blocked)`, where run_1 expects exit 0 and run_2 `prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is not UTF-8)`. Root cause: `_load_prds` (prd-toolkit/scripts/prd_tester_guard.py:202-205) reads testing.md with `read_text(encoding="utf-8")` and catches only OSError, so UnicodeDecodeError reaches the catch-all in `main` (prd_tester_guard.py:686-689). AC-325.6: "If a PRD folder's `testing.md` cannot be read as UTF-8, the guard shall record the problem `<name>/testing.md is not UTF-8`, as AC-325.3 records a missing one: that PRD folder stays a read root, and the other PRD folders keep their test roots and harness commands (AC-325.4)."
-Resolution: open, intended: A testing.md that cannot be read as UTF-8 is recorded as the problem `<name>/testing.md is not UTF-8`, as a missing one is recorded: its PRD folder stays readable, and the other PRD folders keep their test roots and harness commands.
+Resolution: T-325.9 [integration], PRD 30.0.0, fixed in b7ed1754
 Recurrence of: -
 
 ### E-119 The raw-text test for prd-tester blocks a session that is not the tester
@@ -1523,7 +1523,7 @@ Confirmed: 2026-12-11, "confirm E-118 and E-119 as code bugs"
 Touches: FR-332, FR-323
 Explanation: I ran the tester-guard tests twice. T-332.4 runs the guard under a Python older than 3.9 with a call from a session that is not the tester, whose text happens to mention prd-tester. The guard blocked it, saying python3 is older than 3.9, because under an old Python it only looks for the word anywhere in the input. The PRD says that under an old Python the guard still reads who is calling: it blocks only the tester, and lets any other session through whatever its text mentions. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
 Diagnosis: Run twice at 3b036e32, the integration harness on `tests/prd/test_tester_guard_fail_closed.py tests/prd/test_tester_guard_test_roots.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `12 passed, 2 xfailed`; with `--runxfail`, T-332.4 printed `run_1: exit 2, expected 0` with stderr `prd-tester guard error: python3 is older than 3.9 (blocked)`, where AC-332.3 expects nothing printed and exit 0. Root cause: `main` (prd-toolkit/scripts/prd_tester_guard.py:665-670) blocks under `sys.version_info < (3, 9)` whenever the raw stdin text holds `prd-tester`, before the input is parsed and its `agent_type` read. The non-JSON branch (prd_tester_guard.py:676-678) matches AC-323.3 and is not at fault. AC-332.3: "If the interpreter that runs the guard is older than Python 3.9, the guard shall read the input's `agent_type` as FR-323 does: for a tester's hook input it shall print the one stderr line `prd-tester guard error: python3 is older than 3.9 (blocked)` and exit 2, and for another session's input it shall print nothing and exit 0, whatever its text mentions."
-Resolution: open, intended: Under a python3 older than 3.9, the guard reads the input's agent_type as FR-323 does and blocks only a tester's call; another session's call passes, whatever its text mentions. A stdin that is not one JSON document is still blocked when its text holds prd-tester, since its agent type cannot be read.
+Resolution: T-332.4 [integration], PRD 30.0.0, fixed in b7ed1754
 Recurrence of: -
 
 ### E-120 A dry run may read the vendored pack.yaml under prd-tester.md, but the dry-run pass terms fail any read outside the PRD folder and the scratch folder
@@ -1842,26 +1842,32 @@ Recurrence of: -
 
 ### E-141 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:66 @24731a57)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-460
-Diagnosis: read from the code, not reproduced: `links_format` checks each Upstreams row's name against the slug pattern and against the names seen before it, but for each Consumers row it checks only the Location (rules/links.py:66). prd-format.md (links.md) says an Upstream or a Consumer is the other PRD's `prd:` slug, unique within its table, so a Consumers row named `Billing`, or a second row `dash`, gets no finding.
-Resolution: open, intended: links-format reports a Consumers row whose name is not a PRD slug or repeats an earlier one, as it does for Upstreams rows.
+Explanation: I ran the links tests twice. T-460.8 lints a links.md whose Consumers table has a row whose name is not a PRD slug and a row that repeats an earlier name. Lint reported neither. The PRD says lint reports both on a Consumers row, as it already does on an Upstreams row. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-460.8 printed `KnownFailure: no stdout line contains consumer '`, where AC-460.3 expects `consumer '<name>' is not a PRD slug` and `consumer '<name>' appears twice`. Root cause: `links_format` (prd-toolkit/scripts/prdlint/rules/links.py:65-67) checks only the Location of each Consumers row; the slug and repeat checks run for Upstreams rows alone (links.py:50-54). AC-460.3: "Where the PRD has links.md, lint shall report at a Consumers row's line `consumer '<name>' is not a PRD slug`, `consumer '<name>' appears twice` (a name of an earlier Consumers row, not checked for a name that is not a slug) and the AC-434.2 location message without its cell, each when it applies."
+Resolution: T-460.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-463
-Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
-Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
+Explanation: I ran the links tests twice. T-463.8 lints a change-set record marked done whose row is live in staging while its target is live in production. Lint reported nothing, because it treats every live-in state as the same step and so sees the row as having reached its target. The PRD says that with Status done, lint reports every row whose State is not exactly its Target. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-463.8 printed `KnownFailure: no stdout line contains row orders is live in staging`. Root cause: with Status done, `change_sets` (prd-toolkit/scripts/prdlint/rules/links.py:213) reports a row only when `_rank(r.state) < _rank(r.target)`, and `_rank` (links.py:169-170) gives every `live in <env>` the same rank. AC-463.4: "While a record's Status is `done`, lint shall report `<CS-id>: Status done, but row <prd> is <state>, not its target <target>` at each row whose State and Target are both in the grammar and whose State is not exactly its Target."
+Resolution: T-463.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-143 The change-set module's docstring says each later command reads the record alone
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/changeset.py:5 @24731a57)
-Classification: unclassified
+Classification: not a defect
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-454
-Diagnosis: read from the code, not reproduced: the module docstring says each command after `new` reads the record alone (changeset.py:5), but `set` with a `state=` value reads each member's operations.md Environments from its working tree through the row's Location (changeset.py:320, line 334), as the 0.7 design spec's section 6 says and since commit 8b28449b.
-Resolution: open
+Explanation: I ran the links tests twice. The tests of changeset set that need each member's list of environments passed both times: set refused a state whose upstream was only live in an earlier environment, and one that named an environment the member does not list. That is what the PRD says set does, so the command behaves correctly. The entry is about the comment at the top of that module, which says every command after new reads the record alone; it is out of date, since set also reads each member's environments. The PRD is right and the code does what it says, so this is not a defect rather than a code bug: no behaviour is wrong and no test can fail on it. The stale comment stays until a build changes that module.
+Diagnosis: not a defect: run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py` printed `62 passed, 4 xfailed`, then with `--runxfail` `4 failed, 62 passed`, the four being T-433.5, T-452.3, T-460.8 and T-463.8; T-454.7 (`test_state_waits_for_later_environment`) and T-454.9 (`test_state_unknown_environment`), which pass only if `set` reads the member's operations.md Environments, passed both times. AC-454.5: "and `live in <e1>` for `live in <e2>` with `<e2>` at or after `<e1>` in the upstream's operations.md Environments"; AC-454.7: "If a `live in` comparison needs an environment the member's operations.md Environments lacks, the links command shall refuse with `<prd>'s operations.md Environments has no <env>`." The module docstring (prd-toolkit/scripts/prdlint/changeset.py:5) says each later command reads the record alone; that comment is stale, and no AC states it.
+Resolution: not a defect: changeset set reads each member's operations.md Environments, as AC-454.5 and AC-454.7 say ("in the upstream's operations.md Environments"; "the member's operations.md Environments lacks"), and T-454.7 and T-454.9 pass at 343c07b0; only the module docstring at changeset.py:5 is stale, and no AC states it
 Recurrence of: -
 
 ### E-144 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
@@ -1894,15 +1900,17 @@ Recurrence of: E-138
 
 ### E-145 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
 Detected: 2026-12-06, failing test T-433.5 (adoption suite of links)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-433
 Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ --tb=line -rfEX: 2 failed, 151 passed, 2 xfailed
     T-433.5: fail: with PRD_LINKS_TIMEOUT=0 stdout was
       upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 0 s)
     AC-433.3 expects ... git clone timed out after 60 s (a value that is not a number above 0 means 60)
-Diagnosis: -
-Resolution: -
+Explanation: I ran the links tests twice. T-433.5 runs links check with PRD_LINKS_TIMEOUT set to 0 and then to -5, against a git that hangs on clone. Each run gave up at once, reporting that git timed out after 0 s and after -5 s. The PRD says a value that is not a number above 0 means a limit of 60 seconds, your answer to Q-76 on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-433.5 printed `KnownFailure: PRD_LINKS_TIMEOUT=0: a stdout line contains timed out after 0 s; PRD_LINKS_TIMEOUT=-5: a stdout line contains timed out after -5 s`, where AC-433.3 expects `timed out after 60 s`. Root cause: `_timeout` (prd-toolkit/scripts/prdlint/links.py:56-60) returns `float(os.environ.get("PRD_LINKS_TIMEOUT") or 60)` for any number, 0 and negatives included; `_git` (links.py:76) passes it to `communicate` as the limit. AC-433.3: "Where `PRD_LINKS_TIMEOUT` is unset, empty, not a number or not a number above 0, the links command shall use a limit of 60 seconds."
+Resolution: T-433.5 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-146 With PRD_LINKS_TIMEOUT=0, links check sometimes does not end within 120 s when git clone hangs
@@ -1916,13 +1924,14 @@ Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted li
     with PRD_LINKS_TIMEOUT=0 the run 'LINKS check DASH' did not end within 120 s (the git wrapper of step LG sleeps 300 s on clone)
     the next two runs of the same command: 153 passed, 3 xfailed (T-433.5 ended at once with timed out after 0 s, the E-145 symptom)
   AC-433.3 expects: with a value of 0 or below, a limit of 60 s, and the run ends after about 60 s with timed out after 60 s
-Diagnosis: -
+Diagnosis: not reproduced: run twice at 343c07b0, `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py -rxX` printed `62 passed, 4 xfailed in 72.55s`, then with `--runxfail` `4 failed, 62 passed in 69.21s`; both times T-433.5 ended at once with E-145's `timed out after 0 s`, never the 120 s hang. Likely cause, from the code (prd-toolkit/scripts/prdlint/links.py:76-82) and the wrapper (prd-toolkit/tests/prd/links_support.py:411): with a limit of 0, `communicate` times out the instant git starts, and `killpg` can land while the wrapper's shell is forking `sleep 300`; a `sleep` that escapes the kill holds the pipes, and the second, unbounded `communicate()` waits for it. That needs the limit of 0, which is E-145. What would reproduce it: a run of T-433.5 after E-145's fix, where 0 means 60 s and the kill comes long after the fork; a hang there is this entry, and none means E-145 was its cause.
 Resolution: -
 Recurrence of: -
 
 ### E-147 A record's Status fault is refused as line 1, not the line it is on
 Detected: 2026-12-06, adoption dry run of links (T-452.3)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-452
 Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
@@ -1932,8 +1941,9 @@ Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the unco
     T-463.3 passed: lint reports the same fault at the line it is on:
       changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar
   The owner's answer in the links dry run (2026-12-06): the refusal should name line 4, the line the fault is on.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the links tests twice. T-452.3 changes line 4 of a change-set record to a Status outside the grammar, then runs a changeset command on it. The command refused the record, as it should, but said the fault is on line 1. The PRD says the refusal names the line the fault is on, line 4 here, your answer in the links dry run on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-452.3 printed `KnownFailure: E-147: a stderr line contains "this script wrote: line 1: status 'paused'"`, the line `refused: <tmp>/down/docs/prd/dash/changes/CS-001.md is not a record this script wrote: line 1: status 'paused' is outside the grammar`, where the fault is on line 4. Root cause: `load` (prd-toolkit/scripts/prdlint/changeset.py:261-265) appends its Started, Status and status-grammar faults at line 1, not at the Status line; the lint rule finds that line (rules/links.py:205). AC-452.3: "the links command shall refuse with `<record> is not a record this script wrote: line <n>: <the first fault>`, `<n>` being the line the fault is on, and leave it unchanged." FR-452 is `live (since 20.5.0)`; the AC was reworded at 1eab1e43 without moving the block back to approved.
+Resolution: T-452.3 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-148 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
@@ -2451,3 +2461,51 @@ Explanation: I ran the tester guard on its own, in a throwaway copy of the repos
 Diagnosis: Reproduced against the guard alone, in a scratch clone of f1777964 (main 92301683 plus this entry). A hook input for `prd-toolkit:prd-tester`, Read of `/private/tmp/claude-<uid>/<project>/<session id>/tasks/bdnps9f02.output`, its `session_id` `<session id>` and `scratchpad_dir` `/private/tmp/claude-<uid>/s/<n>/scratchpad` (the layout E-127 names). Run 1, the installed guard: `python3 ~/.claude/plugins/cache/prdanvil/prd-toolkit/0.8.35/scripts/prd_tester_guard.py` exits 2 with `prd-tester may only read under:` the PRD folder, the scratchpad, `prd-toolkit/tests` and `.prd-toolkit/packs`, the message in the evidence; AC-331.3 expects exit 0. Run 2, main's guard: `python3 prd-toolkit/scripts/prd_tester_guard.py` with the same input exits 0, as AC-331.3 says. AC-331.3: "Where a tester's hook input has a `session_id` that matches `^[A-Za-z0-9][A-Za-z0-9_-]*$`, whether or not it names a scratchpad, the guard shall allow a Read when three things hold." Root cause: the 0.8.35 guard's `can_read_task_output` returns False whenever `self.scratch` is set and the scratchpad has no sibling `tasks` (the pre-E-127 AC-331.4); E-127's fix a1fd7c72 (2026-12-09, PRD 27.0.0) is on main but not in 0.8.35 (release merge 06707c1e, 2026-12-07; `git merge-base --is-ancestor a1fd7c72 06707c1e` exits 1), and `prd-toolkit/.claude-plugin/plugin.json` on main still says 0.8.35, so no installed plugin has it. Same symptom and Touches as resolved E-127, whose fix holds on main.
 Resolution: -, PRD 29.0.0, CI run https://github.com/PRDAnvil/prd-toolkit/actions/runs/48817971703
 Recurrence of: E-127
+
+### E-185 prd error replay cannot prove a fix when a later patch corrected another case in the regression test's file: the proof commit holds that case's stale test, and the whole file runs
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-021
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-021 (regression T-id T-051.5), a --fixes build on branch prd/e-021, prd-toolkit 0.8.35 vendored.
+    Commits on the proof path, oldest first:
+      65a0b5a the fix (resolve --commit 65a0b5a)
+      0075148 test(formatter): T-051.5 un-marked; same file FormatterManagerPRDTests.swift also holds T-052.2 and T-052.4, known-failing on E-022, whose symptom quotes "Prettier returned empty result", which the E-021 fix removes
+      21b0039 docs(prd): T-051.5 no longer known-failing (Refs: FR-051, E-021)
+      b52cb98 docs(prd): approve 2.0.1, a patch that rewords the E-022 symptom of T-052.2 and T-052.4 (Refs: FR-052, E-021)
+      ba8199a test(formatter): T-052.2 and T-052.4 rewritten to the new symptom, same file
+    The fix build then closed clean (integration 420, 0 failures); FR-051 reached verified in a later build.
+    prd error resolve docs/prd/incise E-021 --t T-051.5 --version 2.0.1 --commit 65a0b5a printed: E-021 resolved code bug
+    prd error replay docs/prd/incise E-021 printed: E-021: T-051.5 fails on 65a0b5a: InciseIntegrationTests/FormatterManagerPRDTests.swift
+    prd-error-exit=1
+    errorreplay._proof_commit(…, "65a0b5a", HEAD, roots, "T-051.5", "E-021") returns 0075148: _Cases compares only T-051.5's own case, which no commit changed (known-failing and symptom are left out), so ba8199a, a later rewrite of the same file, is never the proof.
+    Probe (scratch clone at 65a0b5a with 0075148's InciseIntegrationTests, scripts/test.sh integration FormatterManagerPRDTests, exit 65):
+      test_T051_5_unreadableConfigIsFormatFailed passed
+      test_T052_2 and test_T052_4 failed: Expected failure 'known-failing E-022: … "Format failed: Prettier returned empty result" …' but none recorded
+    errors.md restored with git restore; E-021 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-186 prd error replay cannot prove a fix when another T-id's test in the proof commit's test roots does not compile against the fix commit: the whole roots are swapped in, so a fix split over two builder rounds fails replay with the regression test never run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-022
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-022 (regression T-ids T-052.2, T-052.4), a --fixes build on branch prd/e-022, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures; FR-052 verified).
+      Commits on the proof path, oldest first:
+        c22b1fb builder round 1, the fix (resolve --commit c22b1fb); names the new AC-052.4 function statusNotice(forConfig:)
+        395adbb tester write: T-052.2 and T-052.4 un-marked; new file PrettierUnsupportedConfigNoticeTests.swift for T-052.5 (a new T-id of the same block) calls PrettierFormatter.unsupportedConfigNotice(configURL:)
+        b3b8875 test misread round: that call becomes unsupportedConfigNotice(for:), the PRD's signature
+        2f493ce builder round 2 (code bug on T-052.5): the function renamed to unsupportedConfigNotice(for:)
+        1719708 docs(prd): T-052.2, T-052.4 no longer known-failing (Refs: FR-052, E-022)
+      prd error resolve docs/prd/incise E-022 --t T-052.2 --version 2.1.0 --commit c22b1fb printed: E-022 resolved code bug
+      prd error replay docs/prd/incise E-022 printed: E-022: T-052.2 fails on c22b1fb: InciseIntegrationTests/FormatterManagerPRDTests.swift
+      prd-error-exit=1
+      _proof_commit returns 395adbb (no correction of T-052.2's case on the path; 1719708 edits only known-failing and symptom), and _replace_roots puts every test root of 395adbb on c22b1fb, so the T-052.5 file comes too.
+      Probe (scratch clone at c22b1fb with 395adbb's four test roots, scripts/test.sh integration, exit 65):
+        PrettierUnsupportedConfigNoticeTests.swift:37:44: error: type 'PrettierFormatter' has no member 'unsupportedConfigNotice' (also :41:44, :44:40)
+        the integration bundle does not compile, so T-052.2 never runs
+      No single commit proves the fix: the code it needs is split over c22b1fb and 2f493ce, and 2f493ce^ already holds the fix.
+      errors.md restored with git restore; E-022 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -

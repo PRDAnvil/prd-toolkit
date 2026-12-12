@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import model
 from .links import BadArgument, Refused, Side, open_side, parse_location, toplevel
-from .markdown import frontmatter
+from .markdown import frontmatter, strip_code
 from .rules.links import _VERSION
 
 HEADER = "| " + " | ".join(model._CS_HEADER) + " |"
@@ -256,13 +256,14 @@ def load(record: str | Path) -> tuple[Path, model.ChangeSet]:
         raise BadArgument(f"{record}: a record is <PRD>/{model.CHANGES_DIR}/CS-nnn.md")
     if not path.is_file():
         raise Refused(f"no record {record}")
-    cs = model._change_set(f"{model.CHANGES_DIR}/{path.name}", path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    cs = model._change_set(f"{model.CHANGES_DIR}/{path.name}", text)
     problems = list(cs.problems)
     for label, value in (("Started", cs.started), ("Status", cs.status)):
         if not value:
             problems.append((1, f"no {label}: line"))
     if cs.status and not model._CS_STATUS.match(cs.status):  # the parser leaves these to the change-sets rule
-        problems.append((1, f"status '{cs.status}' is outside the grammar"))
+        problems.append((_status_line(text), f"status '{cs.status}' is outside the grammar"))
     for r in cs.rows:
         for label, value in (("target", r.target), ("state", r.state)):
             if not model._CS_STATE.match(value):
@@ -273,6 +274,13 @@ def load(record: str | Path) -> tuple[Path, model.ChangeSet]:
         n, msg = problems[0]
         raise Refused(f"{record} is not a record this script wrote: line {n}: {msg}")
     return path, cs
+
+
+def _status_line(text: str) -> int:
+    """The line of the Status: line the parser read its value from (the last one outside code), else 1."""
+    lines, stripped = text.split("\n"), strip_code(text).split("\n")
+    found = [n for n, (orig, st) in enumerate(zip(lines, stripped), 1) if n > 1 and st.strip() and orig.startswith("Status:")]
+    return found[-1] if found else 1
 
 
 def _open(cs: model.ChangeSet) -> None:
