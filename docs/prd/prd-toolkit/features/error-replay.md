@@ -249,7 +249,7 @@ Tests: T-075.1 [integration], T-075.2 [integration], T-075.3 [integration], T-07
 Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errorreplay.py:208 @c61c9404
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
@@ -359,8 +359,8 @@ Tests: T-077.1 [integration], T-077.2 [integration], T-077.3 [integration], T-07
 Traces: UJ-07; cli:prd_error
 
 ### FR-078 What the replay prints and how it exits
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:630 @f44870a0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:712 @b059e6fa
 Flow: 1. read the entry → 2. make the checks in order, the first that matches deciding → 3. make the runs
       → 4. print one line per finding, or the one line that the proof holds or that the entry is skipped
 Acceptance (EARS):
