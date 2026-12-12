@@ -179,6 +179,16 @@ def _replace_line(path: Path, old: str, new: str) -> None:
     _write_lines(path, lines)
 
 
+def _replace_text(path: Path, old: str, new: str) -> None:
+    """The text `old`, which the file must hold exactly once, becomes `new`."""
+    if not path.is_file():
+        raise SetupError(f"{path} does not exist")
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != 1:
+        raise SetupError(f"{path}: expected the text {old!r} once, found {text.count(old)}")
+    path.write_bytes(text.replace(old, new).encode("utf-8"))
+
+
 def _replace_in_line(path: Path, number: int, old: str, new: str) -> None:
     lines = _read_lines(path)
     if number > len(lines) or old not in lines[number - 1]:
@@ -576,6 +586,12 @@ class Case:
         _write(root / "tests/test_two.py", files("test_two_done"))
         self._commit(root, "un-mark 2")
 
+    def _step_RRN(self, root: Path, resolution) -> None:
+        """E-001's regression T-id renumbered T-006.2 after its fix, in a commit that cites the entry (E-192)."""
+        _replace_line(root / ORDERS / "test-cases" / "reports.yaml", "T-006.1:", "T-006.2:")
+        _replace_text(root / "tests/test_two.py", f"{AT_PRD} T-006.1", f"{AT_PRD} T-006.2")
+        self._commit_with(root, "renumber T-006.1", "Refs: FR-006, E-001")
+
     # the repaired-file case (T-076.15, E-182): a file un-marked with a misread check, then a test-only repair
 
     def _step_RUM(self, root: Path, resolution) -> None:
@@ -605,6 +621,24 @@ class Case:
         """T-007.1's test rewritten to its new symptom, its tag kept: a commit that changes tests only."""
         _write(root / "tests/test_total.py", files("test_other_rewritten"))
         self._commit(root, "rewrite other")
+
+    # the approval-commit cases (T-076.23, T-076.24, E-191)
+
+    def _approve(self, root: Path, *, pack: bool) -> None:
+        _replace_line(root / ORDERS / "prd.md", "version: 1.0.0", "version: 1.0.1")
+        for rel in ("CLAUDE.md", "docs/prd/README.md", ".github/workflows/prd-toolkit.yml"):
+            _write(root / rel, "orders 1.0.1\n")
+        if pack:
+            _write(root / ".prd-toolkit/packs/demo/pack.yaml", "name: demo\n")
+        self._commit_with(root, "docs(prd): approve orders 1.0.1", "Refs: FR-007, E-001")
+
+    def _step_RAP(self, root: Path, resolution) -> None:
+        """An approval commit: the PRD folder, CLAUDE.md, docs/prd/README.md and a generated CI file."""
+        self._approve(root, pack=False)
+
+    def _step_RAV(self, root: Path, resolution) -> None:
+        """RAP, with .prd-toolkit/packs/demo/pack.yaml also written: an approval that re-vendors a pack."""
+        self._approve(root, pack=True)
 
     # the split-fix cases (T-076.20, E-186; T-076.21, E-187): a test bundle, builder rounds 1 and 2
 
