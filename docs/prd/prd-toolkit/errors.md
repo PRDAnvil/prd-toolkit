@@ -2437,6 +2437,7 @@ Recurrence of: E-112
 ### E-183 The tester guard refuses a harness command's test name argument as a path not under a test root, where testing.md gives the One test argument form `name`
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
 Classification: invalid requirement
+Confirmed: 2026-12-12, "yes, confirm E-183 as an invalid requirement"
 Touches: FR-335, FR-353
 Evidence: Incise, prd-toolkit 0.8.35 vendored, prd-tester suite and write rounds (E-027, E-028 builds, 2026-12-10).
   Incise testing.md Levels row: | integration | `scripts/test.sh integration` | local | build | `scripts/test.sh integration` | name |
