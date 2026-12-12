@@ -1,8 +1,6 @@
 """Deploy pre-flight: the reasons a run refuses to start (test-cases/deploy.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from deploy_support import KnownFailure, append, commit, given, scratch, write  # noqa: F401
 
 
@@ -81,10 +79,9 @@ def test_an_unreachable_consumer_does_not_refuse(scratch):
     assert f"prd-deploy: human step=3 run={rid}" in r.stdout_lines, r.stdout
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DL4", "DL2")
 def test_an_unreachable_consumer_is_printed_first(scratch):
-    """@prd T-399.4 known-failing E-135"""
+    """@prd T-399.4"""
     st = scratch
     r = st.run("python DEPLOY run ORD")
     lines = r.stdout_lines

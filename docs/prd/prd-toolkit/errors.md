@@ -1508,18 +1508,22 @@ Recurrence of: -
 
 ### E-118 A testing.md that is not UTF-8 blocks every call of the tester, reads of the PRD folders included
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:201 @e5de196c)
-Classification: unclassified
-Touches: FR-325, FR-326, FR-332
-Diagnosis: read from the code, not reproduced: `_load_prds` reads each testing.md with `read_text(encoding="utf-8")` and catches only OSError (lines 200 to 204). A missing file is recorded as `<name>/testing.md is missing`: its PRD folder stays readable (degraded mode), and the other PRD folders keep their roots, which the builder's test `test_one_broken_prd_leaves_the_others_roots_alone` pins. A testing.md that is not UTF-8 instead raises UnicodeDecodeError, a ValueError, which leaves `Context` and reaches the catch-all in `main` (line 639). Every call of the tester then exits 2 with `prd-tester guard error: UnicodeDecodeError: … (blocked)`, including a Read of its own PRD folder and calls under another PRD's valid roots. The 0.2 design (docs/superpowers/specs/2026-10-29-prd-toolkit-0.2-design.md, section 3, Failure) says: "A missing or unparsable `testing.md` blocks every tool except reads inside the PRD folder, so the tester can report the gap."
-Resolution: open, intended: A testing.md that cannot be read as UTF-8 is recorded as the problem `<name>/testing.md is not UTF-8`, as a missing one is recorded: its PRD folder stays readable, and the other PRD folders keep their test roots and harness commands.
+Classification: code bug
+Confirmed: 2026-12-11, "confirm E-118 and E-119 as code bugs"
+Touches: FR-325
+Explanation: I ran the tester-guard tests twice. T-325.9 gives one PRD folder a testing.md that is not valid UTF-8 and then lets the tester read inside that folder and write under another PRD's test root. The guard blocked both calls with an internal decoding error. The PRD says such a testing.md is recorded as a problem, the same way a missing one is: that folder stays readable, and the other PRD folders keep their test roots. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 3b036e32, the integration harness on `tests/prd/test_tester_guard_fail_closed.py tests/prd/test_tester_guard_test_roots.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `12 passed, 2 xfailed`; with `--runxfail`, T-325.9 printed for both runs `exit 2` and stderr `prd-tester guard error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 2056: invalid start byte (blocked)`, where run_1 expects exit 0 and run_2 `prd-tester may only write under: (none) (testing.md is missing or has no Test roots: orders/testing.md is not UTF-8)`. Root cause: `_load_prds` (prd-toolkit/scripts/prd_tester_guard.py:202-205) reads testing.md with `read_text(encoding="utf-8")` and catches only OSError, so UnicodeDecodeError reaches the catch-all in `main` (prd_tester_guard.py:686-689). AC-325.6: "If a PRD folder's `testing.md` cannot be read as UTF-8, the guard shall record the problem `<name>/testing.md is not UTF-8`, as AC-325.3 records a missing one: that PRD folder stays a read root, and the other PRD folders keep their test roots and harness commands (AC-325.4)."
+Resolution: T-325.9 [integration], PRD 30.0.0, fixed in b7ed1754
 Recurrence of: -
 
 ### E-119 The raw-text test for prd-tester blocks a session that is not the tester
 Detected: 2026-11-29, adoption extract of tester-guard (prd-toolkit/scripts/prd_tester_guard.py:620 @e5de196c)
-Classification: unclassified
-Touches: FR-323, FR-332
-Diagnosis: read from the code, not reproduced: In two places `main` decides whether the input is the tester's by whether the raw stdin text holds `prd-tester` anywhere, not by its `agent_type`. The first is under a python3 older than 3.9 (lines 618 to 623), where the input is valid JSON and `agent_type` could be read. The second is for stdin that is not JSON (lines 627 to 632). An input from another session whose text mentions the word is then blocked with exit 2: a Read of `prd-toolkit/agents/prd-tester.md`, or a Bash command or path that holds it. The comment at line 619 says "an older python3 blocks the tester, never anyone else". The comment at lines 627 and 628 says "garbage never blocks the user's own session". The builder's unit test is named `test_an_interpreter_older_than_3_9_blocks_only_the_tester` (prd-toolkit/tests/test_guard.py).
-Resolution: open, intended: Under a python3 older than 3.9, the guard reads the input's agent_type as FR-323 does and blocks only a tester's call; another session's call passes, whatever its text mentions. A stdin that is not one JSON document is still blocked when its text holds prd-tester, since its agent type cannot be read.
+Classification: code bug
+Confirmed: 2026-12-11, "confirm E-118 and E-119 as code bugs"
+Touches: FR-332, FR-323
+Explanation: I ran the tester-guard tests twice. T-332.4 runs the guard under a Python older than 3.9 with a call from a session that is not the tester, whose text happens to mention prd-tester. The guard blocked it, saying python3 is older than 3.9, because under an old Python it only looks for the word anywhere in the input. The PRD says that under an old Python the guard still reads who is calling: it blocks only the tester, and lets any other session through whatever its text mentions. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 3b036e32, the integration harness on `tests/prd/test_tester_guard_fail_closed.py tests/prd/test_tester_guard_test_roots.py`: `uv run --directory prd-toolkit pytest -q -n auto <the two files> -rxX` printed `12 passed, 2 xfailed`; with `--runxfail`, T-332.4 printed `run_1: exit 2, expected 0` with stderr `prd-tester guard error: python3 is older than 3.9 (blocked)`, where AC-332.3 expects nothing printed and exit 0. Root cause: `main` (prd-toolkit/scripts/prd_tester_guard.py:665-670) blocks under `sys.version_info < (3, 9)` whenever the raw stdin text holds `prd-tester`, before the input is parsed and its `agent_type` read. The non-JSON branch (prd_tester_guard.py:676-678) matches AC-323.3 and is not at fault. AC-332.3: "If the interpreter that runs the guard is older than Python 3.9, the guard shall read the input's `agent_type` as FR-323 does: for a tester's hook input it shall print the one stderr line `prd-tester guard error: python3 is older than 3.9 (blocked)` and exit 2, and for another session's input it shall print nothing and exit 0, whatever its text mentions."
+Resolution: T-332.4 [integration], PRD 30.0.0, fixed in b7ed1754
 Recurrence of: -
 
 ### E-120 A dry run may read the vendored pack.yaml under prd-tester.md, but the dry-run pass terms fail any read outside the PRD folder and the scratch folder
@@ -1697,7 +1701,8 @@ Recurrence of: -
 
 ### E-132 prd error replay cannot prove an entry renumbered after its fix: it picks the fix commit, whose test is still marked, as the proof
 Detected: 2026-12-06, prd error replay docs/prd/prd-toolkit E-131, after the merge of main
-Classification: unclassified
+Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, record E-132 and start E-182"
 Touches: FR-076
 Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had taken E-124). Its loop's commits cite Refs: E-124 and its test tagged T-341.4 known-failing E-124.
     .prd-toolkit/prd error replay docs/prd/prd-toolkit E-131
@@ -1709,8 +1714,9 @@ Evidence: Entry E-124 was renumbered E-131 when the branch merged main (main had
     170:@pytest.mark.xfail(strict=True, raises=KnownFailure)
     173:    """@prd T-341.4 known-failing E-124"""
   The un-marking commit 3c3c2635 and the case corrections cite E-124, not E-131. Before the merge, the replay as E-124 held.
-Diagnosis: -
-Resolution: -
+Explanation: I replayed the help-catalogue fix that was recorded as E-124 and renumbered E-131 when its branch merged main. The replay said the fix is not proven: the test fails on the fix commit. That is because the replay picks as proof the first commit whose test is no longer marked as failing for this entry, and it looks for the mark under the entry's current number, E-131. The test was marked under its old number, E-124, so the fix commit itself, still marked, counts as unmarked and becomes the proof, and a test still expected to fail there fails. The code does exactly what the PRD's definition says, so this is not a code bug. The definition is what is wrong for an entry renumbered after its fix, as E-099 and E-112 were for other cases, which makes it an invalid requirement rather than a spec gap. Do you want the replay to recognise an entry's earlier number (the one its commits and test marks used), so a renumbered entry can still be proven? Or do you accept that a renumbered entry cannot be replayed? The first makes it an invalid requirement, fixed in the PRD and then the code; the second makes it not a defect.
+Diagnosis: Reproduced at 3b036e32: `.prd-toolkit/prd error replay docs/prd/prd-toolkit E-131` printed `E-131: T-341.4 passes on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c^; ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c did not turn it green` and `E-131: T-341.4 fails on ee682a2e3971eb5ed2c041f14ad49ebd1134ed1c: prd-toolkit/tests/prd/test_site_docs_coverage.py`, exit 1, where AC-076.2 expects `E-131: T-341.4 fails on <sha>^ and passes on <sha>`. Root cause: the area's definition, which `_proof_commit` (prd-toolkit/scripts/prdlint/errorreplay.py:311-343) follows: "A commit is **un-marked** when its tree holds a file under a test root that cites the T-id and no file under a test root with a line that tags the T-id known-failing on the entry's E-id." The entry's E-id is now E-131; the fix commit ee682a2e tags `@prd T-341.4 known-failing E-124`, so it counts as un-marked, becomes the proof commit, and its strict expected failure fails on both trees. The case-correction rule reads `Refs:` for the current E-id too, and the commits cite E-124. prd error check already detects a renumbering (`errors.md: <E-id>: renumbered to <E-id2>`, FR-349). Related: E-099 and E-112, other proof-commit choices resolved as invalid requirement.
+Resolution: T-076.17 [integration], PRD 31.0.0, fixed in fd563d0e
 Recurrence of: -
 
 ### E-133 The drift command tells a schema Drift row that schema drift arrives in prd-toolkit 0.6
@@ -1720,7 +1726,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-431
 Explanation: I ran the drift command on a scratch repository whose runbook holds one Drift row with the check schema. It stopped with a tool error saying schema drift arrives in prd-toolkit 0.6, a release the toolkit passed long ago. The confirmed PRD line says a schema row gets the same reason as any other check the command cannot run, checks are version and config, and names no release. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: you settled this wording for lint under E-053, and the drift command kept the old one.
 Diagnosis: reproduced: on the deploy cases' DP0 state plus one Drift row whose Check is `schema` (step DY4), `python prd_drift.py docs/prd/orders --env staging` exited 2 and printed on stderr `operations.md:32: drift staging schema: not supported (schema drift arrives in prd-toolkit 0.6)`; AC-431.1 expects `operations.md:32: drift staging schema: not supported (checks are version and config)`, for "a Check other than `version` and `config`, `schema` included, naming no release". Root cause: prd-toolkit/scripts/prdlint/drift.py:61 picks the reason `schema drift arrives in prd-toolkit 0.6` when the Check is `schema`. Lint dropped the same wording under E-053 (AC-143.1).
-Resolution: open, intended: A schema Drift row gets the same tool error as any other unknown check, `operations.md:<line>: drift <env> schema: not supported (checks are version and config)`, naming no release, as lint does since E-053 (AC-143.1).
+Resolution: T-431.4 [integration], PRD 30.0.0, fixed in 00840c194a52586e8e57a48f8fc6b829cae217db
 Recurrence of: -
 
 ### E-134 A prints check's failure message quotes the text with Python repr
@@ -1730,7 +1736,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-402
 Explanation: I ran a staging deploy on a scratch repository whose first step checks that its output prints the text it's done, which the check's output does not hold. The step failed, as it should, but the failure line in the run log read no stdout line equals "it's done", the text between double quotes. The corrected PRD line says the text is written as it is between single quotes, whatever it holds, as the line for a pattern already does. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: only the quoting of the message differs, and the step still fails when it should.
 Diagnosis: reproduced: on the deploy cases' DP0 state with line 14 of operations.md set to a Check that prints `it's done` (step DF5), `python prd_deploy.py run docs/prd/orders --until staging` exited 4 with `step 1 agent staging: fail`, and the step 1 record of the run log held check.stderr `no stdout line equals "it's done"`; AC-402.4 expects `no stdout line equals 'it's done'`, "`<text>` written as it is between the single quotes, whatever it holds, as AC-402.5 writes its pattern". Root cause: prd-toolkit/scripts/prdlint/deploy.py:243 writes the text with `{step.prints!r}`, Python repr, which switches to double quotes for a text holding a single quote and doubles a backslash; line 245 writes the matches pattern between single quotes as it is.
-Resolution: open, intended: The failure line is `no stdout line equals '<text>'` with the text written as it is between single quotes, whatever it holds, as the matches line does.
+Resolution: T-402.6 [integration], PRD 30.0.0, fixed in 00840c194a52586e8e57a48f8fc6b829cae217db
 Recurrence of: -
 
 ### E-135 Pre-flight drops a links check's unreachable line without reporting it
@@ -1740,7 +1746,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-399
 Explanation: I set up a scratch repository whose PRD has one consumer, a dashboard repository that has no main branch, so the links check cannot read it. Run on its own, the links check printed consumer dash: unreachable, with the reason, and exited 3. A full deploy run then started, passed the staging steps and stopped at the human step, and nothing it printed said that the dashboard went unchecked. The corrected PRD line says the run does not refuse, and prints each unreachable line before its run: line, so you see which side went unchecked. The PRD is right and the code is wrong, so this is a code bug, not a spec gap: the PRD states the line, and the code's own comment says the run's report prints it, but nothing does.
 Diagnosis: reproduced: on the deploy cases' DP0 state with a consumer repository `dash` that keeps git's default branch name (step DL4) and links.md naming it (step DL2), `python prd_links.py check docs/prd/orders` exited 3 and printed `consumer dash: unreachable (`dash` has no ref main; pass --ref <branch>)`; then `python prd_deploy.py run docs/prd/orders` exited 3 and printed `run: 20261205T205018Z-all`, `step 1 agent staging: pass`, `step 2 agent staging: pass`, `step 3 human production: human` and `prd-deploy: human step=3 run=20261205T205018Z-all`, with stderr empty; AC-399.3 expects no refusal and, first, the line `consumer dash: unreachable (...)` before the `run: ` line. Root cause: prd-toolkit/scripts/prdlint/deploy.py:86 acts only on a check exit of 1; its comment says the run's report prints the exit-3 line, and no code prints it.
-Resolution: open, intended: When the links check exits 3, the run does not refuse, and prints each unreachable line of the check on stdout before the run: line, so the owner sees which side went unchecked.
+Resolution: T-399.4 [integration], PRD 30.0.0, fixed in 00840c194a52586e8e57a48f8fc6b829cae217db
 Recurrence of: -
 
 ### E-136 The drift command says contracts/config.yaml does not exist when it exists but is not a mapping
@@ -1750,7 +1756,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-431
 Explanation: I ran the drift command on a scratch repository whose settings file exists but holds a list, not a mapping of settings. For the config row it said the settings file does not exist, which is false: the file is there. The corrected PRD line says a settings file that is empty, not YAML or not a mapping gets the tool error is not a mapping, and does not exist stays for a missing file. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: the command still stops on the row as it should, and only its reason is wrong.
 Diagnosis: reproduced: on the deploy cases' DP0 state with texts.drift_bad appended to operations.md (step DY2) and contracts/config.yaml holding the one line `- a` (step DY5), `python prd_drift.py docs/prd/orders --env staging` exited 2 and printed for the config row on stderr `operations.md:37: drift staging config: contracts/config.yaml does not exist`; AC-431.1 expects `operations.md:37: drift staging config: contracts/config.yaml is not a mapping`, for "a `config` row whose file is empty, not YAML or not a mapping". Root cause: prd-toolkit/scripts/prdlint/drift.py:64 tests only that the loaded value is a dict, and the loader gives None for an empty or unreadable file and a list for this one, so line 65 says the file does not exist.
-Resolution: open, intended: A config row whose contracts/config.yaml exists but is empty, not YAML or not a mapping gets the tool error contracts/config.yaml is not a mapping; does not exist stays for a missing file.
+Resolution: T-431.5 [integration], PRD 30.0.0, fixed in 00840c194a52586e8e57a48f8fc6b829cae217db
 Recurrence of: -
 
 ### E-137 A run's errors.md entry counts when its Detected line holds a longer run id
@@ -1760,7 +1766,7 @@ Confirmed: 2026-12-05, "Confirm the class (form)"
 Touches: FR-412, FR-425
 Explanation: I ran two deploys on scratch repositories and, for each, added an errors.md entry that names a different run: the run's own id with -2 after it, the id a second run started in the same second gets. First, with a run stopped at its human step, resume let that entry through and went on to the next step, where it should have refused because the tree has changes. Second, with a run that failed, the close check took that entry as the failed run's own and reported nothing. The corrected PRD line says an entry names the run only when it holds the run id whole, so an id with -2 after it names another run. The PRD is right and the code is wrong, so this is a code bug, not an invalid requirement: the step number beside the id is already matched whole, and only the id is not.
 Diagnosis: reproduced, two runs: (1) on DP0 after DHS (run `20261205T205029Z-all` stopped at step 3 and confirmed), with an uncommitted errors.md entry whose Detected line is `Detected: 2026-12-05, deploy run 20261205T205029Z-all-2, failed step 3` (step DE2), `python prd_deploy.py resume docs/prd/orders --run 20261205T205029Z-all` exited 3 and printed `resume: 20261205T205029Z-all`, `step 4 human production: human`; AC-412.1 with AC-412.3 expects exit 1 with `refused: the tracked tree has changes`. (2) on DP0 after DF1 and DFR (run `20261205T205035Z-all` failed at step 1), with the close commit adding an entry whose Detected line names `20261205T205035Z-all-2` and step 1, `python prd_deploy.py check docs/prd/orders --run 20261205T205035Z-all --diff <head>..HEAD` exited 0 and printed nothing; AC-425.4 with AC-412.3 expects exit 1 with `docs/prd/orders/errors.md:3: the entry must be open, unclassified, and name run 20261205T205035Z-all and failed step 1 in Detected:`. Root cause: prd-toolkit/scripts/prdlint/deploy.py:840 tests `run_id in detected`, a substring match, where the step beside it is matched with word boundaries.
-Resolution: open, intended: A Detected line names the run only when it holds the run id whole, with no letter, digit, ".", "_" or "-" right before or after it, so `<id>-2` does not name run `<id>`.
+Resolution: T-412.3 [integration], PRD 30.0.0, fixed in 00840c194a52586e8e57a48f8fc6b829cae217db
 Recurrence of: -
 
 ### E-138 The site-docs coverage check fails on the prd_deploy and prd_drift contract keys the deploy adoption added to cli.yaml, which the help catalogue gives no text for
@@ -1836,26 +1842,32 @@ Recurrence of: -
 
 ### E-141 The links-format rule checks a Consumers row's name neither as a slug nor for repeats
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:66 @24731a57)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-460
-Diagnosis: read from the code, not reproduced: `links_format` checks each Upstreams row's name against the slug pattern and against the names seen before it, but for each Consumers row it checks only the Location (rules/links.py:66). prd-format.md (links.md) says an Upstream or a Consumer is the other PRD's `prd:` slug, unique within its table, so a Consumers row named `Billing`, or a second row `dash`, gets no finding.
-Resolution: open, intended: links-format reports a Consumers row whose name is not a PRD slug or repeats an earlier one, as it does for Upstreams rows.
+Explanation: I ran the links tests twice. T-460.8 lints a links.md whose Consumers table has a row whose name is not a PRD slug and a row that repeats an earlier name. Lint reported neither. The PRD says lint reports both on a Consumers row, as it already does on an Upstreams row. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-460.8 printed `KnownFailure: no stdout line contains consumer '`, where AC-460.3 expects `consumer '<name>' is not a PRD slug` and `consumer '<name>' appears twice`. Root cause: `links_format` (prd-toolkit/scripts/prdlint/rules/links.py:65-67) checks only the Location of each Consumers row; the slug and repeat checks run for Upstreams rows alone (links.py:50-54). AC-460.3: "Where the PRD has links.md, lint shall report at a Consumers row's line `consumer '<name>' is not a PRD slug`, `consumer '<name>' appears twice` (a name of an earlier Consumers row, not checked for a name that is not a slug) and the AC-434.2 location message without its cell, each when it applies."
+Resolution: T-460.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-142 The change-sets rule passes a done record whose row is live in another environment than its Target
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/rules/links.py:213 @24731a57)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-463
-Diagnosis: read from the code, not reproduced: with Status `done`, the rule reports a row only when its State ranks below its Target (rules/links.py:213), and `_rank` gives every `live in <env>` the same rank (line 169). `close`, its sibling, writes `done` only when every row's State equals its Target exactly (changeset.py:441), so a done record with a row at `live in staging` and Target `live in production`, which `close` would never write, gets no finding.
-Resolution: open, intended: With Status done, change-sets reports every row whose State is not exactly its Target.
+Explanation: I ran the links tests twice. T-463.8 lints a change-set record marked done whose row is live in staging while its target is live in production. Lint reported nothing, because it treats every live-in state as the same step and so sees the row as having reached its target. The PRD says that with Status done, lint reports every row whose State is not exactly its Target. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-463.8 printed `KnownFailure: no stdout line contains row orders is live in staging`. Root cause: with Status done, `change_sets` (prd-toolkit/scripts/prdlint/rules/links.py:213) reports a row only when `_rank(r.state) < _rank(r.target)`, and `_rank` (links.py:169-170) gives every `live in <env>` the same rank. AC-463.4: "While a record's Status is `done`, lint shall report `<CS-id>: Status done, but row <prd> is <state>, not its target <target>` at each row whose State and Target are both in the grammar and whose State is not exactly its Target."
+Resolution: T-463.8 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-143 The change-set module's docstring says each later command reads the record alone
 Detected: 2026-12-06, adoption extract of links (prd-toolkit/scripts/prdlint/changeset.py:5 @24731a57)
-Classification: unclassified
+Classification: not a defect
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-454
-Diagnosis: read from the code, not reproduced: the module docstring says each command after `new` reads the record alone (changeset.py:5), but `set` with a `state=` value reads each member's operations.md Environments from its working tree through the row's Location (changeset.py:320, line 334), as the 0.7 design spec's section 6 says and since commit 8b28449b.
-Resolution: open
+Explanation: I ran the links tests twice. The tests of changeset set that need each member's list of environments passed both times: set refused a state whose upstream was only live in an earlier environment, and one that named an environment the member does not list. That is what the PRD says set does, so the command behaves correctly. The entry is about the comment at the top of that module, which says every command after new reads the record alone; it is out of date, since set also reads each member's environments. The PRD is right and the code does what it says, so this is not a defect rather than a code bug: no behaviour is wrong and no test can fail on it. The stale comment stays until a build changes that module.
+Diagnosis: not a defect: run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py` printed `62 passed, 4 xfailed`, then with `--runxfail` `4 failed, 62 passed`, the four being T-433.5, T-452.3, T-460.8 and T-463.8; T-454.7 (`test_state_waits_for_later_environment`) and T-454.9 (`test_state_unknown_environment`), which pass only if `set` reads the member's operations.md Environments, passed both times. AC-454.5: "and `live in <e1>` for `live in <e2>` with `<e2>` at or after `<e1>` in the upstream's operations.md Environments"; AC-454.7: "If a `live in` comparison needs an environment the member's operations.md Environments lacks, the links command shall refuse with `<prd>'s operations.md Environments has no <env>`." The module docstring (prd-toolkit/scripts/prdlint/changeset.py:5) says each later command reads the record alone; that comment is stale, and no AC states it.
+Resolution: not a defect: changeset set reads each member's operations.md Environments, as AC-454.5 and AC-454.7 say ("in the upstream's operations.md Environments"; "the member's operations.md Environments lacks"), and T-454.7 and T-454.9 pass at 343c07b0; only the module docstring at changeset.py:5 is stale, and no AC states it
 Recurrence of: -
 
 ### E-144 The site-docs coverage check fails on the prd_links and prd_lint.links_findings contract keys and the three links settings the links extraction added, which the help catalogue gives no text for
@@ -1888,20 +1900,23 @@ Recurrence of: E-138
 
 ### E-145 A PRD_LINKS_TIMEOUT of 0 or below is used as the git time limit, so every git call times out at once
 Detected: 2026-12-06, failing test T-433.5 (adoption suite of links)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-433
 Evidence: prd-tester suite of the links area at 2fa16049, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ --tb=line -rfEX: 2 failed, 151 passed, 2 xfailed
     T-433.5: fail: with PRD_LINKS_TIMEOUT=0 stdout was
       upstream orders: unreachable (`file://<tmp>/up#docs/prd/orders` is unreachable: git clone timed out after 0 s)
     AC-433.3 expects ... git clone timed out after 60 s (a value that is not a number above 0 means 60)
-Diagnosis: -
-Resolution: -
+Explanation: I ran the links tests twice. T-433.5 runs links check with PRD_LINKS_TIMEOUT set to 0 and then to -5, against a git that hangs on clone. Each run gave up at once, reporting that git timed out after 0 s and after -5 s. The PRD says a value that is not a number above 0 means a limit of 60 seconds, your answer to Q-76 on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-433.5 printed `KnownFailure: PRD_LINKS_TIMEOUT=0: a stdout line contains timed out after 0 s; PRD_LINKS_TIMEOUT=-5: a stdout line contains timed out after -5 s`, where AC-433.3 expects `timed out after 60 s`. Root cause: `_timeout` (prd-toolkit/scripts/prdlint/links.py:56-60) returns `float(os.environ.get("PRD_LINKS_TIMEOUT") or 60)` for any number, 0 and negatives included; `_git` (links.py:76) passes it to `communicate` as the limit. AC-433.3: "Where `PRD_LINKS_TIMEOUT` is unset, empty, not a number or not a number above 0, the links command shall use a limit of 60 seconds."
+Resolution: T-433.5 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-146 With PRD_LINKS_TIMEOUT=0, links check sometimes does not end within 120 s when git clone hangs
 Detected: 2026-12-06, failing test T-433.5 (adoption suite of links, round 4)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-11, "yes, code bug is right"
 Touches: FR-433
 Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted links tests, T-433.5 (prd-toolkit/tests/prd/test_links_git.py):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_ (first of three runs, none concurrent):
@@ -1910,13 +1925,15 @@ Evidence: prd-tester suite of the links area at 66d68ece plus the uncommitted li
     with PRD_LINKS_TIMEOUT=0 the run 'LINKS check DASH' did not end within 120 s (the git wrapper of step LG sleeps 300 s on clone)
     the next two runs of the same command: 153 passed, 3 xfailed (T-433.5 ended at once with timed out after 0 s, the E-145 symptom)
   AC-433.3 expects: with a value of 0 or below, a limit of 60 s, and the run ends after about 60 s with timed out after 60 s
-Diagnosis: -
-Resolution: -
+Explanation: What was run: the T-433.5 test file once (it passed: the run ended at once, as E-145 says), then a small script in a scratch copy of the repository that makes the git call links check makes 400 times, 16 at a time, with the same stand-in git the test uses (it sleeps before a clone, here 20 seconds). What it printed: with a limit of 0 seconds, 4 to 15 calls in each batch of 400 ran the full 20 seconds, although the toolkit had sent its kill to the git call. With a limit of 0.001 seconds, which the PRD accepts as a real limit, 13 calls did the same. In some of them the stand-in git itself was still alive after the kill and finished its sleep. What the PRD says: when a git call runs longer than the limit, links check kills it and reports the location unreachable, so no call outlasts its limit by more than the kill takes. Why a code bug: the PRD is right and the code is wrong. The toolkit sends one kill and then waits, with no limit, for git to close its output. When git is killed right after it starts, as a very short limit makes happen, the kill sometimes does not end it on this Mac, and the wait lasts as long as git does: 300 seconds in the test, so the test gives up at 120. It is not an environment entry, because the PRD promises a bounded call on any machine, and it is not E-145: E-145 is the 0 that should mean 60, while this hang also happens with a limit above 0.
+Diagnosis: AC-433.2: `If a git call runs longer than PRD_LINKS_TIMEOUT seconds, the links command shall kill the call's process group and take the location it was reading as unreachable`. Root cause: `_git` in prd-toolkit/scripts/prdlint/links.py:63 sends one `os.killpg(p.pid, signal.SIGKILL)` on the timeout (line 79), then calls `p.communicate()` with no timeout (line 82). When the limit expires within moments of the spawn, the SIGKILL sometimes does not end the process on macOS: the wrapper shell outlives it (it wrote its survived line after its sleep), and `p.communicate()` blocks until the git process ends on its own. Runs: (1) `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_links_git.py` printed `4 passed, 1 xfailed in 128.97s` (T-433.5 showed the E-145 symptom; no hang this time). (2) a probe in a scratch clone at 92301683 calling `links._git(tmp, "clone", "file:///nonexistent", ...)` 400 times over 16 processes, PATH led by the T-433.5 LG wrapper with `sleep 20` on clone, `PRD_LINKS_TIMEOUT=0`: expected each call to end at once with `git clone timed out after 0 s`; printed `calls=400 workers=16 over_5s=9 max=20.04s`, every call `git clone timed out after 0 s | killpg ok` (a first, threaded run: `over_5s=15`). (3) the same with the wrapper logging a line after its sleep: `over_5s=4`, and 2 survived lines: the shell outlived the group SIGKILL. (4) the same with `PRD_LINKS_TIMEOUT=0.001`, a limit AC-433.3 keeps: `over_5s=13 max=20.04s`, 2 survived lines. (5) a run with a 0.5 s pause after the kill printed `over_5s=0`, so the race depends on timing. GitHub CI (Linux) passed T-433.5 on the same code. Not seen with the 60 s default, where git has long started.
+Resolution: T-433.6 [integration], PRD 28.0.1, fixed in 4b642604
 Recurrence of: -
 
 ### E-147 A record's Status fault is refused as line 1, not the line it is on
 Detected: 2026-12-06, adoption dry run of links (T-452.3)
-Classification: unclassified
+Classification: code bug
+Confirmed: 2026-12-10, "Confirm the class (form)"
 Touches: FR-452
 Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the uncommitted links tests):
     uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_links_: 153 passed, 3 xfailed
@@ -1926,8 +1943,9 @@ Evidence: prd-tester suite of the links area (round 4, at 1a9ae933 plus the unco
     T-463.3 passed: lint reports the same fault at the line it is on:
       changes/CS-001.md:4: change-sets: CS-001: status 'paused' is outside the grammar
   The owner's answer in the links dry run (2026-12-06): the refusal should name line 4, the line the fault is on.
-Diagnosis: -
-Resolution: -
+Explanation: I ran the links tests twice. T-452.3 changes line 4 of a change-set record to a Status outside the grammar, then runs a changeset command on it. The command refused the record, as it should, but said the fault is on line 1. The PRD says the refusal names the line the fault is on, line 4 here, your answer in the links dry run on 2026-12-06. The PRD is right and the code is wrong, so this is a code bug and not an invalid requirement.
+Diagnosis: Run twice at 343c07b0, the integration harness on `tests/prd/test_links_git.py tests/prd/test_links_changeset_edit.py tests/prd/test_links_lint.py`: `uv run --directory prd-toolkit pytest -q -n auto <the three files> -rxX` printed `62 passed, 4 xfailed`; with `--runxfail`, T-452.3 printed `KnownFailure: E-147: a stderr line contains "this script wrote: line 1: status 'paused'"`, the line `refused: <tmp>/down/docs/prd/dash/changes/CS-001.md is not a record this script wrote: line 1: status 'paused' is outside the grammar`, where the fault is on line 4. Root cause: `load` (prd-toolkit/scripts/prdlint/changeset.py:261-265) appends its Started, Status and status-grammar faults at line 1, not at the Status line; the lint rule finds that line (rules/links.py:205). AC-452.3: "the links command shall refuse with `<record> is not a record this script wrote: line <n>: <the first fault>`, `<n>` being the line the fault is on, and leave it unchanged." FR-452 is `live (since 20.5.0)`; the AC was reworded at 1eab1e43 without moving the block back to approved.
+Resolution: T-452.3 [integration], PRD 30.0.1, fixed in 152aabb8
 Recurrence of: -
 
 ### E-148 test_diagrams.py::test_the_toolkit_page_draws_its_diagrams_for_real fails: the published toolkit page holds @import, the PRD text that AC-362.3 and T-362.3 name
@@ -2393,7 +2411,8 @@ Recurrence of: E-179
 
 ### E-182 prd error replay cannot prove a fix whose un-mark commit held a test misread that a later suite round fixed: the proof commit is the misread one
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-028
-Classification: unclassified
+Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, confirm E-182 as an invalid requirement"
 Touches: FR-076
 Evidence: Incise, E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35 vendored.
   Commits on the proof path, oldest first:
@@ -2410,9 +2429,10 @@ Evidence: Incise, E-028, a --fixes build on branch prd/e-028, prd-toolkit 0.8.35
     XCTAssertEqual failed: [["c", "h", "cxx", "m", "cpp", "mm", "cc"], ...] is not equal to [["c", "h", "cpp", "cc", "cxx", "m", "mm"], ...]
   The suite round at aff6163 passed T-055.1 to T-055.4, and the full run passed (integration 420, 0 failures).
   errors.md restored with git restore; E-028 stays confirmed.
-Diagnosis: -
-Resolution: -
-Recurrence of: -
+Explanation: What was run: a scratch repository built with the replay test fixtures, in the order the report gives: the fix, then a tester round that un-marks the regression test and, in the same test file, writes another requirement's test wrong (it compares a set as an ordered list), then a later round that puts that other test right, then the build's removal of the known-failing line, then the resolve. The replay was run on it, and on a control without the wrong test. What it printed: the control proves the fix; the reported shape prints that the test fails on the fix commit, exit 1, though the fix is right and the full test run passed. What the PRD says: the replay takes its tests from the proof commit, which is the first commit where the regression test is un-marked, unless a correction of the regression test's own test case came later; and it runs every test in a file that cites the requirement. So it takes the tests as they were before the later round put the other test right, and that wrong test fails the file. The code does exactly this, so this is not a code bug: the rule is what stops a correct fix being proven. It is the same kind of fault as E-112, where a later correction of the test case itself was the cause; here the correction is of another test in the same file. Your call: do you want the replay to prove a fix with the cited test file as a later round on the way to the resolve put it right, or only with the file as it stood when the regression test was first un-marked? The first makes it an invalid requirement, fixed in FR-076 and then the code, alongside E-132; the second makes it not a defect, and such an entry cannot be closed by a replay.
+Diagnosis: Root cause: `_proof_commit` (prd-toolkit/scripts/prdlint/errorreplay.py:311-347) returns the first test rewrite after the last case correction, else the first un-marked commit on the proof path. `_Cases` (:270-308) drops the `known-failing` and `symptom` keys before it compares cases, so the build's removal commit (01db873 in the report) is no case correction, as the PRD says. With no case correction, the proof commit is the first un-marked one (2eafac1), whose cited file still holds the other T-id's misread; the suite round's fix of it (aff6163) is never used. AC-076.1: "the error command shall take as the cited files each file under a test root, in the proof commit's tree, whose text cites the T-id, and shall make one run per cited file". FR-076 edge cases: "a case correction with no test rewrite after it leaves the proof commit at the first un-marked one, whose test fails on `<sha>` → AC-076.3" and "the build's removal of the case's `known-failing:` and `symptom:` lines, after the rewrite, is no case correction". The PRD names no proof commit after a suite round that corrects another test in a cited file. Probe (scratch clone of 2001debb, the replay fixture steps R0, RKM, RF, then an un-mark commit whose tests/test_total.py cites T-006.1 and T-007.1 with the T-007.1 check `["c", "h", "cpp"] == ["h", "c", "cpp"]`, then a commit that makes it `{"c", "h", "cpp"} == {"h", "c", "cpp"}`, then RKD and RE), run once: `uv run -q python probe_e182.py`. Control without the misread printed `E-001: T-006.1 fails on 304c446^ and passes on 304c446`, exit 0. The reported shape is expected by the report to print `E-001: T-006.1 fails on 091ad80^ and passes on 091ad80`; it printed `E-001: T-006.1 fails on 091ad80: tests/test_total.py`, exit 1.
+Resolution: T-076.15 [integration], PRD 31.0.0, fixed in fd563d0e
+Recurrence of: E-112
 
 ### E-183 The tester guard refuses a harness command's test name argument as a path not under a test root, where testing.md gives the One test argument form `name`
 Detected: 2026-12-10, user report (/prd-toolkit:prd-error), from Incise E-027 and E-028 tester rounds
@@ -2444,7 +2464,97 @@ Diagnosis: Reproduced against the guard alone, in a scratch clone of f1777964 (m
 Resolution: -, PRD 29.0.0, CI run https://github.com/PRDAnvil/prd-toolkit/actions/runs/48817971703
 Recurrence of: E-127
 
-### E-185 T-378.5 fails on a loaded machine: the judge command ends after 5 seconds though it stops the grader at 2
+### E-185 prd error replay cannot prove a fix when a later patch corrected another case in the regression test's file: the proof commit holds that case's stale test, and the whole file runs
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-021
+Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, confirm E-185 as an invalid requirement"
+Touches: FR-076
+Evidence: Incise, E-021 (regression T-id T-051.5), a --fixes build on branch prd/e-021, prd-toolkit 0.8.35 vendored.
+    Commits on the proof path, oldest first:
+      65a0b5a the fix (resolve --commit 65a0b5a)
+      0075148 test(formatter): T-051.5 un-marked; same file FormatterManagerPRDTests.swift also holds T-052.2 and T-052.4, known-failing on E-022, whose symptom quotes "Prettier returned empty result", which the E-021 fix removes
+      21b0039 docs(prd): T-051.5 no longer known-failing (Refs: FR-051, E-021)
+      b52cb98 docs(prd): approve 2.0.1, a patch that rewords the E-022 symptom of T-052.2 and T-052.4 (Refs: FR-052, E-021)
+      ba8199a test(formatter): T-052.2 and T-052.4 rewritten to the new symptom, same file
+    The fix build then closed clean (integration 420, 0 failures); FR-051 reached verified in a later build.
+    prd error resolve docs/prd/incise E-021 --t T-051.5 --version 2.0.1 --commit 65a0b5a printed: E-021 resolved code bug
+    prd error replay docs/prd/incise E-021 printed: E-021: T-051.5 fails on 65a0b5a: InciseIntegrationTests/FormatterManagerPRDTests.swift
+    prd-error-exit=1
+    errorreplay._proof_commit(…, "65a0b5a", HEAD, roots, "T-051.5", "E-021") returns 0075148: _Cases compares only T-051.5's own case, which no commit changed (known-failing and symptom are left out), so ba8199a, a later rewrite of the same file, is never the proof.
+    Probe (scratch clone at 65a0b5a with 0075148's InciseIntegrationTests, scripts/test.sh integration FormatterManagerPRDTests, exit 65):
+      test_T051_5_unreadableConfigIsFormatFailed passed
+      test_T052_2 and test_T052_4 failed: Expected failure 'known-failing E-022: … "Format failed: Prettier returned empty result" …' but none recorded
+    errors.md restored with git restore; E-021 stays confirmed.
+Explanation: I rebuilt the reported commit order in a scratch repository: the fix; the un-mark of the regression test, in a file that also holds another case's expected failure which the fix makes stale; two commits that change only the PRD (the removal of the known-failing line and a patch to the other case); and then the rewrite of that other case's test. Run on main and on the E-182 fix commit, the replay printed the same failure: the regression test fails on the fix commit. In a control where the rewrite comes straight after the un-mark, the E-182 fix proves the fix and main does not. The PRD says the proof commit is the first un-marked commit. The E-182 change (31.0.0, not yet merged) moves it on only through the test-only commits right after it, and says any commit that changes code, the PRD folder or the error ledger ends that move. The code does exactly that, so the PRD rule is what stops the proof: an invalid requirement, not a code bug. Do you want the move to go on past commits that change only the PRD folder or the error ledger, so a rewrite after a PRD patch is used and a commit that changes code still ends it? Or should any PRD change keep ending the move? The first makes this an invalid requirement, fixed by changing FR-076, which could join the E-182 change before it merges; the second makes it not a defect.
+Diagnosis: Root cause: the proof commit rule of FR-076. On main (30.0.1) the proof commit is `the first commit from the fix on whose tests cite the T-id without tagging it known-failing on the entry`, moved only by a correction of the T-id's own case (E-112); `_proof_commit` in `prd-toolkit/scripts/prdlint/errorreplay.py` does that. The E-182 change (31.0.0 at fd563d0e, unmerged) adds `a test-only commit after the first proof that puts right another T-id's test in a cited file moves the proof commit on to it` and `a commit after the first proof that changes code, the PRD folder or errors.md ends the move`, and its `moves_on` does that. In the report (Incise E-021) the rewrite ba8199a comes after 21b0039 and b52cb98, which change only the PRD folder, so neither rule reaches it. Probe: a scratch case built with `error_replay_support` (R0, RKM, RF; an un-mark whose `tests/test_total.py` cites T-006.1 and T-007.1, the latter tagged `known-failing E-002` and asserting `calc.total([1, 2, 3]) != 6`, which the fix makes false; RKD; a reports.yaml patch with `Refs: FR-007, E-001`; the rewrite of T-007.1's check to `calc.total([]) == 0`, tag kept; RE), run with `uv run -q python probe_e185.py` from prd-toolkit/ of a scratch clone. Expected for a proven fix: `E-001: T-006.1 fails on <fix>^ and passes on <fix>`. Printed on 67b54a9c: `E-001: T-006.1 fails on 1f523bb: tests/test_total.py`, exit 1. On fd563d0e: `E-001: T-006.1 fails on a364064: tests/test_total.py`, exit 1. Control with the rewrite straight after the un-mark: 67b54a9c printed `E-001: T-006.1 fails on f5c9bcb: tests/test_total.py`, exit 1; fd563d0e printed `E-001: T-006.1 fails on cfe5975^ and passes on cfe5975`, exit 0. So fd563d0e does as its 31.0.0 rule says, and that rule ends the move at a PRD-only commit. Same fault as E-112 and E-182: the proof file holds another case's test that a later commit put right.
+Resolution: -
+Recurrence of: E-182
+
+### E-186 prd error replay cannot prove a fix when another T-id's test in the proof commit's test roots does not compile against the fix commit: the whole roots are swapped in, so a fix split over two builder rounds fails replay with the regression test never run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-022
+Classification: invalid requirement
+Confirmed: 2026-12-11, "yes, confirm E-186 as an invalid requirement and record the false proof"
+Touches: FR-076
+Evidence: Incise, E-022 (regression T-ids T-052.2, T-052.4), a --fixes build on branch prd/e-022, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures; FR-052 verified).
+      Commits on the proof path, oldest first:
+        c22b1fb builder round 1, the fix (resolve --commit c22b1fb); names the new AC-052.4 function statusNotice(forConfig:)
+        395adbb tester write: T-052.2 and T-052.4 un-marked; new file PrettierUnsupportedConfigNoticeTests.swift for T-052.5 (a new T-id of the same block) calls PrettierFormatter.unsupportedConfigNotice(configURL:)
+        b3b8875 test misread round: that call becomes unsupportedConfigNotice(for:), the PRD's signature
+        2f493ce builder round 2 (code bug on T-052.5): the function renamed to unsupportedConfigNotice(for:)
+        1719708 docs(prd): T-052.2, T-052.4 no longer known-failing (Refs: FR-052, E-022)
+      prd error resolve docs/prd/incise E-022 --t T-052.2 --version 2.1.0 --commit c22b1fb printed: E-022 resolved code bug
+      prd error replay docs/prd/incise E-022 printed: E-022: T-052.2 fails on c22b1fb: InciseIntegrationTests/FormatterManagerPRDTests.swift
+      prd-error-exit=1
+      _proof_commit returns 395adbb (no correction of T-052.2's case on the path; 1719708 edits only known-failing and symptom), and _replace_roots puts every test root of 395adbb on c22b1fb, so the T-052.5 file comes too.
+      Probe (scratch clone at c22b1fb with 395adbb's four test roots, scripts/test.sh integration, exit 65):
+        PrettierUnsupportedConfigNoticeTests.swift:37:44: error: type 'PrettierFormatter' has no member 'unsupportedConfigNotice' (also :41:44, :44:40)
+        the integration bundle does not compile, so T-052.2 never runs
+      No single commit proves the fix: the code it needs is split over c22b1fb and 2f493ce, and 2f493ce^ already holds the fix.
+      errors.md restored with git restore; E-022 stays confirmed.
+Explanation: I rebuilt the reported history in a scratch repository, with a test harness that, like a compiled test bundle, fails when any test file calls a function the code lacks. The history: builder round 1, the fix; the tester's un-mark, adding a test of another requirement that calls a function no round has written yet; a test-only round that renames that call; builder round 2, which adds the function; and the removal of the known-failing line. Resolved with round 1, as reported, the replay printed that the regression test fails on the fix commit, on main and on the E-182 fix alike. Resolved with a merge commit of the whole build, it proved the fix. Resolved with round 2, it also passed, but for the wrong reason: the regression test was already fixed before round 2 and failed there only because the bundle did not compile. The PRD says the replay runs on the fix commit with every test folder replaced, whole, by the proof commit's, and the code does exactly that. A build adds its rounds without merge commits, so until the build's branch is merged, no commit can prove a fix that two builder rounds wrote. That makes this an invalid requirement, not a code bug. Do you want the replay to prove such a fix from the build itself, for example from the commit before its first round to its last round? Or is resolving with the merge commit after the build merges, which works today, enough? The first makes this an invalid requirement, fixed by changing FR-076; the second makes it not a defect.
+Diagnosis: Root cause: AC-076.1 runs each cited file `on the tree of <sha>^ and then on the tree of <sha>, each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree`. The proof commit (the first un-marked one, 395adbb in Incise E-022) holds a test of another T-id that calls code only builder round 2 (2f493ce) wrote. Swapped whole onto round 1 (c22b1fb), it breaks a harness that builds every file of the root, so the regression test never runs. A build merges its rounds --ff-only (running-a-build.md step 3), and running-an-error.md step 6 resolves with `the commit of the --fixes build that fixed the code (its merge, or the builder's commit)`. With no merge, no commit spans both rounds. Probe: /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py, run with `uv run -q python <probe>` from prd-toolkit/ of a scratch clone. Its tools/one.py exits 65 when any file under tests/ calls a `calc.<name>` the code lacks; the steps are R0, RKM, round 1 calc_fix, an un-mark plus tests/test_notice.py calling `calc.notice_for`, a rename to `calc.notice`, round 2 adding `notice`, RKD, RE. Expected for a proven fix: `E-001: T-006.1 fails on <sha>^ and passes on <sha>`. A, resolved with round 1: on 67b54a9c it printed `E-001: T-006.1 fails on bf2ad11: tests/test_total.py`, exit 1, and on fd563d0e `E-001: T-006.1 fails on 589c863: tests/test_total.py`, exit 1. B, the build on a branch merged --no-ff and resolved with the merge: `E-001: T-006.1 fails on 66f2ef4^ and passes on 66f2ef4`, exit 0 (fd563d0e the same). C, resolved with round 2: `E-001: T-006.1 fails on 7ec8f5f^ and passes on 7ec8f5f`, exit 0 (fd563d0e the same). C is a false proof: on 7ec8f5f^ the T-006.1 fix is already in, and the run fails only on the bundle's missing `calc.notice`. The replay counts any non-zero exit as the red test.
+Resolution: -
+Recurrence of: E-185
+
+### E-187 prd error replay takes any failing run on the commit before the fix as the regression test failing, so a build or compile failure there proves a commit that fixed nothing
+Detected: 2026-12-11, found while diagnosing E-186 (/prd-toolkit:prd-error)
+Classification: invalid requirement
+Confirmed: 2026-12-11, "Please go with your recommendation."
+Touches: FR-076
+Evidence: Found while diagnosing E-186, with the probe /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py (variant C).
+  Scratch history: builder round 1 fixes calc.total (T-006.1); the tester's un-mark adds tests/test_notice.py, which calls calc.notice_for;
+  a test-only round renames the call to calc.notice; builder round 2 adds calc.notice; the known-failing removal; the resolve.
+  The One test tool stands for a compiled test bundle: it exits 65 when any file under tests/ calls a calc.<name> the code lacks.
+  Resolution line: T-006.1 [integration], PRD 1.0.0, fixed in 7ec8f5f (builder round 2, which does not touch calc.total).
+  prd error replay docs/prd/orders E-001 printed: E-001: T-006.1 fails on 7ec8f5f^ and passes on 7ec8f5f
+  exit 0 on 67b54a9c and on fd563d0e alike.
+  On 7ec8f5f^ the T-006.1 fix is already in; the run fails there only because the bundle lacks calc.notice (exit 65), not because T-006.1 fails.
+Explanation: While diagnosing E-186 I ran a scratch history in which builder round 2 adds only a helper function and leaves the regression test's code as round 1 fixed it. The test harness, like a compiled test bundle, fails when any test file calls a function the code lacks. I resolved the entry with round 2. The replay printed that the regression test fails on the commit before round 2 and passes on round 2, and exited 0, so it took round 2 as the proven fix. But on the commit before round 2 the regression test's fix was already in: that run failed only because the bundle did not compile. The PRD says a run that exits 0 passes and any other exit fails, so the replay does exactly what the PRD says, and the PRD rule is what lets a build failure stand in for the red test. That makes this an invalid requirement, not a code bug. For a missing-test harness (E-139), the PRD put the burden on the harness, but here the harness is right to fail, and a compiled bundle exits the same way for a build failure as for a failing test. Do you want the replay to make sure the red run on the commit before the fix is the regression test failing, and not a build that never ran it? Or should it keep treating any failing exit as the red test? The first makes this an invalid requirement, fixed by changing FR-076; the second makes it not a defect.
+Diagnosis: Root cause: the run definition of FR-076: `A run that exits 0 **passes**; one that exits with any other code **fails**`, with AC-076.2 `When at least one cited file fails on <sha>^ and every cited file passes on <sha>, the error command shall print ... fails on <sha>^ and passes on <sha> and exit 0`. Any non-zero exit on `<sha>^` counts as the red test, including a harness that stops before the test runs because, with the proof commit's test roots swapped in whole (AC-076.1), another test file calls code `<sha>^` lacks. Run: /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py variant C, `uv run -q python <probe>` from prd-toolkit/ of a scratch clone. Its tools/one.py exits 65 when a file under tests/ calls a `calc.<name>` the code lacks; round 1 fixes `calc.total`; round 2 (7ec8f5f) adds only `calc.notice`; the Resolution line names 7ec8f5f. Expected: no proof, since 7ec8f5f did not fix T-006.1, so `E-001: T-006.1 passes on 7ec8f5f^; 7ec8f5f did not turn it green`. Printed, on 67b54a9c and on fd563d0e alike: `E-001: T-006.1 fails on 7ec8f5f^ and passes on 7ec8f5f`, exit 0. On 7ec8f5f^ the run exits 65 on the missing `calc.notice`, not on T-006.1. Related: E-139 (a run that selects no test counts as a pass) and E-186 (the whole-root swap).
+Resolution: -
+Recurrence of: -
+
+### E-188 prd error replay cannot prove the fix of an entry whose symptom is a hang: the regression test, un-skipped in the proof commit, never ends on fix^, and the replay reports its own timeout as a finding instead of the red run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-031
+Classification: unclassified
+Touches: FR-076, FR-078
+Evidence: Incise, E-031 (regression T-id T-109.10, symptom: Replace All with an empty regex match hangs the app), a --fixes build on branch prd/e-030, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures).
+  Incise's testing.md Layout: a known-failing case whose symptom is that the app crashes or hangs starts with throw XCTSkip("known-failing E-nnn: <symptom>"); the fix that resolves E-nnn removes the skip with the known-failing line.
+  Commits on the proof path, oldest first:
+    750fd93 builder round 1, the fix (parent cfc60ad)
+    7888c29 tester write: T-109.10's XCTSkip removed, so the test now runs its checks
+    764fa97 docs(prd): T-109.10 no longer known-failing (Refs: FR-109, E-031)
+  _proof_commit returns 7888c29, so replay runs T-109.10 without its skip on 750fd93^, where Replace All loops forever.
+  Probe (scratch clone at the commit before the fix, the XCTSkip line deleted, scripts/test.sh integration FindPanelControllerTests with -test-timeouts-enabled YES and a 60 s allowance):
+    T-109.10's test: exceeded execution time allowance of 1 minute; exit 65
+  Without that allowance the test host never returns, so replay's red run ends only at its own timeout (600 s, no Timeout cell for the level), and _runs reports "E-031: timed out after 600 s on 750fd93^" as a finding, not as the red run.
+  Only a time allowance inside the test run, as in the probe, makes a hang fail on fix^. A One test command without one can only time out, which AC-078.9 counts as neither passing nor failing, so replay cannot prove the fix of a hang and the entry cannot be resolved.
+  The replay itself was not run (it would only print the timeout finding after 10 minutes and leave a hung test host). E-031 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-189 T-378.5 fails on a loaded machine: the judge command ends after 5 seconds though it stops the grader at 2
 Detected: 2026-12-11, failing test T-378.5
 Classification: invalid requirement
 Confirmed: 2026-12-11, "confirm invalid requirement, fix it in the test case"
@@ -2466,21 +2576,21 @@ Diagnosis: Root cause: the T-378.5 case (test-cases/judge.yaml) gives the fake g
 Resolution: T-378.5 [integration], PRD 30.0.1, test corrected in 28f5831a
 Recurrence of: -
 
-### E-186 prd error replay cannot prove the fix of a test that fails only on a loaded machine: the old test passes on the commit before the fix
-Detected: 2026-12-11, prd error replay E-185
+### E-190 prd error replay cannot prove the fix of a test that fails only on a loaded machine: the old test passes on the commit before the fix
+Detected: 2026-12-11, prd error replay E-189
 Classification: spec gap
 Confirmed: 2026-12-11, "confirm spec gap, option 1"
 Touches: FR-076, FR-081, FR-347
-Evidence: E-185 (invalid requirement, confirmed) records T-378.5 failing only on a loaded machine: 7.24 s at load about 29, 3.52 s and a pass at load about 10, on the same code.
+Evidence: E-189 (invalid requirement, confirmed) records T-378.5 failing only on a loaded machine: 7.24 s at load about 29, 3.52 s and a pass at load about 10, on the same code.
   Its fix corrected the T-378.5 case (PRD 30.0.1) and the tester rewrote the test in 28f5831ac6fcc1acef02fe8c82268d84c2d72275.
   At load about 17:
-  prd error resolve docs/prd/prd-toolkit E-185 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275
-  E-185 resolved invalid requirement
-  prd error replay docs/prd/prd-toolkit E-185
-  E-185: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green
+  prd error resolve docs/prd/prd-toolkit E-189 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275
+  E-189 resolved invalid requirement
+  prd error replay docs/prd/prd-toolkit E-189
+  E-189: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green
   prd-error-exit=1
   The old test fails only under load, so on a quiet machine it passes on the commit before the fix, and no replay there can show the fix.
-Explanation: The replay proves a fix by running the regression test before and after the fix commit and wanting it to fail first and pass after. E-185's fix changed only the test, not the code, and the replay runs the new test on both sides, so it passes on both and the replay says the fix did nothing. That is what the replay is specified to do, so it is no code bug; the gap is that the PRD gives no way to close an entry whose fix is a corrected test, and it is the first such entry. This is spec gap rather than not a defect because E-185 cannot be closed at all today. The question for you is how such a fix should be proven. My recommendation: a resolve form for an invalid requirement entry whose fix commit changes only test files, which checks that and runs the corrected test once on the fix (it must pass), with no run before. The alternatives are letting the CI-run form cover these entries too, or having the replay run the old test from the commit before the fix (which here only fails when the machine is loaded, so it would not prove anything reliably).
-Diagnosis: Reproduced in a scratch clone of 005019f1: `prd error resolve docs/prd/prd-toolkit E-185 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275` exits 0, then `prd error replay docs/prd/prd-toolkit E-185` prints `E-185: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green` and exits 1. Root cause: the fix of E-185 is a test case corrected to match its own unchanged AC (the patch route of changing-prds), so its one commit, 28f5831a, changes only prd-toolkit/tests/prd/test_judge_grader_fails.py and no code. AC-076.1 runs the cited file on `<sha>^` and on `<sha>`, "each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree", so both runs hold the same code and the same corrected test: the run on `<sha>^` cannot fail, on a quiet machine or a loaded one, and AC-076.3 then says "If every cited file passes on `<sha>^`, the error command shall print the finding `<E-id>: <T-id> passes on <sha>^; <sha> did not turn it green`". The load in the title is not the cause: any fix that changes only a test meets the same finding. The earlier invalid requirement entries (E-007, E-021, E-036, E-084, E-099, E-112, E-127, E-139, E-153, E-154) each closed on a commit that changed code, so none met it. No other Resolution form fits: AC-081.4 writes `--t` lines that the replay proves, `--red-run` is for a code bug (AC-080.5), `--ci-run` is "for an `environment` or `standard` entry whose fix builds no T-id" (running-an-error.md), and `not a defect` would say E-185 was never an error, which its confirmation contradicts. The PRD (FR-076, FR-081, FR-347) says nothing of how a test-only correction is proven.
+Explanation: The replay proves a fix by running the regression test before and after the fix commit and wanting it to fail first and pass after. E-189's fix changed only the test, not the code, and the replay runs the new test on both sides, so it passes on both and the replay says the fix did nothing. That is what the replay is specified to do, so it is no code bug; the gap is that the PRD gives no way to close an entry whose fix is a corrected test, and it is the first such entry. This is spec gap rather than not a defect because E-189 cannot be closed at all today. The question for you is how such a fix should be proven. My recommendation: a resolve form for an invalid requirement entry whose fix commit changes only test files, which checks that and runs the corrected test once on the fix (it must pass), with no run before. The alternatives are letting the CI-run form cover these entries too, or having the replay run the old test from the commit before the fix (which here only fails when the machine is loaded, so it would not prove anything reliably).
+Diagnosis: Reproduced in a scratch clone of 005019f1: `prd error resolve docs/prd/prd-toolkit E-189 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275` exits 0, then `prd error replay docs/prd/prd-toolkit E-189` prints `E-189: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green` and exits 1. Root cause: the fix of E-189 is a test case corrected to match its own unchanged AC (the patch route of changing-prds), so its one commit, 28f5831a, changes only prd-toolkit/tests/prd/test_judge_grader_fails.py and no code. AC-076.1 runs the cited file on `<sha>^` and on `<sha>`, "each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree", so both runs hold the same code and the same corrected test: the run on `<sha>^` cannot fail, on a quiet machine or a loaded one, and AC-076.3 then says "If every cited file passes on `<sha>^`, the error command shall print the finding `<E-id>: <T-id> passes on <sha>^; <sha> did not turn it green`". The load in the title is not the cause: any fix that changes only a test meets the same finding. The earlier invalid requirement entries (E-007, E-021, E-036, E-084, E-099, E-112, E-127, E-139, E-153, E-154) each closed on a commit that changed code, so none met it. No other Resolution form fits: AC-081.4 writes `--t` lines that the replay proves, `--red-run` is for a code bug (AC-080.5), `--ci-run` is "for an `environment` or `standard` entry whose fix builds no T-id" (running-an-error.md), and `not a defect` would say E-189 was never an error, which its confirmation contradicts. The PRD (FR-076, FR-081, FR-347) says nothing of how a test-only correction is proven.
 Resolution: T-508.1 [integration], PRD 31.0.0, fixed in d2cf21ff842575887c0e22cffa90ed513d0db4f6
 Recurrence of: -

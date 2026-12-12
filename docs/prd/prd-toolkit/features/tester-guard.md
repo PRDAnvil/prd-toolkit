@@ -20,9 +20,9 @@ not. "Refuse with read" (or write, or run) means printing FR-327's line for that
 FR-326's.
 
 ### FR-323 Check only the prd-tester's calls
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:611 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:615 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:661 @928df28c
+  prd-toolkit/scripts/prd_tester_guard.py:665 @928df28c
 Acceptance (EARS):
 - AC-323.1 When the guard reads on stdin a JSON object whose `agent_type` is absent, is not a string, or is a string
   that neither equals `prd-tester` nor ends with `:prd-tester` (`Explore`, `prd-tester-extra`, `xprd-tester`), it
@@ -74,9 +74,9 @@ Tests: T-324.1 [integration], T-324.2 [integration], T-324.3 [integration], T-32
 Traces: cli:prd_tester_guard; E-064
 
 ### FR-325 Read each PRD folder's test roots from its testing.md
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_tester_guard.py:77 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:198 @e5de196c
+  prd-toolkit/scripts/prd_tester_guard.py:199 @928df28c
 Acceptance (EARS):
 - AC-325.1 The guard shall read a PRD folder's test roots from its `testing.md`, as follows. It reads the first level-2
   section whose title, less surrounding white space and in any case, is `Harness`, and it skips code fences. In that
@@ -226,9 +226,9 @@ Tests: T-331.1 [integration], T-331.2 [integration], T-331.3 [integration], T-33
 Traces: cli:prd_tester_guard; E-032; E-127
 
 ### FR-332 Fail closed for the tester
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:590 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:615 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:640 @928df28c
+  prd-toolkit/scripts/prd_tester_guard.py:665 @928df28c
 Acceptance (EARS):
 - AC-332.1 If a tester's `tool_name` is none of Read, Glob, Grep, Write, Edit, NotebookEdit and Bash, or its
   `tool_input` is not an object, the guard shall print the one stderr line `prd-tester: cannot check tool <tool>` and

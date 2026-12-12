@@ -2,8 +2,6 @@
 (test-cases/links.yaml, FR-460 to FR-463)."""
 import shutil
 
-import pytest
-
 from links_support import KnownFailure, expect, given, ws  # noqa: F401  (ws is the fixture)
 
 BAD_LOCATION = "location must be a backticked path or a backticked <git URL>#<folder>"
@@ -94,11 +92,10 @@ def test_links_format_no_links_md(ws):
     expect(ws, _lint_dash(ws), stdout_not_contains="links-format")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-141")
 @given("LU", "LD", "LS", "LL",
        lambda w: w.insert_after_n(w.uord / "links.md", 12, ["| dash | `../down` |", "| Billing | `../b` |"]))
 def test_links_format_consumer_names(ws):
-    """@prd T-460.8 known-failing E-141"""
+    """@prd T-460.8"""
     r = ws.run("LINT UORD", ws.uord)
     if not any("consumer '" in line for line in r.stdout.splitlines()):
         raise KnownFailure("no stdout line contains `consumer '`")
@@ -235,10 +232,9 @@ def _done_live_rows(w):
     w.line_ends(w.rec, 9, "| verified | verified |", "| verified | proposed |")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-142")
 @given("LU", "LD", "LS", "LL", "LC", _done_live_rows)
 def test_change_sets_done_row_in_another_environment(ws):
-    """@prd T-463.8 known-failing E-142"""
+    """@prd T-463.8"""
     r = _lint_dash(ws)
     if not any("row orders is live in staging" in line for line in r.stdout.splitlines()):
         raise KnownFailure("no stdout line contains `row orders is live in staging`")

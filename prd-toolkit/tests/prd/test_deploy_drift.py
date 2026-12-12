@@ -1,8 +1,6 @@
 """The drift command: its usage, its Drift rows, version and config checks and its tool errors (test-cases/deploy.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from deploy_support import KnownFailure, given, scratch, texts, write  # noqa: F401
 
 V40 = "operations.md:40: drift-version: production runs 0.9.0; Deployed says 1.0.0"
@@ -153,10 +151,9 @@ def test_drift_config_output_that_is_not_an_object(scratch):
                                                      "JSON object")
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DY4")
 def test_drift_schema_row_is_not_supported(scratch):
-    """@prd T-431.4 known-failing E-133"""
+    """@prd T-431.4"""
     st = scratch
     r = st.run("python DRIFT ORD --env staging")
     # symptom: the stderr line ends `not supported (schema drift arrives in prd-toolkit 0.6)`
@@ -167,10 +164,9 @@ def test_drift_schema_row_is_not_supported(scratch):
     assert st.RAN() == []
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DY5")
 def test_drift_config_file_that_is_not_a_mapping(scratch):
-    """@prd T-431.5 known-failing E-136"""
+    """@prd T-431.5"""
     r = scratch.run("python DRIFT ORD --env staging")
     # symptom: the line for row 37 ends `contracts/config.yaml does not exist`
     if any(line.startswith("operations.md:37:") and line.endswith("contracts/config.yaml does not exist")

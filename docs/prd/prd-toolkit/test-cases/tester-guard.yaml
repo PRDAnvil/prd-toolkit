@@ -421,8 +421,6 @@ T-325.9:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-118
-  symptom: "every run exits 2 with one stderr line that starts `prd-tester guard error: UnicodeDecodeError:` and ends `(blocked)`"
   input:
     setup: [N0, GX]
     cwd: <tmp>
@@ -1016,8 +1014,6 @@ T-332.4:
   environment: local
   identity: none
   preconditions: [status-next/base]
-  known-failing: E-119
-  symptom: "the run exits 2 with the one stderr line `prd-tester guard error: python3 is older than 3.9 (blocked)`"
   input:
     setup: [N0]
     cwd: <tmp>
