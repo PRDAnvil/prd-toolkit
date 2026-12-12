@@ -168,9 +168,9 @@ Tests: T-346.1 [integration], T-346.2 [integration], T-346.3 [integration], T-34
 Traces: cli:prd_error; FR-251; FR-253; FR-254; FR-348
 
 ### FR-347 Resolve with a T-id, a run or not a defect: the flags and the refusals
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:237 @dc7be744
-  prd-toolkit/scripts/prd_error.py:79 @51d1cd73
+  prd-toolkit/scripts/prd_error.py:82 @0eabcb27
 Acceptance (EARS):
 - AC-347.1 When `prd_error.py resolve <prd_dir> <E-id> --run <run id> --version <X.Y.Z>` is run with no `--t`
   on a `confirmed` entry, the error command shall set the entry's `Resolution` to

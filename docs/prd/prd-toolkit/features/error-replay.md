@@ -161,7 +161,7 @@ Words used below.
 
 ### UJ-07 Anyone with the repository sees whether the commit an entry names fixed it
 Status: verified
-Source: prd-toolkit/scripts/prd_error.py:250 @54b79d76
+Source: prd-toolkit/scripts/prd_error.py:277 @0eabcb27
 Flow: 1. an entry is resolved, with a T-id by `/prd-toolkit:prd-build --fixes`, or with a red run by
       `prd error resolve <prd_dir> <E-id> --commit <sha> --red-run <test id> --level <level>`
       → 2. `prd error replay <prd_dir> <E-id>` runs the entry's test on `<sha>^` and on `<sha>`
@@ -275,8 +275,8 @@ Tests: T-077.1 [integration], T-077.2 [integration], T-077.3 [integration], T-07
 Traces: UJ-07; cli:prd_error
 
 ### FR-078 What the replay prints and how it exits
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:484 @cd79c672
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:619 @0eabcb27
 Flow: 1. read the entry → 2. make the checks in order, the first that matches deciding → 3. make the runs
       → 4. print one line per finding, or the one line that the proof holds or that the entry is skipped
 Acceptance (EARS):
@@ -455,7 +455,7 @@ Tests: T-080.1 [integration], T-080.2 [integration], T-080.3 [integration], T-08
 Traces: UJ-07; cli:prd_error
 
 ### FR-081 Check a red run, and the older forms as before
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:364 @54b79d76
 Flow: 1. `prd error check` finds the Resolution lines added in its range → 2. a red run is checked
       against the PRD at the range's head, with no run → 3. the three older forms are checked as before
@@ -622,7 +622,8 @@ Tests: T-322.1 [integration], T-322.2 [integration], T-322.3 [integration], T-32
 Traces: UJ-07; cli:prd_error; cli:prd_help
 
 ### FR-508 Resolve, replay and check a corrected test case proven by one run
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prd_error.py:71 @d2cf21ff
 Flow: 1. read the flags → 2. read the entry and its class → 3. read the T-id's test case and its level →
       4. check the paths the fix commit changes → 5. replay the line it would write: one run per cited file
       on `<sha>`, none on `<sha>^` → 6. write the line, or refuse and leave `errors.md` as it was →

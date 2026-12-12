@@ -224,10 +224,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
 | FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
-| FR-078 | What the replay prints and how it exits | approved | features/error-replay.md |  |
+| FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
-| FR-081 | Check a red run, and the older forms as before | approved | features/error-replay.md |  |
+| FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
 | FR-082 | Report a test that cites a T-id no live requirement owns | live | features/trace.md | 9.1.0 |
 | FR-083 | Read citations under the test roots | live | features/trace.md | 9.1.0 |
 | FR-084 | Report a T-id that no test cites | live | features/trace.md | 9.1.0 |
@@ -493,7 +493,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
 | FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
-| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | approved | features/errors.md |  |
+| FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | verified | features/errors.md |  |
 | FR-348 | A ledger write never adds a lint finding to errors.md | live | features/errors.md | 20.1.0 |
 | FR-349 | Check each write to errors.md in a range | live | features/errors.md | 20.1.0 |
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
@@ -634,7 +634,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
-| FR-508 | Resolve, replay and check a corrected test case proven by one run | approved | features/error-replay.md |  |
+| FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
