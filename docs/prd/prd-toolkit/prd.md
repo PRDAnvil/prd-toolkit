@@ -530,10 +530,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-396 | Plan a run without running it | live | features/deploy.md | 20.3.0 |
 | FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.3.0 |
 | FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.3.0 |
-| FR-399 | Refuse a run whose links drift | approved | features/deploy.md |  |
+| FR-399 | Refuse a run whose links drift | verified | features/deploy.md |  |
 | FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.3.0 |
 | FR-401 | Start a run and its log | live | features/deploy.md | 20.3.0 |
-| FR-402 | Run an agent step's Run and Check | approved | features/deploy.md |  |
+| FR-402 | Run an agent step's Run and Check | verified | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
 | FR-404 | Time out a command and kill its processes | verified | features/deploy.md |  |
 | FR-405 | End a run at a human step, a failure or the end | live | features/deploy.md | 20.3.0 |
@@ -543,7 +543,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.3.0 |
 | FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.3.0 |
 | FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.3.0 |
-| FR-412 | Let a run's own errors.md entries through | approved | features/deploy.md |  |
+| FR-412 | Let a run's own errors.md entries through | verified | features/deploy.md |  |
 | FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.3.0 |
 | FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.3.0 |
 | FR-415 | Refuse a rollback | live | features/deploy.md | 20.3.0 |
@@ -556,13 +556,13 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-422 | Check a close commit's range | live | features/deploy.md | 20.3.0 |
 | FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.3.0 |
 | FR-424 | Check the close's status moves | live | features/deploy.md | 20.3.0 |
-| FR-425 | Check the close's errors.md entries | approved | features/deploy.md |  |
+| FR-425 | Check the close's errors.md entries | verified | features/deploy.md |  |
 | FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.3.0 |
 | FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.3.0 |
 | FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.3.0 |
 | FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
-| FR-431 | Report a Drift row it cannot check as a tool error | built | features/deploy.md |  |
+| FR-431 | Report a Drift row it cannot check as a tool error | verified | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |

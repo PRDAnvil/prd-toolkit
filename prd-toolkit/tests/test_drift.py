@@ -173,7 +173,7 @@ def test_schema_only_is_an_error(repo):
     r = drift(repo)
     n = line_of(repo, "| production | schema |")
     assert r.returncode == 2 and r.stdout == ""
-    assert f"operations.md:{n}: drift production schema: not supported (schema drift arrives in prd-toolkit 0.6)" in r.stderr
+    assert f"operations.md:{n}: drift production schema: not supported (checks are version and config)" in r.stderr
 
 
 def test_check_names_are_exact(repo):

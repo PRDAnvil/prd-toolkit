@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import time
 
-import pytest
-
 from deploy_support import KnownFailure, given, must, scratch  # noqa: F401
 
 
@@ -90,10 +88,9 @@ def test_a_matches_check_with_no_such_line(scratch):
     assert five["check"]["stderr"] == "no stdout line matches 'x+'"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 @given("DP0", "DF5")
 def test_a_prints_text_with_a_quote_is_written_as_it_is(scratch):
-    """@prd T-402.6 known-failing E-134"""
+    """@prd T-402.6"""
     st = scratch
     r = st.run("python DEPLOY run ORD --until staging")
     # symptom: check.stderr ends with the line `no stdout line equals "it's done"`, the text in double quotes
