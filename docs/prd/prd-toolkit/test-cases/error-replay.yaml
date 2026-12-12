@@ -879,6 +879,109 @@ T-076.21:
     errors: []
     leaks: none
 
+T-076.22:
+  ac: AC-076.7
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, R2T, R2F, R2U, R2G, RRN, RE]
+    resolution: "T-006.2 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-192: no commit before <fix> tags T-006.2; the commit two bugs, <fix>^, tags T-006.1 known-failing on E-001 (and T-008.1 on E-002, another requirement), so T-006.1 is the earlier T-id. The proof path ends before the commit renumber T-006.1, the first whose test cases hold T-006.2. Under T-006.1 the commit un-mark is the first proof and the proof commit, since fix 2 changes code: its tests/test_two.py, T-008.1 still tagged known-failing on E-002, fails on <fix>^ (the total is wrong) and passes on <fix> (the total right, the mean still wrong, as T-008.1 expects). The marked commit is two bugs, whose tests/test_two.py, both tests tagged, passes on <fix>^. The file of the commit renumber, where T-008.1 is un-marked after E-002's fix, would fail on <fix>, whose mean is still wrong"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.2 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          subject: T-006.2
+          runs.0.argument: "tests/test_two.py"
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.argument: "tests/test_two.py"
+          runs.1.when: after
+          runs.1.exit: 0
+          runs.2.argument: "tests/test_two.py"
+          runs.2.when: known-failing
+          runs.2.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.23:
+  ac: AC-076.8
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUS, RKD, RPO, RAP, ROR, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-191: as T-076.19, with the approval commit of RAP between the commit patch T-007.1 and the commit rewrite other. It changes docs/prd/orders/prd.md and, beside the PRD folder, CLAUDE.md, docs/prd/README.md and .github/workflows/prd-toolkit.yml, all approval files, and not T-006.1's test case, so it is PRD-only and passed over; the commit rewrite other, test-only, un-marked and taking no tag away, is the proof commit. With its file the test fails on <fix>^ and passes on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.24:
+  ac: AC-076.8
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUS, RKD, RPO, RAV, ROR, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-191: as T-076.23, but the approval commit of RAV also writes .prd-toolkit/packs/demo/pack.yaml, a re-vendored pack, which is no approval file and lies under no test root, so that commit is neither PRD-only nor test-only and ends the move. The proof commit stays the commit un-mark, whose tests/test_total.py holds T-007.1's test, tagged known-failing on E-002, still expecting the symptom the fix removes, so the file fails on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 fails on <fix>: tests/test_total.py\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
 T-077.1:
   ac: AC-077.1
   level: integration
