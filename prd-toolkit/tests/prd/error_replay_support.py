@@ -633,7 +633,7 @@ class Case:
         _delete_line(root / ORDERS / "test-cases" / "reports.yaml", "  known-failing: E-001")
         self._commit_with(root, "T-006.1 no longer known-failing", "Refs: FR-006, E-001")
 
-    # the test-correction steps (FR-508, E-186): a commit under the test root only, tagged corr
+    # the test-correction steps (FR-508, E-190): a commit under the test root only, tagged corr
 
     def _correction(self, root: Path, message: str) -> None:
         self._commit(root, message)

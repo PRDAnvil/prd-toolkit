@@ -26,7 +26,7 @@ RED_RUN = re.compile(r"fixed in ([0-9a-f]{7,40}), red run ([^\s-]\S*) \[([^\]\s]
 TRACE_FIX = re.compile(r"trace, PRD ([0-9]+\.[0-9]+\.[0-9]+), fixed in ([0-9a-f]{7,40})")  # FR-322 (E-111)
 TRACE_SCRIPT = Path(__file__).resolve().parent.parent / "prd_trace.py"  # the trace beside this toolkit's prd_error.py
 STALE_CITATION = ": test-cites-live: "
-TEST_CORRECTION = re.compile(  # FR-508 (E-186)
+TEST_CORRECTION = re.compile(  # FR-508 (E-190)
     r"(T-\d{3}\.\d+) \[([^\]\s][^\]]*)\], PRD ([0-9]+\.[0-9]+\.[0-9]+), test corrected in ([0-9a-f]{7,40})")
 _FIX_LEVEL = re.compile(r"T-\d{3}\.\d+ \[([^\]]*)\]")
 _SHELL_WORDS = ("cd", "env", "sh", "bash", "zsh", "eval", "exec")
