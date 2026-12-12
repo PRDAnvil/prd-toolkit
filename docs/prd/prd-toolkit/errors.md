@@ -2597,7 +2597,30 @@ Diagnosis: Reproduced in a scratch clone of 005019f1: `prd error resolve docs/pr
 Resolution: T-508.1 [integration], PRD 32.0.0, fixed in d2cf21ff842575887c0e22cffa90ed513d0db4f6
 Recurrence of: -
 
-### E-191 prd error replay cannot prove a fix when another T-id's test in the regression test's file is known-failing on another entry in the fix commit's tree: the whole file runs, that test fails as its entry says, and the replay reports the regression T-id failing on the fix
+### E-191 prd error replay stops at an approval commit: `prd change approve` also commits CLAUDE.md and docs/prd/README.md, so the commit is not PRD-only and a test put right after it is never the proof
+Detected: 2026-12-12, user report (/prd-toolkit:prd-error), from Incise E-021
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-021 (regression T-id T-051.5), the same entry as E-185's report, now with prd-toolkit 0.8.41 vendored.
+  Commits on the proof path, oldest first, with the paths each changes:
+    65a0b5a the fix (resolve --commit 65a0b5a)
+    0075148 test: T-051.5 un-marked; its file also holds T-052.2 and T-052.4, whose expected failures the fix makes stale
+    350961a test: T-051.3 put right, test roots only
+    21b0039 docs(prd): T-051.5 no longer known-failing; the PRD folder only
+    b52cb98 docs(prd): approve 2.0.1, made by prd change approve; the PRD folder, CLAUDE.md and docs/prd/README.md
+    ba8199a test: T-052.2 and T-052.4 rewritten to the 2.0.1 symptom, test roots only
+  prd error resolve docs/prd/incise E-021 --t T-051.5 --version 2.0.1 --commit 65a0b5a printed: E-021 resolved code bug
+  prd error replay docs/prd/incise E-021 printed: E-021: T-051.5 fails on 65a0b5a: InciseIntegrationTests/FormatterManagerPRDTests.swift
+  prd-error-exit=1
+  errorreplay._proof_commit returns 350961a, not ba8199a: the walk ends at b52cb98, because prd_only() needs every changed path in the PRD folder.
+  prd change approve commits CLAUDE.md and the parent docs/prd/README.md whenever their managed blocks change, as a version bump does.
+  Probe (a script outside the repository, _in_prd also taking CLAUDE.md and docs/prd/README.md, nothing else changed):
+    _proof_commit returns ba8199a
+    the replay printed: E-021: T-051.5 fails on 65a0b5a^ and passes on 65a0b5a (exit 65 on 65a0b5a^, 0 on 65a0b5a, known-failing run 0)
+  errors.md restored with git restore; E-021 stays confirmed.
+Diagnosis: -
+
+### E-192 prd error replay cannot prove a fix when another T-id's test in the regression test's file is known-failing on another entry in the fix commit's tree: the whole file runs, that test fails as its entry says, and the replay reports the regression T-id failing on the fix
 Detected: 2026-12-12, replay of E-146 on main b830cfae, after the E-185 fix (user report, /prd-toolkit:prd-error)
 Classification: spec gap
 Confirmed: 2026-12-12, "Confirm the class (form)"
