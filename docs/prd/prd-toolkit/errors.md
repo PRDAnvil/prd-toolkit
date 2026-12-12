@@ -2596,3 +2596,28 @@ Explanation: The replay proves a fix by running the regression test before and a
 Diagnosis: Reproduced in a scratch clone of 005019f1: `prd error resolve docs/prd/prd-toolkit E-189 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275` exits 0, then `prd error replay docs/prd/prd-toolkit E-189` prints `E-189: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green` and exits 1. Root cause: the fix of E-189 is a test case corrected to match its own unchanged AC (the patch route of changing-prds), so its one commit, 28f5831a, changes only prd-toolkit/tests/prd/test_judge_grader_fails.py and no code. AC-076.1 runs the cited file on `<sha>^` and on `<sha>`, "each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree", so both runs hold the same code and the same corrected test: the run on `<sha>^` cannot fail, on a quiet machine or a loaded one, and AC-076.3 then says "If every cited file passes on `<sha>^`, the error command shall print the finding `<E-id>: <T-id> passes on <sha>^; <sha> did not turn it green`". The load in the title is not the cause: any fix that changes only a test meets the same finding. The earlier invalid requirement entries (E-007, E-021, E-036, E-084, E-099, E-112, E-127, E-139, E-153, E-154) each closed on a commit that changed code, so none met it. No other Resolution form fits: AC-081.4 writes `--t` lines that the replay proves, `--red-run` is for a code bug (AC-080.5), `--ci-run` is "for an `environment` or `standard` entry whose fix builds no T-id" (running-an-error.md), and `not a defect` would say E-189 was never an error, which its confirmation contradicts. The PRD (FR-076, FR-081, FR-347) says nothing of how a test-only correction is proven.
 Resolution: T-508.1 [integration], PRD 32.0.0, fixed in d2cf21ff842575887c0e22cffa90ed513d0db4f6
 Recurrence of: -
+
+### E-191 prd error replay stops at an approval commit: `prd change approve` also commits CLAUDE.md and docs/prd/README.md, so the commit is not PRD-only and a test put right after it is never the proof
+Detected: 2026-12-12, user report (/prd-toolkit:prd-error), from Incise E-021
+Classification: unclassified
+Touches: FR-076
+Evidence: Incise, E-021 (regression T-id T-051.5), the same entry as E-185's report, now with prd-toolkit 0.8.41 vendored.
+  Commits on the proof path, oldest first, with the paths each changes:
+    65a0b5a the fix (resolve --commit 65a0b5a)
+    0075148 test: T-051.5 un-marked; its file also holds T-052.2 and T-052.4, whose expected failures the fix makes stale
+    350961a test: T-051.3 put right, test roots only
+    21b0039 docs(prd): T-051.5 no longer known-failing; the PRD folder only
+    b52cb98 docs(prd): approve 2.0.1, made by prd change approve; the PRD folder, CLAUDE.md and docs/prd/README.md
+    ba8199a test: T-052.2 and T-052.4 rewritten to the 2.0.1 symptom, test roots only
+  prd error resolve docs/prd/incise E-021 --t T-051.5 --version 2.0.1 --commit 65a0b5a printed: E-021 resolved code bug
+  prd error replay docs/prd/incise E-021 printed: E-021: T-051.5 fails on 65a0b5a: InciseIntegrationTests/FormatterManagerPRDTests.swift
+  prd-error-exit=1
+  errorreplay._proof_commit returns 350961a, not ba8199a: the walk ends at b52cb98, because prd_only() needs every changed path in the PRD folder.
+  prd change approve commits CLAUDE.md and the parent docs/prd/README.md whenever their managed blocks change, as a version bump does.
+  Probe (a script outside the repository, _in_prd also taking CLAUDE.md and docs/prd/README.md, nothing else changed):
+    _proof_commit returns ba8199a
+    the replay printed: E-021: T-051.5 fails on 65a0b5a^ and passes on 65a0b5a (exit 65 on 65a0b5a^, 0 on 65a0b5a, known-failing run 0)
+  errors.md restored with git restore; E-021 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
