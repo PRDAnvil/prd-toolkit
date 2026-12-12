@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 31.0.0
+version: 32.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -634,6 +634,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
+| FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 
 ## 12. Assumptions index
 
@@ -747,3 +748,4 @@ None.
 | 30.0.1 | 2026-12-11 | regression test for E-147; FR-452 Edge cases names E-147 as fixed; dry run T-452.3, 0 open questions, 0 dismissed by quote | FR-433, FR-452, FR-460, FR-463, T-433.5, T-452.3, T-460.8, T-463.8 |
 | 30.0.2 | 2026-12-11 | regression test for E-146 (re-recorded on main 30.0.1; it was 28.0.1 as T-433.6, which main took for a unit case); dry run T-433.7, 0 open questions, 0 dismissed by quote | FR-433, T-433.7 |
 | 31.0.0 | 2026-12-11 | invalid requirement E-132 and E-182 (error-replay): an entry keeps the numbers an entry with its title had in a commit from the fix to the resolve, so a known-failing tag or a Refs value on an earlier number names it after a merge renumbered it; and the proof commit of a replay with a T-id moves on from the first proof through the commits right after it that change only test files, keep the T-id un-marked and take away no other entry known-failing tag, so a later round that put another test of a cited file right is the one replayed; dry run T-076.15, T-076.16, T-076.17, T-076.18, 0 open questions, 0 dismissed by quote | FR-076, T-076.15, T-076.16, T-076.17, T-076.18 |
+| 32.0.0 | 2026-12-12 | test case corrected for E-189 and spec gap E-190 (judge, error-replay), re-recorded on main 31.0.0 (they were 30.0.1 and 31.0.0 as E-185 and E-186, which main took): T-378.5 gives the grader a 30 s sleep and requires the command to end before it, so a slow start on a loaded machine no longer fails it; a sixth Resolution form, the test correction (T-id [level], PRD X.Y.Z, test corrected in sha), closes an invalid requirement entry whose fix is a test case corrected to match its own unchanged AC; prd error resolve --test-correction --t T-id --version X.Y.Z --commit sha writes it only when the commit changes only paths under a test root and each test citing the T-id passes on sha, with no run on sha^, prd error replay makes the same runs, and prd error check reads it with no run; the no-form finding now says six forms; dry run T-378.5, T-078.3, T-081.6, T-508.1 to T-508.23, 0 open questions, 1 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-378, FR-508, AC-078.2, AC-078.7, AC-081.2, AC-347.3, AC-508.1, AC-508.2, AC-508.3, AC-508.4, AC-508.5, AC-508.6, AC-508.7, AC-508.8, AC-508.9, AC-508.10, AC-508.11, AC-508.12, AC-508.13, AC-508.14, T-078.3, T-081.6, T-378.5, T-508.1, T-508.2, T-508.3, T-508.4, T-508.5, T-508.6, T-508.7, T-508.8, T-508.9, T-508.10, T-508.11, T-508.12, T-508.13, T-508.14, T-508.15, T-508.16, T-508.17, T-508.18, T-508.19, T-508.20, T-508.21, T-508.22, T-508.23 |

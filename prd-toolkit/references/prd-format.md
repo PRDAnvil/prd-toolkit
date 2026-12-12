@@ -859,17 +859,21 @@ The **state** of an entry is derived from its lines and never written:
 | `confirmed` | `Confirmed:`, no resolution |
 | `resolved` | a resolution (the open/resolved rule below) |
 
-A resolution has one of five forms: `<T-id> [<level>], PRD <X.Y.Z>, fixed in <7-40 hex>` (code
+A resolution has one of six forms: `<T-id> [<level>], PRD <X.Y.Z>, fixed in <7-40 hex>` (code
 bug, spec gap, invalid requirement, standard); an environment run, `<T-id or ->, PRD <X.Y.Z>,
 run <run id>` (environment), the id of a `/prd-toolkit:prd-deploy` run, or a **CI run**,
 `-, PRD <X.Y.Z>, CI run <url>` (environment, standard), the address of a green forge CI run for
 a fix that builds no T-id (a runner setting, a formatting change); `not a defect: <why>` (any
 class); a **red run**,
 `fixed in <7-40 hex>, red run <test id> [<level>]` (code bug), for a fix whose commit changes no
-path an adopted area covers; and a **trace fix**, `trace, PRD <X.Y.Z>, fixed in <7-40 hex>` (code
+path an adopted area covers; a **trace fix**, `trace, PRD <X.Y.Z>, fixed in <7-40 hex>` (code
 bug), for a removal round's commit, which deletes the tests that cite T-ids the PRD removed and
-leaves no T-id to replay. In a red run, `<test id>` holds no white space and does not start
-with `-`, and `<level>` holds no white space and no `]`. Lint does not check a resolution's form,
+leaves no T-id to replay; and a **test correction**,
+`<T-id> [<level>], PRD <X.Y.Z>, test corrected in <7-40 hex>` (invalid requirement), for a commit
+that corrects a test case to match its own unchanged AC and so changes tests only: its corrected
+test runs the same on `<sha>^` as on `<sha>`, so it is proven on `<sha>` alone. In a red run,
+`<test id>` holds no white space and does not start with `-`, and `<level>` holds no white space
+and no `]`. Lint does not check a resolution's form,
 since entries resolved before 0.6 hold free text; `prd_error.py check` checks the form of each
 resolution added inside its range, and for a red run that its commit is an ancestor of the
 range's head, that the PRD has an adoption map, that no path the commit changes is covered by an
@@ -877,13 +881,22 @@ area and that its level is a row of Levels; for a CI run, that the entry is clas
 or `standard` and that its version is not above the PRD's and has a section 14 row, with no
 deploy run log read; for a trace fix, that the entry is classed `code bug`, that its commit is an
 ancestor of the range's head, that its version is not above the PRD's and has a section 14 row, and
-that every path the commit changes lies under a test root. In a CI run, `<url>` starts with
+that every path the commit changes lies under a test root; for a test correction, that the entry is
+classed `invalid requirement`, that its T-id has a test case, that its commit is an ancestor of the
+range's head, that its version is not above the PRD's and has a section 14 row, and that every path
+the commit changes lies under a test root. In a CI run, `<url>` starts with
 `http://` or `https://` and holds no white space.
 
 `prd_error.py resolve <prd_dir> <E-id> --trace --commit <sha> --version <X.Y.Z>` writes a trace fix
 on a `confirmed` `code bug` entry whose commit changes only paths under a test root, only when the
 replay of that line holds; `--trace` takes `--commit` and `--version` and no other resolve flag, and
 `<X.Y.Z>` is the PRD version the removal round was made under.
+
+`prd_error.py resolve <prd_dir> <E-id> --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>`
+writes a test correction on a `confirmed` `invalid requirement` entry, for a T-id whose level is a
+build-gate level with a One test command and a commit that changes only paths under a test root,
+only when the replay of that line holds; `--test-correction` takes `--t`, `--commit` and `--version`
+and no other resolve flag, and `<X.Y.Z>` is the PRD version the correction was made under.
 
 `prd_error.py resolve <prd_dir> <E-id> --ci-run <url> --version <X.Y.Z>` writes a CI run on a
 `confirmed` `environment` or `standard` entry, and makes no run; `--ci-run` takes `--version` and
@@ -915,7 +928,11 @@ red run it runs the test id on each tree as committed. For a trace fix it runs t
 toolkit's own trace (`prd_trace.py` beside its `prd_error.py`, never the copy vendored in the clone)
 on the PRD folder, in a clone of `<sha>^` and then of `<sha>`, each as committed: trace must print a
 stale citation (a `test-cites-live` finding) on `<sha>^` and pass on `<sha>`, and the proof line is
-`<E-id>: trace fails on <sha>^ and passes on <sha>`. It prints
+`<E-id>: trace fails on <sha>^ and passes on <sha>`. For a test correction it runs each file under
+a test root that cites the T-id in the tree of `<sha>`, in a clone of `<sha>` as committed, and
+makes no run on `<sha>^`; it first finds no path the commit changes under no test root, a file that
+cites the T-id, and no file that tags it known-failing on the entry. Each file must pass, and the
+proof line is `<E-id>: <T-id> passes on <sha>, which changes tests only`. It prints
 `<E-id>: <T-id or test id> fails on <sha>^ and passes on <sha>` and exits 0 when the proof holds,
 a `skipped: <E-id>: <reason>` line and exit 0 for an environment run (a CI run among them), not
 a defect, a deploy-gate level or a level with no One test command, and one finding per line and

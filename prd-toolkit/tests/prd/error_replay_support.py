@@ -3,7 +3,7 @@
 Everything here comes from docs/prd/prd-toolkit/testing.md (Harness; Fixtures, error-replay/files; Setup steps,
 the error-replay paragraph and its table) and from the header of test-cases/error-replay.yaml: the scratch
 repository <tmp>/repo, the environment that every run, every step's git command and the test's own git commands
-use, the names a case's text holds (<bug>, <test>, <fix>, <merge>, <removal>, <many>, FULL(<rev>), HEAD7, ERROR, LINT, HELP,
+use, the names a case's text holds (<bug>, <test>, <fix>, <merge>, <removal>, <corr>, <many>, FULL(<rev>), HEAD7, ERROR, LINT, HELP,
 <tmp>), the way a command text becomes its argument list, and the effect LEFT_AS_IT_WAS.
 
 A setup step that cannot be applied (a git command that exits other than 0, a line or a text it does not find)
@@ -44,11 +44,11 @@ AT_PRD = "@" + "prd"
 
 # testing.md, Subprocess environment and the error-replay paragraph: what a run never inherits, and what it adds.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
 )
 _GIT_ENV = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
-TAGS = ("bug", "test", "fix", "merge", "removal")
+TAGS = ("bug", "test", "fix", "merge", "removal", "corr")
 
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung command ends the test
 RMANY_LIMIT = 10  # runs of fast-import before RMANY gives up; a harness choice (three are enough, p > 0.99)
@@ -338,7 +338,7 @@ class Case:
         text = text.replace("<tmp>", q(str(self.tmp)))
         if quote:
             text = re.sub(r"\b(ERROR|LINT|HELP)\b", lambda m: q(str(SCRIPTS[m.group(1)])), text)
-        left = re.findall(r"<(?:bug|test|fix|merge|removal|many)>", text)
+        left = re.findall(r"<(?:bug|test|fix|merge|removal|corr|many)>", text)
         if left:
             raise SetupError(f"no value for {left} in {text!r}: the steps set no such name")
         return text
@@ -633,6 +633,38 @@ class Case:
         _delete_line(root / ORDERS / "test-cases" / "reports.yaml", "  known-failing: E-001")
         self._commit_with(root, "T-006.1 no longer known-failing", "Refs: FR-006, E-001")
 
+    # the test-correction steps (FR-508, E-186): a commit under the test root only, tagged corr
+
+    def _correction(self, root: Path, message: str) -> None:
+        self._commit(root, message)
+        self._tag(root, "corr")
+
+    def _step_RTC(self, root: Path, resolution) -> None:
+        """T-006.1's test rewritten to its corrected test case; the commit changes tests/test_total.py only."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        self._correction(root, "correct test")
+
+    def _step_RTCF(self, root: Path, resolution) -> None:
+        """A test correction whose test fails on files.calc_fix."""
+        _write(root / "tests/test_total.py", files("test_inv"))
+        self._correction(root, "correct test")
+
+    def _step_RTCX(self, root: Path, resolution) -> None:
+        """A correction that also changes src/calc.py, a path under no test root."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        _append_line(root / "src/calc.py", "y = 3")
+        self._correction(root, "correct test")
+
+    def _step_RTCN(self, root: Path, resolution) -> None:
+        """A commit under the test root after which no test cites T-006.1."""
+        _unlink(root / "tests/test_total.py")
+        self._correction(root, "drop test")
+
+    def _step_RTCK(self, root: Path, resolution) -> None:
+        """A correction whose test still tags T-006.1 known-failing on E-001."""
+        _write(root / "tests/test_total.py", files("test_marked"))
+        self._correction(root, "correct test")
+
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")
 
@@ -680,6 +712,16 @@ class Case:
     def _step_RG(self, root: Path, resolution) -> None:
         _write(root / ORDERS / "errors.md", files("ledger_spec"))
         self._commit(root, "spec gap")
+
+    def _step_RIO(self, root: Path, resolution) -> None:
+        """files.ledger_invalid_open: the invalid requirement E-001, confirmed and open."""
+        _write(root / ORDERS / "errors.md", files("ledger_invalid_open"))
+        self._commit(root, "open")
+
+    def _step_REI(self, root: Path, resolution) -> None:
+        """RE, with files.ledger_invalid in place of files.ledger: the Resolution line on the invalid requirement."""
+        self._write_ledger(root, resolution, "ledger_invalid")
+        self._commit(root, "resolve")
 
     def _step_RW(self, root: Path, resolution) -> None:
         _write(root / "tests/test_total.py", files("test_pass"))

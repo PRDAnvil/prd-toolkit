@@ -2,7 +2,7 @@
 
 # errors
 
-`prd error` writes and checks a PRD's `errors.md` ledger. `new` records an entry, `list` prints the entries, `propose` and `confirm` set an entry's class, `resolve` closes it, and `check` reads every change to the ledger in a range of commits. Every write passes a lint guard, which refuses a write that adds a lint finding in `errors.md`. The area's files are `prd-toolkit/scripts/prd_error.py` (the command) and `prd-toolkit/scripts/prdlint/errors.py` (its ledger writes and the check). Other areas already state the following parts of these files, and the blocks below name them where they rely on them: the subcommands `reopen` and `replay`, the flags `--url`, `--explanation`, `--red-run`, `--ci-run` and `--trace`, the class `not a defect`, the four Resolution lines `resolve` writes for a T-id, a run, not a defect and a CI run, and `check`'s reading of a red run, a CI run, a trace fix and a line that is none of the five forms (error-reopen, error-replay, card-context).
+`prd error` writes and checks a PRD's `errors.md` ledger. `new` records an entry, `list` prints the entries, `propose` and `confirm` set an entry's class, `resolve` closes it, and `check` reads every change to the ledger in a range of commits. Every write passes a lint guard, which refuses a write that adds a lint finding in `errors.md`. The area's files are `prd-toolkit/scripts/prd_error.py` (the command) and `prd-toolkit/scripts/prdlint/errors.py` (its ledger writes and the check). Other areas already state the following parts of these files, and the blocks below name them where they rely on them: the subcommands `reopen` and `replay`, the flags `--url`, `--explanation`, `--red-run`, `--ci-run`, `--trace` and `--test-correction`, the class `not a defect`, the four Resolution lines `resolve` writes for a T-id, a run, not a defect and a CI run, and `check`'s reading of a red run, a CI run, a trace fix, a test correction and a line that is none of the six forms (error-reopen, error-replay, card-context).
 
 Words used below.
 
@@ -170,7 +170,7 @@ Traces: cli:prd_error; FR-251; FR-253; FR-254; FR-348
 ### FR-347 Resolve with a T-id, a run or not a defect: the flags and the refusals
 Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:237 @dc7be744
-  prd-toolkit/scripts/prd_error.py:79 @51d1cd73
+  prd-toolkit/scripts/prd_error.py:82 @0eabcb27
 Acceptance (EARS):
 - AC-347.1 When `prd_error.py resolve <prd_dir> <E-id> --run <run id> --version <X.Y.Z>` is run with no `--t`
   on a `confirmed` entry, the error command shall set the entry's `Resolution` to
@@ -180,7 +180,8 @@ Acceptance (EARS):
   shall make the usage error `prd_error: --not-a-defect stands alone`. If `<why>`, collapsed, is empty, it
   shall make the usage error `prd_error: say why it is not a defect`. If `<why>`, collapsed, opens a code
   fence, it shall refuse with the reason `--not-a-defect would open a code fence; drop it or put text before it`.
-- AC-347.3 If `resolve` is given none of `--not-a-defect`, `--red-run`, `--level`, `--ci-run` and `--trace`,
+- AC-347.3 If `resolve` is given none of `--not-a-defect`, `--red-run`, `--level`, `--ci-run`, `--trace` and
+  `--test-correction`,
   the error command shall make the first of these usage errors that applies, before it looks up the T-id's
   test case:
   `prd_error: version must be X.Y.Z; got '<value>'` when `--version` is absent (`<value>` empty) or is not
@@ -205,10 +206,10 @@ Edge cases: `--run` takes any run id with no white space and no comma, and only 
 deploy log → AC-347.1, AC-081.3; a usage error comes before any look at the entry, so `resolve` on an ID that
 names no entry, with no `--version`, gets the usage error → AC-347.3; which of these checks runs first when
 `--t` names a T-id with no test case, or a malformed one, is AC-347.3's usage errors first, then AC-347.4 (E-122)
-→ AC-347.3, AC-347.4; a malformed run id is named as such (E-125) → AC-347.3; the flags of `--red-run`, `--ci-run` and
-`--trace` are AC-080.2, AC-081.7 and AC-322.2's; the write passes the lint guard → FR-348
+→ AC-347.3, AC-347.4; a malformed run id is named as such (E-125) → AC-347.3; the flags of `--red-run`, `--ci-run`,
+`--trace` and `--test-correction` are AC-080.2, AC-081.7, AC-322.2 and AC-508.2's; the write passes the lint guard → FR-348
 Tests: T-347.1 [integration], T-347.2 [integration], T-347.3 [integration], T-347.4 [integration], T-347.5 [integration], T-347.6 [integration], T-347.7 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-080; FR-081; FR-322; FR-348; E-122; E-125
+Traces: cli:prd_error; FR-080; FR-081; FR-322; FR-348; FR-508; E-122; E-125
 
 ### FR-348 A ledger write never adds a lint finding to errors.md
 Status: live (since 20.1.0)

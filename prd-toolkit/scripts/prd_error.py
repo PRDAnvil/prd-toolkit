@@ -68,6 +68,9 @@ def _parser() -> argparse.ArgumentParser:
                    help="the address of a green forge CI run, for an environment or standard entry; with --version only")
     c.add_argument("--trace", action="store_true",
                    help="a fix proven by trace, the commit of a removal round, for a code bug; with --commit and --version only")
+    c.add_argument("--test-correction", dest="test_correction", action="store_true",
+                   help="a corrected test case proven by one run on the commit, which changes tests only, for an invalid "
+                        "requirement; with --t, --commit and --version only")
     c = cmd("url")
     c.add_argument("address", help="the entry's URL, or - to remove its URL: line")
     c = cmd("replay")
@@ -104,6 +107,8 @@ def _run(args: argparse.Namespace, prd: model.Prd, today: date) -> list[str]:
         errors.confirm(prd, args.eid, args.reply, today, args.cls)
     elif args.cmd == "url":
         errors.set_url(prd, args.eid, args.address)
+    elif args.test_correction:  # FR-508: correction_refusals has passed
+        errorreplay.write_correction(prd, args.eid, args.t, _level(prd, args.t), args.version, args.commit)
     elif args.trace:  # FR-322: trace_refusals has passed
         errorreplay.write_trace(prd, args.eid, args.commit, args.version)
     elif args.red_run is not None:  # FR-080: red_run_refusals has passed
@@ -232,18 +237,40 @@ def _trace_usage(args: argparse.Namespace) -> str | None:
     return None
 
 
+TEST_CORRECTION_FLAGS = ("--test-correction takes --t, --commit and --version, and no --run, --red-run, --level, "
+                         "--ci-run, --trace or --not-a-defect")
+
+
+def _test_correction_usage(args: argparse.Namespace) -> str | None:
+    """AC-508.2: the flags `resolve --test-correction` takes, then its T-id's form, its commit's, then its version's."""
+    if args.t is None or args.commit is None or args.version is None or args.trace or any(
+            v is not None for v in (args.run, args.red_run, args.level, args.ci_run, args.not_a_defect)):
+        return TEST_CORRECTION_FLAGS
+    if not errors._TID.fullmatch(args.t):
+        return f"not a T-id: '{args.t}'"
+    if not errors._COMMIT.fullmatch(args.commit):
+        return f"commit must be 7 to 40 lowercase hex digits; got '{args.commit}'"
+    if not errors.CI_VERSION.fullmatch(args.version):
+        return f"version must be X.Y.Z; got '{args.version}'"
+    return None
+
+
 def _resolve_usage(args: argparse.Namespace) -> str | None:
     """A `resolve` usage error: AC-080.2's flag mix first, then, with --ci-run, AC-081.7, then, with --trace, AC-322.2,
-    else AC-080.3."""
+    then, with --test-correction, AC-508.2, else AC-080.3."""
     usage = _red_run_usage(args)
     if usage == RED_RUN_FLAGS:
         return usage
     if args.ci_run is not None:
         ci = _ci_run_usage(args)
-        if ci or not args.trace:
+        if ci or not (args.trace or args.test_correction):
             return ci
     if args.trace:
-        return _trace_usage(args)
+        traced = _trace_usage(args)
+        if traced or not args.test_correction:
+            return traced
+    if args.test_correction:
+        return _test_correction_usage(args)
     return usage
 
 
@@ -314,9 +341,16 @@ def main(argv: list[str], today: date | None = None) -> int:
             refusals = errorreplay.trace_refusals(prd, model.repo_root(prd.root), args.eid, args.commit, args.version)
             if refusals:
                 raise deploy.Refused(refusals)
+        if args.cmd == "resolve" and args.test_correction:  # FR-508: refuse, or replay, before the guarded write
+            signal.signal(signal.SIGINT, signal.default_int_handler)
+            refusals = errorreplay.correction_refusals(prd, model.repo_root(prd.root), args.eid, args.t, args.commit,
+                                                       args.version)
+            if refusals:
+                raise deploy.Refused(refusals)
         out = _run(args, prd, today) if args.cmd in ("check", "list") else _guarded_write(args, prd, today)
     except KeyboardInterrupt:
-        if args.cmd == "resolve" and (args.red_run is not None or args.trace):  # FR-079: its replay's clones are gone
+        # FR-079: its replay's clones are gone
+        if args.cmd == "resolve" and (args.red_run is not None or args.trace or args.test_correction):
             return 130
         raise
     except (model.NotAPrd, ValueError, trace.BadRange) as e:
