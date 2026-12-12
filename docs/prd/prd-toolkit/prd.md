@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 31.0.0
+version: 32.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -222,9 +222,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
-| FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
+| FR-076 | Replay an entry resolved with a T-id | approved | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
-| FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
+| FR-078 | What the replay prints and how it exits | approved | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
 | FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
@@ -747,3 +747,4 @@ None.
 | 30.0.1 | 2026-12-11 | regression test for E-147; FR-452 Edge cases names E-147 as fixed; dry run T-452.3, 0 open questions, 0 dismissed by quote | FR-433, FR-452, FR-460, FR-463, T-433.5, T-452.3, T-460.8, T-463.8 |
 | 30.0.2 | 2026-12-11 | regression test for E-146 (re-recorded on main 30.0.1; it was 28.0.1 as T-433.6, which main took for a unit case); dry run T-433.7, 0 open questions, 0 dismissed by quote | FR-433, T-433.7 |
 | 31.0.0 | 2026-12-11 | invalid requirement E-132 and E-182 (error-replay): an entry keeps the numbers an entry with its title had in a commit from the fix to the resolve, so a known-failing tag or a Refs value on an earlier number names it after a merge renumbered it; and the proof commit of a replay with a T-id moves on from the first proof through the commits right after it that change only test files, keep the T-id un-marked and take away no other entry known-failing tag, so a later round that put another test of a cited file right is the one replayed; dry run T-076.15, T-076.16, T-076.17, T-076.18, 0 open questions, 0 dismissed by quote | FR-076, T-076.15, T-076.16, T-076.17, T-076.18 |
+| 32.0.0 | 2026-12-12 | invalid requirement E-185, E-186 and E-187 (error-replay): the proof commit move passes over commits that change only the PRD folder and not the T-id own test case, so a later test-only rewrite is replayed; a test-root file that cites only other T-ids and that the tree under test lacks is left out of it, so a test of a later round code does not stop a harness that builds every test file; and when a commit before the fix tags the T-id known-failing, its tagged tests run on the commit before the fix and must pass, so a build failure there is never the red test; dry run T-076.15, T-076.19, T-076.20, T-076.21, 0 open questions, 0 dismissed by quote | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, AC-076.1, AC-076.2, AC-076.6, AC-078.8, AC-078.11, T-076.15, T-076.19, T-076.20, T-076.21 |

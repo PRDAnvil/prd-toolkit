@@ -643,7 +643,7 @@ T-076.15:
     runs:
     - python ERROR replay docs/prd/orders E-001
     - python ERROR replay docs/prd/orders E-001 --json
-    note: "E-182: <fix> tags T-006.1 known-failing on E-001; the commit un-mark is the first proof, and its tests/test_total.py also cites T-007.1 with a check misread from its test case, so the file fails on every tree; the commit repair is test-only, un-marked and takes no tag away, and puts that check right, so it is the proof commit; RKD, in the PRD folder, ends the move. With the repaired file the test fails on <fix>^ and passes on <fix>"
+    note: "E-182: <fix> tags T-006.1 known-failing on E-001; the commit un-mark is the first proof, and its tests/test_total.py also cites T-007.1 with a check misread from its test case, so the file fails on every tree; the commit repair is test-only, un-marked and takes no tag away, and puts that check right, so it is the proof commit; RKD and the commit resolve, PRD-only, are passed over, and no test-only commit follows them. With the repaired file the test fails on <fix>^ and passes on <fix>"
   expect:
     output:
       run_1:
@@ -772,6 +772,113 @@ T-076.18:
       each_run:
         exit: 0
         stdout: "E-002: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.19:
+  ac: AC-076.1
+  known-failing: E-185
+  symptom: "exit 1, and stdout is `E-001: T-006.1 fails on <fix>: tests/test_total.py`"
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUS, RKD, RPO, ROR, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-185: <fix> tags T-006.1 known-failing on E-001; the commit un-mark is the first proof, and its tests/test_total.py also holds T-007.1's test, tagged known-failing on E-002, which expects a symptom the fix removes, so the file fails on every tree; RKD and the commit patch T-007.1, which cites E-001 and changes T-007.1's test case, not T-006.1's, are PRD-only and passed over; the commit rewrite other, test-only, un-marked and taking no tag away, rewrites T-007.1's test to its new symptom and is the proof commit. With its file the test fails on <fix>^ and passes on <fix>; the marked commit is the commit test, whose tests/test_total.py passes on <fix>^"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.20:
+  ac: AC-076.1
+  known-failing: E-186
+  symptom: "exit 1, and stdout is `E-001: T-006.1 fails on <fix>: tests/test_total.py`"
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RBU, RKM, RF, RUN, RNR, RR2, RKD, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-186: integration's One test command, tools/one.py from RBU, exits 65 when any file under tests/ calls a calc function src/calc.py lacks. <fix> is builder round 1; the commit un-mark is the first proof and adds tests/test_notice.py, a test of T-007.1 only; the commit rename, test-only, is the proof commit, its test_notice.py calling calc.notice, which only round 2 writes; round 2 changes code and ends the move. The one cited file is tests/test_total.py. Neither <fix> nor <fix>^ holds tests/test_notice.py, which cites T-007.1 and not T-006.1, so it is left out of both trees and the bundle builds: the test fails on <fix>^ and passes on <fix>. The marked commit is the commit test, <fix>^ itself"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.when: after
+          runs.1.exit: 0
+          runs.2.commit: "FULL(fix^)"
+          runs.2.when: known-failing
+          runs.2.argument: "tests/test_total.py"
+          runs.2.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.21:
+  ac: AC-076.6
+  known-failing: E-187
+  symptom: "exit 0, and stdout is `E-001: T-006.1 fails on <fix>^ and passes on <fix>`"
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RBU, RKM, RR1, RUN, RNR, RR2F, RKD, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-187: <fix> is builder round 2, which only adds calc.notice; <fix>^, the commit rename, already holds round 1's fix and T-006.1's test un-marked. The cited file's run on <fix>^ exits 65, since tests/test_notice.py there calls calc.notice, which <fix>^ lacks: a build failure, not T-006.1 failing. The marked commit is the commit round 1, the first that git rev-list --topo-order <fix>^ prints whose tests tag T-006.1 known-failing on E-001; its tests/test_total.py, a strict expected failure, run on <fix>^ with round 1's roots (no tests/test_notice.py), finds the total right and exits 1"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 known-failing fails on <fix>^: tests/test_total.py\n"
         stderr: ""
     effects:
     - "LEFT_AS_IT_WAS for run_1"
