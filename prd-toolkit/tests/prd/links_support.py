@@ -234,11 +234,19 @@ class WS:
         try:
             out, err = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
+            # A wait that runs out fails the test (testing.md, Harness: Waits), at once: the run's process group is
+            # killed, its exit waited for at most 10 s, and the pipes closed without waiting for their end of file,
+            # which a process outside that group (a git call in a group of its own) may hold open.
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            proc.communicate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                pass
+            for pipe in (proc.stdout, proc.stderr):
+                pipe.close()
             pytest.fail(f"{command!r} did not end within {timeout} s")
         return Result(proc.returncode, out, err, time.monotonic() - start)
 

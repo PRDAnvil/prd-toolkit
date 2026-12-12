@@ -111,8 +111,8 @@ Tests: T-398.1 [integration], T-398.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-001; FR-087
 
 ### FR-399 Refuse a run whose links drift
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:83 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:84 @4953a3e4
 Acceptance (EARS):
 - AC-399.1 Where the PRD folder holds `links.md`, if the links check (`prd_links.py check`, links area) exits
   1, pre-flight shall keep the reason `prd_links check found drift: <items>`, `<items>` being each drift
@@ -165,8 +165,8 @@ Tests: T-401.1 [integration], T-401.2 [integration], T-401.3 [integration], T-40
 Traces: cli:prd_deploy
 
 ### FR-402 Run an agent step's Run and Check
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:230 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:234 @4953a3e4
 Acceptance (EARS):
 - AC-402.1 When an agent step with a `Run:` command runs, the deploy command shall run the command with
   `bash -c` in its own session, with the repository root as the working directory, stdin empty, and its own
@@ -342,8 +342,8 @@ Tests: T-411.1 [integration], T-411.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-412 Let a run's own errors.md entries through
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:412 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:416 @4953a3e4
 Acceptance (EARS):
 - AC-412.1 If the only tracked change is to the PRD folder's errors.md, it only adds entries, each open, with
   `Classification: unclassified` and a `Detected:` line that names the run's id and `step <n>`, and every
@@ -601,8 +601,8 @@ Tests: T-424.1 [integration], T-424.2 [integration], T-424.3 [integration], T-42
 Traces: cli:prd_deploy
 
 ### FR-425 Check the close's errors.md entries
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:935 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:940 @4953a3e4
 Acceptance (EARS):
 - AC-425.1 If the run failed at step `<n>` (its first failed step record) and errors.md at `<head>` adds no
   entry, `check` shall report `errors.md: the run failed at step <n> but no open unclassified entry was added`.
@@ -706,7 +706,7 @@ Tests: T-430.1 [integration], T-430.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift
 
 ### FR-431 Report a Drift row it cannot check as a tool error
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/drift.py:60 @51d1cd73
 Acceptance (EARS):
 - AC-431.1 If a row cannot be checked, the drift command shall keep the tool error

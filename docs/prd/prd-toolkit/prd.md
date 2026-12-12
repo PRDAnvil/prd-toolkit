@@ -530,10 +530,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-396 | Plan a run without running it | live | features/deploy.md | 20.3.0 |
 | FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.3.0 |
 | FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.3.0 |
-| FR-399 | Refuse a run whose links drift | approved | features/deploy.md |  |
+| FR-399 | Refuse a run whose links drift | verified | features/deploy.md |  |
 | FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.3.0 |
 | FR-401 | Start a run and its log | live | features/deploy.md | 20.3.0 |
-| FR-402 | Run an agent step's Run and Check | approved | features/deploy.md |  |
+| FR-402 | Run an agent step's Run and Check | verified | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
 | FR-404 | Time out a command and kill its processes | verified | features/deploy.md |  |
 | FR-405 | End a run at a human step, a failure or the end | live | features/deploy.md | 20.3.0 |
@@ -543,7 +543,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.3.0 |
 | FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.3.0 |
 | FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.3.0 |
-| FR-412 | Let a run's own errors.md entries through | approved | features/deploy.md |  |
+| FR-412 | Let a run's own errors.md entries through | verified | features/deploy.md |  |
 | FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.3.0 |
 | FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.3.0 |
 | FR-415 | Refuse a rollback | live | features/deploy.md | 20.3.0 |
@@ -556,13 +556,13 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-422 | Check a close commit's range | live | features/deploy.md | 20.3.0 |
 | FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.3.0 |
 | FR-424 | Check the close's status moves | live | features/deploy.md | 20.3.0 |
-| FR-425 | Check the close's errors.md entries | approved | features/deploy.md |  |
+| FR-425 | Check the close's errors.md entries | verified | features/deploy.md |  |
 | FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.3.0 |
 | FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.3.0 |
 | FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.3.0 |
 | FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
-| FR-431 | Report a Drift row it cannot check as a tool error | built | features/deploy.md |  |
+| FR-431 | Report a Drift row it cannot check as a tool error | verified | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
 | FR-368 | The brief command line | verified | features/briefs.md |  |
 | FR-432 | Report every outcome as an exit code and one stderr line | live | features/links.md | 20.5.0 |
@@ -745,4 +745,5 @@ None.
 | 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |
 | 30.0.0 | 2026-12-11 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question, re-recorded on main's 29.0.0 (it was 28.1.0); major because the diff from main also holds the E-168 to E-178 build's removed known-failing lines, under the revised AC-497.4 for T-497.6 and T-497.7; dry run T-497.6, T-497.7, T-497.9, 0 open questions, 0 dismissed by quote | FR-495, FR-497, FR-498, FR-500, FR-505, FR-506, FR-507, AC-497.4, T-495.10, T-497.6, T-497.7, T-497.8, T-497.9, T-498.8, T-500.9, T-505.6, T-505.7, T-506.9, T-506.10, T-507.7 |
 | 30.0.1 | 2026-12-11 | regression test for E-147; FR-452 Edge cases names E-147 as fixed; dry run T-452.3, 0 open questions, 0 dismissed by quote | FR-433, FR-452, FR-460, FR-463, T-433.5, T-452.3, T-460.8, T-463.8 |
+| 30.0.2 | 2026-12-11 | regression test for E-146 (re-recorded on main 30.0.1; it was 28.0.1 as T-433.6, which main took for a unit case); dry run T-433.7, 0 open questions, 0 dismissed by quote | FR-433, T-433.7 |
 | 31.0.0 | 2026-12-11 | invalid requirement E-132 and E-182 (error-replay): an entry keeps the numbers an entry with its title had in a commit from the fix to the resolve, so a known-failing tag or a Refs value on an earlier number names it after a merge renumbered it; and the proof commit of a replay with a T-id moves on from the first proof through the commits right after it that change only test files, keep the T-id un-marked and take away no other entry known-failing tag, so a later round that put another test of a cited file right is the one replayed; dry run T-076.15, T-076.16, T-076.17, T-076.18, 0 open questions, 0 dismissed by quote | FR-076, T-076.15, T-076.16, T-076.17, T-076.18 |
