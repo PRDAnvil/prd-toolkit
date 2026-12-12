@@ -2600,6 +2600,7 @@ Recurrence of: -
 ### E-191 prd error replay stops at an approval commit: `prd change approve` also commits CLAUDE.md and docs/prd/README.md, so the commit is not PRD-only and a test put right after it is never the proof
 Detected: 2026-12-12, user report (/prd-toolkit:prd-error), from Incise E-021
 Classification: invalid requirement
+Confirmed: 2026-12-12, "Confirm the class (form)"
 Touches: FR-076
 Evidence: Incise, E-021 (regression T-id T-051.5), the same entry as E-185's report, now with prd-toolkit 0.8.41 vendored.
   Commits on the proof path, oldest first, with the paths each changes:
