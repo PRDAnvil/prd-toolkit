@@ -415,6 +415,59 @@ test_wrong: |
 
   sys.exit(0 if calc.total([1, 2, 3]) == 7 else 1)
 
+# T-006.1's test un-marked in a file that also cites T-007.1, whose check is misread from its test case: it
+# compares two lists that hold the same three extensions in another order, as though order mattered, so the
+# file fails on calc_bug and on calc_fix alike (E-182).
+test_misread: |
+  # @prd T-006.1
+  # @prd T-007.1
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  kinds_ok = ["c", "h", "cpp"] == ["h", "c", "cpp"]
+  sys.exit(0 if total_ok and kinds_ok else 1)
+
+# The same file with T-007.1's check put right, the two compared as sets: it exits 0 when the total is right,
+# so it fails on calc_bug and passes on calc_fix.
+test_repaired: |
+  # @prd T-006.1
+  # @prd T-007.1
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  kinds_ok = {"c", "h", "cpp"} == {"h", "c", "cpp"}
+  sys.exit(0 if total_ok and kinds_ok else 1)
+
+# docs/prd/orders/errors.md after a merge renumbered the entry: E-001 is now another entry, and the entry of
+# ledger_open, with the same title, is E-002; the steps put the case's Resolution line in place of the word
+# RESOLUTION (E-132).
+ledger_renumbered: |
+  # Error ledger
+
+  ### E-001 The report header is missing
+  Detected: 2026-11-21, a review of the monthly report
+  Classification: code bug
+  Confirmed: 2026-11-21, "yes, a code bug"
+  Touches: -
+  Diagnosis: the header line is never written
+  Resolution: -
+  Recurrence of: -
+
+  ### E-002 The total skips the first value
+  Detected: 2026-11-20, a run of the monthly report
+  Classification: code bug
+  Confirmed: 2026-11-20, "yes, a code bug"
+  Touches: -
+  Diagnosis: total starts from the second value
+  Resolution: RESOLUTION
+  Recurrence of: -
+
 # docs/prd/orders/errors.md: one confirmed code bug, E-001; the steps put the case's Resolution line in place of
 # the word RESOLUTION.
 ledger: |

@@ -308,41 +308,88 @@ class _Cases:
         return None
 
 
+def _numbers(prd: Prd, repo_root: Path, path: list[str], eid: str) -> set[str]:
+    """The entry's numbers (E-132): its E-id and each E-id that errors.md of the PRD folder, in the tree of a commit of
+    the proof path, gives an entry whose title is the entry's title in errors.md in the working tree."""
+    numbers = {eid}
+    entry = prd.errors_ledger.get(eid)
+    if entry is None:
+        return numbers
+    prefix = deploy.prd_rel(prd, repo_root)
+    rel = "errors.md" if prefix == "." else f"{prefix}/errors.md"
+    checks = _git(repo_root, "cat-file", "--batch-check", stdin="".join(f"{r}:{rel}\n" for r in path).encode(),
+                  check=False).stdout.decode().splitlines() if path else []
+    blobs = [p[0] for p in (ln.split() for ln in checks) if len(p) == 3 and p[1] == "blob"]
+    for raw in _blobs(repo_root, blobs).values():
+        numbers |= {n for n, e in _errors_ledger(raw.decode("utf-8", "replace")).items() if e.title == entry.title}
+    return numbers
+
+
 def _proof_commit(prd: Prd, repo_root: Path, commit: str, resolving: str, roots: list[str], tid: str, eid: str) -> str:
-    """AC-076.1 (E-099, E-112): on the proof path (`commit`, then those `git rev-list --topo-order --reverse
-    --ancestry-path <commit>..<resolving>` prints), the first test rewrite after the last case correction, when there
-    is one; else the first un-marked commit, whose tree holds a file under a test root that cites `tid` and no file
-    under a test root with a line that tags `tid` known-failing on `eid`; else the resolving commit."""
+    """AC-076.1 (E-099, E-112, E-132, E-182): on the proof path (`commit`, then those `git rev-list --topo-order
+    --reverse --ancestry-path <commit>..<resolving>` prints), the first proof is the first test rewrite after the last
+    case correction, when there is one; else the first un-marked commit, whose tree holds a file under a test root that
+    cites `tid` and no file under a test root with a line that tags `tid` known-failing on one of the entry's numbers;
+    else the resolving commit. The proof commit is the last of the run of commits right after the first proof that
+    are each test-only, un-marked and take no other entry's tag away; the first proof when there is no such run."""
     later = _git(repo_root, "rev-list", "--topo-order", "--reverse", "--ancestry-path",
                  f"{commit}..{resolving}").stdout.decode().split()
     path = [commit, *later]
-    seen: dict[str, tuple[bool, bool]] = {}  # blob -> (cites tid, tags tid known-failing on eid)
+    numbers = _numbers(prd, repo_root, path, eid)
+    seen: dict[str, tuple[bool, bool, frozenset]] = {}  # blob -> (cites tid, tags tid on a number, other tags)
     files_of: dict[str, dict[str, str]] = {}  # commit -> path -> blob, under the test roots
 
-    def unmarked(rev: str) -> bool:
+    def scan(rev: str) -> set[str]:
         if rev not in files_of:
             files_of[rev] = _root_blobs(repo_root, rev, roots)
         blobs = set(files_of[rev].values())
-        texts = _blobs(repo_root, [b for b in blobs if b not in seen])
-        for b, raw in texts.items():
+        for b, raw in _blobs(repo_root, [b for b in blobs if b not in seen]).items():
             text = raw.decode("utf-8", "replace")
-            seen[b] = (tid in trace.cited_tids(text),
-                       any(m.groups() == (tid, eid) for _, m in trace._line_matches(text, trace.TAG)))
-        return any(seen.get(b, (False, False))[0] for b in blobs) and not any(seen.get(b, (False, False))[1] for b in blobs)
+            tags = [m.groups() for _, m in trace._line_matches(text, trace.TAG)]
+            seen[b] = (tid in trace.cited_tids(text), any(t == tid and e in numbers for t, e in tags),
+                       frozenset((t, e) for t, e in tags if e not in numbers))
+        return blobs
+
+    def info(b: str) -> tuple[bool, bool, frozenset]:
+        return seen.get(b, (False, False, frozenset()))
+
+    def unmarked(rev: str) -> bool:
+        blobs = scan(rev)
+        return any(info(b)[0] for b in blobs) and not any(info(b)[1] for b in blobs)
 
     def rewrites(rev: str) -> bool:
         """A test rewrite: un-marked, and it changes a path under a test root whose file in its tree cites `tid`."""
-        return unmarked(rev) and any(_under(p, roots) and seen.get(files_of[rev].get(p, ""), (False, False))[0]
+        return unmarked(rev) and any(_under(p, roots) and info(files_of[rev].get(p, ""))[0]
                                      for p in changed_paths(repo_root, rev))
 
-    cases = _Cases(repo_root, deploy.prd_rel(prd, repo_root), tid)
-    corrections = [i for i, rev in enumerate(path) if i and eid in _refs(repo_root, rev)
-                   and cases.at(rev) != cases.at(_parent(repo_root, rev))]
-    if corrections:
-        rewrite = next((rev for rev in path[corrections[-1] + 1:] if rewrites(rev)), None)
-        if rewrite is not None:
-            return rewrite
-    return next((rev for rev in path if unmarked(rev)), resolving)
+    def other_tags(rev: str) -> frozenset:
+        """Each (T-id, E-id) a line under a test root of `rev`'s tree tags known-failing, the E-id none of the
+        entry's numbers."""
+        return frozenset().union(*(info(b)[2] for b in scan(rev)))
+
+    def moves_on(rev: str) -> bool:
+        """Test-only, un-marked, and taking no other entry's tag away (E-182, E-099)."""
+        return (all(_under(p, roots) for p in changed_paths(repo_root, rev)) and unmarked(rev)
+                and other_tags(_parent(repo_root, rev)) <= other_tags(rev))
+
+    def first_proof() -> str:
+        cases = _Cases(repo_root, deploy.prd_rel(prd, repo_root), tid)
+        corrections = [i for i, rev in enumerate(path) if i and numbers & set(_refs(repo_root, rev))
+                       and cases.at(rev) != cases.at(_parent(repo_root, rev))]
+        if corrections:
+            rewrite = next((rev for rev in path[corrections[-1] + 1:] if rewrites(rev)), None)
+            if rewrite is not None:
+                return rewrite
+        return next((rev for rev in path if unmarked(rev)), resolving)
+
+    proof = first_proof()
+    if proof not in path:
+        return proof
+    for rev in path[path.index(proof) + 1:]:
+        if not moves_on(rev):
+            break
+        proof = rev
+    return proof
 
 
 class _Clones:
