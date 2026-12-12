@@ -2531,3 +2531,23 @@ Explanation: While diagnosing E-186 I ran a scratch history in which builder rou
 Diagnosis: Root cause: the run definition of FR-076: `A run that exits 0 **passes**; one that exits with any other code **fails**`, with AC-076.2 `When at least one cited file fails on <sha>^ and every cited file passes on <sha>, the error command shall print ... fails on <sha>^ and passes on <sha> and exit 0`. Any non-zero exit on `<sha>^` counts as the red test, including a harness that stops before the test runs because, with the proof commit's test roots swapped in whole (AC-076.1), another test file calls code `<sha>^` lacks. Run: /private/tmp/claude-502/s/981254312113/scratchpad/probe_e186.py variant C, `uv run -q python <probe>` from prd-toolkit/ of a scratch clone. Its tools/one.py exits 65 when a file under tests/ calls a `calc.<name>` the code lacks; round 1 fixes `calc.total`; round 2 (7ec8f5f) adds only `calc.notice`; the Resolution line names 7ec8f5f. Expected: no proof, since 7ec8f5f did not fix T-006.1, so `E-001: T-006.1 passes on 7ec8f5f^; 7ec8f5f did not turn it green`. Printed, on 67b54a9c and on fd563d0e alike: `E-001: T-006.1 fails on 7ec8f5f^ and passes on 7ec8f5f`, exit 0. On 7ec8f5f^ the run exits 65 on the missing `calc.notice`, not on T-006.1. Related: E-139 (a run that selects no test counts as a pass) and E-186 (the whole-root swap).
 Resolution: -
 Recurrence of: -
+
+### E-188 prd error replay cannot prove the fix of an entry whose symptom is a hang: the regression test, un-skipped in the proof commit, never ends on fix^, and the replay reports its own timeout as a finding instead of the red run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-031
+Classification: unclassified
+Touches: FR-076, FR-078
+Evidence: Incise, E-031 (regression T-id T-109.10, symptom: Replace All with an empty regex match hangs the app), a --fixes build on branch prd/e-030, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures).
+  Incise's testing.md Layout: a known-failing case whose symptom is that the app crashes or hangs starts with throw XCTSkip("known-failing E-nnn: <symptom>"); the fix that resolves E-nnn removes the skip with the known-failing line.
+  Commits on the proof path, oldest first:
+    750fd93 builder round 1, the fix (parent cfc60ad)
+    7888c29 tester write: T-109.10's XCTSkip removed, so the test now runs its checks
+    764fa97 docs(prd): T-109.10 no longer known-failing (Refs: FR-109, E-031)
+  _proof_commit returns 7888c29, so replay runs T-109.10 without its skip on 750fd93^, where Replace All loops forever.
+  Probe (scratch clone at the commit before the fix, the XCTSkip line deleted, scripts/test.sh integration FindPanelControllerTests with -test-timeouts-enabled YES and a 60 s allowance):
+    T-109.10's test: exceeded execution time allowance of 1 minute; exit 65
+  Without that allowance the test host never returns, so replay's red run ends only at its own timeout (600 s, no Timeout cell for the level), and _runs reports "E-031: timed out after 600 s on 750fd93^" as a finding, not as the red run.
+  Only a time allowance inside the test run, as in the probe, makes a hang fail on fix^. A One test command without one can only time out, which AC-078.9 counts as neither passing nor failing, so replay cannot prove the fix of a hang and the entry cannot be resolved.
+  The replay itself was not run (it would only print the timeout finding after 10 minutes and leave a hung test host). E-031 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
