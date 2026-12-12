@@ -30,7 +30,7 @@ def test_open_entry(case):
 def test_free_text_resolution(case):
     """@prd T-078.3"""
     res = case.run(REPLAY)
-    case.expect(res, exit=1, stdout="E-001: resolution is not one of the five forms\n", stderr="")
+    case.expect(res, exit=1, stdout="E-001: resolution is not one of the six forms\n", stderr="")
     assert_left_as_it_was(res)
 
 

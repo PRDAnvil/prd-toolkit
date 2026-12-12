@@ -1,7 +1,7 @@
 """Characterization test of the shipped help catalogue's `kind.E` (test-cases/error-replay.yaml, AC-081.10).
 
 No step and no repository: the `case` fixture makes <tmp>/scratch and sets the git variables before the run
-(testing.md, the error-replay paragraph); PRD_HELP_FILE is left out of the run's environment, so the shipped
+(testing.md, the error-replay paragraph); PRD_HELP_DIR is left out of the run's environment, so the shipped
 catalogue is read.
 """
 from __future__ import annotations
