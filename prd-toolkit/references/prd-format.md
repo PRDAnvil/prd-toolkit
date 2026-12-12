@@ -900,7 +900,9 @@ worktree to it. For a fix with a T-id it runs each file under a test root
 that cites the T-id in the proof commit (the first commit from the fix on whose tests cite the T-id
 without tagging it known-failing on the entry, up to the resolving commit, the first commit whose
 `errors.md` holds the entry's Resolution line, else `HEAD`), each tree's test roots replaced by the
-proof commit's. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
+proof commit's, less each file there that cites only other T-ids and that the tree under test does
+not hold, so a test of code only a later builder round wrote does not stop a harness that builds
+every test file before it runs one. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
 case, other than its `known-failing` and `symptom` lines (a patch that corrected the test case after
 the fix), moves the proof commit to the first commit after the last such one that changes a test file
 citing the T-id, un-marked (its tests cite the T-id without tagging it known-failing on the entry), so
@@ -908,7 +910,12 @@ the corrected test is the one replayed; with no such commit after it, the proof 
 first un-marked one. The proof commit then moves on through the commits right after it that change
 only paths under the test roots, keep the T-id un-marked and take no other entry's known-failing tag
 away, to the last of them, so a later round that put another test of a cited file right is the one
-replayed. A known-failing tag or a `Refs:` value that names the entry by an earlier number, one an
+replayed; the move passes over a commit that changes only paths in the PRD folder (`errors.md`
+among them) and not the T-id's test case, and a commit that changes code ends it. When a commit
+before the fix tags the T-id known-failing on the entry, the replay also runs the known-failing form
+of the test, from the last commit before the fix that tags it, on `<sha>^`, its test roots replaced
+by that commit's, where it must pass: a known-failing test is a strict expected failure, so a build
+or compile failure on `<sha>^` is never taken for the red test. A known-failing tag or a `Refs:` value that names the entry by an earlier number, one an
 entry with its title had in `errors.md` in a commit from the fix on, names the entry, so an entry a
 merge renumbered after its fix is still replayed. For a
 red run it runs the test id on each tree as committed. For a trace fix it runs the replaying

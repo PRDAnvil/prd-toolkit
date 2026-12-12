@@ -35,7 +35,7 @@ _NO_COMMIT, _MANY_COMMITS, _NO_PARENT = "names no commit", "names more than one 
 @dataclass
 class Run:
     commit: str  # the full SHA of the commit whose tree ran
-    when: str  # "before" (on <sha>^) or "after" (on <sha>)
+    when: str  # "before" (on <sha>^), "after" (on <sha>) or "known-failing" (a marked file on <sha>^, AC-076.6)
     argument: str
     exit: int | None  # None when it timed out or cannot start
     seconds: float
@@ -325,17 +325,29 @@ def _numbers(prd: Prd, repo_root: Path, path: list[str], eid: str) -> set[str]:
     return numbers
 
 
-def _proof_commit(prd: Prd, repo_root: Path, commit: str, resolving: str, roots: list[str], tid: str, eid: str) -> str:
-    """AC-076.1 (E-099, E-112, E-132, E-182): on the proof path (`commit`, then those `git rev-list --topo-order
-    --reverse --ancestry-path <commit>..<resolving>` prints), the first proof is the first test rewrite after the last
-    case correction, when there is one; else the first un-marked commit, whose tree holds a file under a test root that
-    cites `tid` and no file under a test root with a line that tags `tid` known-failing on one of the entry's numbers;
-    else the resolving commit. The proof commit is the last of the run of commits right after the first proof that
-    are each test-only, un-marked and take no other entry's tag away; the first proof when there is no such run."""
+def _proof_path(repo_root: Path, commit: str, resolving: str) -> list[str]:
+    """The proof path: `commit`, then the commits `git rev-list --topo-order --reverse --ancestry-path
+    <commit>..<resolving>` prints, in that order."""
     later = _git(repo_root, "rev-list", "--topo-order", "--reverse", "--ancestry-path",
                  f"{commit}..{resolving}").stdout.decode().split()
-    path = [commit, *later]
-    numbers = _numbers(prd, repo_root, path, eid)
+    return [commit, *later]
+
+
+def _in_prd(prefix: str, path: str) -> bool:
+    """A path in the PRD folder, `errors.md` among it."""
+    return prefix == "." or path == prefix or path.startswith(prefix + "/")
+
+
+def _proof_commit(prd: Prd, repo_root: Path, path: list[str], resolving: str, roots: list[str], tid: str,
+                  numbers: set[str]) -> str:
+    """AC-076.1 (E-099, E-112, E-132, E-182, E-185): on the proof path, the first proof is the first test rewrite after
+    the last case correction, when there is one; else the first un-marked commit, whose tree holds a file under a test
+    root that cites `tid` and no file under a test root with a line that tags `tid` known-failing on one of the entry's
+    numbers; else the resolving commit. The proof commit is the last test-only commit of the run of commits right after
+    the first proof that are each test-only or PRD-only, un-marked and take no other entry's tag away; the first proof
+    when that run holds no test-only commit. A PRD-only commit of the run is passed over."""
+    prefix = deploy.prd_rel(prd, repo_root)
+    cases = _Cases(repo_root, prefix, tid)
     seen: dict[str, tuple[bool, bool, frozenset]] = {}  # blob -> (cites tid, tags tid on a number, other tags)
     files_of: dict[str, dict[str, str]] = {}  # commit -> path -> blob, under the test roots
 
@@ -367,13 +379,11 @@ def _proof_commit(prd: Prd, repo_root: Path, commit: str, resolving: str, roots:
         entry's numbers."""
         return frozenset().union(*(info(b)[2] for b in scan(rev)))
 
-    def moves_on(rev: str) -> bool:
-        """Test-only, un-marked, and taking no other entry's tag away (E-182, E-099)."""
-        return (all(_under(p, roots) for p in changed_paths(repo_root, rev)) and unmarked(rev)
-                and other_tags(_parent(repo_root, rev)) <= other_tags(rev))
+    def prd_only(rev: str, changed: list[str]) -> bool:
+        """Each changed path in the PRD folder, and the T-id's test case the one of its first parent (E-185)."""
+        return all(_in_prd(prefix, p) for p in changed) and cases.at(rev) == cases.at(_parent(repo_root, rev))
 
     def first_proof() -> str:
-        cases = _Cases(repo_root, deploy.prd_rel(prd, repo_root), tid)
         corrections = [i for i, rev in enumerate(path) if i and numbers & set(_refs(repo_root, rev))
                        and cases.at(rev) != cases.at(_parent(repo_root, rev))]
         if corrections:
@@ -386,10 +396,43 @@ def _proof_commit(prd: Prd, repo_root: Path, commit: str, resolving: str, roots:
     if proof not in path:
         return proof
     for rev in path[path.index(proof) + 1:]:
-        if not moves_on(rev):
+        changed = changed_paths(repo_root, rev)
+        test_only = all(_under(p, roots) for p in changed)
+        if not ((test_only or prd_only(rev, changed)) and unmarked(rev)
+                and other_tags(_parent(repo_root, rev)) <= other_tags(rev)):  # E-182, E-099, E-185
             break
-        proof = rev
+        if test_only:
+            proof = rev
     return proof
+
+
+def _marked(repo_root: Path, before: str, roots: list[str], tid: str, numbers: set[str]) -> tuple[str | None, list[str]]:
+    """AC-076.6 (E-187): the marked commit, the first commit `git rev-list --topo-order <sha>^` prints whose tree holds,
+    in a file under a test root, a line that tags `tid` known-failing on one of the entry's numbers, and its marked
+    files, sorted by path; (None, []) when no commit does. Commits whose test roots are the same objects are read once."""
+    revs = _git(repo_root, "rev-list", "--topo-order", before).stdout.decode().split()
+    if not revs:
+        return None, []
+    asks = "".join(f"{r}:{root}\n" for r in revs for root in roots).encode()
+    checks = _git(repo_root, "cat-file", "--batch-check", stdin=asks, check=False).stdout.decode().splitlines()
+    ids = [p[0] if len(p) == 3 else None for p in (ln.split() for ln in checks)]
+    tagged: dict[str, bool] = {}  # blob -> it holds a line that tags tid on a number
+    files_of: dict[tuple, list[str]] = {}  # the test roots' objects -> the marked files there
+    for i, rev in enumerate(revs):
+        key = tuple(ids[i * len(roots):(i + 1) * len(roots)])
+        if key not in files_of:
+            if not any(key):
+                files_of[key] = []
+                continue
+            files = _root_blobs(repo_root, rev, roots)
+            for b, raw in _blobs(repo_root, [b for b in set(files.values()) if b not in tagged]).items():
+                text = raw.decode("utf-8", "replace") if b"known-failing" in raw else ""
+                tagged[b] = any(t == tid and e in numbers for _, m in trace._line_matches(text, trace.TAG)
+                                for t, e in [m.groups()])
+            files_of[key] = sorted(p for p, b in files.items() if tagged.get(b))
+        if files_of[key]:
+            return rev, files_of[key]
+    return None, []
 
 
 class _Clones:
@@ -440,8 +483,24 @@ def _remove(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
-def _replace_roots(wt: Path, proof: str, roots: list[str]) -> None:
-    """Every test root of the clone replaced, whole, by that root of the proof commit's tree (AC-076.1)."""
+def _left_out(repo_root: Path, under: str, other: str, roots: list[str], tid: str) -> list[str]:
+    """AC-076.1 (E-186): each file of `other`'s test roots that the tree of `under`, the commit under test, does not
+    hold and whose text cites one or more T-ids, none of them `tid`, sorted by path."""
+    listing = _git(repo_root, "ls-tree", "-r", "-z", "--full-tree", "--name-only", under).stdout
+    held = set(listing.decode("utf-8", "surrogateescape").split("\0"))
+    files = {p: b for p, b in _root_blobs(repo_root, other, roots).items() if p not in held}
+    texts = _blobs(repo_root, list(files.values()))
+    out = []
+    for p, b in files.items():
+        cited = trace.cited_tids(texts.get(b, b"").decode("utf-8", "replace"))
+        if cited and tid not in cited:
+            out.append(p)
+    return sorted(out)
+
+
+def _replace_roots(wt: Path, proof: str, roots: list[str], left_out: list[str] | tuple[str, ...] = ()) -> None:
+    """The clone's tree with the roots of `proof` (AC-076.1): every test root replaced, whole, by that root of `proof`'s
+    tree, less each file of `left_out` (E-186)."""
     for root in roots:
         _git(wt, "rm", "-r", "-q", "--ignore-unmatch", "--", root)
         p = wt / root
@@ -451,6 +510,9 @@ def _replace_roots(wt: Path, proof: str, roots: list[str]) -> None:
             p.unlink()
         if _git(wt, "cat-file", "-e", f"{proof}:{root}", check=False).returncode == 0:
             _git(wt, "checkout", proof, "--", root)
+    if left_out:
+        _git(wt, "rm", "-q", "-f", "--ignore-unmatch", "--pathspec-from-file=-", "--pathspec-file-nul",
+             stdin="".join(p + "\0" for p in left_out).encode("utf-8", "surrogateescape"))
 
 
 def _kill(proc: subprocess.Popen) -> None:
@@ -498,20 +560,27 @@ def _quiet_cleanup(fn) -> None:
 
 
 def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str], arguments: list[str],
-          timeout: int, proof: str | None, roots: list[str], form: str = "path") -> None:
-    """Every run on <sha>^, then every run on <sha>, each in its own clone; then the findings (AC-078.8). Each run of a
-    cited file takes the argument its level's form gives it (AC-353.2); a finding names the file by its path."""
+          timeout: int, proof: str | None, roots: list[str], form: str = "path", marked: str | None = None,
+          marked_files: list[str] | tuple[str, ...] = ()) -> None:
+    """Every run on <sha>^, then every run on <sha>, then every known-failing run, each in its own clone; then the
+    findings (AC-078.8). Each run of a cited file takes the argument its level's form gives it (AC-353.2); a finding
+    names the file by its path. A known-failing run (AC-076.6) runs a marked file on <sha>^ with the marked commit's
+    roots."""
     before = _parent(repo_root, commit)
+    groups = [("before", before, proof, arguments), ("after", commit, proof, arguments)]
+    if marked is not None:
+        groups.append(("known-failing", before, marked, list(marked_files)))
     trees = _Clones(repo_root)
     shown: dict[int, str] = {}  # the index of a run in rep.runs -> the file or test id its finding names
     try:
-        for when, rev in (("before", before), ("after", commit)):
-            for item in arguments:
+        for when, rev, source, items in groups:
+            left_out = _left_out(repo_root, rev, source, roots, rep.subject) if source is not None else []
+            for item in items:
                 arg = file_name(item) if form == "name" else item
                 wt = trees.add(rev)
                 try:
-                    if proof is not None:
-                        _replace_roots(wt, proof, roots)
+                    if source is not None:
+                        _replace_roots(wt, source, roots, left_out)
                     code, seconds, timed_out, cannot_start = _execute(command + [arg], wt, timeout)
                 finally:
                     _quiet_cleanup(lambda: trees.drop(wt))
@@ -521,6 +590,7 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
         _quiet_cleanup(trees.close)
     first = [r for r in rep.runs if r.when == "before"]
     then = [(i, r) for i, r in enumerate(rep.runs) if r.when == "after"]
+    tagged = [(i, r) for i, r in enumerate(rep.runs) if r.when == "known-failing"]
     out = []
     for r in first:
         if r.timed_out:
@@ -536,6 +606,13 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
             out.append(f"{rep.entry}: {command[0]} cannot start on {sha}")
         elif r.failed:
             out.append(f"{rep.entry}: {rep.subject} fails on {sha}: {shown.get(i, r.argument)}")
+    for i, r in tagged:  # a known-failing run is a run on <sha>^ (AC-076.6, AC-078.8)
+        if r.timed_out:
+            out.append(f"{rep.entry}: timed out after {timeout} s on {sha}^")
+        elif r.cannot_start:
+            out.append(f"{rep.entry}: {command[0]} cannot start on {sha}^")
+        elif r.failed:
+            out.append(f"{rep.entry}: {rep.subject} known-failing fails on {sha}^: {shown.get(i, r.argument)}")
     rep.findings = out
     rep.outcome = "findings" if out else "holds"
 
@@ -614,16 +691,21 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
         rep.findings = [f"{eid}: {sha} {why}"]
         return rep
     proof, roots, arguments, form = None, [], [subject], "path"  # a red run passes its test id as given
+    marked, marked_files = None, []
     if fix:
         roots = replay_roots(prd)
         resolving = _resolving_commit(prd, repo_root, eid, line)
         if not _cited_files(repo_root, resolving, roots, subject):
             rep.findings = [f"{eid}: {subject} is cited by no test in {resolving[:7]}"]
             return rep
-        proof = _proof_commit(prd, repo_root, commit, resolving, roots, subject, eid)
+        path = _proof_path(repo_root, commit, resolving)
+        numbers = _numbers(prd, repo_root, path, eid)
+        proof = _proof_commit(prd, repo_root, path, resolving, roots, subject, numbers)
         arguments = _cited_files(repo_root, proof, roots, subject)
         form = argument_form(prd, level)  # FR-353
-    _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots, form)
+        marked, marked_files = _marked(repo_root, _parent(repo_root, commit), roots, subject, numbers)  # E-187
+    _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots, form,
+          marked, marked_files)
     return rep
 
 
