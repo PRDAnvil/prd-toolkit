@@ -264,7 +264,7 @@ Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:208 @c61c9404
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:213 @4bff3d84
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
       tree of `<sha>^` with the roots of the proof commit → 4. run each file on the tree of `<sha>` with
@@ -374,7 +374,7 @@ Traces: UJ-07; cli:prd_error
 
 ### FR-078 What the replay prints and how it exits
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:712 @b059e6fa
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:747 @4bff3d84
 Flow: 1. read the entry → 2. make the checks in order, the first that matches deciding → 3. make the runs
       → 4. print one line per finding, or the one line that the proof holds or that the entry is skipped
 Acceptance (EARS):
