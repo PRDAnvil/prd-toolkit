@@ -2600,6 +2600,7 @@ Recurrence of: -
 ### E-191 prd error replay cannot prove a fix when another T-id's test in the regression test's file is known-failing on another entry in the fix commit's tree: the whole file runs, that test fails as its entry says, and the replay reports the regression T-id failing on the fix
 Detected: 2026-12-12, replay of E-146 on main b830cfae, after the E-185 fix (user report, /prd-toolkit:prd-error)
 Classification: spec gap
+Confirmed: 2026-12-12, "Confirm the class (form)"
 Touches: FR-076
 Evidence: On main b830cfae (after #169, the E-185 fix), with E-146's Resolution line edited to
   Resolution: T-433.7 [integration], PRD 30.0.2, fixed in 4b642604
