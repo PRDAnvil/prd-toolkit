@@ -625,6 +625,159 @@ T-076.14:
     errors: []
     leaks: none
 
+T-076.15:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RF, RUM, RMR, RKD, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-182: <fix> tags T-006.1 known-failing on E-001; the commit un-mark is the first proof, and its tests/test_total.py also cites T-007.1 with a check misread from its test case, so the file fails on every tree; the commit repair is test-only, un-marked and takes no tag away, and puts that check right, so it is the proof commit; RKD, in the PRD folder, ends the move. With the repaired file the test fails on <fix>^ and passes on <fix>"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          runs.0.argument: "tests/test_total.py"
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.argument: "tests/test_total.py"
+          runs.1.when: after
+          runs.1.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.16:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, R2T, R2F, R2U, R2D, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-099 kept beside E-182: the commit un-mark is the first proof, T-008.1 still tagged known-failing on E-002 there; the commit un-mark 2 is test-only and un-marked, but it takes away T-008.1's tag on E-002, which is not one of E-001's numbers, so the move ends before it and the proof commit is the commit un-mark. With its tests, tests/test_two.py fails on <fix>^ and passes on <fix>; with those of un-mark 2 it would fail on <fix>, whose mean is still wrong"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          runs.0.argument: "tests/test_two.py"
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.argument: "tests/test_two.py"
+          runs.1.when: after
+          runs.1.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.17:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RKM, RO, RF, RTW, RER]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-002
+    - python ERROR replay docs/prd/orders E-002 --json
+    note: "E-132: the entry was E-001 when its test was tagged and fixed, and is E-002 in the working tree, where E-001 is another entry. errors.md of <fix>'s tree gives E-001 the entry's title, so E-001 is one of its numbers: <fix>, whose test is tagged known-failing on E-001, is not un-marked, and the commit rewrite, the first un-marked one, is the proof commit. Its test fails on <fix>^ and passes on <fix>; the tagged test of <fix> passes on <fix>^ and fails on <fix>"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-002: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          entry: E-002
+          outcome: holds
+          runs.0.argument: "tests/test_total.py"
+          runs.0.when: before
+          runs.0.exit: 1
+          runs.1.argument: "tests/test_total.py"
+          runs.1.when: after
+          runs.1.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.18:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RO, RF, RUW, RCC, RTW, RER]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-002
+    note: "E-132: the entry was E-001 when its test case was corrected and is E-002 in the working tree. <fix> holds no test that cites T-006.1; the commit un-mark, the first un-marked one, holds the test written before the correction; the commit correct cites E-001 in its Refs line, one of the entry's numbers, since errors.md of its tree gives E-001 the entry's title, so it is a case correction, and the commit rewrite after it is the proof commit. Its test fails on <fix>^ and passes on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-002: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
 T-077.1:
   ac: AC-077.1
   level: integration
