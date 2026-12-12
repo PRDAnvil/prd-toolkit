@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 30.0.1
+version: 30.0.2
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-11
@@ -745,3 +745,4 @@ None.
 | 29.0.0 | 2026-12-10 | the three integration cases that waited out a real time limit (issue #142) are replaced by unit cases that read the limit or run under a shortened one: T-197.1 (build-check, 120 s) by T-197.2 and T-197.3, T-431.3 (drift, 120 s) by T-431.6 and T-431.7, T-433.3 (links, 60 s) by T-433.6; the step DY3 and the fixture text drift_timeout go, and testing.md Waits no longer names T-431.3 or T-433.3; T-433.5 stays with E-145; no dry run (unit only) | FR-197, FR-431, FR-433, T-197.1, T-197.2, T-197.3, T-431.3, T-431.6, T-431.7, T-433.3, T-433.6 |
 | 30.0.0 | 2026-12-11 | a vendored service pack whose source pack-sources.json does not record may use validator built-in (AC-497.4), the owner's answer to the E-173 build's question, re-recorded on main's 29.0.0 (it was 28.1.0); major because the diff from main also holds the E-168 to E-178 build's removed known-failing lines, under the revised AC-497.4 for T-497.6 and T-497.7; dry run T-497.6, T-497.7, T-497.9, 0 open questions, 0 dismissed by quote | FR-495, FR-497, FR-498, FR-500, FR-505, FR-506, FR-507, AC-497.4, T-495.10, T-497.6, T-497.7, T-497.8, T-497.9, T-498.8, T-500.9, T-505.6, T-505.7, T-506.9, T-506.10, T-507.7 |
 | 30.0.1 | 2026-12-11 | regression test for E-147; FR-452 Edge cases names E-147 as fixed; dry run T-452.3, 0 open questions, 0 dismissed by quote | FR-433, FR-452, FR-460, FR-463, T-433.5, T-452.3, T-460.8, T-463.8 |
+| 30.0.2 | 2026-12-11 | regression test for E-146 (re-recorded on main 30.0.1; it was 28.0.1 as T-433.6, which main took for a unit case); dry run T-433.7, 0 open questions, 0 dismissed by quote | FR-433, T-433.7 |
