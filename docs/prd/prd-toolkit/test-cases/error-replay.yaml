@@ -852,8 +852,6 @@ T-076.20:
 
 T-076.21:
   ac: AC-076.6
-  known-failing: E-187
-  symptom: "exit 0, and stdout is `E-001: T-006.1 fails on <fix>^ and passes on <fix>`"
   level: integration
   target: "cli:prd_error"
   environment: local
