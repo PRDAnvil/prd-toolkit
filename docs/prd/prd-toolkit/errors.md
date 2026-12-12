@@ -2507,3 +2507,23 @@ Evidence: Incise, E-022 (regression T-ids T-052.2, T-052.4), a --fixes build on 
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-187 prd error replay cannot prove the fix of an entry whose symptom is a hang: the regression test, un-skipped in the proof commit, never ends on fix^, and the replay reports its own timeout as a finding instead of the red run
+Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-031
+Classification: unclassified
+Touches: FR-076, FR-078
+Evidence: Incise, E-031 (regression T-id T-109.10, symptom: Replace All with an empty regex match hangs the app), a --fixes build on branch prd/e-030, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures).
+  Incise's testing.md Layout: a known-failing case whose symptom is that the app crashes or hangs starts with throw XCTSkip("known-failing E-nnn: <symptom>"); the fix that resolves E-nnn removes the skip with the known-failing line.
+  Commits on the proof path, oldest first:
+    750fd93 builder round 1, the fix (parent cfc60ad)
+    7888c29 tester write: T-109.10's XCTSkip removed, so the test now runs its checks
+    764fa97 docs(prd): T-109.10 no longer known-failing (Refs: FR-109, E-031)
+  _proof_commit returns 7888c29, so replay runs T-109.10 without its skip on 750fd93^, where Replace All loops forever.
+  Probe (scratch clone at the commit before the fix, the XCTSkip line deleted, scripts/test.sh integration FindPanelControllerTests with -test-timeouts-enabled YES and a 60 s allowance):
+    T-109.10's test: exceeded execution time allowance of 1 minute; exit 65
+  Without that allowance the test host never returns, so replay's red run ends only at its own timeout (600 s, no Timeout cell for the level), and _runs reports "E-031: timed out after 600 s on 750fd93^" as a finding, not as the red run.
+  A test whose symptom is a hang cannot fail on fix^ in any other way, so no hang fix can be proven by replay: the entry can never be resolved.
+  The replay itself was not run (it would only print the timeout finding after 10 minutes and leave a hung test host). E-031 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
