@@ -588,6 +588,57 @@ class Case:
         _write(root / "tests/test_total.py", files("test_repaired"))
         self._commit(root, "repair")
 
+    # the passed-over case (T-076.19, E-185): a file whose other test is stale, a PRD-only patch, a test-only rewrite
+
+    def _step_RUS(self, root: Path, resolution) -> None:
+        """T-006.1's test un-marked, in a file whose T-007.1 test expects a symptom the fix removes."""
+        _write(root / "tests/test_total.py", files("test_other_stale"))
+        self._commit(root, "un-mark")
+
+    def _step_RPO(self, root: Path, resolution) -> None:
+        """A patch to T-007.1's test case, a commit that changes only the PRD folder."""
+        _replace_line(root / ORDERS / "test-cases" / "reports.yaml",
+                      '  input: {month: "1999-01"}', '  input: {month: "1999-02"}')
+        self._commit_with(root, "patch T-007.1", "Refs: FR-007, E-001")
+
+    def _step_ROR(self, root: Path, resolution) -> None:
+        """T-007.1's test rewritten to its new symptom, its tag kept: a commit that changes tests only."""
+        _write(root / "tests/test_total.py", files("test_other_rewritten"))
+        self._commit(root, "rewrite other")
+
+    # the split-fix cases (T-076.20, E-186; T-076.21, E-187): a test bundle, builder rounds 1 and 2
+
+    def _step_RBU(self, root: Path, resolution) -> None:
+        """Integration's One test command reads every test file before it runs one, as a compiled bundle does."""
+        _write(root / "tools/one.py", files("one_bundle"))
+        self._commit(root, "bundle")
+
+    def _step_RR1(self, root: Path, resolution) -> None:
+        """Builder round 1, the fix, with no tag."""
+        _write(root / "src/calc.py", files("calc_fix"))
+        self._commit(root, "round 1")
+
+    def _step_RUN(self, root: Path, resolution) -> None:
+        """T-006.1's test un-marked, beside a new test of T-007.1 that calls a function no round writes."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        _write(root / "tests/test_notice.py", files("test_notice_first"))
+        self._commit(root, "un-mark")
+
+    def _step_RNR(self, root: Path, resolution) -> None:
+        """That call put right, to a function only builder round 2 writes: a commit that changes tests only."""
+        _write(root / "tests/test_notice.py", files("test_notice"))
+        self._commit(root, "rename")
+
+    def _step_RR2(self, root: Path, resolution) -> None:
+        """Builder round 2, which adds calc.notice and leaves the total as round 1 fixed it."""
+        _write(root / "src/calc.py", files("calc_round2"))
+        self._commit(root, "round 2")
+
+    def _step_RR2F(self, root: Path, resolution) -> None:
+        """RR2, then tag fix: builder round 2 named as the fix commit."""
+        self._step_RR2(root, resolution)
+        self._tag(root, "fix")
+
     # the corrected-case cases (T-076.11 to T-076.14, E-112): a case correction, then a test rewrite after it
 
     def _commit_with(self, root: Path, *messages: str) -> None:

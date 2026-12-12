@@ -50,6 +50,22 @@ keep the T-id un-marked and take no other entry's known-failing tag away, to the
 tag or `Refs:` value naming the entry by an earlier number, one an entry with its title had in a commit
 from the fix on, names the entry; what the edit does is stated here.
 
+Three later faults change that rule and the runs (E-185, E-186, E-187). A commit that changes only the PRD
+folder, `errors.md` among it, such as the build's removal of a `known-failing:` line or a patch to another
+case, no longer ends the move unless it changes the T-id's own test case: the move passes over it to the
+test-only commits after it, and a commit that changes code, or that takes another entry's known-failing
+tag away, still ends it (E-185). A file the proof commit's test roots hold that cites only other T-ids,
+and that the tree under test does not hold, is left out of that tree, so a test of code only a later
+builder round wrote does not stop a harness that builds every test file before it runs one (E-186). And
+when a commit before the fix tags the T-id known-failing on the entry, the replay also runs that tagged
+form of the test on `<sha>^`: a strict expected failure passes only where the test ran and failed, so a
+build or compile failure on `<sha>^` is never taken for the red test (E-187). The same build edits
+`references/prd-format.md` (area `prd-grammar`): where it says what the proof commit is and how the trees
+are made, it says that the move passes over a commit that changes only paths in the PRD folder and not the
+T-id's test case, that a file under the test roots that cites only other T-ids and that the tree under test
+does not hold is left out of it, and that the replay runs the known-failing form of the test, from the last
+commit before the fix that tags it, on `<sha>^`, where it must pass; what the edit does is stated here.
+
 A fifth form, the **trace fix**, closes an entry that a removal round fixed (E-111): a `code bug` whose
 fault is tests that cite T-ids the PRD removed, so trace's `test-cites-live` fails, fixed by a commit that
 deletes those tests (`skills/building-from-prds/running-a-build.md`, **A removal round**). Such a fix leaves
@@ -146,13 +162,32 @@ Words used below.
   parent's tree holds, in a file under a test root, a line that tags a T-id known-failing on an E-id that
   is none of the entry's numbers, and no file under a test root of its own tree holds a line that tags
   that T-id known-failing on that E-id.
-- The **proof commit** of such an entry is the last commit of the run of commits that follow the first
-  proof on the proof path, each test-only, un-marked and taking no other entry's tag away, the run
-  ending at the first commit that is not all three; when the commit right after the first proof is not
-  all three, or none follows it, the proof commit is the first proof. It is the state of the tests just
-  after the fix was proven, before a later entry's fix un-marked another test of the same file (E-099),
-  after the entry's own test was rewritten to its corrected test case (E-112), and after a later round
-  that changed tests only put another test of a cited file right (E-182).
+- A commit is **PRD-only** when each of the paths it changes, as
+  `git diff --no-renames --name-only <commit>^ <commit>` prints them, lies in the PRD folder (`errors.md`
+  among them) and its T-id's test case is the one of its first parent.
+- The **proof commit** of such an entry is the last test-only commit of the run of commits that follow
+  the first proof on the proof path, each test-only or PRD-only, un-marked and taking no other entry's tag
+  away, the run ending at the first commit that is not; when that run holds no test-only commit, the proof
+  commit is the first proof. A PRD-only commit of the run is passed over: it neither ends the move nor is
+  the proof commit (E-185). It is the state of the tests just after the fix was proven, before a later
+  entry's fix un-marked another test of the same file (E-099), after the entry's own test was rewritten
+  to its corrected test case (E-112), and after a later round that changed tests only put another test of
+  a cited file right (E-182), even when a commit that changed only the PRD folder came between (E-185).
+- A tree **with the roots of** a commit, for the commit under test, is the tree of the commit under test
+  with every test root replaced, whole, by that root of the other commit's tree, less each file of those
+  roots that the tree of the commit under test does not hold and whose text cites one or more T-ids, none
+  of them the entry's T-id, and with every other path as the commit under test holds it. A test of
+  another T-id that only a later commit added, such as one that calls code only a later builder round
+  wrote, is so left out of an earlier tree (E-186).
+- The **marked commit** of an entry whose Resolution line is a fix with a T-id is the first commit that
+  `git rev-list --topo-order <sha>^` prints whose tree holds, in a file under a test root, a line that
+  tags the T-id known-failing on one of the entry's numbers; when no commit does, the entry has none. Its
+  **marked files** are the files under a test root of its tree that hold such a line. A known-failing test
+  is a strict expected failure (the format reference: it passes while the bug stands and fails once the
+  code is fixed), so a marked file that passes on `<sha>^` shows that the T-id's test ran there and
+  failed, and one that fails there shows that it did not fail or did not run (E-187).
+- A **known-failing run** is a run of a marked file on the tree of `<sha>^` with the roots of the marked
+  commit; it is a run on `<sha>^`.
 - A **run** starts the level's One test command with one more word appended, its argument, without a
   shell, from the root of a clone, with the environment the command itself has without the variables
   `git rev-parse --local-env-vars` lists, in a process group of its own, so a test that calls git finds
@@ -229,22 +264,24 @@ Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:208 @c61c9404
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:213 @4bff3d84
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
-      tree of `<sha>^`, its test roots replaced by the proof commit's → 4. run each file on the tree of
-      `<sha>`, the roots replaced the same way → 5. print what the runs show
+      tree of `<sha>^` with the roots of the proof commit → 4. run each file on the tree of `<sha>` with
+      those roots → 5. when a commit before the fix tags the T-id known-failing, run each tagged file on
+      the tree of `<sha>^` with the roots of that commit → 6. print what the runs show
 Acceptance (EARS):
 - AC-076.1 When `prd_error.py replay <prd_dir> <E-id>` is run on an entry whose Resolution line is a fix
   with a T-id, whose level is a row of the Levels table with Gate `build` and a One test command, and whose
   `<sha>` names one commit that has a parent, the error command shall take as the cited files each file
   under a test root, in the proof commit's tree, whose text cites the T-id, and shall make one run per
   cited file, in the sorted order of their paths, with the argument AC-353.2 gives the file (its path from
-  the repository root, unless the level's argument form is `name`) as its one argument, on the tree of `<sha>^` and then on the tree of `<sha>`, each tree in a clone with every
-  test root replaced, whole, by that root of the proof commit's tree and every other path as the
-  commit holds it.
-- AC-076.2 When at least one cited file fails on `<sha>^` and every cited file passes on `<sha>`, the error
-  command shall print the one stdout line `<E-id>: <T-id> fails on <sha>^ and passes on <sha>` and exit 0.
+  the repository root, unless the level's argument form is `name`) as its one argument, on the tree of
+  `<sha>^` and then on the tree of `<sha>`, each in a clone of that tree with the roots of the proof
+  commit.
+- AC-076.2 When at least one cited file fails on `<sha>^`, every cited file passes on `<sha>` and every
+  known-failing run passes, the error command shall print the one stdout line
+  `<E-id>: <T-id> fails on <sha>^ and passes on <sha>` and exit 0.
 - AC-076.3 If every cited file passes on `<sha>^`, the error command shall print the finding
   `<E-id>: <T-id> passes on <sha>^; <sha> did not turn it green`; if a cited file fails on `<sha>`, it
   shall print the finding `<E-id>: <T-id> fails on <sha>: <file>` for that file, `<file>` its path from
@@ -255,9 +292,16 @@ Acceptance (EARS):
 - AC-076.5 While the entry's Resolution line is in `errors.md` in the working tree and in no commit that
   `HEAD` reaches, the error command shall take `HEAD` as the resolving commit, and the cited files and the
   test roots from the proof commit's tree, never from the working tree.
+- AC-076.6 When the entry has a marked commit, the error command shall make, after the runs of AC-076.1,
+  one known-failing run per marked file, in the sorted order of their paths, with the argument AC-353.2
+  gives the file as its one argument, in a clone of the tree of `<sha>^` with the roots of the marked
+  commit; and if a known-failing run fails, it shall print the finding
+  `<E-id>: <T-id> known-failing fails on <sha>^: <file>` for that file, `<file>` its path from the
+  repository root, and exit 1.
 Errors: -
 Edge cases: a regression test committed after its fix proves the fix, since the tests come from the proof
-commit, which may follow `<sha>` → AC-076.1; a commit whose tests still tag the T-id known-failing on the
+commit, which may follow `<sha>`, and, never tagged known-failing before `<sha>`, it gives no marked commit
+→ AC-076.1; a commit whose tests still tag the T-id known-failing on the
 entry is no proof commit, since that test is an expected failure there and would pass on `<sha>^` →
 AC-076.1; only the test roots are replaced, so the run on `<sha>^` runs the old code → AC-076.1; a cited
 path that holds a space is passed as one argument → AC-076.1; the fix commit is a merge: `<sha>^` is its
@@ -269,25 +313,40 @@ was un-marked only after the later fix, fails on `<sha>` and the proof does not 
 un-marked while it still holds the test case from before a later case correction for the entry is no
 proof commit: the first test rewrite after that correction is, so the corrected test is the one replayed
 (E-112) → AC-076.1; a change to the T-id's test case whose commit does not cite the entry in its `Refs:`
-line is no case correction: the first proof is the first un-marked one, and that change, in the PRD
-folder, is not test-only, so the proof commit moves on no further than the commit before it → AC-076.3;
-the build's removal of the case's `known-failing:` and `symptom:` lines, after the rewrite, is no case
-correction and, not test-only, leaves the proof at the rewrite → AC-076.1; a case correction with no test
-rewrite after it leaves the first proof at the first un-marked one, and the correction, not test-only,
-stops the proof commit before it, so the test from before the correction fails on `<sha>` → AC-076.3; an
+line is no case correction: the first proof is the first un-marked one, and that change, which changes the
+T-id's own test case, is not PRD-only, so the proof commit moves on no further than the commit before it →
+AC-076.3; the build's removal of the case's `known-failing:` and `symptom:` lines, after the rewrite, is no
+case correction and, PRD-only, is passed over, so the proof stays at the rewrite → AC-076.1; a case
+correction with no test rewrite after it leaves the first proof at the first un-marked one, and the
+correction, which changes the T-id's own test case, is not PRD-only and stops the proof commit before it,
+so the test from before the correction fails on `<sha>` → AC-076.3; an
 entry renumbered after its fix, whose fix commit still tags the T-id known-failing on its earlier number,
 finds no proof in that commit, and a case correction whose `Refs:` line names the earlier number is one,
 since an entry with its title held that number in a commit of the proof path (E-132) → AC-076.1; a
 test-only commit after the first proof that puts right another T-id's test in a cited file moves the
 proof commit on to it, so the file is replayed as that round left it (E-182) → AC-076.1; a test-only
 commit after the first proof that takes a later entry's known-failing tag away in a cited file ends the
-move before it, so that test stays an expected failure on both trees (E-099) → AC-076.1; a commit after
-the first proof that changes code, the PRD folder or `errors.md` ends the move, so a test written for
-code later than `<sha>` is not replayed → AC-076.1; a harness
+move before it, so that test stays an expected failure on both trees (E-099) → AC-076.1; PRD-only commits
+after the first proof, such as the build's removal of the case's `known-failing:` line and a patch that
+corrected another T-id's case, are passed over, so a test-only commit after them that rewrites that other
+T-id's test in a cited file is the proof commit (E-185) → AC-076.1; a commit after the first proof that
+changes a path outside the test roots and the PRD folder, such as code, ends the move, so a test written
+for code later than `<sha>` is not replayed → AC-076.1; a fix split over two builder rounds, whose proof
+commit's roots hold a test of another T-id, added after the first round, that calls code only the second
+round wrote, is proven by the first round: that test is left out of the trees of the first round and of
+its parent, so a harness that builds every test file before it runs one still builds (E-186) → AC-076.1;
+a cited file that itself calls code only a later round wrote fails on `<sha>`, so such a fix is resolved
+with a commit that holds that code, such as the build's merge → AC-076.3; a fix commit whose parent
+already holds the fix, after the test was un-marked, has as its marked commit the last commit before the
+un-mark, whose test, a strict expected failure, fails on `<sha>^`, so the proof does not hold, whatever
+made the cited file's run there fail (E-187) → AC-076.6; a known-failing run on a tree that a harness
+cannot build fails, so a build failure on `<sha>^` is never taken for the red test → AC-076.6; with no
+marked commit, as for a test never tagged known-failing before `<sha>` or a unit regression test, which
+the builder writes failing with no marker, the red run is told by its exit alone → AC-076.2; a harness
 that starts in a fresh clone and fails there for want of what only the repository's own checkout holds
 fails on `<sha>` too, so the proof never holds → AC-076.3; a One test program that the operating system
 cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14
-Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration]  (test-cases/error-replay.yaml)
+Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-077 Replay an entry resolved with a red run
@@ -315,7 +374,7 @@ Traces: UJ-07; cli:prd_error
 
 ### FR-078 What the replay prints and how it exits
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errorreplay.py:619 @0eabcb27
+Source: prd-toolkit/scripts/prdlint/errorreplay.py:747 @4bff3d84
 Flow: 1. read the entry → 2. make the checks in order, the first that matches deciding → 3. make the runs
       → 4. print one line per finding, or the one line that the proof holds or that the entry is skipped
 Acceptance (EARS):
@@ -344,10 +403,11 @@ Acceptance (EARS):
   command (AC-078.5), and a trace fix, which has no level, takes none of these three; `<sha>` names one
   commit, then that commit has a parent (AC-078.6); and, for a fix with a T-id, a file cites it (AC-076.4); a test correction's own checks follow
   (AC-508.10).
-- AC-078.8 When the checks pass, the error command shall make every run on `<sha>^` and then every run on
-  `<sha>`, each group in its argument order, whatever the runs on `<sha>^` show, and shall print the
-  findings of the runs on `<sha>^` and then those of the runs on `<sha>`, one stdout line each, each group
-  in argument order.
+- AC-078.8 When the checks pass, the error command shall make every run of a cited file on `<sha>^`, then
+  every run on `<sha>`, then every known-failing run (AC-076.6), each group in its argument order, whatever
+  the earlier runs show, and shall print the findings of the runs of cited files on `<sha>^`, then those of
+  the runs on `<sha>`, then those of the known-failing runs, one stdout line each, each group in argument
+  order.
 - AC-078.9 If a run times out, the error command shall print the finding
   `<E-id>: timed out after <N> s on <commit>`, where `<commit>` is `<sha>^` for a run on `<sha>^` and
   `<sha>` for a run on `<sha>`, count that run as neither passing nor failing, make the runs that remain,
@@ -362,7 +422,7 @@ Acceptance (EARS):
   `skipped` or `findings`; `<subject>` is the entry's subject, or null for any other line; `<reason>` is
   the text of the skip line after `skipped: <E-id>: `, or null; each `<finding>` is a finding line as the
   text form prints it, in its order; and each `<run>` is
-  `{"commit": <the full SHA of the commit whose tree ran>, "when": "before" or "after", "argument": <the argument>, "exit": <its exit code, or null when it timed out or cannot start>, "seconds": <a number>, "timed_out": <true or false>}`,
+  `{"commit": <the full SHA of the commit whose tree ran>, "when": "before", "after" or "known-failing", "argument": <the argument>, "exit": <its exit code, or null when it timed out or cannot start>, "seconds": <a number>, "timed_out": <true or false>}`,
   in the order the runs were made.
 - AC-078.12 If the error command, run with `--json`, exits 2, it shall print on stdout one JSON object on
   one line, ending in a newline, `{"interface": 1, "kind": "error-replay", "error": <message>}`, where
@@ -383,7 +443,9 @@ Edge cases: `--json=1` is the same as `--json` → AC-078.11; `seconds` is the r
 compared to a value → AC-078.11; a line of no form, such as free text written before prd-toolkit 0.6, is a
 finding, so older entries need not hold → AC-078.2; a missing argument is argparse's usage error, exit 2;
 the stderr is empty whenever the exit is 0 or 1, but for AC-078.1's line; a program that only `<sha>`
-holds cannot start on `<sha>^`, which is no fail, so the proof does not hold → AC-078.14
+holds cannot start on `<sha>^`, which is no fail, so the proof does not hold → AC-078.14; a known-failing
+run is a run on `<sha>^`, so its record's `when` is `known-failing` and its `commit` the full SHA of
+`<sha>^`, and one that times out or cannot start is reported on `<sha>^` → AC-078.11
 Tests: T-078.1 [integration], T-078.2 [integration], T-078.3 [integration], T-078.4 [integration], T-078.5 [integration], T-078.6 [integration], T-078.7 [integration], T-078.8 [integration], T-078.9 [integration], T-078.10 [integration], T-078.11 [integration], T-078.12 [integration], T-078.13 [integration], T-078.14 [integration], T-078.15 [integration], T-078.16 [integration], T-078.17 [integration], T-078.18 [integration], T-078.19 [integration], T-078.20 [integration], T-078.21 [integration], T-078.22 [integration], T-078.23 [integration], T-078.24 [integration], T-078.25 [integration], T-078.26 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
