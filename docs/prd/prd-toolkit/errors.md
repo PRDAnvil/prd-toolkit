@@ -2596,3 +2596,19 @@ Explanation: The replay proves a fix by running the regression test before and a
 Diagnosis: Reproduced in a scratch clone of 005019f1: `prd error resolve docs/prd/prd-toolkit E-189 --t T-378.5 --version 30.0.1 --commit 28f5831ac6fcc1acef02fe8c82268d84c2d72275` exits 0, then `prd error replay docs/prd/prd-toolkit E-189` prints `E-189: T-378.5 passes on 28f5831ac6fcc1acef02fe8c82268d84c2d72275^; 28f5831ac6fcc1acef02fe8c82268d84c2d72275 did not turn it green` and exits 1. Root cause: the fix of E-189 is a test case corrected to match its own unchanged AC (the patch route of changing-prds), so its one commit, 28f5831a, changes only prd-toolkit/tests/prd/test_judge_grader_fails.py and no code. AC-076.1 runs the cited file on `<sha>^` and on `<sha>`, "each tree in a clone with every test root replaced, whole, by that root of the proof commit's tree", so both runs hold the same code and the same corrected test: the run on `<sha>^` cannot fail, on a quiet machine or a loaded one, and AC-076.3 then says "If every cited file passes on `<sha>^`, the error command shall print the finding `<E-id>: <T-id> passes on <sha>^; <sha> did not turn it green`". The load in the title is not the cause: any fix that changes only a test meets the same finding. The earlier invalid requirement entries (E-007, E-021, E-036, E-084, E-099, E-112, E-127, E-139, E-153, E-154) each closed on a commit that changed code, so none met it. No other Resolution form fits: AC-081.4 writes `--t` lines that the replay proves, `--red-run` is for a code bug (AC-080.5), `--ci-run` is "for an `environment` or `standard` entry whose fix builds no T-id" (running-an-error.md), and `not a defect` would say E-189 was never an error, which its confirmation contradicts. The PRD (FR-076, FR-081, FR-347) says nothing of how a test-only correction is proven.
 Resolution: T-508.1 [integration], PRD 32.0.0, fixed in d2cf21ff842575887c0e22cffa90ed513d0db4f6
 Recurrence of: -
+
+### E-191 prd error replay cannot prove a fix when another T-id's test in the regression test's file is known-failing on another entry in the fix commit's tree: the whole file runs, that test fails as its entry says, and the replay reports the regression T-id failing on the fix
+Detected: 2026-12-12, replay of E-146 on main b830cfae, after the E-185 fix (user report, /prd-toolkit:prd-error)
+Classification: unclassified
+Touches: FR-076
+Evidence: On main b830cfae (after #169, the E-185 fix), with E-146's Resolution line edited to
+  Resolution: T-433.7 [integration], PRD 30.0.2, fixed in 4b642604
+  prd error replay docs/prd/prd-toolkit E-146 printed:
+  E-146: T-433.7 fails on 4b642604: prd-toolkit/tests/prd/test_links_git.py
+  replay-exit=1
+  --json runs: 5ee128e9 (before) prd-toolkit/tests/prd/test_links_git.py exit 1, 122.4 s, timed_out false
+  --json runs: 4b642604 (after) prd-toolkit/tests/prd/test_links_git.py exit 1, 4.5 s, timed_out false
+  Before #169 (main f44870a0) the same edit printed the same finding.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
