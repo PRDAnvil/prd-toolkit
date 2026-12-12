@@ -917,6 +917,8 @@ commands:
       findings: Why the proof does not hold. The entry is not resolved or not in a known form, its level, commit or test cannot be found, the test passes before the fix or fails on it, or a run timed out or could not start.
       trace_holds: A trace fix's proof holds. The toolkit's own trace finds a test citing a test case that is gone on the commit before the fix, and passes on the fix.
       trace_findings: Why a trace fix's proof does not hold. Its commit cannot be found, trace finds no test citing a test case that is gone before the fix or still fails on it, or a run timed out or could not start.
+      test_correction_holds: A test correction's proof holds. Each test citing the test case passes on the fix, which changes tests only. No run is made on the commit before it.
+      test_correction_findings: Why a test correction's proof does not hold. The fix changes a file under no test root, no test cites the test case or one still tags it known-failing on the entry, a test fails on the fix, or a run timed out or could not start.
       no_entry: *no_entry
       bad_timeout: --timeout must be a whole number of seconds, 1 or more.
       json_document: The replay for a program, its outcome, its findings and each run.
@@ -933,15 +935,16 @@ commands:
     stage: errors
     what: Closes an entry once its fix is proven, writing its Resolution line.
     when: After the fix is committed and its proof holds; a red run replays before it writes.
-    usage: prd error resolve <prd folder> <E-id> (--commit <sha> --red-run <test id> --level <level> | --trace --commit <sha> --version <X.Y.Z> | --ci-run <url> --version <X.Y.Z> | --t <T-id> --version <X.Y.Z> (--commit <sha> | --run <run id>) | --not-a-defect <why>)
+    usage: prd error resolve <prd folder> <E-id> (--commit <sha> --red-run <test id> --level <level> | --trace --commit <sha> --version <X.Y.Z> | --ci-run <url> --version <X.Y.Z> | --test-correction --t <T-id> --version <X.Y.Z> --commit <sha> | --t <T-id> --version <X.Y.Z> (--commit <sha> | --run <run id>) | --not-a-defect <why>)
     covers: [prd_error.resolve_red_run_invocation, prd_error.resolve_trace_invocation,
-             prd_error.resolve_ci_run_invocation, prd_error.resolve_arguments, prd_error.resolve_output,
-             prd_error.resolve_exit_codes]
+             prd_error.resolve_ci_run_invocation, prd_error.resolve_test_correction_invocation,
+             prd_error.resolve_arguments, prd_error.resolve_output, prd_error.resolve_exit_codes]
     arguments:
       --red-run TEST_ID: For a code bug outside every adopted area, the test the level's One test command runs, which must fail before the fix and pass on it. Takes --commit and --level.
       --level LEVEL: With --red-run, a build-gate level of testing.md that has a One test command.
       --trace: For a code bug fixed by a commit that changes tests only, proven by the toolkit's own trace finding a test that cites a test case that is gone before the commit, and passing on it. Takes --commit and --version.
       --ci-run URL: For an environment or standard entry, the address of a green CI run. Takes --version.
+      --test-correction: For an invalid requirement fixed by a commit that changes tests only, a test case corrected to match its own unchanged criterion, proven by each test citing it passing on the commit, with no run before it. Takes --t, --commit and --version.
     outputs:
       run_line_no_t: What an environment fix proven by a deploy run writes when it names no test case, the PRD version and the run.
       base_usage: The flags of a test-case fix, a deploy-run fix or a not-a-defect resolution were mixed or malformed. The line names the flag, the version, the T-id or the commit that is wrong.
@@ -958,12 +961,15 @@ commands:
       flag_mix: --red-run was mixed with flags it does not take.
       trace_usage: --trace was given without --commit and --version, or with flags it does not take, or its commit or version is malformed.
       trace_refused: Why a trace resolve refused. There is no such entry, it is resolved, not confirmed or not a code bug, the commit changes a file under no test root, or the trace replay found a problem.
+      test_correction_line: What a test correction writes, the test case, its level, the PRD version and the commit that corrected the test.
+      test_correction_usage: --test-correction was given without --t, --commit and --version, or with flags it does not take, or its T-id, commit or version is malformed.
+      test_correction_refused: Why a test-correction resolve refused. There is no such entry, it is resolved, not confirmed or not an invalid requirement, the test case or its level does not allow it, the commit changes a file under no test root, or the replay found a problem.
       bad_commit: --commit must be 7 to 40 lowercase hex digits.
       refused: Why resolve refused. The entry, its class, the level or the test id do not allow it, the fix touches code an adopted area covers (resolve with a regression test case instead), or the replay found a problem.
     exit_codes:
       0: The resolution was written. Commit errors.md.
       1: Refused, and nothing was written. The line says why.
-      2: A mix of flags --red-run or --ci-run does not take, a malformed --commit, or a malformed --ci-run address or version.
+      2: A mix of flags --red-run, --ci-run, --trace or --test-correction does not take, a malformed --commit, or a malformed --ci-run address or version.
 
   - command: error check
     stage: errors
@@ -985,6 +991,7 @@ commands:
       ci_run: A CI-run resolution added in the range is not valid. The entry's class, the version or its changelog row do not allow it.
       older_forms: A regression-test or deploy-run resolution is not valid. The test case does not exist, or the run has no log.
       trace: A trace fix added in the range is not valid. The entry is not a code bug, the commit is not on this branch or changes a file under no test root, or the version or its changelog row do not allow it.
+      test_correction: A test correction added in the range is not valid. The entry is not an invalid requirement, its test case does not exist, the commit is not on this branch or changes a file under no test root, or the version or its changelog row do not allow it.
     exit_codes:
       0: No finding.
       1: At least one finding. Fix the line each one names.
