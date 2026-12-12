@@ -2537,6 +2537,7 @@ Recurrence of: -
 ### E-188 prd error replay cannot prove the fix of an entry whose symptom is a hang: the regression test, un-skipped in the proof commit, never ends on fix^, and the replay reports its own timeout as a finding instead of the red run
 Detected: 2026-12-11, user report (/prd-toolkit:prd-error), from Incise E-031
 Classification: not a defect
+Confirmed: 2026-12-12, "yes, confirm E-188 as not a defect"
 Touches: FR-076, FR-078
 Evidence: Incise, E-031 (regression T-id T-109.10, symptom: Replace All with an empty regex match hangs the app), a --fixes build on branch prd/e-030, prd-toolkit 0.8.37 vendored. The build closed clean (integration 421, 0 failures).
   Incise's testing.md Layout: a known-failing case whose symptom is that the app crashes or hangs starts with throw XCTSkip("known-failing E-nnn: <symptom>"); the fix that resolves E-nnn removes the skip with the known-failing line.
