@@ -175,8 +175,8 @@ Tests: T-143.1 [integration], T-143.2 [integration], T-143.3 [integration], T-14
 Traces: UJ-01; cli:prd_lint; operations.md Drift; contracts/config.yaml
 
 ### FR-144 Number errors.md entries from E-001 upward
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/errors.py:24 @6162689
+Status: built
+Source: prd-toolkit/scripts/prdlint/rules/errors.py:25 @44064a55
 Flow: 1. read the entries in file order, keeping the highest number so far → 2. first entry: report the numbers below it → 3. a later entry: report one at or below the highest so far, or the numbers skipped above it
 Acceptance (EARS):
 - AC-144.1 If, on a format-1 PRD, the first entry's number is above 1 and no later entry carries a number below it, the lint command shall report `error-entries` at the entry's heading with `<E-id> is the first entry: <missing> <tail>`.
