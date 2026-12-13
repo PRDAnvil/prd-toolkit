@@ -3,6 +3,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import tarfile
@@ -45,32 +46,53 @@ def _max(numbers) -> int:
     return max(numbers, default=0)
 
 
+def _changelog_ids(prd: model.Prd) -> str:
+    """The §14 IDs cells, joined by spaces."""
+    return " ".join(c[3] for c in _table_cells(prd, 14) if len(c) > 3)
+
+
+def _sp_numbers(rec, letter: str, changelog_ids: str) -> list[int]:
+    """S or P numbers: practices.md's ID cells and the changelog's IDs cells (AC-054.1, AC-054.2)."""
+    cells = [s.id for s in rec.sources] if letter == "S" else [p.id for p in rec.practices]
+    own = re.compile(rf"{letter}-([0-9]+)")
+    nums = [int(f.group(1)) for c in cells if (f := own.fullmatch(c))]
+    return nums + [int(n) for n in re.findall(rf"(?<![\w-]){letter}-([0-9]+)(?![\w-])", changelog_ids)]
+
+
+def _uj_numbers(prd: model.Prd, changelog_ids: str) -> list[int]:
+    nums = [int(b.id[3:]) for b in prd.blocks if b.kind == "UJ"]
+    nums += [int(r.id[3:]) for r in prd.index if r.id.startswith("UJ-") and r.id[3:].isdigit()]
+    return nums + [int(n) for n in re.findall(r"UJ-(\d+)", changelog_ids)]
+
+
+def _fr_numbers(prd: model.Prd, changelog_ids: str) -> list[tuple[int, str]]:
+    """(number, kind) of each FR and NFR ID of the blocks, the index and the changelog: one sequence across both kinds."""
+    nums = [(int(b.id.split("-")[1]), b.kind) for b in prd.blocks if b.kind in ("FR", "NFR")]
+    nums += [(int(r.id.split("-")[1]), r.id.split("-")[0]) for r in prd.index
+             if r.id.startswith(("FR-", "NFR-")) and r.id.split("-")[1].isdigit()]
+    return nums + [(int(n), k) for k, n in re.findall(r"(FR|NFR)-(\d+)", changelog_ids)]
+
+
+def _t_ids(prd: model.Prd, blocks, changelog_ids: str) -> list[str]:
+    """The T-ids of `blocks`' Tests lines, of the test cases and of the changelog."""
+    return [t[0] for b in blocks for t in b.tests] + [c.id for c in prd.test_cases] + re.findall(r"T-\d+\.\d+", changelog_ids)
+
+
 def next_id(prd: model.Prd, kind: str) -> str:
     """The next free ID of `kind` (FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn>); reads only, never writes."""
     m = _KIND.match(kind)
     if not m:
         raise ChangeError(f"unknown kind {kind}; use FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn>")
-    changelog_ids = " ".join(c[3] for c in _table_cells(prd, 14) if len(c) > 3)
+    changelog_ids = _changelog_ids(prd)
     if m.group(4):  # S or P: practices.md's ID cells and the changelog's IDs cells (AC-054.1, AC-054.2)
         from . import practices
 
         letter = m.group(4)
-        rec = practices.load(prd)
-        cells = [s.id for s in rec.sources] if letter == "S" else [p.id for p in rec.practices]
-        own = re.compile(rf"{letter}-([0-9]+)")
-        nums = [int(f.group(1)) for c in cells if (f := own.fullmatch(c))]
-        nums += [int(n) for n in re.findall(rf"(?<![\w-]){letter}-([0-9]+)(?![\w-])", changelog_ids)]
-        return f"{letter}-{_max(nums) + 1:02d}"
+        return f"{letter}-{_max(_sp_numbers(practices.load(prd), letter, changelog_ids)) + 1:02d}"
     if m.group(1) == "UJ":
-        nums = [int(b.id[3:]) for b in prd.blocks if b.kind == "UJ"]
-        nums += [int(r.id[3:]) for r in prd.index if r.id.startswith("UJ-") and r.id[3:].isdigit()]
-        nums += [int(n) for n in re.findall(r"UJ-(\d+)", changelog_ids)]
-        return f"UJ-{_max(nums) + 1:02d}"
+        return f"UJ-{_max(_uj_numbers(prd, changelog_ids)) + 1:02d}"
     if m.group(1):  # FR or NFR: one sequence across both kinds
-        nums = [int(b.id.split("-")[1]) for b in prd.blocks if b.kind in ("FR", "NFR")]
-        nums += [int(r.id.split("-")[1]) for r in prd.index if r.id.startswith(("FR-", "NFR-")) and r.id.split("-")[1].isdigit()]
-        nums += [int(n) for n in re.findall(r"(?:FR|NFR)-(\d+)", changelog_ids)]
-        return f"{m.group(1)}-{_max(nums) + 1:03d}"
+        return f"{m.group(1)}-{_max(n for n, _ in _fr_numbers(prd, changelog_ids)) + 1:03d}"
     nnn = m.group(3)
     block = next((b for b in prd.blocks if b.kind in ("FR", "NFR") and int(b.id.split("-")[1]) == int(nnn)), None)
     if block is None:
@@ -78,8 +100,7 @@ def next_id(prd: model.Prd, kind: str) -> str:
     n = int(nnn)
     if m.group(2) == "AC":
         return f"AC-{n:03d}.{_max(int(a.id.split('.')[1]) for a in block.acs) + 1}"
-    ids = [t[0] for t in block.tests] + [c.id for c in prd.test_cases] + re.findall(r"T-\d+\.\d+", changelog_ids)
-    found = (re.fullmatch(r"T-(\d+)\.(\d+)", i) for i in ids)
+    found = (re.fullmatch(r"T-(\d+)\.(\d+)", i) for i in _t_ids(prd, [block], changelog_ids))
     return f"T-{n:03d}.{_max(int(f.group(2)) for f in found if f and int(f.group(1)) == n) + 1}"
 
 
@@ -912,6 +933,298 @@ def lift(repo_root: Path, prd_root: Path, name: str, version: str, source: str |
     except BaseException:  # a refused record leaves prd.md as it was
         path.write_bytes(was)
         raise
+
+
+# ---------------------------------------------------------------- ids claim (the ID ledger of a format-2 PRD)
+
+LEDGER_BRANCH = "prd-ids"
+LEDGER_REF = "refs/heads/" + LEDGER_BRANCH
+CLAIM_TRIES = 5
+_CLAIM_KIND = re.compile(r"^(?:(UJ|FR|NFR)|(AC|T)-(\d+)|(S|P|A|CS|E))$")
+_LEDGER_ID = re.compile(r"(UJ|FR|NFR|E|S|P|A|CS)-(\d+)|(AC|T)-(\d+)\.(\d+)")
+_WIDTH = {"UJ": 2, "FR": 3, "NFR": 3, "E": 3, "CS": 3, "S": 2, "P": 2, "A": 2}
+_SEQUENCE = {"FR": "FR", "NFR": "FR"}  # FR and NFR share one sequence; every other letter kind is its own
+_SEED_ORDER = ("UJ", "FR", "AC", "T", "E", "S", "P", "A", "CS")
+_ASSUMPTION_ID = re.compile(r"\[ASSUMPTION A-(\d+):")
+_RACE = ("non-fast-forward", "fetch first")
+
+
+def format_2(prd: model.Prd) -> bool:
+    """Is the PRD folder a format-2 PRD (`format: 2` in prd.md's frontmatter)?"""
+    return prd.frontmatter.get("format") == "2"
+
+
+def _put(numbers: dict, key, n: int, kind: str) -> None:
+    if key not in numbers or n > numbers[key][0]:
+        numbers[key] = (n, kind)
+
+
+def tree_numbers(prd: model.Prd) -> dict:
+    """Sequence -> (highest number, the kind that holds it), as AC-509.3 finds them in a PRD folder. The sequences
+    are UJ, FR (FR and NFR), ("AC", <block number>), ("T", <block number>), E, S, P, A and CS."""
+    from . import practices
+    from .rules.structure import all_lines
+
+    out: dict = {}
+    log = _changelog_ids(prd)
+    for n in _uj_numbers(prd, log):
+        _put(out, "UJ", n, "UJ")
+    for n, kind in _fr_numbers(prd, log):
+        _put(out, "FR", n, kind)
+    for b in prd.blocks:
+        if b.kind in ("FR", "NFR"):
+            for a in b.acs:
+                _put(out, ("AC", int(b.id.split("-")[1])), int(a.id.split(".")[1]), "AC")
+    for i in _t_ids(prd, prd.blocks, log):
+        if f := re.fullmatch(r"T-(\d+)\.(\d+)", i):
+            _put(out, ("T", int(f.group(1))), int(f.group(2)), "T")
+    rec = practices.load(prd)
+    for letter in ("S", "P"):
+        for n in _sp_numbers(rec, letter, log):
+            _put(out, letter, n, letter)
+    for eid in prd.errors_ledger:
+        _put(out, "E", int(eid[2:]), "E")
+    for r in prd.assumptions:
+        if r.cells and (f := re.fullmatch(r"A-(\d+)", r.cells[0].strip("`"))):
+            _put(out, "A", int(f.group(1)), "A")
+    for _rel, _n, text in all_lines(prd):
+        for f in _ASSUMPTION_ID.finditer(text):
+            _put(out, "A", int(f.group(1)), "A")
+    for cid in prd.change_sets:
+        _put(out, "CS", int(cid[3:]), "CS")
+    return out
+
+
+def _ledger_numbers(text: str) -> dict:
+    """Sequence -> (highest number, kind) of the IDs the ID ledger file's lines name (each line's first word)."""
+    out: dict = {}
+    for line in text.split("\n"):
+        word = line.split(" ", 1)[0]
+        m = _LEDGER_ID.fullmatch(word)
+        if not m:
+            continue
+        if m.group(1):
+            _put(out, _SEQUENCE.get(m.group(1), m.group(1)), int(m.group(2)), m.group(1))
+        else:
+            _put(out, (m.group(3), int(m.group(4))), int(m.group(5)), m.group(3))
+    return out
+
+
+def _format_id(key, n: int, kind: str) -> str:
+    if isinstance(key, tuple):
+        return f"{key[0]}-{key[1]:03d}.{n}"
+    return f"{kind}-{n:0{_WIDTH[kind]}d}"
+
+
+def _claim_keys(prd: model.Prd, kinds: list[str]) -> list[tuple]:
+    """(sequence, kind) of each given kind, every one checked before any is claimed (AC-509.6)."""
+    numbers = {int(b.id.split("-")[1]) for b in prd.blocks if b.kind in ("FR", "NFR")}
+    out = []
+    for kind in kinds:
+        m = _CLAIM_KIND.match(kind)
+        if not m:
+            raise ChangeError(f"unknown kind {kind}; use FR, NFR, UJ, S, P, A, CS, E, AC-<nnn> or T-<nnn>")
+        if m.group(2):
+            if int(m.group(3)) not in numbers:
+                raise ChangeError(f"no block FR-{m.group(3)} or NFR-{m.group(3)}")
+            out.append(((m.group(2), int(m.group(3))), m.group(2)))
+        else:
+            letter = m.group(1) or m.group(4)
+            out.append((_SEQUENCE.get(letter, letter), letter))
+    return out
+
+
+def _numbered(keys: list[tuple], ledger: dict, tree: dict) -> list[str]:
+    """Each claimed ID, one above the higher of the ID ledger's and the working tree's highest (AC-509.2)."""
+    high = {k: max(ledger.get(k, (0,))[0], tree.get(k, (0,))[0]) for k in {*ledger, *tree}}
+    out = []
+    for key, kind in keys:
+        high[key] = high.get(key, 0) + 1
+        out.append(_format_id(key, high[key], kind))
+    return out
+
+
+def _seed_lines(numbers: dict, today: str) -> list[str]:
+    """One `<ID> <date> seed -` line per sequence that holds a number, in AC-512.2's order."""
+    def rank(key):
+        return (_SEED_ORDER.index(key[0]), key[1]) if isinstance(key, tuple) else (_SEED_ORDER.index(key), 0)
+
+    return [f"{_format_id(k, *numbers[k])} {today} seed -" for k in sorted(numbers, key=rank)]
+
+
+def _merge(into: dict, numbers: dict) -> None:
+    for k, (n, kind) in numbers.items():
+        _put(into, k, n, kind)
+
+
+def _git(cwd: Path, *args: str, input: str | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", input=input, env=env)
+
+
+def _plumb(cwd: Path, *args: str, input: str | None = None, env: dict | None = None) -> str:
+    """A git plumbing call that must succeed; its stdout, stripped."""
+    r = _git(cwd, *args, input=input, env=env)
+    if r.returncode != 0:
+        raise RuntimeError(f"git {args[0]} failed: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def _unreachable(remote: str, stderr: str) -> ChangeError:
+    last = next((ln.strip() for ln in reversed(stderr.splitlines()) if ln.strip()), "")
+    return ChangeError(f"cannot reach the remote {remote}: {last}; retry when it is reachable")
+
+
+def _claim_remote(repo: Path) -> str | None:
+    """The remote a claim goes to (AC-510.1), or None when the repository has no remote (AC-510.3)."""
+    remotes = _git(repo, "remote").stdout.split()
+    if not remotes:
+        return None
+    named = _git(repo, "config", "branch.main.remote").stdout.strip()
+    if named:
+        return named
+    if "origin" in remotes:
+        return "origin"
+    raise ChangeError("no remote to claim on: set branch.main.remote or add the remote origin")
+
+
+def _rev(repo: Path, ref: str) -> str | None:
+    r = _git(repo, "rev-parse", "-q", "--verify", f"{ref}^{{commit}}")
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def _fetch_remote_tip(repo: Path, remote: str) -> str | None:
+    """The remote's `prd-ids` tip, fetched; None when the remote has no `prd-ids`."""
+    r = _git(repo, "ls-remote", remote, LEDGER_REF)
+    if r.returncode != 0:
+        raise _unreachable(remote, r.stderr)
+    if not any(ln.split("\t")[-1] == LEDGER_REF for ln in r.stdout.splitlines()):
+        return None
+    f = _git(repo, "fetch", "--no-tags", "--quiet", remote, LEDGER_REF)
+    if f.returncode != 0:
+        raise _unreachable(remote, f.stderr)
+    return _plumb(repo, "rev-parse", "FETCH_HEAD")
+
+
+def _push(repo: Path, remote: str, sha: str) -> bool:
+    """Push `sha` to the remote's `prd-ids` without force: True on success, False when it lost a race (AC-510.2)."""
+    r = _git(repo, "push", "--porcelain", remote, f"{sha}:{LEDGER_REF}")
+    status = None
+    for ln in r.stdout.splitlines():
+        parts = ln.split("\t")
+        if len(parts) >= 3 and parts[1].split(":")[-1] == LEDGER_REF:
+            status = (parts[0], parts[2])
+    if status is None:
+        if r.returncode != 0:
+            raise _unreachable(remote, r.stderr)
+        return True
+    flag, summary = status
+    if flag != "!":
+        return True
+    m = re.search(r"\((.*)\)\s*$", summary)
+    reason = m.group(1) if m else summary.strip()
+    if reason in _RACE:
+        return False
+    raise ChangeError(f"the remote {remote} refused the claim: {reason}")
+
+
+def _joined_tip(repo: Path, remote: str, remote_tip: str | None) -> str | None | bool:
+    """The tip to claim on after joining a local `prd-ids` to the remote's (AC-510.4); False when the join push lost
+    a race."""
+    local = _rev(repo, LEDGER_REF)
+    if local is None:
+        return remote_tip
+    if remote_tip is not None and (local == remote_tip or _git(repo, "merge-base", "--is-ancestor", local, remote_tip).returncode == 0):
+        return remote_tip
+    if remote_tip is None or _git(repo, "merge-base", "--is-ancestor", remote_tip, local).returncode == 0:
+        return local if _push(repo, remote, local) else False
+    raise ChangeError(f"the local {LEDGER_BRANCH} {local[:7]} and {remote}/{LEDGER_BRANCH} {remote_tip[:7]} "
+                      "are unrelated ledgers; join them by hand")
+
+
+def _seed_numbers(repo: Path, remote: str | None, rel: str, prd: model.Prd) -> dict:
+    """The highest numbers of every branch's PRD folder (the remote's, fetched, else the local ones; `prd-ids` left
+    out) and of the working tree (AC-512.3)."""
+    out = dict(tree_numbers(prd))
+    if remote is not None:
+        f = _git(repo, "fetch", "--no-tags", "--quiet", remote, f"+refs/heads/*:refs/remotes/{remote}/*", f"^{LEDGER_REF}")
+        if f.returncode != 0:
+            raise _unreachable(remote, f.stderr)
+        prefix = f"refs/remotes/{remote}/"
+        skip = {prefix + "HEAD", prefix + LEDGER_BRANCH}
+    else:
+        prefix = "refs/heads/"
+        skip = {LEDGER_REF}
+    refs = [r for r in _plumb(repo, "for-each-ref", "--format=%(refname)", prefix).splitlines() if r and r not in skip]
+    for ref in refs:
+        with tempfile.TemporaryDirectory(prefix="prd-seed-") as tmp:
+            try:
+                branch_prd = _load_base(repo, rel, ref, Path(tmp))
+            except UsageError:  # a branch without this PRD folder holds no number of it
+                continue
+            _merge(out, tree_numbers(branch_prd))
+    return out
+
+
+def _identity(repo: Path) -> dict:
+    """The environment that makes the repository's git identity the claim commit's author and committer."""
+    env = dict(os.environ)
+    for key, names in (("user.name", ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME")),
+                       ("user.email", ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"))):
+        value = _git(repo, "config", key).stdout.strip()
+        if value:
+            env.update(dict.fromkeys(names, value))
+    return env
+
+
+def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[str], env: dict) -> str:
+    """A commit on `tip` (none: a root commit) whose tree is the tip's with `name` holding `text`."""
+    blob = _plumb(repo, "hash-object", "-w", "--stdin", input=text)
+    entries = [e for e in (_plumb(repo, "ls-tree", "-z", tip).split("\0") if tip else []) if e and e.split("\t", 1)[1] != name]
+    entries.append(f"100644 blob {blob}\t{name}")
+    tree = _plumb(repo, "mktree", "-z", input="".join(e + "\0" for e in entries))
+    message = f"ids: claim {', '.join(ids)} [skip ci]"
+    return _plumb(repo, "commit-tree", tree, *(["-p", tip] if tip else []), "-m", message, env=env)
+
+
+def claim(repo_root: Path, prd: model.Prd, kinds: list[str], title: str | None, today: str) -> list[str]:
+    """Claim one ID per kind on the ID ledger, in order (FR-509 to FR-512); the working tree, the index and HEAD are
+    left as they were. A refusal is a ChangeError and claims none of the IDs."""
+    prd_root = Path(prd.root).resolve()
+    if not format_2(prd):
+        raise ChangeError(f"ids claim needs a format-2 PRD; {prd_root.name} is format {prd.frontmatter.get('format') or 1}")
+    keys = _claim_keys(prd, kinds)
+    repo = Path(repo_root).resolve()
+    rel = prd_root.relative_to(repo).as_posix()
+    name = f"{prd_root.name}.ids"
+    tree = tree_numbers(prd)
+    branch = _git(prd_root, "branch", "--show-current").stdout.strip() or "-"
+    note = " ".join((title or "").split()) or "-"
+    env = _identity(repo)
+    remote = _claim_remote(repo)
+    for _ in range(CLAIM_TRIES):
+        if remote is not None:
+            tip = _joined_tip(repo, remote, _fetch_remote_tip(repo, remote))
+            if tip is False:
+                continue
+        else:
+            tip = _rev(repo, LEDGER_REF)
+        shown = _git(repo, "cat-file", "blob", f"{tip}:{name}") if tip else None
+        if shown is not None and shown.returncode == 0:
+            text = shown.stdout
+            if text and not text.endswith("\n"):
+                text += "\n"
+        else:
+            text = "".join(ln + "\n" for ln in _seed_lines(_seed_numbers(repo, remote, rel, prd), today))
+        ids = _numbered(keys, _ledger_numbers(text), tree)
+        text += "".join(f"{i} {today} {branch} {note}\n" for i in ids)
+        commit = _claim_commit(repo, tip, name, text, ids, env)
+        if remote is not None:
+            if _push(repo, remote, commit):
+                _plumb(repo, "update-ref", f"refs/remotes/{remote}/{LEDGER_BRANCH}", commit)
+                return ids
+        elif _git(repo, "update-ref", LEDGER_REF, commit, tip or "").returncode == 0:
+            return ids
+    raise ChangeError(f"{CLAIM_TRIES} claims in a row lost the race to another claim; retry")
 
 
 from .change_approve import Approved, approve  # noqa: E402,F401  (the approve step lives in its own module)

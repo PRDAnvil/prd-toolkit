@@ -38,8 +38,13 @@ def _build() -> argparse.ArgumentParser:
     ids_sub = ids.add_subparsers(dest="ids_cmd")
     nxt = ids_sub.add_parser("next", help="print the next free ID of a kind")
     nxt.add_argument("prd_dir")
-    nxt.add_argument("kind", help="FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn>")
+    nxt.add_argument("kind", help="FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn>; on a format-2 PRD also A, CS or E, claimed")
     _flags(nxt, leaf=True)
+    clm = ids_sub.add_parser("claim", help="claim IDs on the ID ledger of a format-2 PRD")
+    clm.add_argument("prd_dir")
+    clm.add_argument("kinds", nargs="+", metavar="kind", help="FR, NFR, UJ, S, P, A, CS, E, AC-<nnn> or T-<nnn>")
+    clm.add_argument("--title", help="a note for people, written in each claim line")
+    _flags(clm, leaf=True)
     dig = sub.add_parser("digest", help="print the SHA-256 digest of the PRD folder")
     dig.add_argument("prd_dir")
     _flags(dig, leaf=True)
@@ -70,9 +75,25 @@ def _build() -> argparse.ArgumentParser:
     return parser
 
 
+CLAIM_NEXT_WARNING = "prd_change: on a format-2 PRD ids next claims the ID; use ids claim"
+
+
+def _claim(prd: model.Prd, kinds: list[str], title: str | None) -> list[str]:
+    return change.claim(change.repo_root(prd.root), prd, kinds, title, datetime.date.today().isoformat())
+
+
 def _cmd_ids_next(prd: model.Prd, args) -> tuple[str, dict]:
+    if change.format_2(prd):  # AC-509.8: on a format-2 PRD the next ID is claimed
+        value = _claim(prd, [args.kind], None)[0]
+        print(CLAIM_NEXT_WARNING, file=sys.stderr)
+        return value + "\n", {"next": value}
     value = change.next_id(prd, args.kind)
     return value + "\n", {"next": value}
+
+
+def _cmd_ids_claim(prd: model.Prd, args) -> tuple[str, dict]:
+    ids = _claim(prd, args.kinds, args.title)
+    return "".join(i + "\n" for i in ids), {"claimed": ids}
 
 
 def _cmd_digest(prd: model.Prd, args) -> tuple[str, dict]:
@@ -115,6 +136,7 @@ def _cmd_approve(prd: model.Prd, args) -> tuple[str, dict]:
 # (command, subcommand) -> (document kind, handler)
 COMMANDS = {
     ("ids", "next"): ("change.ids", _cmd_ids_next),
+    ("ids", "claim"): ("change.ids", _cmd_ids_claim),
     ("digest", None): ("change.digest", _cmd_digest),
     ("bump", None): ("change.bump", _cmd_bump),
     ("record", None): ("change.record", _cmd_record),
