@@ -947,11 +947,27 @@ _SEQUENCE = {"FR": "FR", "NFR": "FR"}  # FR and NFR share one sequence; every ot
 _SEED_ORDER = ("UJ", "FR", "AC", "T", "E", "S", "P", "A", "CS")
 _ASSUMPTION_ID = re.compile(r"\[ASSUMPTION A-(\d+):")
 _RACE = ("non-fast-forward", "fetch first")
+NEUTRAL_NAME = "prd-toolkit"
+NEUTRAL_EMAIL = "prd-toolkit@invalid"
+IDENTITY_SETTING = "PRD_IDS_IDENTITY"
+_KNOWN_COMMITTER = f"; if the host requires a known committer, set {IDENTITY_SETTING}=repository"
+
+
+def prd_format(prd: model.Prd) -> str:
+    """The frontmatter's `format` value, or 1 where it has none (AC-509.7)."""
+    return prd.frontmatter.get("format") or "1"
 
 
 def format_2(prd: model.Prd) -> bool:
     """Is the PRD folder a format-2 PRD (`format: 2` in prd.md's frontmatter)?"""
     return prd.frontmatter.get("format") == "2"
+
+
+def check_next_format(prd: model.Prd) -> None:
+    """Refuse `ids next` on a PRD whose format is neither 1 nor 2 (AC-509.7)."""
+    n = prd_format(prd)
+    if n not in ("1", "2"):
+        raise ChangeError(f"ids next reads formats 1 and 2; {Path(prd.root).resolve().name} is format {n}")
 
 
 def _put(numbers: dict, key, n: int, kind: str) -> None:
@@ -1045,11 +1061,11 @@ def _numbered(keys: list[tuple], ledger: dict, tree: dict) -> list[str]:
 
 
 def _seed_lines(numbers: dict, today: str) -> list[str]:
-    """One `<ID> <date> seed -` line per sequence that holds a number, in AC-512.2's order."""
+    """One `<ID> <date> seed` line per sequence that holds a number, in AC-512.2's order."""
     def rank(key):
         return (_SEED_ORDER.index(key[0]), key[1]) if isinstance(key, tuple) else (_SEED_ORDER.index(key), 0)
 
-    return [f"{_format_id(k, *numbers[k])} {today} seed -" for k in sorted(numbers, key=rank)]
+    return [f"{_format_id(k, *numbers[k])} {today} seed" for k in sorted(numbers, key=rank)]
 
 
 def _merge(into: dict, numbers: dict) -> None:
@@ -1099,14 +1115,16 @@ def _fetch_remote_tip(repo: Path, remote: str) -> str | None:
         raise _unreachable(remote, r.stderr)
     if not any(ln.split("\t")[-1] == LEDGER_REF for ln in r.stdout.splitlines()):
         return None
-    f = _git(repo, "fetch", "--no-tags", "--quiet", remote, LEDGER_REF)
+    # the refspec is given here and --refmap= drops the configured ones, so a single-branch clone fetches it too
+    f = _git(repo, "fetch", "--no-tags", "--quiet", "--refmap=", remote, LEDGER_REF)
     if f.returncode != 0:
         raise _unreachable(remote, f.stderr)
     return _plumb(repo, "rev-parse", "FETCH_HEAD")
 
 
-def _push(repo: Path, remote: str, sha: str) -> bool:
-    """Push `sha` to the remote's `prd-ids` without force: True on success, False when it lost a race (AC-510.2)."""
+def _push(repo: Path, remote: str, sha: str, neutral: bool = False) -> bool:
+    """Push `sha` to the remote's `prd-ids` without force: True on success, False when it lost a race (AC-510.2).
+    `neutral` says the commit carries the neutral identity, so a refusal names the setting (AC-511.3)."""
     r = _git(repo, "push", "--porcelain", remote, f"{sha}:{LEDGER_REF}")
     status = None
     for ln in r.stdout.splitlines():
@@ -1124,7 +1142,7 @@ def _push(repo: Path, remote: str, sha: str) -> bool:
     reason = m.group(1) if m else summary.strip()
     if reason in _RACE:
         return False
-    raise ChangeError(f"the remote {remote} refused the claim: {reason}")
+    raise ChangeError(f"the remote {remote} refused the claim: {reason}" + (_KNOWN_COMMITTER if neutral else ""))
 
 
 def _joined_tip(repo: Path, remote: str, remote_tip: str | None) -> str | None | bool:
@@ -1146,7 +1164,7 @@ def _seed_numbers(repo: Path, remote: str | None, rel: str, prd: model.Prd) -> d
     out) and of the working tree (AC-512.3)."""
     out = dict(tree_numbers(prd))
     if remote is not None:
-        f = _git(repo, "fetch", "--no-tags", "--quiet", remote, f"+refs/heads/*:refs/remotes/{remote}/*", f"^{LEDGER_REF}")
+        f = _git(repo, "fetch", "--no-tags", "--quiet", "--refmap=", remote, f"+refs/heads/*:refs/remotes/{remote}/*", f"^{LEDGER_REF}")
         if f.returncode != 0:
             raise _unreachable(remote, f.stderr)
         prefix = f"refs/remotes/{remote}/"
@@ -1165,15 +1183,20 @@ def _seed_numbers(repo: Path, remote: str | None, rel: str, prd: model.Prd) -> d
     return out
 
 
-def _identity(repo: Path) -> dict:
-    """The environment that makes the repository's git identity the claim commit's author and committer."""
+def _identity(repo: Path) -> tuple[dict, bool]:
+    """The environment that makes the claim commit's author and committer `prd-toolkit <prd-toolkit@invalid>`, or the
+    repository's git identity where PRD_IDS_IDENTITY is `repository` (AC-509.4); and whether it is the neutral one."""
     env = dict(os.environ)
+    if os.environ.get(IDENTITY_SETTING) != "repository":
+        env.update(dict.fromkeys(("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"), NEUTRAL_NAME))
+        env.update(dict.fromkeys(("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"), NEUTRAL_EMAIL))
+        return env, True
     for key, names in (("user.name", ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME")),
                        ("user.email", ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"))):
         value = _git(repo, "config", key).stdout.strip()
         if value:
             env.update(dict.fromkeys(names, value))
-    return env
+    return env, False
 
 
 def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[str], env: dict) -> str:
@@ -1186,20 +1209,18 @@ def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[s
     return _plumb(repo, "commit-tree", tree, *(["-p", tip] if tip else []), "-m", message, env=env)
 
 
-def claim(repo_root: Path, prd: model.Prd, kinds: list[str], title: str | None, today: str) -> list[str]:
+def claim(repo_root: Path, prd: model.Prd, kinds: list[str], today: str) -> list[str]:
     """Claim one ID per kind on the ID ledger, in order (FR-509 to FR-512); the working tree, the index and HEAD are
     left as they were. A refusal is a ChangeError and claims none of the IDs."""
     prd_root = Path(prd.root).resolve()
     if not format_2(prd):
-        raise ChangeError(f"ids claim needs a format-2 PRD; {prd_root.name} is format {prd.frontmatter.get('format') or 1}")
+        raise ChangeError(f"ids claim needs a format-2 PRD; {prd_root.name} is format {prd_format(prd)}")
     keys = _claim_keys(prd, kinds)
     repo = Path(repo_root).resolve()
     rel = prd_root.relative_to(repo).as_posix()
     name = f"{prd_root.name}.ids"
     tree = tree_numbers(prd)
-    branch = _git(prd_root, "branch", "--show-current").stdout.strip() or "-"
-    note = " ".join((title or "").split()) or "-"
-    env = _identity(repo)
+    env, neutral = _identity(repo)
     remote = _claim_remote(repo)
     for _ in range(CLAIM_TRIES):
         if remote is not None:
@@ -1216,10 +1237,10 @@ def claim(repo_root: Path, prd: model.Prd, kinds: list[str], title: str | None, 
         else:
             text = "".join(ln + "\n" for ln in _seed_lines(_seed_numbers(repo, remote, rel, prd), today))
         ids = _numbered(keys, _ledger_numbers(text), tree)
-        text += "".join(f"{i} {today} {branch} {note}\n" for i in ids)
+        text += "".join(f"{i} {today} claim\n" for i in ids)
         commit = _claim_commit(repo, tip, name, text, ids, env)
         if remote is not None:
-            if _push(repo, remote, commit):
+            if _push(repo, remote, commit, neutral):
                 _plumb(repo, "update-ref", f"refs/remotes/{remote}/{LEDGER_BRANCH}", commit)
                 return ids
         elif _git(repo, "update-ref", LEDGER_REF, commit, tip or "").returncode == 0:
