@@ -43,7 +43,7 @@ ORDERS_REL = "docs/prd/orders"
 # testing.md, Subprocess environment and the change paragraph: the variables a run never inherits.
 _DROPPED_ENV = (
     "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE", "PRD_HELP_DIR",
-    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+    "PRD_IDS_IDENTITY", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung script ends the test
 
@@ -849,7 +849,7 @@ def git(repo, *words, data=None):
 
 def race(repo, i):
     tip = git(repo, "rev-parse", "--verify", "refs/heads/prd-ids").strip()
-    line = "FR-0%d 2026-12-01 race -\\n" % (19 + i)
+    line = "FR-0%d 2026-12-01 claim\\n" % (19 + i)
     names = git(repo, "ls-tree", "--name-only", tip).splitlines()
     old = git(repo, "show", tip + ":orders.ids") if "orders.ids" in names else ""
     if old and not old.endswith("\\n"):
@@ -897,12 +897,15 @@ def LW(n: int):
     return step
 
 
-def run_case(c: Case, command: str, cwd: Path | None = None) -> Result:
-    """A run of a case: as Case.run, with an empty stdin, and with LW's folder first on PATH when LW ran."""
+def run_case(c: Case, command: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> Result:
+    """A run of a case: as Case.run, with an empty stdin, and with LW's folder first on PATH when LW ran. `env` is a
+    run mapping's own `env` (testing.md, Subprocess environment), added for that run only."""
     words = shlex.split(substitute(command, c.tmp, quote=True))
     if words and words[0] == "python":
         words = [sys.executable, *words[1:]]
-    env = subprocess_env()
+    run_env = subprocess_env()
+    run_env.update(env or {})
+    env = run_env
     if c.run_path is not None:
         env["PATH"] = str(c.run_path) + os.pathsep + env.get("PATH", "")
     c._note_date()
