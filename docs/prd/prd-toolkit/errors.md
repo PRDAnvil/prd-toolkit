@@ -2641,3 +2641,17 @@ Explanation: What was run: the replay of E-146, the links fix, with its resoluti
 Diagnosis: Reproduced on f44870a0 and again on b830cfae (after the E-185 fix #169). Run 1, with E-146's Resolution line set to `T-433.7 [integration], PRD 30.0.2, fixed in 4b642604`: `prd error replay docs/prd/prd-toolkit E-146` expected `E-146: T-433.7 fails on 4b642604^ and passes on 4b642604`, printed `E-146: T-433.7 fails on 4b642604: prd-toolkit/tests/prd/test_links_git.py` (exit 1; --json: 5ee128e9 exit 1 in 122 s, 4b642604 exit 1 in 4.5 s); the line was put back. Run 2, a probe in a detached worktree at 4b642604 with test_links_git.py and links_support.py from 6e58ffbe: `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/prd/test_links_git.py` printed `1 failed, 4 passed`, the failure `test_timeout_zero_or_below` (T-433.5) with `links_support.KnownFailure: PRD_LINKS_TIMEOUT=0: a stdout line contains timed out after 0 s`; with `-k orphaned_pipes` (T-433.7 alone) it printed `1 passed`. Root cause: the regression T-id was renumbered T-433.6 to T-433.7 after the fix (main took T-433.6; PRD 30.0.2 §14 row "it was 28.0.1 as T-433.6"). The first commit whose test cites T-433.7 is 6e58ffbe, after the merge adc403a3 of main, which holds E-145's fix 152aabb8 and the un-mark 23fc649e of T-433.5; 152aabb8 is not in 4b642604. At 4b642604 the test cites `@prd T-433.5 known-failing E-145`; in 6e58ffbe it cites `@prd T-433.5`. So the proof commit's T-433.5 test runs, un-marked, on code without the E-145 fix. AC-076.1: "the error command shall take as the cited files each file under a test root, in the proof commit's tree, whose text cites the T-id"; the Edge cases: "a later entry's test in a cited file that was already un-marked in the proof commit, because the entry's own test was un-marked only after the later fix, fails on `<sha>` and the proof does not hold → AC-076.3", and for an entry (not a T-id) renumbered after its fix "(E-132) → AC-076.1". No AC or edge case covers a regression T-id renumbered after its fix; under T-433.6 the proof commit was f1ba65e9, where T-433.5 is still tagged known-failing E-145, and the replay passed (b1ed2350).
 Resolution: T-076.22 [integration], PRD 34.0.0, fixed in c79947da
 Recurrence of: -
+
+### E-193 a PRD change that revises a verified or live block passes lint, bump, record and approve with the block left verified or live; only a later trace flags it
+Detected: 2026-12-13, user report (/prd-toolkit:prd-error), from the 35.0.0 change and the build after it
+Classification: unclassified
+Evidence: PRD change 35.0.0 (approval commit 69adf9a0) revised ACs or test cases under nine blocks and left their Status: lines as they were:
+  FR-003, FR-020, FR-033, FR-035, FR-054, FR-144, FR-305, FR-343 at verified; FR-256 at live (since 10.2.0).
+  changing-prds step 2 says: Changed and new requirements go to approved.
+  Lint, bump, record and approve all passed on 35.0.0; approve committed it.
+  The first build after it (change FR-256 FR-509 FR-510 FR-511 FR-512) reached step 7 and its trace printed prd-trace-exit=1:
+  status-current and t-implemented findings for T-343.15, T-343.16, T-144.8, T-020.18 and T-305.4, new T-ids under verified blocks that no test yet cites.
+  PRD change 36.0.0 (approval commit 95edeaab) moved the nine blocks to approved.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
