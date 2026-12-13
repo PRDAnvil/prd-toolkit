@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 35.0.0
+version: 36.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-13
@@ -145,7 +145,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | UJ-01 | An engineer lints a PRD folder and fixes what it reports | live | features/lint-cli.md | 1.0.0 |
 | FR-001 | Lint a PRD folder and print its findings | verified | features/lint-cli.md |  |
 | FR-002 | Name each finding's file from the working directory | live | features/lint-cli.md | 1.0.0 |
-| FR-003 | List the rules | verified | features/lint-cli.md |  |
+| FR-003 | List the rules | approved | features/lint-cli.md |  |
 | FR-004 | Reject a bad command line | verified | features/lint-cli.md |  |
 | FR-005 | Refuse a folder without prd.md | verified | features/lint-cli.md |  |
 | FR-006 | Report an internal error without a traceback | verified | features/lint-cli.md |  |
@@ -162,7 +162,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-017 | Report an Environments Branch that git refuses | verified | features/lint-cli.md |  |
 | FR-018 | Check a runbook Check's matches pattern | verified | features/lint-cli.md |  |
 | NFR-019 | A test run leaves no cached uv environments behind | verified | nfr.md |  |
-| FR-020 | Check the prd.md frontmatter | verified | features/lint-structure.md |  |
+| FR-020 | Check the prd.md frontmatter | approved | features/lint-structure.md |  |
 | FR-021 | Report a PRD language with no table | verified | features/lint-structure.md |  |
 | FR-022 | Require prd.md's fourteen sections in order | verified | features/lint-structure.md |  |
 | FR-023 | Require the mandatory files and account for the optional ones | live | features/lint-structure.md | 6.2.0 |
@@ -176,9 +176,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | verified | features/help.md |  |
+| FR-033 | Print the index | approved | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
 | FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
@@ -199,7 +199,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-051 | Print the record as one JSON document | verified | features/practices.md |  |
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
-| FR-054 | The next source and practice ID | verified | features/practices.md |  |
+| FR-054 | The next source and practice ID | approved | features/practices.md |  |
 | FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
 | FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
@@ -292,7 +292,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-141 | Put a human step at or just before each production environment's first step | live | features/lint-registries.md | 9.4.0 |
 | FR-142 | Run only deploy-gate levels that have a Harness command | live | features/lint-registries.md | 9.4.0 |
 | FR-143 | Check each Drift row's Check | verified | features/lint-registries.md |  |
-| FR-144 | Number errors.md entries from E-001 upward | verified | features/lint-registries.md |  |
+| FR-144 | Number errors.md entries from E-001 upward | approved | features/lint-registries.md |  |
 | FR-145 | Check an entry's Classification and Evidence | verified | features/lint-registries.md |  |
 | FR-146 | Check an entry's Confirmed and Reopened lines | verified | features/lint-registries.md |  |
 | FR-147 | Check Detected and Recurrence of on an entry with Confirmed | live | features/lint-registries.md | 9.4.0 |
@@ -404,7 +404,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
 | FR-255 | The change command's exit codes and usage errors | live | features/change.md | 10.2.0 |
-| FR-256 | The next free requirement, AC and T-id | live | features/change.md | 10.2.0 |
+| FR-256 | The next free requirement, AC and T-id | approved | features/change.md |  |
 | FR-257 | The digest of a PRD folder | live | features/change.md | 10.2.0 |
 | FR-258 | The proposed version bump and its output | live | features/change.md | 10.2.0 |
 | FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
@@ -453,7 +453,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -491,7 +491,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
-| FR-343 | Record a new entry | verified | features/errors.md |  |
+| FR-343 | Record a new entry | approved | features/errors.md |  |
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
 | FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
@@ -759,3 +759,4 @@ None.
 | 33.0.0 | 2026-12-12 | invalid requirement E-185, E-186 and E-187 (error-replay), re-recorded on main 32.0.0 (it was 32.0.0, which main took): the proof commit move passes over commits that change only the PRD folder and not the T-id own test case, so a later test-only rewrite is replayed; a test-root file that cites only other T-ids and that the tree under test lacks is left out of it, so a test of a later round code does not stop a harness that builds every test file; and when a commit before the fix tags the T-id known-failing, its tagged tests run on the commit before the fix and must pass, so a build failure there is never the red test; dry run T-076.15, T-076.19, T-076.20, T-076.21, 0 open questions, 0 dismissed by quote | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, AC-076.1, AC-076.2, AC-076.6, AC-078.8, AC-078.11, T-076.15, T-076.19, T-076.20, T-076.21 |
 | 34.0.0 | 2026-12-12 | spec gap E-192 and invalid requirement E-191 (error-replay): a regression T-id renumbered after its fix keeps its earlier T-id, the one its test was tagged known-failing on the entry under before the fix, when the fix commit holds no test case of the new T-id, so the replay finds the proof commit, the cited files and the marked commit under the earlier T-id, on the proof path before the first commit whose test cases hold the new T-id, and prints the new T-id; and the proof commit move passes over an approval commit that changes, beside the PRD folder, only CLAUDE.md, the PRD folder parent README.md and the generated CI files, so a later test-only rewrite is replayed, while a commit that also re-vendors a pack or changes code still ends the move; dry run T-076.22, T-076.23, T-076.24, 0 open questions, 0 dismissed by quote | FR-076, AC-076.7, AC-076.8, T-076.22, T-076.23, T-076.24 |
 | 35.0.0 | 2026-12-13 | Claim new IDs on the ID ledger for a format-2 PRD: prd change ids claim on the prd-ids branch, its seed, the id-claimed finding, and prd error new and the error-entries and format checks on format 2; dry run T-003.1, T-020.16, T-020.18, T-033.1, T-035.1, T-144.8, T-305.2, T-305.4, T-343.15, T-343.16, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.9, T-509.10, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-511.1, T-511.2, T-511.3, T-511.4, T-511.5, T-512.1, T-512.2, T-512.3, T-512.4, T-513.1, T-513.2, T-513.3, T-513.4, 0 open questions, 1 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-054, FR-056, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-251, FR-252, FR-253, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-508, FR-509, FR-510, FR-511, FR-512, FR-513, AC-020.8, AC-020.9, AC-054.1, AC-054.2, AC-144.1, AC-144.2, AC-144.7, AC-256.1, AC-256.2, AC-256.3, AC-256.4, AC-305.2, AC-305.4, AC-343.1, AC-343.9, AC-343.10, AC-509.1, AC-509.2, AC-509.3, AC-509.4, AC-509.5, AC-509.6, AC-509.7, AC-509.8, AC-510.1, AC-510.2, AC-510.3, AC-510.4, AC-511.1, AC-511.2, AC-511.3, AC-511.4, AC-511.5, AC-512.1, AC-512.2, AC-512.3, AC-513.1, AC-513.2, AC-513.3, T-003.1, T-020.16, T-020.18, T-033.1, T-144.8, T-305.2, T-305.4, T-343.15, T-343.16, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.9, T-509.10, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-511.1, T-511.2, T-511.3, T-511.4, T-511.5, T-512.1, T-512.2, T-512.3, T-512.4, T-513.1, T-513.2, T-513.3, T-513.4 |
+| 36.0.0 | 2026-12-13 | An ID ledger line names no branch, title or person: `<ID> <YYYY-MM-DD> claim`, and a seed line `<ID> <YYYY-MM-DD> seed`; ids claim takes no --title and prd error new passes none; a claim commit is made as `prd-toolkit <prd-toolkit@invalid>` unless PRD_IDS_IDENTITY is repository, and a host refusal names that setting; the claim and the seed fetch by refspecs given on the command line; ids claim and ids next refuse a format they do not read; the nine blocks 35.0.0 revised return to approved; dry run T-305.4, T-343.15, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.10, T-509.11, T-509.12, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-510.9, T-511.1, T-511.3, T-511.4, T-511.5, T-511.6, T-512.1, T-512.2, T-512.3, T-512.4, T-512.5, T-513.3, 0 open questions, 0 dismissed by quote | FR-003, FR-020, FR-033, FR-035, FR-054, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-144, FR-251, FR-252, FR-253, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-510, FR-511, FR-512, FR-513, AC-305.4, AC-343.9, AC-509.4, AC-509.7, AC-510.1, AC-511.3, AC-512.2, AC-512.3, T-305.4, T-343.15, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.10, T-509.11, T-509.12, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-510.9, T-511.1, T-511.3, T-511.4, T-511.5, T-511.6, T-512.1, T-512.2, T-512.3, T-512.4, T-512.5, T-513.3 |

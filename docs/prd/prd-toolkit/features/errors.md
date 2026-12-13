@@ -21,7 +21,7 @@ Words used below.
 ## Requirements
 
 ### FR-343 Record a new entry
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errors.py:98 @51d1cd73
   prd-toolkit/scripts/prd_error.py:89 @51d1cd73
 Flow: 1. read the flags → 2. check the Touches, the title, the source, the URL and the Evidence → 3. number the
@@ -70,14 +70,14 @@ Acceptance (EARS):
   of `new`.
 - AC-343.9 The error command shall give a new entry, on a format-1 PRD, the ID `E-` and the number one above the
   highest entry number in `errors.md` (1 when it holds no entry), written with at least three digits; and, on a
-  format-2 PRD, the ID that `prd change ids claim <prd_dir> E --title <title>` claims (FR-509), the title
-  collapsed, claimed only once every check of AC-343.7 has passed.
+  format-2 PRD, the ID that `prd change ids claim <prd_dir> E` claims (FR-509), with no title or other note,
+  claimed only once every check of AC-343.7 has passed.
 - AC-343.10 If the claim of AC-343.9 refuses, the error command shall refuse with the claim's reason, write nothing
   to `errors.md` and exit 1.
 Errors: -
 Edge cases: on a format-1 PRD the new ID counts from the highest number, not from the number of entries, so a
 ledger that holds E-001 and E-003 gets E-004 → AC-343.9; on a format-2 PRD it comes from the ID ledger, so it may
-skip a number another branch claimed → AC-343.9; a refused claim leaves errors.md as it was → AC-343.10; a heading inside a code fence is no entry → AC-343.1; the source is
+skip a number another branch claimed, and the entry's title stays in errors.md, out of the ID ledger → AC-343.9; a refused claim leaves errors.md as it was → AC-343.10; a heading inside a code fence is no entry → AC-343.1; the source is
 never checked for a code fence, because it never starts a line → AC-343.6; empty lines at the Evidence file's
 start are dropped, so `new` counts the lines the error-entries rule counts (E-123) → AC-343.4; an Evidence file
 that cannot be read is a usage error, not an internal error (E-124) → AC-343.8; one placeholder line is the only

@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -224,7 +224,7 @@ Acceptance (EARS):
   and when each holds; and the names of the seven `brief-*` rules.
 - AC-305.4 The file prd-format.md shall state that a format-2 PRD takes every new ID from
   `prd change ids claim`, and shall name the branch `prd-ids`, the file `<PRD folder name>.ids`, the claim line form
-  `<ID> <YYYY-MM-DD> <branch> <title>` and the seed line form `<ID> <YYYY-MM-DD> seed -`.
+  `<ID> <YYYY-MM-DD> claim` and the seed line form `<ID> <YYYY-MM-DD> seed`.
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
 Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration]  (test-cases/prd-grammar.yaml)

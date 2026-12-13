@@ -76,7 +76,7 @@
 #       first <n> calls whose arguments hold `push` and an argument holding `prd-ids`, or `update-ref` and the argument
 #       `refs/heads/prd-ids`, it first adds one commit with the real git on the tip of the ledger that call would move
 #       (the branch prd-ids of <tmp2>/origin.git for a push; refs/heads/prd-ids of the repository it runs in for
-#       update-ref), whose tree is the tip's with the line `FR-0<19 + i> 2026-12-01 race -` appended to `orders.ids`
+#       update-ref), whose tree is the tip's with the line `FR-0<19 + i> 2026-12-01 claim` appended to `orders.ids`
 #       for its i-th such call (FR-020 for the first); then put <tmp2>/bin first on PATH for the case's runs, and
 #       never for its steps or the test's own git commands
 
@@ -1524,7 +1524,7 @@ T-509.1:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     runs: [python CHANGE ids claim docs/prd/orders FR UJ E, python CHANGE ids claim docs/prd/orders FR --json]
     note: "the repository has no remote, so the claims go to the local prd-ids; the working tree holds FR-001 to FR-007, no UJ and no errors.md entry"
   expect:
@@ -1533,7 +1533,7 @@ T-509.1:
       run_1: {stdout: "FR-008\nUJ-01\nE-001\n"}
       relations:
         - "run_2's stdout is the one JSON line {\"interface\": 1, \"kind\": \"change.ids\", \"claimed\": [\"FR-009\"]}"
-    effects: ["after run_2, the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed -`, `FR-008 <today> feat/ids -`, `UJ-01 <today> feat/ids -`, `E-001 <today> feat/ids -` and `FR-009 <today> feat/ids -`"]
+    effects: ["after run_2, the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `FR-008 <today> claim`, `UJ-01 <today> claim`, `E-001 <today> claim` and `FR-009 <today> claim`"]
     errors: []
     leaks: none
 
@@ -1547,7 +1547,7 @@ T-509.2:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL]
-    ledger: ["FR-007 2026-12-01 seed -", "NFR-010 2026-12-02 other -", "T-005.4 2026-12-02 other -"]
+    ledger: ["FR-007 2026-12-01 seed", "NFR-010 2026-12-02 claim", "T-005.4 2026-12-02 claim"]
     command: python CHANGE ids claim docs/prd/orders FR NFR texts.t_005 texts.ac_005 texts.t_005
     note: "the ID ledger is above the working tree for FR and NFR, which share one sequence (NFR-010), and for the T-ids of block 005 (the tree's highest is T-005.2); the tree's highest AC of block 005 is AC-005.1"
   expect:
@@ -1566,7 +1566,7 @@ T-509.3:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL]
-    ledger: ["FR-003 2026-12-01 seed -", "T-005.1 2026-12-01 seed -"]
+    ledger: ["FR-003 2026-12-01 seed", "T-005.1 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders NFR texts.t_005
     note: "the working tree is above the ID ledger: its highest FR is FR-007 and its highest T of block 005 is T-005.2"
   expect:
@@ -1591,7 +1591,7 @@ T-509.4:
       - "write errors.md as `# Error ledger`, ``, `### E-004 The importer stops`, `Detected: 2026-12-01, a run`, `Classification: unclassified`, `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`"
       - "append to features/import.md the line texts.assumption_a03"
       - "write changes/CS-002.md with the line `# CS-002 Two repositories`"
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders E A CS texts.ac_001 texts.t_005
     note: "the steps leave the edits uncommitted: the working tree is what is counted"
   expect:
@@ -1609,16 +1609,17 @@ T-509.5:
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [G0, GF, "LL, with the ledger commit's tree also holding `billing.ids` with the one line `FR-001 2026-12-01 seed -`"]
-    ledger: ["FR-007 2026-12-01 seed -"]
-    command: "python CHANGE ids claim docs/prd/orders FR NFR --title '  Claim   two ids '"
+    setup: [G0, GF, "LL, with the ledger commit's tree also holding `billing.ids` with the one line `FR-001 2026-12-01 seed`"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR NFR
+    note: "the repository's git identity is Sample <sample@example.com> and PRD_IDS_IDENTITY is unset"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-008\nNFR-009\n"}
     effects:
-      - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed -`, `FR-008 <today> feat/ids Claim two ids` and `NFR-009 <today> feat/ids Claim two ids`"
-      - "the lines of prd-ids:billing.ids in <tmp> are exactly `FR-001 2026-12-01 seed -`, and `git ls-tree --name-only prd-ids` prints `billing.ids` and `orders.ids` and nothing else"
+      - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `FR-008 <today> claim` and `NFR-009 <today> claim`"
+      - "the lines of prd-ids:billing.ids in <tmp> are exactly `FR-001 2026-12-01 seed`, and `git ls-tree --name-only prd-ids` prints `billing.ids` and `orders.ids` and nothing else"
       - "`git log -1 --format=%P prd-ids` prints <LL> and a newline, and `git log -1 --format=%B prd-ids` prints `ids: claim FR-008, NFR-009 [skip ci]` as its first line"
-      - "`git log -1 --format='%an <%ae>|%cn <%ce>' prd-ids` prints `Sample <sample@example.com>|Sample <sample@example.com>`"
+      - "`git log -1 --format='%an <%ae>|%cn <%ce>' prd-ids` prints `prd-toolkit <prd-toolkit@invalid>|prd-toolkit <prd-toolkit@invalid>`"
     errors: []
     leaks: none
 
@@ -1632,15 +1633,14 @@ T-509.6:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, "in <tmp>: git switch -q --detach"]
-    ledger: ["FR-007 2026-12-01 seed -"]
-    runs: [python CHANGE ids claim docs/prd/orders FR, "python CHANGE ids claim docs/prd/orders FR --title '   '"]
-    note: "a detached HEAD has no branch, and a title of white space only is no title"
+    ledger: ["FR-007 2026-12-01 seed"]
+    runs: [python CHANGE ids claim docs/prd/orders FR, "python CHANGE ids claim docs/prd/orders FR --title 'A note'"]
+    note: "a detached HEAD has no branch, and the line names none either way; ids claim takes no --title"
   expect:
     output:
-      each_run: {exit: 0, stderr: ""}
-      run_1: {stdout: "FR-008\n"}
-      run_2: {stdout: "FR-009\n"}
-    effects: ["after run_2, the last two lines of prd-ids:orders.ids in <tmp> are `FR-008 <today> - -` and `FR-009 <today> - -`"]
+      run_1: {exit: 0, stdout: "FR-008\n", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_change.py"}
+    effects: ["after run_2, the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed` and `FR-008 <today> claim`"]
     errors: []
     leaks: none
 
@@ -1654,7 +1654,7 @@ T-509.7:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, "write <tmp>/notes.txt with the line `n`; in <tmp>: git add notes.txt, leaving it staged and not committed"]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the test takes `git status --porcelain`, `git rev-parse HEAD` and `git symbolic-ref HEAD` in <tmp> before the run"
   expect:
@@ -1675,7 +1675,7 @@ T-509.8:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     runs: [python CHANGE ids claim docs/prd/orders FR Q, python CHANGE ids claim docs/prd/orders FR texts.ac_099, python CHANGE ids claim docs/prd/orders texts.t_099 FR]
     note: "the refused kind comes after a valid one, or before it, and nothing is claimed either way"
   expect:
@@ -1716,7 +1716,7 @@ T-509.10:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     runs: [python CHANGE ids next docs/prd/orders FR, python CHANGE ids next docs/prd/orders UJ --json]
   expect:
     output:
@@ -1724,7 +1724,54 @@ T-509.10:
       run_1: {stdout: "FR-008\n"}
       relations:
         - "run_2's stdout is the one JSON line {\"interface\": 1, \"kind\": \"change.ids\", \"next\": \"UJ-01\"}"
-    effects: ["after run_2, the last two lines of prd-ids:orders.ids in <tmp> are `FR-008 <today> feat/ids -` and `UJ-01 <today> feat/ids -`"]
+    effects: ["after run_2, the last two lines of prd-ids:orders.ids in <tmp> are `FR-008 <today> claim` and `UJ-01 <today> claim`"]
+    errors: []
+    leaks: none
+
+T-509.11:
+  ac: AC-509.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LL]
+    ledger: ["FR-007 2026-12-01 seed"]
+    runs:
+      - {env: {PRD_IDS_IDENTITY: repository}, command: python CHANGE ids claim docs/prd/orders FR}
+      - {env: {PRD_IDS_IDENTITY: Repository}, command: python CHANGE ids claim docs/prd/orders FR}
+    note: "the repository's git identity is Sample <sample@example.com>; only the exact value repository asks for it"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {stdout: "FR-008\n"}
+      run_2: {stdout: "FR-009\n"}
+    effects:
+      - "after run_1, `git log -1 --format='%an <%ae>|%cn <%ce>' prd-ids` in <tmp> prints `Sample <sample@example.com>|Sample <sample@example.com>`"
+      - "after run_2, the same command prints `prd-toolkit <prd-toolkit@invalid>|prd-toolkit <prd-toolkit@invalid>`, and the last two lines of prd-ids:orders.ids in <tmp> are `FR-008 <today> claim` and `FR-009 <today> claim`"
+    errors: []
+    leaks: none
+
+T-509.12:
+  ac: AC-509.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, "in prd.md, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 3`; then GC"]
+    runs: [python CHANGE ids claim docs/prd/orders FR, python CHANGE ids next docs/prd/orders FR]
+    note: "format 3 is newer than this toolkit reads"
+  expect:
+    output:
+      each_run: {exit: 1, stdout: ""}
+      run_1: {stderr: "refused: ids claim needs a format-2 PRD; orders is format 3\n"}
+      run_2: {stderr: "refused: ids next reads formats 1 and 2; orders is format 3\n"}
+    effects: ["no file changes", "after run_2, `git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
     errors: []
     leaks: none
 
@@ -1738,13 +1785,13 @@ T-510.1:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LO, LR]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "branch.main.remote is not set, so the claim goes to origin"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-008\n"}
     effects:
-      - "the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed -` and `FR-008 <today> feat/ids -`, and the parent of its prd-ids is <LR>"
+      - "the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed` and `FR-008 <today> claim`, and the parent of its prd-ids is <LR>"
       - "`git rev-parse refs/remotes/origin/prd-ids` in <tmp> prints what `git rev-parse prd-ids` prints in <tmp2>/origin.git"
       - "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"
     errors: []
@@ -1760,13 +1807,13 @@ T-510.2:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LO, LU]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the repository has origin and upstream, and branch.main.remote names upstream"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-008\n"}
     effects:
-      - "the last line of prd-ids:orders.ids in <tmp2>/up.git is `FR-008 <today> feat/ids -`"
+      - "the last line of prd-ids:orders.ids in <tmp2>/up.git is `FR-008 <today> claim`"
       - "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp2>/origin.git exits 1"
       - "`git rev-parse refs/remotes/upstream/prd-ids` in <tmp> prints what `git rev-parse prd-ids` prints in <tmp2>/up.git"
     errors: []
@@ -1782,13 +1829,13 @@ T-510.3:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LO, LR, LW]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     races: 1
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the shim moves origin's prd-ids just before the first push, so that push loses the race; the second wins"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-021\n"}
-    effects: ["the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed -`, `FR-020 2026-12-01 race -` and `FR-021 <today> feat/ids -`"]
+    effects: ["the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed`, `FR-020 2026-12-01 claim` and `FR-021 <today> claim`"]
     errors: []
     leaks: none
 
@@ -1802,7 +1849,7 @@ T-510.4:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, "in <tmp>: git worktree add -q -b wt <tmp2>/wt"]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     runs:
       - python CHANGE ids claim docs/prd/orders FR
       - {command: python CHANGE ids claim docs/prd/orders FR, cwd: <tmp2>/wt}
@@ -1812,7 +1859,7 @@ T-510.4:
       each_run: {exit: 0, stderr: ""}
       run_1: {stdout: "FR-008\n"}
       run_2: {stdout: "FR-009\n"}
-    effects: ["after run_2, the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed -`, `FR-008 <today> feat/ids -` and `FR-009 <today> wt -`"]
+    effects: ["after run_2, the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `FR-008 <today> claim` and `FR-009 <today> claim`"]
     errors: []
     leaks: none
 
@@ -1826,13 +1873,13 @@ T-510.5:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, LW]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     races: 1
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the shim moves the local prd-ids just before the first update-ref, so that try loses the race"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-021\n"}
-    effects: ["the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed -`, `FR-020 2026-12-01 race -` and `FR-021 <today> feat/ids -`"]
+    effects: ["the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `FR-020 2026-12-01 claim` and `FR-021 <today> claim`"]
     errors: []
     leaks: none
 
@@ -1846,13 +1893,13 @@ T-510.6:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, LO]
-    ledger: ["FR-007 2026-12-01 seed -", "FR-008 2026-12-02 feat/ids -"]
+    ledger: ["FR-007 2026-12-01 seed", "FR-008 2026-12-02 claim"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the claims were made before the remote was added; origin has no prd-ids yet"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-009\n"}
     effects:
-      - "the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed -`, `FR-008 2026-12-02 feat/ids -` and `FR-009 <today> feat/ids -`"
+      - "the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed`, `FR-008 2026-12-02 claim` and `FR-009 <today> claim`"
       - "`git merge-base --is-ancestor <LL> prd-ids` in <tmp2>/origin.git exits 0, and `git rev-parse prd-ids` in <tmp> prints <LL>"
     errors: []
     leaks: none
@@ -1871,8 +1918,8 @@ T-510.7:
       - GF
       - LL
       - LO
-      - "in <tmp>: git push -q <tmp2>/origin.git <LL>:refs/heads/prd-ids; then move the local prd-ids to a commit on <LL> whose tree is <LL>'s with the line `FR-008 2026-12-02 local -` appended to `orders.ids`, made as a ledger commit is but with the parent <LL> and the message `local`; its SHA is <L2>"
-    ledger: ["FR-007 2026-12-01 seed -"]
+      - "in <tmp>: git push -q <tmp2>/origin.git <LL>:refs/heads/prd-ids; then move the local prd-ids to a commit on <LL> whose tree is <LL>'s with the line `FR-008 2026-12-02 claim` appended to `orders.ids`, made as a ledger commit is but with the parent <LL> and the message `local`; its SHA is <L2>"
+    ledger: ["FR-007 2026-12-01 seed"]
     runs: [python CHANGE ids claim docs/prd/orders FR, python CHANGE ids claim docs/prd/orders FR]
     note: "before run_1 the local prd-ids is ahead of origin's, so it is pushed first; before run_2 origin's is ahead of the local one, which is left out"
   expect:
@@ -1881,7 +1928,7 @@ T-510.7:
       run_1: {stdout: "FR-009\n"}
       run_2: {stdout: "FR-010\n"}
     effects:
-      - "after run_2, the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed -`, `FR-008 2026-12-02 local -`, `FR-009 <today> feat/ids -` and `FR-010 <today> feat/ids -`"
+      - "after run_2, the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed`, `FR-008 2026-12-02 claim`, `FR-009 <today> claim` and `FR-010 <today> claim`"
       - "after run_2, `git rev-parse prd-ids` in <tmp> prints <L2>"
     errors: []
     leaks: none
@@ -1896,7 +1943,7 @@ T-510.8:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, LO, LR]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the local and the remote ledger commits are two roots with no common history"
   expect:
@@ -1905,6 +1952,27 @@ T-510.8:
       stdout: ""
       relations: ["stderr is the one line `refused: the local prd-ids <first 7 of LL> and origin/prd-ids <first 7 of LR> are unrelated ledgers; join them by hand` and a newline"]
     effects: ["`git rev-parse prd-ids` prints <LL> in <tmp> and <LR> in <tmp2>/origin.git; <tmp> is unchanged"]
+    errors: []
+    leaks: none
+
+T-510.9:
+  ac: AC-510.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LO, LR, "in <tmp>: git config remote.origin.fetch +refs/heads/main:refs/remotes/origin/main"]
+    ledger: ["FR-007 2026-12-01 seed", "FR-020 2026-12-02 claim"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "origin's configured fetch refspec names main alone, as a single-branch clone's does; only origin's ID ledger holds FR-020"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-021\n"}
+    effects:
+      - "the last line of prd-ids:orders.ids in <tmp2>/origin.git is `FR-021 <today> claim`"
+      - "`git config --get-all remote.origin.fetch` in <tmp> prints the one line `+refs/heads/main:refs/remotes/origin/main`"
     errors: []
     leaks: none
 
@@ -1918,7 +1986,7 @@ T-511.1:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, "in <tmp>: git remote add backup <tmp2>/backup.git"]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the repository has a remote, but neither branch.main.remote nor a remote named origin"
   expect:
@@ -1958,11 +2026,11 @@ T-511.3:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LO, LR, LH]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the remote's pre-receive hook refuses every push, as a protected branch would"
   expect:
-    output: {exit: 1, stdout: "", stderr: "refused: the remote origin refused the claim: pre-receive hook declined\n"}
+    output: {exit: 1, stdout: "", stderr: "refused: the remote origin refused the claim: pre-receive hook declined; if the host requires a known committer, set PRD_IDS_IDENTITY=repository\n"}
     effects: ["`git rev-parse prd-ids` in <tmp2>/origin.git prints <LR>"]
     errors: []
     leaks: none
@@ -1977,13 +2045,13 @@ T-511.4:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LO, LR, LW]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     races: 5
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the shim moves origin's prd-ids before each of five pushes, so all five lose"
   expect:
     output: {exit: 1, stdout: "", stderr: "refused: 5 claims in a row lost the race to another claim; retry\n"}
-    effects: ["the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed -` and `FR-020 2026-12-01 race -` to `FR-024 2026-12-01 race -`, in that order, with no line that names `feat/ids`"]
+    effects: ["the lines of prd-ids:orders.ids in <tmp2>/origin.git are exactly `FR-007 2026-12-01 seed` and `FR-020 2026-12-01 claim` to `FR-024 2026-12-01 claim`, in that order, and no line for FR-025"]
     errors: []
     leaks: none
 
@@ -1997,7 +2065,7 @@ T-511.5:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, LL, LX]
-    ledger: ["FR-007 2026-12-01 seed -"]
+    ledger: ["FR-007 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the remote is unreachable and a local ID ledger exists; the claim must not fall back to it"
   expect:
@@ -2005,6 +2073,27 @@ T-511.5:
     effects:
       - "<tmp> is unchanged, and `git rev-parse prd-ids` in <tmp> prints <LL>"
       - "`git show-ref --verify --quiet refs/remotes/origin/prd-ids` in <tmp> exits 1"
+    errors: []
+    leaks: none
+
+T-511.6:
+  ac: AC-511.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LO, LR, LH]
+    ledger: ["FR-007 2026-12-01 seed"]
+    runs:
+      - {env: {PRD_IDS_IDENTITY: repository}, command: python CHANGE ids claim docs/prd/orders FR}
+    note: "the commit carried the repository's identity, so the refusal names no setting"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: the remote origin refused the claim: pre-receive hook declined\n"}
+    effects: ["`git rev-parse prd-ids` in <tmp2>/origin.git prints <LR>"]
     errors: []
     leaks: none
 
@@ -2024,7 +2113,7 @@ T-512.1:
     output: {exit: 0, stderr: "", stdout: "FR-008\n"}
     effects:
       - "`git rev-list --count prd-ids` in <tmp> prints `1`, and `git ls-tree --name-only prd-ids` prints `orders.ids` and nothing else"
-      - "the first line of prd-ids:orders.ids in <tmp> is `FR-007 <today> seed -` and its last line `FR-008 <today> feat/ids -`"
+      - "the first line of prd-ids:orders.ids in <tmp> is `FR-007 <today> seed` and its last line `FR-008 <today> claim`"
     errors: []
     leaks: none
 
@@ -2042,7 +2131,7 @@ T-512.2:
     note: "the base folder holds FR-001 to FR-007 with one AC each, the T-ids T-001.1 to T-004.1, T-005.1, T-005.2, T-006.1 and T-007.1, and no UJ, E, S, P, A or CS"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-008\n"}
-    effects: ["the lines of prd-ids:orders.ids in <tmp> are exactly, in this order: `FR-007 <today> seed -`; `AC-001.1 <today> seed -` to `AC-007.1 <today> seed -`, block by block; `T-001.1 <today> seed -`, `T-002.1 <today> seed -`, `T-003.1 <today> seed -`, `T-004.1 <today> seed -`, `T-005.2 <today> seed -`, `T-006.1 <today> seed -` and `T-007.1 <today> seed -`; and `FR-008 <today> feat/ids -`"]
+    effects: ["the lines of prd-ids:orders.ids in <tmp> are exactly, in this order: `FR-007 <today> seed`; `AC-001.1 <today> seed` to `AC-007.1 <today> seed`, block by block; `T-001.1 <today> seed`, `T-002.1 <today> seed`, `T-003.1 <today> seed`, `T-004.1 <today> seed`, `T-005.2 <today> seed`, `T-006.1 <today> seed` and `T-007.1 <today> seed`; and `FR-008 <today> claim`"]
     errors: []
     leaks: none
 
@@ -2065,7 +2154,7 @@ T-512.3:
     note: "FR-008 exists only on origin's branch other, which <tmp> has never fetched"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-009\n"}
-    effects: ["the first line of prd-ids:orders.ids in <tmp2>/origin.git is `FR-008 <today> seed -`, it holds the line `AC-008.1 <today> seed -`, and its last line is `FR-009 <today> feat/ids -`"]
+    effects: ["the first line of prd-ids:orders.ids in <tmp2>/origin.git is `FR-008 <today> seed`, it holds the line `AC-008.1 <today> seed`, and its last line is `FR-009 <today> claim`"]
     errors: []
     leaks: none
 
@@ -2079,13 +2168,39 @@ T-512.4:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [G0, GF, "LL, with the ledger commit's tree holding only `billing.ids`, which holds the lines of <L>"]
-    ledger: ["FR-001 2026-12-01 seed -"]
+    ledger: ["FR-001 2026-12-01 seed"]
     command: python CHANGE ids claim docs/prd/orders FR
     note: "the ID ledger exists but holds no file for the orders folder"
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-008\n"}
     effects:
-      - "the parent of prd-ids in <tmp> is <LL>, and the lines of prd-ids:billing.ids are exactly `FR-001 2026-12-01 seed -`"
-      - "the first line of prd-ids:orders.ids in <tmp> is `FR-007 <today> seed -` and its last line `FR-008 <today> feat/ids -`"
+      - "the parent of prd-ids in <tmp> is <LL>, and the lines of prd-ids:billing.ids are exactly `FR-001 2026-12-01 seed`"
+      - "the first line of prd-ids:orders.ids in <tmp> is `FR-007 <today> seed` and its last line `FR-008 <today> claim`"
+    errors: []
+    leaks: none
+
+T-512.5:
+  ac: AC-512.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - LO
+      - LC
+      - "in <tmp2>/other: git switch -q -c other origin/main; append to docs/prd/orders/features/import.md the lines ``, `### FR-008 Refuse an empty file`, `Status: approved`, `Acceptance (EARS):` and `- AC-008.1 If the import file is empty, the importer shall exit 2.`; git commit -q -am other; git push -q origin other"
+      - "in <tmp>: git config remote.origin.fetch +refs/heads/main:refs/remotes/origin/main"
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "FR-008 exists only on origin's branch other, and <tmp>'s configured fetch refspec names main alone"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-009\n"}
+    effects:
+      - "the first line of prd-ids:orders.ids in <tmp2>/origin.git is `FR-008 <today> seed`, and its last line is `FR-009 <today> claim`"
+      - "`git config --get-all remote.origin.fetch` in <tmp> prints the one line `+refs/heads/main:refs/remotes/origin/main`"
     errors: []
     leaks: none

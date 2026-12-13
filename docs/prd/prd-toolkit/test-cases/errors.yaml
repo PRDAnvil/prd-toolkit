@@ -86,7 +86,7 @@
 #         FR-509); then commit `base` and run `git switch -q -c fix/one`
 #     XI  make the local branch prd-ids point at a commit made in <tmp> with git hash-object -w, git mktree and
 #         git commit-tree, with no parent and the message `seed`, whose tree holds only `orders.ids` with the one
-#         line `E-004 2026-12-01 seed -`; it writes no file of <tmp> and changes neither the index nor HEAD; then
+#         line `E-004 2026-12-01 seed`; it writes no file of <tmp> and changes neither the index nor HEAD; then
 #         take what `git rev-parse prd-ids` prints as <XI>
 #     XR  run `git remote add origin <tmp>/missing.git`, a folder that does not exist
 #   <start7> is the first 7 hex digits of what `git rev-parse start` prints in <tmp>. <HEAD7> and <HEAD8> are the
@@ -483,7 +483,7 @@ T-343.15:
       run_2: {exit: 0, stdout: "E-005\n", stderr: ""}
     effects:
     - "after run_2, the lines of errors.md (str.splitlines()) are exactly `# Error ledger`, an empty line and NEW_ENTRY(5, A report line is missing)"
-    - "after run_2, `git show prd-ids:orders.ids` in <tmp> prints exactly the two lines `E-004 2026-12-01 seed -` and `E-005 <today> fix/one A report line is missing`, and `git rev-parse prd-ids^` prints <XI>"
+    - "after run_2, `git show prd-ids:orders.ids` in <tmp> prints exactly the two lines `E-004 2026-12-01 seed` and `E-005 <today> claim`, and `git rev-parse prd-ids^` prints <XI>"
     errors: []
     leaks: none
 

@@ -526,7 +526,7 @@ T-305.4:
   input: {read: REF(prd-format.md)}
   expect:
     output:
-      holds_flat: ['prd change ids claim', '`prd-ids`', '`<PRD folder name>.ids`', '`<ID> <YYYY-MM-DD> <branch> <title>`', '`<ID> <YYYY-MM-DD> seed -`']
+      holds_flat: ['prd change ids claim', '`prd-ids`', '`<PRD folder name>.ids`', '`<ID> <YYYY-MM-DD> claim`', '`<ID> <YYYY-MM-DD> seed`']
     effects: []
     errors: []
     leaks: none
