@@ -204,7 +204,7 @@ T-003.1:
           "brief-question error", "brief-sections error", "change-sets error",
           "classified-fixtures error", "contracts-valid error", "deny-tested error", "drift-rows error",
           "error-codes error", "error-entries error", "fr-has-ac error", "frontmatter error",
-          "glossary-synonym error", "id-format error", "id-removed-reused error", "id-unique error",
+          "glossary-synonym error", "id-claimed warn", "id-format error", "id-removed-reused error", "id-unique error",
           "index-consistent error", "judged-case error", "language-table error", "links-format error",
           "markers-open error", "nfr-bound error", "open-questions-empty error", "pack-resolves error",
           "placeholder error", "platform-word warn", "practices error", "production-gate error", "registries error",

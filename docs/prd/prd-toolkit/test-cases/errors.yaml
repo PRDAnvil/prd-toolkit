@@ -82,6 +82,13 @@
 #         and `Refs: E-001`
 #     XN  run `python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'`; then
 #         commit `docs(prd): record the new entry`
+#     XF  prd.md: the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2` (a format-2 PRD,
+#         FR-509); then commit `base` and run `git switch -q -c fix/one`
+#     XI  make the local branch prd-ids point at a commit made in <tmp> with git hash-object -w, git mktree and
+#         git commit-tree, with no parent and the message `seed`, whose tree holds only `orders.ids` with the one
+#         line `E-004 2026-12-01 seed -`; it writes no file of <tmp> and changes neither the index nor HEAD; then
+#         take what `git rev-parse prd-ids` prints as <XI>
+#     XR  run `git remote add origin <tmp>/missing.git`, a folder that does not exist
 #   <start7> is the first 7 hex digits of what `git rev-parse start` prints in <tmp>. <HEAD7> and <HEAD8> are the
 #   first 7 and 8 hex digits of what `git rev-parse HEAD` prints after the case's last step. <code8> is the first
 #   8 hex digits of what `git rev-parse code` prints.
@@ -451,6 +458,60 @@ T-343.14:
         stderr: "prd_error: --evidence-file <tmp>/missing.txt: cannot be read\n"
     effects:
     - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-343.15:
+  ac: AC-343.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [X0, XF, XI]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches FR-099"
+    - "python ERROR new docs/prd/orders --title '  A report   line is missing ' --source 'a reader'"
+    note: "a format-2 PRD with no remote: the entry's number comes from the local ID ledger, whose highest E is E-004, though errors.md holds no entry; run_1 fails a check of AC-343.7, so it claims nothing"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: Touches: FR-099 is not defined in the PRD\n"}
+      run_2: {exit: 0, stdout: "E-005\n", stderr: ""}
+    effects:
+    - "after run_2, the lines of errors.md (str.splitlines()) are exactly `# Error ledger`, an empty line and NEW_ENTRY(5, A report line is missing)"
+    - "after run_2, `git show prd-ids:orders.ids` in <tmp> prints exactly the two lines `E-004 2026-12-01 seed -` and `E-005 <today> fix/one A report line is missing`, and `git rev-parse prd-ids^` prints <XI>"
+    errors: []
+    leaks: none
+
+T-343.16:
+  ac: AC-343.10
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [X0, XF, XR]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+    note: "a format-2 PRD whose remote cannot be reached: the claim refuses, and new passes its reason on"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot reach the remote origin: "
+        relations: ["the stderr line ends `; retry when it is reachable`"]
+    effects:
+    - "after run_1, errors.md is unchanged"
+    - "after run_1, `git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"
     errors: []
     leaks: none
 

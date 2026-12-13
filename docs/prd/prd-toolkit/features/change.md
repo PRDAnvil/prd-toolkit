@@ -4,8 +4,9 @@
 
 The change bookkeeping of a PRD, `prd_change.py` (`prd change` through the launcher): the next free IDs, the
 folder digest a review verdict carries, the proposed version bump, the record of a change in §14 and §11, a
-pack version move, and the approval commit. `ids next S|P` and the unknown-kind refusal are FR-054
-(practices), and `pack --lift` is FR-060 (pack-authoring).
+pack version move, and the approval commit; and, for a format-2 PRD, the IDs claimed on the ID ledger (FR-509 to
+FR-512). `ids next S|P` and the unknown-kind refusal are FR-054 (practices), and `pack --lift` is FR-060
+(pack-authoring).
 
 ### FR-255 The change command's exit codes and usage errors
 Status: live (since 10.2.0)
@@ -35,17 +36,17 @@ Traces: cli:prd_change
 Status: live (since 10.2.0)
 Source: prd-toolkit/scripts/prdlint/change.py:48 @169036a
 Acceptance (EARS):
-- AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run, the change command shall print
+- AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run on a format-1 PRD, the change command shall print
   one stdout line, the kind asked, `-`, and one more than the highest number of any FR or NFR found in
   the requirement blocks (removed ones included), the §11 index rows and the `FR-` and `NFR-` IDs of
   the §14 changelog's IDs cells, written with at least three digits, and exit 0.
-- AC-256.2 When `prd change ids next <prd_dir> UJ` is run, the change command shall print `UJ-` and one
+- AC-256.2 When `prd change ids next <prd_dir> UJ` is run on a format-1 PRD, the change command shall print `UJ-` and one
   more than the highest UJ number found in the blocks, the §11 rows and the changelog's IDs cells,
   written with at least two digits, `UJ-01` when none is found, and exit 0.
-- AC-256.3 When `prd change ids next <prd_dir> AC-<nnn>` is run, the change command shall print `AC-`,
+- AC-256.3 When `prd change ids next <prd_dir> AC-<nnn>` is run on a format-1 PRD, the change command shall print `AC-`,
   `<nnn>` written with three digits, `.` and one more than the highest AC number of the FR or NFR block
   numbered `<nnn>`, its removed ACs included, and exit 0.
-- AC-256.4 When `prd change ids next <prd_dir> T-<nnn>` is run, the change command shall print `T-`,
+- AC-256.4 When `prd change ids next <prd_dir> T-<nnn>` is run on a format-1 PRD, the change command shall print `T-`,
   `<nnn>` written with three digits, `.` and one more than the highest second number among the T-ids of
   requirement `<nnn>` that its block's `Tests:` line, the keys of every test-cases file and the
   changelog's IDs cells name, and exit 0.
@@ -55,7 +56,7 @@ Acceptance (EARS):
 - AC-256.6 When `ids next` is run with `--json`, the change command shall print instead the one line
   `{"interface": 1, "kind": "change.ids", "next": <the ID>}`.
 Errors: -
-Edge cases: FR and NFR share one sequence → AC-256.1; an ID that survives only in §14 counts → AC-256.1, AC-256.2, AC-256.4; it reads and never writes → AC-256.1
+Edge cases: FR and NFR share one sequence → AC-256.1; an ID that survives only in §14 counts → AC-256.1, AC-256.2, AC-256.4; on a format-1 PRD it reads and never writes → AC-256.1; on a format-2 PRD it claims the ID instead (AC-509.8)
 Tests: T-256.1 [integration], T-256.2 [integration], T-256.3 [integration], T-256.4 [integration], T-256.5 [integration], T-256.6 [integration], T-256.7 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
@@ -312,3 +313,133 @@ Errors: -
 Edge cases: the commit runs the repository's hooks; it never passes `--no-verify` → AC-263.5; the gate inbox's approve runs this same command → AC-263.1; approve never creates a CI file the repository does not have → AC-263.6; a rewritten CI file is what the merge gate's `hooks check --ci` compares (AC-068.5), so the approval commit leaves it current → AC-263.6
 Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-263.4 [integration], T-263.5 [integration], T-263.6 [integration], T-263.7 [integration], T-263.8 [integration], T-263.9 [integration], T-263.10 [integration], T-263.11 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
+
+### FR-509 Claim IDs on the ID ledger
+Status: approved
+Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
+      working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
+Acceptance (EARS):
+- AC-509.1 When `prd change ids claim <prd_dir> <kind> [<kind> …]` is run on a format-2 PRD, the change command
+  shall claim one ID for each `<kind>`, in the order given, `<kind>` being `FR`, `NFR`, `UJ`, `S`, `P`, `A`, `CS`,
+  `E`, `AC-<nnn>` or `T-<nnn>`; print each claimed ID on its own stdout line in that order; and exit 0; with
+  `--json`, the one line `{"interface": 1, "kind": "change.ids", "claimed": [<the IDs, in that order>]}`.
+- AC-509.2 The change command shall give a claimed ID the number one above the higher of the highest number of its
+  sequence that a line of the ID ledger names and the highest number of that sequence AC-509.3 finds in the working
+  tree, each kind of AC-509.1 being one sequence except FR and NFR, which share one, and the AC numbers and the T
+  numbers of each block `<nnn>` being a sequence of their own; a kind given more than once in one run takes
+  consecutive numbers. It shall write FR, NFR, E and CS IDs with at least three digits, UJ, S, P and A IDs with at
+  least two, and `AC-<nnn>.<n>` and `T-<nnn>.<n>` with `<nnn>` in three digits.
+- AC-509.3 The change command shall find the working tree's highest number of a sequence as follows: FR, NFR, UJ,
+  `AC-<nnn>` and `T-<nnn>` as `ids next` counts them (AC-256.1 to AC-256.4), S and P as AC-054.1 and AC-054.2 count
+  them, E from the `### E-nnn` entry headings of `errors.md`, A from the `A-nn` IDs of §12's rows and of the
+  `[ASSUMPTION A-nn:` markers in the PRD folder's files, and CS from the files `changes/CS-nnn.md`; and 0 for a sequence it finds no number of.
+- AC-509.4 The change command shall add the claimed IDs to the ID ledger as one commit whose parent is the ID ledger's
+  tip, whose message is `ids: claim <the IDs joined by ", "> [skip ci]`, whose author and committer are the
+  repository's git identity (`user.name`, `user.email`), and whose tree is the tip's tree with one line appended to
+  `<PRD folder name>.ids` per claimed ID, in claim order: `<ID> <YYYY-MM-DD> <branch> <title>`, the date today's local
+  date, `<branch>` what `git branch --show-current` prints or `-` when it prints nothing, and `<title>` the
+  `--title` value with its runs of white space collapsed to one space and stripped, or `-` when that is empty or
+  `--title` is not given; every other file of the tree staying as it was.
+- AC-509.5 The change command shall make a claim without writing any file of the working tree, without changing
+  the index, and without moving `HEAD`.
+- AC-509.6 If a `<kind>` is none of AC-509.1's, the change command shall refuse with
+  `unknown kind <kind>; use FR, NFR, UJ, S, P, A, CS, E, AC-<nnn> or T-<nnn>`, and if a `<kind>` is `AC-<nnn>` or
+  `T-<nnn>` and the working tree holds no FR or NFR block numbered `<nnn>`, with
+  `no block FR-<nnn> or NFR-<nnn>`; it shall check every `<kind>` before it claims any, so that a refusal claims
+  none of them.
+- AC-509.7 If `ids claim` is run on a format-1 PRD, the change command shall refuse with
+  `ids claim needs a format-2 PRD; <PRD folder name> is format 1` and claim nothing.
+- AC-509.8 When `prd change ids next <prd_dir> <kind>` is run on a format-2 PRD, the change command shall claim the
+  ID as `ids claim <prd_dir> <kind>` does, print it on stdout as AC-256.1 to AC-256.4 and AC-054.1 and AC-054.2 print
+  an ID (with `--json`, as AC-256.6 says), print the one stderr line
+  `prd_change: on a format-2 PRD ids next claims the ID; use ids claim`, and exit 0.
+Errors: -
+Edge cases: a number used only by a line of the ID ledger, never written into the PRD, is not used again, so an
+abandoned claim leaves a gap → AC-509.2; the ID ledger names IDs for several PRD folders of one repository, one
+file each, and a claim touches only its own → AC-509.4; `--title` is a note for people and nothing reads it →
+AC-509.4; a detached `HEAD` writes `-` as the branch → AC-509.4; where the ID ledger is and how the commit reaches it
+are FR-510's, and its refusals FR-511's; an ID ledger with no file for this PRD is seeded first (FR-512)
+Tests: T-509.1 [integration], T-509.2 [integration], T-509.3 [integration], T-509.4 [integration], T-509.5 [integration], T-509.6 [integration], T-509.7 [integration], T-509.8 [integration], T-509.9 [integration], T-509.10 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512
+
+### FR-510 Publish a claim on the remote's ledger or the local one
+Status: approved
+Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
+      → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
+      moved → 6. on a lost race, read the tip again and number again, up to five times
+Acceptance (EARS):
+- AC-510.1 Where the repository has a remote, the change command shall claim on the remote that
+  `git config branch.main.remote` names or, when that names none, on the remote `origin`: it shall fetch that
+  remote's branch `prd-ids`, make the claim's commit (AC-509.4) on the fetched tip, push the commit to that remote's
+  `refs/heads/prd-ids` without force, and, once the push succeeds, set `refs/remotes/<remote>/prd-ids` to it,
+  leaving the local branch `prd-ids` as it was.
+- AC-510.2 If the remote rejects a push of AC-510.1 because its `prd-ids` moved after the fetch (git reports the
+  ref rejected as `non-fast-forward` or `fetch first`), the change command shall fetch again, number the IDs again
+  from the new tip, make the commit again and push it again, up to five pushes in one run.
+- AC-510.3 Where the repository has no remote, the change command shall claim on the local branch `prd-ids`: it
+  shall make the claim's commit on the branch's tip and move the branch to it only while it still points at that
+  tip (`git update-ref refs/heads/prd-ids <new> <old>`), and when it no longer does, read the new tip, number the
+  IDs again and try again, up to five tries in one run, so that claims made from two worktrees of one repository
+  never take one number twice.
+- AC-510.4 Where the repository has a remote and the local branch `prd-ids` exists, the change command shall,
+  before it claims as AC-510.1 says, push the local branch to the remote's `refs/heads/prd-ids` without force when
+  the remote has no `prd-ids` or its tip is an ancestor of the local one; leave the local branch out when its tip
+  is the remote's or an ancestor of it; and otherwise, when neither tip is an ancestor of the other, refuse with
+  `the local prd-ids <local tip, 7 hex digits> and <remote>/prd-ids <remote tip, 7 hex digits> are unrelated ledgers; join them by hand`
+  and claim nothing.
+Errors: -
+Edge cases: a repository whose remote is added after its first claims keeps them, since the local ID ledger is pushed
+before the first claim on the remote → AC-510.4; a cloud session claims by pushing a branch, which a git host's
+proxy allows where it refuses tags and other refs, so the ID ledger is a branch → AC-510.1; a push carries the
+commit's `[skip ci]`, so a host's CI does not run for a claim → AC-509.4; the claim never falls back to the local
+branch when the remote cannot take it (FR-511) → AC-510.1
+Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-510.4 [integration], T-510.5 [integration], T-510.6 [integration], T-510.7 [integration], T-510.8 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-511
+
+### FR-511 Refuse a claim the shared ledger cannot take
+Status: approved
+Acceptance (EARS):
+- AC-511.1 If the repository has a remote, `git config branch.main.remote` names none and no remote is named
+  `origin`, the change command shall refuse the claim with
+  `no remote to claim on: set branch.main.remote or add the remote origin`.
+- AC-511.2 If git cannot read or write the chosen remote (a fetch, an `ls-remote` or a push exits other than 0
+  without reporting a status for `refs/heads/prd-ids`), the change command shall refuse with
+  `cannot reach the remote <remote>: <the last non-empty line of git's stderr, stripped>; retry when it is reachable`.
+- AC-511.3 If the remote rejects the push for any reason other than AC-510.2's (a hook, a protected branch, a
+  permission), the change command shall refuse at once, never trying again, with
+  `the remote <remote> refused the claim: <reason>`, `<reason>` being the text that `git push --porcelain` gives in
+  parentheses for the ref.
+- AC-511.4 If the fifth push of AC-510.2, or the fifth try of AC-510.3, loses the race too, the change command
+  shall refuse with `5 claims in a row lost the race to another claim; retry`.
+- AC-511.5 When the change command refuses a claim (FR-509, FR-510 or this block), it shall write no file of the
+  working tree, leave the local branch `prd-ids` where it was, and add no line of the run to the ID ledger, so that no
+  ID of the refused run is ever claimed.
+Errors: -
+Edge cases: a remote that is unreachable is never replaced by the local branch: a number claimed there would not be
+seen by another machine → AC-511.2; a ref a protected branch or a host's push rule refuses reaches the user with
+the host's reason → AC-511.3; another session's claims that won the races stay on the ID ledger → AC-511.5;
+`prd_error.py new` passes the reason on (AC-343.10)
+Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-511.4 [integration], T-511.5 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-510
+
+### FR-512 Seed the ID ledger file of a PRD folder
+Status: approved
+Acceptance (EARS):
+- AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
+  included), the change command shall write that file in the claim's commit as the seed lines followed by the
+  claim's lines, and make that commit with no parent when the branch does not exist.
+- AC-512.2 The change command shall write one seed line, `<ID> <YYYY-MM-DD> seed -` with today's local date, for each
+  sequence of AC-509.2 that holds a number, `<ID>` the highest ID of that sequence (for FR and NFR, the one with the
+  highest number, of its own kind), in this order: UJ, FR and NFR, the AC sequences by block number, the T sequences
+  by block number, E, S, P, A, CS.
+- AC-512.3 The change command shall take a seed's highest numbers as AC-509.3 finds them in the PRD folder of each
+  branch of the remote, after fetching every branch, or of each local branch where there is no remote, the branch
+  `prd-ids` left out, and in the working tree, so that a number used on a branch that is not merged is never
+  claimed again.
+Errors: -
+Edge cases: a second PRD folder of the repository gets its own file on the same branch, seeded in its first claim
+→ AC-512.1; numbers are read the way the allocators read them, so an example ID in prose (the template's
+`### E-001 <title>` hint) is no number of the sequence → AC-512.3; a sequence with no number gets no seed line →
+AC-512.2
+Tests: T-512.1 [integration], T-512.2 [integration], T-512.3 [integration], T-512.4 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-510

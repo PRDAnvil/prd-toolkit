@@ -37,7 +37,7 @@ prd_lint:
     1: "one or more error findings, or --sample-tids with no non-unit test case"
     2: "usage error, an unsupported --json=N without --interface, folder without prd.md, missing dependency, or internal error (load or rule)"
   structure_findings:
-    frontmatter: "prd.md: missing key '<key>' | '<key>: <value>' <reason> | missing key 'sql-dialect' (required because contracts/schema.sql exists) | 'sql-dialect: <value>' is not a sqlglot dialect (<sqlglot error>) | 'format: <value>' must be a whole number from 1 | 'format: <n>' is newer than this toolkit, which reads format 1; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/, the one finding lint prints for that folder (FR-020)"
+    frontmatter: "prd.md: missing key '<key>' | '<key>: <value>' <reason> | missing key 'sql-dialect' (required because contracts/schema.sql exists) | 'sql-dialect: <value>' is not a sqlglot dialect (<sqlglot error>) | 'format: <value>' must be a whole number from 1 | 'format: <n>' is newer than this toolkit, which reads formats 1 and 2; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/, the one finding lint prints for that folder (FR-020)"
     language-table: "prd.md, at the language: line: language '<code>' has no table (FR-021) | language table <path>: the top level must be a mapping | language table <path>: missing key ubiquitous | language table <path>: <the YAML parser's first line> | language table <path>: <the error's message> | language table <path>: language '<value>' does not match the file name | language table <tables folder>/en.yaml: not found (FR-507)"
     sections_headings: "prd.md: missing section '## <n>. <title>' | sections are out of order | unexpected section '## <n>. <title>' (FR-022)"
     sections_files: "<entry>:0 mandatory '<entry>' is missing | mandatory '<entry>' cannot be marked not applicable | '<slot>' is absent and section 1 has no 'Not applicable: `<slot>` — reason' line (FR-023)"
@@ -56,6 +56,7 @@ prd_lint:
     brief-figure: "briefs/<name>.md, at the item or the reference: figure <id>: missing label | figure <id>: missing sql | figure <id>: missing as-of | figure <id>: as-of '<value>' is not an ISO 8601 date and time | {{F<n>}} names no figure (FR-356)"
     brief-question: "briefs/<name>.md, at the heading or the marker: question heading must be ### Q<n> <title> | question Q<n> repeats an earlier Q<n> | question Q<n> has no q marker | question Q<n>: an open marker cites no ID | question Q<n>: a noticed marker needs evidence or figures | question Q<n>: evidence '<value>' must be <path>:<line> or <path>:<first>-<last> | question Q<n>: figures=<Fn> names no figure (FR-356)"
     brief-pack-block: "briefs/<name>.md, at the line: pack block is not closed | pack block opened inside the pack block at line <n> | <!-- /pack --> closes no pack block | pack block names area '<area>', which is not a member area | pack block names pack '<pack>', but area '<area>' uses pack '<its pack>' | svg is not self-contained: <reason> (FR-357)"
+    id-claimed: "<file>, at the definition, severity warn, format-2 PRD only: <ID> was never claimed on the ID ledger; take new IDs from prd change ids claim (FR-513)"
   registries_findings:
     registries_decision: "prd.md, at the row: standards Decision '<d>' is not one of enforced, declined, proposed | skills Decision '<d>' is not one of required, recommended, declined, proposed | standards row is still 'proposed' but the PRD is Approved | skills row is still 'proposed' but the PRD is Approved (FR-132)"
     registries_command: "prd.md, at the row: enforced standards row has no linter command ('<cell>'); put it in backticks | enforced linter command '<word>' is not on PATH (FR-133)"
@@ -65,7 +66,7 @@ prd_lint:
     production-gate: "operations.md, at the step: step <n> deploys <env> with no human step at or just before it (FR-141)"
     runbook-tests: "operations.md, at the Run: line: step <n>: level '<level>' is not in testing.md Levels | step <n>: level '<level>' has Gate <gate or none>; a tests step runs deploy-gate levels | step <n>: level '<level>' has no Harness command (FR-142)"
     drift-rows: "operations.md, at the row: check '<check>' is not version or config, `schema` included | a config drift row needs contracts/config.yaml (FR-143)"
-    error-entries: "errors.md: <E-id> is the first entry: <missing> <tail> | <E-id> follows <E-id>: <missing> <tail> | <E-id> follows <E-id>: entries run from E-001 upward, newest last (FR-144); <E-id>: Classification: '<value>' is not one of code bug, spec gap, invalid requirement, environment, standard, not a defect, unclassified | <E-id>: Evidence: is <n> lines; at most 20 (FR-145); <E-id>: Confirmed: must be '<YYYY-MM-DD>, \"<reply>\"' | <E-id>: Confirmed: on an unclassified entry | <E-id>: Reopened: must be '<YYYY-MM-DD>, \"<reason>\"; was Confirmed: <YYYY-MM-DD>, \"<reply>\"' (FR-146); <E-id>: Detected: must be \"<YYYY-MM-DD>, <source>\" | <E-id>: Recurrence of: <item> is not an entry (FR-147)"
+    error-entries: "errors.md: <E-id> is the first entry: <missing> <tail> | <E-id> follows <E-id>: <missing> <tail> | <E-id> follows <E-id>: entries run from E-001 upward, newest last (FR-144; on a format-2 PRD no finding for a skipped number, AC-144.7); <E-id>: Classification: '<value>' is not one of code bug, spec gap, invalid requirement, environment, standard, not a defect, unclassified | <E-id>: Evidence: is <n> lines; at most 20 (FR-145); <E-id>: Confirmed: must be '<YYYY-MM-DD>, \"<reply>\"' | <E-id>: Confirmed: on an unclassified entry | <E-id>: Reopened: must be '<YYYY-MM-DD>, \"<reason>\"; was Confirmed: <YYYY-MM-DD>, \"<reply>\"' (FR-146); <E-id>: Detected: must be \"<YYYY-MM-DD>, <source>\" | <E-id>: Recurrence of: <item> is not an entry (FR-147)"
   testcases_findings:
     ac-has-test: "features/*.md or nfr.md, at the AC: <AC-id> has no test case whose ac: is <AC-id> (FR-149)"
     test-cases-consistent: "at the Tests line: the Tests line of <block-id> names no test-cases file; end it with (test-cases/<area>.yaml) | <T-id>: the named file <file> does not exist | <T-id> has no entry in <file> | <T-id> is [<level>] on the Tests line but level: <level> in <file>:<line>; at the case: <T-id> is cited by no Tests line naming <file> (FR-150)"
@@ -362,10 +363,11 @@ prd_practices:
     0: "the listing, printed or empty, the JSON document, --interface or --help"
     2: "a usage error, an unsupported --json=N without --interface, a folder without prd.md, or an internal error (FR-052)"
 prd_change:
-  # The change area (FR-255 to FR-263); FR-054 for the S and P kinds, FR-060 for --lift.
-  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>]} [--json] [--interface]; through the launcher, prd change …"
-  kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>"
+  # The change area (FR-255 to FR-263, FR-509 to FR-512 for ids claim); FR-054 for the S and P kinds, FR-060 for --lift.
+  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… [--title <title>] | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>]} [--json] [--interface]; through the launcher, prd change …"
+  kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>; ids claim, and ids next on a format-2 PRD, also A, CS and E (FR-509)"
   arguments:
+    --title: "ids claim: a note for people, written in each claim line with its runs of white space collapsed, - when empty or not given (FR-509)"
     --base: "bump, record: the git ref the PRD folder is compared with (FR-258)"
     --bump: "record: patch, minor, major, or needs-judgment, which is refused (FR-260)"
     --change: "record: the §14 Change text, one line without | (FR-260)"
@@ -376,7 +378,12 @@ prd_change:
   output:
     next_id: "stdout: the next free ID of the kind, one line (FR-054)"
     json_document: 'stdout, --json: one line, {"interface": 1, "kind": "change.ids", "next": <the ID>} (FR-054)'
-    unknown_kind: "stderr: refused: unknown kind <kind>; use FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn> (FR-054)"
+    unknown_kind: "stderr: refused: unknown kind <kind>; use FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn> (FR-054); for ids claim, and ids next on a format-2 PRD, refused: unknown kind <kind>; use FR, NFR, UJ, S, P, A, CS, E, AC-<nnn> or T-<nnn> (FR-509)"
+    claimed_ids: "stdout, ids claim: each claimed ID on its own line, in the order of the kinds (FR-509)"
+    claimed_json: 'stdout, ids claim --json: one line, {"interface": 1, "kind": "change.ids", "claimed": [<ID>, …]} (FR-509)'
+    claim_next_warning: "stderr, ids next on a format-2 PRD: prd_change: on a format-2 PRD ids next claims the ID; use ids claim, on exit 0 (FR-509)"
+    claim_commit: "the branch prd-ids, on the remote branch.main.remote names, else origin, else the local branch where there is no remote: one commit on the tip, message ids: claim <IDs joined by , > [skip ci], appending to <PRD folder name>.ids one line <ID> <YYYY-MM-DD> <branch> <title> per ID, after the seed lines <ID> <YYYY-MM-DD> seed - when the file is new; the working tree, the index and HEAD unchanged (FR-509, FR-510, FR-512)"
+    claim_refusals: "refused: ids claim needs a format-2 PRD; <PRD folder name> is format 1 | no remote to claim on: set branch.main.remote or add the remote origin | cannot reach the remote <remote>: <git's last stderr line>; retry when it is reachable | the remote <remote> refused the claim: <reason> | 5 claims in a row lost the race to another claim; retry | the local prd-ids <7 hex> and <remote>/prd-ids <7 hex> are unrelated ledgers; join them by hand (FR-509, FR-510, FR-511)"
     usage: "stderr: usage: prd_change.py …, for no subcommand or ids without next (FR-255)"
     refused: "stderr: refused: <reason> (FR-255)"
     unsupported_interface: "stderr: prd_change: unsupported interface <N>; this toolkit speaks 1 (FR-255)"
@@ -400,8 +407,8 @@ prd_change:
     approve_refs_usage: "stderr: approve: --refs must be one line (FR-263)"
     approve_commit: "docs(prd): approve <folder name> <version>, blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
   exit_codes:
-    0: "done: an ID, a digest, a bump, a record, a pack move or an approval, --interface, --help"
-    1: "refused: an unknown kind (FR-054) or another refusal (FR-255)"
+    0: "done: an ID, a claim, a digest, a bump, a record, a pack move or an approval, --interface, --help"
+    1: "refused: an unknown kind (FR-054), a claim refused (FR-509 to FR-511) or another refusal (FR-255)"
     2: "a usage error, an unsupported --json=N, a folder without prd.md, a missing base, a folder in no git repository, a missing dependency, or an internal error (FR-255)"
 prd_change_pack_lift:
   # The --lift form of prd_change.py pack (pack-authoring); the version move without --lift is the change area's.
@@ -530,7 +537,8 @@ prd_error:
     --url ADDRESS: "new: write the line URL: <address> after Touches:, or after Classification: with no Touches: (FR-064)"
     url: "set or replace the entry's URL: line; - removes it (FR-064)"
   output:
-    new_id: "stdout, new: the new entry's ID, E- and one above the highest entry number, at least three digits, one line (FR-343)"
+    new_id: "stdout, new: the new entry's ID, one line: on a format-1 PRD E- and one above the highest entry number, at least three digits; on a format-2 PRD the ID prd change ids claim <prd_dir> E --title <title> claims (FR-343, FR-509)"
+    new_claim_refused: "stderr, errors.md unchanged, exit 1, format-2 PRD: refused: <the claim's reason> (FR-343, FR-511)"
     new_entry: "errors.md, new: ### <E-id> <title>, Detected: <today>, <source>, Classification: unclassified, [Touches: <items>], [URL: <address>], [Evidence: <line> and its continuations], Diagnosis: -, Resolution: -, Recurrence of: -; in place of the template's placeholder line when the ledger has no entry, else after the ledger's text and one empty line, else as # Error ledger, an empty line and the entry (FR-343)"
     new_refused: "stderr, errors.md unchanged, exit 1: refused: Touches: - cannot be combined with IDs | refused: --title would open a code fence; drop it or put text before it | refused: Touches: <IDs> is not defined in the PRD | refused: Touches: <IDs> are not defined in the PRD | refused: Evidence: is <n> lines; at most 20 | refused: Evidence: line <n> would open a code fence; drop it or put text before it (FR-343)"
     new_usage: "stderr, errors.md unchanged, exit 2: prd_error: a title and a source are required (FR-343)"

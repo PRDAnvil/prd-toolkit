@@ -29,8 +29,7 @@ Flow: 1. read the flags → 2. check the Touches, the title, the source, the URL
       line, or as a new file → 5. print its ID
 Acceptance (EARS):
 - AC-343.1 When `prd_error.py new <prd_dir> --title <title> --source <source>` is run, the error command shall
-  write a new entry whose ID is `E-` followed by the number one above the highest entry number in `errors.md` (1
-  when it holds no entry), written with at least three digits. The entry's lines, in this order, shall be:
+  write a new entry whose ID is the one AC-343.9 gives. The entry's lines, in this order, shall be:
   `### <E-id> <title>`, `Detected: <today>, <source>`, `Classification: unclassified`, `Touches: <items>` when
   `--touches` gives any (AC-343.3), `URL: <address>` when `--url` is given (AC-064.1), the Evidence lines when
   `--evidence-file` gives any (AC-343.4), `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`, where
@@ -69,16 +68,23 @@ Acceptance (EARS):
   opened or is not UTF-8), the error command shall make the usage error
   `prd_error: --evidence-file <file>: cannot be read`, `<file>` being the value given, before any other check
   of `new`.
+- AC-343.9 The error command shall give a new entry, on a format-1 PRD, the ID `E-` and the number one above the
+  highest entry number in `errors.md` (1 when it holds no entry), written with at least three digits; and, on a
+  format-2 PRD, the ID that `prd change ids claim <prd_dir> E --title <title>` claims (FR-509), the title
+  collapsed, claimed only once every check of AC-343.7 has passed.
+- AC-343.10 If the claim of AC-343.9 refuses, the error command shall refuse with the claim's reason, write nothing
+  to `errors.md` and exit 1.
 Errors: -
-Edge cases: the new ID counts from the highest number, not from the number of entries, so a ledger that holds
-E-001 and E-003 gets E-004 → AC-343.1; a heading inside a code fence is no entry → AC-343.1; the source is
+Edge cases: on a format-1 PRD the new ID counts from the highest number, not from the number of entries, so a
+ledger that holds E-001 and E-003 gets E-004 → AC-343.9; on a format-2 PRD it comes from the ID ledger, so it may
+skip a number another branch claimed → AC-343.9; a refused claim leaves errors.md as it was → AC-343.10; a heading inside a code fence is no entry → AC-343.1; the source is
 never checked for a code fence, because it never starts a line → AC-343.6; empty lines at the Evidence file's
 start are dropped, so `new` counts the lines the error-entries rule counts (E-123) → AC-343.4; an Evidence file
 that cannot be read is a usage error, not an internal error (E-124) → AC-343.8; one placeholder line is the only
 case supported, and a ledger that holds the template's placeholder line more than once is outside what `new`
 promises → AC-343.2; the write passes the lint guard → FR-348
-Tests: T-343.1 [integration], T-343.2 [integration], T-343.3 [integration], T-343.4 [integration], T-343.5 [integration], T-343.6 [integration], T-343.7 [integration], T-343.8 [integration], T-343.9 [integration], T-343.10 [integration], T-343.11 [integration], T-343.12 [integration], T-343.13 [integration], T-343.14 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-064; FR-301; FR-348; E-123; E-124
+Tests: T-343.1 [integration], T-343.2 [integration], T-343.3 [integration], T-343.4 [integration], T-343.5 [integration], T-343.6 [integration], T-343.7 [integration], T-343.8 [integration], T-343.9 [integration], T-343.10 [integration], T-343.11 [integration], T-343.12 [integration], T-343.13 [integration], T-343.14 [integration], T-343.15 [integration], T-343.16 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-064; FR-301; FR-348; FR-509; E-123; E-124
 
 ### FR-344 List the entries
 Status: live (since 20.1.0)

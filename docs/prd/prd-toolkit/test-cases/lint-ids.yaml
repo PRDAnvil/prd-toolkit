@@ -20,6 +20,31 @@
 #   report live there, because lint never reads fixture data. A line a step writes from texts has no backticks around it; a list under texts gives one line per item.
 #   R3 = replace line 105 of prd.md with "| FR-003 | Delete an order | removed | features/api.md | 1.0.0 |" and
 #        replace line 22 of features/api.md with "Status: removed" (FR-003 removed in both places).
+#   The ID ledger cases (FR-513). Their runs, every command of their steps and the test's own git commands use the
+#   Subprocess environment (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, plus
+#   GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1; a step's git command that exits other than 0 ends the test
+#   as an error. LINT = python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders, run with <tmp> as its working
+#   directory. A run written {before: X, command: LINT} does step X just before that run.
+#   I1 = S0; then in <tmp>: git init -q, git config user.name Sample, git config user.email sample@example.com,
+#        git config commit.gpgsign false, git config core.hooksPath /dev/null, git add -A, git commit -q -m base
+#        (a format-1 PRD in a git repository with no remote).
+#   I0 = I1, with "insert after line 3 of prd.md the line format: 2" done before its git commands (a format-2 PRD;
+#        prd.md's §12 row A-01 is then line 113).
+#   "A ledger commit of <files>" is a commit made in <tmp> with git hash-object -w, git mktree and git commit-tree,
+#   with no parent and the message `seed`, its tree holding only <files>, each holding its lines, each line ending in
+#   a newline; making one writes no file of <tmp> and changes neither the index nor HEAD.
+#   IL(<list>) = git update-ref refs/heads/prd-ids <a ledger commit of `orders.ids` holding the lines <list>>.
+#   FULL = the twelve lines `UJ-01 2026-12-01 seed -`, `NFR-004 2026-12-01 seed -`, `AC-001.3 2026-12-01 seed -`,
+#        `AC-002.2 2026-12-01 seed -`, `AC-003.2 2026-12-01 seed -`, `AC-004.1 2026-12-01 seed -`,
+#        `T-001.4 2026-12-01 seed -`, `T-002.2 2026-12-01 seed -`, `T-003.2 2026-12-01 seed -`,
+#        `T-004.2 2026-12-01 seed -`, `E-001 2026-12-01 seed -` and `A-01 2026-12-01 seed -` (a seed line at the
+#        highest ID of every sequence the fixture holds).
+#   NOEA = FULL without its lines for E-001 and A-01 (no seed line for E or A).
+#   LOW = FULL with `FR-002 2026-12-01 seed -` in place of its NFR-004 line, `AC-003.1 2026-12-01 seed -` in place
+#        of its AC-003.2 line and `T-003.1 2026-12-01 seed -` in place of its T-003.2 line, followed by the line
+#        `NFR-004 2026-12-02 feat/x -`.
+#   WARN(<ID>, <file>:<line>) = the line `docs/prd/orders/<file>:<line>: warn: id-claimed: <ID> was never claimed on
+#        the ID ledger; take new IDs from prd change ids claim`.
 T-121.1:
   ac: AC-121.1
   level: integration
@@ -1058,5 +1083,88 @@ T-131.6:
   expect:
     output: {exit: 1, stdout_not_contains: "nfr-bound", stderr: ""}
     effects: []
+    errors: []
+    leaks: none
+T-513.1:
+  ac: AC-513.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I0, IL(LOW)]
+    cwd: <tmp>
+    command: LINT
+    note: "FR-003 (above the seed FR-002), AC-003.2 and T-003.2 are above their seed lines and named by no line; NFR-004 is above the seed FR-002 too, but a claim line names it"
+  expect:
+    output:
+      exit: 0
+      stdout_lines_any_order_exact: ["WARN(FR-003, features/api.md:21)", "WARN(AC-003.2, features/api.md:28)", "WARN(T-003.2, test-cases/api.yaml:51)"]
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+T-513.2:
+  ac: AC-513.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I0, IL(NOEA)]
+    cwd: <tmp>
+    command: LINT
+    note: "the ID ledger file has no seed line for E or A, so any number of those sequences that no line names is reported: the errors.md entry heading and the §12 row"
+  expect:
+    output:
+      exit: 0
+      stdout_lines_any_order_exact: ["WARN(E-001, errors.md:3)", "WARN(A-01, prd.md:113)"]
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+T-513.3:
+  ac: AC-513.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I1, IL(NOEA)]
+    cwd: <tmp>
+    runs:
+      - LINT
+      - {before: "insert after line 3 of prd.md the line format: 2; then git update-ref refs/heads/prd-ids <a ledger commit of `billing.ids` holding the line `FR-001 2026-12-01 seed -`>", command: LINT}
+      - {before: "git update-ref -d refs/heads/prd-ids", command: LINT}
+      - {before: "IL(FULL)", command: LINT}
+      - {before: "IL(NOEA followed by the lines `E-001 2026-12-02 fix/a -` and `A-01 2026-12-02 docs/a -`)", command: LINT}
+    note: "run_1 is a format-1 PRD; from run_2 on it is a format-2 PRD whose ID ledger holds no orders.ids (run_2), no ref at all (run_3), a seed line at or above every defined ID (run_4), and a claim line for each ID with no seed (run_5)"
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-513.4:
+  ac: AC-513.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I0, IL(FULL), "in <tmp>: git remote add origin <tmp>/missing.git, a folder that does not exist", "git update-ref refs/remotes/origin/prd-ids <a ledger commit of `orders.ids` holding the lines NOEA>"]
+    cwd: <tmp>
+    command: LINT
+    note: "the repository has a remote, so the ref read is refs/remotes/origin/prd-ids and not the local branch; the remote cannot be reached, and lint never tries it"
+  expect:
+    output:
+      exit: 0
+      stdout_lines_any_order_exact: ["WARN(E-001, errors.md:3)", "WARN(A-01, prd.md:113)"]
+      stderr: ""
+    effects: ["`git for-each-ref --format=%(refname) refs/remotes` in <tmp> prints exactly the one line `refs/remotes/origin/prd-ids`, and that ref still points at the ledger commit the setup made"]
     errors: []
     leaks: none

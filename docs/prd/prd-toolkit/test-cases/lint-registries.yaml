@@ -1373,6 +1373,23 @@ T-144.7:
     effects: []
     errors: []
     leaks: none
+T-144.8:
+  ac: AC-144.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0, "insert after line 3 of prd.md the line format: 2", "replace line 3 of errors.md with ### E-003 Empty import file crashed the importer", "append to errors.md five lines: an empty line, the line ### E-007 A later entry, then the three lines of texts.entry_tail"]
+    cwd: <tmp>
+    command: LINT
+    note: "a format-2 PRD whose entries are E-003 and E-007: the numbers below the first and between the two are skipped; <tmp> is in no git checkout, so the ID ledger rule (FR-513) has no ledger to read"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
 
 T-145.1:
   ac: AC-145.1

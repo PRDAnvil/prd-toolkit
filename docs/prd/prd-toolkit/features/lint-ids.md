@@ -144,3 +144,27 @@ Errors: -
 Edge cases: a number inside an ID (`NFR-300 ms`) is no bound → AC-131.1; `99.9%` and `600 req/min` are bounds → AC-131.2; space between the number and the unit is optional; a unit matches in the case the list writes it, so `300 MS` and `4 kb` are no bound → AC-131.1
 Tests: T-131.1 [integration], T-131.2 [integration], T-131.3 [integration], T-131.4 [integration], T-131.5 [integration], T-131.6 [integration]  (test-cases/lint-ids.yaml)
 Traces: UJ-01; cli:prd_lint
+
+### FR-513 Warn of an ID the ID ledger never claimed
+Status: approved
+Flow: 1. on a format-2 PRD, find the ID ledger ref this clone already holds → 2. read its `<PRD folder name>.ids`
+      → 3. report each defined ID above its sequence's seed line that no line names
+Acceptance (EARS):
+- AC-513.1 When, on a format-2 PRD, the repository holds the ID ledger ref (`refs/remotes/<remote>/prd-ids` for the
+  remote AC-510.1 picks, or `refs/heads/prd-ids` where the repository has no remote) and its tree holds
+  `<PRD folder name>.ids`, and a definition that AC-122.1 names (a block heading, an AC line, a test-case key, an
+  `errors.md` entry heading or a §12 row) carries an ID whose number is above the number of its sequence's seed
+  line (AC-512.2; any number when the sequence has no seed line) and that no line of the file names, the lint
+  command shall report `id-claimed`, of severity `warn`, at that definition with
+  `<ID> was never claimed on the ID ledger; take new IDs from prd change ids claim`.
+- AC-513.2 The lint command shall report no `id-claimed` finding on a format-1 PRD, nor where the repository holds
+  no such ref or its tree holds no such file, nor for an ID at or below its sequence's seed line or named by a line
+  of the file.
+- AC-513.3 The lint command shall read the ID ledger only from the refs the repository already holds, and run no git
+  command that reaches a remote.
+Errors: -
+Edge cases: a clone that has not fetched since another machine claimed an ID warns of it until the next fetch, so
+the rule warns and never fails a gate → AC-513.1; CI's checkout often holds no ledger ref, so the rule says nothing
+there → AC-513.2; the sequences are AC-509.2's → AC-513.1
+Tests: T-513.1 [integration], T-513.2 [integration], T-513.3 [integration], T-513.4 [integration]  (test-cases/lint-ids.yaml)
+Traces: UJ-01; cli:prd_lint; FR-122; FR-509; FR-510; FR-512

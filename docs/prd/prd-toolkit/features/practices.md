@@ -203,13 +203,13 @@ Traces: UJ-04; cli:prd_practices; fixture repo/vendored
 Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:54 @5d03191
 Acceptance (EARS):
-- AC-054.1 When `prd change ids next <prd_dir> S` is run, the change command shall print the next free
+- AC-054.1 When `prd change ids next <prd_dir> S` is run on a format-1 PRD, the change command shall print the next free
   source ID on one stdout line and exit 0: `S-` and the highest number found plus 1, written with at
   least two digits, or `S-01` when none is found, where the numbers found are those of each source's ID
   cell, as the practices loader reads it, that is `S-` and digits, and of each `S-` and digits, not part
   of a longer word, in the IDs cells of the `## 14. Changelog` table of `prd.md`; with `--json` it shall
   print instead the one line `{"interface": 1, "kind": "change.ids", "next": <the ID>}`.
-- AC-054.2 When `prd change ids next <prd_dir> P` is run, the change command shall print the next free
+- AC-054.2 When `prd change ids next <prd_dir> P` is run on a format-1 PRD, the change command shall print the next free
   practice ID as AC-054.1 gives the source ID, from the practices' ID cells and the `P-` IDs of the
   changelog's IDs cells, `P-01` when none is found.
 - AC-054.3 If the kind is none of `FR`, `NFR`, `UJ`, `S`, `P`, `AC-<nnn>` and `T-<nnn>`, the change
@@ -217,7 +217,7 @@ Acceptance (EARS):
   `refused: unknown kind <kind>; use FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn>`, print nothing on stdout
   and exit 1.
 Errors: -
-Edge cases: a declined source is in the table, so its number counts, and a removed source or practice survives only in the changelog, so its number counts too → AC-054.1, AC-054.2; `CS-009` in a changelog cell is a change set, not a source → AC-054.1; with no `practices.md` the next IDs are `S-01` and `P-01` unless the changelog names some → AC-048.1; it reads and never writes, so each ID is written into its table before the next of its kind is asked for, as for every kind; the number after 99 is written with three digits, a form lint reports → AC-049.1; the other kinds answer as before
+Edge cases: a declined source is in the table, so its number counts, and a removed source or practice survives only in the changelog, so its number counts too → AC-054.1, AC-054.2; `CS-009` in a changelog cell is a change set, not a source → AC-054.1; with no `practices.md` the next IDs are `S-01` and `P-01` unless the changelog names some → AC-048.1; on a format-1 PRD it reads and never writes, so each ID is written into its table before the next of its kind is asked for, as for every kind; the number after 99 is written with three digits, a form lint reports → AC-049.1; the other kinds answer as before; on a format-2 PRD it claims the ID instead (AC-509.8)
 Tests: T-054.1 [integration], T-054.2 [integration], T-054.3 [integration], T-054.4 [integration], T-054.5 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_change; `prdlint/change.py` next_id
 

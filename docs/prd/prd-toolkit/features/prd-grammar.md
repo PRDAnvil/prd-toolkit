@@ -215,17 +215,20 @@ Acceptance (EARS):
   parsed.
 - AC-305.2 The file prd-format.md shall hold consecutive table rows for the frontmatter keys `prd`, `version`,
   `status`, `owner`, `updated`, `sql-dialect`, `language` and `format`, in that order, and shall state
-  `this toolkit reads format 1`.
+  `this toolkit reads formats 1 and 2`.
 - AC-305.3 The section `briefs/` of prd-format.md shall state the location `briefs/<scope>.md`; the front matter
   keys `brief`, `title`, `requester`, `state`, `made-from`, `rev`, `output` and `figures`; the seven section headings
   that AC-354.6 names (features/briefs.md) and `## Answers`, in order; the marker forms `<!-- ids: … -->`,
   `<!-- q: open … -->`, `<!-- q: noticed evidence="…" figures=… -->`, `<!-- pack: <pack> area=<area> -->` and
   `<!-- /pack -->`; the form `<prd>:<ID>` for another member's ID; the states `proposed`, `in-development` and `live`
   and when each holds; and the names of the seven `brief-*` rules.
+- AC-305.4 The file prd-format.md shall state that a format-2 PRD takes every new ID from
+  `prd change ids claim`, and shall name the branch `prd-ids`, the file `<PRD folder name>.ids`, the claim line form
+  `<ID> <YYYY-MM-DD> <branch> <title>` and the seed line form `<ID> <YYYY-MM-DD> seed -`.
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration]  (test-cases/prd-grammar.yaml)
-Traces: `code:prd-toolkit/references/prd-format.md`; FR-296
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

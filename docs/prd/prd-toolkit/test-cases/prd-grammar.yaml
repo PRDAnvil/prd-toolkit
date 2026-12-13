@@ -496,7 +496,7 @@ T-305.2:
   expect:
     output:
       prefix_block: ['| `prd` |', '| `version` |', '| `status` |', '| `owner` |', '| `updated` |', '| `sql-dialect` |', '| `language` |', '| `format` |']
-      holds_flat: [this toolkit reads format 1]
+      holds_flat: [this toolkit reads formats 1 and 2]
     effects: []
     errors: []
     leaks: none
@@ -513,6 +513,20 @@ T-305.3:
       lines_in_order: ['## briefs/', '## testing.md']
       holds_flat: ['briefs/<scope>.md', '`brief`', '`title`', '`requester`', '`state`', '`made-from`', '`rev`', '`output`', '`figures`', '<!-- ids:', '<!-- q: open', '<!-- q: noticed evidence=', '<!-- pack: <pack> area=<area> -->', '<!-- /pack -->', '<prd>:<ID>', '`proposed`', '`in-development`', '`live`', brief-front-matter, brief-sections, brief-claim-unmarked, brief-id-unknown, brief-figure, brief-question, brief-pack-block]
       holds_flat_in_order: ['## Why', "## What you'll see", '## How the numbers are decided', '## Questions for you', "## What it won't do", "## How you'll know it's right", '## What happens next', '## Answers']
+    effects: []
+    errors: []
+    leaks: none
+T-305.4:
+  ac: AC-305.4
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['prd change ids claim', '`prd-ids`', '`<PRD folder name>.ids`', '`<ID> <YYYY-MM-DD> <branch> <title>`', '`<ID> <YYYY-MM-DD> seed -`']
     effects: []
     errors: []
     leaks: none
