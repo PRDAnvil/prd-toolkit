@@ -2645,6 +2645,7 @@ Recurrence of: -
 ### E-193 a PRD change that revises a verified or live block passes lint, bump, record and approve with the block left verified or live; only a later trace flags it
 Detected: 2026-12-13, user report (/prd-toolkit:prd-error), from the 35.0.0 change and the build after it
 Classification: spec gap
+Confirmed: 2026-12-13, "Confirm the class (form)"
 Touches: FR-259, FR-260, FR-262
 Evidence: PRD change 35.0.0 (approval commit 69adf9a0) revised ACs or test cases under nine blocks and left their Status: lines as they were:
   FR-003, FR-020, FR-033, FR-035, FR-054, FR-144, FR-305, FR-343 at verified; FR-256 at live (since 10.2.0).
