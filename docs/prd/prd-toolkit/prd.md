@@ -404,7 +404,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
 | FR-255 | The change command's exit codes and usage errors | live | features/change.md | 10.2.0 |
-| FR-256 | The next free requirement, AC and T-id | approved | features/change.md |  |
+| FR-256 | The next free requirement, AC and T-id | built | features/change.md |  |
 | FR-257 | The digest of a PRD folder | live | features/change.md | 10.2.0 |
 | FR-258 | The proposed version bump and its output | live | features/change.md | 10.2.0 |
 | FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
@@ -637,10 +637,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
-| FR-509 | Claim IDs on the ID ledger | approved | features/change.md |  |
-| FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
-| FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
-| FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
+| FR-509 | Claim IDs on the ID ledger | built | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | built | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | built | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | built | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
 
 ## 12. Assumptions index
