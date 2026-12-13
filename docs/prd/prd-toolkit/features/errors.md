@@ -21,9 +21,9 @@ Words used below.
 ## Requirements
 
 ### FR-343 Record a new entry
-Status: approved
-Source: prd-toolkit/scripts/prdlint/errors.py:98 @51d1cd73
-  prd-toolkit/scripts/prd_error.py:89 @51d1cd73
+Status: built
+Source: prd-toolkit/scripts/prdlint/errors.py:98 @f9cd8dcc
+  prd-toolkit/scripts/prd_error.py:92 @b0283aee
 Flow: 1. read the flags → 2. check the Touches, the title, the source, the URL and the Evidence → 3. number the
       entry one above the highest → 4. write it after the ledger's text, in place of the template's placeholder
       line, or as a new file → 5. print its ID
