@@ -2644,7 +2644,8 @@ Recurrence of: -
 
 ### E-193 a PRD change that revises a verified or live block passes lint, bump, record and approve with the block left verified or live; only a later trace flags it
 Detected: 2026-12-13, user report (/prd-toolkit:prd-error), from the 35.0.0 change and the build after it
-Classification: unclassified
+Classification: spec gap
+Touches: FR-259, FR-260, FR-262
 Evidence: PRD change 35.0.0 (approval commit 69adf9a0) revised ACs or test cases under nine blocks and left their Status: lines as they were:
   FR-003, FR-020, FR-033, FR-035, FR-054, FR-144, FR-305, FR-343 at verified; FR-256 at live (since 10.2.0).
   changing-prds step 2 says: Changed and new requirements go to approved.
@@ -2652,6 +2653,7 @@ Evidence: PRD change 35.0.0 (approval commit 69adf9a0) revised ACs or test cases
   The first build after it (change FR-256 FR-509 FR-510 FR-511 FR-512) reached step 7 and its trace printed prd-trace-exit=1:
   status-current and t-implemented findings for T-343.15, T-343.16, T-144.8, T-020.18 and T-305.4, new T-ids under verified blocks that no test yet cites.
   PRD change 36.0.0 (approval commit 95edeaab) moved the nine blocks to approved.
-Diagnosis: -
+Explanation: I checked out the commit that approved 35.0.0 in a scratch copy and ran the toolkit's own checks there. Lint passed. The version bump listed the reworded criteria under FR-020 (and the other blocks) as items to judge, and said nothing about their status. Every one of the nine revised blocks still read verified, or live for FR-256, and approval went through. Only the end-of-build trace complained, and only about the four blocks that had gained a new test with no test written for it yet (FR-020, FR-144, FR-305, FR-343): it named nothing for FR-003, FR-033, FR-035, FR-054 or FR-256. The rule that a revised block goes back to approved lives only in the changing-prds skill's instructions; no requirement in the PRD asks lint, bump, record or approve to check it. So the code does what the PRD says, and the PRD says nothing here: a spec gap, not a code bug. Fixing it means adding that check as a new requirement (my suggestion: bump reports, and record or approve refuses, a block whose criteria or test cases changed while its status is still built, verified or live), as a PRD change of its own, outside the ID-allocation change set.
+Diagnosis: Probe in a scratch clone at 69adf9a0 (the 35.0.0 approval): `.prd-toolkit/prd lint docs/prd/prd-toolkit` printed `prd-lint-exit=0` while `features/lint-structure.md` reads `### FR-020 …` / `Status: verified` and `git diff 69adf9a0^ 69adf9a0` rewrote AC-020.8 and AC-020.9; `.prd-toolkit/prd change bump docs/prd/prd-toolkit --base 822d9b52` printed `needs judgment AC-020.8 features/lint-structure.md:19 an AC whose text changed …` and `major T-020.16 … a changed test case under a changed AC` and no item about FR-020 staying verified; `.prd-toolkit/prd trace docs/prd/prd-toolkit` exited 1 with only `status-current: FR-020 is verified but T-020.18 has no citing test` and the like for T-343.15, T-343.16, T-144.8 and T-305.4, nothing for FR-003, FR-033, FR-035, FR-054 or FR-256, whose changes added no T-id. Searched FR-258 and FR-259 (bump), FR-260 (record), FR-262 and FR-263 (approve), trace FR-084 and FR-085 and lint-structure: no AC asks for a finding or a refusal on a block whose AC or test case changed while its Status stays built, verified or live; AC-259.6 only classifies a changed Status line as patch. The rule exists only in skills/changing-prds/SKILL.md step 2 (`Changed and new requirements go to approved`), which an agent can miss, as in 35.0.0.
 Resolution: -
 Recurrence of: -
