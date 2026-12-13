@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from lint_registries_support import (  # noqa: F401  (case is a fixture)
     S0, assert_exit, assert_stderr, assert_stdout, assert_stdout_contains_line,
-    assert_stdout_exact_lines, assert_stdout_not_contains, case, insert_after, replace, steps, text,
+    assert_stdout_exact_lines, assert_stdout_not_contains, case, insert_after, replace,
+    require_outside_git, steps, text,
 )
 
 
@@ -92,6 +93,18 @@ def test_skipped_number_later_is_no_gap(case):
     assert_exit(r, 1)
     assert_stdout_contains_line(r, "docs/prd/orders/errors.md:15: error-entries: E-002 follows E-003: entries run from E-001 upward, newest last")
     assert_stdout_not_contains(r, "is missing")
+    assert_stderr(r, "")
+
+
+@steps(S0, insert_after("prd.md", 3, "format: 2"),
+       replace("errors.md", 3, "### E-003 Empty import file crashed the importer"),
+       append_lines("errors.md", "", "### E-007 A later entry", T("entry_tail")),
+       require_outside_git)
+def test_format_2_skipped_numbers_are_no_gap(case):
+    """@prd T-144.8"""
+    r = case.lint()
+    assert_exit(r, 0)
+    assert_stdout(r, "")
     assert_stderr(r, "")
 
 
