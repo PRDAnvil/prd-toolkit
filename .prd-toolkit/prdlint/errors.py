@@ -95,6 +95,23 @@ def parse_touches(raw: str) -> list[str]:
     return items
 
 
+def _format_2(prd: Prd) -> bool:
+    from . import change  # imported here: change.py pulls in sqlglot, which status and the lint rules need not load
+
+    return change.format_2(prd)
+
+
+def _claim_eid(prd: Prd, today: date) -> str:
+    """AC-343.9 and AC-343.10: the E-id `prd change ids claim <prd_dir> E` claims, with no title or other note; a refused
+    claim is this command's refusal, with errors.md left as it was."""
+    from . import change
+
+    try:
+        return change.claim(change.repo_root(prd.root), prd, ["E"], today.isoformat())[0]
+    except change.ChangeError as e:
+        raise Refused([str(e)]) from None
+
+
 def new(prd: Prd, title: str, source: str, touches: list[str], evidence: list[str], today: date, url: str | None = None) -> str:
     title, source = _one(title), _one(source)
     if not title or not source:
@@ -119,7 +136,7 @@ def new(prd: Prd, title: str, source: str, touches: list[str], evidence: list[st
         raise Refused(reasons)
     text = _read(prd)
     ledger = _errors_ledger(text)
-    eid = "E-%03d" % (max((int(i[2:]) for i in ledger), default=0) + 1)
+    eid = _claim_eid(prd, today) if _format_2(prd) else "E-%03d" % (max((int(i[2:]) for i in ledger), default=0) + 1)
     block = [f"### {eid} {title}", f"Detected: {today.isoformat()}, {source}", "Classification: unclassified"]
     if touches:
         block.append("Touches: " + ", ".join(touches))
