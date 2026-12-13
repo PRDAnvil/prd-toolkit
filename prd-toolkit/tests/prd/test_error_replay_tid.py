@@ -240,6 +240,54 @@ def test_prd_only_commits_are_passed_over_to_a_test_only_rewrite(case):
     assert_left_as_it_was(run_1)
 
 
+@given("R0", "R2T", "R2F", "R2U", "R2G", "RRN", "RE", resolution="T-006.2 [integration], PRD 1.0.0, fixed in <fix>")
+def test_renumbered_regression_tid_replays_under_its_earlier_tid(case):
+    """@prd T-076.22"""
+    # E-192: no commit before <fix> tags T-006.2; two bugs, <fix>^, tags T-006.1 known-failing on E-001, so T-006.1
+    # is the earlier T-id. The proof path ends before the commit renumber T-006.1; under T-006.1 the commit un-mark
+    # is the proof commit, and the marked commit is two bugs.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout="E-001: T-006.2 fails on <fix>^ and passes on <fix>\n", stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "subject": "T-006.2",
+        "runs.0.argument": "tests/test_two.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_two.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+        "runs.2.argument": "tests/test_two.py",
+        "runs.2.when": "known-failing",
+        "runs.2.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+@given("R0", "RKM", "RF", "RUS", "RKD", "RPO", "RAP", "ROR", "RE", resolution=FIX)
+def test_approval_commit_is_passed_over(case):
+    """@prd T-076.23"""
+    # E-191: as T-076.19, with RAP's approval commit (the PRD folder, CLAUDE.md, docs/prd/README.md and
+    # .github/workflows/prd-toolkit.yml, all approval files) between the commit patch T-007.1 and the commit
+    # rewrite other: PRD-only, so passed over; the commit rewrite other is the proof commit.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+
+
+@given("R0", "RKM", "RF", "RUS", "RKD", "RPO", "RAV", "ROR", "RE", resolution=FIX)
+def test_approval_commit_that_revendors_a_pack_ends_the_move(case):
+    """@prd T-076.24"""
+    # E-191: RAV's approval commit also writes .prd-toolkit/packs/demo/pack.yaml, no approval file and under no
+    # test root, so it ends the move; the proof commit stays the commit un-mark, whose file fails on <fix>.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=1, stdout="E-001: T-006.1 fails on <fix>: tests/test_total.py\n", stderr="")
+    assert_left_as_it_was(run_1)
+
+
 @given("R0", "RBU", "RKM", "RF", "RUN", "RNR", "RR2", "RKD", "RE", resolution=FIX)
 def test_tests_of_a_later_round_are_left_out_of_both_trees(case):
     """@prd T-076.20"""

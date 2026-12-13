@@ -66,6 +66,28 @@ T-id's test case, that a file under the test roots that cites only other T-ids a
 does not hold is left out of it, and that the replay runs the known-failing form of the test, from the last
 commit before the fix that tags it, on `<sha>^`, where it must pass; what the edit does is stated here.
 
+A regression T-id renumbered after its fix (E-192), as a merge of another branch renumbers one whose
+number that branch took first, keeps its earlier T-id: the one its test was tagged known-failing on the
+entry under, before the fix. The replay then finds the proof commit, the cited files and the marked
+commit under the earlier T-id, on the part of the proof path before the commit that first holds a test
+case of the new T-id, so the test is replayed as it stood under its earlier number and not as a later
+merge left the file, with another entry's test un-marked that the fix commit's code does not fix. The
+same build edits `references/prd-format.md` (area `prd-grammar`): where it says what the proof commit is,
+it adds that an entry whose T-id has no test case in the fix commit and no commit before the fix tags
+known-failing on the entry, while one other T-id of the same requirement is so tagged, is replayed under
+that earlier T-id, its proof path
+ending before the first commit whose test cases hold the entry's T-id; what the edit does is stated here.
+
+An approval commit no longer ends the move (E-191). `prd change approve` commits, beside the PRD folder,
+`CLAUDE.md` and the PRD folder's parent `README.md` when their managed blocks change, as they do on a
+version bump, and each generated CI file it rewrote. None of them is code a test runs, so a commit that
+changes only the PRD folder and those files is PRD-only and is passed over like one that changes the PRD
+folder alone; a commit that also changes code, or a re-vendored pack under `.prd-toolkit/`, still ends
+the move. The same build edits `references/prd-format.md` (area `prd-grammar`): where it says what the
+proof commit is, it adds that the move also passes over a commit that changes, beside the PRD folder,
+only `CLAUDE.md`, the PRD folder's parent `README.md` and the generated CI files; what the edit does is
+stated here.
+
 A fifth form, the **trace fix**, closes an entry that a removal round fixed (E-111): a `code bug` whose
 fault is tests that cite T-ids the PRD removed, so trace's `test-cites-live` fails, fixed by a commit that
 deletes those tests (`skills/building-from-prds/running-a-build.md`, **A removal round**). Such a fix leaves
@@ -140,6 +162,14 @@ Words used below.
   of a commit of its proof path, gives an entry whose title (the text after `### <E-id> `) is the entry's
   title in `errors.md` in the working tree. An entry renumbered after its fix (E-132) has its earlier
   number among them, as `prd error check` knows a renumbered entry by its title (AC-349.1).
+- The **earlier T-id** of an entry whose Resolution line is a fix with a T-id: when the tree of `<sha>`
+  holds no test case of the T-id and no commit that
+  `git rev-list --topo-order <sha>^` prints holds, in a file under a test root, a line that tags the T-id
+  known-failing on one of the entry's numbers, it is the T-id of the same requirement (the same
+  `T-<nnn>.`) that such lines tag on one of the entry's numbers in the first commit it prints whose tree
+  holds a line that tags a T-id of that requirement so, when those lines tag one T-id only; otherwise the
+  entry has none. A regression T-id renumbered after its fix (E-192), as a merge of another branch
+  renumbers one whose number that branch took first, has its earlier number so.
 - The **test case** of a T-id in a commit is the mapping at the key `<T-id>` of a file `test-cases/*.yaml`
   of the PRD folder in that commit's tree, read as YAML, with its keys `known-failing` and `symptom` left
   out; when no such file holds the key, the commit has none.
@@ -162,9 +192,13 @@ Words used below.
   parent's tree holds, in a file under a test root, a line that tags a T-id known-failing on an E-id that
   is none of the entry's numbers, and no file under a test root of its own tree holds a line that tags
   that T-id known-failing on that E-id.
+- An **approval file** is a path, from the repository root, that `prd change approve` commits beside the
+  PRD folder and that no test runs: `CLAUDE.md`; `README.md` in the folder that holds the PRD folder, when
+  the PRD folder is not the repository root; and the generated CI files `.github/workflows/prd-toolkit.yml`
+  and `.gitlab/prd-toolkit.yml` (E-191). A path under `.prd-toolkit/`, such as a re-vendored pack, is none.
 - A commit is **PRD-only** when each of the paths it changes, as
   `git diff --no-renames --name-only <commit>^ <commit>` prints them, lies in the PRD folder (`errors.md`
-  among them) and its T-id's test case is the one of its first parent.
+  among them) or is an approval file (E-191), and its T-id's test case is the one of its first parent.
 - The **proof commit** of such an entry is the last test-only commit of the run of commits that follow
   the first proof on the proof path, each test-only or PRD-only, un-marked and taking no other entry's tag
   away, the run ending at the first commit that is not; when that run holds no test-only commit, the proof
@@ -172,7 +206,8 @@ Words used below.
   the proof commit (E-185). It is the state of the tests just after the fix was proven, before a later
   entry's fix un-marked another test of the same file (E-099), after the entry's own test was rewritten
   to its corrected test case (E-112), and after a later round that changed tests only put another test of
-  a cited file right (E-182), even when a commit that changed only the PRD folder came between (E-185).
+  a cited file right (E-182), even when a commit that changed only the PRD folder came between (E-185),
+  or an approval commit that also changed approval files (E-191).
 - A tree **with the roots of** a commit, for the commit under test, is the tree of the commit under test
   with every test root replaced, whole, by that root of the other commit's tree, less each file of those
   roots that the tree of the commit under test does not hold and whose text cites one or more T-ids, none
@@ -266,7 +301,8 @@ Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 Status: verified
 Source: prd-toolkit/scripts/prdlint/errorreplay.py:213 @4bff3d84
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
-      proof commit and the files under the test roots there that cite its T-id → 3. run each file on the
+      proof commit and the files under the test roots there that cite its T-id, or its earlier T-id when
+      the T-id was renumbered after the fix → 3. run each file on the
       tree of `<sha>^` with the roots of the proof commit → 4. run each file on the tree of `<sha>` with
       those roots → 5. when a commit before the fix tags the T-id known-failing, run each tagged file on
       the tree of `<sha>^` with the roots of that commit → 6. print what the runs show
@@ -298,8 +334,27 @@ Acceptance (EARS):
   commit; and if a known-failing run fails, it shall print the finding
   `<E-id>: <T-id> known-failing fails on <sha>^: <file>` for that file, `<file>` its path from the
   repository root, and exit 1.
+- AC-076.7 When the entry has an earlier T-id, the error command shall take its proof path to end before
+  the first of its commits whose tree holds a test case of the T-id, shall find the un-marked commits,
+  the first proof, the proof commit, the cited files, the marked commit and its marked files of AC-076.1
+  and AC-076.6 with the earlier T-id in place of the T-id, and shall name the T-id, not the earlier T-id,
+  in every line it prints.
+- AC-076.8 When a commit of the proof path after the first proof changes only paths in the PRD folder and
+  approval files, keeps the T-id's test case and the T-id un-marked, and takes no other entry's tag away,
+  the error command shall pass over it as PRD-only, so that a test-only commit after it can be the proof
+  commit.
 Errors: -
-Edge cases: a regression test committed after its fix proves the fix, since the tests come from the proof
+Edge cases: a regression T-id renumbered after its fix, whose test was tagged known-failing on the entry
+under its earlier number before the fix, is replayed as its tests stood under that number, before the
+commit that renumbered it, so a later merge that un-marked another entry's test in the cited file, whose
+fix the fix commit does not hold, does not stop the proof (E-192) → AC-076.7; the commit that renumbered it,
+which may cite the entry in its `Refs:` line and change the earlier T-id's test case, is no case
+correction, since the proof path ends before it → AC-076.7; a T-id that a commit before the fix tags
+known-failing on the entry has no earlier T-id, nor has one whose test case the fix commit already holds,
+such as a unit regression test the builder wrote failing beside another T-id tagged on the entry, nor one
+never so tagged under any number of its requirement, so each is replayed under its own number →
+AC-076.1; a commit before the fix that tags two T-ids of the requirement known-failing on the entry gives
+no earlier T-id → AC-076.1; a regression test committed after its fix proves the fix, since the tests come from the proof
 commit, which may follow `<sha>`, and, never tagged known-failing before `<sha>`, it gives no marked commit
 → AC-076.1; a commit whose tests still tag the T-id known-failing on the
 entry is no proof commit, since that test is an expected failure there and would pass on `<sha>^` →
@@ -329,9 +384,14 @@ commit after the first proof that takes a later entry's known-failing tag away i
 move before it, so that test stays an expected failure on both trees (E-099) → AC-076.1; PRD-only commits
 after the first proof, such as the build's removal of the case's `known-failing:` line and a patch that
 corrected another T-id's case, are passed over, so a test-only commit after them that rewrites that other
-T-id's test in a cited file is the proof commit (E-185) → AC-076.1; a commit after the first proof that
-changes a path outside the test roots and the PRD folder, such as code, ends the move, so a test written
-for code later than `<sha>` is not replayed → AC-076.1; a fix split over two builder rounds, whose proof
+T-id's test in a cited file is the proof commit (E-185) → AC-076.1; an approval commit after the first
+proof that also commits `CLAUDE.md`, the PRD folder's parent `README.md` and a rewritten generated CI file,
+as `prd change approve` does on a version bump, is PRD-only and passed over, so a test-only commit after
+it that rewrites another T-id's test in a cited file is the proof commit (E-191) → AC-076.8; an approval
+commit that changes the T-id's own test case is not PRD-only and ends the move → AC-076.8; a commit after
+the first proof that changes a path that lies under no test root, outside the PRD folder, and is no
+approval file, such as code or a pack re-vendored under `.prd-toolkit/`, ends the move, so a test written
+for code later than `<sha>` is not replayed → AC-076.1, AC-076.8; a fix split over two builder rounds, whose proof
 commit's roots hold a test of another T-id, added after the first round, that calls code only the second
 round wrote, is proven by the first round: that test is left out of the trees of the first round and of
 its parent, so a harness that builds every test file before it runs one still builds (E-186) → AC-076.1;
@@ -346,7 +406,7 @@ the builder writes failing with no marker, the red run is told by its exit alone
 that starts in a fresh clone and fails there for want of what only the repository's own checkout holds
 fails on `<sha>` too, so the proof never holds → AC-076.3; a One test program that the operating system
 cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14
-Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration]  (test-cases/error-replay.yaml)
+Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration], T-076.22 [integration], T-076.23 [integration], T-076.24 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-077 Replay an entry resolved with a red run

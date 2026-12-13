@@ -924,7 +924,14 @@ first un-marked one. The proof commit then moves on through the commits right af
 only paths under the test roots, keep the T-id un-marked and take no other entry's known-failing tag
 away, to the last of them, so a later round that put another test of a cited file right is the one
 replayed; the move passes over a commit that changes only paths in the PRD folder (`errors.md`
-among them) and not the T-id's test case, and a commit that changes code ends it. When a commit
+among them) and not the T-id's test case, and also over one that changes, beside the PRD folder,
+only `CLAUDE.md`, the PRD folder's parent `README.md` and the generated CI files, as an approval
+commit does; a commit that changes code, or a pack re-vendored under `.prd-toolkit/`, ends it. An
+entry whose T-id has no test case in the fix commit, and that no commit before the fix tags
+known-failing on the entry while one other T-id of the same requirement is so tagged, is replayed
+under that earlier T-id, its proof path ending before the first commit whose test cases hold the
+entry's T-id, so a regression T-id a merge renumbered after its fix is replayed as its test stood
+under its earlier number; every line the replay prints names the entry's T-id. When a commit
 before the fix tags the T-id known-failing on the entry, the replay also runs the known-failing form
 of the test, from the last commit before the fix that tags it, on `<sha>^`, its test roots replaced
 by that commit's, where it must pass: a known-failing test is a strict expected failure, so a build
