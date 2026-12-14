@@ -33,7 +33,7 @@ Tests: T-255.1 [integration], T-255.2 [integration], T-255.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-256 The next free requirement, AC and T-id
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:81 @07928044
 Acceptance (EARS):
 - AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run on a format-1 PRD, the change command shall print
@@ -315,7 +315,7 @@ Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-509 Claim IDs on the ID ledger
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:950 @2b46ddd0
 Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
       working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
@@ -368,7 +368,7 @@ Tests: T-509.1 [integration], T-509.2 [integration], T-509.3 [integration], T-50
 Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512
 
 ### FR-510 Publish a claim on the remote's ledger or the local one
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1118 @2b46ddd0
 Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
       → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
@@ -405,7 +405,7 @@ Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-511
 
 ### FR-511 Refuse a claim the shared ledger cannot take
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:953 @2b46ddd0
 Acceptance (EARS):
 - AC-511.1 If the repository has a remote, `git config branch.main.remote` names none and no remote is named
@@ -433,7 +433,7 @@ Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-512 Seed the ID ledger file of a PRD folder
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1064 @2b46ddd0
 Acceptance (EARS):
 - AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
