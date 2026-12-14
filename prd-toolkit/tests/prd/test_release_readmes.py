@@ -74,7 +74,9 @@ def test_root_readme_slash_commands():
 
 def test_rule_count(tmp_path):
     """@prd T-272.1"""
-    # <tmp> is the test's tmp_path resolved (testing.md, the release cases' paragraph).
+    # `python <repo>/prd-toolkit/scripts/prd_lint.py --list-rules`, run with the test's own
+    # interpreter (Harness, Lifecycle) and the Subprocess environment, in <tmp>, the test's
+    # tmp_path resolved (testing.md, the release cases' paragraph).
     tmp = tmp_path.resolve()
     r = run(
         [sys.executable, str(REPO / "prd-toolkit" / "scripts" / "prd_lint.py"), "--list-rules"],

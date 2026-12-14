@@ -16,7 +16,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 
 # Subprocess environment (testing.md Harness): the runner's environment minus these.
-_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_DROPPED = (
+    "PYTHONIOENCODING",
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "PRD_LINT_CI",
+    "PRD_HELP_DIR",
+    "PRD_IDS_IDENTITY",
+)
 # The git variables the area's sh and git runs drop as well (T-274.x note).
 _GIT_DROPPED = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 
