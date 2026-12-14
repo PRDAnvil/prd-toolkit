@@ -363,7 +363,7 @@ FPAGES = [
 ]
 FWROTE = [f"wrote {DOCS_REL}/{p}" for p in FPAGES]
 
-# RULES (the file header): the 48 rule names test-cases/help.yaml names (those of T-003.1), sorted.
+# RULES (the file header): the 49 rule names test-cases/help.yaml names (those of T-003.1), sorted.
 RULES = sorted(
     [
         "ac-ears", "ac-has-test", "assumption-indexed",
@@ -371,14 +371,15 @@ RULES = sorted(
         "brief-pack-block", "brief-question", "brief-sections",
         "change-sets", "classified-fixtures", "contracts-valid",
         "deny-tested", "drift-rows", "error-codes", "error-entries", "fr-has-ac", "frontmatter",
-        "glossary-synonym", "id-format", "id-removed-reused", "id-unique", "index-consistent", "judged-case",
+        "glossary-synonym", "id-claimed", "id-format", "id-removed-reused", "id-unique", "index-consistent",
+        "judged-case",
         "language-table", "links-format", "markers-open", "nfr-bound", "open-questions-empty", "pack-resolves",
         "placeholder", "platform-word", "practices", "production-gate", "registries", "runbook-env",
         "runbook-steps", "runbook-tests", "schema-refs", "sections", "snapshot-cited", "sufficiency",
         "test-cases-consistent", "test-level", "test-refs", "upstream-refs", "vague-word",
     ]
 )
-assert len(RULES) == 48
+assert len(RULES) == 49
 
 # NOWHY (the file header): the rules fixture help/catalogue gives no why.
 NOWHY = [f"coverage: rule {rule}: no why" for rule in RULES if rule not in ("ac-ears", "test-refs")]
