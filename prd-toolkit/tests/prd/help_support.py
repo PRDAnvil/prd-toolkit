@@ -30,15 +30,15 @@ SHIPPED = REPO / "prd-toolkit" / "references" / "help"
 # The three files of a catalogue folder (features/help.md).
 CATALOGUE_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")
 
-# RULES: the 48 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; platform-word is the
-# only one of severity warn.
+# RULES: the 49 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `id-claimed` and
+# `platform-word` are the two of severity warn.
 RULES = [
     "ac-ears", "ac-has-test", "assumption-indexed",
     "brief-claim-unmarked", "brief-figure", "brief-front-matter", "brief-id-unknown",
     "brief-pack-block", "brief-question", "brief-sections", "change-sets",
     "classified-fixtures", "contracts-valid", "deny-tested", "drift-rows",
     "error-codes", "error-entries", "fr-has-ac", "frontmatter",
-    "glossary-synonym", "id-format", "id-removed-reused", "id-unique",
+    "glossary-synonym", "id-claimed", "id-format", "id-removed-reused", "id-unique",
     "index-consistent", "judged-case", "language-table", "links-format",
     "markers-open", "nfr-bound", "open-questions-empty", "pack-resolves",
     "placeholder", "platform-word", "practices", "production-gate", "registries",
@@ -46,9 +46,11 @@ RULES = [
     "sections", "snapshot-cited", "sufficiency", "test-cases-consistent",
     "test-level", "test-refs", "upstream-refs", "vague-word",
 ]
+assert len(RULES) == 49 and RULES == sorted(RULES)
 
 # Dropped from the runner's environment (testing.md, Harness, Subprocess environment).
-_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR")
+_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+            "PRD_IDS_IDENTITY")
 
 
 def run_argv(argv, cwd: Path, *, catalogue: bool = False, case_env: dict | None = None,
@@ -57,7 +59,8 @@ def run_argv(argv, cwd: Path, *, catalogue: bool = False, case_env: dict | None 
     stderr as bytes.
 
     The environment is the test process's (with any monkeypatch changes) minus PYTHONIOENCODING,
-    PYTHONPATH, PYTHONHOME, PRD_LINT_CI and PRD_HELP_DIR; then PRD_HELP_DIR=FIX when `catalogue`
+    PYTHONPATH, PYTHONHOME, PRD_LINT_CI, PRD_HELP_DIR and PRD_IDS_IDENTITY; then PRD_HELP_DIR=FIX
+    when `catalogue`
     (the case's preconditions name help/catalogue); then the case's own `case_env`; then the run's
     own `env`, which wins over the fixture's PRD_HELP_DIR.
     """
