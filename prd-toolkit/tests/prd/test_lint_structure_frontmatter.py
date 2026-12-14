@@ -5,9 +5,20 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lint_structure_support import KnownFailure, Orders, check, symptom  # noqa: E402
+from lint_structure_support import GIT_ENV, Orders, check, in_git_checkout  # noqa: E402
 
 P = "docs/prd/orders/prd.md"
+
+
+@pytest.fixture
+def no_git_checkout(tmp_path):
+    """The folder is in no git checkout: a setup check whose failure ends the test as an error."""
+    if in_git_checkout(tmp_path):
+        raise RuntimeError(
+            f"precondition: `git rev-parse --show-toplevel` exits 0 in {tmp_path}, "
+            "so the test's tmp_path lies inside a git checkout"
+        )
+    return tmp_path
 
 
 def test_missing_owner(tmp_path, monkeypatch):
@@ -122,16 +133,8 @@ def test_no_schema_no_dialect_check(tmp_path, monkeypatch):
 def test_missing_owner_despite_later_line(tmp_path, monkeypatch):
     """@prd T-020.14"""
     o = Orders(tmp_path, monkeypatch)
-    edit = o.lines("prd.md").delete(5).replace(53, "owner: ops")
-    r = o.run()
-    body = edit.text().splitlines().index("owner: ops") + 1
-    symptom(
-        f"{P}:{body}: frontmatter: missing key 'owner'" in r.stdout.splitlines(),
-        "E-012",
-        "the missing key is reported at the body line that starts with the key, not at prd.md:1",
-        r,
-    )
-    check(r, exit=1, contains_line=f"{P}:1: frontmatter: missing key 'owner'", stderr="")
+    o.lines("prd.md").delete(5).replace(53, "owner: ops")
+    check(o.run(), exit=1, contains_line=f"{P}:1: frontmatter: missing key 'owner'", stderr="")
 
 
 def test_format_malformed(tmp_path, monkeypatch):
@@ -146,12 +149,12 @@ def test_format_malformed(tmp_path, monkeypatch):
 def test_format_newer_is_the_only_finding(tmp_path, monkeypatch):
     """@prd T-020.16"""
     o = Orders(tmp_path, monkeypatch)
-    o.lines("prd.md").replace(2, "prd: Orders").insert_before(3, "format: 2")
+    o.lines("prd.md").replace(2, "prd: Orders").insert_before(3, "format: 3")
     check(
         o.run(),
         exit=1,
         exact_lines=[
-            f"{P}:3: frontmatter: 'format: 2' is newer than this toolkit, which reads format 1; "
+            f"{P}:3: frontmatter: 'format: 3' is newer than this toolkit, which reads formats 1 and 2; "
             "update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/"
         ],
         stderr="",
@@ -165,6 +168,15 @@ def test_format_one_lints_clean(tmp_path, monkeypatch):
     assert edit.line(2) == "prd: orders", f"setup: line 2 of prd.md is {edit.line(2)!r}"
     edit.insert_before(3, "format: 1")
     check(o.run(), exit=0, stdout_exact="", stderr="")
+
+
+def test_format_two_lints_clean_outside_git(no_git_checkout, monkeypatch):
+    """@prd T-020.18"""
+    o = Orders(no_git_checkout, monkeypatch)
+    edit = o.lines("prd.md")
+    assert edit.line(2) == "prd: orders", f"setup: line 2 of prd.md is {edit.line(2)!r}"
+    edit.insert_before(3, "format: 2")
+    check(o.run(drop=GIT_ENV), exit=0, stdout_exact="", stderr="")
 
 
 def test_language_without_table(tmp_path, monkeypatch):

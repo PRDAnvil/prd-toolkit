@@ -9,7 +9,10 @@ docs/prd/prd-toolkit/test-cases/lint-structure.yaml:
   of a file is addressed by its original line numbers.
 - The lint command runs as `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`
   with the test's own interpreter, cwd <tmp>, and the runner's environment minus
-  PYTHONIOENCODING, PYTHONPATH, PYTHONHOME and PRD_LINT_CI.
+  PYTHONIOENCODING, PYTHONPATH, PYTHONHOME, PRD_LINT_CI, PRD_HELP_DIR and PRD_IDS_IDENTITY.
+- A case whose folder is in no git checkout (T-020.18) runs lint with that environment minus
+  GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR as well, and first checks that
+  `git rev-parse --show-toplevel`, run in <tmp> with it, exits other than 0.
 """
 from __future__ import annotations
 
@@ -24,7 +27,34 @@ import yaml
 REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
-DROPPED_ENV = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI")
+DROPPED_ENV = (
+    "PYTHONIOENCODING",
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "PRD_LINT_CI",
+    "PRD_HELP_DIR",
+    "PRD_IDS_IDENTITY",
+)
+GIT_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
+
+
+def subprocess_env(drop: tuple[str, ...] = ()) -> dict:
+    """The Subprocess environment (testing.md Harness), minus the names in `drop` as well."""
+    env = dict(os.environ)
+    for name in DROPPED_ENV + tuple(drop):
+        env.pop(name, None)
+    return env
+
+
+def in_git_checkout(path: Path) -> bool:
+    """Whether `git rev-parse --show-toplevel`, run in `path` with no GIT_* variable, exits 0."""
+    proc = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=path,
+        env=subprocess_env(GIT_ENV),
+        capture_output=True,
+    )
+    return proc.returncode == 0
 
 A1_LINES = [
     "# Adoption map",
@@ -141,17 +171,15 @@ class Orders:
     def a1(self) -> Lines:
         return self.write_lines("adoption.md", A1_LINES)
 
-    def run(self) -> Result:
+    def run(self, drop: tuple[str, ...] = ()) -> Result:
+        """Run lint on the folder; `drop` names environment variables removed as well."""
         for edit in self._edits.values():
             if edit.path.exists() or edit.entries or edit.tail:
                 edit.save()
-        env = dict(os.environ)
-        for name in DROPPED_ENV:
-            env.pop(name, None)
         proc = subprocess.run(
             [sys.executable, str(LINT), "docs/prd/orders"],
             cwd=self.tmp,
-            env=env,
+            env=subprocess_env(drop),
             capture_output=True,
             text=True,
         )
