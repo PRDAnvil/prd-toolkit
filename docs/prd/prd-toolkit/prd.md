@@ -199,7 +199,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-051 | Print the record as one JSON document | verified | features/practices.md |  |
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
-| FR-054 | The next source and practice ID | approved | features/practices.md |  |
+| FR-054 | The next source and practice ID | verified | features/practices.md |  |
 | FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
 | FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
