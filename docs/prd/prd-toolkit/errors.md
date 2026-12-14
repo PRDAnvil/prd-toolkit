@@ -2670,6 +2670,6 @@ Evidence: Step 7 unit run, uv run --directory prd-toolkit pytest -q -n auto test
   The test cites no T-id. Its line 114 asserts returncode 2 and stderr "prd: publish runs from the plugin, not from a vendored copy".
   Run alone afterwards, uv run --directory prd-toolkit pytest -q tests/test_launcher.py::test_launcher_publish_without_its_file:
   1 passed in 42.42s
-Diagnosis: -
+Diagnosis: not reproduced: the build step 7 run `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` at f029f462 printed `tests/test_launcher.py:114: AssertionError` and `1 failed, 4208 passed, 1 skipped in 758.14s`, about twice its usual time, but the assertion message (the launcher stderr) was cut off by a `tail -5` on that run, so what the launcher printed is lost. The test runs `scripts/prd publish` from a fresh uv cache and asserts exit 2 with stderr `prd: publish runs from the plugin, not from a vendored copy`; the launcher runs `uv run --quiet` with that cache. Run alone, `uv run --directory prd-toolkit pytest -q tests/test_launcher.py::test_launcher_publish_without_its_file` printed `1 passed in 42.42s`; the file, `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_launcher.py`, printed `14 passed in 24.38s`. Hypothesis, not shown by a run: under load uv writes a line of its own to stderr (a lock wait, a retried download) beside the dispatcher refusal. What would reproduce it: the next full unit run that fails this test, with its whole output kept, so the assertion shows the stderr
 Resolution: -
 Recurrence of: -
