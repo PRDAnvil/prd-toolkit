@@ -82,10 +82,10 @@ IDs, YAML keys, kinds and section headings stay English. Lint reads a language's
 vague words from its language table (see Language tables); a `language:` with no table is a
 `language-table` violation (`language 'fr' has no table`).
 
-`format` records which version of this grammar the PRD was written to; this toolkit reads format 1.
-A folder written before the key existed has none and is read as format 1, so a short PRD is never
-mistaken for an old one. A malformed value is a `frontmatter` violation
-(`'format: 01' must be a whole number from 1`). A value above 1 means a newer toolkit wrote the
+`format` records which version of this grammar the PRD was written to;
+this toolkit reads formats 1 and 2. A folder written before the key existed has none and is read
+as format 1, so a short PRD is never mistaken for an old one. A malformed value is a `frontmatter` violation
+(`'format: 01' must be a whole number from 1`). A value above 2 means a newer toolkit wrote the
 folder: lint reports it as its only finding and exits 1, because an older toolkit cannot tell a fault
 from grammar it does not know. Update prd-toolkit, then run `prd hooks install` to refresh
 `.prd-toolkit/`.
@@ -349,6 +349,11 @@ optional outside `as-built`.
    ID, T-ids included, is listed in the IDs cell of the changelog row for the version that
    removes it. `prd_change.py ids next <prd dir> <FR|NFR|UJ|AC-<nnn>|T-<nnn>>` prints the next
    free ID by these rules.
+7. A format-2 PRD takes every new ID from `prd change ids claim`. The claim records each ID on
+   the ID ledger, the file `<PRD folder name>.ids` on the branch `prd-ids`, as one line
+   `<ID> <YYYY-MM-DD> claim`. When the file does not exist yet, the claim first seeds it with one
+   `<ID> <YYYY-MM-DD> seed` line per ID sequence, naming the highest number the PRD's branches
+   already use.
 
 ## Test cases
 
