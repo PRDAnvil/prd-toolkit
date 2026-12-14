@@ -72,9 +72,19 @@ def texts() -> dict:
 
 @dataclass
 class Result:
+    """A run's exit code and output.
+
+    The command's stdout and stderr are captured as bytes (testing.md Assertions: never in text
+    mode, whose newline translation turns a `\\r` into `\\n`); `stdout` and `stderr` are those bytes
+    decoded as UTF-8 with no newline translation, for the line and substring checks, and
+    `stdout_bytes` and `stderr_bytes` keep the bytes for the byte-for-byte comparisons.
+    """
+
     exit: int
     stdout: str
     stderr: str
+    stdout_bytes: bytes | None = None
+    stderr_bytes: bytes | None = None
 
 
 class Lines:
@@ -181,9 +191,14 @@ class Orders:
             cwd=self.tmp,
             env=subprocess_env(drop),
             capture_output=True,
-            text=True,
         )
-        return Result(proc.returncode, proc.stdout, proc.stderr)
+        return Result(
+            proc.returncode,
+            proc.stdout.decode("utf-8", errors="replace"),
+            proc.stderr.decode("utf-8", errors="replace"),
+            proc.stdout,
+            proc.stderr,
+        )
 
 
 def _show(r: Result) -> str:
@@ -247,8 +262,10 @@ def check(
         got = lines.count(line)
         assert got == count, f"{got} stdout lines equal {line!r}, expected {count}" + _show(r)
     if stdout_exact is not None:
-        assert r.stdout == stdout_exact, f"stdout is not {stdout_exact!r}" + _show(r)
+        got = r.stdout_bytes if r.stdout_bytes is not None else r.stdout.encode("utf-8")
+        assert got == stdout_exact.encode("utf-8"), f"stdout is not {stdout_exact!r}" + _show(r)
     if exact_lines is not None:
         assert lines == exact_lines, f"stdout lines are not exactly {exact_lines!r}" + _show(r)
     if stderr is not None:
-        assert r.stderr == stderr, f"stderr is not {stderr!r}" + _show(r)
+        got = r.stderr_bytes if r.stderr_bytes is not None else r.stderr.encode("utf-8")
+        assert got == stderr.encode("utf-8"), f"stderr is not {stderr!r}" + _show(r)
