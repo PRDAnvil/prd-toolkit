@@ -458,6 +458,11 @@ commands:
       approve_refusals: Why approve refused. The reply is empty, the dry-run record is missing or pending, there is no review or it is not ready, the PRD changed after its review, lint fails, a non-unit test change has no dry run, it is a first approval, record has not run, or a file it must commit has other changes. Fix the one named and run approve again.
       approve_refs_usage: --refs must be one line.
       approve_commit: The approval commit's message, the PRD and version, the owner's reply, the dry-run record and the Refs line.
+      claimed_ids: The IDs `ids claim` took on the ID ledger, one per line, in the order of the kinds you named.
+      claimed_json: With --json, the claimed IDs for a program.
+      claim_next_warning: On a format-2 PRD, `ids next` claims the ID it prints. Use `ids claim` instead; the exit stays 0.
+      claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed. Your working tree, index and HEAD are left as they were.
+      claim_refusals: Why the claim refused. The PRD is not format 2, there is no remote or it cannot be reached, the remote refused the commit, five claims in a row lost the race to another clone, or the local and remote ledgers are unrelated. A host that accepts only a known committer needs PRD_IDS_IDENTITY=repository.
     exit_codes:
       0: Done.
       1: Refused. The line after `refused:` says what to fix.
@@ -823,6 +828,7 @@ commands:
       new_id: The new entry's ID.
       new_entry: What new writes to errors.md, the entry with its title, today's date and source, the class unclassified, and the touches, address and evidence you gave.
       new_refused: Why new refused, and errors.md is unchanged. Touches mixes `-` with IDs or names an ID the PRD does not define, or the title or the evidence would open a code fence, or the evidence is over 20 lines.
+      new_claim_refused: On a format-2 PRD, the entry's ID could not be claimed on the ID ledger, and errors.md is unchanged. The line gives the claim's reason.
       new_usage: New needs both --title and --source.
       summary_line: After url, the entry's ID and state, and its class when that differs.
       list_line: One entry, its ID, state and class, the requirements it touches and its title.
@@ -1333,4 +1339,5 @@ settings:
   PRD_JUDGE_TIMEOUT: How many seconds one grader call of `prd judge` may run, 600 by default, and also when it is empty or not a whole number of at least 1.
   PRD_LINKS_TIMEOUT: How many seconds one git call of `prd links` may run, 60 by default, and also when it is empty or not a number.
   PRD_LINKS_TODAY: The date `prd links changeset` writes in a change-set record, as YYYY-MM-DD; unset or blank, the local date. Tests set it to fix the date.
+  PRD_IDS_IDENTITY: Set to repository, an ID claim's commit uses the repository's git identity, for a host that accepts only a known committer. Unset, empty or any other value, the commit is made as prd-toolkit <prd-toolkit@invalid>.
   XDG_CACHE_HOME: Read, never set. When it is an absolute path, `prd links` keeps its clones of upstreams that are not on disk under prd-toolkit/links/ in it; otherwise under ~/.cache.
