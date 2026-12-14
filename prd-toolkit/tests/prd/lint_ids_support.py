@@ -180,6 +180,16 @@ def known_failure_if(seen: bool, entry: str, symptom: str, r) -> None:
 
 GIT_DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 
+# Harness, Subprocess environment, exactly as testing.md lists it: the runner's environment minus these.
+LEDGER_SUBPROCESS_DROPPED_ENV = (
+    "PYTHONIOENCODING",
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "PRD_LINT_CI",
+    "PRD_HELP_DIR",
+    "PRD_IDS_IDENTITY",
+)
+
 # FULL: a seed line at the highest ID of every sequence the fixture holds.
 FULL = [
     "UJ-01 2026-12-01 seed",
@@ -219,7 +229,11 @@ def warn(id_: str, where: str) -> str:
 def ledger_env() -> dict:
     """The Subprocess environment (Harness) minus the GIT_* location variables, plus
     GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1; read from os.environ at call time."""
-    env = {k: v for k, v in os.environ.items() if k not in DROPPED_ENV and k not in GIT_DROPPED_ENV}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in LEDGER_SUBPROCESS_DROPPED_ENV and k not in GIT_DROPPED_ENV
+    }
     env["GIT_CONFIG_GLOBAL"] = "/dev/null"
     env["GIT_CONFIG_NOSYSTEM"] = "1"
     return env
@@ -232,7 +246,7 @@ def git(tmp: Path, step: str, *args: str, stdin: str | None = None) -> str:
         ["git", *args],
         cwd=tmp,
         env=ledger_env(),
-        input=None if stdin is None else stdin.encode("utf-8"),
+        input=b"" if stdin is None else stdin.encode("utf-8"),
         capture_output=True,
     )
     if r.returncode != 0:
@@ -289,8 +303,11 @@ def IL(tmp: Path, lines: list[str], step: str = "IL") -> str:
 
 def run_ledger_lint(tmp: Path) -> subprocess.CompletedProcess:
     """LINT, with <tmp> as its working directory and the ID ledger cases' environment; stdout and
-    stderr captured as bytes and decoded as strict UTF-8 with no newline translation."""
-    r = subprocess.run([sys.executable, str(LINT), PRD_REL], cwd=tmp, env=ledger_env(), capture_output=True)
+    stderr captured as bytes and decoded as strict UTF-8 with no newline translation; the case gives no
+    `stdin:`, so the command reads an empty standard input (Harness, Subprocess environment)."""
+    r = subprocess.run(
+        [sys.executable, str(LINT), PRD_REL], cwd=tmp, env=ledger_env(), input=b"", capture_output=True
+    )
     return subprocess.CompletedProcess(r.args, r.returncode, r.stdout.decode("utf-8"), r.stderr.decode("utf-8"))
 
 

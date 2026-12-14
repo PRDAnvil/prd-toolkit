@@ -16,6 +16,7 @@ from lint_ids_support import (
     IL,
     LOW,
     NOEA,
+    SetupStepError,
     assert_exit,
     assert_lines_any_order_exact,
     assert_stderr_empty,
@@ -96,7 +97,10 @@ def test_no_finding_without_claim_to_check(case_513_3):
     runs.append(run_ledger_lint(tmp))
 
     # run_2: a format-2 PRD whose ID ledger holds no orders.ids.
-    folder.insert_after("prd.md", 3, "format: 2")
+    try:
+        folder.insert_after("prd.md", 3, "format: 2")
+    except SetupStepError as exc:
+        raise SetupStepError(f"step run_2 before: insert after line 3 of prd.md the line format: 2: {exc}") from exc
     sha = ledger_commit(tmp, "run_2 before", {"billing.ids": ["FR-001 2026-12-01 seed"]})
     git(tmp, "run_2 before", "update-ref", "refs/heads/prd-ids", sha)
     runs.append(run_ledger_lint(tmp))
