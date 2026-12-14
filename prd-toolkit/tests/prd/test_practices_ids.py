@@ -1,4 +1,8 @@
-"""FR-054: the next source and practice ID (test-cases/practices.yaml)."""
+"""FR-054: the next source and practice ID (test-cases/practices.yaml).
+
+The practices/repo fixture's prd.md frontmatter has no `format` key, so it is a format-1 PRD (AC-020.9),
+the case AC-054.1 and AC-054.2 state: `ids next` reads and never writes.
+"""
 import sys
 from pathlib import Path
 
