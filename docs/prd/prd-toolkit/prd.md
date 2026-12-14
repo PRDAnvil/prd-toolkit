@@ -491,7 +491,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
 | FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
 | FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
-| FR-343 | Record a new entry | built | features/errors.md |  |
+| FR-343 | Record a new entry | verified | features/errors.md |  |
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
 | FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
