@@ -2658,3 +2658,18 @@ Explanation: I checked out the commit that approved 35.0.0 in a scratch copy and
 Diagnosis: Probe in a scratch clone at 69adf9a0 (the 35.0.0 approval): `.prd-toolkit/prd lint docs/prd/prd-toolkit` printed `prd-lint-exit=0` while `features/lint-structure.md` reads `### FR-020 …` / `Status: verified` and `git diff 69adf9a0^ 69adf9a0` rewrote AC-020.8 and AC-020.9; `.prd-toolkit/prd change bump docs/prd/prd-toolkit --base 822d9b52` printed `needs judgment AC-020.8 features/lint-structure.md:19 an AC whose text changed …` and `major T-020.16 … a changed test case under a changed AC` and no item about FR-020 staying verified; `.prd-toolkit/prd trace docs/prd/prd-toolkit` exited 1 with only `status-current: FR-020 is verified but T-020.18 has no citing test` and the like for T-343.15, T-343.16, T-144.8 and T-305.4, nothing for FR-003, FR-033, FR-035, FR-054 or FR-256, whose changes added no T-id. Searched FR-258 and FR-259 (bump), FR-260 (record), FR-262 and FR-263 (approve), trace FR-084 and FR-085 and lint-structure: no AC asks for a finding or a refusal on a block whose AC or test case changed while its Status stays built, verified or live; AC-259.6 only classifies a changed Status line as patch. The rule exists only in skills/changing-prds/SKILL.md step 2 (`Changed and new requirements go to approved`), which an agent can miss, as in 35.0.0.
 Resolution: -
 Recurrence of: -
+
+### E-194 the full unit run of the FR-020 build failed test_launcher_publish_without_its_file, a test that cites no T-id; run alone it passed
+Detected: 2026-12-13, build lint-structure FR-020
+Classification: unclassified
+Touches: FR-020
+Evidence: Step 7 unit run, uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd, at f029f462:
+  tests/test_launcher.py:114: AssertionError
+  FAILED tests/test_launcher.py::test_launcher_publish_without_its_file - Asser...
+  1 failed, 4208 passed, 1 skipped in 758.14s (0:12:38)
+  The test cites no T-id. Its line 114 asserts returncode 2 and stderr "prd: publish runs from the plugin, not from a vendored copy".
+  Run alone afterwards, uv run --directory prd-toolkit pytest -q tests/test_launcher.py::test_launcher_publish_without_its_file:
+  1 passed in 42.42s
+Diagnosis: -
+Resolution: -
+Recurrence of: -

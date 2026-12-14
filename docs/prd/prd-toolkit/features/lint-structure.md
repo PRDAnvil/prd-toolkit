@@ -3,7 +3,7 @@
 # lint-structure: the structure lint rules
 
 ### FR-020 Check the prd.md frontmatter
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:132 @a35518b
 Flow: 1. read the frontmatter the loader parsed → 2. a `format` newer than the toolkit's (above 2) ends the lint with that one finding
       → 3. check `prd`, `version`, `status`, `owner`, `updated`, and `language` and `format` when present
