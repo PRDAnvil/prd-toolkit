@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from change_support import (
-    G0, case, exit_is, given, one_json_line, snapshot, stderr_first_line_starts, stderr_is,
-    stderr_single_line_starts, stdout_is,
+    F2, G0, GF, case, exit_is, given, no_file_changes, one_json_line, run_case, snapshot,
+    stderr_first_line_starts, stderr_is, stderr_single_line_starts, stdout_is,
 )
 
 __all__ = ["case"]
@@ -63,3 +63,15 @@ def test_t255_6_json_error_line(case):
     assert one_json_line(r) == {"interface": 1, "kind": "change.record",
                                 "error": "bump: nope has no docs/prd/orders"}, str(r)
     assert (case.orders / "prd.md").read_bytes() == before, "prd.md changed"
+
+
+@given(G0, GF, F2)
+def test_t255_7_check_json_error_line(case):
+    """@prd T-255.7"""
+    before = snapshot(case.tmp)
+    r = run_case(case, "python CHANGE check docs/prd/orders main --json")
+    message = "check: main does not name two commits that hold docs/prd/orders/prd.md"
+    exit_is(r, 2)
+    stderr_is(r, message + "\n")
+    assert one_json_line(r) == {"interface": 1, "kind": "change.check", "error": message}, str(r)
+    no_file_changes(before, case)

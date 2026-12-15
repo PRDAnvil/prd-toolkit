@@ -123,6 +123,8 @@ class Case:
         self._tmp2: Path | None = None
         self._tmp2_factory = None
         self.run_path: Path | None = None
+        # The rows a landing step names (<FB>), by step name.
+        self.rows: dict[str, str] = {}
         self._note_date()
 
     @property
@@ -462,22 +464,33 @@ def _git_ok(c: Case, name: str, *args: str) -> None:
 
 # -- the header's steps (test-cases/change.yaml) --
 
+def _note_head(c: Case, name: str) -> None:
+    """Keep the SHA of HEAD as the commit step `name` made (`HEAD is the commit G0 made`)."""
+    r = c.git("rev-parse", "--verify", "HEAD")
+    if r.exit != 0:
+        raise StepError(f"{name}: git rev-parse HEAD exited {r.exit}: {r.stderr.strip()}")
+    c.shas[name] = r.stdout.strip()
+
+
 @named("G0")
 def G0(c: Case) -> None:
     N0(c.tmp)
     _git_settings(c, hooks_off=True)
+    _note_head(c, "G0")
 
 
 @named("G0N")
 def G0N(c: Case) -> None:
     N0(c.tmp)
     _git_settings(c, hooks_off=False)
+    _note_head(c, "G0N")
 
 
 @named("GC")
 def GC(c: Case) -> None:
     _git_ok(c, "GC", "add", "-A")
     _git_ok(c, "GC", "commit", "-q", "-m", "edit")
+    _note_head(c, "GC")
 
 
 GQ = line_becomes("prd.md", 4, "status: Approved", "status: In review", name="GQ")
@@ -592,6 +605,7 @@ def G09(c: Case) -> None:
 def GH(c: Case) -> None:
     write_text(c.path("<tmp>/CLAUDE.md"), "# Notes\n")
     GC(c)
+    c.shas["GH"] = c.shas["GC"]
 
 
 @named("GN")
@@ -931,6 +945,294 @@ def line_matches(c: Case, actual: str, expected: str) -> bool:
 def assert_lines(c: Case, actual: list[str], expected: list[str]) -> None:
     ok = len(actual) == len(expected) and all(line_matches(c, a, e) for a, e in zip(actual, expected))
     assert ok, f"lines {actual!r}\nexpected {expected!r} (<today> one of {sorted(c.dates)})"
+
+
+# -- the landing steps (the header of test-cases/change.yaml, FR-514 to FR-517) --
+#
+# Each step edits prd.md by its text, never by a line number; an edit of a line ("`X` becomes `Y`") changes the
+# one whole line equal to `X`. "Switch to <b>" is `git switch -q <b>` in <tmp>.
+
+def _whole_line_at(path: Path, old: str, new: str, name: str) -> None:
+    lines = _read(path)
+    hits = [i for i, line in enumerate(lines) if line == old]
+    if len(hits) != 1:
+        raise StepError(f"{name}: {path} holds {len(hits)} lines {old!r}, not 1")
+    lines[hits[0]] = new
+    _write_lines(path, lines)
+
+
+def whole_line(rel: str, old: str, new: str, name: str | None = None):
+    """The one whole line of `rel` equal to `old` becomes `new`."""
+    step_name = name or f"in {rel}, `{old}` becomes `{new}`"
+
+    @named(step_name)
+    def step(c: Case) -> None:
+        _whole_line_at(c.path(rel), old, new, step_name)
+    return step
+
+
+def text_once(rel: str, old: str, new: str, name: str | None = None):
+    """The one occurrence of the text `old` in `rel` becomes `new`."""
+    step_name = name or f"in {rel}, the text `{old}` becomes `{new}`"
+
+    @named(step_name)
+    def step(c: Case) -> None:
+        path = c.path(rel)
+        if not path.is_file():
+            raise StepError(f"{step_name}: {path} does not exist")
+        text = path.read_bytes().decode("utf-8")
+        if text.count(old) != 1:
+            raise StepError(f"{step_name}: {rel} holds {old!r} {text.count(old)} times, not once")
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+    return step
+
+
+def git_in_tmp(name: str, *commands: list[str]):
+    """`in <tmp>: git …; git …`: each git command in <tmp>, `<tmp2>` in an argument replaced; each must exit 0."""
+    @named(name)
+    def step(c: Case) -> None:
+        for words in commands:
+            args = [w.replace("<tmp2>", str(c.tmp2)) if "<tmp2>" in w else w for w in words]
+            _step_git(c, name, c.tmp, *args)
+    return step
+
+
+def _switch(c: Case, name: str, branch: str, cwd: Path | None = None) -> None:
+    _step_git(c, name, cwd or c.tmp, "switch", "-q", branch)
+
+
+def _rev(c: Case, name: str, rev: str, cwd: Path | None = None) -> str:
+    return _step_git(c, name, cwd or c.tmp, "rev-parse", "--verify", rev).strip()
+
+
+F2_HEADER = "| Version | Change no. | Date | Change | IDs |"
+ROW_1_0_0_F2 = ("| 1.0.0 | - | 2026-11-01 | Initial release; no dry run (fixture) | FR-001, FR-002, FR-003, FR-004, "
+                "FR-005, FR-006, FR-007 |")
+
+
+@named("F2")
+def F2(c: Case) -> None:
+    """After GF: §14 takes the Change no. column; GC; git branch -f main HEAD. Its header is prd.md line 91 and its
+    one body row line 93, and feat/ids and main point at one commit."""
+    path = c.path("prd.md")
+    _whole_line_at(path, "| Version | Date | Change | IDs |", F2_HEADER, "F2")
+    _whole_line_at(path, "|---|---|---|---|", "|---|---|---|---|---|", "F2")
+    lines = _read(path)
+    hits = [i for i, line in enumerate(lines) if line.startswith("| 1.0.0 | 2026-11-01 |")]
+    if len(hits) != 1:
+        raise StepError(f"F2: prd.md holds {len(hits)} rows starting `| 1.0.0 | 2026-11-01 |`, not 1")
+    lines[hits[0]] = "| 1.0.0 | - |" + lines[hits[0]][len("| 1.0.0 |"):]
+    _write_lines(path, lines)
+    GC(c)
+    _git_ok(c, "F2", "branch", "-f", "main", "HEAD")
+    now = path.read_bytes().decode("utf-8").splitlines()
+    if len(now) < 93 or now[90] != F2_HEADER or not now[92].startswith("| 1.0.0 | - | 2026-11-01 |"):
+        raise StepError(f"F2: prd.md line 91 is {now[90] if len(now) > 90 else None!r} and line 93 "
+                        f"{now[92] if len(now) > 92 else None!r}")
+    if any(line.startswith("|") for line in now[93:]):
+        raise StepError("F2: §14 holds a body row after line 93")
+    main, feat = _rev(c, "F2", "refs/heads/main"), _rev(c, "F2", "refs/heads/feat/ids")
+    if main != feat:
+        raise StepError(f"F2: main is {main} and feat/ids {feat}")
+    c.shas["F2"] = feat
+
+
+@named("FN")
+def FN(c: Case) -> None:
+    """git branch -M main: the branch G0 committed on is main."""
+    _git_ok(c, "FN", "branch", "-M", "main")
+
+
+@named("FI")
+def FI(c: Case) -> None:
+    r = c.run("python CHANGE ids claim docs/prd/orders FR")
+    if r.exit != 0:
+        raise StepError(f"FI: ids claim exited {r.exit}: {r.stderr.strip()}")
+
+
+FB_ROW = "| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |"
+
+
+def _local_ledger_has_ch(c: Case) -> bool:
+    if git_at(c.tmp, "show-ref", "--verify", "--quiet", "refs/heads/prd-ids").exit != 0:
+        return False
+    r = git_at(c.tmp, "show", "--no-color", "refs/heads/prd-ids:orders.ids")
+    return r.exit == 0 and any(line.startswith("CH-") for line in r.stdout.splitlines())
+
+
+@named("FB")
+def FB(c: Case) -> None:
+    """On feat/ids: GA; record --bump minor; GC. Its row, prd.md line 94, is FB_ROW when the ID ledger held no CH
+    line before; <FB> is that row."""
+    _switch(c, "FB", "feat/ids")
+    held_ch = _local_ledger_has_ch(c)
+    GA(c)
+    r = c.run("python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'")
+    if r.exit != 0:
+        raise StepError(f"FB: record exited {r.exit}: {r.stderr.strip()}")
+    GC(c)
+    lines = c.path("prd.md").read_bytes().decode("utf-8").splitlines()
+    if len(lines) < 94:
+        raise StepError(f"FB: prd.md has {len(lines)} lines, no line 94")
+    if not held_ch and not line_matches(c, lines[93], FB_ROW):
+        raise StepError(f"FB: prd.md line 94 is {lines[93]!r}, not {FB_ROW!r}")
+    c.rows["FB"] = lines[93]
+    c.shas["FB"] = c.shas["GC"]
+
+
+@named("FL")
+def FL(c: Case) -> None:
+    r = c.run("python CHANGE land docs/prd/orders")
+    if r.exit != 0:
+        raise StepError(f"FL: land exited {r.exit}: {r.stderr.strip()}")
+    c.shas["FL"] = _rev(c, "FL", "HEAD")
+
+
+FM_ROW = "| 1.1.0 | CH-009 | 2026-11-20 | Report the daily total; no dry run (wording only) | FR-005 |"
+
+
+def _fm_edits(path: Path, name: str) -> None:
+    _whole_line_at(path, "version: 1.0.0", "version: 1.1.0", name)
+    text = path.read_bytes().decode("utf-8")
+    if text and not text.endswith("\n"):
+        text += "\n"
+    path.write_bytes((text + FM_ROW + "\n").encode("utf-8"))
+
+
+@named("FM")
+def FM(c: Case) -> None:
+    """main moves: on main, version 1.1.0 and the CH-009 row; GC; back to feat/ids. <FM> is main's commit."""
+    _switch(c, "FM", "main")
+    _fm_edits(c.path("prd.md"), "FM")
+    GC(c)
+    c.shas["FM"] = c.shas["GC"]
+    _switch(c, "FM", "feat/ids")
+
+
+@named("FMO")
+def FMO(c: Case) -> None:
+    """FM's edits made in <tmp2>/other and pushed to origin's main; <FM> is that commit."""
+    other = c.tmp2 / "other"
+    _step_git(c, "FMO", other, "switch", "-q", "-C", "main", "origin/main")
+    _fm_edits(other / ORDERS_REL / "prd.md", "FMO")
+    _step_git(c, "FMO", other, "commit", "-q", "-am", "main-move")
+    c.shas["FM"] = _rev(c, "FMO", "HEAD", cwd=other)
+    _step_git(c, "FMO", other, "push", "-q", "origin", "main")
+
+
+def _line_1(c: Case, rel: str, new: str, name: str) -> None:
+    path = c.path(rel)
+    lines = _read(path)
+    if not lines or (len(lines) == 1 and lines[0] == ""):
+        raise StepError(f"{name}: {rel} has no line 1")
+    lines[0] = new
+    _write_lines(path, lines)
+
+
+@named("FX")
+def FX(c: Case) -> None:
+    """A conflict outside the PRD's books: line 1 of features/reports.md changed on main and on feat/ids."""
+    _switch(c, "FX", "main")
+    _line_1(c, "features/reports.md", "# Reports of main", "FX")
+    GC(c)
+    c.shas["FX main"] = c.shas["GC"]
+    _switch(c, "FX", "feat/ids")
+    _line_1(c, "features/reports.md", "# Reports of the branch", "FX")
+    GC(c)
+    c.shas["FX"] = c.shas["GC"]
+
+
+@named("FH")
+def FH(c: Case) -> None:
+    """GH; python BLOCK docs/prd/orders; GC: <tmp>/CLAUDE.md holds the managed block."""
+    GH(c)
+    r = c.run("python BLOCK docs/prd/orders")
+    if r.exit != 0:
+        raise StepError(f"FH: prd_block.py exited {r.exit}: {r.stderr.strip()}")
+    GC(c)
+    c.shas["FH"] = c.shas["GC"]
+
+
+# -- the landing cases' assertions --
+
+_SEPARATOR_ROW = re.compile(r"^\|(?:-+\|)+$")
+
+
+def prd_md_lines(c: Case, root: Path | None = None) -> list[str]:
+    """prd.md of the PRD folder under `root` (<tmp> by default), split with str.splitlines()."""
+    return ((root or c.tmp) / ORDERS_REL / "prd.md").read_bytes().decode("utf-8").splitlines()
+
+
+def changelog_body(lines: list[str]) -> list[str]:
+    """§14's body rows: the lines of its table after its separator line, up to the first line that does not
+    start with `|`."""
+    heads = [i for i, line in enumerate(lines) if line == "## 14. Changelog"]
+    assert len(heads) == 1, f"prd.md holds {len(heads)} lines `## 14. Changelog`"
+    end = next((j for j in range(heads[0] + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
+    seps = [i for i in range(heads[0] + 1, end) if _SEPARATOR_ROW.match(lines[i])]
+    assert seps, "§14 holds no separator line"
+    body = []
+    for line in lines[seps[0] + 1:]:
+        if not line.startswith("|"):
+            break
+        body.append(line)
+    return body
+
+
+def stdout_is_today(c: Case, r: Result, text: str) -> None:
+    """The whole stdout is `text`, its <today> one of the dates taken around the case's runs and steps."""
+    assert any(r.out == variant.encode("utf-8") for variant in c.today(text)), \
+        f"{r}\nexpected {text!r} (<today> one of {sorted(c.dates)})"
+
+
+def _with_today(value, day: str):
+    if isinstance(value, str):
+        return value.replace("<today>", day)
+    if isinstance(value, list):
+        return [_with_today(v, day) for v in value]
+    if isinstance(value, dict):
+        return {k: _with_today(v, day) for k, v in value.items()}
+    return value
+
+
+def stdout_json_today(c: Case, r: Result, mapping: dict) -> None:
+    doc = one_json_line(r)
+    assert any(doc == _with_today(mapping, day) for day in sorted(c.dates)), \
+        f"{r}\nexpected {mapping!r} (<today> one of {sorted(c.dates)})"
+
+
+def git_out(c: Case, *args: str, cwd: Path | None = None) -> Result:
+    """A test's own git command (in <tmp> unless `cwd`), with the change environment."""
+    return git_at(cwd or c.tmp, *args)
+
+
+def head_sha(c: Case) -> str:
+    r = git_out(c, "rev-parse", "--verify", "HEAD")
+    assert r.exit == 0, str(r)
+    return r.stdout.strip()
+
+
+def parents_of(c: Case, rev: str = "HEAD") -> list[str]:
+    r = git_out(c, "rev-list", "--parents", "-n", "1", rev)
+    assert r.exit == 0, str(r)
+    return r.stdout.split()[1:]
+
+
+def prd_ids_absent(c: Case) -> None:
+    """`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1."""
+    r = git_out(c, "show-ref", "--verify", "--quiet", "refs/heads/prd-ids")
+    assert r.exit == 1, f"git show-ref --verify --quiet refs/heads/prd-ids\n{r}"
+
+
+def status_clean(c: Case) -> None:
+    """`git status --porcelain` in <tmp> prints nothing."""
+    r = git_out(c, "status", "--porcelain")
+    assert r.exit == 0 and r.out == b"", f"git status --porcelain\n{r}"
+
+
+def no_file_changes(before: dict[str, bytes], c: Case) -> None:
+    changed = diff(before, snapshot(c.tmp))
+    assert changed == [], f"files changed: {changed}"
 
 
 # -- the `case` fixture --
