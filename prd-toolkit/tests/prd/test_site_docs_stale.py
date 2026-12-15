@@ -10,7 +10,6 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     DOCS_REL,
     PAGES,
     WROTE,
-    KnownFailure,
     case_setup,
     check,
     is_real_dir,
@@ -95,10 +94,9 @@ _WRITE_342_2 = {
 }
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-196")
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
-    """@prd T-342.2 known-failing E-196"""
+    """@prd T-342.2"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     # The symptom of E-196 (test-cases/site-docs.yaml), checked on the --check run before any assertion.

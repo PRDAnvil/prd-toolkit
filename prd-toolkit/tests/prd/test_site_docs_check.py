@@ -8,7 +8,6 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     DOCS_REL,
     PAGES,
     WROTE,
-    KnownFailure,
     case_setup,
     check,
     raise_if_check_stdout_holds,
@@ -20,14 +19,13 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
 _E196_LINE = "coverage: change: prd_change.arguments: no text for 'range'"
 
 
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-196")
 @pytest.mark.parametrize(
     "site_case",
     case_setup("D0", "DW", write={"reference/settings.md": "---\ntitle: Settings\n---\n\nold body\n"}),
     indirect=True,
 )
 def test_check_names_missing_and_differing_pages(site_case):
-    """@prd T-315.1 known-failing E-196"""
+    """@prd T-315.1"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     raise_if_check_stdout_holds([r], _E196_LINE, "E-196")
@@ -50,9 +48,8 @@ def test_check_names_missing_and_differing_pages(site_case):
     ),
     indirect=True,
 )
-@pytest.mark.xfail(strict=True, raises=KnownFailure, reason="known-failing E-196")
 def test_check_after_write_is_clean(site_case):
-    """@prd T-315.2 known-failing E-196"""
+    """@prd T-315.2"""
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
