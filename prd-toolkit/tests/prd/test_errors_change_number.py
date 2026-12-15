@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from errors_support import (
     HELP, XM_LINES, errors_md, expect, given, replace_numbered, run, snapshot, steps, commit,
+    scratch,  # noqa: F401  (the fixture `given` parametrizes)
 )
 
 USAGE = "prd_error: version must be X.Y.Z or CH-nnn; got '{}'\n"
