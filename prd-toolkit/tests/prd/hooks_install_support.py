@@ -48,7 +48,7 @@ __all__ = [
     "insert_after_line_starting",
     "write_empty_no_git", "check_outside_git", "tree", "files_outside_pycache", "in_relative_order",
     "hi_tmp", "built", "given", "DEPLOY_OPS", "DEPLOY", "GH", "GL", "replace_line", "yaml_at", "file_lines",
-    "write_exec", "FIXTURES",
+    "write_exec", "FIXTURES", "FORMAT2", "lines_before",
 ]
 
 
@@ -138,6 +138,21 @@ def GL(job: str, cmds: list[str]) -> list[str]:
     return [f"{job}:", "  image: python:3.12", "  rules:",
             "    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'", "  before_script:",
             '    - "pip install uv"', "  script:", *[f"    - {json.dumps(c)}" for c in cmds], ""]
+
+
+def FORMAT2(repo: Path) -> None:
+    """In <repo>/docs/prd/orders/prd.md, insert the line "format: 2" directly after the line "version: 1.0.0"
+    (T-114.4, T-116.4), or end the test as an error when there is not exactly one such line."""
+    insert_after(repo / ORDERS_REL / "prd.md", "version: 1.0.0", "format: 2")
+
+
+def lines_before(lines: list[str], anchor: str, new: list[str]) -> list[str]:
+    """A copy of `lines` with `new` inserted directly before the one line equal to `anchor` (a case's expected
+    lines written as "GL(...) with the lines ... inserted directly before ...")."""
+    hits = [i for i, line in enumerate(lines) if line == anchor]
+    if len(hits) != 1:
+        raise ValueError(f"expected one line {anchor!r} in the expected job lines, found {len(hits)}")
+    return lines[:hits[0]] + list(new) + lines[hits[0]:]
 
 
 def replace_line(path: Path, old: str, new: list[str]) -> None:
