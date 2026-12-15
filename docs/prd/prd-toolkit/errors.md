@@ -2694,6 +2694,7 @@ Recurrence of: -
 ### E-196 site_docs.py --check finds no help-catalogue text for the prd_change items that land, check and migrate added
 Detected: 2026-12-14, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (build hooks-install FR-114,FR-116, step 7)
 Classification: code bug
+Confirmed: 2026-12-15, "E-195 and E-196 are confirmed, go ahead with the fixes"
 Touches: FR-315, FR-341, FR-342
 Evidence: Step 7 full run of /prd-toolkit:prd-build hooks-install FR-114 FR-116, `uv run --directory prd-toolkit pytest -q -n auto tests/prd`:
   FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]  (T-315.1)
