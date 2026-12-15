@@ -215,8 +215,6 @@ T-315.1:
   target: "cli:site_docs"
   environment: local
   identity: none
-  known-failing: E-198
-  symptom: "the `--check` run's stdout holds the line `coverage: error: prd_error.arguments: no text for '--version CH-NNN'`"
   preconditions: []
   input:
     setup: [D0, DW]
@@ -241,8 +239,6 @@ T-315.2:
   target: "cli:site_docs"
   environment: local
   identity: none
-  known-failing: E-198
-  symptom: "the `--check` run's stdout holds the line `coverage: error: prd_error.arguments: no text for '--version CH-NNN'`"
   preconditions: []
   input:
     setup: [D0, DW]
@@ -1217,8 +1213,6 @@ T-341.4:
   target: "cli:site_docs"
   environment: local
   identity: none
-  known-failing: E-198
-  symptom: "the `--check` run's stdout holds the line `coverage: error: prd_error.arguments: no text for '--version CH-NNN'`"
   preconditions: []
   input:
     setup: [D0]
@@ -1279,8 +1273,6 @@ T-342.2:
   target: "cli:site_docs"
   environment: local
   identity: none
-  known-failing: E-198
-  symptom: "the `--check` run's stdout holds the line `coverage: error: prd_error.arguments: no text for '--version CH-NNN'`"
   preconditions: []
   input:
     setup: [D0, DW]
