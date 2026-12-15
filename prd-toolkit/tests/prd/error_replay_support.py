@@ -753,6 +753,11 @@ class Case:
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")
 
+    def _step_RFM(self, root: Path, resolution) -> None:
+        """A format-2 PRD (FR-509): in prd.md, the line `version: 1.0.0` becomes it and `format: 2`."""
+        _insert_after(root / ORDERS / "prd.md", "version: 1.0.0", "format: 2")
+        self._commit(root, "format 2")
+
     def _write_ledger(self, root: Path, resolution, key: str = "ledger") -> None:
         if resolution is None:
             raise SetupError("step RE needs the case's resolution")
