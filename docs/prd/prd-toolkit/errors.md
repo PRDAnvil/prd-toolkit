@@ -2673,3 +2673,18 @@ Evidence: Step 7 unit run, uv run --directory prd-toolkit pytest -q -n auto test
 Diagnosis: not reproduced: the build step 7 run `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` at f029f462 printed `tests/test_launcher.py:114: AssertionError` and `1 failed, 4208 passed, 1 skipped in 758.14s`, about twice its usual time, but the assertion message (the launcher stderr) was cut off by a `tail -5` on that run, so what the launcher printed is lost. The test runs `scripts/prd publish` from a fresh uv cache and asserts exit 2 with stderr `prd: publish runs from the plugin, not from a vendored copy`; the launcher runs `uv run --quiet` with that cache. Run alone, `uv run --directory prd-toolkit pytest -q tests/test_launcher.py::test_launcher_publish_without_its_file` printed `1 passed in 42.42s`; the file, `uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_launcher.py`, printed `14 passed in 24.38s`. Hypothesis, not shown by a run: under load uv writes a line of its own to stderr (a lock wait, a retried download) beside the dispatcher refusal. What would reproduce it: the next full unit run that fails this test, with its whole output kept, so the assertion shows the stderr
 Resolution: -
 Recurrence of: -
+
+### E-195 change test cases put the new §14 row at prd.md line 94, but record adds a §11 row above §14 and the row lands at line 95
+Detected: 2026-12-14, build change FR-255,FR-260,FR-514,FR-515,FR-516,FR-517
+Classification: unclassified
+Touches: FR-514, FR-515, FR-516
+Evidence: Suite round of /prd-toolkit:prd-build change FR-255 FR-260 FR-514 FR-515 FR-516 FR-517 (builder commit cd0c30f0), tester RESULTS:
+  T-514.1: fail: prd.md has 95 lines after record; the case expects line 94 to be its last line, `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`
+  T-514.2: fail: prd.md has 95 lines after the second record; the case expects line 94 to be its last line (the `(major)` CH-001 row)
+  T-514.3: fail: prd.md line 94 is the `| 1.0.0 | - | 2026-11-01 | …` row; the case expects the CH-007 row there and the CH-008 row at line 95, the last line
+  T-515.1: fail: setup step FB ended the test as an error: prd.md line 94 is the `| 1.0.0 | - | 2026-11-01 | …` row, not `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`
+  T-515.2, T-515.3, T-515.5, T-515.6, T-515.8, T-515.10, T-515.11, T-515.12, T-516.1, T-516.4, T-516.5, T-516.7: fail: setup step FB ended the test as an error (prd.md line 94 is the 1.0.0 row, not the FB row)
+  Harness: uv run --directory prd-toolkit pytest -q -n auto tests/prd -k test_change_cases_ -v -rfE printed 3 failed, 122 passed, 13 errors
+Diagnosis: -
+Resolution: -
+Recurrence of: -
