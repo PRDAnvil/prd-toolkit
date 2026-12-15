@@ -138,6 +138,15 @@ the record in place of `pending`: a change is recorded and not yet approved exac
 folder, is git-ignored (`prd_hooks.py install` adds it to `.gitignore`), never committed, linted
 or counted in `prd_change.py digest`; `approve` deletes it.
 
+A format-2 PRD's §14 header row is `| Version | Change no. | Date | Change | IDs |`.
+On such a PRD, `prd change record` writes a new row's Version cell as `(patch)`, `(minor)` or `(major)`,
+the level of the bump, and its Change no. cell as the `CH-nnn` it claims on the ID ledger, as
+`prd change ids claim` claims an ID; the `version` key stays as it is.
+`prd change land` writes the version: it merges main and puts each of the branch's own rows'
+version in place of its level. `prd change check` checks a range `<base>..<head>` of a format-2
+PRD before it merges, and `prd change migrate` moves a format-1 PRD to format 2: `format: 2`, the
+Change no. column, and the move recorded as a patch under the first change number.
+
 Cells keep backticks; a `|` inside backticks does not split a cell. Section 7 built-in rows use
 the validator `built-in`; a custom type gives a validator command that exits 0 when its files
 are valid. Registry Decision values (decision 5): standards `enforced`, `declined` or
