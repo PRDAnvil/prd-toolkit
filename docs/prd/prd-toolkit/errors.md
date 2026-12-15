@@ -2692,7 +2692,7 @@ Recurrence of: -
 
 ### E-196 site_docs.py --check finds no help-catalogue text for the prd_change items that land, check and migrate added
 Detected: 2026-12-14, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (build hooks-install FR-114,FR-116, step 7)
-Classification: unclassified
+Classification: code bug
 Touches: FR-315, FR-341, FR-342
 Evidence: Step 7 full run of /prd-toolkit:prd-build hooks-install FR-114 FR-116, `uv run --directory prd-toolkit pytest -q -n auto tests/prd`:
   FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]  (T-315.1)
@@ -2714,6 +2714,7 @@ Evidence: Step 7 full run of /prd-toolkit:prd-build hooks-install FR-114 FR-116,
   coverage: change: prd_change.output: no text for 'check_usage'
   coverage: change: prd_change.output: no text for 'migrate_warning'
   coverage: change: prd_change.output: no text for 'migrate_refusals'
-Diagnosis: -
+Explanation: We ran the docs-site coverage test. The docs-site script checks that the toolkit's help catalogue has a description for every option and output the command contracts list. It printed fourteen findings: the change command's new range argument and its new record, land, check and migrate outputs have no description. The site-docs requirement says the toolkit's own sources give no such finding, so that a new command option fails the tests until it is described. The requirement is right and the catalogue is behind it: change 2 added those outputs to the contract and built the code, but nobody wrote their help text. That makes this a code bug (the PRD is right, the catalogue is missing text), not a spec gap (the PRD does say what should happen). It is the same slip as E-181 and the earlier ones. The fix adds the fourteen descriptions to the help catalogue through a site-docs fix build.
+Diagnosis: Root cause: change 2 (PRD 39.0.0) added to contracts/cli.yaml prd_change the argument `range` and the outputs `record_format2_lines`, `record_format2_json`, `record_format2_refusals`, `land_lines`, `land_json`, `land_commit`, `land_refusals`, `check_finding`, `check_json`, `check_refusals`, `check_usage`, `migrate_warning` and `migrate_refusals`, and prd-toolkit/references/help/commands.yaml gives none of them text. AC-341.4: "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text." Run: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py` expected T-341.4 to pass and printed `1 failed, 3 passed`, `site_docs.py --check` exiting 1 with `coverage: change: prd_change.arguments: no text for 'range'` and the thirteen output lines. The same lines fail T-315.1, T-315.2 and T-342.2 in the full integration run. Change 1's outputs were described in 966d2b13; change 2's build (FR-255, FR-260, FR-514 to FR-517) wrote none.
 Resolution: -
-Recurrence of: -
+Recurrence of: E-181
