@@ -2724,6 +2724,7 @@ Recurrence of: E-181
 ### E-197 The prd-grammar test helper strips PRD_HELP_FILE from the subprocess environment, where testing.md names PRD_HELP_DIR and PRD_IDS_IDENTITY
 Detected: 2026-12-15, prd-tester report, build prd-grammar FR-305
 Classification: code bug
+Confirmed: 2026-12-15, "Confirm the class (form)"
 Evidence: Reported by prd-tester in the FR-305 write round (prd-grammar re-run, 2026-12-15), HARNESS CHOICES:
   Left unchanged, for the caller: _DROPPED in the same support file removes PYTHONIOENCODING, PYTHONPATH,
   PYTHONHOME, PRD_LINT_CI and PRD_HELP_FILE from the subprocess environment. testing.md's Subprocess
