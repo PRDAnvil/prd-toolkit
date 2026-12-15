@@ -63,11 +63,11 @@ def test_t516_4_unlanded(case):
     r2 = checked_run(case, CHECK + " --json")
     exit_is(r1, 1)
     stderr_is(r1, "")
-    stdout_is(r1, "prd.md:94: unlanded: §14 row 2 (CH-001) has not landed; run prd change land\n")
+    stdout_is(r1, "prd.md:95: unlanded: §14 row 2 (CH-001) has not landed; run prd change land\n")
     exit_is(r2, 1)
     stderr_is(r2, "")
     assert one_json_line(r2) == {"interface": 1, "kind": "change.check", "findings": [
-        {"file": "prd.md", "line": 94, "rule": "unlanded",
+        {"file": "prd.md", "line": 95, "rule": "unlanded",
          "message": "§14 row 2 (CH-001) has not landed; run prd change land"}]}, str(r2)
 
 

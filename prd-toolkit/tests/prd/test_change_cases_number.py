@@ -30,8 +30,8 @@ def test_t514_1_record_claims_a_change_number(case):
     lines = prd_md_lines(case)
     assert lines[2] == "version: 1.0.0", lines[2]
     assert line_matches(case, lines[6], "updated: <today>"), lines[6]
-    assert len(lines) == 94, f"prd.md has {len(lines)} lines, not 94"
-    assert line_matches(case, lines[93], FB_ROW), lines[93]
+    assert len(lines) == 95, f"prd.md has {len(lines)} lines, not 95"
+    assert line_matches(case, lines[94], FB_ROW), lines[94]
     ledger = ledger_lines(case.tmp, "prd-ids", "orders.ids")
     assert ledger and line_matches(case, ledger[-1], "CH-001 <today> claim"), ledger
     staged = git_out(case, "diff", "--cached", "--quiet")
@@ -49,9 +49,9 @@ def test_t514_2_second_record_keeps_the_change_number(case):
     exit_is(r2, 0)
     stdout_is_today(case, r2, "CH-001\n" + MAJOR_ROW + "\n")
     lines = prd_md_lines(case)
-    assert len(lines) == 94, f"prd.md has {len(lines)} lines, not 94"
-    assert line_matches(case, lines[93], MAJOR_ROW), lines[93]
-    others = [i + 1 for i, line in enumerate(lines) if line.startswith("| (") and i != 93]
+    assert len(lines) == 95, f"prd.md has {len(lines)} lines, not 95"
+    assert line_matches(case, lines[94], MAJOR_ROW), lines[94]
+    others = [i + 1 for i, line in enumerate(lines) if line.startswith("| (") and i != 94]
     assert others == [], f"other lines starting `| (`: {others}"
     ledger = ledger_lines(case.tmp, "prd-ids", "orders.ids")
     assert sum(line.startswith("CH-001 ") for line in ledger) == 1, ledger
@@ -66,11 +66,11 @@ def test_t514_3_change_number_above_ledger_and_changelog(case):
     stderr_is(r, "")
     assert r.lines and r.lines[0] == "CH-008", str(r)
     lines = prd_md_lines(case)
-    assert lines[93] == CH007_ROW, lines[93]
-    assert len(lines) == 95, f"prd.md has {len(lines)} lines, not 95"
+    assert lines[94] == CH007_ROW, lines[94]
+    assert len(lines) == 96, f"prd.md has {len(lines)} lines, not 96"
     assert line_matches(
-        case, lines[94], "| (minor) | CH-008 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |"
-    ), lines[94]
+        case, lines[95], "| (minor) | CH-008 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |"
+    ), lines[95]
     assert_lines(case, ledger_lines(case.tmp, "prd-ids", "orders.ids"),
                  ["FR-007 2026-12-01 seed", "CH-004 2026-12-01 seed", "CH-008 <today> claim"])
     parents = git_out(case, "rev-list", "--parents", "-n", "1", "refs/heads/prd-ids")

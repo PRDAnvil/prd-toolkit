@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from change_support import (
-    G0, GA, GC, GD, GK, GN, GR, GS, GW, UNDO_GK, KnownFailure, append, case, command, exit_is, given,
+    G0, GA, GC, GD, GK, GN, GR, GS, GW, UNDO_GK, append, case, command, exit_is, given,
     line_becomes, named, one_json_line, stderr_first_line_starts, stderr_is, stdout_is,
 )
 
@@ -164,9 +164,6 @@ _UJ_MESSAGE = line_becomes("contracts/errors.yaml", 5, "  message: The import fi
 def test_t260_10_ids_cell_holds_a_cited_journey(case):
     """@prd T-260.10"""
     r = case.run(RECORD + " --bump patch --change 'cite a journey'")
-    if r.exit == 0 and len(r.lines) >= 2 and r.lines[1] in case.today(
-            "| 1.0.1 | <today> | cite a journey; pending | FR-001 |"):
-        raise KnownFailure(f"E-076: the row leaves out UJ-01: {r.lines[1]!r}")
     exit_is(r, 0)
     assert set(r.lines) & set(case.today("| 1.0.1 | <today> | cite a journey; pending | UJ-01, FR-001 |")), str(r)
 

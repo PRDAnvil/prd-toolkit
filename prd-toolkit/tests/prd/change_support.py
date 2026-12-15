@@ -1062,8 +1062,9 @@ def _local_ledger_has_ch(c: Case) -> bool:
 
 @named("FB")
 def FB(c: Case) -> None:
-    """On feat/ids: GA; record --bump minor; GC. Its row, prd.md line 94, is FB_ROW when the ID ledger held no CH
-    line before; <FB> is that row."""
+    """On feat/ids: GA; record --bump minor; GC. Its row, prd.md line 95, is FB_ROW when the ID ledger held no CH
+    line before; <FB> is that row. The §11 row record writes for FR-008 moves §14 down one line, so after FB the
+    §14 header is prd.md line 92 and the 1.0.0 row line 94."""
     _switch(c, "FB", "feat/ids")
     held_ch = _local_ledger_has_ch(c)
     GA(c)
@@ -1072,11 +1073,14 @@ def FB(c: Case) -> None:
         raise StepError(f"FB: record exited {r.exit}: {r.stderr.strip()}")
     GC(c)
     lines = c.path("prd.md").read_bytes().decode("utf-8").splitlines()
-    if len(lines) < 94:
-        raise StepError(f"FB: prd.md has {len(lines)} lines, no line 94")
-    if not held_ch and not line_matches(c, lines[93], FB_ROW):
-        raise StepError(f"FB: prd.md line 94 is {lines[93]!r}, not {FB_ROW!r}")
-    c.rows["FB"] = lines[93]
+    if len(lines) < 95:
+        raise StepError(f"FB: prd.md has {len(lines)} lines, no line 95")
+    if lines[91] != F2_HEADER or not lines[93].startswith("| 1.0.0 | - | 2026-11-01 |"):
+        raise StepError(f"FB: prd.md line 92 is {lines[91]!r} and line 94 {lines[93]!r}, not the §14 header and "
+                        "the 1.0.0 row")
+    if not held_ch and not line_matches(c, lines[94], FB_ROW):
+        raise StepError(f"FB: prd.md line 95 is {lines[94]!r}, not {FB_ROW!r}")
+    c.rows["FB"] = lines[94]
     c.shas["FB"] = c.shas["GC"]
 
 

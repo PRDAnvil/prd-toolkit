@@ -40,7 +40,7 @@ def test_t515_1_land_with_nothing_to_merge(case):
     stdout_is(r, "landed CH-001 as 1.1.0\n")
     lines = prd_md_lines(case)
     assert lines[2] == "version: 1.1.0", lines[2]
-    assert lines[93] == fb_as(case, "1.1.0"), lines[93]
+    assert lines[94] == fb_as(case, "1.1.0"), lines[94]
     body = git_out(case, "log", "-1", "--format=%B")
     assert body.exit == 0, str(body)
     message = body.stdout.splitlines()
@@ -142,7 +142,7 @@ def test_t515_6_other_conflict_left_in_progress(case):
     assert unmerged.exit == 0 and unmerged.stdout.splitlines() == ["docs/prd/orders/features/reports.md"], \
         str(unmerged)
     lines = prd_md_lines(case)
-    assert lines[93] == case.rows["FB"] and lines[93].startswith("| (minor) |"), lines[93]
+    assert lines[94] == case.rows["FB"] and lines[94].startswith("| (minor) |"), lines[94]
     assert head_sha(case) == case.shas["FX"], "HEAD is not the commit FX made on feat/ids"
 
 
@@ -185,7 +185,7 @@ def test_t515_8_refusals_before_the_fetch(case):
     stdout_is(r3, "")
     stderr_is(r3, "refused: no remote to land from: set branch.main.remote or add the remote origin\n")
     assert head_sha(case) == case.shas["FB"], "HEAD is not the commit FB made"
-    assert prd_md_lines(case)[93] == case.rows["FB"]
+    assert prd_md_lines(case)[94] == case.rows["FB"], "prd.md line 95 is not <FB>"
 
 
 _HAND_ROW = "| 1.0.1 | - | 2026-11-30 | a row written by hand; no dry run (wording only) | - |"
