@@ -2740,6 +2740,7 @@ Recurrence of: -
 ### E-198 site_docs.py --check finds no help-catalogue text for the prd_error items FR-518 added
 Detected: 2026-12-15, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (build errors FR-518, step 7)
 Classification: code bug
+Confirmed: 2026-12-15, "Confirm the class (form)"
 Touches: FR-315, FR-341, FR-342
 Evidence: Step 7 full run of /prd-toolkit:prd-build errors FR-518, `uv run --directory prd-toolkit pytest -q -n auto tests/prd`:
     FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]  (T-315.1)
