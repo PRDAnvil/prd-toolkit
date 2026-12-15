@@ -2720,3 +2720,17 @@ Explanation: We ran the docs-site coverage test. The docs-site script checks tha
 Diagnosis: Root cause: change 2 (PRD 39.0.0) added to contracts/cli.yaml prd_change the argument `range` and the outputs `record_format2_lines`, `record_format2_json`, `record_format2_refusals`, `land_lines`, `land_json`, `land_commit`, `land_refusals`, `check_finding`, `check_json`, `check_refusals`, `check_usage`, `migrate_warning` and `migrate_refusals`, and prd-toolkit/references/help/commands.yaml gives none of them text. AC-341.4: "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text." Run: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_coverage.py` expected T-341.4 to pass and printed `1 failed, 3 passed`, `site_docs.py --check` exiting 1 with `coverage: change: prd_change.arguments: no text for 'range'` and the thirteen output lines. The same lines fail T-315.1, T-315.2 and T-342.2 in the full integration run. Change 1's outputs were described in 966d2b13; change 2's build (FR-255, FR-260, FR-514 to FR-517) wrote none.
 Resolution: T-341.4 [integration], PRD 39.0.1, fixed in e753860b
 Recurrence of: E-181
+
+### E-197 The prd-grammar test helper strips PRD_HELP_FILE from the subprocess environment, where testing.md names PRD_HELP_DIR and PRD_IDS_IDENTITY
+Detected: 2026-12-15, prd-tester report, build prd-grammar FR-305
+Classification: unclassified
+Evidence: Reported by prd-tester in the FR-305 write round (prd-grammar re-run, 2026-12-15), HARNESS CHOICES:
+  Left unchanged, for the caller: _DROPPED in the same support file removes PYTHONIOENCODING, PYTHONPATH,
+  PYTHONHOME, PRD_LINT_CI and PRD_HELP_FILE from the subprocess environment. testing.md's Subprocess
+  environment instead names PRD_HELP_DIR and PRD_IDS_IDENTITY (with no PRD_HELP_FILE). It feeds run_env
+  and git_env, which only the lint and git-run prd-grammar cases use, and none of the T-305 cases runs a
+  subprocess. I did not edit it because the fix changes tests for T-ids I was not given.
+  The support file is prd-toolkit/tests/prd/prd_grammar_support.py.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
