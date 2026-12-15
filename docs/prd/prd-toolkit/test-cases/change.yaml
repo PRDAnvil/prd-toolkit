@@ -79,6 +79,31 @@
 #       update-ref), whose tree is the tip's with the line `FR-0<19 + i> 2026-12-01 claim` appended to `orders.ids`
 #       for its i-th such call (FR-020 for the first); then put <tmp2>/bin first on PATH for the case's runs, and
 #       never for its steps or the test's own git commands
+#   The landing steps (FR-514 to FR-517). G0's commit is on git's initial branch, whatever its name, and main is the
+#   branch F2 or FN names `main`. Each step edits prd.md by its text, never by a line
+#   number, and an edit of a line ("`X` becomes `Y`") changes the one whole line equal to `X`, never a part of a longer
+#   line. §14's body rows are the lines of its table after its separator line, up to the first line that does not
+#   start with `|`. "Switch to <b>" is `git switch -q <b>` in <tmp>.
+#   F2  after GF: in prd.md, `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`,
+#       `|---|---|---|---|` becomes `|---|---|---|---|---|`, and the row that starts `| 1.0.0 | 2026-11-01 |` gains the
+#       cell `-` second (`| 1.0.0 | - | 2026-11-01 | Initial release; …`); then GC; then in <tmp>: git branch -f main HEAD.
+#       The §14 header is prd.md line 91 and its one body row line 93, and feat/ids and main point at one commit
+#   FN  in <tmp>: git branch -M main, so the branch G0 committed on is main
+#   FI  run `python CHANGE ids claim docs/prd/orders FR`; end the test as an error when it exits other than 0 (it
+#       seeds the ID ledger from the working tree and claims FR-008)
+#   FB  on feat/ids: GA; then run `python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'`,
+#       ending the test as an error when it exits other than 0; then GC. Its row, prd.md line 94, is
+#       `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |` when the ID ledger
+#       held no CH line before; <FB> is that row
+#   FL  run `python CHANGE land docs/prd/orders`; end the test as an error when it exits other than 0
+#   FM  main moves: switch to main; in prd.md, `version: 1.0.0` becomes `version: 1.1.0`, and append to prd.md the row
+#       `| 1.1.0 | CH-009 | 2026-11-20 | Report the daily total; no dry run (wording only) | FR-005 |`; GC; switch to
+#       feat/ids. <FM> is main's commit
+#   FMO FM's edits made in <tmp2>/other instead: there, git switch -q -C main origin/main, the two edits of FM to
+#       <tmp2>/other/docs/prd/orders/prd.md, git commit -q -am main-move and git push -q origin main; <FM> is that commit
+#   FX  a conflict outside the PRD's books: switch to main; features/reports.md line 1 becomes `# Reports of main`; GC;
+#       switch to feat/ids; features/reports.md line 1 becomes `# Reports of the branch`; GC
+#   FH  GH; then run `python BLOCK docs/prd/orders`; then GC, so <tmp>/CLAUDE.md holds the managed block
 
 T-255.1:
   ac: AC-255.1
@@ -179,6 +204,27 @@ T-255.6:
       stderr: "bump: nope has no docs/prd/orders\n"
       stdout_json: {interface: 1, kind: change.record, error: "bump: nope has no docs/prd/orders"}
     effects: ["prd.md unchanged"]
+    errors: []
+    leaks: none
+
+T-255.7:
+  ac: AC-255.6
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2]
+    command: python CHANGE check docs/prd/orders main --json
+    note: "the range is one ref with no `..`, a usage error of the check subcommand"
+  expect:
+    output:
+      exit: 2
+      stderr: "check: main does not name two commits that hold docs/prd/orders/prd.md\n"
+      stdout_json: {interface: 1, kind: change.check, error: "check: main does not name two commits that hold docs/prd/orders/prd.md"}
+    effects: ["no file changes"]
     errors: []
     leaks: none
 
@@ -2202,5 +2248,795 @@ T-512.5:
     effects:
       - "the first line of prd-ids:orders.ids in <tmp2>/origin.git is `FR-008 <today> seed`, and its last line is `FR-009 <today> claim`"
       - "`git config --get-all remote.origin.fetch` in <tmp> prints the one line `+refs/heads/main:refs/remotes/origin/main`"
+    errors: []
+    leaks: none
+
+T-514.1:
+  ac: AC-514.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'
+    note: "a format-2 PRD with the Change no. column, no remote and no ID ledger yet"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "CH-001\n| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |\n"
+    effects:
+      - "prd.md line 3 is still `version: 1.0.0`, line 7 is `updated: <today>`, and line 94, its last line, is `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
+      - "the last line of prd-ids:orders.ids in <tmp> is `CH-001 <today> claim`"
+      - "`git diff --cached --quiet` in <tmp> exits 0, and HEAD is the commit F2 made"
+    errors: []
+    leaks: none
+
+T-514.2:
+  ac: AC-514.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'
+      - python CHANGE record docs/prd/orders --base HEAD --bump major --change 'Refuse an empty file'
+    note: "the second record replaces the pending row the first wrote"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_first_line: "CH-001"}
+      run_2:
+        exit: 0
+        stdout: "CH-001\n| (major) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |\n"
+    effects:
+      - "prd.md line 94 is its last line and `| (major) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`; prd.md holds no other line starting `| (`"
+      - "exactly one line of prd-ids:orders.ids in <tmp> starts `CH-001 `, and no line starts `CH-002 `"
+    errors: []
+    leaks: none
+
+T-514.3:
+  ac: AC-514.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - "append to prd.md the row `| 1.0.1 | CH-007 | 2026-11-30 | a wording fix; no dry run (wording only) | - |`"
+      - GC
+      - LL
+      - GA
+    ledger: ["FR-007 2026-12-01 seed", "CH-004 2026-12-01 seed"]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'
+    note: "the ID ledger's highest change number is CH-004 and §14's is CH-007, in a row that is not pending"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_first_line: "CH-008"
+    effects:
+      - "prd.md line 94 is still the CH-007 row, and line 95, its last line, is `| (minor) | CH-008 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
+      - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `CH-004 2026-12-01 seed` and `CH-008 <today> claim`, and the parent of prd-ids is <LL>"
+    errors: []
+    leaks: none
+
+T-514.4:
+  ac: AC-514.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - "append to prd.md the row `| 1.0.1 | CH-002 | 2026-11-30 | a test added; no dry run (unit only) | FR-001, T-001.9 |`"
+      - GC
+    command: python CHANGE ids next docs/prd/orders texts.t_001
+    note: "T-001.9 is named only in the IDs cell, the fifth of the format-2 row; the fourth holds the change text"
+  expect:
+    output:
+      exit: 0
+      stdout: "T-001.10\n"
+      stderr: "prd_change: on a format-2 PRD ids next claims the ID; use ids claim\n"
+    effects: ["the last line of prd-ids:orders.ids in <tmp> is `T-001.10 <today> claim`"]
+    errors: []
+    leaks: none
+
+T-514.5:
+  ac: AC-514.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - GH
+      - "in prd.md, `status: Approved` becomes `status: In review`"
+      - GA
+      - GR
+      - GV
+      - "append the line `# more` to <tmp>/CLAUDE.md"
+    command: python CHANGE approve docs/prd/orders --reply 'Approve' --dry-run DRY
+    note: "the last row's Change cell, the fourth of the format-2 row, ends `; pending`, so the check of AC-262.6 passes and the next check refuses"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: CLAUDE.md has uncommitted changes; commit or set them aside first\n"}
+    effects: ["no file changes", "HEAD is the commit GH made"]
+    errors: []
+    leaks: none
+
+T-514.6:
+  ac: AC-514.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'
+    note: "format 2, but §14 keeps the format-1 header with no Change no. column"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: §14 of a format-2 PRD has no Change no. column\n"}
+    effects: ["no file changes", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-514.7:
+  ac: AC-514.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA, LX]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'
+    note: "the remote is unreachable, so the change number cannot be claimed"
+  expect:
+    output:
+      exit: 1
+      stdout: ""
+      stderr_single_line_starts: "refused: cannot reach the remote origin: "
+      relations: ["the stderr line ends `; retry when it is reachable`"]
+    effects: ["no file changes", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-514.8:
+  ac: AC-514.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json: {interface: 1, kind: change.record, version: "(minor)", change: CH-001, row: "| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |"}
+    effects: ["prd.md line 3 is still `version: 1.0.0`"]
+    errors: []
+    leaks: none
+
+T-515.1:
+  ac: AC-515.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB]
+    command: python CHANGE land docs/prd/orders
+    note: "no remote, so main is the local branch main, which is an ancestor of feat/ids: nothing to merge"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
+    effects:
+      - "prd.md line 3 is `version: 1.1.0`, and line 94 is <FB> with its first cell `1.1.0` in place of `(minor)`"
+      - "the lines of `git log -1 --format=%B` in <tmp> (`str.splitlines()`, its trailing empty lines left out) are exactly `docs(prd): land CH-001 as 1.1.0`, an empty line and `Refs: none (no behaviour change)`"
+      - "HEAD's only parent is the commit FB made, and `git status --porcelain` in <tmp> prints nothing"
+    errors: []
+    leaks: none
+
+T-515.2:
+  ac: AC-515.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, FM]
+    command: python CHANGE land docs/prd/orders
+    note: "main and feat/ids each appended a §14 row after the same line, so the merge conflicts in §14 alone"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.2.0\n"}
+    effects:
+      - "prd.md line 3 is `version: 1.2.0`; its §14 body rows are exactly, in order, `| 1.0.0 | - | 2026-11-01 | Initial release; no dry run (fixture) | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |`, `| 1.1.0 | CH-009 | 2026-11-20 | Report the daily total; no dry run (wording only) | FR-005 |` and <FB> with its first cell `1.2.0`; and prd.md holds no line starting `<<<<<<<`, `=======` or `>>>>>>>`"
+      - "HEAD has two parents, the second <FM>; `git log -1 --format=%s` prints `docs(prd): land CH-001 as 1.2.0`; and `git status --porcelain` in <tmp> prints nothing"
+    errors: []
+    leaks: none
+
+T-515.3:
+  ac: AC-515.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - LO
+      - LC
+      - FB
+      - FMO
+      - "in <tmp>: git config remote.origin.fetch +refs/heads/other:refs/remotes/origin/other"
+    command: python CHANGE land docs/prd/orders
+    note: "main moved on origin only, and origin's configured fetch refspec names another branch"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.2.0\n"}
+    effects:
+      - "`git rev-parse refs/remotes/origin/main` in <tmp> prints <FM>, and HEAD has two parents, the second <FM>"
+      - "the local branch main in <tmp> still points at the commit F2 made"
+      - "prd.md line 3 is `version: 1.2.0`"
+      - "`git config --get-all remote.origin.fetch` in <tmp> prints the one line `+refs/heads/other:refs/remotes/origin/other`"
+    errors: []
+    leaks: none
+
+T-515.4:
+  ac: AC-515.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FM]
+    command: python CHANGE land docs/prd/orders
+    note: "main moved, and feat/ids holds no row of its own"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "land: nothing to land\n"}
+    effects:
+      - "no file changes, and HEAD is the commit F2 made"
+      - "`git rev-parse -q --verify MERGE_HEAD` in <tmp> exits 1, and `git merge-base --is-ancestor main HEAD` exits 1"
+    errors: []
+    leaks: none
+
+T-515.5:
+  ac: AC-515.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, FL, FM]
+    command: python CHANGE land docs/prd/orders
+    note: "feat/ids landed CH-001 as 1.1.0, then main took 1.1.0 for CH-009; the landed row takes back its level, minor, from 1.0.0 to 1.1.0"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.2.0\n"}
+    effects:
+      - "prd.md line 3 is `version: 1.2.0`, its §14 body rows are the 1.0.0 row, the CH-009 row of FM and <FB> with its first cell `1.2.0`, in that order"
+      - "`git log -1 --format=%s` in <tmp> prints `docs(prd): land CH-001 as 1.2.0`, and HEAD has two parents, the second <FM>"
+    errors: []
+    leaks: none
+
+T-515.6:
+  ac: AC-515.6
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, FX]
+    runs:
+      - python CHANGE land docs/prd/orders
+      - python CHANGE land docs/prd/orders
+    note: "both branches changed line 1 of features/reports.md; the second run finds the first one's merge still in progress"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: the merge of main conflicts in docs/prd/orders/features/reports.md; finish the merge, commit it and run land again\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: a merge is in progress; finish it and commit it first\n"}
+    effects:
+      - "`git rev-parse MERGE_HEAD` in <tmp> prints the tip of main, and `git diff --name-only --diff-filter=U` prints the one line `docs/prd/orders/features/reports.md`"
+      - "line 94 of prd.md in the working tree is <FB>, its Version cell still `(minor)`, and HEAD is the commit FX made on feat/ids"
+    errors: []
+    leaks: none
+
+T-515.7:
+  ac: AC-515.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, FN]
+    command: python CHANGE land docs/prd/orders
+    note: "a format-1 PRD"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: land needs a format-2 PRD; orders is format 1\n"}
+    effects: ["no file changes", "HEAD is the commit G0 made"]
+    errors: []
+    leaks: none
+
+T-515.8:
+  ac: AC-515.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB]
+    runs:
+      - setup_before: ["append the line `x` to features/import.md"]
+        command: python CHANGE land docs/prd/orders
+      - setup_before: ["in <tmp>: git checkout -- docs/prd/orders/features/import.md", LX]
+        command: python CHANGE land docs/prd/orders
+      - setup_before: ["in <tmp>: git remote remove origin; git remote add backup <tmp2>/backup.git"]
+        command: python CHANGE land docs/prd/orders
+    note: "an uncommitted edit; then an unreachable origin; then a remote that is neither origin nor branch.main.remote"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: the working tree has uncommitted changes; commit or set them aside first\n"}
+      run_2:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot reach the remote origin: "
+        relations: ["run_2's stderr line ends `; retry when it is reachable`"]
+      run_3: {exit: 1, stdout: "", stderr: "refused: no remote to land from: set branch.main.remote or add the remote origin\n"}
+    effects: ["HEAD is the commit FB made, and prd.md line 94 is <FB>"]
+    errors: []
+    leaks: none
+
+T-515.9:
+  ac: AC-515.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - "append to prd.md the row `| 1.0.1 | - | 2026-11-30 | a row written by hand; no dry run (wording only) | - |`"
+      - GC
+    command: python CHANGE land docs/prd/orders
+    note: "feat/ids holds a row main does not, with no change number"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: §14 row 2 is not main's and names no change number\n"}
+    effects: ["no file changes", "HEAD is the commit the last GC made"]
+    errors: []
+    leaks: none
+
+T-515.10:
+  ac: AC-515.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, FH, F2, FB, FM]
+    command: python CHANGE land docs/prd/orders
+    note: "<tmp>/CLAUDE.md holds the managed block, written at version 1.0.0"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.2.0\n"}
+    effects:
+      - "running `python BLOCK docs/prd/orders` in <tmp> after the run exits 0 and leaves <tmp>/CLAUDE.md unchanged, and <tmp>/CLAUDE.md holds the text `1.2.0`"
+      - "`git show --name-only --format= HEAD` in <tmp> lists exactly `CLAUDE.md` and `docs/prd/orders/prd.md`, and no other path, and `git status --porcelain` prints nothing"
+    errors: []
+    leaks: none
+
+T-515.11:
+  ac: AC-515.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB]
+    command: python CHANGE land docs/prd/orders --json
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_keys_at: {"": [interface, kind, landed, commit]}
+      stdout_json_at: {interface: 1, kind: change.land, landed.0.change: CH-001, landed.0.version: 1.1.0}
+      relations: ["the document's `landed` list holds one item, and its `commit` is what `git rev-parse HEAD` in <tmp> prints after the run"]
+    effects: ["prd.md line 3 is `version: 1.1.0`"]
+    errors: []
+    leaks: none
+
+T-515.12:
+  ac: AC-515.8
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, FL]
+    command: python CHANGE land docs/prd/orders --json
+    note: "CH-001 landed as 1.1.0 already, and main has not moved"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json: {interface: 1, kind: change.land, landed: [{change: CH-001, version: 1.1.0}], commit: null}
+    effects: ["no file changes, and HEAD is the commit FL made"]
+    errors: []
+    leaks: none
+
+T-516.1:
+  ac: AC-516.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, FL, "append the line `x` to features/import.md"]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "a landed change, every ID claimed when FB seeded the ID ledger; the uncommitted edit is not read"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.2:
+  ac: AC-516.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, "in prd.md, the text `Initial release; no dry run (fixture)` becomes `First release; no dry run (fixture)`", GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "feat/ids edits the landed 1.0.0 row"
+  expect:
+    output: {exit: 1, stderr: "", stdout: "prd.md:93: history: §14 row 1 differs from main's; landed rows are never edited or reordered\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.3:
+  ac: AC-516.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, "append to prd.md the row `| 1.2.0 | CH-001 | 2026-12-01 | a wording fix; no dry run (wording only) | - |`", GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "the one range row skips 1.1.0: 1.0.0 to 1.2.0 is no single bump"
+  expect:
+    output: {exit: 1, stderr: "", stdout: "prd.md:94: version-order: §14 row 2: 1.2.0 does not follow 1.0.0; each change rises one level\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.4:
+  ac: AC-516.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB]
+    runs:
+      - python CHANGE check docs/prd/orders main..feat/ids
+      - python CHANGE check docs/prd/orders main..feat/ids --json
+    note: "a change recorded and never landed"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "", stdout: "prd.md:94: unlanded: §14 row 2 (CH-001) has not landed; run prd change land\n"}
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_json: {interface: 1, kind: change.check, findings: [{file: prd.md, line: 94, rule: unlanded, message: "§14 row 2 (CH-001) has not landed; run prd change land"}]}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.5:
+  ac: AC-516.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, FL, "features/import.md line 25 `Status: live (since 1.0.0)` becomes `Status: live (since 1.1.0)`", GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "after landing, a block names the version the branch landed, which main has not reached"
+  expect:
+    output: {exit: 1, stderr: "", stdout: "features/import.md:25: version-ahead: names PRD version 1.1.0, above main's 1.0.0; name the change number until it lands\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.6:
+  ac: AC-516.6
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, GA, GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "FI seeded the ID ledger and claimed FR-008; GA then wrote FR-008 with AC-008.1 and T-008.1, which no line claims and no seed line covers"
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines:
+        - "features/import.md:34: id-unclaimed: AC-008.1 was never claimed on the ID ledger; take new IDs from prd change ids claim"
+        - "test-cases/import.yaml:57: id-unclaimed: T-008.1 was never claimed on the ID ledger; take new IDs from prd change ids claim"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.7:
+  ac: AC-516.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB]
+    runs:
+      - setup_before: [LX]
+        command: python CHANGE check docs/prd/orders main..feat/ids
+      - setup_before: ["in <tmp>: git remote remove origin", LO]
+        command: python CHANGE check docs/prd/orders main..feat/ids
+      - setup_before: ["in <tmp>: git remote remove origin; git remote add backup <tmp2>/backup.git"]
+        command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "an unreachable origin; then a reachable origin with no prd-ids; then a remote that is neither origin nor branch.main.remote. The local prd-ids FB made is never read, and the unlanded row is never reported"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot fetch the ID ledger from origin: "
+        relations: ["run_1's stderr line ends `; check fails closed`"]
+      run_2:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot fetch the ID ledger from origin: "
+        relations: ["run_2's stderr line ends `; check fails closed`"]
+      run_3: {exit: 1, stdout: "", stderr: "refused: no remote to check against: set branch.main.remote or add the remote origin\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.8:
+  ac: AC-516.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "no remote and no branch prd-ids"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: the ID ledger holds no orders.ids; check fails closed\n"}
+    effects: ["no file changes", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-516.9:
+  ac: AC-516.8
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, FN]
+    runs:
+      - python CHANGE check docs/prd/orders main..HEAD
+      - python CHANGE check docs/prd/orders main..nope
+    note: "a format-1 PRD; then a range whose head names no commit"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: check needs a format-2 PRD; orders is format 1 at HEAD\n"}
+      run_2: {exit: 2, stdout: "", stderr: "check: main..nope does not name two commits that hold docs/prd/orders/prd.md\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-517.1:
+  ac: AC-517.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, FN]
+    command: python CHANGE migrate docs/prd/orders
+    note: "a format-1 PRD, no remote, no other branch and no ID ledger; <release> is the `version` of <repo>/prd-toolkit/.claude-plugin/plugin.json"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "CH-001\n| (patch) | CH-001 | <today> | format: 2 (prd-toolkit <release>); pending | - |\n"
+    effects:
+      - "prd.md lines 3 and 4 are `version: 1.0.0` and `format: 2`"
+      - "prd.md lines 91 to 94 are exactly `| Version | Change no. | Date | Change | IDs |`, `|---|---|---|---|---|`, `| 1.0.0 | - | 2026-11-01 | Initial release; no dry run (fixture) | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |` and the row stdout prints, and line 94 is prd.md's last line"
+      - "the last line of prd-ids:orders.ids in <tmp> is `CH-001 <today> claim`"
+      - "`git diff --cached --quiet` in <tmp> exits 0, HEAD is the commit G0 made, and no file outside prd.md changed"
+    errors: []
+    leaks: none
+
+T-517.2:
+  ac: AC-517.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - FN
+      - LO
+      - LC
+      - "in <tmp2>/other: git switch -q -c other origin/main; append to docs/prd/orders/features/import.md the lines ``, `### FR-008 Refuse an empty file`, `Status: approved`, `Acceptance (EARS):` and `- AC-008.1 If the import file is empty, the importer shall exit 2.`; git commit -q -am other; git push -q origin other"
+      - "in <tmp2>/other: git switch -q -c side origin/main; write README.md with the line `x`; git add README.md; git commit -q -m side; git push -q origin side"
+    command: python CHANGE migrate docs/prd/orders
+    note: "origin's branch other changes the PRD folder; its branch side changes only a file outside it"
+  expect:
+    output:
+      exit: 0
+      stderr: "migrate: other changes docs/prd/orders; land it before the first format-2 change\n"
+      stdout_first_line: "CH-001"
+    effects: ["prd.md line 4 is `format: 2`"]
+    errors: []
+    leaks: none
+
+T-517.3:
+  ac: AC-517.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF]
+    runs:
+      - python CHANGE migrate docs/prd/orders
+      - setup_before: ["in prd.md, the line `format: 2` becomes `format: 3`", GC]
+        command: python CHANGE migrate docs/prd/orders
+    note: "a format-2 PRD; then a format this toolkit does not know"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: orders is already format 2\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: migrate moves a format-1 PRD; orders is format 3\n"}
+    effects: ["each run changes no file", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-517.4:
+  ac: AC-517.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, FN]
+    runs:
+      - setup_before: ["append the line `x` to features/import.md"]
+        command: python CHANGE migrate docs/prd/orders
+      - setup_before: ["in <tmp>: git checkout -- docs/prd/orders/features/import.md", LX]
+        command: python CHANGE migrate docs/prd/orders
+      - setup_before: ["in <tmp>: git remote remove origin", "in prd.md, `| Version | Date | Change | IDs |` becomes `| Version | When | Change | IDs |`", GC]
+        command: python CHANGE migrate docs/prd/orders
+      - setup_before: [GN, GC]
+        command: python CHANGE migrate docs/prd/orders
+    note: "an uncommitted edit in the folder; then an unreachable origin for AC-517.2's fetch; then, with no remote, a §14 header that is not format 1's; then no §14 table"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: docs/prd/orders has uncommitted changes; commit or set them aside first\n"}
+      run_2:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot reach the remote origin: "
+        relations: ["run_2's stderr line ends `; retry when it is reachable`"]
+      run_3: {exit: 1, stdout: "", stderr: "refused: §14's header is not | Version | Date | Change | IDs |\n"}
+      run_4: {exit: 1, stdout: "", stderr: "refused: §14 has no changelog table\n"}
+    effects: ["each run changes no file", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-517.5:
+  ac: AC-517.4
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, FN, LO, LR, LW]
+    ledger: ["FR-007 2026-12-01 seed"]
+    races: 5
+    command: python CHANGE migrate docs/prd/orders
+    note: "the edits are made, then the claim of the change number loses five races"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: 5 claims in a row lost the race to another claim; retry\n"}
+    effects:
+      - "no file changes: prd.md is byte for byte as G0 committed it"
+      - "no line of prd-ids:orders.ids in <tmp2>/origin.git starts `CH-`"
     errors: []
     leaks: none

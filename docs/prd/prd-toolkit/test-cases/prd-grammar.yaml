@@ -530,6 +530,21 @@ T-305.4:
     effects: []
     errors: []
     leaks: none
+
+T-305.5:
+  ac: AC-305.5
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['`| Version | Change no. | Date | Change | IDs |`', 'prd change record', '`(patch)`', '`(minor)`', '`(major)`', '`CH-nnn`', 'prd change land', 'prd change check', 'prd change migrate']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

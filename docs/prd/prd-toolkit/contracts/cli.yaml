@@ -363,8 +363,8 @@ prd_practices:
     0: "the listing, printed or empty, the JSON document, --interface or --help"
     2: "a usage error, an unsupported --json=N without --interface, a folder without prd.md, or an internal error (FR-052)"
 prd_change:
-  # The change area (FR-255 to FR-263, FR-509 to FR-512 for ids claim); FR-054 for the S and P kinds, FR-060 for --lift.
-  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>]} [--json] [--interface]; through the launcher, prd change …"
+  # The change area (FR-255 to FR-263, FR-509 to FR-512 for ids claim, FR-514 to FR-517 for format 2's record, land, check and migrate); FR-054 for the S and P kinds, FR-060 for --lift.
+  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>] | land <prd_dir> | check <prd_dir> <base>..<head> | migrate <prd_dir>} [--json] [--interface]; through the launcher, prd change …"
   kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>; ids claim, and ids next on a format-2 PRD, also A, CS and E (FR-509)"
   arguments:
     --base: "bump, record: the git ref the PRD folder is compared with (FR-258)"
@@ -374,6 +374,7 @@ prd_change:
     --dry-run: "approve: the dry-run record that replaces pending (FR-262, FR-263)"
     --refs: "approve: the trailer's IDs, one line (FR-263)"
     --interface: "print 1 (FR-255)"
+    range: "check: <base>..<head>, two refs that each name a commit holding prd.md at the PRD folder's path (FR-516)"
   output:
     next_id: "stdout: the next free ID of the kind, one line (FR-054)"
     json_document: 'stdout, --json: one line, {"interface": 1, "kind": "change.ids", "next": <the ID>} (FR-054)'
@@ -388,7 +389,7 @@ prd_change:
     unsupported_interface: "stderr: prd_change: unsupported interface <N>; this toolkit speaks 1 (FR-255)"
     not_a_prd: "stderr: prd_change: <message> (FR-255)"
     internal_error: "stderr: prd_change: internal error: <type>: <message> (FR-255)"
-    json_error: 'stdout, --json on exit 2: {"interface": 1, "kind": "change.ids|change.digest|change.bump|change.record|change.pack|change.approve|change", "error": <message>} (FR-255)'
+    json_error: 'stdout, --json on exit 2: {"interface": 1, "kind": "change.ids|change.digest|change.bump|change.record|change.pack|change.approve|change.land|change.check|change.migrate|change", "error": <message>} (FR-255)'
     no_block: "stderr: refused: no block FR-<nnn> or NFR-<nnn> (FR-256)"
     digest: 'stdout: 64 lowercase hex digits; --json {"interface": 1, "kind": "change.digest", "digest": <digest>} (FR-257)'
     bump_item: "stdout: <level> <ID> <file>:<line> <reason>, then level <level> (FR-258, FR-259)"
@@ -399,6 +400,19 @@ prd_change:
     record_json: '{"interface": 1, "kind": "change.record", "version", "row"} (FR-260, FR-261)'
     record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260)"
     record_no_version: "stderr: record: the base prd.md has no frontmatter version (FR-260)"
+    record_format2_lines: "stdout, record on a format-2 PRD: <CH-nnn>, then | (<level>) | <CH-nnn> | <YYYY-MM-DD> | <text>; pending | <IDs> |, the frontmatter version: left as it is (FR-514)"
+    record_format2_json: '{"interface": 1, "kind": "change.record", "version": "(<level>)", "change": <CH-nnn>, "row"} (FR-514)'
+    record_format2_refusals: "refused: §14 of a format-2 PRD has no Change no. column | a refused claim's reason (FR-514)"
+    land_lines: "stdout: landed <CH-nnn> as <X.Y.Z>, one line per own row | land: nothing to land (FR-515)"
+    land_json: '{"interface": 1, "kind": "change.land", "landed": [{"change", "version"}], "commit": <full sha> | null} (FR-515)'
+    land_commit: "docs(prd): land <CH-nnn, …> as <X.Y.Z>, blank, Refs: none (no behaviour change); the merge's commit when a merge of main is in progress (FR-515)"
+    land_refusals: "refused: land needs a format-2 PRD; <PRD folder name> is format <n> | a merge is in progress; finish it and commit it first | the working tree has uncommitted changes; commit or set them aside first | no remote to land from: set branch.main.remote or add the remote origin | cannot reach the remote <remote>: <git's last stderr line>; retry when it is reachable | <main> has no <PRD folder>/prd.md | §14 row <n> is not main's and names no change number | the merge of <main> conflicts in <paths>; finish the merge, commit it and run land again (FR-515)"
+    check_finding: "stdout: <file>:<line>: <rule>: <message>, <rule> history, version-order, unlanded, version-ahead or id-unclaimed (FR-516)"
+    check_json: '{"interface": 1, "kind": "change.check", "findings": [{"file", "line", "rule", "message"}]} (FR-516)'
+    check_refusals: "refused: no remote to check against: set branch.main.remote or add the remote origin | cannot fetch the ID ledger from <remote>: <git's last stderr line>; check fails closed | the ID ledger holds no <PRD folder name>.ids; check fails closed | check needs a format-2 PRD; <PRD folder name> is format <n> at <head> (FR-516)"
+    check_usage: "stderr: check: <range> does not name two commits that hold <PRD folder>/prd.md, exit 2 (FR-516)"
+    migrate_warning: "stderr: migrate: <branch> changes <PRD folder>; land it before the first format-2 change, one line per branch, on exit 0 (FR-517)"
+    migrate_refusals: "refused: <PRD folder name> is already format 2 | migrate moves a format-1 PRD; <PRD folder name> is format <n> | <rel> has uncommitted changes; commit or set them aside first | §14 has no changelog table | §14's header is not | Version | Date | Change | IDs | | a refused claim's reason (FR-517)"
     pack_refusals: "pack: <v> is not a version X.Y.Z (exit 2) | refused: no Pack: or Target: pack line names <name> | the lines naming <name> disagree on its version or source | every line naming <name> already names <X.Y.Z> | <rel> has uncommitted changes; commit or set them aside first | <the resolver's message> (FR-261)"
     approve_line: "stdout: approved <folder name> <version> <short sha> (FR-263)"
     approve_json: '{"interface": 1, "kind": "change.approve", "commit": <full sha>} (FR-263)'
@@ -406,9 +420,9 @@ prd_change:
     approve_refs_usage: "stderr: approve: --refs must be one line (FR-263)"
     approve_commit: "docs(prd): approve <folder name> <version>, blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
   exit_codes:
-    0: "done: an ID, a claim, a digest, a bump, a record, a pack move or an approval, --interface, --help"
-    1: "refused: an unknown kind (FR-054), a claim refused (FR-509 to FR-511) or another refusal (FR-255)"
-    2: "a usage error, an unsupported --json=N, a folder without prd.md, a missing base, a folder in no git repository, a missing dependency, or an internal error (FR-255)"
+    0: "done: an ID, a claim, a digest, a bump, a record, a pack move, an approval, a landing, a check with no finding or a migration, --interface, --help"
+    1: "refused: an unknown kind (FR-054), a claim refused (FR-509 to FR-511) or another refusal (FR-255); check: one or more findings (FR-516)"
+    2: "a usage error, an unsupported --json=N, a folder without prd.md, a missing base, a folder in no git repository, a range that names no two commits (FR-516), a missing dependency, or an internal error (FR-255)"
 prd_change_pack_lift:
   # The --lift form of prd_change.py pack (pack-authoring); the version move without --lift is the change area's.
   invocation: "uv run --script prd-toolkit/scripts/prd_change.py pack <prd_dir> <name> <X.Y.Z> --lift [--source SOURCE] [--json]; through the launcher, prd change pack … --lift (FR-060)"

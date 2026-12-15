@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 38.0.0
+version: 39.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-14
@@ -262,9 +262,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-111 | Check reports stale managed blocks and CI files | live | features/hooks-install.md | 9.2.0 |
 | FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
 | FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
-| FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
+| FR-114 | The merge-gate jobs | approved | features/hooks-install.md |  |
 | FR-115 | The manual drift and deploy-test jobs | live | features/hooks-install.md | 9.2.0 |
-| FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
+| FR-116 | The GitLab include file | approved | features/hooks-install.md |  |
 | FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
 | FR-118 | The CI file names the secrets the manual jobs may need | live | features/hooks-install.md | 9.2.0 |
 | FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
@@ -403,12 +403,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-252 | Check a reopen | verified | features/error-reopen.md |  |
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
-| FR-255 | The change command's exit codes and usage errors | live | features/change.md | 10.2.0 |
+| FR-255 | The change command's exit codes and usage errors | approved | features/change.md |  |
 | FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
 | FR-257 | The digest of a PRD folder | live | features/change.md | 10.2.0 |
 | FR-258 | The proposed version bump and its output | live | features/change.md | 10.2.0 |
 | FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
-| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
 | FR-261 | Move a PRD to a new version of its pack | live | features/change.md | 10.2.0 |
 | FR-262 | The checks before an approval | verified | features/change.md |  |
 | FR-263 | The approval commit | verified | features/change.md |  |
@@ -453,7 +453,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -642,6 +642,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
+| FR-514 | Record a change on a format-2 PRD under a change number | approved | features/change.md |  |
+| FR-515 | Land a change: merge main and write its version | approved | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | approved | features/change.md |  |
 
 ## 12. Assumptions index
 
@@ -762,3 +766,4 @@ None.
 | 36.0.0 | 2026-12-13 | An ID ledger line names no branch, title or person: `<ID> <YYYY-MM-DD> claim`, and a seed line `<ID> <YYYY-MM-DD> seed`; ids claim takes no --title and prd error new passes none; a claim commit is made as `prd-toolkit <prd-toolkit@invalid>` unless PRD_IDS_IDENTITY is repository, and a host refusal names that setting; the claim and the seed fetch by refspecs given on the command line; ids claim and ids next refuse a format they do not read; the nine blocks 35.0.0 revised return to approved; dry run T-305.4, T-343.15, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.10, T-509.11, T-509.12, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-510.9, T-511.1, T-511.3, T-511.4, T-511.5, T-511.6, T-512.1, T-512.2, T-512.3, T-512.4, T-512.5, T-513.3, 0 open questions, 0 dismissed by quote | FR-003, FR-020, FR-033, FR-035, FR-054, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-144, FR-251, FR-252, FR-253, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-510, FR-511, FR-512, FR-513, AC-305.4, AC-343.9, AC-509.4, AC-509.7, AC-510.1, AC-511.3, AC-512.2, AC-512.3, T-305.4, T-343.15, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.10, T-509.11, T-509.12, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-510.9, T-511.1, T-511.3, T-511.4, T-511.5, T-511.6, T-512.1, T-512.2, T-512.3, T-512.4, T-512.5, T-513.3 |
 | 37.0.0 | 2026-12-14 | release: the manifests, READMEs and --list-rules count 49 rules, the 49th being lint-ids id-claimed (FR-513); major because AC-272.1 and T-272.1 change; dry run T-272.1, 0 open questions, 0 dismissed by quote | FR-272, AC-272.1, T-272.1 |
 | 38.0.0 | 2026-12-14 | site-docs: the test cases RULES is the 49 rule names test-cases/help.yaml names, id-claimed (FR-513) included, so NOWHY (T-341.1, T-341.2, T-341.3) and the T-318.2 headings count it; major because those expectations change; dry run T-318.2, T-341.1, T-341.2, T-341.3, 0 open questions, 1 dismissed by quote | FR-318, FR-341 |
+| 39.0.0 | 2026-12-14 | Change numbers and landing: on a format-2 PRD record claims a CH-nnn and writes the level, land merges main and writes the version, check guards a range in CI, migrate moves a PRD to format 2; dry run T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5, 0 open questions, 0 dismissed by quote | FR-054, FR-114, FR-116, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, AC-114.4, AC-116.1, AC-255.6, AC-260.1, AC-305.5, AC-514.1, AC-514.2, AC-514.3, AC-514.4, AC-514.5, AC-515.1, AC-515.2, AC-515.3, AC-515.4, AC-515.5, AC-515.6, AC-515.7, AC-515.8, AC-516.1, AC-516.2, AC-516.3, AC-516.4, AC-516.5, AC-516.6, AC-516.7, AC-516.8, AC-517.1, AC-517.2, AC-517.3, AC-517.4, T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5 |
