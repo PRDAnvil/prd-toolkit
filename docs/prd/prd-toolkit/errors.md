@@ -2689,3 +2689,31 @@ Explanation: We ran the new change-number tests twice. Each time prd change reco
 Diagnosis: Root cause: the FB step and 15 cases in test-cases/change.yaml count §14 as F2 leaves it (header line 91, body row 93), but FB runs record after GA adds FR-008, and AC-514.1 says record writes the row "after the table's last row, its IDs cell as AC-260.2 and AC-260.9 fill it, the §11 rows as AC-260.3 rewrites them", so the §11 row `| FR-008 | Refuse an empty file | approved | features/import.md | |` is added at line 79 and §14 moves down one line. Runs: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_change_cases_number.py` expected T-514.1 to T-514.3 to pass and printed `3 failed, 5 passed` with `AssertionError: prd.md has 95 lines, not 94`; `uv run --directory prd-toolkit pytest -q -p no:xdist tests/prd/test_change_cases_number.py -k t514_1 --basetemp=<scratch>` kept the fixture, whose prd.md line 95 is `| (minor) | CH-001 | 2026-12-14 | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |` (the expected row, its last line) and line 94 the 1.0.0 row. Lines to correct: the FB step (change.yaml line 95, line 94 to 95), T-514.1 (line 2272), T-514.2 (2299), T-514.3 (2330: 94 and 95 to 95 and 96), and every case that names `<FB>` at line 94 (2463, 2579, 2628 and the others the suite failed through FB: T-515.1 to T-515.3, T-515.5, T-515.6, T-515.8, T-515.10 to T-515.12, T-516.1, T-516.4, T-516.5, T-516.7).
 Resolution: -
 Recurrence of: -
+
+### E-196 site_docs.py --check finds no help-catalogue text for the prd_change items that land, check and migrate added
+Detected: 2026-12-14, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (build hooks-install FR-114,FR-116, step 7)
+Classification: unclassified
+Touches: FR-315, FR-341, FR-342
+Evidence: Step 7 full run of /prd-toolkit:prd-build hooks-install FR-114 FR-116, `uv run --directory prd-toolkit pytest -q -n auto tests/prd`:
+  FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]  (T-315.1)
+  FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]  (T-341.4)
+  FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]  (T-315.2)
+  FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]  (T-342.2)
+  Each `site_docs.py --site <site> --check` printed exit=1 and these 14 lines:
+  coverage: change: prd_change.arguments: no text for 'range'
+  coverage: change: prd_change.output: no text for 'record_format2_lines'
+  coverage: change: prd_change.output: no text for 'record_format2_json'
+  coverage: change: prd_change.output: no text for 'record_format2_refusals'
+  coverage: change: prd_change.output: no text for 'land_lines'
+  coverage: change: prd_change.output: no text for 'land_json'
+  coverage: change: prd_change.output: no text for 'land_commit'
+  coverage: change: prd_change.output: no text for 'land_refusals'
+  coverage: change: prd_change.output: no text for 'check_finding'
+  coverage: change: prd_change.output: no text for 'check_json'
+  coverage: change: prd_change.output: no text for 'check_refusals'
+  coverage: change: prd_change.output: no text for 'check_usage'
+  coverage: change: prd_change.output: no text for 'migrate_warning'
+  coverage: change: prd_change.output: no text for 'migrate_refusals'
+Diagnosis: -
+Resolution: -
+Recurrence of: -
