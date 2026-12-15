@@ -92,9 +92,10 @@
 #   FI  run `python CHANGE ids claim docs/prd/orders FR`; end the test as an error when it exits other than 0 (it
 #       seeds the ID ledger from the working tree and claims FR-008)
 #   FB  on feat/ids: GA; then run `python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'`,
-#       ending the test as an error when it exits other than 0; then GC. Its row, prd.md line 94, is
+#       ending the test as an error when it exits other than 0; then GC. Its row, prd.md line 95, is
 #       `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |` when the ID ledger
-#       held no CH line before; <FB> is that row
+#       held no CH line before; <FB> is that row. The §11 row record writes for FR-008 moves §14 down one line,
+#       so after FB the §14 header is prd.md line 92 and the 1.0.0 row line 94
 #   FL  run `python CHANGE land docs/prd/orders`; end the test as an error when it exits other than 0
 #   FM  main moves: switch to main; in prd.md, `version: 1.0.0` becomes `version: 1.1.0`, and append to prd.md the row
 #       `| 1.1.0 | CH-009 | 2026-11-20 | Report the daily total; no dry run (wording only) | FR-005 |`; GC; switch to
@@ -2269,7 +2270,7 @@ T-514.1:
       stderr: ""
       stdout: "CH-001\n| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |\n"
     effects:
-      - "prd.md line 3 is still `version: 1.0.0`, line 7 is `updated: <today>`, and line 94, its last line, is `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
+      - "prd.md line 3 is still `version: 1.0.0`, line 7 is `updated: <today>`, and line 95, its last line, is `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
       - "the last line of prd-ids:orders.ids in <tmp> is `CH-001 <today> claim`"
       - "`git diff --cached --quiet` in <tmp> exits 0, and HEAD is the commit F2 made"
     errors: []
@@ -2296,7 +2297,7 @@ T-514.2:
         exit: 0
         stdout: "CH-001\n| (major) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |\n"
     effects:
-      - "prd.md line 94 is its last line and `| (major) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`; prd.md holds no other line starting `| (`"
+      - "prd.md line 95 is its last line and `| (major) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`; prd.md holds no other line starting `| (`"
       - "exactly one line of prd-ids:orders.ids in <tmp> starts `CH-001 `, and no line starts `CH-002 `"
     errors: []
     leaks: none
@@ -2327,7 +2328,7 @@ T-514.3:
       stderr: ""
       stdout_first_line: "CH-008"
     effects:
-      - "prd.md line 94 is still the CH-007 row, and line 95, its last line, is `| (minor) | CH-008 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
+      - "prd.md line 95 is the CH-007 row, and line 96, its last line, is `| (minor) | CH-008 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
       - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `CH-004 2026-12-01 seed` and `CH-008 <today> claim`, and the parent of prd-ids is <LL>"
     errors: []
     leaks: none
@@ -2460,7 +2461,7 @@ T-515.1:
   expect:
     output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
     effects:
-      - "prd.md line 3 is `version: 1.1.0`, and line 94 is <FB> with its first cell `1.1.0` in place of `(minor)`"
+      - "prd.md line 3 is `version: 1.1.0`, and line 95 is <FB> with its first cell `1.1.0` in place of `(minor)`"
       - "the lines of `git log -1 --format=%B` in <tmp> (`str.splitlines()`, its trailing empty lines left out) are exactly `docs(prd): land CH-001 as 1.1.0`, an empty line and `Refs: none (no behaviour change)`"
       - "HEAD's only parent is the commit FB made, and `git status --porcelain` in <tmp> prints nothing"
     errors: []
@@ -2576,7 +2577,7 @@ T-515.6:
       run_2: {exit: 1, stdout: "", stderr: "refused: a merge is in progress; finish it and commit it first\n"}
     effects:
       - "`git rev-parse MERGE_HEAD` in <tmp> prints the tip of main, and `git diff --name-only --diff-filter=U` prints the one line `docs/prd/orders/features/reports.md`"
-      - "line 94 of prd.md in the working tree is <FB>, its Version cell still `(minor)`, and HEAD is the commit FX made on feat/ids"
+      - "line 95 of prd.md in the working tree is <FB>, its Version cell still `(minor)`, and HEAD is the commit FX made on feat/ids"
     errors: []
     leaks: none
 
@@ -2625,7 +2626,7 @@ T-515.8:
         stderr_single_line_starts: "refused: cannot reach the remote origin: "
         relations: ["run_2's stderr line ends `; retry when it is reachable`"]
       run_3: {exit: 1, stdout: "", stderr: "refused: no remote to land from: set branch.main.remote or add the remote origin\n"}
-    effects: ["HEAD is the commit FB made, and prd.md line 94 is <FB>"]
+    effects: ["HEAD is the commit FB made, and prd.md line 95 is <FB>"]
     errors: []
     leaks: none
 
@@ -2785,11 +2786,11 @@ T-516.4:
     note: "a change recorded and never landed"
   expect:
     output:
-      run_1: {exit: 1, stderr: "", stdout: "prd.md:94: unlanded: §14 row 2 (CH-001) has not landed; run prd change land\n"}
+      run_1: {exit: 1, stderr: "", stdout: "prd.md:95: unlanded: §14 row 2 (CH-001) has not landed; run prd change land\n"}
       run_2:
         exit: 1
         stderr: ""
-        stdout_json: {interface: 1, kind: change.check, findings: [{file: prd.md, line: 94, rule: unlanded, message: "§14 row 2 (CH-001) has not landed; run prd change land"}]}
+        stdout_json: {interface: 1, kind: change.check, findings: [{file: prd.md, line: 95, rule: unlanded, message: "§14 row 2 (CH-001) has not landed; run prd change land"}]}
     effects: ["no file changes"]
     errors: []
     leaks: none

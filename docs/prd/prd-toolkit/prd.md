@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.0.0
+version: 39.0.1
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-312 | test-levels.md's level table, emphasis table and rules | verified | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
 | FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
-| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | approved | features/site-docs.md |  |
 | FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | removed | features/site-docs.md | 19.0.0 |
 | FR-317 | The Settings page renders config.yaml with the catalogue's text | verified | features/site-docs.md |  |
 | FR-318 | The PRD fields and Findings pages render the help catalogue | verified | features/site-docs.md |  |
@@ -489,8 +489,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
-| FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
-| FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
+| FR-341 | --check reports what the catalogue leaves undescribed | approved | features/site-docs.md |  |
+| FR-342 | A generated page that is no longer written is deleted | approved | features/site-docs.md |  |
 | FR-343 | Record a new entry | verified | features/errors.md |  |
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
@@ -642,9 +642,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
-| FR-514 | Record a change on a format-2 PRD under a change number | built | features/change.md |  |
-| FR-515 | Land a change: merge main and write its version | built | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | built | features/change.md |  |
+| FR-514 | Record a change on a format-2 PRD under a change number | approved | features/change.md |  |
+| FR-515 | Land a change: merge main and write its version | approved | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | built | features/change.md |  |
 
 ## 12. Assumptions index
@@ -767,3 +767,4 @@ None.
 | 37.0.0 | 2026-12-14 | release: the manifests, READMEs and --list-rules count 49 rules, the 49th being lint-ids id-claimed (FR-513); major because AC-272.1 and T-272.1 change; dry run T-272.1, 0 open questions, 0 dismissed by quote | FR-272, AC-272.1, T-272.1 |
 | 38.0.0 | 2026-12-14 | site-docs: the test cases RULES is the 49 rule names test-cases/help.yaml names, id-claimed (FR-513) included, so NOWHY (T-341.1, T-341.2, T-341.3) and the T-318.2 headings count it; major because those expectations change; dry run T-318.2, T-341.1, T-341.2, T-341.3, 0 open questions, 1 dismissed by quote | FR-318, FR-341 |
 | 39.0.0 | 2026-12-14 | Change numbers and landing: on a format-2 PRD record claims a CH-nnn and writes the level, land merges main and writes the version, check guards a range in CI, migrate moves a PRD to format 2; dry run T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5, 0 open questions, 0 dismissed by quote | FR-054, FR-114, FR-116, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, AC-114.4, AC-116.1, AC-255.6, AC-260.1, AC-305.5, AC-514.1, AC-514.2, AC-514.3, AC-514.4, AC-514.5, AC-515.1, AC-515.2, AC-515.3, AC-515.4, AC-515.5, AC-515.6, AC-515.7, AC-515.8, AC-516.1, AC-516.2, AC-516.3, AC-516.4, AC-516.5, AC-516.6, AC-516.7, AC-516.8, AC-517.1, AC-517.2, AC-517.3, AC-517.4, T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5 |
+| 39.0.1 | 2026-12-15 | test cases corrected for E-195 (the §14 row record writes after FB is prd.md line 95); regression test for E-196; dry run T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4, T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, FR-514, FR-515, FR-516, T-315.1, T-315.2, T-341.4, T-342.2, T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4 |

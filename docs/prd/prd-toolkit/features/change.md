@@ -458,7 +458,7 @@ Tests: T-512.1 [integration], T-512.2 [integration], T-512.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-514 Record a change on a format-2 PRD under a change number
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prdlint/change.py:832 @cd0c30f0
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. keep the pending row's change number, or claim one on the ID
       ledger → 3. write the row, its Version cell its level in parentheses → 4. leave the frontmatter `version:` as it is
@@ -494,7 +494,7 @@ Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-51
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge main and write its version
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prdlint/change.py:1560 @cd0c30f0
 Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
@@ -558,7 +558,7 @@ Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-51
 Traces: cli:prd_change; FR-510; FR-511; FR-514
 
 ### FR-516 Check a range of a format-2 PRD before it merges
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prdlint/change.py:1720 @cd0c30f0
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
