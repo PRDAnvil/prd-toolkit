@@ -146,6 +146,13 @@ def id_claimed(prd: Prd):
     text = _ledger_text(prd)
     if text is None:
         return
+    for file, n, message in unclaimed(prd, text):
+        yield Finding(file, n, "id-claimed", message, severity="warn")
+
+
+def unclaimed(prd: Prd, text: str) -> Iterator[tuple[str, int, str]]:
+    """(file, line, message) of each definition AC-513.1 reports, read against the ID ledger file `text`; `prd
+    change check` reads it against the ledger it fetched (AC-516.6)."""
     named: set[str] = set()
     seeds: dict = {}
     for line in text.split("\n"):
@@ -160,7 +167,7 @@ def id_claimed(prd: Prd):
         if seq is None or key in named or (seq[0] in seeds and seq[1] <= seeds[seq[0]]):
             continue
         for file, n in places:
-            yield Finding(file, n, "id-claimed", f"{key} was never claimed on the ID ledger; take new IDs from prd change ids claim", severity="warn")
+            yield file, n, f"{key} was never claimed on the ID ledger; take new IDs from prd change ids claim"
 
 
 def _removed(prd: Prd) -> tuple[set[str], list[Finding]]:

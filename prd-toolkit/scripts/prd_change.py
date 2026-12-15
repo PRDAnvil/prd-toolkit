@@ -3,7 +3,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6.0", "sqlglot>=25", "openapi-spec-validator>=0.7"]
 # ///
-"""The change bookkeeping of a PRD: next IDs, the digest and the version bump. Exit 0 done, 1 refused, 2 usage, dependency or internal error."""
+"""The change bookkeeping of a PRD: next IDs, the digest, the version bump, and on a format-2 PRD landing, the range
+check and the move to format 2. Exit 0 done, 1 refused (or check findings), 2 usage, dependency or internal error."""
 import argparse
 import dataclasses
 import datetime
@@ -71,6 +72,16 @@ def _build() -> argparse.ArgumentParser:
     app.add_argument("--dry-run", required=True, help="the dry-run record for the §14 row")
     app.add_argument("--refs", help="the trailer's IDs, for an E-nnn change")
     _flags(app, leaf=True)
+    lnd = sub.add_parser("land", help="merge main and write the version of each of the branch's own changelog rows")
+    lnd.add_argument("prd_dir")
+    _flags(lnd, leaf=True)
+    chk = sub.add_parser("check", help="check a range of a format-2 PRD before it merges")
+    chk.add_argument("prd_dir")
+    chk.add_argument("range", help="<base>..<head>, two refs that each name a commit holding prd.md at the PRD folder's path")
+    _flags(chk, leaf=True)
+    mig = sub.add_parser("migrate", help="move a format-1 PRD to format 2")
+    mig.add_argument("prd_dir")
+    _flags(mig, leaf=True)
     return parser
 
 
@@ -110,18 +121,18 @@ def _cmd_bump(prd: model.Prd, args) -> tuple[str, dict]:
 
 def _cmd_record(prd: model.Prd, args) -> tuple[str, dict]:
     done = change.record(change.repo_root(prd.root), prd.root, args.base, args.bump, args.change, datetime.date.today().isoformat())
-    return f"{done.version}\n{done.row}\n", dataclasses.asdict(done)
+    return done.lines(), done.payload()
 
 
 def _cmd_pack(prd: model.Prd, args) -> tuple[str, dict]:
     today = datetime.date.today().isoformat()
     if args.lift:
         done = change.lift(change.repo_root(prd.root), prd.root, args.name, args.version, args.source, today)
-        return f"{done.version}\n{done.row}\n", dataclasses.asdict(done)
+        return done.lines(), done.payload()
     if args.source is not None:
         raise change.UsageError("pack: --source belongs to --lift")
     done = change.pack(change.repo_root(prd.root), prd.root, args.name, args.version, today)
-    return f"{done.version}\n{done.row}\n", dataclasses.asdict(done)
+    return done.lines(), done.payload()
 
 
 def _cmd_approve(prd: model.Prd, args) -> tuple[str, dict]:
@@ -133,6 +144,25 @@ def _cmd_approve(prd: model.Prd, args) -> tuple[str, dict]:
     return f"approved {prd.root.name} {version} {short}\n", {"commit": done.commit}
 
 
+def _cmd_land(prd: model.Prd, args) -> tuple[str, dict]:
+    done = change.land(change.repo_root(prd.root), prd.root, datetime.date.today().isoformat())
+    if done is None:  # AC-515.2
+        return "land: nothing to land\n", {"landed": [], "commit": None}
+    landed = [{"change": ch, "version": v} for ch, v in done.landed]
+    return "".join(f"landed {ch} as {v}\n" for ch, v in done.landed), {"landed": landed, "commit": done.commit}
+
+
+def _cmd_check(prd: model.Prd, args) -> tuple[str, dict, int]:
+    found = change.check(change.repo_root(prd.root), prd.root, args.range)
+    text = "".join(f"{f.file}:{f.line}: {f.rule}: {f.message}\n" for f in found)
+    return text, {"findings": [dataclasses.asdict(f) for f in found]}, 1 if found else 0
+
+
+def _cmd_migrate(prd: model.Prd, args) -> tuple[str, dict]:
+    done = change.migrate(change.repo_root(prd.root), prd.root, datetime.date.today().isoformat())
+    return done.lines(), done.payload()
+
+
 # (command, subcommand) -> (document kind, handler)
 COMMANDS = {
     ("ids", "next"): ("change.ids", _cmd_ids_next),
@@ -142,6 +172,9 @@ COMMANDS = {
     ("record", None): ("change.record", _cmd_record),
     ("pack", None): ("change.pack", _cmd_pack),
     ("approve", None): ("change.approve", _cmd_approve),
+    ("land", None): ("change.land", _cmd_land),
+    ("check", None): ("change.check", _cmd_check),
+    ("migrate", None): ("change.migrate", _cmd_migrate),
 }
 
 
@@ -181,7 +214,7 @@ def _main(argv: list[str]) -> int:
         print(f"prd_change: internal error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
     try:
-        text, payload = handler(prd, args)
+        text, payload, *code = handler(prd, args)
     except change.ChangeError as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1
@@ -192,7 +225,7 @@ def _main(argv: list[str]) -> int:
         print(f"prd_change: internal error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
     sys.stdout.write(interface.dump(kind, payload) if args.json else text)
-    return 0
+    return code[0] if code else 0
 
 
 if __name__ == "__main__":
