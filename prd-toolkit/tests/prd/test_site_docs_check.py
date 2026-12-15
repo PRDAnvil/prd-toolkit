@@ -10,13 +10,9 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     WROTE,
     case_setup,
     check,
-    raise_if_check_stdout_holds,
     site_case,
     snapshot,
 )
-
-# The symptom of E-196 (test-cases/site-docs.yaml), checked on the --check run before any assertion.
-_E196_LINE = "coverage: change: prd_change.arguments: no text for 'range'"
 
 
 @pytest.mark.parametrize(
@@ -28,7 +24,6 @@ def test_check_names_missing_and_differing_pages(site_case):
     """@prd T-315.1"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    raise_if_check_stdout_holds([r], _E196_LINE, "E-196")
     after = snapshot(site_case.tmp)
     expected = [
         f"differs {DOCS_REL}/{page}" if page == "reference/settings.md" else f"missing {DOCS_REL}/{page}"
@@ -53,7 +48,6 @@ def test_check_after_write_is_clean(site_case):
     r1 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site")
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    raise_if_check_stdout_holds([r1, r2], _E196_LINE, "E-196")
     after = snapshot(site_case.site)
     check(r1, exit=0, stdout_exact_lines=WROTE)
     check(r2, exit=0, stdout="", stderr="")

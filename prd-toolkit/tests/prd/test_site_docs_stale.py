@@ -13,7 +13,6 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     case_setup,
     check,
     is_real_dir,
-    raise_if_check_stdout_holds,
     site_case,
     snapshot,
 )
@@ -99,8 +98,6 @@ def test_check_names_stale_pages(site_case):
     """@prd T-342.2"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
-    # The symptom of E-196 (test-cases/site-docs.yaml), checked on the --check run before any assertion.
-    raise_if_check_stdout_holds([r], "coverage: change: prd_change.arguments: no text for 'range'", "E-196")
     after = snapshot(site_case.tmp)
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
