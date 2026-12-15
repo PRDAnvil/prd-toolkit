@@ -378,9 +378,9 @@ Tests: T-113.1 [integration], T-113.2 [integration], T-113.3 [integration], T-11
 Traces: cli:prd_hooks; FR-068
 
 ### FR-114 The merge-gate jobs
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/hooks.py:572 @d3b37de8
-  prd-toolkit/scripts/prdlint/hooks.py:545 @2450062
+  prd-toolkit/scripts/prdlint/hooks.py:551 @8525f198
 Acceptance (EARS):
 - AC-114.1 When `ci` writes a CI file, the file shall hold these merge-gate jobs, in this order:
   - `prd-lint`, with the commands `sh .prd-toolkit/prd lint --ci <q>` and `sh .prd-toolkit/prd hooks check --ci <q>`,
@@ -424,7 +424,7 @@ Tests: T-115.1 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-116 The GitLab include file
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/hooks.py:628 @d3b37de8
 Acceptance (EARS):
 - AC-116.1 When `ci --gitlab` writes `.gitlab/prd-toolkit.yml`, the file shall start with the line
