@@ -64,6 +64,14 @@ def test_prd_format_id_ledger():
     ])
 
 
+def test_prd_format_changelog_row():
+    """@prd T-305.5"""
+    holds_flat(REF("prd-format.md"), [
+        "`| Version | Change no. | Date | Change | IDs |`", "prd change record", "`(patch)`", "`(minor)`",
+        "`(major)`", "`CH-nnn`", "prd change land", "prd change check", "prd change migrate",
+    ])
+
+
 def test_prd_format_sections_block():
     """@prd T-306.1"""
     holds(REF("prd-format.md"), [
