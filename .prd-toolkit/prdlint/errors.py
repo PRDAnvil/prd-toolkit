@@ -20,6 +20,17 @@ _VERSION = re.compile(r"\d+\.\d+\.\d+")
 _COMMIT = re.compile(r"[0-9a-f]{7,40}")
 _TID = re.compile(r"T-\d{3}\.\d+")
 _RUN = re.compile(r"[^\s,]+")
+CH_VERSION = re.compile(r"CH-[0-9]{3,}")  # FR-518: a change number, the PRD version of a resolution on a format-2 PRD
+_CH = r"|CH-[0-9]{3,}"  # the alternative each form's PRD version group takes (AC-518.3)
+
+
+def version_usage(version: str, fmt2: bool, form: re.Pattern, got: str) -> str | None:
+    """The usage error of a resolution's `--version`, or None: on a format-2 PRD it may also be a change number, and the
+    line names both forms (AC-518.1, AC-518.2); on a format-1 PRD the form's own line, `got` its value as that line
+    quotes it."""
+    if form.fullmatch(version) or (fmt2 and CH_VERSION.fullmatch(version)):
+        return None
+    return f"version must be X.Y.Z or CH-nnn; got '{version}'" if fmt2 else f"version must be X.Y.Z; got {got}"
 
 
 def _one(text: str) -> str:
@@ -262,7 +273,7 @@ def resolve(prd: Prd, eid: str, *, t: str | None, level: str | None, version: st
         _no_fence("--not-a-defect", why)
         value = f"not a defect: {why}"
     else:
-        resolve_usage(t=t, version=version or "", commit=commit, run=run)
+        resolve_usage(t=t, version=version or "", commit=commit, run=run, fmt2=_format_2(prd))
         if run is not None:
             value = f"{t or '-'}, PRD {version}, run {run}"
         else:
@@ -278,11 +289,12 @@ def resolve(prd: Prd, eid: str, *, t: str | None, level: str | None, version: st
     _write(prd, _set(text, eid, "Resolution", value))
 
 
-def resolve_usage(*, t: str | None, version: str, commit: str | None, run: str | None) -> None:
+def resolve_usage(*, t: str | None, version: str, commit: str | None, run: str | None, fmt2: bool = False) -> None:
     """AC-347.3: the usage errors of a T-id or run resolution, the first that applies, raised as ValueError before
-    anything looks up the T-id's test case (E-122)."""
-    if not _VERSION.fullmatch(version):
-        raise ValueError(f"version must be X.Y.Z; got {version!r}")
+    anything looks up the T-id's test case (E-122); on a format-2 PRD the version may be a change number (AC-518.2)."""
+    bad = version_usage(version, fmt2, _VERSION, repr(version))
+    if bad:
+        raise ValueError(bad)
     if t is not None and not _TID.fullmatch(t):
         raise ValueError(f"not a T-id: {t!r}")
     if run is not None:
@@ -331,12 +343,12 @@ def list_lines(prd: Prd, open_only: bool) -> list[str]:
             for e in _errors_ledger(_read(prd)).values() if e.open or not open_only]
 
 
-_FIX = re.compile(r"(T-\d{3}\.\d+) \[[^\]\s][^\]]*\], PRD (\d+\.\d+\.\d+), fixed in ([0-9a-f]{7,40})")
-_ENV = re.compile(r"(T-\d{3}\.\d+|-), PRD (\d+\.\d+\.\d+), run (\S+)")
+_FIX = re.compile(r"(T-\d{3}\.\d+) \[[^\]\s][^\]]*\], PRD (\d+\.\d+\.\d+" + _CH + r"), fixed in ([0-9a-f]{7,40})")
+_ENV = re.compile(r"(T-\d{3}\.\d+|-), PRD (\d+\.\d+\.\d+" + _CH + r"), run (\S+)")
 _NOT_A_DEFECT = re.compile(r"not a defect: \S.*")
 CI_URL = re.compile(r"https?://\S*")  # FR-081: the address of a forge CI run
 CI_VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
-CI_RUN = re.compile(r"-, PRD ([0-9]+\.[0-9]+\.[0-9]+), CI run (https?://\S*)")  # an environment run (E-075)
+CI_RUN = re.compile(r"-, PRD ([0-9]+\.[0-9]+\.[0-9]+" + _CH + r"), CI run (https?://\S*)")  # an environment run (E-075)
 CI_CLASSES = ("environment", "standard")
 _RANGE = re.compile(r"^([^.\s][^\s]*?)\.\.([^.\s][^\s]*)$")
 _STEP = re.compile(r"\bstep\s+(\d+)\b")
@@ -420,7 +432,10 @@ def _resolution(prd: Prd, repo_root: Path, head: str, e: ErrorEntry, cited: dict
 
 
 def _version_findings(prd: Prd, version: str, versions: set[str]) -> list[str]:
-    """A resolution's PRD version against the PRD at head: above its version, else without a section 14 row."""
+    """A resolution's PRD version against the PRD at head: above its version, else without a section 14 row; a change
+    number only without a row whose Change no. cell holds it (AC-518.3), since `versions` holds those too."""
+    if CH_VERSION.fullmatch(version):
+        return [] if version in versions else [f"PRD {version} has no changelog row"]
     head_version = prd.frontmatter.get("version", "")
     if re.fullmatch(r"\d+\.\d+\.\d+", head_version) and _ver(version) > _ver(head_version):
         return [f"PRD {version} is above the PRD version {head_version}"]
@@ -471,10 +486,21 @@ def _run_finished(prd: Prd, repo_root: Path, e: ErrorEntry, run_id: str) -> list
 
 
 def _changelog_versions(prd: Prd) -> set[str]:
+    """The section 14 table's Version cells, and the change numbers its Change no. cells hold (AC-518.3): none when the
+    table has no Change no. column, as on a format-1 PRD, and a change number only from that column."""
+    from .change import CHANGE_NO, change_number  # imported here: change.py pulls in sqlglot
+
     for s in prd.sections:
         if s.title.strip().lower() == "changelog":
             ts = tables(s.body)
-            return {r.cells[0].strip() for r in ts[0].rows} if ts else set()
+            if not ts:
+                return set()
+            out = {v for r in ts[0].rows if not CH_VERSION.fullmatch(v := r.cells[0].strip())}
+            names = [h.strip() for h in ts[0].header]
+            if CHANGE_NO in names:
+                col = names.index(CHANGE_NO)
+                out |= {n for r in ts[0].rows if col < len(r.cells) and (n := change_number(r.cells[col]))}
+            return out
     return set()
 
 
