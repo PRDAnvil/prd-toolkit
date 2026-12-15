@@ -2677,6 +2677,7 @@ Recurrence of: -
 ### E-195 change test cases put the new §14 row at prd.md line 94, but record adds a §11 row above §14 and the row lands at line 95
 Detected: 2026-12-14, build change FR-255,FR-260,FR-514,FR-515,FR-516,FR-517
 Classification: invalid requirement
+Confirmed: 2026-12-15, "E-195 and E-196 are confirmed, go ahead with the fixes"
 Touches: FR-514, FR-515, FR-516
 Evidence: Suite round of /prd-toolkit:prd-build change FR-255 FR-260 FR-514 FR-515 FR-516 FR-517 (builder commit cd0c30f0), tester RESULTS:
   T-514.1: fail: prd.md has 95 lines after record; the case expects line 94 to be its last line, `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`
