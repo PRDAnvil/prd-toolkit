@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.1.0
+version: 39.1.1
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-15
@@ -224,9 +224,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
-| FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
+| FR-076 | Replay an entry resolved with a T-id | approved | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
-| FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
+| FR-078 | What the replay prints and how it exits | approved | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
 | FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
@@ -453,7 +453,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -770,3 +770,4 @@ None.
 | 39.0.0 | 2026-12-14 | Change numbers and landing: on a format-2 PRD record claims a CH-nnn and writes the level, land merges main and writes the version, check guards a range in CI, migrate moves a PRD to format 2; dry run T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5, 0 open questions, 0 dismissed by quote | FR-054, FR-114, FR-116, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, AC-114.4, AC-116.1, AC-255.6, AC-260.1, AC-305.5, AC-514.1, AC-514.2, AC-514.3, AC-514.4, AC-514.5, AC-515.1, AC-515.2, AC-515.3, AC-515.4, AC-515.5, AC-515.6, AC-515.7, AC-515.8, AC-516.1, AC-516.2, AC-516.3, AC-516.4, AC-516.5, AC-516.6, AC-516.7, AC-516.8, AC-517.1, AC-517.2, AC-517.3, AC-517.4, T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5 |
 | 39.0.1 | 2026-12-15 | test cases corrected for E-195 (the §14 row record writes after FB is prd.md line 95); regression test for E-196; dry run T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4, T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, FR-514, FR-515, FR-516, T-315.1, T-315.2, T-341.4, T-342.2, T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4 |
 | 39.1.0 | 2026-12-15 | a resolution names its change number on a format-2 PRD: resolve --version takes CH-nnn, check finds it in section 14, the replay accepts the form; dry run T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7, T-305.6, T-076.25, T-078.27, 0 open questions | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-305.6, AC-518.1, AC-518.2, AC-518.3, AC-518.4, T-076.25, T-078.27, T-305.6, T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7 |
+| 39.1.1 | 2026-12-15 | FR-076, FR-078 and FR-305 return to approved for the T-ids 39.1.0 added (T-076.25, T-078.27, T-305.6); no dry run (status only) | FR-076, FR-078, FR-305 |
