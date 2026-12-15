@@ -47,6 +47,8 @@ class KnownFailure(Exception):
 def read_text(p: Path) -> str:
     """A file's bytes decoded as UTF-8, with no newline translation. A missing file, one that is not a regular
     file or one that is not UTF-8 is a test failure that names it (testing.md, the prd-grammar paragraph)."""
+    if p.is_symlink():
+        pytest.fail(f"not a regular file (a symbolic link): {p}")
     if not p.exists():
         pytest.fail(f"missing file: {p}")
     if not p.is_file():
