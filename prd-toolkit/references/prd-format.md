@@ -901,6 +901,9 @@ range's head, that its version is not above the PRD's and has a section 14 row, 
 the commit changes lies under a test root. In a CI run, `<url>` starts with
 `http://` or `https://` and holds no white space.
 
+On a format-2 PRD a Resolution line may name `PRD CH-nnn`, the change number of the fix's PRD
+change, in place of `PRD X.Y.Z`.
+
 `prd_error.py resolve <prd_dir> <E-id> --trace --commit <sha> --version <X.Y.Z>` writes a trace fix
 on a `confirmed` `code bug` entry whose commit changes only paths under a test root, only when the
 replay of that line holds; `--trace` takes `--commit` and `--version` and no other resolve flag, and
