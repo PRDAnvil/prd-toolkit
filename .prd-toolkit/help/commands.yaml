@@ -432,6 +432,7 @@ commands:
       --dry-run: For approve, the dry-run record, or `no dry run (<why>)`.
       --refs: For approve, the IDs the approval commit cites, on one line.
       --interface: *interface_arg
+      range: For check, `<base>..<head>`, two refs that each name a commit holding the PRD's prd.md.
     outputs:
       next_id: The next free ID of the kind.
       json_document: With --json, the next ID for a program.
@@ -452,6 +453,19 @@ commands:
       record_json: The record for a program.
       record_refusals: Why record refused. A needs-judgment level is not yet decided, the change text is empty or holds `|`, the level is lower than the diff needs, or prd.md lacks its changelog table or a frontmatter key.
       record_no_version: The base prd.md has no version in its frontmatter.
+      record_format2_lines: On a format-2 PRD, the change number record claimed (CH-nnn), then the changelog row written, its level in brackets where the version goes and its dry-run record still pending. The frontmatter version is left as it is.
+      record_format2_json: The format-2 record for a program, with the level, the change number and the row.
+      record_format2_refusals: Why record refused on a format-2 PRD. The changelog table has no Change no. column, or the claim of the change number was refused.
+      land_lines: "One line per change of this branch that land gave a version, with its change number and the version, or `land: nothing to land` when there is none."
+      land_json: The landing for a program, each change with its version, and the commit land made, or null when it made none.
+      land_commit: "The commit land makes, `docs(prd): land <changes> as <version>`, citing `Refs: none (no behaviour change)`. During a merge of main it is the merge's commit."
+      land_refusals: Why land refused. The PRD is not format 2, a merge is in progress, the working tree has uncommitted changes, there is no remote or it cannot be reached, main has no prd.md for the PRD, a changelog row is not main's and names no change number, or the merge of main conflicts. Fix the one named and run land again.
+      check_finding: One finding of check, its file, line, rule and message. The rule is history, version-order, unlanded, version-ahead or id-unclaimed.
+      check_json: The findings of check for a program.
+      check_refusals: Why check refused. There is no remote, the ID ledger cannot be fetched or holds no file for the PRD, or the PRD is not format 2 at the head. Check fails closed when it cannot read the ledger.
+      check_usage: The range does not name two commits that hold the PRD's prd.md. The exit is 2.
+      migrate_warning: A branch that changes the PRD folder, one line each. Land it before the PRD's first format-2 change; the migration still exits 0.
+      migrate_refusals: Why migrate refused. The PRD is already format 2 or is not format 1, the PRD folder has uncommitted changes, the changelog table is missing or its header is not Version, Date, Change and IDs, or the claim was refused.
       pack_refusals: Why the pack move refused. The version is not X.Y.Z, no line names the pack, the lines disagree, the PRD already names that version, the PRD folder has uncommitted changes, or the pack cannot be found.
       approve_line: The approval commit, with the PRD, its new version and the commit.
       approve_json: The approval commit for a program.
