@@ -141,7 +141,7 @@ Tests: T-314.1 [integration], T-314.2 [integration], T-314.3 [integration], T-31
 Traces: `cli:site_docs`; FR-313
 
 ### FR-315 --check names each page that differs and writes nothing
-Status: approved
+Status: verified
 Source: scripts/site_docs.py:701 @c617a628
 Acceptance (EARS):
 - AC-315.1 When the script runs with `--check` and `<docs>` is a folder, it shall write nothing and print on stdout,
@@ -350,7 +350,7 @@ Tests: T-340.1 [integration]  (test-cases/site-docs.yaml)
 Traces: `cli:site_docs`; FR-314; FR-338
 
 ### FR-341 --check reports what the catalogue leaves undescribed
-Status: approved
+Status: verified
 Source: scripts/site_docs.py:506 @7f469093
 Acceptance (EARS):
 - AC-341.1 When the script runs with `--check`, it shall print on stdout, after the lines of AC-315.1 and AC-342.2,
@@ -389,7 +389,7 @@ Tests: T-341.1 [integration], T-341.2 [integration], T-341.3 [integration], T-34
 Traces: `cli:site_docs`; FR-315; AC-035.1; area help (the catalogue)
 
 ### FR-342 A generated page that is no longer written is deleted
-Status: approved
+Status: verified
 Source: scripts/site_docs.py:647 @7f469093
 Acceptance (EARS):
 - AC-342.1 When `<docs>` is a folder and no `--check` is given, the script shall, after writing the pages, delete each
