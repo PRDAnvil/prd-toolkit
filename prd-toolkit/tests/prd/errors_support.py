@@ -28,6 +28,7 @@ import status_next_support as sn
 
 REPO = Path(__file__).resolve().parents[3]  # tests/prd/<file> -> tests -> prd-toolkit -> the repository root
 ERROR = REPO / "prd-toolkit" / "scripts" / "prd_error.py"
+HELP = REPO / "prd-toolkit" / "scripts" / "prd_help.py"
 FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures" / "status-next"
 ORDERS_REL = Path("docs") / "prd" / "orders"
 
@@ -420,10 +421,39 @@ def XR(tmp: Path) -> None:
     git(tmp, "remote", "add", "origin", str(tmp / "missing.git"))
 
 
+XC_HEADER = "| Version | Date | Change | IDs |"
+XC_ROW_START = "| 1.0.0 | 2026-11-01 |"
+XC_CH001_ROW = "| (minor) | CH-001 | 2026-11-02 | Cancel an order | FR-003 |"
+
+
+def XC(tmp: Path) -> None:
+    """prd.md becomes format 2, its section 14 table gains a Change no. column and the row of CH-001.
+
+    `version: 1.0.0` gains the line `format: 2` after it; the header line gains `Change no.` second and the line
+    after it becomes `|---|---|---|---|---|`; the row that starts `| 1.0.0 | 2026-11-01 |` gains the cell `-`
+    second; and the CH-001 row is inserted after that row. No commit.
+    """
+    insert_after("prd.md", "version: 1.0.0", "format: 2")(tmp)
+    path = orders(tmp) / "prd.md"
+    lines = _lines_of(path)
+    heads = [i for i, line in enumerate(lines) if line == XC_HEADER]
+    if len(heads) != 1 or heads[0] + 1 >= len(lines):
+        raise SetupError(f"{path}: expected one line {XC_HEADER!r} with a line after it, found {len(heads)}")
+    lines[heads[0]] = "| Version | Change no. | Date | Change | IDs |"
+    lines[heads[0] + 1] = "|---|---|---|---|---|"
+    rows = [i for i, line in enumerate(lines) if line.startswith(XC_ROW_START)]
+    if len(rows) != 1:
+        raise SetupError(f"{path}: expected one line starting {XC_ROW_START!r}, found {len(rows)}")
+    row = rows[0]
+    lines[row] = "| 1.0.0 | - | 2026-11-01 |" + lines[row][len(XC_ROW_START):]
+    lines.insert(row + 1, XC_CH001_ROW)
+    _save(path, lines)
+
+
 STEPS = {
     "N0": sn.N0, "NE1": sn.NE1, "NE2": sn.NE2, "NT2": sn.NT2, "NR1": sn.NR1, "NR3": sn.NR3,
     "X0": X0, "XM": XM, "XT": XT, "XQ": XQ, "XL": XL, "XU": XU, "XVA": XVA, "XVB": XVB, "XVC": XVC,
-    "XK": XK, "XW": XW, "XN": XN, "XF": XF, "XI": XI, "XR": XR,
+    "XK": XK, "XW": XW, "XN": XN, "XF": XF, "XI": XI, "XR": XR, "XC": XC,
 }
 
 
