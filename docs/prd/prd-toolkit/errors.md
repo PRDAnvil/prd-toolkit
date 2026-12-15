@@ -2739,7 +2739,7 @@ Recurrence of: -
 
 ### E-198 site_docs.py --check finds no help-catalogue text for the prd_error items FR-518 added
 Detected: 2026-12-15, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (build errors FR-518, step 7)
-Classification: unclassified
+Classification: code bug
 Touches: FR-315, FR-341, FR-342
 Evidence: Step 7 full run of /prd-toolkit:prd-build errors FR-518, `uv run --directory prd-toolkit pytest -q -n auto tests/prd`:
     FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]  (T-315.1)
@@ -2752,6 +2752,7 @@ Evidence: Step 7 full run of /prd-toolkit:prd-build errors FR-518, `uv run --dir
     coverage: error resolve: prd_error.resolve_output: no text for 'format_2_version'
     coverage: error check: prd_error.check_findings: no text for 'change_number'
     The three items are the cli.yaml prd_error entries PRD 39.1.0 added for FR-518.
-Diagnosis: -
+Explanation: We ran the docs-site tests. The docs-site script checks that the toolkit's help catalogue has a description for every option and output the command contracts list. It printed three findings: the error command's new change-number version option, its new usage line and its new check finding have no description. The site-docs requirement says the toolkit's own sources give no such finding, so that a new option fails the tests until it is described. The requirement is right and the catalogue is behind it: change 3A added those three items to the contract and built the code, but nobody wrote their help text. That makes this a code bug (the PRD is right, the catalogue is missing text), not a spec gap (the PRD does say what should happen). It is the same slip as E-196. The fix adds the three descriptions to the help catalogue through a site-docs fix build.
+Diagnosis: Root cause: PRD 39.1.0 (FR-518) added to contracts/cli.yaml prd_error the argument `--version CH-NNN`, the resolve output `format_2_version` and the check finding `change_number`, and prd-toolkit/references/help/commands.yaml gives none of them text. AC-341.4: "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text." Run: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_stale.py` expected T-315.1, T-315.2, T-341.4 and T-342.2 to pass and printed `4 failed, 4 passed`, each `site_docs.py --check` exiting 1 with `coverage: error: prd_error.arguments: no text for '--version CH-NNN'`, `coverage: error resolve: prd_error.resolve_output: no text for 'format_2_version'` and `coverage: error check: prd_error.check_findings: no text for 'change_number'`. The errors build of FR-518 (round 23663844) wrote the code and the kind.E rule but no commands.yaml text.
 Resolution: -
-Recurrence of: -
+Recurrence of: E-196
