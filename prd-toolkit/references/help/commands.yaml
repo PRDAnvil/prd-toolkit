@@ -838,6 +838,7 @@ commands:
       --recurrence E-ID: For propose, an earlier entry this error repeats, written on the entry's Recurrence of line.
       --reply R: For confirm, the owner's reply, quoted on the entry's Confirmed line with today's date.
       "--t T-ID / --version X.Y.Z / --commit SHA / --run RUN-ID / --not-a-defect WHY": For resolve, the proof that closes the entry. A fix names its regression test case, the PRD version and the fix commit; an environment fix names the deploy run, with or without the test case; and not a defect gives the reason.
+      --version CH-NNN: For resolve, on a format-2 PRD only, the change number of the fix's PRD change in place of the PRD version, written as `PRD CH-nnn` on the Resolution line. It goes with any form that takes --version.
     outputs:
       new_id: The new entry's ID.
       new_entry: What new writes to errors.md, the entry with its title, today's date and source, the class unclassified, and the touches, address and evidence you gave.
@@ -978,6 +979,7 @@ commands:
       trace_line: What a trace fix writes, the PRD version and the fix commit.
       ci_run_usage: --ci-run was mixed with flags it does not take, or its address or the version is malformed.
       ci_run_refused: Why a CI-run resolve refused. There is no such entry, it is resolved or not confirmed, or its class is not environment or standard.
+      format_2_version: On a format-2 PRD, the version is neither X.Y.Z nor a change number CH-nnn, and errors.md is unchanged.
       flag_mix: --red-run was mixed with flags it does not take.
       trace_usage: --trace was given without --commit and --version, or with flags it does not take, or its commit or version is malformed.
       trace_refused: Why a trace resolve refused. There is no such entry, it is resolved, not confirmed or not a code bug, the commit changes a file under no test root, or the trace replay found a problem.
@@ -1008,6 +1010,7 @@ commands:
       order: The order of the findings, the structure findings commit by commit from the oldest, then the code-commit findings, then the resolution findings, each line once.
       red_run: A red run added in the range is not valid. Its commit is not on this branch, the PRD has no adoption map, the fix touches an adopted area, or its level is unknown.
       no_form: A resolution is not in any of the known forms.
+      change_number: A resolution added in the range names a change number CH-nnn that no row of the PRD's changelog holds in its Change no. cell. It takes the place of the version findings.
       ci_run: A CI-run resolution added in the range is not valid. The entry's class, the version or its changelog row do not allow it.
       older_forms: A regression-test or deploy-run resolution is not valid. The test case does not exist, or the run has no log.
       trace: A trace fix added in the range is not valid. The entry is not a code bug, the commit is not on this branch or changes a file under no test root, or the version or its changelog row do not allow it.
