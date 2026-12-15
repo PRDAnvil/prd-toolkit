@@ -2736,3 +2736,22 @@ Explanation: I ran the prd-grammar test helper with the two settings PRD_HELP_DI
 Diagnosis: testing.md Harness, Subprocess environment: a script runs with the test process environment `minus PYTHONIOENCODING, PYTHONPATH and PYTHONHOME` ... `minus PRD_LINT_CI` ... `minus PRD_HELP_DIR, which would point the help command at another catalogue, and minus PRD_IDS_IDENTITY, which would change who makes an ID claim commit`. contracts/config.yaml PRD_HELP_DIR: `it replaces PRD_HELP_FILE, which named one file`. prd-toolkit/tests/prd/prd_grammar_support.py:36 `_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")`, read by run_env (line 240). Run 1, from prd-toolkit/tests/prd: `PRD_HELP_DIR=/nonexistent-help PRD_IDS_IDENTITY=repository uv run --project ../.. python -I -c` importing prd_grammar_support and printing whether run_env() holds each key; expected `False None` twice, printed `True /nonexistent-help` and `True repository`. Run 2: the five test_prd_grammar_*.py files under the integration harness with the same two settings: `59 passed`, so the defect is latent. A scan of tests/prd/*_support.py that drop PRD_LINT_CI: 33 files lack PRD_IDS_IDENTITY, and 19 of them also lack PRD_HELP_DIR (most still name PRD_HELP_FILE). testing.md gained PRD_HELP_DIR at 19.0.0 (b76eccb2) and PRD_IDS_IDENTITY at 36.0.0 (95edeaab); the helpers were not updated. No adopted Boundary in adoption.md matches prd-toolkit/tests/prd/*_support.py, and none of them cites a T-id.
 Resolution: -
 Recurrence of: -
+
+### E-198 site_docs.py --check finds no help-catalogue text for the prd_error items FR-518 added
+Detected: 2026-12-15, failing tests T-315.1, T-315.2, T-341.4, T-342.2 (build errors FR-518, step 7)
+Classification: unclassified
+Touches: FR-315, FR-341, FR-342
+Evidence: Step 7 full run of /prd-toolkit:prd-build errors FR-518, `uv run --directory prd-toolkit pytest -q -n auto tests/prd`:
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]  (T-315.1)
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]  (T-315.2)
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]  (T-342.2)
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]  (T-341.4)
+    4 failed, 2383 passed in 437.36s
+    Each `site_docs.py --site <site> --check` printed exit=1 and these 3 lines:
+    coverage: error: prd_error.arguments: no text for '--version CH-NNN'
+    coverage: error resolve: prd_error.resolve_output: no text for 'format_2_version'
+    coverage: error check: prd_error.check_findings: no text for 'change_number'
+    The three items are the cli.yaml prd_error entries PRD 39.1.0 added for FR-518.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
