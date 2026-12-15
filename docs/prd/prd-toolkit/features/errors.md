@@ -375,3 +375,37 @@ Edge cases: the `replay` subcommand's own exits are FR-078's; a missing Python p
 FR-010 names it for prd_lint.py → AC-352.2
 Tests: T-352.1 [integration], T-352.2 [integration], T-352.3 [integration]  (test-cases/errors.yaml)
 Traces: cli:prd_error; FR-009; FR-010
+
+### FR-518 A resolution names its change number on a format-2 PRD
+Status: approved
+Flow: 1. `resolve` takes `--version CH-nnn` on a format-2 PRD → 2. it writes the form's line with
+      `PRD CH-nnn` → 3. `check` finds the change number in §14 at the range's head
+Acceptance (EARS):
+- AC-518.1 Where the PRD is format 2, when `resolve` is given a `--version` value that is `CH-` and three or more
+  digits, with the other flags of a fix with a T-id or a run with a T-id (AC-081.4), a run with no `--t`
+  (AC-347.1), a CI run (AC-081.6), a trace fix (AC-322.1) or a test correction (AC-508.1), the error command
+  shall write that form's line with `PRD <CH-nnn>` in place of `PRD <X.Y.Z>`, `<CH-nnn>` being the value as
+  given, and shall otherwise do what that AC says.
+- AC-518.2 Where the PRD is format 2, the error command shall print the usage line
+  `prd_error: version must be X.Y.Z or CH-nnn; got '<value>'` in place of the line
+  `prd_error: version must be X.Y.Z; got '<value>'` of AC-347.3, AC-081.7, AC-322.2 and AC-508.2, and shall
+  make it when `--version` is absent (`<value>` empty) or is neither three whole numbers joined by `.` nor `CH-`
+  and three or more digits.
+- AC-518.3 When `prd_error.py check <prd_dir> <base>..<head>` reads a Resolution line added in its range whose
+  PRD version is `CH-` and three or more digits, in any of the forms AC-518.1 names, the check command shall
+  read it as that form, and shall print, in place of the version line of AC-351.3, AC-351.4, AC-081.9,
+  AC-322.11 and AC-508.13, the line `errors.md: <E-id>: PRD <CH-nnn> has no changelog row` when no body row of
+  the section 14 table at `<head>` has `<CH-nnn>` in its Change no. cell, and no line that it is above the PRD
+  version; it shall print that form's other lines as its AC gives them.
+- AC-518.4 The help catalogue the toolkit ships shall say, in the `rules` of its entry `kind.E`, that on a
+  format-2 PRD the PRD version of a form of resolution may be the change number `CH-nnn` of the change that
+  carried the fix.
+Errors: -
+Edge cases: a fix that carries no PRD change names the version it was built under, as on a format-1 PRD, so
+`--version` still takes `X.Y.Z` on a format-2 PRD → AC-518.1; on a format-1 PRD `--version CH-001` gets the
+usage line those ACs give, unchanged → AC-518.2; a section 14 table with no Change no. column, a format-1 one,
+has no row with a change number, so a `PRD CH-nnn` line read against it has no changelog row → AC-518.3; the
+change number of an unlanded row and of a landed one both count, since landing keeps the row's Change no. cell
+→ AC-518.3; the replay reads no PRD version, so a change number changes no run it makes → AC-518.3
+Tests: T-518.1 [integration], T-518.2 [integration], T-518.3 [integration], T-518.4 [integration], T-518.5 [integration], T-518.6 [integration], T-518.7 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; cli:prd_help; FR-081; FR-322; FR-347; FR-351; FR-508; FR-514

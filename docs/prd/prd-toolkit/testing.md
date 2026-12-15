@@ -315,6 +315,7 @@ The error-replay cases (`test-cases/error-replay.yaml`) build their state with s
 | RR2 | write `files.calc_round2` to `src/calc.py`; commit `round 2`: builder round 2, which adds `calc.notice` and leaves the total as round 1 fixed it (E-186) |
 | RR2F | RR2, then tag `fix`: builder round 2 named as the fix commit (E-187) |
 | RK | run `git tag start`: the base of a check range |
+| RFM | in `docs/prd/orders/prd.md`, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`; commit `format 2`: a format-2 PRD (FR-509), whose Resolution lines may name a change number (FR-518) |
 | RE | write `files.ledger` to `docs/prd/orders/errors.md`, its word `RESOLUTION` replaced by the case's `resolution`, in which each `<name>` of a tag is replaced as above and `<many>` as step RMANY gives it; commit `resolve` |
 | REU | RE, with no commit: the Resolution line is in the working tree only |
 | RER | RE, with `files.ledger_renumbered` in place of `files.ledger`: the case's Resolution line on the entry, renumbered E-002, while E-001 is another entry (E-132) |

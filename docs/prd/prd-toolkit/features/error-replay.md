@@ -126,7 +126,8 @@ Words used below.
   a **red run**, `fixed in <sha>, red run <test id> [<level>]`; and a **trace fix**,
   `trace, PRD <X.Y.Z>, fixed in <sha>` (E-111); and a **test correction**,
   `<T-id> [<level>], PRD <X.Y.Z>, test corrected in <sha>` (E-190). In each, `<sha>` is 7 to 40 lowercase hex digits and
-  `<X.Y.Z>` three whole numbers joined by `.`; in a red run, `<test id>` is one or more characters, none of them white space and the first
+  `<X.Y.Z>` three whole numbers joined by `.`, or on a format-2 PRD a change number, `CH-` and three or
+  more digits (FR-518); in a red run, `<test id>` is one or more characters, none of them white space and the first
   not `-`, and `<level>` is one or more characters, none of them white space or `]`; in a CI run, `<url>`
   starts with `http://` or `https://` and holds no white space, the address of a forge CI run. A CI run is
   an environment run: whatever is said below of an environment run holds for it, except where an AC names
@@ -406,7 +407,7 @@ the builder writes failing with no marker, the red run is told by its exit alone
 that starts in a fresh clone and fails there for want of what only the repository's own checkout holds
 fails on `<sha>` too, so the proof never holds → AC-076.3; a One test program that the operating system
 cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14
-Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration], T-076.22 [integration], T-076.23 [integration], T-076.24 [integration]  (test-cases/error-replay.yaml)
+Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration], T-076.22 [integration], T-076.23 [integration], T-076.24 [integration], T-076.25 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-077 Replay an entry resolved with a red run
@@ -506,7 +507,7 @@ the stderr is empty whenever the exit is 0 or 1, but for AC-078.1's line; a prog
 holds cannot start on `<sha>^`, which is no fail, so the proof does not hold → AC-078.14; a known-failing
 run is a run on `<sha>^`, so its record's `when` is `known-failing` and its `commit` the full SHA of
 `<sha>^`, and one that times out or cannot start is reported on `<sha>^` → AC-078.11
-Tests: T-078.1 [integration], T-078.2 [integration], T-078.3 [integration], T-078.4 [integration], T-078.5 [integration], T-078.6 [integration], T-078.7 [integration], T-078.8 [integration], T-078.9 [integration], T-078.10 [integration], T-078.11 [integration], T-078.12 [integration], T-078.13 [integration], T-078.14 [integration], T-078.15 [integration], T-078.16 [integration], T-078.17 [integration], T-078.18 [integration], T-078.19 [integration], T-078.20 [integration], T-078.21 [integration], T-078.22 [integration], T-078.23 [integration], T-078.24 [integration], T-078.25 [integration], T-078.26 [integration]  (test-cases/error-replay.yaml)
+Tests: T-078.1 [integration], T-078.2 [integration], T-078.3 [integration], T-078.4 [integration], T-078.5 [integration], T-078.6 [integration], T-078.7 [integration], T-078.8 [integration], T-078.9 [integration], T-078.10 [integration], T-078.11 [integration], T-078.12 [integration], T-078.13 [integration], T-078.14 [integration], T-078.15 [integration], T-078.16 [integration], T-078.17 [integration], T-078.18 [integration], T-078.19 [integration], T-078.20 [integration], T-078.21 [integration], T-078.22 [integration], T-078.23 [integration], T-078.24 [integration], T-078.25 [integration], T-078.26 [integration], T-078.27 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-079 The replay leaves nothing behind and writes nothing

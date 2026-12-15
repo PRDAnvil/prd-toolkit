@@ -229,9 +229,11 @@ Acceptance (EARS):
   `| Version | Change no. | Date | Change | IDs |`, that `prd change record` writes a new row's Version cell as
   `(patch)`, `(minor)` or `(major)` and its Change no. cell as the `CH-nnn` it claims, and that `prd change land`
   writes the version; and shall name `prd change check` and `prd change migrate`.
+- AC-305.6 The file prd-format.md shall state that on a format-2 PRD a Resolution line may name
+  `PRD CH-nnn`, the change number of the fix's PRD change, in place of `PRD X.Y.Z` (FR-518).
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration]  (test-cases/prd-grammar.yaml)
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration]  (test-cases/prd-grammar.yaml)
 Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
