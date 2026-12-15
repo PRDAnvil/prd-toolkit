@@ -377,7 +377,7 @@ Tests: T-352.1 [integration], T-352.2 [integration], T-352.3 [integration]  (tes
 Traces: cli:prd_error; FR-009; FR-010
 
 ### FR-518 A resolution names its change number on a format-2 PRD
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:23 @23663844
 Flow: 1. `resolve` takes `--version CH-nnn` on a format-2 PRD → 2. it writes the form's line with
       `PRD CH-nnn` → 3. `check` finds the change number in §14 at the range's head
