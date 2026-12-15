@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.1.1
+version: 39.1.2
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-15
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-312 | test-levels.md's level table, emphasis table and rules | verified | features/prd-grammar.md |  |
 | FR-313 | Find the site checkout, and refuse to run without it | verified | features/site-docs.md |  |
 | FR-314 | Write each page, keeping the front matter the site gave it | verified | features/site-docs.md |  |
-| FR-315 | --check names each page that differs and writes nothing | verified | features/site-docs.md |  |
+| FR-315 | --check names each page that differs and writes nothing | approved | features/site-docs.md |  |
 | FR-316 | The CLI reference page renders contracts/cli.yaml, one section per script | removed | features/site-docs.md | 19.0.0 |
 | FR-317 | The Settings page renders config.yaml with the catalogue's text | verified | features/site-docs.md |  |
 | FR-318 | The PRD fields and Findings pages render the help catalogue | verified | features/site-docs.md |  |
@@ -489,8 +489,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
-| FR-341 | --check reports what the catalogue leaves undescribed | verified | features/site-docs.md |  |
-| FR-342 | A generated page that is no longer written is deleted | verified | features/site-docs.md |  |
+| FR-341 | --check reports what the catalogue leaves undescribed | approved | features/site-docs.md |  |
+| FR-342 | A generated page that is no longer written is deleted | approved | features/site-docs.md |  |
 | FR-343 | Record a new entry | verified | features/errors.md |  |
 | FR-344 | List the entries | live | features/errors.md | 20.1.0 |
 | FR-345 | Propose a class | live | features/errors.md | 20.1.0 |
@@ -771,3 +771,4 @@ None.
 | 39.0.1 | 2026-12-15 | test cases corrected for E-195 (the §14 row record writes after FB is prd.md line 95); regression test for E-196; dry run T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4, T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, FR-514, FR-515, FR-516, T-315.1, T-315.2, T-341.4, T-342.2, T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4 |
 | 39.1.0 | 2026-12-15 | a resolution names its change number on a format-2 PRD: resolve --version takes CH-nnn, check finds it in section 14, the replay accepts the form; dry run T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7, T-305.6, T-076.25, T-078.27, 0 open questions | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-305.6, AC-518.1, AC-518.2, AC-518.3, AC-518.4, T-076.25, T-078.27, T-305.6, T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7 |
 | 39.1.1 | 2026-12-15 | FR-076, FR-078 and FR-305 return to approved for the T-ids 39.1.0 added (T-076.25, T-078.27, T-305.6); no dry run (status only) | FR-076, FR-078, FR-305 |
+| 39.1.2 | 2026-12-15 | regression test for E-198; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
