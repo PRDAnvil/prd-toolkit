@@ -2723,7 +2723,7 @@ Recurrence of: E-181
 
 ### E-197 The prd-grammar test helper strips PRD_HELP_FILE from the subprocess environment, where testing.md names PRD_HELP_DIR and PRD_IDS_IDENTITY
 Detected: 2026-12-15, prd-tester report, build prd-grammar FR-305
-Classification: unclassified
+Classification: code bug
 Evidence: Reported by prd-tester in the FR-305 write round (prd-grammar re-run, 2026-12-15), HARNESS CHOICES:
   Left unchanged, for the caller: _DROPPED in the same support file removes PYTHONIOENCODING, PYTHONPATH,
   PYTHONHOME, PRD_LINT_CI and PRD_HELP_FILE from the subprocess environment. testing.md's Subprocess
@@ -2731,6 +2731,7 @@ Evidence: Reported by prd-tester in the FR-305 write round (prd-grammar re-run, 
   and git_env, which only the lint and git-run prd-grammar cases use, and none of the T-305 cases runs a
   subprocess. I did not edit it because the fix changes tests for T-ids I was not given.
   The support file is prd-toolkit/tests/prd/prd_grammar_support.py.
-Diagnosis: -
+Explanation: I ran the prd-grammar test helper with the two settings PRD_HELP_DIR and PRD_IDS_IDENTITY set in the environment, and it passed both on to the commands the tests run. The PRD says a test command runs without those two settings, so that a value left in your shell cannot point the help command at another catalogue or change who makes an ID claim commit. The helper instead strips PRD_HELP_FILE, the setting PRD_HELP_DIR replaced, and 32 other helpers have the same gap (the newer PRD_IDS_IDENTITY is missing from all 33). No test fails today, because none of them runs the help command or an ID claim with those settings set, so nothing is broken yet: it is a latent defect. It is a code bug and not an invalid requirement because the PRD rule is current and right (the settings contract says PRD_HELP_DIR replaced PRD_HELP_FILE); the helpers were not updated when the rule changed. The helpers lie outside every adopted area and cite no test case, so the fix is a failing check written first, then the helpers corrected.
+Diagnosis: testing.md Harness, Subprocess environment: a script runs with the test process environment `minus PYTHONIOENCODING, PYTHONPATH and PYTHONHOME` ... `minus PRD_LINT_CI` ... `minus PRD_HELP_DIR, which would point the help command at another catalogue, and minus PRD_IDS_IDENTITY, which would change who makes an ID claim commit`. contracts/config.yaml PRD_HELP_DIR: `it replaces PRD_HELP_FILE, which named one file`. prd-toolkit/tests/prd/prd_grammar_support.py:36 `_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")`, read by run_env (line 240). Run 1, from prd-toolkit/tests/prd: `PRD_HELP_DIR=/nonexistent-help PRD_IDS_IDENTITY=repository uv run --project ../.. python -I -c` importing prd_grammar_support and printing whether run_env() holds each key; expected `False None` twice, printed `True /nonexistent-help` and `True repository`. Run 2: the five test_prd_grammar_*.py files under the integration harness with the same two settings: `59 passed`, so the defect is latent. A scan of tests/prd/*_support.py that drop PRD_LINT_CI: 33 files lack PRD_IDS_IDENTITY, and 19 of them also lack PRD_HELP_DIR (most still name PRD_HELP_FILE). testing.md gained PRD_HELP_DIR at 19.0.0 (b76eccb2) and PRD_IDS_IDENTITY at 36.0.0 (95edeaab); the helpers were not updated. No adopted Boundary in adoption.md matches prd-toolkit/tests/prd/*_support.py, and none of them cites a T-id.
 Resolution: -
 Recurrence of: -
