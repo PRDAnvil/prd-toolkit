@@ -19,6 +19,7 @@ NO_REFS = "Refs: none (no behaviour change)"
 @dataclass
 class Approved:
     commit: str
+    change: str | None = None  # the last §14 row's change number on a format-2 PRD (AC-263.7)
 
 
 def _fail(message: str):
@@ -254,6 +255,11 @@ def approve(repo_root: Path, prd_root: Path, reply: str, dry_run: str, refs: str
     # prd_block writes both READMEs and _refresh_ci the CI files; a failure puts each back
     old_files = {r: r.read_bytes() if r.exists() else None for r in [*readmes, *(repo_root / p for p in _ci_files())]}
     version = change.cell_at(last.cells, cols["Version"])
+    number = None
+    if model.load(prd_root).frontmatter.get("format") == "2":  # the row's Version cell holds a level until it lands (AC-263.7)
+        cell = change.cell_at(last.cells, cols[change.CHANGE_NO])
+        number = change.change_number(cell) or cell.strip()
+        version = number
     try:
         md_path.write_bytes(_approved_text(old_md.decode("utf-8"), last, dry_run).encode("utf-8"))
         _block(prd_root)
@@ -273,4 +279,4 @@ def approve(repo_root: Path, prd_root: Path, reply: str, dry_run: str, refs: str
                 r.write_bytes(old)
         raise
     (prd_root / REVIEW_FILE).unlink(missing_ok=True)
-    return Approved(sha)
+    return Approved(sha, number)

@@ -140,7 +140,7 @@ def _cmd_approve(prd: model.Prd, args) -> tuple[str, dict]:
         raise change.UsageError("approve: --refs must be one line")
     done = change.approve(change.repo_root(prd.root), prd.root, args.reply, args.dry_run, args.refs)
     short = subprocess.run(["git", "rev-parse", "--short", done.commit], cwd=prd.root, capture_output=True, text=True).stdout.strip()
-    version = prd.frontmatter["version"]
+    version = done.change or prd.frontmatter["version"]  # the change number on a format-2 PRD (AC-263.7)
     return f"approved {prd.root.name} {version} {short}\n", {"commit": done.commit}
 
 
