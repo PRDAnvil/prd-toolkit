@@ -76,8 +76,8 @@ Tests: T-368.1 [integration], T-368.2 [integration], T-368.3 [integration]  (tes
 Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections
-Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:633 @024db352
+Status: approved
+Source: prd-toolkit/scripts/prdlint/brief.py:647 @139e6816
 Acceptance (EARS):
 - AC-354.1 If a brief file does not start with a line `---`, a YAML mapping and a closing line `---`, the rule
   `brief-front-matter` shall report it at line 1 with `no front matter: start the file with --- and a YAML mapping closed by ---`,
@@ -108,9 +108,11 @@ Acceptance (EARS):
 - AC-354.7 When a brief file's front matter and sections are as AC-354.2 to AC-354.6 require and its body
   holds no `## Answers` section, figures included, the rules `brief-front-matter` and `brief-sections` shall report
   nothing for it, since the Answers section may be absent before the first collect.
+- AC-354.8 The rule `brief-front-matter` shall take a `made-from` value that is `CH-` followed by at least three
+  digits, a format-2 member's change number (FR-359), as it takes a version `X.Y.Z`, and report nothing for it.
 Errors: -
-Edge cases: the optional keys `output` and `figures` are not required; a section may hold the one paragraph `Nothing yet.` → AC-354.6; a heading inside fenced code is not a heading → AC-354.6; findings are lint findings, printed by `prd lint` (FR-365) and by `prd brief check` (FR-358)
-Tests: T-354.1 [integration], T-354.2 [integration], T-354.3 [integration], T-354.4 [integration], T-354.5 [integration], T-354.6 [integration], T-354.7 [integration], T-354.8 [integration], T-354.9 [integration], T-354.10 [integration], T-354.11 [integration]  (test-cases/briefs.yaml)
+Edge cases: the optional keys `output` and `figures` are not required; a section may hold the one paragraph `Nothing yet.` → AC-354.6; a heading inside fenced code is not a heading → AC-354.6; findings are lint findings, printed by `prd lint` (FR-365) and by `prd brief check` (FR-358); a `made-from` value `CH-nnn` is checked by its form only, its member's format by scope and check → AC-354.8
+Tests: T-354.1 [integration], T-354.2 [integration], T-354.3 [integration], T-354.4 [integration], T-354.5 [integration], T-354.6 [integration], T-354.7 [integration], T-354.8 [integration], T-354.9 [integration], T-354.10 [integration], T-354.11 [integration], T-354.12 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-355 Every claim carries its IDs, and every cited ID exists
@@ -191,7 +193,7 @@ Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-358 Check one brief and report what is stale, jargon or unchecked
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_brief.py:64 @51858afb
 Acceptance (EARS):
 - AC-358.1 When `prd brief check <brief>` runs, the brief command shall run the seven rules of FR-354 to
@@ -210,13 +212,18 @@ Acceptance (EARS):
   the vocabulary writes it, in line order, after any `unchecked:` line.
 - AC-358.5 The brief command shall exit 1 when `check` printed a finding, and otherwise exit 0, whatever `stale:`,
   `unchecked:` or `jargon:` lines it printed.
+- AC-358.6 Where a member PRD is a format-2 PRD, the brief command shall read, for AC-358.2, its section 14 rows'
+  Version, Change no. and IDs cells from the columns its header row names; shall take as above a `made-from` value
+  `CH-nnn` each row after the row whose Change no. cell is `CH-nnn`, or every row when no row's Change no. cell holds
+  it; and shall take as above a `made-from` version `X.Y.Z` each row whose version is above it and each row whose
+  Version cell is a level `(patch)`, `(minor)` or `(major)`, a change not landed.
 Errors: -
-Edge cases: a brief that passes with no report line prints nothing and exits 0 → AC-358.5; Review focus: a change-set brief citing `billing:FR-064` while billing's checkout is absent prints `unchecked: billing:FR-064 (member checkout not found)` and exits 0, and `prd lint` reports nothing for it → AC-358.3, AC-355.5; a stale brief is shared again only after `scope` and a revision (the skill's rule)
-Tests: T-358.1 [integration], T-358.2 [integration], T-358.3 [integration], T-358.4 [integration], T-358.5 [integration], T-358.6 [integration]  (test-cases/briefs.yaml)
+Edge cases: a brief that passes with no report line prints nothing and exits 0 → AC-358.5; Review focus: a change-set brief citing `billing:FR-064` while billing's checkout is absent prints `unchecked: billing:FR-064 (member checkout not found)` and exits 0, and `prd lint` reports nothing for it → AC-358.3, AC-355.5; a stale brief is shared again only after `scope` and a revision (the skill's rule); a brief made while a member's change had not landed names its change number, and the row keeps that number when the change lands, so the brief stays current until a later change names a cited ID → AC-358.6
+Tests: T-358.1 [integration], T-358.2 [integration], T-358.3 [integration], T-358.4 [integration], T-358.5 [integration], T-358.6 [integration], T-358.7 [integration], T-358.8 [integration], T-358.9 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief
 
 ### FR-359 Scope prints what a brief may say, from every member
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_brief.py:187 @51858afb
 Acceptance (EARS):
 - AC-359.1 When `prd brief scope <prd_dir> <scope>` runs, the brief command shall print on stdout one JSON object
@@ -243,9 +250,13 @@ Acceptance (EARS):
   `prd_brief: scope: no change-set record changes/<scope>.md in <slug>` or
   `prd_brief: scope: member <prd> not found at <its PRD folder, absolute and resolved>` on stderr, print nothing on stdout, write no file and
   exit 2.
+- AC-359.5 Where a found member's PRD is a format-2 PRD whose section 14 holds a row whose Version cell is a level
+  `(patch)`, `(minor)` or `(major)`, the brief command shall give that member's `made-from` value as the Change no.
+  cell of the last such row, the change number of a change not landed, in place of its `version`; the member's
+  `<member>` objects keep `version` as AC-359.1 gives it.
 Errors: -
-Edge cases: scope reads the working tree, so a change under review is scoped from its branch or worktree; a pack with no `brief` key gives `guide` and `render` null, and the skill then writes from the PRD lines with the service guide → AC-359.3; with one member area per found member area of a change set, a member with two areas gives two `<member>` objects → AC-359.1; a removed block is listed with its status → AC-359.2
-Tests: T-359.1 [integration], T-359.2 [integration], T-359.3 [integration], T-359.4 [integration], T-359.5 [integration], T-359.6 [integration], T-359.7 [integration]  (test-cases/briefs.yaml)
+Edge cases: scope reads the working tree, so a change under review is scoped from its branch or worktree; a pack with no `brief` key gives `guide` and `render` null, and the skill then writes from the PRD lines with the service guide → AC-359.3; with one member area per found member area of a change set, a member with two areas gives two `<member>` objects → AC-359.1; a removed block is listed with its status → AC-359.2; a format-2 member whose changes have all landed gives its version, and one whose change has not landed gives that change's number, so a brief written on a change's branch names the change it was made from → AC-359.5
+Tests: T-359.1 [integration], T-359.2 [integration], T-359.3 [integration], T-359.4 [integration], T-359.5 [integration], T-359.6 [integration], T-359.7 [integration], T-359.8 [integration], T-359.9 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_context
 
 ### FR-360 A brief's state is the least advanced of what it cites

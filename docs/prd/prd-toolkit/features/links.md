@@ -346,7 +346,7 @@ Tests: T-449.1 [integration], T-449.2 [integration], T-449.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-450 Number and write a change-set record
-Status: live (since 20.5.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/changeset.py:175 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:125 @24731a57
   prd-toolkit/scripts/prdlint/changeset.py:239 @24731a57
@@ -370,10 +370,16 @@ Acceptance (EARS):
   print the record's path.
 - AC-450.6 The links command shall make the slug from the title: lowercased, each run of characters other than
   `a`-`z` and `0`-`9` one `-`, `-` removed at both ends, cut to 40 characters, a trailing `-` removed again.
+- AC-450.7 Where this PRD is a format-2 PRD, the links command shall number the record `CS-<nnn>` by claiming `CS`
+  on this PRD's ID ledger, as `prd change ids claim <PRD> CS` claims it (FR-509 to FR-512), in place of one above the
+  highest `CS-nnn.md` in changes/, once every check of FR-451 has passed and before it writes any file, the claim
+  line's date being the date it writes as today (FR-458).
+- AC-450.8 If the claim of AC-450.7 refuses (FR-511), the links command shall refuse with the claim's reason and
+  write no file.
 Errors: -
-Edge cases: two downstream members needing different environments → AC-450.4; the default need comes from the downstream member's own testing.md, the PRD whose links.md holds the row (the owner's answer to Q-77, 2026-12-06) → AC-450.3
-Tests: T-450.1 [integration], T-450.2 [integration], T-450.3 [integration], T-450.4 [integration], T-450.5 [integration], T-450.6 [integration]  (test-cases/links.yaml)
-Traces: cli:prd_links
+Edge cases: two downstream members needing different environments → AC-450.4; the default need comes from the downstream member's own testing.md, the PRD whose links.md holds the row (the owner's answer to Q-77, 2026-12-06) → AC-450.3; a format-1 PRD numbers the record one above the highest file in changes/, and a format-2 PRD from its ID ledger, so it may skip a number another branch claimed → AC-450.5, AC-450.7; a refused claim writes no record → AC-450.8
+Tests: T-450.1 [integration], T-450.2 [integration], T-450.3 [integration], T-450.4 [integration], T-450.5 [integration], T-450.6 [integration], T-450.7 [integration], T-450.8 [integration]  (test-cases/links.yaml)
+Traces: cli:prd_links; FR-509; FR-511
 
 ### FR-451 Refuse a change set that cannot be written
 Status: live (since 20.5.0)
@@ -417,8 +423,8 @@ Tests: T-452.1 [integration], T-452.2 [integration], T-452.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-453 Set a row's Branch, Version or IDs
-Status: live (since 20.5.0)
-Source: prd-toolkit/scripts/prdlint/changeset.py:341 @24731a57
+Status: approved
+Source: prd-toolkit/scripts/prdlint/changeset.py:349 @139e6816
 Acceptance (EARS):
 - AC-453.1 When `changeset set <record> <prd> branch=<b>` runs, the links command shall write `<b>` in the row's
   Branch, `<b>` matching `[A-Za-z0-9][A-Za-z0-9._/-]*` and holding no `..`; field names are read without case.
@@ -429,9 +435,12 @@ Acceptance (EARS):
 - AC-453.4 If a field is none of branch, version, ids or state, or its value is malformed, the links command shall
   print `prd_links: <why>` on stderr, leave the record unchanged and exit 2; if the record has no row `<prd>`, it
   shall refuse with `<CS-id> has no row <prd>`.
+- AC-453.5 When `set … version=CH-<nnn>` runs, `CH-` followed by at least three digits, on a row whose member PRD
+  (read through the row's Location from the working tree) is a format-2 PRD, the links command shall take `CH-<nnn>`,
+  that member's change number, as the `<v>` of AC-453.2, so that the row's Version reads `<base> → CH-<nnn>`.
 Errors: -
-Edge cases: these fields leave Status unchanged → AC-453.1
-Tests: T-453.1 [integration], T-453.2 [integration], T-453.3 [integration], T-453.4 [integration], T-453.5 [integration]  (test-cases/links.yaml)
+Edge cases: these fields leave Status unchanged → AC-453.1; a format-2 member's change has no version until it lands, so its row names the change number its own `prd change record` claimed on that member's ID ledger, and a later `set … version=<X.Y.Z>` names the landed version → AC-453.5, AC-453.2; on a format-1 member, `version=CH-<nnn>` is malformed as AC-453.4 says → AC-453.5
+Tests: T-453.1 [integration], T-453.2 [integration], T-453.3 [integration], T-453.4 [integration], T-453.5 [integration], T-453.6 [integration]  (test-cases/links.yaml)
 Traces: cli:prd_links
 
 ### FR-454 Move a row's State

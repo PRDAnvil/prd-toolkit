@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.2.0
+version: 39.3.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-15
@@ -453,7 +453,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -501,12 +501,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
-| FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
+| FR-354 | The brief file's front matter and sections | approved | features/briefs.md |  |
 | FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
 | FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
 | FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
-| FR-358 | Check one brief and report what is stale, jargon or unchecked | verified | features/briefs.md |  |
-| FR-359 | Scope prints what a brief may say, from every member | verified | features/briefs.md |  |
+| FR-358 | Check one brief and report what is stale, jargon or unchecked | approved | features/briefs.md |  |
+| FR-359 | Scope prints what a brief may say, from every member | approved | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |
 | FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | verified | features/briefs.md |  |
 | FR-362 | Render writes one self-contained page for the requester | verified | features/briefs.md |  |
@@ -585,10 +585,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-447 | Exit a check by drift, then by reach | live | features/links.md | 20.5.0 |
 | FR-448 | Let an open change set's drift through in CI | live | features/links.md | 20.5.0 |
 | FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.5.0 |
-| FR-450 | Number and write a change-set record | live | features/links.md | 20.5.0 |
+| FR-450 | Number and write a change-set record | approved | features/links.md |  |
 | FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.5.0 |
 | FR-452 | Load a record before changing it, and write it whole | verified | features/links.md |  |
-| FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.5.0 |
+| FR-453 | Set a row's Branch, Version or IDs | approved | features/links.md |  |
 | FR-454 | Move a row's State | live | features/links.md | 20.5.0 |
 | FR-455 | Approve a change set | live | features/links.md | 20.5.0 |
 | FR-456 | Stop, log and abandon a change set | live | features/links.md | 20.5.0 |
@@ -774,3 +774,4 @@ None.
 | 39.1.1 | 2026-12-15 | FR-076, FR-078 and FR-305 return to approved for the T-ids 39.1.0 added (T-076.25, T-078.27, T-305.6); no dry run (status only) | FR-076, FR-078, FR-305 |
 | 39.1.2 | 2026-12-15 | regression test for E-198; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
 | 39.2.0 | 2026-12-15 | approval and removals name the change number on a format-2 PRD: approve commits `docs(prd): approve <slug> CH-nnn` and prints it, lint treats `(removed in CH-nnn)` as a removed AC, prd-format.md names `(removed in CH-nnn)` and `removed (since CH-nnn)`, and the approval gate title names the change number; dry run T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5, 0 open questions, 1 dismissed by quote (two earlier dry runs' 4 gaps fixed) | FR-044, FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-519, AC-263.7, AC-305.7, AC-519.1, AC-519.2, T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5 |
+| 39.3.0 | 2026-12-15 | on a format-2 PRD, changeset new claims CS-nnn on the ID ledger, a change-set row and a brief made-from may name a member change number CH-nnn, and brief check and scope read it; dry run T-450.7, T-450.8, T-453.6, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-305.8, 0 open questions, 0 dismissed by quote | FR-305, FR-354, FR-358, FR-359, FR-450, FR-453, AC-305.8, AC-354.8, AC-358.6, AC-359.5, AC-450.7, AC-450.8, AC-453.5, T-305.8, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-450.7, T-450.8, T-453.6 |
