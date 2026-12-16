@@ -169,3 +169,21 @@ the rule warns and never fails a gate → AC-513.1; CI's checkout often holds no
 there → AC-513.2; the sequences are AC-509.2's → AC-513.1
 Tests: T-513.1 [integration], T-513.2 [integration], T-513.3 [integration], T-513.4 [integration]  (test-cases/lint-ids.yaml)
 Traces: UJ-01; cli:prd_lint; FR-122; FR-509; FR-510; FR-512
+
+### FR-519 A change number marks a removed AC on a format-2 PRD
+Status: approved
+Flow: 1. read each AC line → 2. on a format-2 PRD, `(removed in CH-nnn)` between the ID and its text marks the AC
+      removed, as `(removed in X.Y.Z)` does → 3. every rule that skips or counts a removed AC treats it so
+Acceptance (EARS):
+- AC-519.1 Where the PRD is format 2, the lint command shall treat an AC line written
+  `- AC-<nnn>.<n> (removed in CH-<digits>) <original text>`, `<digits>` three or more digits, as a removed AC
+  wherever it treats one marked `(removed in X.Y.Z)` as removed: `fr-has-ac` (AC-129.2), `ac-ears` (AC-130.3),
+  `id-removed-reused` (AC-124.1 to AC-124.3) and `ac-has-test` (AC-149.1, AC-149.3).
+- AC-519.2 Where the PRD is format 1, the lint command shall not treat an AC line marked `(removed in CH-<digits>)`
+  as removed.
+Errors: -
+Edge cases: `(removed in CH-01)`, two digits, marks no AC removed → AC-519.1; a removed requirement's
+`Status: removed (since CH-nnn)` needs no rule of its own, since the block's status word alone makes it removed
+(prd-format.md) → AC-519.1
+Tests: T-519.1 [integration], T-519.2 [integration], T-519.3 [integration], T-519.4 [integration], T-519.5 [integration]  (test-cases/lint-ids.yaml)
+Traces: UJ-01; cli:prd_lint; FR-124; FR-129; FR-130; FR-509

@@ -1561,6 +1561,39 @@ T-263.11:
     errors: []
     leaks: none
 
+T-263.12:
+  ac: AC-263.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, GV]
+    runs:
+      - python CHANGE approve docs/prd/orders --reply approved --dry-run DRY
+      - git log -1 --format=%B
+      - git rev-parse --short HEAD
+    note: "a format-2 PRD whose last §14 row is FB's, `| (minor) | CH-001 | … | Refuse an empty file; pending | … |`; no step makes an ID ledger before FB, so it held no CH line"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: ""}
+      run_2:
+        stdout_lines_in_this_relative_order:
+          - "docs(prd): approve orders CH-001"
+          - ""
+          - "Reply: \"approved\""
+          - "Dry run: dry run T-008.1, 0 open questions, 0 dismissed by quote"
+          - ""
+          - "Refs: none (no behaviour change)"
+    relations: ["run_1's stdout lines are exactly one line, `approved orders CH-001 ` followed by run_3's one stdout line"]
+    effects:
+      - "prd.md line 95 is `| (minor) | CH-001 | <today> | Refuse an empty file; dry run T-008.1, 0 open questions, 0 dismissed by quote | FR-008, AC-008.1, T-008.1 |`"
+      - "git status --porcelain --untracked-files=all -- docs/prd prints nothing"
+    errors: []
+    leaks: none
+
 T-509.1:
   ac: AC-509.1
   level: integration

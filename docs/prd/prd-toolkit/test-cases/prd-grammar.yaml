@@ -559,6 +559,20 @@ T-305.6:
     effects: []
     errors: []
     leaks: none
+T-305.7:
+  ac: AC-305.7
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['format-2', '`(removed in CH-nnn)`', '`Status: removed (since CH-nnn)`']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -231,10 +231,13 @@ Acceptance (EARS):
   writes the version; and shall name `prd change check` and `prd change migrate`.
 - AC-305.6 The file prd-format.md shall state that on a format-2 PRD a Resolution line may name
   `PRD CH-nnn`, the change number of the fix's PRD change, in place of `PRD X.Y.Z` (FR-518).
+- AC-305.7 The file prd-format.md shall state that on a format-2 PRD a removed AC is marked
+  `(removed in CH-nnn)` and a removed requirement's status is `Status: removed (since CH-nnn)`, `CH-nnn` the
+  change number of the PRD change that removed it, in place of `X.Y.Z` (FR-519).
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration]  (test-cases/prd-grammar.yaml)
-Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

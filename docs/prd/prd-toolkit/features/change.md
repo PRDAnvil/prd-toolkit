@@ -277,8 +277,8 @@ Tests: T-262.1 [integration], T-262.2 [integration], T-262.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-263 The approval commit
-Status: verified
-Source: prd-toolkit/scripts/prdlint/change_approve.py:236 @f8340fc
+Status: approved
+Source: prd-toolkit/scripts/prdlint/change_approve.py:244 @cde785e6
 Acceptance (EARS):
 - AC-263.1 When `prd change approve <prd_dir> --reply <reply> --dry-run <record>` passes every check of
   FR-262, the change command shall replace the last §14 row's trailing `; pending` with
@@ -310,9 +310,14 @@ Acceptance (EARS):
   `prd_hooks.py ci --<forge> <prd_dir>` would write now (FR-113), the change command shall rewrite that
   file with that text, as `ci --<forge> --force` does (AC-113.2), before it commits; a CI file that does
   not exist, or already holds that text, it shall leave as it is. It prints no line for a rewrite.
+- AC-263.7 Where the PRD is format 2, the change command shall name the last §14 row's change number (its
+  Change no. cell, `CH-nnn`) in place of the version, in AC-263.1's stdout line
+  (`approved <the PRD folder's name> <CH-nnn> <the commit's short SHA>`) and in AC-263.2's first message line
+  (`docs(prd): approve <the PRD folder's name> <CH-nnn>`), since the row's Version cell holds a level until
+  the change lands (FR-514, FR-515).
 Errors: -
 Edge cases: the commit runs the repository's hooks; it never passes `--no-verify` → AC-263.5; the gate inbox's approve runs this same command → AC-263.1; approve never creates a CI file the repository does not have → AC-263.6; a rewritten CI file is what the merge gate's `hooks check --ci` compares (AC-068.5), so the approval commit leaves it current → AC-263.6
-Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-263.4 [integration], T-263.5 [integration], T-263.6 [integration], T-263.7 [integration], T-263.8 [integration], T-263.9 [integration], T-263.10 [integration], T-263.11 [integration]  (test-cases/change.yaml)
+Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-263.4 [integration], T-263.5 [integration], T-263.6 [integration], T-263.7 [integration], T-263.8 [integration], T-263.9 [integration], T-263.10 [integration], T-263.11 [integration], T-263.12 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
 ### FR-509 Claim IDs on the ID ledger

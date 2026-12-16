@@ -115,7 +115,7 @@ Tests: T-043.1 [integration], T-043.2 [integration], T-043.3 [integration], T-04
 Traces: UJ-03; cli:prd_status; cli:prd_lint
 
 ### FR-044 Waiting on you: the decisions only the owner can make
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/nextpart.py:96 @3fc3086
 Acceptance (EARS):
 - AC-044.1 When `prd gates list`, run on the PRD folder in this checkout without `--worktrees`, lists
@@ -140,7 +140,7 @@ Acceptance (EARS):
   list one `draft` item with the text `The PRD is a draft at version <version>, not yet approved.`,
   the command `/prd-toolkit:prd-new`, `ids` empty, `area` null and `waits_on` `you`.
 Errors: -
-Edge cases: the titles `prd gates list` prints are `Approve <slug> <version>` (approval), the entry's title (error-class), `Run <run id> step <N>: <step title>` (deploy-step), `run log <run id> could not be read` (deploy-step, for a run log that cannot be read), `Adopt area <area>` (adoption) and `Sign off <T-id>` (signoff) → AC-044.1; a `deploy-step` gate names a run, not an entry or a T-id, so its `ids` is empty → AC-044.1; the gates of other worktrees are not listed → AC-044.1; an assumption whose status is `open`, `confirmed` or `corrected` makes no item → AC-044.2; a section 13 line that ends in spaces gives a question that ends in its last mark, so FR-047 adds no second full stop → AC-044.2
+Edge cases: the titles `prd gates list` prints are `Approve <slug> <version>` (approval; on a format-2 PRD `Approve <slug> <CH-nnn>`, the change number), the entry's title (error-class), `Run <run id> step <N>: <step title>` (deploy-step), `run log <run id> could not be read` (deploy-step, for a run log that cannot be read), `Adopt area <area>` (adoption) and `Sign off <T-id>` (signoff) → AC-044.1; a `deploy-step` gate names a run, not an entry or a T-id, so its `ids` is empty → AC-044.1; the gates of other worktrees are not listed → AC-044.1; an assumption whose status is `open`, `confirmed` or `corrected` makes no item → AC-044.2; a section 13 line that ends in spaces gives a question that ends in its last mark, so FR-047 adds no second full stop → AC-044.2
 Tests: T-044.1 [integration], T-044.2 [integration], T-044.3 [integration], T-044.4 [integration], T-044.5 [integration], T-044.6 [integration], T-044.7 [integration]  (test-cases/status-next.yaml)
 Traces: UJ-03; cli:prd_status; `prd gates list`
 

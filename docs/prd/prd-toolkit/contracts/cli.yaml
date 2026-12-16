@@ -414,11 +414,11 @@ prd_change:
     migrate_warning: "stderr: migrate: <branch> changes <PRD folder>; land it before the first format-2 change, one line per branch, on exit 0 (FR-517)"
     migrate_refusals: "refused: <PRD folder name> is already format 2 | migrate moves a format-1 PRD; <PRD folder name> is format <n> | <rel> has uncommitted changes; commit or set them aside first | §14 has no changelog table | §14's header is not | Version | Date | Change | IDs | | a refused claim's reason (FR-517)"
     pack_refusals: "pack: <v> is not a version X.Y.Z (exit 2) | refused: no Pack: or Target: pack line names <name> | the lines naming <name> disagree on its version or source | every line naming <name> already names <X.Y.Z> | <rel> has uncommitted changes; commit or set them aside first | <the resolver's message> (FR-261)"
-    approve_line: "stdout: approved <folder name> <version> <short sha> (FR-263)"
+    approve_line: "stdout: approved <folder name> <version> <short sha>; on a format-2 PRD, <CH-nnn> in place of <version> (FR-263)"
     approve_json: '{"interface": 1, "kind": "change.approve", "commit": <full sha>} (FR-263)'
     approve_refusals: "refused: the owner's reply is empty | the dry-run record is pending; give the record or \"no dry run (<why>)\" | the dry-run record must be one non-empty line without | | there is no .prd-review.json; run the review first | .prd-review.json is not valid JSON | the review is not ready[: <blockers>] | the PRD changed after its review; review it again | lint exits <code>; fix it first | the change adds or revises a non-unit test (<T-ids>) and has no dry-run record | a first approval is authoring's, not a change's | the last §14 row is not recorded and pending; run record first | CLAUDE.md has uncommitted changes; commit or set them aside first | <CI file> has uncommitted changes; commit or set them aside first | git add failed: <msg> | git commit failed: <msg> (FR-262, FR-263)"
     approve_refs_usage: "stderr: approve: --refs must be one line (FR-263)"
-    approve_commit: "docs(prd): approve <folder name> <version>, blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
+    approve_commit: "docs(prd): approve <folder name> <version> (on a format-2 PRD, <CH-nnn>), blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
   exit_codes:
     0: "done: an ID, a claim, a digest, a bump, a record, a pack move, an approval, a landing, a check with no finding or a migration, --interface, --help"
     1: "refused: an unknown kind (FR-054), a claim refused (FR-509 to FR-511) or another refusal (FR-255); check: one or more findings (FR-516)"

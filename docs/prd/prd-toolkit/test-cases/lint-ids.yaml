@@ -20,7 +20,8 @@
 #   report live there, because lint never reads fixture data. A line a step writes from texts has no backticks around it; a list under texts gives one line per item.
 #   R3 = replace line 105 of prd.md with "| FR-003 | Delete an order | removed | features/api.md | 1.0.0 |" and
 #        replace line 22 of features/api.md with "Status: removed" (FR-003 removed in both places).
-#   The ID ledger cases (FR-513). Their runs, every command of their steps and the test's own git commands use the
+#   The ID ledger cases (FR-513), and every other case whose setup holds I1 or I0 (FR-519). Their runs, every command
+#   of their steps and the test's own git commands use the
 #   Subprocess environment (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, plus
 #   GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1; a step's git command that exits other than 0 ends the test
 #   as an error. LINT = python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders, run with <tmp> as its working
@@ -1169,5 +1170,99 @@ T-513.4:
       stdout_lines_any_order_exact: ["WARN(E-001, errors.md:3)", "WARN(A-01, prd.md:113)"]
       stderr: ""
     effects: ["`git for-each-ref --format=%(refname) refs/remotes` in <tmp> prints exactly the one line `refs/remotes/origin/prd-ids`, and that ref still points at the ledger commit the setup made"]
+    errors: []
+    leaks: none
+T-519.1:
+  ac: AC-519.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I0, "replace line 6 of nfr.md with `- AC-004.1 (removed in CH-001) The API shall answer getOrder within 300 ms at p95 under 50 requests/s.`"]
+    cwd: <tmp>
+    command: LINT
+    note: a format-2 PRD whose one AC of NFR-004 is removed under a change number
+  expect:
+    output: {exit: 1, stdout_contains_line: "docs/prd/orders/nfr.md:3: fr-has-ac: NFR-004 has no live acceptance criteria; remove the requirement instead", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-519.2:
+  ac: AC-519.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I0, "replace line 8 of features/import.md with `- AC-001.1 (removed in CH-001) When an imported row has a new order_key, the importer inserts the row`"]
+    cwd: <tmp>
+    command: LINT
+    note: "the removed AC's text has no 'shall', which ac-ears does not check on a removed AC; T-001.1 and T-001.4 still cite it"
+  expect:
+    output:
+      exit: 1
+      stdout_contains:
+        - "docs/prd/orders/test-cases/import.yaml:2: id-removed-reused: test case T-001.1 cites removed AC-001.1"
+        - "docs/prd/orders/test-cases/import.yaml:54: id-removed-reused: test case T-001.4 cites removed AC-001.1"
+      stdout_not_contains: "ac-ears: AC-001.1"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+T-519.3:
+  ac: AC-519.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup:
+      - I0
+      - "replace line 16 of features/api.md with `- AC-002.2 (removed in CH-001) If the order id does not exist, the API shall respond 404 with error ORDER_NOT_FOUND.`"
+      - "replace line 19 of test-cases/api.yaml with `  ac: AC-002.1`"
+    cwd: <tmp>
+    command: LINT
+    note: "the replacement on line 19 starts with two spaces; no test case cites the removed AC-002.2 any more"
+  expect:
+    output: {stdout_not_contains: "ac-has-test:", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-519.4:
+  ac: AC-519.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0, "replace line 6 of nfr.md with `- AC-004.1 (removed in CH-001) The API shall answer getOrder within 300 ms at p95 under 50 requests/s.`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: a format-1 PRD, where a change number marks no AC removed, so NFR-004 keeps a live AC
+  expect:
+    output: {stdout_not_contains: "fr-has-ac: NFR-004", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-519.5:
+  ac: AC-519.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [I0, "replace line 6 of nfr.md with `- AC-004.1 (removed in CH-01) The API shall answer getOrder within 300 ms at p95 under 50 requests/s.`"]
+    cwd: <tmp>
+    command: LINT
+    note: "CH-01 has two digits, so it is no change number and NFR-004 keeps a live AC"
+  expect:
+    output: {stdout_not_contains: "fr-has-ac: NFR-004", stderr: ""}
+    effects: []
     errors: []
     leaks: none

@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.1.2
+version: 39.2.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-15
@@ -188,7 +188,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-041 | The Next items in the JSON document | verified | features/status-next.md |  |
 | FR-042 | The order of the items, each listed once | verified | features/status-next.md |  |
 | FR-043 | Broken: what must be fixed before anything else is trusted | verified | features/status-next.md |  |
-| FR-044 | Waiting on you: the decisions only the owner can make | verified | features/status-next.md |  |
+| FR-044 | Waiting on you: the decisions only the owner can make | approved | features/status-next.md |  |
 | FR-045 | Work: furthest along first | verified | features/status-next.md |  |
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
 | FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
@@ -411,7 +411,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
 | FR-261 | Move a PRD to a new version of its pack | live | features/change.md | 10.2.0 |
 | FR-262 | The checks before an approval | verified | features/change.md |  |
-| FR-263 | The approval commit | verified | features/change.md |  |
+| FR-263 | The approval commit | approved | features/change.md |  |
 | FR-264 | A standards row says how its command takes files | verified | features/standards-run.md |  |
 | FR-265 | Print the technical view | verified | features/trd.md |  |
 | FR-266 | Map the areas and the requirements to the code | verified | features/trd.md |  |
@@ -453,7 +453,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -647,6 +647,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
+| FR-519 | A change number marks a removed AC on a format-2 PRD | approved | features/lint-ids.md |  |
 
 ## 12. Assumptions index
 
@@ -772,3 +773,4 @@ None.
 | 39.1.0 | 2026-12-15 | a resolution names its change number on a format-2 PRD: resolve --version takes CH-nnn, check finds it in section 14, the replay accepts the form; dry run T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7, T-305.6, T-076.25, T-078.27, 0 open questions | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-305.6, AC-518.1, AC-518.2, AC-518.3, AC-518.4, T-076.25, T-078.27, T-305.6, T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7 |
 | 39.1.1 | 2026-12-15 | FR-076, FR-078 and FR-305 return to approved for the T-ids 39.1.0 added (T-076.25, T-078.27, T-305.6); no dry run (status only) | FR-076, FR-078, FR-305 |
 | 39.1.2 | 2026-12-15 | regression test for E-198; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
+| 39.2.0 | 2026-12-15 | approval and removals name the change number on a format-2 PRD: approve commits `docs(prd): approve <slug> CH-nnn` and prints it, lint treats `(removed in CH-nnn)` as a removed AC, prd-format.md names `(removed in CH-nnn)` and `removed (since CH-nnn)`, and the approval gate title names the change number; dry run T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5, 0 open questions, 1 dismissed by quote (two earlier dry runs' 4 gaps fixed) | FR-044, FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-519, AC-263.7, AC-305.7, AC-519.1, AC-519.2, T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5 |
