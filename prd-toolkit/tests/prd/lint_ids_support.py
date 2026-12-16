@@ -27,7 +27,6 @@ DROPPED_ENV = (
     "PYTHONPATH",
     "PYTHONHOME",
     "PRD_LINT_CI",
-    "PRD_HELP_FILE",
     "PRD_HELP_DIR",
     "PRD_IDS_IDENTITY",
 )

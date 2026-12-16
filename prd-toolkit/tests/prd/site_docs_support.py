@@ -77,7 +77,7 @@ def no_site_line(docs: Path) -> bytes:
 # ---------------------------------------------------------------------------------------------------------------
 # Subprocess runs (testing.md Harness, Subprocess environment; the site-docs paragraph)
 
-_DROPPED_ENV = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR")
+_DROPPED_ENV = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 
 
 def subprocess_env() -> dict[str, str]:

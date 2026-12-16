@@ -42,7 +42,7 @@ RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung run ends the test
 
 _DROPPED_ENV = (
     # testing.md, Harness: Subprocess environment
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     # testing.md, Setup steps: the tester-paths paragraph
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
     # test-cases/links.yaml, header

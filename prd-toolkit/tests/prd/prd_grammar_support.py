@@ -33,7 +33,7 @@ ORDERS = FIXTURES / "lint-cli" / "orders.yaml"
 SLOT = r"\{\{[^{}\n]*\}\}"
 
 # Harness, Subprocess environment: the runner's environment minus these.
-_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 _GIT_DROPPED = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 
 

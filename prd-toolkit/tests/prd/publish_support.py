@@ -35,7 +35,7 @@ SRC4 = ("flowchart LR\n  Importer --&gt; DB[(PostgreSQL)]\n  Importer --&gt; Geo
 Y600 = "y" * 600
 Y601 = "y" * 601
 
-_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR")
+_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 # testing.md's publish paragraph: every run, every step's command and the test's own git commands also drop these
 # and read no git configuration of the runner's.
 _GIT_DROP = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
