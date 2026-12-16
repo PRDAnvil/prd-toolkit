@@ -2787,14 +2787,14 @@ Evidence: build briefs FR-354, FR-358, FR-359, step 7 full run at 347032ca:
   second run, alone: uv run --directory prd-toolkit pytest -q tests/prd/test_nfr_uv_cache.py
   result: 2 passed in 4.43s
   Not run again: a test that fails once and passes once is a nondeterminism defect.
-Diagnosis: -
+Diagnosis: not reproduced: the build step 7 run `uv run --directory prd-toolkit pytest -q -n auto tests/prd` at 347032ca printed `tests/prd/test_nfr_uv_cache.py:86: AssertionError` and `1 failed, 2405 passed in 371.69s`; AC-019.1 and AC-019.2 expect the inner T-019.1 run to exit 0. The inner run printed `1 failed, 1 deselected in 24.89s`, but pytest shortened its stdout to `...` in the CompletedProcess repr and the run was kept only as its last lines, so which T-019.1 assertion failed, and what uv or the hook printed, is lost. Run alone, `uv run --directory prd-toolkit pytest -q tests/prd/test_nfr_uv_cache.py` printed `2 passed in 4.43s`. The two-run limit is spent (one fail, one pass: nondeterministic). Hypothesis, not shown by a run: T-019.2 points PRD_TEST_UV_CACHE at an empty folder, so the hook its inner T-019.1 commit runs makes uv resolve and download openapi-spec-validator, pyyaml and sqlglot from PyPI in the middle of the full parallel run, and a slow or failed fetch fails the commit; E-194 and E-201 share that shape (a launcher run on an empty uv cache, one failure in a full run, a pass alone). What would reproduce it: the next full integration run that fails this test, with its whole output kept to a file, so the inner run stdout (the run_2 stderr) shows
 Resolution: -
 Recurrence of: -
 
 ### E-201 test_shim_runs_launcher_without_exec_bit failed once in the full unit run and passed when run alone
 Detected: 2026-12-16, build prd-grammar FR-305
 Classification: unclassified
-Touches: FR-305
+Touches: FR-103
 Evidence: build prd-grammar FR-305, step 7 full run at c20dc929 (the round changed only prd-toolkit/references/prd-format.md):
   command: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
   result: 1 failed, 4213 passed, 1 skipped in 384.66s (0:06:24)
@@ -2804,6 +2804,6 @@ Evidence: build prd-grammar FR-305, step 7 full run at c20dc929 (the round chang
   result: 1 passed, 53 deselected in 22.89s
   Not run again: a test that fails once and passes once is a nondeterminism defect.
   Compare E-200: T-019.2 failed the same way in the full integration run and passed alone.
-Diagnosis: -
+Diagnosis: not reproduced: the build step 7 run `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` at c20dc929 printed `FAILED tests/test_hooks_install.py::test_shim_runs_launcher_without_exec_bit` and `1 failed, 4213 passed, 1 skipped in 384.66s`, but the run was kept only as its last lines, so the assertion and the hook stderr it carries are lost. The test checks the FR-103 edge case that a launcher without its executable bit still runs through `sh` (AC-103.1): it expects the pre-commit hook to exit 0 without the skip line, then a non-zero exit once `sh` is taken out. Run alone, `uv run --directory prd-toolkit pytest -q tests/test_hooks_install.py -k test_shim_runs_launcher_without_exec_bit` printed `1 passed, 53 deselected in 22.89s`. The two-run limit is spent (one fail, one pass: nondeterministic). The build round changed only prd-toolkit/references/prd-format.md, which the test does not read, so the FR-305 build did not cause it; Touches is FR-103. Hypothesis, not shown by a run: run_hook gives the hook an empty uv cache (`hook-uv-cache` under the test base temp), so the launcher makes uv resolve and download openapi-spec-validator, pyyaml and sqlglot from PyPI in the middle of the full parallel run, and a slow or failed fetch exits non-zero; E-194 and E-200 share that shape. What would reproduce it: the next full unit run that fails this test, with its whole output kept to a file, so the assertion shows the hook stderr
 Resolution: -
 Recurrence of: -
