@@ -36,7 +36,7 @@ AT_PRD = "@" + "prd"
 
 # testing.md, Subprocess environment and Setup steps: the variables a run never inherits.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung script ends the test
