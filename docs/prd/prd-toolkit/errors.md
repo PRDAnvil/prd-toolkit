@@ -2760,13 +2760,14 @@ Recurrence of: E-196
 
 ### E-199 On a format-2 PRD a pending change raises no approval gate, and its title names the level, not the change number
 Detected: 2026-12-15, build status-next FR-044
-Classification: unclassified
+Classification: code bug
 Touches: FR-044
 Evidence: The FR-044 builder round (status-next, base 8c960bc6) stopped on a PRD gap and reported:
   QUESTIONS   FR-044 (features/status-next.md, Edge cases → AC-044.1): PRD gap. The edge case says that on a format-2 PRD `prd gates list` prints the approval gate as `Approve <slug> <CH-nnn>`.
   `approval_gate` in `prd-toolkit/scripts/prdlint/gates.py` (lines 135-160) reads the format-1 columns. It checks `last.cells[2].endswith("; pending")`, but on a format-2 row (`| Version | Change no. | Date | Change | IDs |`) that cell is the Date.
   It also titles the gate `Approve {slug} {last.cells[0]}`, which is the level, and its restate fallback reads `cells[2]` too.
   As things stand, a pending format-2 change gives no approval gate at all.
-Diagnosis: -
+Explanation: I built a small PRD with one change waiting for approval and asked the inbox code for its approval card, once as an ordinary (format-1) PRD and once in the new change-number layout (format 2). The first gave the card "Approve orders 1.1.0"; the second gave no card at all. The PRD (FR-044, and the 39.2.0 change you approved) says the new layout shows the card as "Approve orders CH-nnn". So on a new-layout PRD the owner could never approve a change from the inbox. The PRD is right and the code is wrong, so it is a code bug, not a spec gap: the PRD does say what should happen. The code lives in the inbox, which no adopted area covers yet, so I write a failing test first, commit it alone, then fix the code and prove it with a red run.
+Diagnosis: approval_gate in prd-toolkit/scripts/prdlint/gates.py reads the format-1 §14 columns: it requires `last.cells[2].endswith("; pending")`, but on a format-2 row (`| Version | Change no. | Date | Change | IDs |`) cells[2] is the Date and the Change cell is cells[3], so no gate is raised; it titles the gate `Approve {slug} {last.cells[0]}`, which on format 2 is the level `(minor)`, and its restate fallback slices cells[2]. Run (probe in a scratch clone, the recorded fixture of tests/test_change_approve.py, then the same PRD rewritten to format 2 with its verdict digest renewed): `uv run --directory prd-toolkit pytest -q -s tests/test_zz_probe_e199.py` printed `format 1: Approve orders 1.1.0`, `format-2 last row: [(minor), CH-002, 2026-11-04, Repeat lookups; pending, FR-002, AC-002.3, T-002.3]` and `format 2: None`; expected `format 2: Approve orders CH-002`. Account (FR-044 Edge cases, 39.2.0): "the titles `prd gates list` prints are `Approve <slug> <version>` (approval; on a format-2 PRD `Approve <slug> <CH-nnn>`, the change number)". gates.py lies outside every adopted Boundary (adoption.md: gates not started).
 Resolution: -
 Recurrence of: -
