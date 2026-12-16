@@ -501,12 +501,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
-| FR-354 | The brief file's front matter and sections | approved | features/briefs.md |  |
+| FR-354 | The brief file's front matter and sections | built | features/briefs.md |  |
 | FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
 | FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
 | FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
-| FR-358 | Check one brief and report what is stale, jargon or unchecked | approved | features/briefs.md |  |
-| FR-359 | Scope prints what a brief may say, from every member | approved | features/briefs.md |  |
+| FR-358 | Check one brief and report what is stale, jargon or unchecked | built | features/briefs.md |  |
+| FR-359 | Scope prints what a brief may say, from every member | built | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |
 | FR-361 | Scope calls the pack's renderer and rewrites the brief's pack blocks | verified | features/briefs.md |  |
 | FR-362 | Render writes one self-contained page for the requester | verified | features/briefs.md |  |

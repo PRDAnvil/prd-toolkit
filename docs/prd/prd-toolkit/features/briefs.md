@@ -76,8 +76,8 @@ Tests: T-368.1 [integration], T-368.2 [integration], T-368.3 [integration]  (tes
 Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections
-Status: approved
-Source: prd-toolkit/scripts/prdlint/brief.py:647 @139e6816
+Status: built
+Source: prd-toolkit/scripts/prdlint/brief.py:648 @347032ca
 Acceptance (EARS):
 - AC-354.1 If a brief file does not start with a line `---`, a YAML mapping and a closing line `---`, the rule
   `brief-front-matter` shall report it at line 1 with `no front matter: start the file with --- and a YAML mapping closed by ---`,
@@ -193,7 +193,7 @@ Tests: T-357.1 [integration], T-357.2 [integration], T-357.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-358 Check one brief and report what is stale, jargon or unchecked
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_brief.py:64 @51858afb
 Acceptance (EARS):
 - AC-358.1 When `prd brief check <brief>` runs, the brief command shall run the seven rules of FR-354 to
@@ -223,8 +223,8 @@ Tests: T-358.1 [integration], T-358.2 [integration], T-358.3 [integration], T-35
 Traces: cli:prd_brief
 
 ### FR-359 Scope prints what a brief may say, from every member
-Status: approved
-Source: prd-toolkit/scripts/prd_brief.py:187 @51858afb
+Status: built
+Source: prd-toolkit/scripts/prd_brief.py:210 @347032ca
 Acceptance (EARS):
 - AC-359.1 When `prd brief scope <prd_dir> <scope>` runs, the brief command shall print on stdout one JSON object
   on one line, ending in a newline,

@@ -2772,3 +2772,21 @@ Explanation: I built a small PRD with one change waiting for approval and asked 
 Diagnosis: approval_gate in prd-toolkit/scripts/prdlint/gates.py reads the format-1 §14 columns: it requires `last.cells[2].endswith("; pending")`, but on a format-2 row (`| Version | Change no. | Date | Change | IDs |`) cells[2] is the Date and the Change cell is cells[3], so no gate is raised; it titles the gate `Approve {slug} {last.cells[0]}`, which on format 2 is the level `(minor)`, and its restate fallback slices cells[2]. Run (probe in a scratch clone, the recorded fixture of tests/test_change_approve.py, then the same PRD rewritten to format 2 with its verdict digest renewed): `uv run --directory prd-toolkit pytest -q -s tests/test_zz_probe_e199.py` printed `format 1: Approve orders 1.1.0`, `format-2 last row: [(minor), CH-002, 2026-11-04, Repeat lookups; pending, FR-002, AC-002.3, T-002.3]` and `format 2: None`; expected `format 2: Approve orders CH-002`. Account (FR-044 Edge cases, 39.2.0): "the titles `prd gates list` prints are `Approve <slug> <version>` (approval; on a format-2 PRD `Approve <slug> <CH-nnn>`, the change number)". gates.py lies outside every adopted Boundary (adoption.md: gates not started).
 Resolution: fixed in 6aa3aa7276b8b90ab51f93ee3dedb83cd5d990ef, red run prd-toolkit/tests/test_gates_format2.py [unit]
 Recurrence of: -
+
+### E-200 T-019.2 failed once in the full integration run (its inner T-019.1 run exited 1) and passed when run alone
+Detected: 2026-12-16, build briefs FR-354, FR-358, FR-359
+Classification: unclassified
+Touches: NFR-019
+Evidence: build briefs FR-354, FR-358, FR-359, step 7 full run at 347032ca:
+  command: uv run --directory prd-toolkit pytest -q -n auto tests/prd
+  result: 1 failed, 2405 passed in 371.69s (0:06:11)
+  FAILED tests/prd/test_nfr_uv_cache.py::test_session_end_deletes_test_cache_environments (@prd T-019.2)
+  tests/prd/test_nfr_uv_cache.py:86: AssertionError (the inner run's exit)
+  E + where 1 = CompletedProcess(args=['.../prd-toolkit/.venv/...test_nfr_uv_cache.py::test_uv_commands_and_git_hook_use_the_test_cache\n1 failed, 1 deselected in 24.89s\n', stderr='').returncode
+  The inner pytest run of T-019.1 exited 1 inside the full parallel run.
+  second run, alone: uv run --directory prd-toolkit pytest -q tests/prd/test_nfr_uv_cache.py
+  result: 2 passed in 4.43s
+  Not run again: a test that fails once and passes once is a nondeterminism defect.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
