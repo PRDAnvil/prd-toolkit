@@ -2761,6 +2761,7 @@ Recurrence of: E-196
 ### E-199 On a format-2 PRD a pending change raises no approval gate, and its title names the level, not the change number
 Detected: 2026-12-15, build status-next FR-044
 Classification: code bug
+Confirmed: 2026-12-15, "Confirm the class (form)"
 Touches: FR-044
 Evidence: The FR-044 builder round (status-next, base 8c960bc6) stopped on a PRD gap and reported:
   QUESTIONS   FR-044 (features/status-next.md, Edge cases → AC-044.1): PRD gap. The edge case says that on a format-2 PRD `prd gates list` prints the approval gate as `Approve <slug> <CH-nnn>`.
