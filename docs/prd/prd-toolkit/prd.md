@@ -585,10 +585,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-447 | Exit a check by drift, then by reach | live | features/links.md | 20.5.0 |
 | FR-448 | Let an open change set's drift through in CI | live | features/links.md | 20.5.0 |
 | FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.5.0 |
-| FR-450 | Number and write a change-set record | approved | features/links.md |  |
+| FR-450 | Number and write a change-set record | verified | features/links.md |  |
 | FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.5.0 |
 | FR-452 | Load a record before changing it, and write it whole | verified | features/links.md |  |
-| FR-453 | Set a row's Branch, Version or IDs | approved | features/links.md |  |
+| FR-453 | Set a row's Branch, Version or IDs | verified | features/links.md |  |
 | FR-454 | Move a row's State | live | features/links.md | 20.5.0 |
 | FR-455 | Approve a change set | live | features/links.md | 20.5.0 |
 | FR-456 | Stop, log and abandon a change set | live | features/links.md | 20.5.0 |

@@ -346,10 +346,10 @@ Tests: T-449.1 [integration], T-449.2 [integration], T-449.3 [integration], T-44
 Traces: cli:prd_links
 
 ### FR-450 Number and write a change-set record
-Status: approved
-Source: prd-toolkit/scripts/prdlint/changeset.py:175 @24731a57
-  prd-toolkit/scripts/prdlint/changeset.py:125 @24731a57
-  prd-toolkit/scripts/prdlint/changeset.py:239 @24731a57
+Status: verified
+Source: prd-toolkit/scripts/prdlint/changeset.py:193 @e17780b8
+  prd-toolkit/scripts/prdlint/changeset.py:143 @e17780b8
+  prd-toolkit/scripts/prdlint/changeset.py:262 @e17780b8
 Acceptance (EARS):
 - AC-450.1 When `changeset new <PRD> --title T --member L …` runs, the links command shall take as members this PRD
   (Location `` `.` ``) and the PRD at each path location L, resolved against the starting repository's root, each
@@ -383,8 +383,8 @@ Traces: cli:prd_links; FR-509; FR-511
 
 ### FR-451 Refuse a change set that cannot be written
 Status: live (since 20.5.0)
-Source: prd-toolkit/scripts/prdlint/changeset.py:175 @24731a57
-  prd-toolkit/scripts/prdlint/changeset.py:125 @24731a57
+Source: prd-toolkit/scripts/prdlint/changeset.py:193 @e17780b8
+  prd-toolkit/scripts/prdlint/changeset.py:143 @e17780b8
 Acceptance (EARS):
 - AC-451.1 If a member is a git URL, the links command shall refuse with `<url> is not cloned on this machine`.
 - AC-451.2 If a member's links name no other member and no other member names it, the links command shall refuse
@@ -423,8 +423,8 @@ Tests: T-452.1 [integration], T-452.2 [integration], T-452.3 [integration], T-45
 Traces: cli:prd_links
 
 ### FR-453 Set a row's Branch, Version or IDs
-Status: approved
-Source: prd-toolkit/scripts/prdlint/changeset.py:349 @139e6816
+Status: verified
+Source: prd-toolkit/scripts/prdlint/changeset.py:385 @e17780b8
 Acceptance (EARS):
 - AC-453.1 When `changeset set <record> <prd> branch=<b>` runs, the links command shall write `<b>` in the row's
   Branch, `<b>` matching `[A-Za-z0-9][A-Za-z0-9._/-]*` and holding no `..`; field names are read without case.
