@@ -277,8 +277,8 @@ Tests: T-262.1 [integration], T-262.2 [integration], T-262.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-263 The approval commit
-Status: approved
-Source: prd-toolkit/scripts/prdlint/change_approve.py:244 @cde785e6
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change_approve.py:245 @65f444d3
 Acceptance (EARS):
 - AC-263.1 When `prd change approve <prd_dir> --reply <reply> --dry-run <record>` passes every check of
   FR-262, the change command shall replace the last §14 row's trailing `; pending` with
