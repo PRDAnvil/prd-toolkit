@@ -171,7 +171,8 @@ Tests: T-513.1 [integration], T-513.2 [integration], T-513.3 [integration], T-51
 Traces: UJ-01; cli:prd_lint; FR-122; FR-509; FR-510; FR-512
 
 ### FR-519 A change number marks a removed AC on a format-2 PRD
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/model.py:302 @5151e70b
 Flow: 1. read each AC line → 2. on a format-2 PRD, `(removed in CH-nnn)` between the ID and its text marks the AC
       removed, as `(removed in X.Y.Z)` does → 3. every rule that skips or counts a removed AC treats it so
 Acceptance (EARS):
