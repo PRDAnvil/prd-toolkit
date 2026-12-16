@@ -249,14 +249,8 @@ def test_readmes():
 def test_openapi_ids_comment():
     """@prd T-302.4"""
     text = TPL("contracts/openapi.yaml")
-    # symptom: the file holds `` `x-prd-ids` (FR ids) `` (one space just inside the double backticks dropped)
-    symptom = ["`x-prd-ids` (FR ids)" in text]
-
-    def expect():
-        holds(text, ["`x-prd-ids`", "UJ", "NFR", "AC"])
-        lacks(text, ["`x-prd-ids` (FR ids)"])
-
-    check_known(expect, symptom, "E-106")
+    holds(text, ["`x-prd-ids`", "UJ", "NFR", "AC"])
+    lacks(text, ["`x-prd-ids` (FR ids)"])
 
 
 def test_features_core():
