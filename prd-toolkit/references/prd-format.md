@@ -520,6 +520,8 @@ because the downstream PRD declares neither.
 `- YYYY-MM-DD <text>` lines; and, once closed, `## Merge order`. State and Target are `proposed`,
 `approved`, `built`, `verified` or `live in <env>`, in that order; a stop is on Status and in Log, never
 in State. The branch in every member is `cs-<nnn>-<slug>`.
+On a format-2 PRD `prd links changeset new` claims the record's number on the ID ledger.
+A change-set row's Version may read `<base> → CH-nnn` for a format-2 member.
 
 **The trailer.** A commit made for a change set carries `Change-set: <prd>/CS-nnn` beside `Refs:`,
 matched by `^Change-set:[ \t]*([a-z][a-z0-9-]*/CS-\d{3})[ \t]*$` (multiline). When `<prd>` is this
@@ -626,6 +628,7 @@ figures:                                       optional
 `brief`, `title`, `requester`, `state`, `made-from` and `rev` are required; `output` and `figures` are
 optional. A figure has `value` or `rows`, never both, at most 20 `data` rows, and the text cites it as
 `{{F1}}`.
+A brief's `made-from` value may be `CH-nnn`, a format-2 member's change number while that change has not landed.
 
 **Sections.** The body's level-2 headings are, in this order: `## Why`, `## What you'll see`,
 `## How the numbers are decided`, `## Questions for you`, `## What it won't do`,
