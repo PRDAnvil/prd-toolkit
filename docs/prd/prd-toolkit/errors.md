@@ -2790,3 +2790,20 @@ Evidence: build briefs FR-354, FR-358, FR-359, step 7 full run at 347032ca:
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-201 test_shim_runs_launcher_without_exec_bit failed once in the full unit run and passed when run alone
+Detected: 2026-12-16, build prd-grammar FR-305
+Classification: unclassified
+Touches: FR-305
+Evidence: build prd-grammar FR-305, step 7 full run at c20dc929 (the round changed only prd-toolkit/references/prd-format.md):
+  command: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
+  result: 1 failed, 4213 passed, 1 skipped in 384.66s (0:06:24)
+  FAILED tests/test_hooks_install.py::test_shim_runs_launcher_without_exec_bit (cites no T-id)
+  The same command passed earlier on this branch: 4214 passed, 1 skipped (at 3daf4145 and at e17780b8).
+  second run, alone: uv run --directory prd-toolkit pytest -q tests/test_hooks_install.py -k test_shim_runs_launcher_without_exec_bit
+  result: 1 passed, 53 deselected in 22.89s
+  Not run again: a test that fails once and passes once is a nondeterminism defect.
+  Compare E-200: T-019.2 failed the same way in the full integration run and passed alone.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
