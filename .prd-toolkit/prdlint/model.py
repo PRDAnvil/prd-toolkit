@@ -18,7 +18,7 @@ class NotAPrd(Exception):
 @dataclass
 class Ac:
     id: str
-    text: str  # the criterion, without any "(removed in X.Y.Z)" prefix
+    text: str  # the criterion, without any "(removed in X.Y.Z)" prefix (or "(removed in CH-nnn)" on a format-2 PRD)
     line: int
     removed: bool = False  # written "- AC-nnn.n (removed in X.Y.Z) <original text>"
 
@@ -299,6 +299,7 @@ _BLOCK = re.compile(r"^### ((?:UJ-\d+)|(?:FR-\d+)|(?:NFR-\d+))\s+(.*?)\s*$")
 _STATUS = re.compile(r"^Status:\s*(.*?)\s*(?:\(since\s+([^)]*)\))?\s*$")
 _AC = re.compile(r"^- (AC-\d+\.\d+)\s+(.*)$")
 _AC_REMOVED = re.compile(r"^\(removed in \d+\.\d+\.\d+\)\s*")
+_AC_REMOVED_2 = re.compile(r"^\(removed in (?:\d+\.\d+\.\d+|CH-\d{3,})\)\s*")  # format 2 adds a change number (AC-519.1)
 _TEST = re.compile(r"(T-\d+\.\d+)\s*\[([^\]]+)\]")
 _NA = re.compile(r"^\s*[-*]\s*Not applicable:\s*`([^`]+)`\s+[—–-]+\s+(.*?)\s*$")
 _ERROR_HEAD = re.compile(r"^### (E-\d+)\b")
@@ -337,7 +338,7 @@ def _field_lines(lines: list[tuple[int, str]], name: str) -> list[tuple[int, str
     return out
 
 
-def _parse_block(m: re.Match, rel: str, n: int, body: list[tuple[int, str]]) -> ReqBlock:
+def _parse_block(m: re.Match, rel: str, n: int, body: list[tuple[int, str]], fmt2: bool = False) -> ReqBlock:
     b = ReqBlock(m.group(1), m.group(1).split("-")[0], m.group(2), rel, n, lines=body)
     for _, text in _field_lines(body, "Status")[:1]:
         sm = _STATUS.match("Status: " + text)
@@ -347,7 +348,7 @@ def _parse_block(m: re.Match, rel: str, n: int, body: list[tuple[int, str]]) -> 
     for ln, text in body:
         am = _AC.match(text)
         if am:
-            ac_text, n_removed = _AC_REMOVED.subn("", am.group(2).strip(), count=1)
+            ac_text, n_removed = (_AC_REMOVED_2 if fmt2 else _AC_REMOVED).subn("", am.group(2).strip(), count=1)
             cur = Ac(am.group(1), ac_text, ln, removed=bool(n_removed))
             b.acs.append(cur)
         elif cur and text.startswith("  ") and text.strip():
@@ -372,7 +373,7 @@ def _parse_block(m: re.Match, rel: str, n: int, body: list[tuple[int, str]]) -> 
     return b
 
 
-def _blocks_in(rel: str, text: str) -> list[ReqBlock]:
+def _blocks_in(rel: str, text: str, fmt2: bool = False) -> list[ReqBlock]:
     lines = text.split("\n")
     stripped = strip_code(text).split("\n")
     blocks: list[ReqBlock] = []
@@ -381,7 +382,7 @@ def _blocks_in(rel: str, text: str) -> list[ReqBlock]:
 
     def close():
         if cur:
-            blocks.append(_parse_block(cur[0], rel, cur[1], body))
+            blocks.append(_parse_block(cur[0], rel, cur[1], body, fmt2))
 
     for n, (orig, st) in enumerate(zip(lines, stripped), 1):
         if _HEADING.match(st):
@@ -915,7 +916,7 @@ def load(prd_dir: Path) -> Prd:
 
     blocks: list[ReqBlock] = []
     for rel in [r for r in docs if re.fullmatch(r"features/[^/]+\.md", r)] + (["nfr.md"] if "nfr.md" in docs else []):
-        blocks += _blocks_in(rel, docs[rel])
+        blocks += _blocks_in(rel, docs[rel], fm.get("format") == "2")
 
     def sec(num: int):
         return next((s for s in secs if s.number == num), None)
