@@ -323,6 +323,9 @@ optional outside `as-built`.
   deleted, and its T-ids leave the `Tests:` line. `ac-ears`, `ac-has-test` and `vague-word` skip
   it; a test case whose `ac:` cites it, or an `x-prd-ids` or `Traces:` entry that does, is an
   `id-removed-reused` violation.
+- On a format-2 PRD a removed AC is marked `(removed in CH-nnn)` and a removed requirement's
+  status is `Status: removed (since CH-nnn)`, `CH-nnn` the change number of the PRD change that
+  removed it, in place of `X.Y.Z`.
 - `Errors:` is a comma-separated list of catalogue codes, then an optional parenthetical.
   Use `Errors: -` for none.
 - `Tests:` lists `T-nnn.n [level]` items, then `(test-cases/<area>.yaml)`. Blocks in `nfr.md`
