@@ -409,7 +409,7 @@ def set_fields(record: str | Path, prd: str, assignments: list[str]) -> Path:
     row = _row(cs, prd)
     for key, value in parsed:  # AC-453.5: a change number names a format-2 member's change; on format 1 it is malformed
         if key == "version" and _CHANGE_NO.fullmatch(value) and not _format_2(_member(path, cs, prd)):
-            raise BadArgument(f"version {value!r}: must be X.Y.Z; {prd} is not a format-2 PRD, so it has no change number")
+            raise BadArgument(f"version {value!r}: must be X.Y.Z")
     for key, value in parsed:
         if key == "branch":
             row.branch = value
