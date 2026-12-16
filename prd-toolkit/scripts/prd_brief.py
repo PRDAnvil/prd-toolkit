@@ -89,17 +89,41 @@ def _vtuple(v: str):
     return tuple(int(x) for x in m.groups()) if m else None
 
 
-def _changelog(prd) -> list[tuple[tuple, set[str]]]:
-    """(version, the IDs its IDs cell names) of each section 14 row of a loaded Prd."""
+LEVEL_CELLS = ("(patch)", "(minor)", "(major)")  # a format-2 Version cell of a change not landed (AC-358.6, AC-359.5)
+
+
+def _changelog(prd) -> list[tuple[str, str | None, set[str]]]:
+    """(Version cell, change number of its Change no. cell, the IDs its IDs cell names) of each section 14 row of a
+    loaded Prd: on a format-2 PRD the columns its header row names (AC-358.6), else Version | Date | Change | IDs."""
+    from prdlint.change import CHANGE_NO, cell_at, change_number, format_2, log_columns
     from prdlint.markdown import tables
     s14 = next((s for s in prd.sections if s.number == 14), None)
+    fmt2 = format_2(prd)
     out = []
     for t in tables(s14.body) if s14 else []:
+        cols = log_columns(t.header, fmt2)
+        if cols["Version"] is None or cols["IDs"] is None:
+            continue
         for r in t.rows:
-            v = _vtuple(r.cells[0].strip("` ")) if r.cells else None
-            if v and len(r.cells) > 3:
-                out.append((v, set(brief.tokens(r.cells[3].replace("`", "")))))
+            if len(r.cells) <= max(cols["Version"], cols["IDs"]):
+                continue
+            number = change_number(cell_at(r.cells, cols[CHANGE_NO])) if cols[CHANGE_NO] is not None else None
+            out.append((r.cells[cols["Version"]].strip("` "), number,
+                        set(brief.tokens(r.cells[cols["IDs"]].replace("`", "")))))
     return out
+
+
+def _rows_above(prd, made: str) -> list[set[str]]:
+    """The IDs cells of the section 14 rows above a member's made-from value (AC-358.2, AC-358.6)."""
+    from prdlint.change import format_2
+    rows = _changelog(prd)
+    base = _vtuple(made)
+    if not format_2(prd):
+        return [ids for v, _, ids in rows if base is not None and (t := _vtuple(v)) is not None and t > base]
+    if brief.CHANGE_NO.fullmatch(made):
+        at = next((i for i, (_, number, _) in enumerate(rows) if number == made), None)
+        return [ids for _, _, ids in rows[at + 1 if at is not None else 0:]]
+    return [ids for v, _, ids in rows if v in LEVEL_CELLS or ((t := _vtuple(v)) is not None and t > base)]
 
 
 def _report_lines(b: brief.Brief, own) -> list[str]:
@@ -125,8 +149,7 @@ def _report_lines(b: brief.Brief, own) -> list[str]:
         prd = brief.load_member(m)
         found = brief.lookup(prd, ident)
         names = {ident} | ({found[0].id} if found and ident.startswith("AC-") else set())
-        base = _vtuple(made[m.prd])
-        if any(v > base and names & ids for v, ids in _changelog(prd)):
+        if any(names & ids for ids in _rows_above(prd, made[m.prd])):
             stale.append(tok)
     if stale:
         lines.append("stale: " + ", ".join(stale))
@@ -379,6 +402,14 @@ def _rewrite(b: brief.Brief, state: str, made: dict, rendered: dict[str, list]) 
     return "\n".join(lines)
 
 
+def _made_from_value(prd) -> str | None:
+    """A found member's made-from value: its `version`, or on a format-2 PRD whose section 14 holds a row whose Version
+    cell is a level, the Change no. cell of the last such row (AC-359.5)."""
+    from prdlint.change import format_2
+    pending = [number for v, number, _ in _changelog(prd) if v in LEVEL_CELLS] if format_2(prd) else []
+    return pending[-1] if pending and pending[-1] else prd.frontmatter.get("version")
+
+
 def cmd_scope(args) -> int:
     prd_dir = Path(args.prd_dir)
     if not (prd_dir / "prd.md").is_file():
@@ -405,7 +436,7 @@ def cmd_scope(args) -> int:
     state = _state(c, b, member_list)
     made = {}
     for m in member_list:
-        made.setdefault(m.prd, brief.load_member(m).frontmatter.get("version"))
+        made.setdefault(m.prd, _made_from_value(brief.load_member(m)))
     figures = b.fm.get("figures") if b is not None and b.fm is not None and "figures" in b.fm else None
     out_members = []
     rendered: dict[tuple[str, str], list] = {}
