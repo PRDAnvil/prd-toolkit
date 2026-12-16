@@ -2757,3 +2757,16 @@ Explanation: We ran the docs-site tests. The docs-site script checks that the to
 Diagnosis: Root cause: PRD 39.1.0 (FR-518) added to contracts/cli.yaml prd_error the argument `--version CH-NNN`, the resolve output `format_2_version` and the check finding `change_number`, and prd-toolkit/references/help/commands.yaml gives none of them text. AC-341.4: "The repository's own sources shall give no finding of this block, so that `--check`, run against a site whose pages the script has just written, prints no `coverage:` line and the toolkit's own tests fail when a `cli.yaml` key, a rule or a setting is added without its text." Run: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_coverage.py tests/prd/test_site_docs_stale.py` expected T-315.1, T-315.2, T-341.4 and T-342.2 to pass and printed `4 failed, 4 passed`, each `site_docs.py --check` exiting 1 with `coverage: error: prd_error.arguments: no text for '--version CH-NNN'`, `coverage: error resolve: prd_error.resolve_output: no text for 'format_2_version'` and `coverage: error check: prd_error.check_findings: no text for 'change_number'`. The errors build of FR-518 (round 23663844) wrote the code and the kind.E rule but no commands.yaml text.
 Resolution: T-341.4 [integration], PRD 39.1.2, fixed in 11e79b83
 Recurrence of: E-196
+
+### E-199 On a format-2 PRD a pending change raises no approval gate, and its title names the level, not the change number
+Detected: 2026-12-15, build status-next FR-044
+Classification: unclassified
+Touches: FR-044
+Evidence: The FR-044 builder round (status-next, base 8c960bc6) stopped on a PRD gap and reported:
+  QUESTIONS   FR-044 (features/status-next.md, Edge cases → AC-044.1): PRD gap. The edge case says that on a format-2 PRD `prd gates list` prints the approval gate as `Approve <slug> <CH-nnn>`.
+  `approval_gate` in `prd-toolkit/scripts/prdlint/gates.py` (lines 135-160) reads the format-1 columns. It checks `last.cells[2].endswith("; pending")`, but on a format-2 row (`| Version | Change no. | Date | Change | IDs |`) that cell is the Date.
+  It also titles the gate `Approve {slug} {last.cells[0]}`, which is the level, and its restate fallback reads `cells[2]` too.
+  As things stand, a pending format-2 change gives no approval gate at all.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
