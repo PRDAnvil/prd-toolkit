@@ -1,4 +1,4 @@
-"""prd-grammar: prd-format.md names the format-2 change-number forms (test-cases/prd-grammar.yaml, AC-305.6 to AC-305.8)."""
+"""prd-grammar: prd-format.md names the format-2 change-number forms (test-cases/prd-grammar.yaml, AC-305.6 to AC-305.9)."""
 
 from __future__ import annotations
 
@@ -27,4 +27,16 @@ def test_prd_format_names_change_number_in_briefs_and_change_sets():
         "`prd links changeset new`",
         "ID ledger",
         "`<base> → CH-nnn`",
+    ])
+
+
+def test_prd_format_names_change_number_deployed_row_version():
+    """@prd T-305.9"""
+    text = REF("prd-format.md")
+    holds_flat(text, [
+        "format-2",
+        "Deployed",
+        "`CH-nnn`",
+        "`prd change land`",
+        "a production run waits until the change lands",
     ])
