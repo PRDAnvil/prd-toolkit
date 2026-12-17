@@ -151,12 +151,12 @@ def test_publish_technical_matrix(built):
 def test_publish_technical_matrix_no_uj(built):
     """@prd T-479.2"""
     tmp = built
-    r = _render(tmp)
-    out = tmp / "page.html"
+    r = run(tmp, "RENDER")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
-    te = TE(page(out))
+    # effects: TE holds `<th>In code</th></tr></thead><tbody><tr><td>FR-002</td>` and no `<td>UJ-01</td>`
+    te = TE(page(tmp / "page.html"))
     holds(te, "<th>In code</th></tr></thead><tbody><tr><td>FR-002</td>", "TE")
     holds_not(te, "<td>UJ-01</td>", "TE")
 
@@ -237,12 +237,12 @@ def _err_e002_reopened(tmp):
 def test_publish_technical_ledger_every_fact(built):
     """@prd T-481.3"""
     tmp = built
-    r = _render(tmp)
-    out = tmp / "page.html"
+    r = run(tmp, "RENDER")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
-    holds_in_order(TE(page(out)), [
+    # effects: TE holds the entry's heading and then, in order, each fact and `</dl></div>`
+    holds_in_order(TE(page(tmp / "page.html")), [
         '<div class="entry" id="E-002"><h3>E-002 Lookup is slow</h3>',
         "<dt>Classification</dt><dd>environment</dd>",
         "<dt>Reopened</dt><dd>2026-11-03, &quot;it came back&quot;; was Confirmed: 2026-11-02, &quot;yes&quot;</dd>",
