@@ -255,6 +255,8 @@ class State:
             text = text.replace("<H2>", self.need("h2"))
         if "<RUN>" in text:
             text = text.replace("<RUN>", self.need("RUN"))
+        if "<D>" in text:
+            text = text.replace("<D>", self.D)
         if "<H7>" in text:
             text = text.replace("<H7>", self.H7)
         if "<H>" in text:
@@ -772,6 +774,65 @@ def DE0(st):
     st.E = st.git("commit-tree", tree, "-m", "empty").strip()
 
 
+def replace(rel: str, old: str, new: str):
+    """A step "in <file> the line `<old>` becomes `<new>`": the one whole line equal to `old` becomes `new`; a step that
+    does not find exactly one such line ends the test as an error."""
+    def step(st):
+        lines = st._lines(rel)
+        hits = [i for i, line in enumerate(lines) if line == old]
+        if len(hits) != 1:
+            raise SetupError(f"{rel}: expected one line {old!r}, found {len(hits)}")
+        lines[hits[0]] = new
+        st._put(rel, lines)
+    return _step(f"in {rel} {old} becomes {new}", step)
+
+
+DK2_ROW = "| (minor) | CH-004 | 2026-12-01 | Report the daily total; no dry run (wording only) | FR-005 |"
+
+
+def DK2(st):
+    """A format-2 PRD whose change CH-004 has not landed (the deploy header, step DK2)."""
+    rel = "ORD/prd.md"
+    lines = st._lines(rel)
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        raise SetupError(f"{rel}: no frontmatter")
+    end = lines.index("---", 1)
+    hits = [i for i in range(1, end) if lines[i] == "version: 1.0.0"]
+    if len(hits) != 1:
+        raise SetupError(f"{rel}: expected one frontmatter line `version: 1.0.0`, found {len(hits)}")
+    lines[hits[0]:hits[0] + 1] = ["version: 1.0.0", "format: 2"]
+    try:
+        start = lines.index("## 14. Changelog")
+    except ValueError:
+        raise SetupError(f"{rel} has no `## 14. Changelog`")
+    stop = next((j for j in range(start + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
+    heads = [i for i in range(start + 1, stop) if lines[i] == "| Version | Date | Change | IDs |"]
+    if len(heads) != 1:
+        raise SetupError(f"{rel}: expected one line `| Version | Date | Change | IDs |` under section 14, "
+                         f"found {len(heads)}")
+    head = heads[0]
+    sep = head + 1
+    if sep >= stop or not re.fullmatch(r"\|(-+\|)+", lines[sep]):
+        raise SetupError(f"{rel}: no separator line after the section 14 header")
+    lines[head] = "| Version | Change no. | Date | Change | IDs |"
+    lines[sep] = "|---|---|---|---|---|"
+    prefix = "| 1.0.0 | 2026-11-01 |"
+    rows = [i for i in range(sep + 1, stop) if lines[i].startswith(prefix)]
+    if len(rows) != 1:
+        raise SetupError(f"{rel}: expected one section 14 row starting {prefix!r}, found {len(rows)}")
+    row = rows[0]
+    lines[row] = "| 1.0.0 | - | 2026-11-01 |" + lines[row][len(prefix):]
+    lines.insert(row + 1, DK2_ROW)
+    if row + 1 != sep + 2 or row + 1 != len(lines) - 1:
+        raise SetupError(f"{rel}: the CH-004 row is not section 14's second body row and prd.md's last line")
+    st._put(rel, lines)
+    st.commit("format 2")
+    for script in (LINT, TRACE):
+        r = st.run(f"python {script} ORD")
+        if r.exit != 0:
+            raise SetupError(f"{script.name} ORD exited {r.exit} after DK2:\n{r.stdout}{r.stderr}")
+
+
 DST = must("python DEPLOY run ORD --until staging", 0, "DST")
 DHU = must("python DEPLOY run ORD", 3, "DHU")
 DFR = must("python DEPLOY run ORD", 4, "DFR")
@@ -894,7 +955,7 @@ STEPS = {
     "DP0": DP0, "DF1": DF1, "DF2": DF2, "DF3": DF3, "DF4": DF4, "DF5": DF5, "DX1": DX1, "DS1": DS1,
     "DB1": DB1, "DR2": DR2, "DN1": DN1, "DH1": DH1, "DM1": DM1, "DM2": DM2, "DM3": DM3, "DM4": DM4, "DM5": DM5,
     "DT1": DT1, "DT2": DT2, "DT3": DT3, "DT4": DT4, "DG1": DG1, "DU1": DU1, "DW1": DW1, "DL1": DL1, "DL4": DL4,
-    "DL2": DL2, "DL3": DL3, "DY1": DY1, "DY2": DY2, "DY4": DY4, "DY5": DY5, "DE0": DE0,
+    "DL2": DL2, "DL3": DL3, "DY1": DY1, "DY2": DY2, "DY4": DY4, "DY5": DY5, "DE0": DE0, "DK2": DK2,
     "DST": DST, "DHU": DHU, "DHS": DHS, "DPR": DPR, "DFR": DFR, "DLV": DLV,
 }
 
