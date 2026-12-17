@@ -193,8 +193,8 @@ Tests: T-232.1 [integration], T-232.2 [integration], T-232.3 [integration], T-23
 Traces: cli:prd_status; FR-111; FR-068
 
 ### FR-233 The Deployed part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/status.py:145 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:145 @8e0cc7de
   prd-toolkit/scripts/prdlint/status.py:118 @3a70ba0
 Acceptance (EARS):
 - AC-233.1 When `operations.md` has a `## Deployed` row for an environment, the status command shall print

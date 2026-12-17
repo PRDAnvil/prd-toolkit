@@ -381,7 +381,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-230 | The Upstreams and Consumers parts | live | features/status.md | 9.9.0 |
 | FR-231 | The Change sets part | live | features/status.md | 9.9.0 |
 | FR-232 | The CI part | live | features/status.md | 9.9.0 |
-| FR-233 | The Deployed part | approved | features/status.md |  |
+| FR-233 | The Deployed part | verified | features/status.md |  |
 | FR-234 | The Matrix part | live | features/status.md | 9.9.0 |
 | FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
