@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.4.0
+version: 39.5.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-17
@@ -544,7 +544,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-408 | Confirm the human steps right after the stopped one | live | features/deploy.md | 20.3.0 |
 | FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.3.0 |
 | FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.3.0 |
-| FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.3.0 |
+| FR-411 | Refuse to continue a run once the repository moved | approved | features/deploy.md |  |
 | FR-412 | Let a run's own errors.md entries through | verified | features/deploy.md |  |
 | FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.3.0 |
 | FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.3.0 |
@@ -776,3 +776,4 @@ None.
 | 39.2.0 | 2026-12-15 | approval and removals name the change number on a format-2 PRD: approve commits `docs(prd): approve <slug> CH-nnn` and prints it, lint treats `(removed in CH-nnn)` as a removed AC, prd-format.md names `(removed in CH-nnn)` and `removed (since CH-nnn)`, and the approval gate title names the change number; dry run T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5, 0 open questions, 1 dismissed by quote (two earlier dry runs' 4 gaps fixed) | FR-044, FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-519, AC-263.7, AC-305.7, AC-519.1, AC-519.2, T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5 |
 | 39.3.0 | 2026-12-15 | on a format-2 PRD, changeset new claims CS-nnn on the ID ledger, a change-set row and a brief made-from may name a member change number CH-nnn, and brief check and scope read it; dry run T-450.7, T-450.8, T-453.6, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-305.8, 0 open questions, 0 dismissed by quote | FR-305, FR-354, FR-358, FR-359, FR-450, FR-453, AC-305.8, AC-354.8, AC-358.6, AC-359.5, AC-450.7, AC-450.8, AC-453.5, T-305.8, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-450.7, T-450.8, T-453.6 |
 | 39.4.0 | 2026-12-17 | on a format-2 PRD a deploy before landing names the change number: the run header and a by-hand record take the last unlanded row CH-nnn, a production run waits for the landing, drift, status and publish read a CH-nnn Deployed row as it stands, and land writes the version into Deployed rows; dry run T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-233.12, T-474.8, T-515.13, T-305.9, 0 open questions, 0 dismissed by quote (an earlier round's 3 gaps fixed) | FR-233, FR-305, FR-400, FR-401, FR-420, FR-429, FR-474, FR-515, AC-233.5, AC-305.9, AC-400.3, AC-401.5, AC-420.3, AC-429.3, AC-474.7, AC-515.9, T-233.12, T-305.9, T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-474.8, T-515.13 |
+| 39.5.0 | 2026-12-17 | on a format-2 PRD resume compares the run header with the version AC-401.5 takes, the last unlanded row change number, so a run stopped at a human step before landing can resume (a gap the 39.4.0 deploy build found); testing.md says how a fixture name maps to its file; dry run T-411.3, 0 open questions, 0 dismissed by quote (an earlier round's 1 gap fixed) | FR-411, AC-411.3, T-411.3 |

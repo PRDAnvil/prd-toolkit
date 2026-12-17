@@ -1685,6 +1685,33 @@ T-411.2:
     errors: []
     leaks: none
 
+T-411.3:
+  ac: AC-411.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2, "in ORD/operations.md line 18 becomes `3. Approve staging (actor: human) (env: staging)`; commit `staging approval`", "`python DEPLOY run ORD --until staging` must exit 3 (stopped at the human step 3)", "`python DEPLOY confirm ORD --run <RUN> --step 3 --reply \"deploy production\"` must exit 0"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY resume ORD --run <RUN>
+    note: "the run names CH-004, which has not landed, and prd.md's frontmatter still says 1.0.0; step 3 is the last planned step"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout_exact_lines:
+          - "resume: <RUN>"
+          - "prd-deploy: done step=3 run=<RUN>"
+    effects:
+      - "LOG(<RUN>)[0] has version `CH-004`"
+    errors: []
+    leaks: none
+
 T-412.1:
   ac: AC-412.1
   level: integration

@@ -335,8 +335,8 @@ Tests: T-410.1 [integration], T-410.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-411 Refuse to continue a run once the repository moved
-Status: live (since 20.3.0)
-Source: prd-toolkit/scripts/prdlint/deploy.py:440 @51d1cd73
+Status: approved
+Source: prd-toolkit/scripts/prdlint/deploy.py:444 @720d6385
 Acceptance (EARS):
 - AC-411.1 If HEAD is not the header's `head`, prd.md's version is not the header's `version`, a tracked file
   has an uncommitted change other than the one FR-412 lets through, or the runbook digest (AC-401.3) is not
@@ -346,9 +346,14 @@ Acceptance (EARS):
 - AC-411.2 When `resume` keeps a reason, the deploy command shall print `refused: <reason>` on stdout for each,
   then `prd-deploy: refused step=<n> run=<id>`, `<n>` the step of the run's last step record (0 with none),
   write no resume record, run nothing, and exit 1.
+- AC-411.3 Where prd.md is format 2, the version AC-411.1 compares with the header's `version` shall be the one
+  AC-401.5 takes: the Change no. cell of the last §14 body row whose Version cell is `(patch)`, `(minor)` or
+  `(major)`, else the frontmatter version.
 Errors: -
-Edge cases: a runbook edit that git does not report (`--assume-unchanged`) still changes the digest → AC-411.1
-Tests: T-411.1 [integration], T-411.2 [integration]  (test-cases/deploy.yaml)
+Edge cases: a runbook edit that git does not report (`--assume-unchanged`) still changes the digest → AC-411.1; a
+format-2 run started before its change landed names the change number (AC-401.5), and resumes while that row has
+not landed → AC-411.3
+Tests: T-411.1 [integration], T-411.2 [integration], T-411.3 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-412 Let a run's own errors.md entries through
