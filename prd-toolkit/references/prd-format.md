@@ -819,6 +819,10 @@ is `version` or `config` (`drift-rows`; a `schema` row is reported as arriving i
 and a `config` row needs `contracts/config.yaml`). Without the table there is no drift check. A
 Deployed or Drift row's environment must be in both Environments tables (`runbook-env`).
 
+On a format-2 PRD a Deployed row's PRD version is `CH-nnn`, the change number of the last §14 row
+that has not landed, for a deploy made before that change lands. `prd change land` writes the
+landed version in its place. A production run waits until the change lands.
+
 **Migration from 0.4.** A 0.4 runbook (`(actor: …)` only) fails `runbook-steps` until each step
 carries `(env: …)` and its labelled lines, and fails `runbook-env` until Environments has the
 `Production` column. The migration is a patch bump with the §14 row
