@@ -499,7 +499,7 @@ Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-51
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge main and write its version
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/change.py:1560 @cd0c30f0
 Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
@@ -549,6 +549,10 @@ Acceptance (EARS):
   (`§14 row <n> is not main's and names no change number`, `<n>` its position among the body rows, from 1).
 - AC-515.8 When the writes of AC-515.4 leave `prd.md` and `CLAUDE.md` as they were and no merge is in progress, the
   change command shall commit nothing, print AC-515.5's lines and exit 0.
+- AC-515.9 When the change command writes the own rows' versions (AC-515.4), it shall also write, in the PRD
+  folder's `operations.md`, the PRD version cell of each `## Deployed` row that names an own row's change number
+  as that row's version, leaving every other cell and line as it was; stage `operations.md` with `prd.md` for
+  AC-515.5's commit; and count `operations.md` with `prd.md` and `CLAUDE.md` in AC-515.8's comparison.
 Errors: -
 Edge cases: the refusals of AC-515.7 up to the remote come before the fetch, the rest after it, and AC-515.2's
 `nothing to land` after them all → AC-515.7, AC-515.2; two branches landed from one base append different rows
@@ -558,9 +562,12 @@ writes only what the digest leaves out (AC-257.2), so it never makes an approval
 lands as any other → AC-515.2; the commit runs the repository's hooks and never passes `--no-verify` → AC-515.5; the
 trailer is `Refs: none`, since `Refs:` takes no change number (AC-091.6) and the subject names it → AC-515.5; a
 person who finishes a refused merge commits it and runs `land` again, which then finds main an ancestor of `HEAD`
-→ AC-515.6, AC-515.3; a second `land` with main unchanged rewrites nothing → AC-515.8
-Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration]  (test-cases/change.yaml)
-Traces: cli:prd_change; FR-510; FR-511; FR-514
+→ AC-515.6, AC-515.3; a second `land` with main unchanged rewrites nothing → AC-515.8; a deploy made before
+landing wrote the change number in its Deployed row (AC-401.5, AC-420.3), and landing writes the version there →
+AC-515.9; a Deployed row that names another change's number is left as it is → AC-515.9; an `operations.md` that
+conflicts in the merge is AC-515.6's refusal → AC-515.6
+Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
 Status: verified

@@ -130,20 +130,24 @@ Tests: T-399.1 [integration], T-399.2 [integration], T-399.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-400 Refuse a production run that cannot go live
-Status: live (since 20.3.0)
-Source: prd-toolkit/scripts/prdlint/deploy.py:97 @51d1cd73
+Status: approved
+Source: prd-toolkit/scripts/prdlint/deploy.py:101 @4c0cbd47
 Acceptance (EARS):
 - AC-400.1 While the planned steps hold a step on a production environment, pre-flight shall keep, for each
   verified block and each of its T-ids whose level's Gate is `deploy` and that no test cites (citations as
   FR-083 reads them), the reason `<ID>: <T-id> (deploy gate) has no citing test; it cannot go live`.
 - AC-400.2 Where `--until` stops before every production step, pre-flight shall keep no such reason.
+- AC-400.3 While the planned steps hold a step on a production environment and prd.md is format 2, pre-flight
+  shall keep, after AC-400.1's reasons, for each §14 body row whose Version cell is `(patch)`, `(minor)` or
+  `(major)`, the reason `§14 row <n> (<its Change no.>) has not landed; a production run needs a landed version: run prd change land`,
+  `<n>` its position among the body rows, from 1.
 Errors: -
 Edge cases: a built block's deploy-gate T-ids are not checked here; AC-398.1 refuses a built block → AC-400.1
-Tests: T-400.1 [integration], T-400.2 [integration]  (test-cases/deploy.yaml)
+Tests: T-400.1 [integration], T-400.2 [integration], T-400.3 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-083
 
 ### FR-401 Start a run and its log
-Status: live (since 20.3.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_deploy.py:186 @51d1cd73
 Acceptance (EARS):
 - AC-401.1 When pre-flight keeps no reason, the deploy command shall take the run id
@@ -159,9 +163,15 @@ Acceptance (EARS):
   file read as empty.
 - AC-401.4 The deploy command shall write each log record as one JSON object on one line ending in `\n`,
   UTF-8, with non-ASCII characters written as themselves.
+- AC-401.5 Where prd.md is format 2 and its §14 holds a body row whose Version cell is `(patch)`, `(minor)` or
+  `(major)` (a change that has not landed), the header's `version` shall be the Change no. cell of the last such
+  row in file order, in place of the frontmatter version.
 Errors: -
-Edge cases: two runs started in the same second → AC-401.2
-Tests: T-401.1 [integration], T-401.2 [integration], T-401.3 [integration], T-401.4 [integration]  (test-cases/deploy.yaml)
+Edge cases: two runs started in the same second → AC-401.2; before a format-2 change lands its frontmatter
+`version:` is still main's, so the run names the change number, and FR-423's and FR-424's checks of the header's
+version then expect it in the close's Deployed rows → AC-401.5; a format-2 PRD with no unlanded row names its
+frontmatter version → AC-401.5
+Tests: T-401.1 [integration], T-401.2 [integration], T-401.3 [integration], T-401.4 [integration], T-401.5 [integration], T-401.6 [integration], T-401.7 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-402 Run an agent step's Run and Check
@@ -500,8 +510,8 @@ Tests: T-419.1 [integration], T-419.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-017
 
 ### FR-420 Record a deploy done by hand
-Status: live (since 20.3.0)
-Source: prd-toolkit/scripts/prdlint/deploy.py:690 @51d1cd73
+Status: approved
+Source: prd-toolkit/scripts/prdlint/deploy.py:694 @4c0cbd47
 Acceptance (EARS):
 - AC-420.1 When `record <prd_dir> --env <env> --commit <sha> --reply <text>` passes FR-421's checks, the
   deploy command shall run no command, create the log of a run id taken as AC-401.1 and AC-401.2 say with
@@ -514,9 +524,12 @@ Acceptance (EARS):
   after the table's last line; else, with no section, after the text less its trailing newlines, as an empty
   line, `## Deployed`, an empty line, `| Environment | PRD version | Commit | Date | Run |`,
   `|---|---|---|---|---|` and the row, ending in a newline. It commits nothing and moves no status.
+- AC-420.3 Where prd.md at the commit is format 2 and its §14 holds a body row whose Version cell is `(patch)`,
+  `(minor)` or `(major)`, the `version` of AC-420.1's header and of AC-420.2's row shall be the Change no. cell of
+  the last such row in file order, in place of the commit's frontmatter version.
 Errors: -
 Edge cases: `<sha>` may be any name git resolves to a commit; the log and row hold the resolved SHA → AC-420.1
-Tests: T-420.1 [integration], T-420.2 [integration]  (test-cases/deploy.yaml)
+Tests: T-420.1 [integration], T-420.2 [integration], T-420.3 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-421 Refuse a by-hand record
@@ -676,17 +689,20 @@ Tests: T-428.1 [integration], T-428.2 [integration], T-428.3 [integration]  (tes
 Traces: cli:prd_drift
 
 ### FR-429 Compare an environment's version with its Deployed row
-Status: live (since 20.3.0)
-Source: prd-toolkit/scripts/prdlint/drift.py:78 @51d1cd73
+Status: approved
+Source: prd-toolkit/scripts/prdlint/drift.py:80 @4c0cbd47
 Acceptance (EARS):
 - AC-429.1 When a `version` row's command exits 0 and prints text, the drift command shall compare the text,
   stripped, with the PRD version of the environment's Deployed row, and report `drift-version`
   `<env> runs <text>; Deployed says <version>` when they differ, and nothing when they are equal.
 - AC-429.2 If the environment has no Deployed row, the drift command shall report `drift-version`
   `<env> has no Deployed row`.
+- AC-429.3 When the environment's Deployed row names a change number (`CH-` and digits) as its PRD version, the
+  drift command shall compare the text with that change number as AC-429.1 says, never with a version §14 gives
+  the change.
 Errors: -
 Edge cases: -
-Tests: T-429.1 [integration], T-429.2 [integration]  (test-cases/deploy.yaml)
+Tests: T-429.1 [integration], T-429.2 [integration], T-429.3 [integration], T-429.4 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_drift
 
 ### FR-430 Compare an environment's settings with contracts/config.yaml

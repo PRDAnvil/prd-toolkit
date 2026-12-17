@@ -116,6 +116,15 @@
 #        `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|` and each row given (DC[]
 #        appends nothing); commit `docs(prd): deploy <RUN>` with `git commit --allow-empty`, holding every change
 #        the steps made since the run
+#   DK2  a format-2 PRD whose change CH-004 has not landed: in ORD/prd.md the line `version: 1.0.0` becomes the two
+#        lines `version: 1.0.0` and `format: 2`; under `## 14. Changelog` the line `| Version | Date | Change | IDs |`
+#        becomes `| Version | Change no. | Date | Change | IDs |`, the separator line after it becomes
+#        `|---|---|---|---|---|`, the row that starts `| 1.0.0 | 2026-11-01 |` gains the cell `-` second
+#        (`| 1.0.0 | - | 2026-11-01 | Initial release; …`), and after that row comes the row
+#        `| (minor) | CH-004 | 2026-12-01 | Report the daily total; no dry run (wording only) | FR-005 |`, the
+#        table's second body row and prd.md's last line; commit `format 2`; then
+#        `python <repo>/prd-toolkit/scripts/prd_lint.py ORD` and `python <repo>/prd-toolkit/scripts/prd_trace.py ORD`
+#        must each exit 0
 
 T-393.1:
   ac: AC-393.1
@@ -743,6 +752,35 @@ T-400.2:
     errors: []
     leaks: none
 
+T-400.3:
+  ac: AC-400.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+    - python DEPLOY run ORD --until staging
+    note: "CH-004 has not landed, so a run that reaches production is refused and one that stops at staging starts"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines:
+          - "refused: §14 row 2 (CH-004) has not landed; a production run needs a landed version: run prd change land"
+          - "prd-deploy: refused step=0 run=none"
+      run_2: {exit: 0}
+    effects:
+      - "LOGS holds exactly one file ending in .jsonl, the log of the id run_2 prints after `run: `"
+    errors: []
+    leaks: none
+
 T-401.1:
   ac: AC-401.1
   level: integration
@@ -839,6 +877,72 @@ T-401.4:
     effects:
       - "LOGS/<RUN>.jsonl is UTF-8 and ends in `\\n`; each `\\n`-ended line is one JSON object"
       - "its last line holds the UTF-8 bytes of `déployer production` as they are (no `\\u00e9` escape)"
+    errors: []
+    leaks: none
+
+T-401.5:
+  ac: AC-401.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "LOG(<RUN>)[0] has kind `header` and version `CH-004`, though ORD/prd.md's frontmatter line is still `version: 1.0.0`"
+    errors: []
+    leaks: none
+
+T-401.6:
+  ac: AC-401.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2, DST, "DC[`| staging | CH-004 | <H7> | <D> | <RUN> |`]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "the close's staging row names the change number the run's header holds"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-401.7:
+  ac: AC-401.5
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2, DST, "DC[ROW(staging)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "ROW(staging) names 1.0.0, the frontmatter version, which is main's while CH-004 has not landed"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "Deployed staging: version 1.0.0, the run deployed CH-004"
+    effects: []
     errors: []
     leaks: none
 
@@ -2396,6 +2500,29 @@ T-420.2:
     errors: []
     leaks: none
 
+T-420.3:
+  ac: AC-420.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY record ORD --env staging --commit <H> --reply a
+    note: "<ID1> is the id the run prints after run=; <D1> is <ID1>'s date"
+  expect:
+    output:
+      run_1: {exit: 0}
+    effects:
+      - "LOG(<ID1>)[0] has kind `header`, by `hand` and version `CH-004`"
+      - "ORD/operations.md is texts.operations less its final newline, then `\\n\\n## Deployed\\n\\n| Environment | PRD version | Commit | Date | Run |\\n|---|---|---|---|---|\\n| staging | CH-004 | <H7> | <D1> | <ID1> |\\n`"
+    errors: []
+    leaks: none
+
 T-421.1:
   ac: AC-421.1
   level: integration
@@ -3187,6 +3314,49 @@ T-429.2:
         exit: 1
         stderr: ""
         stdout_exact_lines: ["operations.md:32: drift-version: production has no Deployed row"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-429.3:
+  ac: AC-429.3
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DY1, "in ORD/operations.md the line `| staging | 1.0.0 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |` becomes `| staging | CH-004 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |`, and the line ``| staging | version | `python3 tools/step.py say 1.0.0` |`` becomes ``| staging | version | `python3 tools/step.py say CH-004` |``; commit `change number`"]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+  expect:
+    output:
+      run_1: {exit: 0, stdout: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-429.4:
+  ac: AC-429.3
+  level: integration
+  target: "cli:prd_drift"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DK2, DY1, "in ORD/prd.md the row `| (minor) | CH-004 | 2026-12-01 | Report the daily total; no dry run (wording only) | FR-005 |` becomes `| 1.1.0 | CH-004 | 2026-12-01 | Report the daily total; no dry run (wording only) | FR-005 |`; in ORD/operations.md the line `| staging | 1.0.0 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |` becomes `| staging | CH-004 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |`, and the line ``| staging | version | `python3 tools/step.py say 1.0.0` |`` becomes ``| staging | version | `python3 tools/step.py say 1.1.0` |``; commit `landed elsewhere`"]
+    cwd: "<tmp>"
+    runs:
+    - python DRIFT ORD --env staging
+    note: "§14 gives CH-004 the version 1.1.0, which staging prints, but the Deployed row names CH-004"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: "operations.md:39: drift-version: staging runs 1.1.0; Deployed says CH-004\n"
     effects: []
     errors: []
     leaks: none

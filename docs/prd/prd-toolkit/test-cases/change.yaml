@@ -2749,6 +2749,26 @@ T-515.12:
     errors: []
     leaks: none
 
+T-515.13:
+  ac: AC-515.9
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, "on feat/ids: append to operations.md the lines ``, `## Deployed`, ``, `| Environment | PRD version | Commit | Date | Run |`, `|---|---|---|---|---|`, `| staging | CH-001 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |` and `| production | CH-002 | 1234567 | 2026-11-02 | 20261102T103000Z-production |`; then GC"]
+    command: python CHANGE land docs/prd/orders
+    note: "CH-001 is the branch's own change; CH-002 is no change of the branch"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
+    effects:
+      - "the last two lines of operations.md are `| staging | 1.1.0 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |` and `| production | CH-002 | 1234567 | 2026-11-02 | 20261102T103000Z-production |`, and its other lines are as the step left them"
+      - "`git show --name-only --format= HEAD` in <tmp> lists exactly `docs/prd/orders/operations.md` and `docs/prd/orders/prd.md` and no other path, and `git status --porcelain` in <tmp> prints nothing"
+    errors: []
+    leaks: none
+
 T-516.1:
   ac: AC-516.1
   level: integration

@@ -193,7 +193,7 @@ Tests: T-232.1 [integration], T-232.2 [integration], T-232.3 [integration], T-23
 Traces: cli:prd_status; FR-111; FR-068
 
 ### FR-233 The Deployed part
-Status: live (since 9.9.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/status.py:145 @3a70ba0
   prd-toolkit/scripts/prdlint/status.py:118 @3a70ba0
 Acceptance (EARS):
@@ -211,9 +211,11 @@ Acceptance (EARS):
 - AC-233.3 The status command shall pass over a log that cannot be read, a log whose first record is not a header,
   and a log whose header names another PRD folder, and read the next older log.
 - AC-233.4 When no environment has a line, the Deployed part shall hold the one line `None.`.
+- AC-233.5 When a Deployed row's PRD version cell names a change number (`CH-` and digits), the status command shall
+  print that change number, as the row holds it, in place of `<version>` in AC-233.1's line.
 Errors: -
 Edge cases: whether a run finished an environment is the deploy area's rule (`deploy.finished_envs`); a log no newer than the row's run is never read → AC-233.2; in no git checkout no log is read → AC-233.4
-Tests: T-233.1 [integration], T-233.2 [integration], T-233.3 [integration], T-233.4 [integration], T-233.5 [integration], T-233.6 [integration], T-233.7 [integration], T-233.8 [integration], T-233.9 [integration], T-233.10 [integration], T-233.11 [integration]  (test-cases/status.yaml)
+Tests: T-233.1 [integration], T-233.2 [integration], T-233.3 [integration], T-233.4 [integration], T-233.5 [integration], T-233.6 [integration], T-233.7 [integration], T-233.8 [integration], T-233.9 [integration], T-233.10 [integration], T-233.11 [integration], T-233.12 [integration]  (test-cases/status.yaml)
 Traces: cli:prd_status; FR-043
 
 ### FR-234 The Matrix part

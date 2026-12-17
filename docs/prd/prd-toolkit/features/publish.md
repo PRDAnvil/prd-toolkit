@@ -212,7 +212,7 @@ Tests: T-473.1 [integration], T-473.2 [integration], T-473.3 [integration], T-47
 Traces: cli:prd_publish; `prdlint/overview.py` facts
 
 ### FR-474 The Business tab
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/publish.py:310 @b679edaf
 Acceptance (EARS):
 - AC-474.1 The Business panel shall hold, in this order, the `<h2>` headings `Summary and goals` (section 2),
@@ -232,11 +232,13 @@ Acceptance (EARS):
 - AC-474.6 When a UJ block's `Flow:` runs over continuation lines, the User journeys part shall show the whole Flow
   in its one paragraph, each continuation line, its leading white space removed, joined to the line before it by one
   space.
+- AC-474.7 The Running in each environment part shall show a Deployed row's PRD version cell as the row holds it, a
+  change number (`CH-` and digits) included.
 Errors: -
 Edge cases: an environment with Production `no` and no Deployed row is not listed (AC-474.4); an `awaiting <who>`
 row is open (AC-474.3, Q-80, the owner's answer of 2026-12-08); a Flow over several lines is E-158 (AC-474.6), and a
 `corrected` assumption E-161 (AC-474.3)
-Tests: T-474.1 [integration], T-474.2 [integration], T-474.3 [integration], T-474.4 [integration], T-474.5 [integration], T-474.6 [integration], T-474.7 [integration]  (test-cases/publish.yaml)
+Tests: T-474.1 [integration], T-474.2 [integration], T-474.3 [integration], T-474.4 [integration], T-474.5 [integration], T-474.6 [integration], T-474.7 [integration], T-474.8 [integration]  (test-cases/publish.yaml)
 Traces: cli:prd_publish
 
 ### FR-475 Each requirement block shows its ID, title, status and criteria

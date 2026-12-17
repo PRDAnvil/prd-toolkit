@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.3.0
+version: 39.4.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -381,7 +381,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-230 | The Upstreams and Consumers parts | live | features/status.md | 9.9.0 |
 | FR-231 | The Change sets part | live | features/status.md | 9.9.0 |
 | FR-232 | The CI part | live | features/status.md | 9.9.0 |
-| FR-233 | The Deployed part | live | features/status.md | 9.9.0 |
+| FR-233 | The Deployed part | approved | features/status.md |  |
 | FR-234 | The Matrix part | live | features/status.md | 9.9.0 |
 | FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
@@ -453,7 +453,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -533,8 +533,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.3.0 |
 | FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.3.0 |
 | FR-399 | Refuse a run whose links drift | verified | features/deploy.md |  |
-| FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.3.0 |
-| FR-401 | Start a run and its log | live | features/deploy.md | 20.3.0 |
+| FR-400 | Refuse a production run that cannot go live | approved | features/deploy.md |  |
+| FR-401 | Start a run and its log | approved | features/deploy.md |  |
 | FR-402 | Run an agent step's Run and Check | verified | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
 | FR-404 | Time out a command and kill its processes | verified | features/deploy.md |  |
@@ -553,7 +553,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-417 | Refuse a run id or log it cannot use | live | features/deploy.md | 20.3.0 |
 | FR-418 | Allow one deploy command at a time | live | features/deploy.md | 20.3.0 |
 | FR-419 | Note a close that belongs on another branch | live | features/deploy.md | 20.3.0 |
-| FR-420 | Record a deploy done by hand | live | features/deploy.md | 20.3.0 |
+| FR-420 | Record a deploy done by hand | approved | features/deploy.md |  |
 | FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.3.0 |
 | FR-422 | Check a close commit's range | live | features/deploy.md | 20.3.0 |
 | FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.3.0 |
@@ -562,7 +562,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.3.0 |
 | FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.3.0 |
 | FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.3.0 |
-| FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
+| FR-429 | Compare an environment's version with its Deployed row | approved | features/deploy.md |  |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
 | FR-431 | Report a Drift row it cannot check as a tool error | verified | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
@@ -609,7 +609,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-471 | The page header names the project, version, status, commit and date | verified | features/publish.md |  |
 | FR-472 | The page has three tabs switched without script, Overview first | live | features/publish.md | 26.1.0 |
 | FR-473 | The Overview tab shows the PRD's own facts in a fixed order | live | features/publish.md | 26.1.0 |
-| FR-474 | The Business tab | verified | features/publish.md |  |
+| FR-474 | The Business tab | approved | features/publish.md |  |
 | FR-475 | Each requirement block shows its ID, title, status and criteria | live | features/publish.md | 26.1.0 |
 | FR-476 | A summary box sits under its area, labelled with its IDs | live | features/publish.md | 26.1.0 |
 | FR-477 | The Technical tab | live | features/publish.md | 26.1.0 |
@@ -643,7 +643,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
-| FR-515 | Land a change: merge main and write its version | verified | features/change.md |  |
+| FR-515 | Land a change: merge main and write its version | approved | features/change.md |  |
 | FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
@@ -775,3 +775,4 @@ None.
 | 39.1.2 | 2026-12-15 | regression test for E-198; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
 | 39.2.0 | 2026-12-15 | approval and removals name the change number on a format-2 PRD: approve commits `docs(prd): approve <slug> CH-nnn` and prints it, lint treats `(removed in CH-nnn)` as a removed AC, prd-format.md names `(removed in CH-nnn)` and `removed (since CH-nnn)`, and the approval gate title names the change number; dry run T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5, 0 open questions, 1 dismissed by quote (two earlier dry runs' 4 gaps fixed) | FR-044, FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-519, AC-263.7, AC-305.7, AC-519.1, AC-519.2, T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5 |
 | 39.3.0 | 2026-12-15 | on a format-2 PRD, changeset new claims CS-nnn on the ID ledger, a change-set row and a brief made-from may name a member change number CH-nnn, and brief check and scope read it; dry run T-450.7, T-450.8, T-453.6, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-305.8, 0 open questions, 0 dismissed by quote | FR-305, FR-354, FR-358, FR-359, FR-450, FR-453, AC-305.8, AC-354.8, AC-358.6, AC-359.5, AC-450.7, AC-450.8, AC-453.5, T-305.8, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-450.7, T-450.8, T-453.6 |
+| 39.4.0 | 2026-12-17 | on a format-2 PRD a deploy before landing names the change number: the run header and a by-hand record take the last unlanded row CH-nnn, a production run waits for the landing, drift, status and publish read a CH-nnn Deployed row as it stands, and land writes the version into Deployed rows; dry run T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-233.12, T-474.8, T-515.13, T-305.9, 0 open questions, 0 dismissed by quote (an earlier round's 3 gaps fixed) | FR-233, FR-305, FR-400, FR-401, FR-420, FR-429, FR-474, FR-515, AC-233.5, AC-305.9, AC-400.3, AC-401.5, AC-420.3, AC-429.3, AC-474.7, AC-515.9, T-233.12, T-305.9, T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-474.8, T-515.13 |
