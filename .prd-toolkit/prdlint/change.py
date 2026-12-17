@@ -1625,6 +1625,10 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
     _set_frontmatter(lines, (("version", version), ("updated", today)))
     md_path.write_bytes(eol.join(lines).encode("utf-8"))
     paths = [md_rel]
+    ops_path = prd_root / "operations.md"
+    old_ops = _land_deployed(ops_path, dict(landed))
+    if old_ops is not None:
+        paths.append(ops_path.relative_to(repo).as_posix())
     old_claude = None
     if claude.is_file() and not _ignored(repo, "CLAUDE.md"):
         block = _prd_block()
@@ -1636,7 +1640,8 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
         claude.write_bytes(merged.encode("utf-8"))
         paths.append("CLAUDE.md")
     merging = _rev(repo, "MERGE_HEAD") is not None
-    same = md_path.read_bytes() == old_md and (old_claude is None or claude.read_bytes() == old_claude)
+    same = (md_path.read_bytes() == old_md and (old_claude is None or claude.read_bytes() == old_claude)
+            and (old_ops is None or ops_path.read_bytes() == old_ops))
     if same and not merging:  # AC-515.8
         return Landed(landed, None)
     _plumb(repo, "add", "--", *paths)
@@ -1648,6 +1653,27 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
     if done.returncode != 0:
         raise RuntimeError(f"git commit failed: {(done.stderr or done.stdout).strip()}")
     return Landed(landed, _plumb(repo, "rev-parse", "HEAD"))
+
+
+def _land_deployed(path: Path, versions: dict[str, str]) -> bytes | None:
+    """Write the PRD version cell of each `## Deployed` row of `operations.md` that names a landed change number as
+    that change's version, leaving every other cell and line as it was (AC-515.9); the file's bytes before, or None
+    when the PRD folder has no operations.md."""
+    if not path.is_file():
+        return None
+    old = path.read_bytes()
+    raw = old.decode("utf-8")
+    eol = "\r\n" if "\r\n" in raw else "\n"
+    text = raw.replace("\r\n", "\n")
+    lines = text.split("\n")
+    s = next((s for s in sections(text) if s.title.strip().lower() == "deployed"), None)
+    ts = tables(s.body) if s else []
+    for r in ts[0].rows if ts else []:
+        number = change_number(cell_at(r.cells, 1).strip().strip("`"))
+        if number in versions:
+            lines[r.line - 1] = _with_cell(lines[r.line - 1], 1, f" {versions[number]} ")
+    path.write_bytes(eol.join(lines).encode("utf-8"))
+    return old
 
 
 def _ignored(repo: Path, path: str) -> bool:
