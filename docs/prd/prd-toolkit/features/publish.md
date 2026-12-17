@@ -212,7 +212,7 @@ Tests: T-473.1 [integration], T-473.2 [integration], T-473.3 [integration], T-47
 Traces: cli:prd_publish; `prdlint/overview.py` facts
 
 ### FR-474 The Business tab
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/publish.py:310 @b679edaf
 Acceptance (EARS):
 - AC-474.1 The Business panel shall hold, in this order, the `<h2>` headings `Summary and goals` (section 2),

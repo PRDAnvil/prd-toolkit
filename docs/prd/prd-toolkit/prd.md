@@ -609,7 +609,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-471 | The page header names the project, version, status, commit and date | verified | features/publish.md |  |
 | FR-472 | The page has three tabs switched without script, Overview first | live | features/publish.md | 26.1.0 |
 | FR-473 | The Overview tab shows the PRD's own facts in a fixed order | live | features/publish.md | 26.1.0 |
-| FR-474 | The Business tab | approved | features/publish.md |  |
+| FR-474 | The Business tab | verified | features/publish.md |  |
 | FR-475 | Each requirement block shows its ID, title, status and criteria | live | features/publish.md | 26.1.0 |
 | FR-476 | A summary box sits under its area, labelled with its IDs | live | features/publish.md | 26.1.0 |
 | FR-477 | The Technical tab | live | features/publish.md | 26.1.0 |
