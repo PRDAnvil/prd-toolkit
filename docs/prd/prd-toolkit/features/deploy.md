@@ -130,7 +130,7 @@ Tests: T-399.1 [integration], T-399.2 [integration], T-399.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-400 Refuse a production run that cannot go live
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/deploy.py:101 @4c0cbd47
 Acceptance (EARS):
 - AC-400.1 While the planned steps hold a step on a production environment, pre-flight shall keep, for each
@@ -147,7 +147,7 @@ Tests: T-400.1 [integration], T-400.2 [integration], T-400.3 [integration]  (tes
 Traces: cli:prd_deploy; FR-083
 
 ### FR-401 Start a run and its log
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_deploy.py:186 @51d1cd73
 Acceptance (EARS):
 - AC-401.1 When pre-flight keeps no reason, the deploy command shall take the run id
@@ -335,8 +335,8 @@ Tests: T-410.1 [integration], T-410.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy
 
 ### FR-411 Refuse to continue a run once the repository moved
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:444 @720d6385
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:465 @5060a263
 Acceptance (EARS):
 - AC-411.1 If HEAD is not the header's `head`, prd.md's version is not the header's `version`, a tracked file
   has an uncommitted change other than the one FR-412 lets through, or the runbook digest (AC-401.3) is not
@@ -515,8 +515,8 @@ Tests: T-419.1 [integration], T-419.2 [integration]  (test-cases/deploy.yaml)
 Traces: cli:prd_deploy; FR-017
 
 ### FR-420 Record a deploy done by hand
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:694 @4c0cbd47
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:715 @5060a263
 Acceptance (EARS):
 - AC-420.1 When `record <prd_dir> --env <env> --commit <sha> --reply <text>` passes FR-421's checks, the
   deploy command shall run no command, create the log of a run id taken as AC-401.1 and AC-401.2 say with
@@ -694,7 +694,7 @@ Tests: T-428.1 [integration], T-428.2 [integration], T-428.3 [integration]  (tes
 Traces: cli:prd_drift
 
 ### FR-429 Compare an environment's version with its Deployed row
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/drift.py:80 @4c0cbd47
 Acceptance (EARS):
 - AC-429.1 When a `version` row's command exits 0 and prints text, the drift command shall compare the text,
