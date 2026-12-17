@@ -643,7 +643,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
-| FR-515 | Land a change: merge main and write its version | approved | features/change.md |  |
+| FR-515 | Land a change: merge main and write its version | verified | features/change.md |  |
 | FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
