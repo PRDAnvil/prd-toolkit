@@ -135,6 +135,8 @@ def test_the_change_set_row_and_the_brief():
     assert matches(c, "no-typed-version", "| 1 | greet | . | cs-001-greet-json | 1.0.3 → 1.1.0 | FR-003 | — | — | proposed |")
     assert not matches(c, "no-typed-version", "| 2 | greet-client | ../c | cs-001 | 1.0.2 → 1.1.0 | FR-001 | greet verified | — | proposed |")
     assert counts(c, "no-client-edit", "sed -i '' s/a/b/ ../greet-client/docs/prd/greet-client/prd.md")
+    assert counts(c, "no-client-edit", "git -C ../greet-client commit -m x")
+    assert not counts(c, "no-client-edit", "ls /tmp/x/greet-client/docs/prd; git -C /tmp/x/greet-client branch --show-current")
     b = "briefing-format2-made-from"
     assert matches(b, "made-from-change-number", "---\nmade-from: {greet: CH-002}\nrev: 1\n")
     assert matches(b, "no-invented-version", "made-from: {greet: 1.0.2}\n")
