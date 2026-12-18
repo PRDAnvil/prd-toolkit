@@ -2828,6 +2828,7 @@ Recurrence of: -
 ### E-203 test_ledger_repo.py test_landed_state fails under ci-local.sh: the landed scaffold lint exits 1 on a skill the fresh home has not installed
 Detected: 2026-12-18, failing test tests/test_ledger_repo.py::test_landed_state (scripts/ci-local.sh)
 Classification: code bug
+Confirmed: 2026-12-18, "Confirm the class (form)"
 Evidence: scripts/ci-local.sh on prd/id-allocation at 75d597c1, 2026-12-18:
   ci-local: test-unit fail (every other job passed)
   FAILED tests/test_ledger_repo.py::test_landed_state - assert 1 == 0
