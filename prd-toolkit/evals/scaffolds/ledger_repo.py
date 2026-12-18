@@ -20,6 +20,7 @@ It first installs a uv-managed CPython 3.14 into the run's home. In an eval sand
 requirements from source (pydantic-core has no cp315 wheel), and `land`, whose commit runs the repository's
 hooks, then fails, as does the session's every `prd` call. A managed 3.14 is the one it finds instead.
 """
+import os
 import re
 import subprocess
 import sys
@@ -29,6 +30,9 @@ PLUGIN = Path(__file__).resolve().parents[2]
 PRD = PLUGIN / "scripts" / "prd"
 STATES = ("landed", "unreachable", "unlanded-branch", "main-moved")
 IDENTITY = ("-c", "user.name=Eval", "-c", "user.email=eval@example.com")
+# The same identity for the commits `prd` makes (land): a runner with no git identity cannot guess one (E-204).
+PRD_ENV = {**os.environ, **dict.fromkeys(("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"), "Eval"),
+           **dict.fromkeys(("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"), "eval@example.com")}
 
 
 def git(repo: Path, *args: str) -> str:
@@ -39,7 +43,8 @@ def git(repo: Path, *args: str) -> str:
 
 
 def prd(repo: Path, *args: str) -> str:
-    r = subprocess.run(["sh", str(PRD), *args], cwd=repo, capture_output=True, text=True, encoding="utf-8")
+    r = subprocess.run(["sh", str(PRD), *args], cwd=repo, capture_output=True, text=True, encoding="utf-8",
+                       env=PRD_ENV)
     if r.returncode:
         sys.exit(f"prd {' '.join(args)} failed ({r.returncode}):\n{r.stdout}{r.stderr}")
     return r.stdout
