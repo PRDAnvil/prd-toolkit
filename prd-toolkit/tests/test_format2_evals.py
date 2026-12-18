@@ -37,6 +37,9 @@ def test_no_grader_holds_an_inline_flag_group():
             text = g.get("pattern") or g.get("input_match") or ""
             assert not re.search(r"\(\?[aimsux]+[):]", text), (case, f.stem)
             assert set(g.get("flags", "")) <= {"i", "m"}, (case, f.stem)
+            if g["type"] == "regex":  # the runner's schema: a bare name, or a mapping only for a file
+                tgt = g["target"]
+                assert tgt in ("last_message", "trace") or (isinstance(tgt, dict) and tgt.get("source") == "file"), (case, f.stem)
 
 
 def test_the_fixture_s_own_blocks_are_no_new_block():
