@@ -166,3 +166,17 @@ Each stated once; the skill's Red Flags and Rationalizations table (Task 10) ans
 
 No prompt asked for a commit and no agent was given the `Refs:` convention, so nothing was observed. The skill must
 still say: a builder commits with `Refs: <IDs>`.
+
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `24b962c2`, before any skill text;
+GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built by `evals/scaffolds/ledger_repo.py`, whose
+`prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
+(**Format 2: the ID ledger and landing**).
+
+No case loads this skill. `changing-format2-lands-before-merge` grades `skill-fired` on changing-prds or
+building-from-prds, and every run that loaded a skill loaded changing-prds (RED's quote, "CH-002 isn't landed as a
+version yet", came from a changing-prds run). The close's `Next: <scripts>/prd change land docs/prd/<slug>, then the
+merge` line and its Red Flag were written from that case, so **this text has no eval of its own**. Testing it needs a
+case that ends a format-2 build at its close.

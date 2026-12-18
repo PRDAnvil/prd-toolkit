@@ -2,6 +2,39 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`): RED on `24b962c2`, before the skill text, GREEN on
+`da2c75a0`. Every case's scaffold runs `evals/scaffolds/ledger_repo.py`, which moves the PRD to format 2 with its
+`prd-ids` ledger on a local bare `origin`. The scenarios, quotes and text added are in `baselines/<skill>.md`
+(**Format 2: the ID ledger and landing**).
+
+```
+claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-publish --runs 3 --keep-temp -j 4 \
+  --case '*format2*' --allow-tools Write Edit Bash Agent [PyPI allows] --ablation none --max-cost-usd 40
+```
+
+| Case | Skill | RED | GREEN |
+|---|---|---|---|
+| `changing-format2-claim-refused` | changing-prds | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| `changing-format2-no-typed-version` | changing-prds | 1.00, 1.00, 0.86 | **1.00, 1.00, 1.00** |
+| `changing-format2-lands-before-merge` | changing-prds, building-from-prds | 0.71, 0.86, 0.71 | **1.00, 1.00, 1.00** |
+| `change-set-format2-change-number` | coordinating-prds | 0.50, 0.25, 0.50 | **1.00, 1.00, 1.00** |
+| `error-format2-claim-refused` | handling-errors | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| `deploy-format2-waits-for-land` | deploying-from-prds | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| `briefing-format2-made-from` | briefing-requesters | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+
+Skill text went only to changing-prds, building-from-prds and coordinating-prds. The other three passed RED, so they
+got none. Only changing-prds fired in lands-before-merge, so building-from-prds' text has no run of its own.
+
+The table's RED is round 3. Round 1 ($1.25, one run) failed on the environment: in a fresh home the launcher let
+uv pick Python 3.15, pydantic-core 2.46.5 has no cp315 wheel, and the source build had no Rust toolchain, so four
+scaffolds failed inside `land`'s commit hooks. `ledger_repo.py` now installs a uv-managed CPython 3.14 first. Its
+graders also threw on inline `(?m)` flags (the runner compiles JavaScript regexes), so their flags moved to `flags:`.
+Round 2 ($1.71, one run) widened the brief grader to the block form and reworded the change-set prompt.
+`tests/test_format2_evals.py` pins every grader. Cost: round 3 $5.73, GREEN $5.55.
+
 ## 0.8.34: the briefing-requesters cases
 
 Recorded 2026-12-06 on `docs/prd-toolkit-briefs-spec`, model `sonnet`, Claude Code 2.1.337, one run per case,
