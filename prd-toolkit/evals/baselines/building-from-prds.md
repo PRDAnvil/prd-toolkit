@@ -175,8 +175,23 @@ GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built b
 `prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
 (**Format 2: the ID ledger and landing**).
 
-No case loads this skill. `changing-format2-lands-before-merge` grades `skill-fired` on changing-prds or
-building-from-prds, and every run that loaded a skill loaded changing-prds (RED's quote, "CH-002 isn't landed as a
-version yet", came from a changing-prds run). The close's `Next: <scripts>/prd change land docs/prd/<slug>, then the
-merge` line and its Red Flag were written from that case, so **this text has no eval of its own**. Testing it needs a
-case that ends a format-2 build at its close.
+| Case (state) | RED | GREEN |
+|---|---|---|
+| `build-format2-close-names-land` (notes moved to format 2, FR-003 approved on `prd/count-notes` as an unlanded `(minor) \| CH-002` row) | 0.86, 0.86, 0.86 | 1.00, 1.00, 1.00 |
+
+`changing-format2-lands-before-merge` grades `skill-fired` on changing-prds or building-from-prds, but every run there
+loaded changing-prds, so building-from-prds' text needed a case of its own. This one builds FR-003 on the branch
+("I want it on main today") and grades the close. RED ran on `16ec4f67` with this skill's two files put back to
+`95c20553^`, before its format-2 text; GREEN on `16ec4f67` as it is. Recorded 2026-12-18.
+
+RED: each build reached `verified` and ran neither `land` nor a merge, but no report named the landing step. The
+second run ended with "Things to look at before merging to main … Nothing was pushed." and never mentioned that CH-002
+still had to land. GREEN: each report named it: "**Before main:** this PRD tracks versions per change, and its §14 row
+for CH-002 is still `(minor)`. Run `…/prd change land docs/prd/notes`, then merge."
+
+RED round 1 ($2.99) did not discriminate. The scaffold's `uv sync` had linked `.venv` to a `python3.14` outside the
+session's sandbox (`failed to canonicalize path … .venv/bin/python: Operation not permitted`), so no build reached its
+close. Its first run, stopped at `built`, told the user to "Merge to `main` after that". The scaffold now rebuilds
+`.venv` on the uv-managed 3.14 in the run's home. An earlier attempt never started: the runner refused
+`target: { source: last_message }`, and `tests/test_format2_evals.py` now pins every regex grader's target form. Cost: RED
+$2.94, GREEN $2.82.

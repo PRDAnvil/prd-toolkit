@@ -24,9 +24,11 @@ claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-p
 | `error-format2-claim-refused` | handling-errors | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
 | `deploy-format2-waits-for-land` | deploying-from-prds | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
 | `briefing-format2-made-from` | briefing-requesters | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| `build-format2-close-names-land` (2026-12-18, RED on `16ec4f67` with building-from-prds at `95c20553^`) | building-from-prds | 0.86, 0.86, 0.86 | **1.00, 1.00, 1.00** |
 
 Skill text went only to changing-prds, building-from-prds and coordinating-prds. The other three passed RED, so they
-got none. Only changing-prds fired in lands-before-merge, so building-from-prds' text has no run of its own.
+got none. Only changing-prds fired in lands-before-merge, so building-from-prds' text got its own case,
+`build-format2-close-names-land`, run the next day (RED $2.94 after a round lost to the environment, GREEN $2.82).
 
 The table's RED is round 3. Round 1 ($1.25, one run) failed on the environment: in a fresh home the launcher let
 uv pick Python 3.15, pydantic-core 2.46.5 has no cp315 wheel, and the source build had no Rust toolchain, so four
