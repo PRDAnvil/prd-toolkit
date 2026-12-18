@@ -2848,6 +2848,7 @@ Recurrence of: -
 ### E-204 test_ledger_repo.py fails on the CI runner: prd change land in the scaffold helper cannot commit, git author identity unknown
 Detected: 2026-12-18, failing test tests/test_ledger_repo.py (PR #178 CI test-unit)
 Classification: code bug
+Confirmed: 2026-12-18, "Confirm the class (form)"
 URL: https://github.com/PRDAnvil/prd-toolkit/actions/runs/50346621164/job/155312795090?pr=178
 Evidence: PR #178 CI, job test-unit (GitHub Actions run 50346621164, job 155312795090), 2026-12-18, at e50c1283:
   4 failed, 4236 passed, 1 skipped in 526.68s
