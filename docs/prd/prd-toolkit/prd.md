@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 39.5.0
+version: 40.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -216,7 +216,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
-| FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
+| FR-069 | The launcher runs on a system Python when uv finds one | approved | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
@@ -513,7 +513,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-363 | Collect matches each answer to its question or claim, and drops none | verified | features/briefs.md |  |
 | FR-364 | Collect appends the approved answers to the Answers log | verified | features/briefs.md |  |
 | FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | verified | features/lint-cli.md |  |
-| FR-366 | The launcher gives prd publish and prd brief the publish requirements | verified | features/launcher.md |  |
+| FR-366 | The launcher gives prd publish and prd brief the publish requirements | approved | features/launcher.md |  |
 | FR-367 | The prd-brief command hands the run to briefing-requesters | verified | features/commands.md |  |
 | FR-373 | Print a judged case's verdict | live | features/judge.md | 20.2.0 |
 | FR-374 | Score each run with the quote check | live | features/judge.md | 20.2.0 |
@@ -777,3 +777,4 @@ None.
 | 39.3.0 | 2026-12-15 | on a format-2 PRD, changeset new claims CS-nnn on the ID ledger, a change-set row and a brief made-from may name a member change number CH-nnn, and brief check and scope read it; dry run T-450.7, T-450.8, T-453.6, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-305.8, 0 open questions, 0 dismissed by quote | FR-305, FR-354, FR-358, FR-359, FR-450, FR-453, AC-305.8, AC-354.8, AC-358.6, AC-359.5, AC-450.7, AC-450.8, AC-453.5, T-305.8, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-450.7, T-450.8, T-453.6 |
 | 39.4.0 | 2026-12-17 | on a format-2 PRD a deploy before landing names the change number: the run header and a by-hand record take the last unlanded row CH-nnn, a production run waits for the landing, drift, status and publish read a CH-nnn Deployed row as it stands, and land writes the version into Deployed rows; dry run T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-233.12, T-474.8, T-515.13, T-305.9, 0 open questions, 0 dismissed by quote (an earlier round's 3 gaps fixed) | FR-233, FR-305, FR-400, FR-401, FR-420, FR-429, FR-474, FR-515, AC-233.5, AC-305.9, AC-400.3, AC-401.5, AC-420.3, AC-429.3, AC-474.7, AC-515.9, T-233.12, T-305.9, T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-474.8, T-515.13 |
 | 39.5.0 | 2026-12-17 | on a format-2 PRD resume compares the run header with the version AC-401.5 takes, the last unlanded row change number, so a run stopped at a human step before landing can resume (a gap the 39.4.0 deploy build found); testing.md says how a fixture name maps to its file; dry run T-411.3, 0 open questions, 0 dismissed by quote (an earlier round's 1 gap fixed) | FR-411, AC-411.3, T-411.3 |
+| 40.0.0 | 2026-12-18 | for E-202: the prd launcher asks uv for a Python of at least 3.11 and below 3.15, in its system search (AC-069.1) and its fallback (AC-069.2), so it never runs on a Python newer than those the toolkit requirements ship wheels for; contracts/cli.yaml prd_launcher find and run, the launcher area notes and T-069.1, T-069.2, T-366.1 and T-366.2 follow; FR-069 and FR-366 return to approved; major because a system Python 3.15 or later is no longer taken; dry run T-069.1, T-069.2, T-366.1, T-366.2, 0 open questions, 0 dismissed by quote | FR-069, FR-366, AC-069.1, AC-069.2, T-069.1, T-069.2, T-366.1, T-366.2 |

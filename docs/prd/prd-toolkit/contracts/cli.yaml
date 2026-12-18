@@ -940,8 +940,8 @@ prd_drift:
 prd_launcher:
   # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069).
   invocation: "prd-toolkit/scripts/prd <command> [arguments], or .prd-toolkit/prd <command> [arguments]; prd --version prints the toolkit's version"
-  find: "first: uv python find --system \">=3.11\", its stderr not shown (FR-069)"
-  run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
+  find: "first: uv python find --system \">=3.11,<3.15\", its stderr not shown (FR-069)"
+  run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11,<3.15 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
   output:
     no_uv: "stderr: prd: uv is not on PATH; install uv"
   exit_codes:
