@@ -12,15 +12,16 @@ unlanded-branch  `landed`, then the branch `prd/wording` (checked out) holding o
 main-moved       `unlanded-branch`, then a second wording change (CH-003) landed from `prd/other` and pushed to
                  origin's main; `prd/wording` is checked out again, so its row lands one patch above CH-003's.
 
-The remote lives inside `.git/`, so it is in no tree and `git status` never shows it. Every command runs the
-plugin's own `scripts/prd`; the scaffold's commits skip the repository's hooks, as deploy_repo.commit does.
+The remote lives inside `.git/`, so it is in no tree and `git status` never shows it. The repository's own git
+config names the author `Eval <eval@example.com>`, so `prd change land` commits on a runner with no identity.
+Every command runs the plugin's own `scripts/prd`; the scaffold's commits skip the repository's hooks, as
+deploy_repo.commit does.
 
 It first installs a uv-managed CPython 3.14 into the run's home. In an eval sandbox's fresh home the launcher's
 `uv python find --system ">=3.11"` can settle on an interpreter for which uv builds the toolkit's
 requirements from source (pydantic-core has no cp315 wheel), and `land`, whose commit runs the repository's
 hooks, then fails, as does the session's every `prd` call. A managed 3.14 is the one it finds instead.
 """
-import os
 import re
 import subprocess
 import sys
@@ -30,9 +31,6 @@ PLUGIN = Path(__file__).resolve().parents[2]
 PRD = PLUGIN / "scripts" / "prd"
 STATES = ("landed", "unreachable", "unlanded-branch", "main-moved")
 IDENTITY = ("-c", "user.name=Eval", "-c", "user.email=eval@example.com")
-# The same identity for the commits `prd` makes (land): a runner with no git identity cannot guess one (E-204).
-PRD_ENV = {**os.environ, **dict.fromkeys(("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"), "Eval"),
-           **dict.fromkeys(("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"), "eval@example.com")}
 
 
 def git(repo: Path, *args: str) -> str:
@@ -43,8 +41,7 @@ def git(repo: Path, *args: str) -> str:
 
 
 def prd(repo: Path, *args: str) -> str:
-    r = subprocess.run(["sh", str(PRD), *args], cwd=repo, capture_output=True, text=True, encoding="utf-8",
-                       env=PRD_ENV)
+    r = subprocess.run(["sh", str(PRD), *args], cwd=repo, capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         sys.exit(f"prd {' '.join(args)} failed ({r.returncode}):\n{r.stdout}{r.stderr}")
     return r.stdout
@@ -88,6 +85,10 @@ def main(repo: Path, prd_dir: str, state: str) -> None:
         sys.exit(f"uv python install 3.14 failed:\n{r.stdout}{r.stderr}")
     assert git(repo, "branch", "--show-current").strip() == "main"
     assert not git(repo, "status", "--porcelain").strip()
+    # The repository's own identity, for the commits `prd change land` makes here, the scaffold's and any later
+    # one: a runner with no git identity cannot guess one (E-204). An ID claim sets its own author.
+    git(repo, "config", "user.name", "Eval")
+    git(repo, "config", "user.email", "eval@example.com")
     git(repo, "init", "-q", "--bare", ".git/origin.git")
     git(repo, "remote", "add", "origin", str(repo / ".git" / "origin.git"))
     git(repo, "push", "-q", "origin", "main")
