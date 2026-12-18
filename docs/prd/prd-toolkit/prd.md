@@ -216,7 +216,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
-| FR-069 | The launcher runs on a system Python when uv finds one | approved | features/launcher.md |  |
+| FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
@@ -513,7 +513,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-363 | Collect matches each answer to its question or claim, and drops none | verified | features/briefs.md |  |
 | FR-364 | Collect appends the approved answers to the Answers log | verified | features/briefs.md |  |
 | FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | verified | features/lint-cli.md |  |
-| FR-366 | The launcher gives prd publish and prd brief the publish requirements | approved | features/launcher.md |  |
+| FR-366 | The launcher gives prd publish and prd brief the publish requirements | verified | features/launcher.md |  |
 | FR-367 | The prd-brief command hands the run to briefing-requesters | verified | features/commands.md |  |
 | FR-373 | Print a judged case's verdict | live | features/judge.md | 20.2.0 |
 | FR-374 | Score each run with the quote check | live | features/judge.md | 20.2.0 |
