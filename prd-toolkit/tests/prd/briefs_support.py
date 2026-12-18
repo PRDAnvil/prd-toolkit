@@ -42,7 +42,7 @@ C = "docs/prd/orders/briefs/CS-007.md"
 
 # testing.md, Subprocess environment and the briefs paragraph: the variables a run never inherits.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "BRIEF_STUB", "BRIEF_STUB_LOG",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung script ends the test
@@ -327,8 +327,38 @@ def BA(tmp: Path) -> None:
     write_text(tmp / "wl.json", files("worklist"))
 
 
+def _one_index(lines: list[str], test: Callable[[str], bool], what: str, path: Path) -> int:
+    hits = [i for i, line in enumerate(lines) if test(line)]
+    if len(hits) != 1:
+        raise SetupError(f"{path}: expected one {what}, found {len(hits)}")
+    return hits[0]
+
+
+def B2(tmp: Path) -> None:
+    """Step B2: the orders PRD becomes a format-2 PRD whose one section 14 row is CH-001, landed as 1.0.0."""
+    prd = P(tmp) / "prd.md"
+    lines = read_lines(prd)
+    i = _one_index(lines, lambda s: s == "version: 1.0.0", "line `version: 1.0.0`", prd)
+    lines[i:i + 1] = ["version: 1.0.0", "format: 2"]
+    i = _one_index(lines, lambda s: s == "| Version | Date | Change | IDs |", "changelog header line", prd)
+    if i + 1 >= len(lines):
+        raise SetupError(f"{prd}: no line after the changelog header")
+    lines[i] = "| Version | Change no. | Date | Change | IDs |"
+    lines[i + 1] = "|---|---|---|---|---|"
+    prefix = "| 1.0.0 | 2026-11-01 |"
+    i = _one_index(lines, lambda s: s.startswith(prefix), f"line starting `{prefix}`", prd)
+    lines[i] = "| 1.0.0 | CH-001 |" + lines[i][len("| 1.0.0 |"):]
+    write_lines(prd, lines)
+
+
+def BC2(tmp: Path) -> None:
+    """Step BC2: B2, then a change CH-002, not landed, that names FR-006."""
+    B2(tmp)
+    append_line(P(tmp) / "prd.md", "| (minor) | CH-002 | 2026-12-06 | the total counts refunds; pending | FR-006 |")
+
+
 _NAMED: dict[str, Callable[[Path], None]] = {
-    "BN": BN, "B0": B0, "BCS": BCS, "BX": BX, "BD": BD, "BK": BK, "BG": BG, "BA": BA,
+    "BN": BN, "B0": B0, "BCS": BCS, "BX": BX, "BD": BD, "BK": BK, "BG": BG, "BA": BA, "B2": B2, "BC2": BC2,
     "NQ1": NQ1, "NQ2": NQ2, "NLV": NLV,
 }
 
@@ -466,6 +496,25 @@ def snapshot(root: Path) -> dict[str, bytes]:
                 found[rel] = b"symlink:" + os.readlink(path).encode("utf-8")
             elif path.is_file():
                 found[rel] = path.read_bytes()
+    return found
+
+
+def tree_state(root: Path) -> dict[str, object]:
+    """"No file under <tmp> changes": every path under root, .git/ included, a folder by its presence, a file by its
+    bytes and a symbolic link by its target."""
+    found: dict[str, object] = {}
+    for folder, dirs, names in os.walk(root):
+        for name in dirs + names:
+            path = Path(folder) / name
+            rel = str(path.relative_to(root))
+            if path.is_symlink():
+                found[rel] = ("link", os.readlink(path))
+            elif path.is_dir():
+                found[rel] = ("folder",)
+            elif path.is_file():
+                found[rel] = ("file", path.read_bytes())
+            else:
+                found[rel] = ("other",)
     return found
 
 

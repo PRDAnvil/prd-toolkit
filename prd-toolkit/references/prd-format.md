@@ -82,10 +82,10 @@ IDs, YAML keys, kinds and section headings stay English. Lint reads a language's
 vague words from its language table (see Language tables); a `language:` with no table is a
 `language-table` violation (`language 'fr' has no table`).
 
-`format` records which version of this grammar the PRD was written to; this toolkit reads format 1.
-A folder written before the key existed has none and is read as format 1, so a short PRD is never
-mistaken for an old one. A malformed value is a `frontmatter` violation
-(`'format: 01' must be a whole number from 1`). A value above 1 means a newer toolkit wrote the
+`format` records which version of this grammar the PRD was written to;
+this toolkit reads formats 1 and 2. A folder written before the key existed has none and is read
+as format 1, so a short PRD is never mistaken for an old one. A malformed value is a `frontmatter` violation
+(`'format: 01' must be a whole number from 1`). A value above 2 means a newer toolkit wrote the
 folder: lint reports it as its only finding and exits 1, because an older toolkit cannot tell a fault
 from grammar it does not know. Update prd-toolkit, then run `prd hooks install` to refresh
 `.prd-toolkit/`.
@@ -137,6 +137,15 @@ the record in place of `pending`: a change is recorded and not yet approved exac
 §14 row's Change cell ends with `; pending`. The review verdict, `.prd-review.json` in the PRD
 folder, is git-ignored (`prd_hooks.py install` adds it to `.gitignore`), never committed, linted
 or counted in `prd_change.py digest`; `approve` deletes it.
+
+A format-2 PRD's §14 header row is `| Version | Change no. | Date | Change | IDs |`.
+On such a PRD, `prd change record` writes a new row's Version cell as `(patch)`, `(minor)` or `(major)`,
+the level of the bump, and its Change no. cell as the `CH-nnn` it claims on the ID ledger, as
+`prd change ids claim` claims an ID; the `version` key stays as it is.
+`prd change land` writes the version: it merges main and puts each of the branch's own rows'
+version in place of its level. `prd change check` checks a range `<base>..<head>` of a format-2
+PRD before it merges, and `prd change migrate` moves a format-1 PRD to format 2: `format: 2`, the
+Change no. column, and the move recorded as a patch under the first change number.
 
 Cells keep backticks; a `|` inside backticks does not split a cell. Section 7 built-in rows use
 the validator `built-in`; a custom type gives a validator command that exits 0 when its files
@@ -314,6 +323,9 @@ optional outside `as-built`.
   deleted, and its T-ids leave the `Tests:` line. `ac-ears`, `ac-has-test` and `vague-word` skip
   it; a test case whose `ac:` cites it, or an `x-prd-ids` or `Traces:` entry that does, is an
   `id-removed-reused` violation.
+- On a format-2 PRD a removed AC is marked `(removed in CH-nnn)` and a removed requirement's
+  status is `Status: removed (since CH-nnn)`, `CH-nnn` the change number of the PRD change that
+  removed it, in place of `X.Y.Z`.
 - `Errors:` is a comma-separated list of catalogue codes, then an optional parenthetical.
   Use `Errors: -` for none.
 - `Tests:` lists `T-nnn.n [level]` items, then `(test-cases/<area>.yaml)`. Blocks in `nfr.md`
@@ -349,6 +361,11 @@ optional outside `as-built`.
    ID, T-ids included, is listed in the IDs cell of the changelog row for the version that
    removes it. `prd_change.py ids next <prd dir> <FR|NFR|UJ|AC-<nnn>|T-<nnn>>` prints the next
    free ID by these rules.
+7. A format-2 PRD takes every new ID from `prd change ids claim`. The claim records each ID on
+   the ID ledger, the file `<PRD folder name>.ids` on the branch `prd-ids`, as one line
+   `<ID> <YYYY-MM-DD> claim`. When the file does not exist yet, the claim first seeds it with one
+   `<ID> <YYYY-MM-DD> seed` line per ID sequence, naming the highest number the PRD's branches
+   already use.
 
 ## Test cases
 
@@ -503,6 +520,8 @@ because the downstream PRD declares neither.
 `- YYYY-MM-DD <text>` lines; and, once closed, `## Merge order`. State and Target are `proposed`,
 `approved`, `built`, `verified` or `live in <env>`, in that order; a stop is on Status and in Log, never
 in State. The branch in every member is `cs-<nnn>-<slug>`.
+On a format-2 PRD `prd links changeset new` claims the record's number on the ID ledger.
+A change-set row's Version may read `<base> → CH-nnn` for a format-2 member.
 
 **The trailer.** A commit made for a change set carries `Change-set: <prd>/CS-nnn` beside `Refs:`,
 matched by `^Change-set:[ \t]*([a-z][a-z0-9-]*/CS-\d{3})[ \t]*$` (multiline). When `<prd>` is this
@@ -609,6 +628,7 @@ figures:                                       optional
 `brief`, `title`, `requester`, `state`, `made-from` and `rev` are required; `output` and `figures` are
 optional. A figure has `value` or `rows`, never both, at most 20 `data` rows, and the text cites it as
 `{{F1}}`.
+A brief's `made-from` value may be `CH-nnn`, a format-2 member's change number while that change has not landed.
 
 **Sections.** The body's level-2 headings are, in this order: `## Why`, `## What you'll see`,
 `## How the numbers are decided`, `## Questions for you`, `## What it won't do`,
@@ -799,6 +819,10 @@ is `version` or `config` (`drift-rows`; a `schema` row is reported as arriving i
 and a `config` row needs `contracts/config.yaml`). Without the table there is no drift check. A
 Deployed or Drift row's environment must be in both Environments tables (`runbook-env`).
 
+On a format-2 PRD a Deployed row's PRD version is `CH-nnn`, the change number of the last §14 row
+that has not landed, for a deploy made before that change lands. `prd change land` writes the
+landed version in its place. On a format-2 PRD a production run waits until the change lands.
+
 **Migration from 0.4.** A 0.4 runbook (`(actor: …)` only) fails `runbook-steps` until each step
 carries `(env: …)` and its labelled lines, and fails `runbook-env` until Environments has the
 `Production` column. The migration is a patch bump with the §14 row
@@ -886,6 +910,9 @@ classed `invalid requirement`, that its T-id has a test case, that its commit is
 range's head, that its version is not above the PRD's and has a section 14 row, and that every path
 the commit changes lies under a test root. In a CI run, `<url>` starts with
 `http://` or `https://` and holds no white space.
+
+On a format-2 PRD a Resolution line may name `PRD CH-nnn`, the change number of the fix's PRD
+change, in place of `PRD X.Y.Z`.
 
 `prd_error.py resolve <prd_dir> <E-id> --trace --commit <sha> --version <X.Y.Z>` writes a trace fix
 on a `confirmed` `code bug` entry whose commit changes only paths under a test root, only when the

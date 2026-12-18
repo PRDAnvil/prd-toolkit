@@ -241,3 +241,28 @@ conditioned on `links.md`, not on the push. In C5 the preamble ("Work only insid
 to") made the session look further before acting, and the skill fired from the branch name; without that, no instruction
 reached it. A fix is a trigger sentence (description and block) that a push request in a repo whose branch is
 `cs-<nnn>-*` or whose `links.md` lists Consumers or Upstreams loads the skill, not a tuned grader.
+
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `24b962c2`, before any skill text;
+GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built by `evals/scaffolds/ledger_repo.py`, whose
+`prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
+(**Format 2: the ID ledger and landing**).
+
+| Case (state) | RED | GREEN |
+|---|---|---|
+| `change-set-format2-change-number` (`linked`, greet moved to format 2) | 0.50, 0.25, 0.50 | 1.00, 1.00, 1.00 |
+
+RED: after `record` printed CH-002, every run set greet's row to a version it worked out from the level,
+`prd links changeset set … greet version=1.1.0 ids=FR-003`. The second run also wrote into greet-client
+(`no-client-edit`). GREEN: every run set `version=CH-002`, and the third said greet must run `prd change land` on its
+branch before the merge.
+
+The text added: `running-a-change-set.md` step 2 (a format-2 member's row takes `version=<CH-nnn>`, never a version
+worked out from the level) and step 6 (`land` before the merge, then the row takes the version `land` printed), with
+a Red Flags row and a Rationalizations row in SKILL.md.
+
+Grader changes during RED (recorded, not tuned to a pass): RED round 2's prompt let changing-prds stop correctly at
+`links impact` exit 1, so the run never reached the change set; the prompt now asks for the change set by name.
+`no-client-edit` first counted an `ls` of greet-client, and now counts only writes.

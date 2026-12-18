@@ -432,6 +432,7 @@ commands:
       --dry-run: For approve, the dry-run record, or `no dry run (<why>)`.
       --refs: For approve, the IDs the approval commit cites, on one line.
       --interface: *interface_arg
+      range: For check, `<base>..<head>`, two refs that each name a commit holding the PRD's prd.md.
     outputs:
       next_id: The next free ID of the kind.
       json_document: With --json, the next ID for a program.
@@ -452,12 +453,30 @@ commands:
       record_json: The record for a program.
       record_refusals: Why record refused. A needs-judgment level is not yet decided, the change text is empty or holds `|`, the level is lower than the diff needs, or prd.md lacks its changelog table or a frontmatter key.
       record_no_version: The base prd.md has no version in its frontmatter.
+      record_format2_lines: On a format-2 PRD, the change number record claimed (CH-nnn), then the changelog row written, its level in brackets where the version goes and its dry-run record still pending. The frontmatter version is left as it is.
+      record_format2_json: The format-2 record for a program, with the level, the change number and the row.
+      record_format2_refusals: Why record refused on a format-2 PRD. The changelog table has no Change no. column, or the claim of the change number was refused.
+      land_lines: "One line per change of this branch that land gave a version, with its change number and the version, or `land: nothing to land` when there is none."
+      land_json: The landing for a program, each change with its version, and the commit land made, or null when it made none.
+      land_commit: "The commit land makes, `docs(prd): land <changes> as <version>`, citing `Refs: none (no behaviour change)`. During a merge of main it is the merge's commit."
+      land_refusals: Why land refused. The PRD is not format 2, a merge is in progress, the working tree has uncommitted changes, there is no remote or it cannot be reached, main has no prd.md for the PRD, a changelog row is not main's and names no change number, or the merge of main conflicts. Fix the one named and run land again.
+      check_finding: One finding of check, its file, line, rule and message. The rule is history, version-order, unlanded, version-ahead or id-unclaimed.
+      check_json: The findings of check for a program.
+      check_refusals: Why check refused. There is no remote, the ID ledger cannot be fetched or holds no file for the PRD, or the PRD is not format 2 at the head. Check fails closed when it cannot read the ledger.
+      check_usage: The range does not name two commits that hold the PRD's prd.md. The exit is 2.
+      migrate_warning: A branch that changes the PRD folder, one line each. Land it before the PRD's first format-2 change; the migration still exits 0.
+      migrate_refusals: Why migrate refused. The PRD is already format 2 or is not format 1, the PRD folder has uncommitted changes, the changelog table is missing or its header is not Version, Date, Change and IDs, or the claim was refused.
       pack_refusals: Why the pack move refused. The version is not X.Y.Z, no line names the pack, the lines disagree, the PRD already names that version, the PRD folder has uncommitted changes, or the pack cannot be found.
       approve_line: The approval commit, with the PRD, its new version and the commit.
       approve_json: The approval commit for a program.
       approve_refusals: Why approve refused. The reply is empty, the dry-run record is missing or pending, there is no review or it is not ready, the PRD changed after its review, lint fails, a non-unit test change has no dry run, it is a first approval, record has not run, or a file it must commit has other changes. Fix the one named and run approve again.
       approve_refs_usage: --refs must be one line.
       approve_commit: The approval commit's message, the PRD and version, the owner's reply, the dry-run record and the Refs line.
+      claimed_ids: The IDs `ids claim` took on the ID ledger, one per line, in the order of the kinds you named.
+      claimed_json: With --json, the claimed IDs for a program.
+      claim_next_warning: On a format-2 PRD, `ids next` claims the ID it prints. Use `ids claim` instead; the exit stays 0.
+      claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed. Your working tree, index and HEAD are left as they were.
+      claim_refusals: Why the claim refused. The PRD is not format 2, there is no remote or it cannot be reached, the remote refused the commit, five claims in a row lost the race to another clone, or the local and remote ledgers are unrelated. A host that accepts only a known committer needs PRD_IDS_IDENTITY=repository.
     exit_codes:
       0: Done.
       1: Refused. The line after `refused:` says what to fix.
@@ -819,10 +838,12 @@ commands:
       --recurrence E-ID: For propose, an earlier entry this error repeats, written on the entry's Recurrence of line.
       --reply R: For confirm, the owner's reply, quoted on the entry's Confirmed line with today's date.
       "--t T-ID / --version X.Y.Z / --commit SHA / --run RUN-ID / --not-a-defect WHY": For resolve, the proof that closes the entry. A fix names its regression test case, the PRD version and the fix commit; an environment fix names the deploy run, with or without the test case; and not a defect gives the reason.
+      --version CH-NNN: For resolve, on a format-2 PRD only, the change number of the fix's PRD change in place of the PRD version, written as `PRD CH-nnn` on the Resolution line. It goes with any form that takes --version.
     outputs:
       new_id: The new entry's ID.
       new_entry: What new writes to errors.md, the entry with its title, today's date and source, the class unclassified, and the touches, address and evidence you gave.
       new_refused: Why new refused, and errors.md is unchanged. Touches mixes `-` with IDs or names an ID the PRD does not define, or the title or the evidence would open a code fence, or the evidence is over 20 lines.
+      new_claim_refused: On a format-2 PRD, the entry's ID could not be claimed on the ID ledger, and errors.md is unchanged. The line gives the claim's reason.
       new_usage: New needs both --title and --source.
       summary_line: After url, the entry's ID and state, and its class when that differs.
       list_line: One entry, its ID, state and class, the requirements it touches and its title.
@@ -958,6 +979,7 @@ commands:
       trace_line: What a trace fix writes, the PRD version and the fix commit.
       ci_run_usage: --ci-run was mixed with flags it does not take, or its address or the version is malformed.
       ci_run_refused: Why a CI-run resolve refused. There is no such entry, it is resolved or not confirmed, or its class is not environment or standard.
+      format_2_version: On a format-2 PRD, the version is neither X.Y.Z nor a change number CH-nnn, and errors.md is unchanged.
       flag_mix: --red-run was mixed with flags it does not take.
       trace_usage: --trace was given without --commit and --version, or with flags it does not take, or its commit or version is malformed.
       trace_refused: Why a trace resolve refused. There is no such entry, it is resolved, not confirmed or not a code bug, the commit changes a file under no test root, or the trace replay found a problem.
@@ -988,6 +1010,7 @@ commands:
       order: The order of the findings, the structure findings commit by commit from the oldest, then the code-commit findings, then the resolution findings, each line once.
       red_run: A red run added in the range is not valid. Its commit is not on this branch, the PRD has no adoption map, the fix touches an adopted area, or its level is unknown.
       no_form: A resolution is not in any of the known forms.
+      change_number: A resolution added in the range names a change number CH-nnn that no row of the PRD's changelog holds in its Change no. cell. It takes the place of the version findings.
       ci_run: A CI-run resolution added in the range is not valid. The entry's class, the version or its changelog row do not allow it.
       older_forms: A regression-test or deploy-run resolution is not valid. The test case does not exist, or the run has no log.
       trace: A trace fix added in the range is not valid. The entry is not a code bug, the commit is not on this branch or changes a file under no test root, or the version or its changelog row do not allow it.
@@ -1333,4 +1356,5 @@ settings:
   PRD_JUDGE_TIMEOUT: How many seconds one grader call of `prd judge` may run, 600 by default, and also when it is empty or not a whole number of at least 1.
   PRD_LINKS_TIMEOUT: How many seconds one git call of `prd links` may run, 60 by default, and also when it is empty or not a number.
   PRD_LINKS_TODAY: The date `prd links changeset` writes in a change-set record, as YYYY-MM-DD; unset or blank, the local date. Tests set it to fix the date.
+  PRD_IDS_IDENTITY: Set to repository, an ID claim's commit uses the repository's git identity, for a host that accepts only a known committer. Unset, empty or any other value, the commit is made as prd-toolkit <prd-toolkit@invalid>.
   XDG_CACHE_HOME: Read, never set. When it is an absolute path, `prd links` keeps its clones of upstreams that are not on disk under prd-toolkit/links/ in it; otherwise under ~/.cache.

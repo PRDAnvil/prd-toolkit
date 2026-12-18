@@ -4,6 +4,7 @@
 #   scratch repository that step N0 builds from fixture status-next/base. ORDERS = <tmp>/docs/prd/orders. A
 #   relative path in a step or an expected value is inside ORDERS unless it starts with <tmp>.
 #   ERROR = <repo>/prd-toolkit/scripts/prd_error.py.
+#   HELP = <repo>/prd-toolkit/scripts/prd_help.py.
 #   A run's text becomes its argument list this way: ERROR and <tmp> are replaced by their values, the text is
 #   split into words with Python's shlex.split (quotes group words and are removed, nothing is expanded), and a
 #   first word `python` becomes the interpreter running the tests (sys.executable). The words are run with no
@@ -82,6 +83,19 @@
 #         and `Refs: E-001`
 #     XN  run `python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'`; then
 #         commit `docs(prd): record the new entry`
+#     XC  in prd.md, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`; the line
+#         `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`, and the line
+#         after it becomes `|---|---|---|---|---|`; the line that starts `| 1.0.0 | 2026-11-01 |` gains the cell `-`
+#         second (`| 1.0.0 | - | 2026-11-01 | Initial release; …`); and the line
+#         `| (minor) | CH-001 | 2026-11-02 | Cancel an order | FR-003 |` is inserted after it (a format-2 PRD whose
+#         section 14 holds the change number CH-001 and no CH-002)
+#     XF  prd.md: the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2` (a format-2 PRD,
+#         FR-509); then commit `base` and run `git switch -q -c fix/one`
+#     XI  make the local branch prd-ids point at a commit made in <tmp> with git hash-object -w, git mktree and
+#         git commit-tree, with no parent and the message `seed`, whose tree holds only `orders.ids` with the one
+#         line `E-004 2026-12-01 seed`; it writes no file of <tmp> and changes neither the index nor HEAD; then
+#         take what `git rev-parse prd-ids` prints as <XI>
+#     XR  run `git remote add origin <tmp>/missing.git`, a folder that does not exist
 #   <start7> is the first 7 hex digits of what `git rev-parse start` prints in <tmp>. <HEAD7> and <HEAD8> are the
 #   first 7 and 8 hex digits of what `git rev-parse HEAD` prints after the case's last step. <code8> is the first
 #   8 hex digits of what `git rev-parse code` prints.
@@ -451,6 +465,60 @@ T-343.14:
         stderr: "prd_error: --evidence-file <tmp>/missing.txt: cannot be read\n"
     effects:
     - "after run_1, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-343.15:
+  ac: AC-343.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [X0, XF, XI]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader' --touches FR-099"
+    - "python ERROR new docs/prd/orders --title '  A report   line is missing ' --source 'a reader'"
+    note: "a format-2 PRD with no remote: the entry's number comes from the local ID ledger, whose highest E is E-004, though errors.md holds no entry; run_1 fails a check of AC-343.7, so it claims nothing"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: Touches: FR-099 is not defined in the PRD\n"}
+      run_2: {exit: 0, stdout: "E-005\n", stderr: ""}
+    effects:
+    - "after run_2, the lines of errors.md (str.splitlines()) are exactly `# Error ledger`, an empty line and NEW_ENTRY(5, A report line is missing)"
+    - "after run_2, `git show prd-ids:orders.ids` in <tmp> prints exactly the two lines `E-004 2026-12-01 seed` and `E-005 <today> claim`, and `git rev-parse prd-ids^` prints <XI>"
+    errors: []
+    leaks: none
+
+T-343.16:
+  ac: AC-343.10
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [X0, XF, XR]
+    runs:
+    - "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
+    note: "a format-2 PRD whose remote cannot be reached: the claim refuses, and new passes its reason on"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot reach the remote origin: "
+        relations: ["the stderr line ends `; retry when it is reachable`"]
+    effects:
+    - "after run_1, errors.md is unchanged"
+    - "after run_1, `git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"
     errors: []
     leaks: none
 
@@ -1792,6 +1860,184 @@ T-352.3:
         exit: 0
         stdout: "E-001 unclassified - Le total du café manque\n"
         stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-518.1:
+  ac: AC-518.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM, XC]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --t T-003.1 --version CH-001 --commit abcdef1"
+    note: "a format-2 PRD; E-004 is confirmed and T-003.1 has a test case with level integration; the fix with a T-id names the change number"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-004 resolved environment\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md line 30 is `Resolution: T-003.1 [integration], PRD CH-001, fixed in abcdef1`, and every other line of errors.md is as XM wrote it"
+    errors: []
+    leaks: none
+
+T-518.2:
+  ac: AC-518.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM, XC]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --run 20261111T090000Z-all --version CH-001"
+    note: "a format-2 PRD; a run with no --t names the change number; no run is made"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-004 resolved environment\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md line 30 is `Resolution: -, PRD CH-001, run 20261111T090000Z-all`, and every other line of errors.md is as XM wrote it"
+    errors: []
+    leaks: none
+
+T-518.3:
+  ac: AC-518.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM, XC]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --ci-run https://ci.example.com/runs/7 --version CH-001"
+    note: "a format-2 PRD; E-004 is classed environment, so a CI run may resolve it, naming the change number"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "E-004 resolved environment\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md line 30 is `Resolution: -, PRD CH-001, CI run https://ci.example.com/runs/7`, and every other line of errors.md is as XM wrote it"
+    errors: []
+    leaks: none
+
+T-518.4:
+  ac: AC-518.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [N0, XM, XC]
+    runs:
+    - "python ERROR resolve docs/prd/orders E-004 --run 20261111T090000Z-all"
+    - "python ERROR resolve docs/prd/orders E-004 --run 20261111T090000Z-all --version 1.0"
+    - "python ERROR resolve docs/prd/orders E-004 --t T-003.1 --version CH-01 --commit abcdef1"
+    - "python ERROR resolve docs/prd/orders E-004 --ci-run https://ci.example.com/runs/7 --version ch-001"
+    note: "a format-2 PRD: no version, a version of two numbers, a change number of two digits and a lowercase change number each get the format-2 usage line"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z or CH-nnn; got ''\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z or CH-nnn; got '1.0'\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z or CH-nnn; got 'CH-01'\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_error: version must be X.Y.Z or CH-nnn; got 'ch-001'\n"}
+    effects:
+    - "after each run, errors.md is unchanged"
+    errors: []
+    leaks: none
+
+T-518.5:
+  ac: AC-518.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XC
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD CH-001, fixed in <start7>`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "a format-2 PRD whose section 14 has CH-001 in a Change no. cell; T-003.1 has a test case and is cited by tests/test_orders.py; the commit is an ancestor: no finding"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-518.6:
+  ac: AC-518.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - NE1
+    - XC
+    - XK
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: T-003.1 [integration], PRD CH-002, fixed in <start7>`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "no section 14 row has CH-002 in its Change no. cell; no line that it is above the PRD version"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: PRD CH-002 has no changelog row\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-518.7:
+  ac: AC-518.4
+  level: integration
+  target: "cli:prd_help"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: "<tmp>"
+    runs:
+    - python HELP --key kind.E
+    note: "no step and no repository; PRD_HELP_DIR unset: the shipped catalogue"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        stdout_contains:
+        - "format-2 PRD"
+        - "`CH-nnn`"
     effects: []
     errors: []
     leaks: none

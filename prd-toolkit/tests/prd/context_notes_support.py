@@ -35,7 +35,7 @@ ORDERS_REL = Path("docs") / "prd" / "orders"
 # testing.md: the Subprocess environment's dropped variables, the git variables the status-next steps drop, and
 # PRD_PLUGINS_FILE, which every run of a context-notes case and every command of its steps removes as well.
 DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
     "PRD_PLUGINS_FILE",
 )

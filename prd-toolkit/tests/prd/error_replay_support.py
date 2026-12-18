@@ -44,7 +44,7 @@ AT_PRD = "@" + "prd"
 
 # testing.md, Subprocess environment and the error-replay paragraph: what a run never inherits, and what it adds.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
 )
 _GIT_ENV = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
@@ -752,6 +752,11 @@ class Case:
 
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")
+
+    def _step_RFM(self, root: Path, resolution) -> None:
+        """A format-2 PRD (FR-509): in prd.md, the line `version: 1.0.0` becomes it and `format: 2`."""
+        _insert_after(root / ORDERS / "prd.md", "version: 1.0.0", "format: 2")
+        self._commit(root, "format 2")
 
     def _write_ledger(self, root: Path, resolution, key: str = "ledger") -> None:
         if resolution is None:

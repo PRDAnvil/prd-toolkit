@@ -4,10 +4,10 @@ from __future__ import annotations
 import os
 
 from change_support import (
-    G0, G09, G0N, GA, GC, GH, GITHUB_CI, GP, GQ, GR, GV, GY, GZ, R, KnownFailure, append, case, command, delete,
-    diff, exit_is,
-    given, line_becomes, named, one_json_line, snapshot, stderr_is, stdout_contains, stdout_contains_line,
-    stdout_is, stdout_lines_in_this_relative_order, stdout_not_contains, write, write_text,
+    F2, FB, G0, G09, G0N, GA, GC, GF, GH, GITHUB_CI, GP, GQ, GR, GV, GY, GZ, R, KnownFailure, append, case, command,
+    delete, diff, exit_is,
+    given, line_becomes, line_matches, named, one_json_line, prd_md_lines, snapshot, stderr_is, stdout_contains,
+    stdout_contains_line, stdout_is, stdout_lines_in_this_relative_order, stdout_not_contains, write, write_text,
 )
 
 __all__ = ["case"]
@@ -376,3 +376,30 @@ def test_t263_11_a_failed_commit_puts_the_ci_file_back(case):
     assert ci.decode("utf-8").splitlines()[-1] == "# old", "the CI file's last line is not `# old`"
     stdout_is(case.git("diff", "--cached", "--name-only"), "")
     stdout_is(case.git("status", "--porcelain", "--", ".github"), "")
+
+
+@given(G0, GF, F2, FB, GV)
+def test_t263_12_a_format_2_approval_names_the_change_number(case):
+    """@prd T-263.12"""
+    r1 = case.run(f"{APPROVE} --reply approved --dry-run DRY")
+    r2 = case.run("git log -1 --format=%B")
+    r3 = case.run("git rev-parse --short HEAD")
+    exit_is(r1, 0)
+    stderr_is(r1, "")
+    stdout_lines_in_this_relative_order(r2, [
+        "docs(prd): approve orders CH-001",
+        "",
+        "Reply: \"approved\"",
+        "Dry run: dry run T-008.1, 0 open questions, 0 dismissed by quote",
+        "",
+        "Refs: none (no behaviour change)",
+    ])
+    assert len(r3.lines) == 1 and r1.lines == [f"approved orders CH-001 {r3.lines[0]}"], f"{r1}\n{r3}"
+    lines = prd_md_lines(case)
+    expected = ("| (minor) | CH-001 | <today> | Refuse an empty file; dry run T-008.1, 0 open questions, "
+                "0 dismissed by quote | FR-008, AC-008.1, T-008.1 |")
+    assert len(lines) >= 95, f"prd.md has {len(lines)} lines, no line 95"
+    assert line_matches(case, lines[94], expected), \
+        f"prd.md line 95 is {lines[94]!r}\nexpected {expected!r} (<today> one of {sorted(case.dates)})"
+    status = case.git("status", "--porcelain", "--untracked-files=all", "--", "docs/prd")
+    stdout_is(status, "")

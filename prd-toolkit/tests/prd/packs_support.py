@@ -38,6 +38,7 @@ DROPPED = (
     "PYTHONPATH",
     "PYTHONHOME",
     "PRD_LINT_CI",
+    "PRD_IDS_IDENTITY",
     "PRD_HELP_DIR",
     "GIT_DIR",
     "GIT_WORK_TREE",

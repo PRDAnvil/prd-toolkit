@@ -79,14 +79,15 @@ fast-forward. It holds one file per PRD folder, named `<prd slug>.ids`, so a rep
 keeps separate sequences. Each line is one claim, in claim order:
 
 ```
-E-192 2026-12-12 errors/e192-replay "replay passes a known-failing tag"
-FR-509 2026-12-12 prd/ids-claim "Claim an ID on origin"
-AC-509.1 2026-12-12 prd/ids-claim -
-CH-014 2026-12-12 prd/ids-claim "claim IDs on origin"
+E-192 2026-12-12 claim
+FR-509 2026-12-12 claim
+AC-509.1 2026-12-12 claim
+CH-014 2026-12-12 claim
 ```
 
-The fields are: ID, date, the branch that claimed it, and a quoted title, or `-` when none is given. The
-title is a note for people. Nothing reads it.
+The fields are the ID, the date and the word `claim` (`seed` for a seed line, 4.5). A line names no branch,
+title or person: the ledger is pushed before any review and is never rewritten, so anything written there is
+public for good. (PRD 36.0.0 dropped the branch and title fields that 35.0.0 had.)
 
 **Keys.** Each sequence has its own key, and the next number for a key is its highest claimed number plus 1.
 The keys are:
@@ -101,15 +102,17 @@ Number widths stay as they are (`E-192`, `FR-509`, `UJ-07`, `S-04`).
 
 ### 4.2 Claiming
 
-`prd_change.py ids claim <prd dir> <key> [<key> …] [--title <text>]` prints one claimed ID per key, in the
+`prd_change.py ids claim <prd dir> <key> [<key> …]` prints one claimed ID per key, in the
 order given. Every allocator calls the same function: `ids claim`, `prd_error.py new`, `record` (its change
 number), `prd_links.py changeset` and authoring.
 
-1. Fetch the remote's `prd-ids`.
+1. Fetch the remote's `refs/heads/prd-ids` by a refspec given on the command line, never the clone's configured
+   one: cloud and CI clones are often single-branch or shallow, and their refspecs bring no `prd-ids`.
 2. For each key, take the highest of the ledger and the working tree's PRD (the working tree covers a number
    written before the ledger existed), plus 1.
 3. Commit the new lines on top of the fetched tip, with the message
-   `ids: claim <IDs> [skip ci]`, under the session's git identity.
+   `ids: claim <IDs> [skip ci]`, as `prd-toolkit <prd-toolkit@invalid>`, or under the repository's git identity
+   where `PRD_IDS_IDENTITY=repository` (4.6).
 4. Push to `refs/heads/prd-ids` without force.
 5. If the push is rejected as not a fast-forward, another session claimed first: fetch, recompute and retry,
    up to 5 times.
@@ -151,9 +154,10 @@ A usage error exits 2.
 ### 4.5 Seeding
 
 The first claim in a repository that has no ledger creates one. For each key, the seed is the highest ID found
-across the remote's `main` and every remote branch, fetched first and read with `git grep` over those refs. Numbers already
-used on branches in flight are therefore counted. The seed is a single commit with one line per key:
-`<highest ID> <date> seed -`.
+across the remote's `main` and every remote branch, fetched first by the refspec `refs/heads/*` given on the
+command line and read over those refs. Numbers already used on branches in flight are therefore counted. Local
+branches that were never pushed are not: push or land them before the first claim (section 7). The seed is a
+single commit with one line per key: `<highest ID> <date> seed`.
 
 ### 4.6 Hosts
 
@@ -166,9 +170,12 @@ API. Three host settings can get in the way, and the rollout covers each one:
   reported as such (4.4), never retried as a race.
 - **CI on every push.** Ledger commits carry `[skip ci]`, which GitHub Actions and GitLab CI both honour. The
   CI files `prd_hooks.py ci` generates also exclude `prd-ids`.
-- **Push rules.** Ledger commits use the session's own git identity, so they pass the identity and signing
-  rules the session's other commits pass. A commit-message pattern that rejects `ids: claim … [skip ci]` is a
-  known limit; the rollout notes say to allow it.
+- **Push rules.** Ledger commits use the neutral identity `prd-toolkit <prd-toolkit@invalid>` by default, so a
+  clone with the wrong git identity never puts an address on a branch that is never rewritten. A host rule that
+  accepts only a verified or known committer rejects that identity: the refusal then ends
+  `if the host requires a known committer, set PRD_IDS_IDENTITY=repository`, and with that setting the
+  commits use the repository's git identity. A rule that requires signed commits is a known limit, as is a
+  commit-message pattern that rejects `ids: claim … [skip ci]`; the rollout notes say to allow both.
 
 Cloud sessions push branches, which the GitHub proxy allows (it rejects tags and other refs, so the ledger is a
 branch and not a custom ref). A cloud session on any other host can claim if it can push a branch there at all.
@@ -183,7 +190,9 @@ In format 2 (section 6):
 - **An unclaimed ID is a finding.** When the ledger ref is present locally, an ID above its key's seed that
   has no claim line is reported, with the rule "claim IDs with `ids claim`". IDs at or below the seed predate
   the ledger and are never reported. This catches a number picked by
-  hand. When the ledger ref is not present, lint says nothing about it: lint never fetches.
+  hand. When the ledger ref is not present, lint says nothing about it: lint never fetches, so the finding is
+  a `warn`. The gate is in CI (5.5): the generated CI fetches `prd-ids` before its checks, and `check` reports
+  an unclaimed ID as an error.
 
 ## 5. The change number, and the version assigned at landing
 
@@ -257,8 +266,12 @@ This runs in the generated CI on every PR, with `<base>` the remote's `main`. It
 2. the rows after that prefix do not count up from `main`'s version by their levels
 3. a row is still unlanded (the finding says "run `land`")
 4. a file in the PRD folder, outside the frontmatter and §14, names a version above `main`'s
+5. on a format-2 PRD, an ID above its key's seed has no claim line on the ledger
 
-Finding 3 is the gate: a change cannot merge until it has landed.
+The generated CI fetches `refs/heads/prd-ids` by an explicit refspec before `check` runs. `check` fails closed:
+when that fetch fails, or a format-2 PRD has no ledger on the remote, it reports so and exits 1, never passing
+a range it could not check. Finding 3 is the gate: a change cannot merge until it has landed. Finding 5 makes
+the unclaimed-ID rule hold in CI, where lint alone stays silent.
 
 ### 5.6 Approval across landing and main merges
 
@@ -294,16 +307,40 @@ Run once per repository:
 
 ## 7. Rollout
 
+**The gate.** No repository sets `format: 2` on a real remote before the release that ships 36.0.0's line
+form. The first real claim is permanent, so no released version may write 35.0.0's line (branch and title), or
+the parser would have to read both forms for ever. All three changes ship in one release.
+
 Once per vendored repository, in this order:
 
-1. Refresh the vendored copy to the release.
-2. Exempt `prd-ids` from branch protection and push rules (4.6).
-3. Regenerate the CI files (`prd_hooks.py ci`), which now exclude `prd-ids` and run `check`.
-4. Run `migrate`, and merge its change through `land`.
-5. Make one claim from a second clone, or a cloud session, to show the ledger is shared.
+1. Push or land every local branch that holds a PRD edit. The seed reads remote branches only (4.5), so an
+   unpushed branch with an ID above the seed fails `check` once it is pushed.
+2. Refresh the vendored copy to the release.
+3. Exempt `prd-ids` from branch protection and push rules (4.6). Where the host accepts only a known
+   committer, set `PRD_IDS_IDENTITY=repository` for every session and CI job that claims.
+4. Propose the standing exception below to the repository's owner, and add it to that repository's
+   `CLAUDE.md` only once the owner approves it. Each repository's own push rules apply there.
+5. Regenerate the CI files (`prd_hooks.py ci`), which now exclude `prd-ids`, fetch it, and run `check`.
+6. Run `migrate`, and merge its change through `land`.
+7. Make one claim from a second clone and one from a real cloud session, and check that both lines reach the
+   remote's ledger, so the ledger is shown to be shared. A cloud session whose harness or proxy refuses the push
+   stops and asks the owner to claim from a local clone; it never uses a number it did not claim.
 
 The toolkit's own repository goes first. The list of the other repositories is kept in the owner's private
 notes, not here.
+
+**The standing exception** proposed in step 4, for the owner of each repository to approve (it takes effect
+only then), under Git workflow and outside the generated block:
+
+> **ID claims.** On a format-2 PRD, `prd change ids claim` (and `ids next` and `prd error new`, which call it)
+> pushes one commit to the `prd-ids` branch of the claim remote each time it gives an ID. That push is the
+> claim, and it needs no separate word from the owner. It carries only the ID, the date and the word `claim`.
+> No other push is covered, and nobody pushes to `prd-ids` by hand. A session whose harness blocks that push
+> stops and asks; it never uses a number it did not claim.
+
+**Landing is serial.** Two branches that land from the same base conflict in §14, so the second runs `land`
+again after the first merges, and its CI runs again. With many PRs waiting, each waits for the one before it.
+That cost buys versions that never collide; a merge queue, where the host has one, takes the reruns off people.
 
 **What stays.** The Check ranges paragraph in `CLAUDE.md` stays as a record of old ranges, but no new
 renumbering adds to it. The error-replay rule that follows a renumbered entry by its title (E-132, E-182) stays,
@@ -352,3 +389,5 @@ The un-adopted skills that name `ids next` or a branch's version change with it,
 - The plugin's own version (0.8.x). It is bumped only on release branches, one at a time.
 - Making the ledger work offline. A repository with a remote refuses a claim it cannot push (4.4).
 - Rewriting history to remove old renumberings.
+- Pull requests from forks. A fork cannot claim on the upstream's ledger, so `check` fails every fork PR
+  that adds an ID. This is a known limit, not a defect.

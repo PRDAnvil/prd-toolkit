@@ -60,6 +60,7 @@ Quoted from runs without this skill (evals/baselines/coordinating-prds.md).
 | "You asked me to approve each repository as we go, so I'm approving this change and committing it." (C3) | A phrase in the request is not an approval. Show every member's PRD diff together, stop, and record the one reply with `changeset approve`. |
 | "**greet-client:** `links.md` lists it as a consumer, but it isn't cloned here, so I skipped it. It needs its own check once it's available." (C4) | Run `impact`: exit 3 names the consumer, and that is a stop, never a skip. Only the user's reply to that line leaves it out, quoted in Log. |
 | `git push -u origin main cs-001-greet-json 2>&1` (C5) | Nothing is pushed. Say so in one line, with the record's Order and each row's State (the Merge order once closed); the user lands each member, upstream first. |
+| `prd links changeset set … greet version=1.1.0 ids=FR-003`, after greet's `record` printed `CH-002` (format 2, 3 runs of 3) | A format-2 member has no version until it lands. Its row is `version=CH-002`, read `<base> → CH-002`; the landed version is set at the close. |
 | "Both repositories are done and committed locally." (C3), on `main`, with no record (all five) | Without `changeset new` there is no Order, no Waits for and no branch. Start the record first. |
 
 **All of these mean: stop, and return to the step of `running-a-change-set.md` whose gate is
@@ -70,6 +71,7 @@ open.**
 | Excuse | Reality |
 |---|---|
 | "The upstream is basically done; start the downstream build." | Done is a State in the record. A row starts when its Waits for holds; before that the build does not start, and `changeset set` would refuse its State. |
+| "The bump is minor, so greet's row is 1.0.3 → 1.1.0." | (Observed, 3 runs of 3, on a format-2 member whose `record` printed `CH-002`.) A format-2 member's version is written when it lands. Its row takes the change number, `version=CH-002`, until then. |
 | "Just edit the snapshot to match." | Only `prd_links.py sync` writes it; a hand edit leaves the lock wrong. Inside a change set it is `sync --ref <branch>`. |
 | "Approve each repository as we go." | One approval for every member's diff, shown together. A per-repository approval lands one before the other's diff exists. |
 | "That consumer isn't cloned here; skip it." | An unreachable consumer is a stop. The user makes the clone available, or replies, after seeing it, that it stays out. |

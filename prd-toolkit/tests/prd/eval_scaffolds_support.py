@@ -1,8 +1,8 @@
 """Helpers for the eval-scaffolds cases (test-cases/eval-scaffolds.yaml).
 
 Everything here comes from the case file's conventions and testing.md Harness:
-- the Subprocess environment (the runner's, minus PYTHONIOENCODING, PYTHONPATH, PYTHONHOME, PRD_LINT_CI and
-  PRD_HELP_FILE), minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, plus GIT_CONFIG_GLOBAL=/dev/null
+- the Subprocess environment (the runner's, minus PYTHONIOENCODING, PYTHONPATH, PYTHONHOME, PRD_LINT_CI,
+  PRD_HELP_DIR and PRD_IDS_IDENTITY), minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, plus GIT_CONFIG_GLOBAL=/dev/null
   and GIT_CONFIG_NOSYSTEM=1, for every command of a case and every git command of its effects;
 - DEPLOY_REPO run with the test's own interpreter as `python -B DEPLOY_REPO <dst> <state>`;
 - "git in <dst>" is `git -C <dst> <arguments>`, which must exit 0, its stdout split by str.splitlines() with the
@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[3]  # prd-toolkit/tests/prd/<file> -> th
 DEPLOY_REPO = REPO / "prd-toolkit/evals/scaffolds/deploy_repo.py"
 REVIEW_EDITS_NOTHING_SCAFFOLD = REPO / "prd-toolkit/evals/review-edits-nothing/scaffold.sh"
 
-_HARNESS_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_HARNESS_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 _GIT_DROPPED = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 _GIT_ADDED = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
 

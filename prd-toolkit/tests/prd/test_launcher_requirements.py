@@ -9,9 +9,9 @@ from launcher_support import LC, LS0, SCRIPTS, log_lines, run_launcher, subproce
 
 def _expected_log(here: str, requirements: str, *args: str) -> list[str]:
     return [
-        "python", "find", "--system", ">=3.11", "--",
+        "python", "find", "--system", ">=3.11,<3.15", "--",
         "run", "--quiet", "--no-project", "--project", here,
-        "--python", ">=3.11",
+        "--python", ">=3.11,<3.15",
         "--with-requirements", f"{here}/{requirements}",
         "python", f"{here}/prd_dispatch.py", *args, "--",
     ]

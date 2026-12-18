@@ -128,26 +128,28 @@ def test_publish_summaries_several_problems(built):
     assert not (tmp / "page.html").exists()
 
 
-@steps(S0, WRITE("s.json", "null"))
+@steps(S0, WRITE("s.json", "null"))  # "write <tmp>/s.json as `null`": that text and nothing after it
 def test_publish_summaries_null(built):
     """@prd T-468.9"""
     tmp = built
-    r = _refused(tmp, "s.json")
+    r = run(tmp, "PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json")
     assert_exit(r, 1)
     assert_stdout(r, "")
-    assert_stderr(r, REFUSED_SHAPE)
-    assert not (tmp / "page.html").exists()
+    assert_stderr(r, "refused: summaries: must be an object with version and areas\n")
+    # effects: <tmp>/page.html does not exist
+    assert not (tmp / "page.html").exists(), "<tmp>/page.html exists"
 
 
-@steps(S0, WRITE("s.json", "{\"version\": \"1.0.0\"}"))
+@steps(S0, WRITE("s.json", '{"version": "1.0.0"}'))  # the case's `{\"version\": \"1.0.0\"}`, \" a plain "
 def test_publish_summaries_no_areas_key(built):
     """@prd T-468.10"""
     tmp = built
-    r = _refused(tmp, "s.json")
+    r = run(tmp, "PUBLISH render P --out <tmp>/page.html --summaries <tmp>/s.json")
     assert_exit(r, 1)
     assert_stdout(r, "")
-    assert_stderr(r, REFUSED_SHAPE)
-    assert not (tmp / "page.html").exists()
+    assert_stderr(r, "refused: summaries: must be an object with version and areas\n")
+    # effects: <tmp>/page.html does not exist
+    assert not (tmp / "page.html").exists(), "<tmp>/page.html exists"
 
 
 @steps(S0, WRITE("s.json", "{\"version\": \"1.0.0\", \"areas\": {\"api\": {\"text\": \"Reps look orders up. <b>x</b> "

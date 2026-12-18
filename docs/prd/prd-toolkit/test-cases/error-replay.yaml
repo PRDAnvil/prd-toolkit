@@ -4963,3 +4963,61 @@ T-353.4:
     effects: []
     errors: []
     leaks: none
+
+T-076.25:
+  ac: AC-076.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RFM, RT, RF, RL, RE]
+    resolution: "T-006.1 [integration], PRD CH-001, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "a format-2 PRD's fix with a T-id names a change number in place of a version (FR-518); the replay reads no version, so it proves the fix as T-076.1 does"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-078.27:
+  ac: AC-078.2
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RT, RF, RE]
+    resolution: "T-006.1 [integration], PRD CH-001, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "the scratch PRD is format 1, where a change number is no version, so the line is none of the six forms"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: resolution is not one of the six forms\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none

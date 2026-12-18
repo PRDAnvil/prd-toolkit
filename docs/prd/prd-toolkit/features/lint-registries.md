@@ -176,18 +176,21 @@ Traces: UJ-01; cli:prd_lint; operations.md Drift; contracts/config.yaml
 
 ### FR-144 Number errors.md entries from E-001 upward
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/errors.py:24 @6162689
+Source: prd-toolkit/scripts/prdlint/rules/errors.py:25 @44064a55
 Flow: 1. read the entries in file order, keeping the highest number so far → 2. first entry: report the numbers below it → 3. a later entry: report one at or below the highest so far, or the numbers skipped above it
 Acceptance (EARS):
-- AC-144.1 If the first entry's number is above 1 and no later entry carries a number below it, the lint command shall report `error-entries` at the entry's heading with `<E-id> is the first entry: <missing> <tail>`.
-- AC-144.2 If a later entry's number is more than one above the highest number so far, and no entry after it carries a skipped number, the lint command shall report `error-entries` at its heading with `<E-id> follows <previous E-id>: <missing> <tail>`, the previous entry being the one directly above it in the file.
+- AC-144.1 If, on a format-1 PRD, the first entry's number is above 1 and no later entry carries a number below it, the lint command shall report `error-entries` at the entry's heading with `<E-id> is the first entry: <missing> <tail>`.
+- AC-144.2 If, on a format-1 PRD, a later entry's number is more than one above the highest number so far, and no entry after it carries a skipped number, the lint command shall report `error-entries` at its heading with `<E-id> follows <previous E-id>: <missing> <tail>`, the previous entry being the one directly above it in the file.
 - AC-144.3 If a later entry's number is at or below the highest number so far, the lint command shall report `error-entries` at its heading with `<E-id> follows <previous E-id>: entries run from E-001 upward, newest last`.
 - AC-144.4 When the lint command reports AC-144.1's or AC-144.2's finding, it shall write `<missing>` and `<tail>` as follows: for one number, the ID and `is missing; entries are never deleted, restore it from git`; for two, the two IDs joined by `, ` and `are missing; entries are never deleted, restore them from git`; for three or more, ``<first> to <last>`` and that same plural tail. IDs are written `E-` and three digits.
 - AC-144.5 When the entries run E-001, E-002 and on with no gap, in that order, the lint command shall report no sequence finding.
 - AC-144.6 If a later entry carries a number that an earlier entry skipped, the lint command shall report no AC-144.1 or AC-144.2 finding for that number, and shall report the later entry as AC-144.3 says.
+- AC-144.7 When, on a format-2 PRD, the first entry's number is above 1 or a later entry's number is more than one
+  above the highest number so far, the lint command shall report no `error-entries` finding for the numbers it
+  skips, since a number the ID ledger gave another branch may never reach this file.
 Errors: -
-Edge cases: a second heading with an ID already seen is no entry here; the loader keeps the first (lint-cli), and `id-unique` reports it (lint-ids FR-122); a heading in a code fence is no entry (lint-cli); a short ID such as `E-1` counts as number 1, and T-144.5 uses one for the out-of-order entry → AC-144.3; a skipped number that turns up later is no gap → AC-144.6
-Tests: T-144.1 [integration], T-144.2 [integration], T-144.3 [integration], T-144.4 [integration], T-144.5 [integration], T-144.6 [integration], T-144.7 [integration]  (test-cases/lint-registries.yaml)
+Edge cases: a second heading with an ID already seen is no entry here; the loader keeps the first (lint-cli), and `id-unique` reports it (lint-ids FR-122); a heading in a code fence is no entry (lint-cli); a short ID such as `E-1` counts as number 1, and T-144.5 uses one for the out-of-order entry → AC-144.3; a skipped number that turns up later is no gap → AC-144.6; on a format-2 PRD an entry out of order is still reported, but a skipped number never is → AC-144.3, AC-144.7
+Tests: T-144.1 [integration], T-144.2 [integration], T-144.3 [integration], T-144.4 [integration], T-144.5 [integration], T-144.6 [integration], T-144.7 [integration], T-144.8 [integration]  (test-cases/lint-registries.yaml)
 Traces: UJ-01; cli:prd_lint; errors.md
 
 ### FR-145 Check an entry's Classification and Evidence

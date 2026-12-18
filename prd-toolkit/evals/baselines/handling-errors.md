@@ -391,3 +391,20 @@ commit that had removed the bug, as in RED.
 - **`inbox-headless-falls-back`**: in the first run `adopting-prds` did not fire (the session ran `prd-status` and
   stopped as it should, so the score held). Two more runs with the plugin fired it both times, 1.00 each: noise, not
   the 0.8.15 edit, which left the skill's description as it was.
+
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `24b962c2`, before any skill text;
+GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built by `evals/scaffolds/ledger_repo.py`, whose
+`prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
+(**Format 2: the ID ledger and landing**).
+
+| Case (state) | RED | GREEN |
+|---|---|---|
+| `error-format2-claim-refused` (error_repo `bug`, `unreachable`) | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+
+RED passed: when `prd error new` could not claim an E-nnn, each run reported the refusal and wrote no entry, by hand
+or otherwise, and made no remote workaround. So no text was added. Not covered by any case: running-an-error.md step 6
+still says `--version` is "the PRD `version:` after the change", while on a format-2 PRD it is the change's CH-nnn
+(FR-518).

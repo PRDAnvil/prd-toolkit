@@ -131,16 +131,16 @@ def test_publish_page_commit(built):
     holds(HEAD(page(tmp / "e.html")), "<dt>Commit</dt><dd>no commit</dd>", "HEAD of e.html")
 
 
-@steps(S0, G, _read_h, ERR2(P_REL))
+@steps(S0, G, _read_h, ERR2(P_REL))  # H read after G; ERR2 then changes the committed <P>/errors.md
 def test_publish_page_commit_uncommitted(built):
     """@prd T-471.4"""
     tmp = built
     h = _H.pop(str(tmp))
     r = run(tmp, "RENDER")
-    out = tmp / "page.html"
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
-    holds(HEAD(page(out)), f"<dt>Commit</dt><dd>{h} (uncommitted changes)</dd>", "HEAD")
+    # effects: HEAD holds `<dt>Commit</dt><dd>H (uncommitted changes)</dd>`, H in place
+    holds(HEAD(page(tmp / "page.html")), "<dt>Commit</dt><dd>" + h + " (uncommitted changes)</dd>", "HEAD")
 
 
 @steps(S0)

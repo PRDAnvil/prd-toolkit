@@ -4,8 +4,8 @@
 
 ### FR-020 Check the prd.md frontmatter
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/structure.py:132 @a35518b
-Flow: 1. read the frontmatter the loader parsed → 2. a `format` newer than the toolkit's ends the lint with that one finding
+Source: prd-toolkit/scripts/prdlint/rules/structure.py:133 @819c860d
+Flow: 1. read the frontmatter the loader parsed → 2. a `format` newer than the toolkit's (above 2) ends the lint with that one finding
       → 3. check `prd`, `version`, `status`, `owner`, `updated`, and `language` and `format` when present
       → 4. while `contracts/schema.sql` is a file, check `sql-dialect` against sqlglot
 Acceptance (EARS):
@@ -16,11 +16,11 @@ Acceptance (EARS):
 - AC-020.5 While `contracts/schema.sql` is a regular file in the PRD folder, the lint command shall report `frontmatter` with `missing key 'sql-dialect' (required because contracts/schema.sql exists)` when `sql-dialect` is absent or empty (at its frontmatter line, or at line 1 when the frontmatter has no `sql-dialect:` line), and with `'sql-dialect: <value>' is not a sqlglot dialect (<sqlglot's error text>)` at its line when sqlglot knows no such dialect.
 - AC-020.6 While `contracts/schema.sql` is not a regular file, the lint command shall not check `sql-dialect`.
 - AC-020.7 When the frontmatter has a `format` key whose value does not fully match `[1-9][0-9]*`, the lint command shall report `frontmatter` at its line with `'format: <value>' must be a whole number from 1`.
-- AC-020.8 When the frontmatter's `format` value is a whole number above 1, the format this toolkit reads, the lint command shall report `frontmatter` at the `format:` line with `'format: <n>' is newer than this toolkit, which reads format 1; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/`, report no finding of any other rule, and exit 1.
-- AC-020.9 Where the frontmatter has no `format` key, or its value is `1`, the lint command shall report no `format` finding and run every other rule as it does for a frontmatter without the key.
+- AC-020.8 When the frontmatter's `format` value is a whole number above 2, the newest format this toolkit reads, the lint command shall report `frontmatter` at the `format:` line with `'format: <n>' is newer than this toolkit, which reads formats 1 and 2; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/`, report no finding of any other rule, and exit 1.
+- AC-020.9 Where the frontmatter has no `format` key, or its value is `1` or `2`, the lint command shall report no `format` finding and run every other rule, as it does for a frontmatter without the key apart from what a format-2 PRD changes (AC-144.7, FR-513).
 Errors: -
 Edge cases: a prd.md with no frontmatter, or one with no closing `---`, has every key absent (the loader's frontmatter parser, lint-cli) → AC-020.1; a key's line is looked up only inside the frontmatter block, so a present key is reported at its own frontmatter line → AC-020.2, AC-020.3; a value keeps any quotes, so `status: "Approved"` is malformed → AC-020.3; `updated` is checked for its shape only (`2026-13-45` passes) → AC-020.3; a missing key whose name starts a later line of prd.md is still reported at line 1 (E-012) → AC-020.1; `format` records which version of the PRD grammar the folder was written to, and a folder written before the key existed has none, so a missing key is no finding and is read as format 1 → AC-020.9; `format: 0`, `format: 01` and `format: "1"` are malformed → AC-020.7; a newer format is the only finding even where other keys are malformed, because an older toolkit cannot tell a fault from grammar it does not know → AC-020.8; `--sample-tids`, `--list-rules`, `--list-packs` and `--interface` do not read the format → AC-020.8
-Tests: T-020.1 [integration], T-020.2 [integration], T-020.3 [integration], T-020.4 [integration], T-020.5 [integration], T-020.6 [integration], T-020.7 [integration], T-020.8 [integration], T-020.9 [integration], T-020.10 [integration], T-020.11 [integration], T-020.12 [integration], T-020.13 [integration], T-020.14 [integration], T-020.15 [integration], T-020.16 [integration], T-020.17 [integration]  (test-cases/lint-structure.yaml)
+Tests: T-020.1 [integration], T-020.2 [integration], T-020.3 [integration], T-020.4 [integration], T-020.5 [integration], T-020.6 [integration], T-020.7 [integration], T-020.8 [integration], T-020.9 [integration], T-020.10 [integration], T-020.11 [integration], T-020.12 [integration], T-020.13 [integration], T-020.14 [integration], T-020.15 [integration], T-020.16 [integration], T-020.17 [integration], T-020.18 [integration]  (test-cases/lint-structure.yaml)
 Traces: UJ-01; cli:prd_lint; `prdlint/markdown.py` frontmatter
 
 ### FR-021 Report a PRD language with no table

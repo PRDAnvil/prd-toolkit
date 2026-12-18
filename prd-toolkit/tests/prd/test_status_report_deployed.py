@@ -1,7 +1,9 @@
 """The Deployed part (FR-233; test-cases/status.yaml)."""
 from __future__ import annotations
 
-from status_support import part_lines, repo, status, steps  # noqa: F401
+import pytest
+
+from status_support import STEPS, _deployed_row, part_lines, repo, status, steps  # noqa: F401
 
 
 def _deployed(repo) -> list[str]:
@@ -81,3 +83,23 @@ def test_t233_10_other_prd_log_skipped(repo):
 def test_t233_11_none(repo):
     """@prd T-233.11"""
     assert _deployed(repo) == NONE
+
+
+CH004_ROW = "| staging | CH-004 | abc1234 | 2026-11-12 | 20261112T000000Z-staging |"
+
+
+@pytest.fixture
+def repo_ch004(tmp_path):
+    """T-233.12's setup: N0, SD0, then, after SD0, the Deployed row whose PRD version cell is `CH-004`.
+
+    Run in a fixture, so a step that cannot be done ends the test as an error, not a failure.
+    """
+    STEPS["N0"](tmp_path)
+    STEPS["SD0"](tmp_path)
+    _deployed_row(tmp_path, CH004_ROW)
+    return tmp_path
+
+
+def test_t233_12_change_number(repo_ch004):
+    """@prd T-233.12"""
+    assert _deployed(repo_ch004) == ["## Deployed", "", "staging: CH-004 at abc1234, 2026-11-12", ""]

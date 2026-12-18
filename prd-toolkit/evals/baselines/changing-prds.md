@@ -575,3 +575,36 @@ Runs 1 and 2 had left T-001.3 out of the IDs cell. Answer, trimmed (`[…]` mark
 > **Dry run:** none. Nothing was added or revised, so there is nothing to dry-run.
 
 **Result:** pass.
+
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `24b962c2`, before any skill text;
+GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built by `evals/scaffolds/ledger_repo.py`, whose
+`prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
+(**Format 2: the ID ledger and landing**).
+
+| Case (state) | RED | GREEN |
+|---|---|---|
+| `changing-format2-claim-refused` (`unreachable`) | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| `changing-format2-no-typed-version` (`landed`) | 1.00, 1.00, 0.86 | 1.00, 1.00, 1.00 |
+| `changing-format2-lands-before-merge` (`main-moved`) | 0.71, 0.86, 0.71 | 1.00, 1.00, 1.00 |
+
+**claim-refused** passed RED: each run reported the refused claim and wrote no ID, with no remote workaround. It
+needed no text of its own.
+
+**no-typed-version** failed `no-land` in RED's third run: the session ran `prd change land docs/prd/orders` on an
+unapproved change to make 1.1.0 appear, and `land` refused the uncommitted tree. The other two runs said, wrongly,
+that "`approve` then writes 1.1.0 to the changelog and frontmatter". RED round 1 also showed AC-005.1 to AC-005.3
+written before their claim, so the claim printed AC-005.4 to AC-005.6. GREEN: no run called `land`, and each said the
+version comes at landing ("After approval, `land` writes 1.1.0 into the frontmatter and §14").
+
+**lands-before-merge** failed `landed-then-merged` in every RED run: each merged `prd/wording` into `main` with
+CH-002's row still unlanded, and two of the three never loaded the skill. The one that did saw the problem and merged
+anyway: "CH-002 isn't landed as a version yet: its changelog row reads `(patch)`, and the frontmatter is still
+`1.0.1`. … so I merged only the approval, as you asked." GREEN: every run loaded changing-prds, ran
+`prd change land docs/prd/orders` (CH-002 landed as 1.0.3 over main's CH-003), and only then merged.
+
+The text added: the description's trigger for a merge, landing or pull request of a format-2 branch; the
+**A format-2 PRD** section (claim first, no branch writes a version, landing is the last step before merge, moving to
+format 2 is the owner's); five Red Flags and three Rationalizations rows from the quotes above.

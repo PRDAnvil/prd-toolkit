@@ -21,6 +21,7 @@ for _module, _package in (("yaml", "pyyaml"), ("sqlglot", "sqlglot"), ("openapi_
     deps.require(_module, _package)
 
 from prdlint import deploy, errorreopen, errorreplay, errors, interface, model, registry, trace  # noqa: E402
+from prdlint.markdown import frontmatter  # noqa: E402
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -117,7 +118,8 @@ def _run(args: argparse.Namespace, prd: model.Prd, today: date) -> list[str]:
         errors.resolve_ci_run(prd, args.eid, args.ci_run, args.version)
     else:
         if args.not_a_defect is None:  # AC-347.3: the usage errors before the T-id's test case is looked up (E-122)
-            errors.resolve_usage(t=args.t, version=args.version or "", commit=args.commit, run=args.run)
+            errors.resolve_usage(t=args.t, version=args.version or "", commit=args.commit, run=args.run,
+                                 fmt2=errors._format_2(prd))
         level = _level(prd, args.t) if args.t and not args.run and args.not_a_defect is None else None
         errors.resolve(prd, args.eid, t=args.t, level=level, version=args.version or "", commit=args.commit,
                        run=args.run, not_a_defect=args.not_a_defect)
@@ -210,39 +212,36 @@ def _red_run_usage(args: argparse.Namespace) -> str | None:
 CI_RUN_FLAGS = "--ci-run takes --version, and no --t, --commit, --run, --red-run, --level or --not-a-defect"
 
 
-def _ci_run_usage(args: argparse.Namespace) -> str | None:
-    """AC-081.7: the flags `resolve --ci-run` takes, then its address's form, then its version's."""
+def _ci_run_usage(args: argparse.Namespace, fmt2: bool = False) -> str | None:
+    """AC-081.7: the flags `resolve --ci-run` takes, then its address's form, then its version's (AC-518.2)."""
     if args.version is None or any(v is not None for v in (args.t, args.commit, args.run, args.red_run, args.level,
                                                            args.not_a_defect)):
         return CI_RUN_FLAGS
     if not errors.CI_URL.fullmatch(args.ci_run):
         return f"--ci-run must start with http:// or https:// and hold no white space; got '{args.ci_run}'"
-    if not errors.CI_VERSION.fullmatch(args.version):
-        return f"version must be X.Y.Z; got '{args.version}'"
-    return None
+    return errors.version_usage(args.version, fmt2, errors.CI_VERSION, f"'{args.version}'")
 
 
 TRACE_FLAGS = "--trace takes --commit and --version, and no --t, --run, --red-run, --level, --ci-run or --not-a-defect"
 
 
-def _trace_usage(args: argparse.Namespace) -> str | None:
-    """AC-322.2: the flags `resolve --trace` takes, then its commit's form, then its version's."""
+def _trace_usage(args: argparse.Namespace, fmt2: bool = False) -> str | None:
+    """AC-322.2: the flags `resolve --trace` takes, then its commit's form, then its version's (AC-518.2)."""
     if args.commit is None or args.version is None or any(
             v is not None for v in (args.t, args.run, args.red_run, args.level, args.ci_run, args.not_a_defect)):
         return TRACE_FLAGS
     if not errors._COMMIT.fullmatch(args.commit):
         return f"commit must be 7 to 40 lowercase hex digits; got '{args.commit}'"
-    if not errors.CI_VERSION.fullmatch(args.version):
-        return f"version must be X.Y.Z; got '{args.version}'"
-    return None
+    return errors.version_usage(args.version, fmt2, errors.CI_VERSION, f"'{args.version}'")
 
 
 TEST_CORRECTION_FLAGS = ("--test-correction takes --t, --commit and --version, and no --run, --red-run, --level, "
                          "--ci-run, --trace or --not-a-defect")
 
 
-def _test_correction_usage(args: argparse.Namespace) -> str | None:
-    """AC-508.2: the flags `resolve --test-correction` takes, then its T-id's form, its commit's, then its version's."""
+def _test_correction_usage(args: argparse.Namespace, fmt2: bool = False) -> str | None:
+    """AC-508.2: the flags `resolve --test-correction` takes, then its T-id's form, its commit's, then its version's
+    (AC-518.2)."""
     if args.t is None or args.commit is None or args.version is None or args.trace or any(
             v is not None for v in (args.run, args.red_run, args.level, args.ci_run, args.not_a_defect)):
         return TEST_CORRECTION_FLAGS
@@ -250,28 +249,37 @@ def _test_correction_usage(args: argparse.Namespace) -> str | None:
         return f"not a T-id: '{args.t}'"
     if not errors._COMMIT.fullmatch(args.commit):
         return f"commit must be 7 to 40 lowercase hex digits; got '{args.commit}'"
-    if not errors.CI_VERSION.fullmatch(args.version):
-        return f"version must be X.Y.Z; got '{args.version}'"
-    return None
+    return errors.version_usage(args.version, fmt2, errors.CI_VERSION, f"'{args.version}'")
 
 
-def _resolve_usage(args: argparse.Namespace) -> str | None:
+def _resolve_usage(args: argparse.Namespace, fmt2: bool = False) -> str | None:
     """A `resolve` usage error: AC-080.2's flag mix first, then, with --ci-run, AC-081.7, then, with --trace, AC-322.2,
-    then, with --test-correction, AC-508.2, else AC-080.3."""
+    then, with --test-correction, AC-508.2, else AC-080.3; `fmt2` a format-2 PRD, whose version may be a change number
+    (AC-518.2)."""
     usage = _red_run_usage(args)
     if usage == RED_RUN_FLAGS:
         return usage
     if args.ci_run is not None:
-        ci = _ci_run_usage(args)
+        ci = _ci_run_usage(args, fmt2)
         if ci or not (args.trace or args.test_correction):
             return ci
     if args.trace:
-        traced = _trace_usage(args)
+        traced = _trace_usage(args, fmt2)
         if traced or not args.test_correction:
             return traced
     if args.test_correction:
-        return _test_correction_usage(args)
+        return _test_correction_usage(args, fmt2)
     return usage
+
+
+def _format_2_dir(prd_dir: str) -> bool:
+    """AC-518.2: is the folder a format-2 PRD? Read from its prd.md before the PRD is loaded, since a usage error comes
+    first; a folder with no prd.md it can read is not."""
+    try:
+        text = (Path(prd_dir) / "prd.md").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return False
+    return frontmatter(text)[0].get("format") == "2"
 
 
 def _replay(argv: list[str]) -> int:
@@ -324,7 +332,7 @@ def main(argv: list[str], today: date | None = None) -> int:
     except SystemExit as e:
         return 0 if e.code in (0, None) else 2
     if args.cmd == "resolve":
-        usage = _resolve_usage(args)
+        usage = _resolve_usage(args, _format_2_dir(args.prd_dir))
         if usage:
             print(f"prd_error: {usage}", file=sys.stderr)
             return 2

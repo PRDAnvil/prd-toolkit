@@ -42,7 +42,7 @@ RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung run ends the test
 
 _DROPPED_ENV = (
     # testing.md, Harness: Subprocess environment
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     # testing.md, Setup steps: the tester-paths paragraph
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
     # test-cases/links.yaml, header
@@ -260,6 +260,11 @@ class WS:
                              f"{proc.stderr.decode('utf-8', 'replace')}")
         return proc.stdout.decode("utf-8").strip()
 
+    def git_proc(self, repo: Path, *args: str) -> subprocess.CompletedProcess:
+        """`git -C <repo> <args>` in the links environment, for an effect: its exit is the caller's to assert."""
+        return subprocess.run(["git", "-C", str(repo), *args], env=links_env(self.tmp), stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=RUN_TIMEOUT)
+
     def commit(self, repo: Path, message: str) -> None:
         """`commit <m> in X`: git -C X add -A, then git -C X commit -q -m <m>."""
         self.git(repo, "add", "-A")
@@ -421,6 +426,34 @@ class WS:
 
     def LP(self) -> None:
         self.set_line(self.dash / "links.md", 7, "| orders | `../up` |  |  | live in production |")
+
+    # -- steps in words shared by several cases (test-cases/links.yaml) --
+
+    def format2(self, prd: Path, repo: Path) -> None:
+        """Make the PRD at `prd` a format-2 PRD whose one section 14 row is CH-001, landed as 1.0.0, then
+        `commit format 2 in <repo>`: in prd.md the line `version: 1.0.0` becomes the two lines `version: 1.0.0`
+        and `format: 2`, the line `| Version | Date | Change | IDs |` becomes
+        `| Version | Change no. | Date | Change | IDs |`, the line after it becomes `|---|---|---|---|---|`, and in
+        the line that starts `| 1.0.0 | 2026-11-01 |` the cell `CH-001` is inserted after the first cell."""
+        path = prd / "prd.md"
+        self.replace_line(path, "version: 1.0.0", ["version: 1.0.0", "format: 2"])
+        lines = self.lines(path)
+        header = "| Version | Date | Change | IDs |"
+        if lines.count(header) != 1:
+            raise SetupError(f"{path}: {lines.count(header)} lines {header!r}, expected one")
+        i = lines.index(header)
+        if i + 1 >= len(lines):
+            raise SetupError(f"{path}: no line after {header!r}")
+        lines[i] = "| Version | Change no. | Date | Change | IDs |"
+        lines[i + 1] = "|---|---|---|---|---|"
+        start = "| 1.0.0 | 2026-11-01 |"
+        rows = [n for n, line in enumerate(lines) if line.startswith(start)]
+        if len(rows) != 1:
+            raise SetupError(f"{path}: {len(rows)} lines start {start!r}, expected one")
+        row = lines[rows[0]]
+        lines[rows[0]] = "| 1.0.0 | CH-001 |" + row[len("| 1.0.0 |"):]
+        self.write(path, lines)
+        self.commit(repo, "format 2")
 
 
 @pytest.fixture

@@ -22,15 +22,14 @@ Words used below.
 
 ### FR-343 Record a new entry
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errors.py:98 @51d1cd73
-  prd-toolkit/scripts/prd_error.py:89 @51d1cd73
+Source: prd-toolkit/scripts/prdlint/errors.py:98 @f9cd8dcc
+  prd-toolkit/scripts/prd_error.py:92 @b0283aee
 Flow: 1. read the flags → 2. check the Touches, the title, the source, the URL and the Evidence → 3. number the
       entry one above the highest → 4. write it after the ledger's text, in place of the template's placeholder
       line, or as a new file → 5. print its ID
 Acceptance (EARS):
 - AC-343.1 When `prd_error.py new <prd_dir> --title <title> --source <source>` is run, the error command shall
-  write a new entry whose ID is `E-` followed by the number one above the highest entry number in `errors.md` (1
-  when it holds no entry), written with at least three digits. The entry's lines, in this order, shall be:
+  write a new entry whose ID is the one AC-343.9 gives. The entry's lines, in this order, shall be:
   `### <E-id> <title>`, `Detected: <today>, <source>`, `Classification: unclassified`, `Touches: <items>` when
   `--touches` gives any (AC-343.3), `URL: <address>` when `--url` is given (AC-064.1), the Evidence lines when
   `--evidence-file` gives any (AC-343.4), `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`, where
@@ -69,16 +68,23 @@ Acceptance (EARS):
   opened or is not UTF-8), the error command shall make the usage error
   `prd_error: --evidence-file <file>: cannot be read`, `<file>` being the value given, before any other check
   of `new`.
+- AC-343.9 The error command shall give a new entry, on a format-1 PRD, the ID `E-` and the number one above the
+  highest entry number in `errors.md` (1 when it holds no entry), written with at least three digits; and, on a
+  format-2 PRD, the ID that `prd change ids claim <prd_dir> E` claims (FR-509), with no title or other note,
+  claimed only once every check of AC-343.7 has passed.
+- AC-343.10 If the claim of AC-343.9 refuses, the error command shall refuse with the claim's reason, write nothing
+  to `errors.md` and exit 1.
 Errors: -
-Edge cases: the new ID counts from the highest number, not from the number of entries, so a ledger that holds
-E-001 and E-003 gets E-004 → AC-343.1; a heading inside a code fence is no entry → AC-343.1; the source is
+Edge cases: on a format-1 PRD the new ID counts from the highest number, not from the number of entries, so a
+ledger that holds E-001 and E-003 gets E-004 → AC-343.9; on a format-2 PRD it comes from the ID ledger, so it may
+skip a number another branch claimed, and the entry's title stays in errors.md, out of the ID ledger → AC-343.9; a refused claim leaves errors.md as it was → AC-343.10; a heading inside a code fence is no entry → AC-343.1; the source is
 never checked for a code fence, because it never starts a line → AC-343.6; empty lines at the Evidence file's
 start are dropped, so `new` counts the lines the error-entries rule counts (E-123) → AC-343.4; an Evidence file
 that cannot be read is a usage error, not an internal error (E-124) → AC-343.8; one placeholder line is the only
 case supported, and a ledger that holds the template's placeholder line more than once is outside what `new`
 promises → AC-343.2; the write passes the lint guard → FR-348
-Tests: T-343.1 [integration], T-343.2 [integration], T-343.3 [integration], T-343.4 [integration], T-343.5 [integration], T-343.6 [integration], T-343.7 [integration], T-343.8 [integration], T-343.9 [integration], T-343.10 [integration], T-343.11 [integration], T-343.12 [integration], T-343.13 [integration], T-343.14 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-064; FR-301; FR-348; E-123; E-124
+Tests: T-343.1 [integration], T-343.2 [integration], T-343.3 [integration], T-343.4 [integration], T-343.5 [integration], T-343.6 [integration], T-343.7 [integration], T-343.8 [integration], T-343.9 [integration], T-343.10 [integration], T-343.11 [integration], T-343.12 [integration], T-343.13 [integration], T-343.14 [integration], T-343.15 [integration], T-343.16 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-064; FR-301; FR-348; FR-509; E-123; E-124
 
 ### FR-344 List the entries
 Status: live (since 20.1.0)
@@ -369,3 +375,38 @@ Edge cases: the `replay` subcommand's own exits are FR-078's; a missing Python p
 FR-010 names it for prd_lint.py → AC-352.2
 Tests: T-352.1 [integration], T-352.2 [integration], T-352.3 [integration]  (test-cases/errors.yaml)
 Traces: cli:prd_error; FR-009; FR-010
+
+### FR-518 A resolution names its change number on a format-2 PRD
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errors.py:23 @23663844
+Flow: 1. `resolve` takes `--version CH-nnn` on a format-2 PRD → 2. it writes the form's line with
+      `PRD CH-nnn` → 3. `check` finds the change number in §14 at the range's head
+Acceptance (EARS):
+- AC-518.1 Where the PRD is format 2, when `resolve` is given a `--version` value that is `CH-` and three or more
+  digits, with the other flags of a fix with a T-id or a run with a T-id (AC-081.4), a run with no `--t`
+  (AC-347.1), a CI run (AC-081.6), a trace fix (AC-322.1) or a test correction (AC-508.1), the error command
+  shall write that form's line with `PRD <CH-nnn>` in place of `PRD <X.Y.Z>`, `<CH-nnn>` being the value as
+  given, and shall otherwise do what that AC says.
+- AC-518.2 Where the PRD is format 2, the error command shall print the usage line
+  `prd_error: version must be X.Y.Z or CH-nnn; got '<value>'` in place of the line
+  `prd_error: version must be X.Y.Z; got '<value>'` of AC-347.3, AC-081.7, AC-322.2 and AC-508.2, and shall
+  make it when `--version` is absent (`<value>` empty) or is neither three whole numbers joined by `.` nor `CH-`
+  and three or more digits.
+- AC-518.3 When `prd_error.py check <prd_dir> <base>..<head>` reads a Resolution line added in its range whose
+  PRD version is `CH-` and three or more digits, in any of the forms AC-518.1 names, the check command shall
+  read it as that form, and shall print, in place of the version line of AC-351.3, AC-351.4, AC-081.9,
+  AC-322.11 and AC-508.13, the line `errors.md: <E-id>: PRD <CH-nnn> has no changelog row` when no body row of
+  the section 14 table at `<head>` has `<CH-nnn>` in its Change no. cell, and no line that it is above the PRD
+  version; it shall print that form's other lines as its AC gives them.
+- AC-518.4 The help catalogue the toolkit ships shall say, in the `rules` of its entry `kind.E`, that on a
+  format-2 PRD the PRD version of a form of resolution may be the change number `CH-nnn` of the change that
+  carried the fix.
+Errors: -
+Edge cases: a fix that carries no PRD change names the version it was built under, as on a format-1 PRD, so
+`--version` still takes `X.Y.Z` on a format-2 PRD → AC-518.1; on a format-1 PRD `--version CH-001` gets the
+usage line those ACs give, unchanged → AC-518.2; a section 14 table with no Change no. column, a format-1 one,
+has no row with a change number, so a `PRD CH-nnn` line read against it has no changelog row → AC-518.3; the
+change number of an unlanded row and of a landed one both count, since landing keeps the row's Change no. cell
+→ AC-518.3; the replay reads no PRD version, so a change number changes no run it makes → AC-518.3
+Tests: T-518.1 [integration], T-518.2 [integration], T-518.3 [integration], T-518.4 [integration], T-518.5 [integration], T-518.6 [integration], T-518.7 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; cli:prd_help; FR-081; FR-322; FR-347; FR-351; FR-508; FR-514

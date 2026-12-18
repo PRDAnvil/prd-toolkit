@@ -201,10 +201,8 @@ def test_resume_refuses_an_entry_of_a_longer_run_id(scratch):
     """@prd T-412.3"""
     st = scratch
     r = st.run("python DEPLOY resume ORD --run <RUN>")
-    # symptom: resume exits 3 and prints `resume: <RUN>`, letting the entry through
-    if r.exit == 3 and f"resume: {st.RUN}" in r.stdout_lines:
-        raise KnownFailure("E-137: resume exits 3 and prints `resume: <RUN>`, letting the entry through")
     assert r.exit == 1
+    # DE2(3, unclassified) is not committed: the entry is a change to the tracked tree
     assert r.stdout_lines == ["refused: the tracked tree has changes", f"prd-deploy: refused step=3 run={st.RUN}"]
 
 

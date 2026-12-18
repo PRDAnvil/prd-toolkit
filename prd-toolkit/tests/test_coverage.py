@@ -8,11 +8,11 @@ SPEC_RULES = {"frontmatter","sections","id-format","id-unique","id-removed-reuse
   "links-format","upstream-refs","snapshot-cited","change-sets","language-table","pack-resolves","judged-case","platform-word",
   "practices",
   "brief-front-matter","brief-sections","brief-claim-unmarked","brief-id-unknown","brief-figure","brief-question",
-  "brief-pack-block"}
+  "brief-pack-block","id-claimed"}
 
 # rules specified in docs/prd/prd-toolkit before their code: the area's test cases hold their failing cases
 PRD_SPECIFIED_RULES = {"practices", "brief-front-matter", "brief-sections", "brief-claim-unmarked", "brief-id-unknown",
-                       "brief-figure", "brief-question", "brief-pack-block"}
+                       "brief-figure", "brief-question", "brief-pack-block", "id-claimed"}
 
 
 def test_rule_set_matches_spec():

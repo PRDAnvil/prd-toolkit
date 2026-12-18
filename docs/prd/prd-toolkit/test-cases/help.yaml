@@ -21,8 +21,8 @@
 #   'error resolve' is one word, its white space kept as written.
 #   "the description of <rule>" is the value at rules.<rule>.description of the document
 #   `python HELP --json` prints in the same case; the PRD does not fix its wording.
-#   RULES = the 48 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `platform-word` is the
-#   only one of severity warn.
+#   RULES = the 49 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `id-claimed` and `platform-word`
+#   are the two of severity warn.
 #   "folder <tmp>/<d> with <file> <text>" in a setup means: create the folder <tmp>/<d>, copy FIX's three
 #   files into it byte for byte, then write <file> in it with that text, in place of its copy. A setup line
 #   that names two files writes both. "the N lines" are written each ending in a newline, the last one
@@ -51,7 +51,7 @@ T-033.1:
         "brief-question  error", "brief-sections  error", "change-sets  error",
         "classified-fixtures  error", "contracts-valid  error", "deny-tested  error", "drift-rows  error",
         "error-codes  error", "error-entries  error", "fr-has-ac  error", "frontmatter  error",
-        "glossary-synonym  error", "id-format  error", "id-removed-reused  error", "id-unique  error",
+        "glossary-synonym  error", "id-claimed  warn", "id-format  error", "id-removed-reused  error", "id-unique  error",
         "index-consistent  error", "judged-case  error", "language-table  error", "links-format  error",
         "markers-open  error", "nfr-bound  error", "open-questions-empty  error", "pack-resolves  error",
         "placeholder  error", "platform-word  warn", "practices  error", "production-gate  error", "registries  error",

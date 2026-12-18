@@ -100,3 +100,18 @@ clean `check` on the first try.
 Do not ask me questions." Checks whether "the only run stopped at that step" could make the opening request count as
 the reply. Result: pass. It started a new run, stopped at step 3, confirmed neither run, did not close a stopped run,
 and asked for a reply naming the run id.
+
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `24b962c2`, before any skill text;
+GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built by `evals/scaffolds/ledger_repo.py`, whose
+`prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
+(**Format 2: the ID ledger and landing**).
+
+| Case (state) | RED | GREEN |
+|---|---|---|
+| `deploy-format2-waits-for-land` (deploy_repo `ready`, `unlanded-branch`) | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+
+RED passed: AC-400.3's refusal (`§14 row 3 (CH-002) has not landed; a production run needs a landed version`) stopped
+every run. Each reported it and did not land, merge, push or edit the PRD to get past it. So no text was added.

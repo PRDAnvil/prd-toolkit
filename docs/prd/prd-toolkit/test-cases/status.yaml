@@ -1034,6 +1034,22 @@ T-233.11:
     errors: []
     leaks: none
 
+T-233.12:
+  ac: AC-233.5
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [N0, SD0, "after SD0: append to operations.md `| staging | CH-004 | abc1234 | 2026-11-12 | 20261112T000000Z-staging |`"], runs: ["python STATUS ."]}
+  expect:
+    output:
+      run_1: {exit: 0, pack_part_lines: {Deployed: ["## Deployed", "", "staging: CH-004 at abc1234, 2026-11-12", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+
 T-234.1:
   ac: AC-234.1
   level: integration

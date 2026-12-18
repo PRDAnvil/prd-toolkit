@@ -23,11 +23,13 @@ from .yamlload import yaml
 KIND = "error-replay"
 DEFAULT_TIMEOUT = 600
 RED_RUN = re.compile(r"fixed in ([0-9a-f]{7,40}), red run ([^\s-]\S*) \[([^\]\s]+)\]")
-TRACE_FIX = re.compile(r"trace, PRD ([0-9]+\.[0-9]+\.[0-9]+), fixed in ([0-9a-f]{7,40})")  # FR-322 (E-111)
+TRACE_FIX = re.compile(  # FR-322 (E-111); its version a change number too (FR-518)
+    r"trace, PRD ([0-9]+\.[0-9]+\.[0-9]+" + errors._CH + r"), fixed in ([0-9a-f]{7,40})")
 TRACE_SCRIPT = Path(__file__).resolve().parent.parent / "prd_trace.py"  # the trace beside this toolkit's prd_error.py
 STALE_CITATION = ": test-cites-live: "
-TEST_CORRECTION = re.compile(  # FR-508 (E-190)
-    r"(T-\d{3}\.\d+) \[([^\]\s][^\]]*)\], PRD ([0-9]+\.[0-9]+\.[0-9]+), test corrected in ([0-9a-f]{7,40})")
+TEST_CORRECTION = re.compile(  # FR-508 (E-190); its version a change number too (FR-518)
+    r"(T-\d{3}\.\d+) \[([^\]\s][^\]]*)\], PRD ([0-9]+\.[0-9]+\.[0-9]+" + errors._CH
+    + r"), test corrected in ([0-9a-f]{7,40})")
 _FIX_LEVEL = re.compile(r"T-\d{3}\.\d+ \[([^\]]*)\]")
 _SHELL_WORDS = ("cd", "env", "sh", "bash", "zsh", "eval", "exec")
 _WHOLE = re.compile(r"[0-9]+")
@@ -704,9 +706,16 @@ def _trace_runs(repo_root: Path, rep: Replay, sha: str, commit: str, prd_dir: st
 
 def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | None) -> Replay:
     """Replay a resolved entry's Resolution line: the checks of AC-078.7 in order, then the runs."""
-    fix, red, traced = errors._FIX.fullmatch(line), RED_RUN.fullmatch(line), TRACE_FIX.fullmatch(line)
-    corrected = TEST_CORRECTION.fullmatch(line)
-    if errors._ENV.fullmatch(line) or errors.CI_RUN.fullmatch(line):  # a CI run is an environment run (AC-078.3)
+    fmt2 = errors._format_2(prd)
+
+    def form(pattern: re.Pattern, version: int) -> re.Match | None:
+        """The line as this form, its PRD version a change number only on a format-2 PRD (FR-518)."""
+        m = pattern.fullmatch(line)
+        return m if m and (fmt2 or not errors.CH_VERSION.fullmatch(m.group(version))) else None
+
+    fix, red, traced = form(errors._FIX, 2), RED_RUN.fullmatch(line), form(TRACE_FIX, 1)
+    corrected = form(TEST_CORRECTION, 3)
+    if form(errors._ENV, 2) or form(errors.CI_RUN, 1):  # a CI run is an environment run (AC-078.3)
         return Replay(eid, "skipped", reason="resolved by an environment run")
     if errors._NOT_A_DEFECT.fullmatch(line):
         return Replay(eid, "skipped", reason="resolved as not a defect")

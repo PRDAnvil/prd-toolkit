@@ -4,7 +4,7 @@ Everything here comes from docs/prd/prd-toolkit/testing.md and the header of
 docs/prd/prd-toolkit/test-cases/errors.yaml: the scratch repository the steps build in the test's tmp_path
 (resolved), the Subprocess environment minus the git variables and PRD_PLUGINS_FILE, plus
 GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1 set in the test's own process, the way a run's text becomes
-an argument list, the steps X0 to XN, an entry's lines, and the way a case's `symptom:` is read.
+an argument list, the steps X0 to XR, an entry's lines, and the way a case's `symptom:` is read.
 
 A step that cannot be applied (a command that exits other than 0, a line it changes that is not there) raises
 SetupError inside the `scratch` fixture, so the test ends as an error, not a failure. A run that shows its case's
@@ -28,6 +28,7 @@ import status_next_support as sn
 
 REPO = Path(__file__).resolve().parents[3]  # tests/prd/<file> -> tests -> prd-toolkit -> the repository root
 ERROR = REPO / "prd-toolkit" / "scripts" / "prd_error.py"
+HELP = REPO / "prd-toolkit" / "scripts" / "prd_help.py"
 FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures" / "status-next"
 ORDERS_REL = Path("docs") / "prd" / "orders"
 
@@ -36,7 +37,7 @@ AT_PRD = "@" + "prd"
 
 # testing.md, Subprocess environment, and the errors cases paragraph: the variables a run never inherits.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung script ends the test
@@ -375,10 +376,84 @@ def XN(tmp: Path) -> None:
     commit_in(tmp, "docs(prd): record the new entry")
 
 
+def git_result(tmp: Path, *args: str, stdin: bytes = b"") -> tuple[int, str]:
+    """A test's own git command, or one of a step that feeds it stdin: (exit code, stdout as text)."""
+    proc = subprocess.run(["git", *args], cwd=tmp, env=subprocess_env(), capture_output=True, input=stdin,
+                          timeout=RUN_TIMEOUT)
+    return proc.returncode, proc.stdout.decode("utf-8")
+
+
+def _git_in(tmp: Path, stdin: bytes, *args: str) -> str:
+    code, out = git_result(tmp, *args, stdin=stdin)
+    if code != 0:
+        raise SetupError(f"git {' '.join(args)} exited {code}")
+    return out.strip()
+
+
+def XF(tmp: Path) -> None:
+    """prd.md: the line `version: 1.0.0` becomes `version: 1.0.0` and `format: 2`; commit `base`; a new branch."""
+    insert_after("prd.md", "version: 1.0.0", "format: 2")(tmp)
+    commit_in(tmp, "base")
+    git(tmp, "switch", "-q", "-c", "fix/one")
+
+
+# <XI>: what `git rev-parse prd-ids` prints after step XI, by the scratch repository's root.
+XI_COMMITS: dict[Path, str] = {}
+
+
+def XI(tmp: Path) -> None:
+    """The local branch prd-ids points at a parentless commit `seed` whose tree holds only `orders.ids`.
+
+    Made with git hash-object -w, git mktree and git commit-tree, and pointed at by git update-ref: no file of
+    <tmp> is written, and neither the index nor HEAD changes.
+    """
+    blob = _git_in(tmp, b"E-004 2026-12-01 seed\n", "hash-object", "-w", "--stdin")
+    tree = _git_in(tmp, f"100644 blob {blob}\torders.ids\n".encode("utf-8"), "mktree")
+    commit_sha = _git_in(tmp, b"", "commit-tree", tree, "-m", "seed")
+    git(tmp, "update-ref", "refs/heads/prd-ids", commit_sha)
+    XI_COMMITS[tmp] = rev(tmp, "prd-ids")
+
+
+def XR(tmp: Path) -> None:
+    """`git remote add origin <tmp>/missing.git`, a folder that does not exist."""
+    if (tmp / "missing.git").exists():
+        raise SetupError(f"{tmp / 'missing.git'} exists")
+    git(tmp, "remote", "add", "origin", str(tmp / "missing.git"))
+
+
+XC_HEADER = "| Version | Date | Change | IDs |"
+XC_ROW_START = "| 1.0.0 | 2026-11-01 |"
+XC_CH001_ROW = "| (minor) | CH-001 | 2026-11-02 | Cancel an order | FR-003 |"
+
+
+def XC(tmp: Path) -> None:
+    """prd.md becomes format 2, its section 14 table gains a Change no. column and the row of CH-001.
+
+    `version: 1.0.0` gains the line `format: 2` after it; the header line gains `Change no.` second and the line
+    after it becomes `|---|---|---|---|---|`; the row that starts `| 1.0.0 | 2026-11-01 |` gains the cell `-`
+    second; and the CH-001 row is inserted after that row. No commit.
+    """
+    insert_after("prd.md", "version: 1.0.0", "format: 2")(tmp)
+    path = orders(tmp) / "prd.md"
+    lines = _lines_of(path)
+    heads = [i for i, line in enumerate(lines) if line == XC_HEADER]
+    if len(heads) != 1 or heads[0] + 1 >= len(lines):
+        raise SetupError(f"{path}: expected one line {XC_HEADER!r} with a line after it, found {len(heads)}")
+    lines[heads[0]] = "| Version | Change no. | Date | Change | IDs |"
+    lines[heads[0] + 1] = "|---|---|---|---|---|"
+    rows = [i for i, line in enumerate(lines) if line.startswith(XC_ROW_START)]
+    if len(rows) != 1:
+        raise SetupError(f"{path}: expected one line starting {XC_ROW_START!r}, found {len(rows)}")
+    row = rows[0]
+    lines[row] = "| 1.0.0 | - | 2026-11-01 |" + lines[row][len(XC_ROW_START):]
+    lines.insert(row + 1, XC_CH001_ROW)
+    _save(path, lines)
+
+
 STEPS = {
     "N0": sn.N0, "NE1": sn.NE1, "NE2": sn.NE2, "NT2": sn.NT2, "NR1": sn.NR1, "NR3": sn.NR3,
     "X0": X0, "XM": XM, "XT": XT, "XQ": XQ, "XL": XL, "XU": XU, "XVA": XVA, "XVB": XVB, "XVC": XVC,
-    "XK": XK, "XW": XW, "XN": XN,
+    "XK": XK, "XW": XW, "XN": XN, "XF": XF, "XI": XI, "XR": XR, "XC": XC,
 }
 
 

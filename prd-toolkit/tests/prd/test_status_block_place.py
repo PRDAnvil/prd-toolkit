@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 
 from status_support import (  # noqa: F401 (H and repo are fixtures)
-    CLAUDE_BASE, H, README_BASE, KnownFailure, absent, block, parent_p, repo, rtmp, snapshot, steps, write_files,
+    CLAUDE_BASE, H, README_BASE, absent, block, parent_p, repo, rtmp, snapshot, steps, write_files,
 )
 
 RUN = "python BLOCK docs/prd/orders"
@@ -174,7 +174,5 @@ def test_t239_3_mode_from_umask(repo):
         r = block(repo, RUN)
     finally:
         os.umask(old)
-    if claude.exists() and claude.stat().st_mode & 0o7777 == 0o600:
-        raise KnownFailure("the created CLAUDE.md has mode 0o600")
     assert r.exit == 0, r.stderr
     assert claude.stat().st_mode & 0o7777 == 0o644

@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 1
-version: 34.0.0
+version: 40.0.1
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-12
+updated: 2026-12-18
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -71,6 +71,8 @@ Out of scope: the target projects' own code.
 | rule | a named lint or trace check that produces findings | none |
 | Boundary | the paths where the commit rule applies: the globs of the `adopted` rows | none |
 | vendored copy | the scripts copied into a target repository's `.prd-toolkit/` by `prd_hooks.py install` | none |
+| format-2 PRD | a PRD folder whose `prd.md` frontmatter holds `format: 2`; a folder with no `format` key or `format: 1` is a format-1 PRD | none |
+| ID ledger | the file `<PRD folder name>.ids` on the git branch `prd-ids`: one line per ID claimed for a format-2 PRD, which every new ID of that PRD comes from | ID counter |
 
 ## 4. Architecture
 
@@ -379,7 +381,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-230 | The Upstreams and Consumers parts | live | features/status.md | 9.9.0 |
 | FR-231 | The Change sets part | live | features/status.md | 9.9.0 |
 | FR-232 | The CI part | live | features/status.md | 9.9.0 |
-| FR-233 | The Deployed part | live | features/status.md | 9.9.0 |
+| FR-233 | The Deployed part | verified | features/status.md |  |
 | FR-234 | The Matrix part | live | features/status.md | 9.9.0 |
 | FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
@@ -401,8 +403,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-252 | Check a reopen | verified | features/error-reopen.md |  |
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
-| FR-255 | The change command's exit codes and usage errors | live | features/change.md | 10.2.0 |
-| FR-256 | The next free requirement, AC and T-id | live | features/change.md | 10.2.0 |
+| FR-255 | The change command's exit codes and usage errors | verified | features/change.md |  |
+| FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
 | FR-257 | The digest of a PRD folder | live | features/change.md | 10.2.0 |
 | FR-258 | The proposed version bump and its output | live | features/change.md | 10.2.0 |
 | FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
@@ -531,8 +533,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.3.0 |
 | FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.3.0 |
 | FR-399 | Refuse a run whose links drift | verified | features/deploy.md |  |
-| FR-400 | Refuse a production run that cannot go live | live | features/deploy.md | 20.3.0 |
-| FR-401 | Start a run and its log | live | features/deploy.md | 20.3.0 |
+| FR-400 | Refuse a production run that cannot go live | verified | features/deploy.md |  |
+| FR-401 | Start a run and its log | verified | features/deploy.md |  |
 | FR-402 | Run an agent step's Run and Check | verified | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
 | FR-404 | Time out a command and kill its processes | verified | features/deploy.md |  |
@@ -542,7 +544,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-408 | Confirm the human steps right after the stopped one | live | features/deploy.md | 20.3.0 |
 | FR-409 | Refuse a confirm it cannot record | live | features/deploy.md | 20.3.0 |
 | FR-410 | Resume a run after its confirmed human step | live | features/deploy.md | 20.3.0 |
-| FR-411 | Refuse to continue a run once the repository moved | live | features/deploy.md | 20.3.0 |
+| FR-411 | Refuse to continue a run once the repository moved | verified | features/deploy.md |  |
 | FR-412 | Let a run's own errors.md entries through | verified | features/deploy.md |  |
 | FR-413 | Refuse to resume a run that cannot continue | live | features/deploy.md | 20.3.0 |
 | FR-414 | Run a failed step's Rollback once | live | features/deploy.md | 20.3.0 |
@@ -551,7 +553,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-417 | Refuse a run id or log it cannot use | live | features/deploy.md | 20.3.0 |
 | FR-418 | Allow one deploy command at a time | live | features/deploy.md | 20.3.0 |
 | FR-419 | Note a close that belongs on another branch | live | features/deploy.md | 20.3.0 |
-| FR-420 | Record a deploy done by hand | live | features/deploy.md | 20.3.0 |
+| FR-420 | Record a deploy done by hand | verified | features/deploy.md |  |
 | FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.3.0 |
 | FR-422 | Check a close commit's range | live | features/deploy.md | 20.3.0 |
 | FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.3.0 |
@@ -560,7 +562,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.3.0 |
 | FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.3.0 |
 | FR-428 | Run each Drift row and print its findings | live | features/deploy.md | 20.3.0 |
-| FR-429 | Compare an environment's version with its Deployed row | live | features/deploy.md | 20.3.0 |
+| FR-429 | Compare an environment's version with its Deployed row | verified | features/deploy.md |  |
 | FR-430 | Compare an environment's settings with contracts/config.yaml | live | features/deploy.md | 20.3.0 |
 | FR-431 | Report a Drift row it cannot check as a tool error | verified | features/deploy.md |  |
 | FR-353 | Name the argument a One test command takes | verified | features/error-replay.md |  |
@@ -583,10 +585,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-447 | Exit a check by drift, then by reach | live | features/links.md | 20.5.0 |
 | FR-448 | Let an open change set's drift through in CI | live | features/links.md | 20.5.0 |
 | FR-449 | List the consumers a working-tree change reaches | live | features/links.md | 20.5.0 |
-| FR-450 | Number and write a change-set record | live | features/links.md | 20.5.0 |
+| FR-450 | Number and write a change-set record | verified | features/links.md |  |
 | FR-451 | Refuse a change set that cannot be written | live | features/links.md | 20.5.0 |
 | FR-452 | Load a record before changing it, and write it whole | verified | features/links.md |  |
-| FR-453 | Set a row's Branch, Version or IDs | live | features/links.md | 20.5.0 |
+| FR-453 | Set a row's Branch, Version or IDs | verified | features/links.md |  |
 | FR-454 | Move a row's State | live | features/links.md | 20.5.0 |
 | FR-455 | Approve a change set | live | features/links.md | 20.5.0 |
 | FR-456 | Stop, log and abandon a change set | live | features/links.md | 20.5.0 |
@@ -635,6 +637,17 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
+| FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
+| FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
+| FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
+| FR-515 | Land a change: merge main and write its version | verified | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
+| FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
+| FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 
 ## 12. Assumptions index
 
@@ -751,3 +764,18 @@ None.
 | 32.0.0 | 2026-12-12 | test case corrected for E-189 and spec gap E-190 (judge, error-replay), re-recorded on main 31.0.0 (they were 30.0.1 and 31.0.0 as E-185 and E-186, which main took): T-378.5 gives the grader a 30 s sleep and requires the command to end before it, so a slow start on a loaded machine no longer fails it; a sixth Resolution form, the test correction (T-id [level], PRD X.Y.Z, test corrected in sha), closes an invalid requirement entry whose fix is a test case corrected to match its own unchanged AC; prd error resolve --test-correction --t T-id --version X.Y.Z --commit sha writes it only when the commit changes only paths under a test root and each test citing the T-id passes on sha, with no run on sha^, prd error replay makes the same runs, and prd error check reads it with no run; the no-form finding now says six forms; dry run T-378.5, T-078.3, T-081.6, T-508.1 to T-508.23, 0 open questions, 1 dismissed by quote | UJ-07, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-378, FR-508, AC-078.2, AC-078.7, AC-081.2, AC-347.3, AC-508.1, AC-508.2, AC-508.3, AC-508.4, AC-508.5, AC-508.6, AC-508.7, AC-508.8, AC-508.9, AC-508.10, AC-508.11, AC-508.12, AC-508.13, AC-508.14, T-078.3, T-081.6, T-378.5, T-508.1, T-508.2, T-508.3, T-508.4, T-508.5, T-508.6, T-508.7, T-508.8, T-508.9, T-508.10, T-508.11, T-508.12, T-508.13, T-508.14, T-508.15, T-508.16, T-508.17, T-508.18, T-508.19, T-508.20, T-508.21, T-508.22, T-508.23 |
 | 33.0.0 | 2026-12-12 | invalid requirement E-185, E-186 and E-187 (error-replay), re-recorded on main 32.0.0 (it was 32.0.0, which main took): the proof commit move passes over commits that change only the PRD folder and not the T-id own test case, so a later test-only rewrite is replayed; a test-root file that cites only other T-ids and that the tree under test lacks is left out of it, so a test of a later round code does not stop a harness that builds every test file; and when a commit before the fix tags the T-id known-failing, its tagged tests run on the commit before the fix and must pass, so a build failure there is never the red test; dry run T-076.15, T-076.19, T-076.20, T-076.21, 0 open questions, 0 dismissed by quote | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, AC-076.1, AC-076.2, AC-076.6, AC-078.8, AC-078.11, T-076.15, T-076.19, T-076.20, T-076.21 |
 | 34.0.0 | 2026-12-12 | spec gap E-192 and invalid requirement E-191 (error-replay): a regression T-id renumbered after its fix keeps its earlier T-id, the one its test was tagged known-failing on the entry under before the fix, when the fix commit holds no test case of the new T-id, so the replay finds the proof commit, the cited files and the marked commit under the earlier T-id, on the proof path before the first commit whose test cases hold the new T-id, and prints the new T-id; and the proof commit move passes over an approval commit that changes, beside the PRD folder, only CLAUDE.md, the PRD folder parent README.md and the generated CI files, so a later test-only rewrite is replayed, while a commit that also re-vendors a pack or changes code still ends the move; dry run T-076.22, T-076.23, T-076.24, 0 open questions, 0 dismissed by quote | FR-076, AC-076.7, AC-076.8, T-076.22, T-076.23, T-076.24 |
+| 35.0.0 | 2026-12-13 | Claim new IDs on the ID ledger for a format-2 PRD: prd change ids claim on the prd-ids branch, its seed, the id-claimed finding, and prd error new and the error-entries and format checks on format 2; dry run T-003.1, T-020.16, T-020.18, T-033.1, T-035.1, T-144.8, T-305.2, T-305.4, T-343.15, T-343.16, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.9, T-509.10, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-511.1, T-511.2, T-511.3, T-511.4, T-511.5, T-512.1, T-512.2, T-512.3, T-512.4, T-513.1, T-513.2, T-513.3, T-513.4, 0 open questions, 1 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-054, FR-056, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-251, FR-252, FR-253, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-508, FR-509, FR-510, FR-511, FR-512, FR-513, AC-020.8, AC-020.9, AC-054.1, AC-054.2, AC-144.1, AC-144.2, AC-144.7, AC-256.1, AC-256.2, AC-256.3, AC-256.4, AC-305.2, AC-305.4, AC-343.1, AC-343.9, AC-343.10, AC-509.1, AC-509.2, AC-509.3, AC-509.4, AC-509.5, AC-509.6, AC-509.7, AC-509.8, AC-510.1, AC-510.2, AC-510.3, AC-510.4, AC-511.1, AC-511.2, AC-511.3, AC-511.4, AC-511.5, AC-512.1, AC-512.2, AC-512.3, AC-513.1, AC-513.2, AC-513.3, T-003.1, T-020.16, T-020.18, T-033.1, T-144.8, T-305.2, T-305.4, T-343.15, T-343.16, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.9, T-509.10, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-511.1, T-511.2, T-511.3, T-511.4, T-511.5, T-512.1, T-512.2, T-512.3, T-512.4, T-513.1, T-513.2, T-513.3, T-513.4 |
+| 36.0.0 | 2026-12-13 | An ID ledger line names no branch, title or person: `<ID> <YYYY-MM-DD> claim`, and a seed line `<ID> <YYYY-MM-DD> seed`; ids claim takes no --title and prd error new passes none; a claim commit is made as `prd-toolkit <prd-toolkit@invalid>` unless PRD_IDS_IDENTITY is repository, and a host refusal names that setting; the claim and the seed fetch by refspecs given on the command line; ids claim and ids next refuse a format they do not read; the nine blocks 35.0.0 revised return to approved; dry run T-305.4, T-343.15, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.10, T-509.11, T-509.12, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-510.9, T-511.1, T-511.3, T-511.4, T-511.5, T-511.6, T-512.1, T-512.2, T-512.3, T-512.4, T-512.5, T-513.3, 0 open questions, 0 dismissed by quote | FR-003, FR-020, FR-033, FR-035, FR-054, FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-144, FR-251, FR-252, FR-253, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-510, FR-511, FR-512, FR-513, AC-305.4, AC-343.9, AC-509.4, AC-509.7, AC-510.1, AC-511.3, AC-512.2, AC-512.3, T-305.4, T-343.15, T-509.1, T-509.2, T-509.3, T-509.4, T-509.5, T-509.6, T-509.7, T-509.8, T-509.10, T-509.11, T-509.12, T-510.1, T-510.2, T-510.3, T-510.4, T-510.5, T-510.6, T-510.7, T-510.8, T-510.9, T-511.1, T-511.3, T-511.4, T-511.5, T-511.6, T-512.1, T-512.2, T-512.3, T-512.4, T-512.5, T-513.3 |
+| 37.0.0 | 2026-12-14 | release: the manifests, READMEs and --list-rules count 49 rules, the 49th being lint-ids id-claimed (FR-513); major because AC-272.1 and T-272.1 change; dry run T-272.1, 0 open questions, 0 dismissed by quote | FR-272, AC-272.1, T-272.1 |
+| 38.0.0 | 2026-12-14 | site-docs: the test cases RULES is the 49 rule names test-cases/help.yaml names, id-claimed (FR-513) included, so NOWHY (T-341.1, T-341.2, T-341.3) and the T-318.2 headings count it; major because those expectations change; dry run T-318.2, T-341.1, T-341.2, T-341.3, 0 open questions, 1 dismissed by quote | FR-318, FR-341 |
+| 39.0.0 | 2026-12-14 | Change numbers and landing: on a format-2 PRD record claims a CH-nnn and writes the level, land merges main and writes the version, check guards a range in CI, migrate moves a PRD to format 2; dry run T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5, 0 open questions, 0 dismissed by quote | FR-054, FR-114, FR-116, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, AC-114.4, AC-116.1, AC-255.6, AC-260.1, AC-305.5, AC-514.1, AC-514.2, AC-514.3, AC-514.4, AC-514.5, AC-515.1, AC-515.2, AC-515.3, AC-515.4, AC-515.5, AC-515.6, AC-515.7, AC-515.8, AC-516.1, AC-516.2, AC-516.3, AC-516.4, AC-516.5, AC-516.6, AC-516.7, AC-516.8, AC-517.1, AC-517.2, AC-517.3, AC-517.4, T-114.4, T-116.4, T-255.7, T-305.5, T-514.1, T-514.2, T-514.3, T-514.4, T-514.5, T-514.6, T-514.7, T-514.8, T-515.1, T-515.2, T-515.3, T-515.4, T-515.5, T-515.6, T-515.7, T-515.8, T-515.9, T-515.10, T-515.11, T-515.12, T-516.1, T-516.2, T-516.3, T-516.4, T-516.5, T-516.6, T-516.7, T-516.8, T-516.9, T-517.1, T-517.2, T-517.3, T-517.4, T-517.5 |
+| 39.0.1 | 2026-12-15 | test cases corrected for E-195 (the §14 row record writes after FB is prd.md line 95); regression test for E-196; dry run T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4, T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions, 0 dismissed by quote | FR-315, FR-341, FR-342, FR-514, FR-515, FR-516, T-315.1, T-315.2, T-341.4, T-342.2, T-514.1, T-514.2, T-514.3, T-515.1, T-515.6, T-515.8, T-516.4 |
+| 39.1.0 | 2026-12-15 | a resolution names its change number on a format-2 PRD: resolve --version takes CH-nnn, check finds it in section 14, the replay accepts the form; dry run T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7, T-305.6, T-076.25, T-078.27, 0 open questions | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-305, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-305.6, AC-518.1, AC-518.2, AC-518.3, AC-518.4, T-076.25, T-078.27, T-305.6, T-518.1, T-518.2, T-518.3, T-518.4, T-518.5, T-518.6, T-518.7 |
+| 39.1.1 | 2026-12-15 | FR-076, FR-078 and FR-305 return to approved for the T-ids 39.1.0 added (T-076.25, T-078.27, T-305.6); no dry run (status only) | FR-076, FR-078, FR-305 |
+| 39.1.2 | 2026-12-15 | regression test for E-198; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
+| 39.2.0 | 2026-12-15 | approval and removals name the change number on a format-2 PRD: approve commits `docs(prd): approve <slug> CH-nnn` and prints it, lint treats `(removed in CH-nnn)` as a removed AC, prd-format.md names `(removed in CH-nnn)` and `removed (since CH-nnn)`, and the approval gate title names the change number; dry run T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5, 0 open questions, 1 dismissed by quote (two earlier dry runs' 4 gaps fixed) | FR-044, FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-519, AC-263.7, AC-305.7, AC-519.1, AC-519.2, T-263.12, T-305.7, T-519.1, T-519.2, T-519.3, T-519.4, T-519.5 |
+| 39.3.0 | 2026-12-15 | on a format-2 PRD, changeset new claims CS-nnn on the ID ledger, a change-set row and a brief made-from may name a member change number CH-nnn, and brief check and scope read it; dry run T-450.7, T-450.8, T-453.6, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-305.8, 0 open questions, 0 dismissed by quote | FR-305, FR-354, FR-358, FR-359, FR-450, FR-453, AC-305.8, AC-354.8, AC-358.6, AC-359.5, AC-450.7, AC-450.8, AC-453.5, T-305.8, T-354.12, T-358.7, T-358.8, T-358.9, T-359.8, T-359.9, T-450.7, T-450.8, T-453.6 |
+| 39.4.0 | 2026-12-17 | on a format-2 PRD a deploy before landing names the change number: the run header and a by-hand record take the last unlanded row CH-nnn, a production run waits for the landing, drift, status and publish read a CH-nnn Deployed row as it stands, and land writes the version into Deployed rows; dry run T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-233.12, T-474.8, T-515.13, T-305.9, 0 open questions, 0 dismissed by quote (an earlier round's 3 gaps fixed) | FR-233, FR-305, FR-400, FR-401, FR-420, FR-429, FR-474, FR-515, AC-233.5, AC-305.9, AC-400.3, AC-401.5, AC-420.3, AC-429.3, AC-474.7, AC-515.9, T-233.12, T-305.9, T-400.3, T-401.5, T-401.6, T-401.7, T-420.3, T-429.3, T-429.4, T-474.8, T-515.13 |
+| 39.5.0 | 2026-12-17 | on a format-2 PRD resume compares the run header with the version AC-401.5 takes, the last unlanded row change number, so a run stopped at a human step before landing can resume (a gap the 39.4.0 deploy build found); testing.md says how a fixture name maps to its file; dry run T-411.3, 0 open questions, 0 dismissed by quote (an earlier round's 1 gap fixed) | FR-411, AC-411.3, T-411.3 |
+| 40.0.0 | 2026-12-18 | for E-202: the prd launcher asks uv for a Python of at least 3.11 and below 3.15, in its system search (AC-069.1) and its fallback (AC-069.2), so it never runs on a Python newer than those the toolkit requirements ship wheels for; contracts/cli.yaml prd_launcher find and run, the launcher area notes and T-069.1, T-069.2, T-366.1 and T-366.2 follow; FR-069 and FR-366 return to approved; major because a system Python 3.15 or later is no longer taken; dry run T-069.1, T-069.2, T-366.1, T-366.2, 0 open questions, 0 dismissed by quote | FR-069, FR-366, AC-069.1, AC-069.2, T-069.1, T-069.2, T-366.1, T-366.2 |
+| 40.0.1 | 2026-12-18 | testing.md: the launcher Setup paragraph names the Python T-069.3 needs as AC-069.1 has since 40.0.0 (E-202), one of at least 3.11 and below 3.15 that uv python find --system ">=3.11,<3.15" finds, in place of the old ">=3.11"; no dry run (wording only) | - |
