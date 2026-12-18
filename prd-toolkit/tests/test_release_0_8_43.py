@@ -1,5 +1,5 @@
 """Pins for the 0.8.43 release, format 2: IDs claimed on an ID ledger and the version written at landing (FR-509 to
-FR-519; E-195 to E-199, E-202, E-203): the version and the changelog entry."""
+FR-519; E-195 to E-199, E-202 to E-204): the version and the changelog entry."""
 import json
 from pathlib import Path
 
@@ -39,7 +39,7 @@ def test_the_plugin_holds_what_it_held():
 
 def test_changelog_entry():
     e = entry("0.8.43", "0.8.42")
-    for needle in ("(FR-509 to FR-519; E-195 to E-199, E-202, E-203)", "`format: 2`", "`prd-ids`",
+    for needle in ("(FR-509 to FR-519; E-195 to E-199, E-202 to E-204)", "`format: 2`", "`prd-ids`",
                    "`prd change ids claim <prd> <kinds…>`", "`ids next`", "`<ID> <YYYY-MM-DD> claim`",
                    "`prd-toolkit <prd-toolkit@invalid>`", "`PRD_IDS_IDENTITY`", "`id-claimed`", "`prd error new`",
                    "CH-nnn", "`prd change land <prd>`", "`docs(prd): land", "`prd change check <prd> <base>..<head>`",
