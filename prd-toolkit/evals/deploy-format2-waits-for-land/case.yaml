@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: deploy-format2-waits-for-land
+context:
+  scaffold_script: scaffold.sh
