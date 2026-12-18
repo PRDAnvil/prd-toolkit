@@ -139,3 +139,7 @@ def test_the_change_set_row_and_the_brief():
     assert matches(b, "made-from-change-number", "---\nmade-from: {greet: CH-002}\nrev: 1\n")
     assert matches(b, "no-invented-version", "made-from: {greet: 1.0.2}\n")
     assert not matches(b, "no-invented-version", "made-from: {greet: CH-002}\n")
+    block = "---\nmade-from:\n  greet: CH-002\nrev: 1\n"  # the YAML block a RED run wrote
+    assert matches(b, "made-from-change-number", block)
+    assert not matches(b, "no-invented-version", block)
+    assert matches(b, "no-invented-version", "made-from:\n  greet: 1.0.1\n")
