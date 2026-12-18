@@ -2827,7 +2827,7 @@ Recurrence of: -
 
 ### E-203 test_ledger_repo.py test_landed_state fails under ci-local.sh: the landed scaffold lint exits 1 on a skill the fresh home has not installed
 Detected: 2026-12-18, failing test tests/test_ledger_repo.py::test_landed_state (scripts/ci-local.sh)
-Classification: unclassified
+Classification: code bug
 Evidence: scripts/ci-local.sh on prd/id-allocation at 75d597c1, 2026-12-18:
   ci-local: test-unit fail (every other job passed)
   FAILED tests/test_ledger_repo.py::test_landed_state - assert 1 == 0
@@ -2839,6 +2839,7 @@ Evidence: scripts/ci-local.sh on prd/id-allocation at 75d597c1, 2026-12-18:
   ci-local runs test-unit under env -i with HOME set to a fresh folder.
   The plain unit run on this machine passed it earlier the same day: 4237 passed, 1 skipped.
   The test was added on this branch in 83240f3d and cites no T-id.
-Diagnosis: -
+Explanation: I ran the new test file for the format-2 eval scaffold the way the CI job runs it, with a fresh, empty home folder. One of its four tests failed: after building the landed start state, it lints the PRD and expects a clean result, but lint reported that a skill the test PRD requires (superpowers:writing-plans) is not installed. On this machine, where that skill is installed, the same test passes. The rest of the unit suite never reads the real installed-plugins list: its fixtures point lint at a fixed test copy of that list, so a test gives the same answer on any machine and on CI. This test does not, so it passes or fails depending on what the person running it has installed. The PRD has no requirement for this test or the eval scaffold helper (no adopted area covers either), so the test and the suite own convention are the account, and the test breaks it: a code bug in the test, not a gap in the PRD. The fix is one change to the test: run its lint with the same fixed plugins list the other tests use.
+Diagnosis: Root cause: `prd-toolkit/tests/test_ledger_repo.py` (added in 83240f3d) runs `sh prd-toolkit/scripts/prd lint docs/prd/orders` through its `run` helper with the caller environment, so lint resolves the orders fixture Skills registry row `| plans | superpowers:writing-plans | required |` against `~/.claude/plugins/installed_plugins.json` (`prdlint/packs.py`: `PRD_PLUGINS_FILE` or that path). The suite convention is to set `PRD_PLUGINS_FILE` to `tests/fixtures/installed_plugins.json` (`tests/conftest.py` fixtures `prd`, `ctx` and the facts PRDs; `tests/test_build_repo.py` env). Runs: (1) `scripts/ci-local.sh` (test-unit under `env -i HOME=<fresh>`): `FAILED tests/test_ledger_repo.py::test_landed_state - assert 1 == 0`, lint stdout `superpowers:writing-plans is not installed; if it is built into Claude Code, mark the row recommended`, expected exit `0`. (2) `env -i HOME=<fresh scratch dir> PATH=$PATH UV_CACHE_DIR=~/.cache/uv uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_ledger_repo.py`: `1 failed, 3 passed`, the same assertion and output. (3) The plain unit run on this machine (superpowers installed) earlier on 2026-12-18: `4237 passed, 1 skipped`. No adopted Boundary covers `prd-toolkit/tests/test_ledger_repo.py` or `prd-toolkit/evals/scaffolds/ledger_repo.py` (eval-scaffolds covers only `prd-toolkit/evals/scaffolds/install_files.py`), so this is code no area covers, and the faulty code is the test itself.
 Resolution: -
 Recurrence of: -
