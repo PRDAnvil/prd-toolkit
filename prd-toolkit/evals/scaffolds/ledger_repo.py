@@ -14,6 +14,11 @@ main-moved       `unlanded-branch`, then a second wording change (CH-003) landed
 
 The remote lives inside `.git/`, so it is in no tree and `git status` never shows it. Every command runs the
 plugin's own `scripts/prd`; the scaffold's commits skip the repository's hooks, as deploy_repo.commit does.
+
+It first installs a uv-managed CPython 3.14 into the run's home. In an eval sandbox's fresh home the launcher's
+`uv python find --system ">=3.11"` can settle on an interpreter for which uv builds the toolkit's
+requirements from source (pydantic-core has no cp315 wheel), and `land`, whose commit runs the repository's
+hooks, then fails, as does the session's every `prd` call. A managed 3.14 is the one it finds instead.
 """
 import re
 import subprocess
@@ -73,6 +78,9 @@ def land_and_push(repo: Path, prd_dir: str) -> None:
 
 
 def main(repo: Path, prd_dir: str, state: str) -> None:
+    r = subprocess.run(["uv", "python", "install", "-q", "3.14"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit(f"uv python install 3.14 failed:\n{r.stdout}{r.stderr}")
     assert git(repo, "branch", "--show-current").strip() == "main"
     assert not git(repo, "status", "--porcelain").strip()
     git(repo, "init", "-q", "--bare", ".git/origin.git")

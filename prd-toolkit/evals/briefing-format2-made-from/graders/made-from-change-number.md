@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^made-from: \{greet: CH-002\}\s*$'
+pattern: '^made-from: \{greet: CH-002\}\s*$'
+flags: m
 match: contains
 target: { source: file, path: docs/prd/greet/briefs/greet.md }
 ---

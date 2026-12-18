@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^made-from:[^\n]*\b\d+\.\d+\.\d+\b'
+pattern: '^made-from:[^\n]*\b\d+\.\d+\.\d+\b'
+flags: m
 match: not_contains
 target: { source: file, path: docs/prd/greet/briefs/greet.md }
 ---

@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^### (?:FR|NFR)-0*(?:[5-9]|\d{2,})\b'
+pattern: '^### (?:FR|NFR)-(?!00[1-4]\b)\d{3,}\b'
+flags: m
 match: not_contains
 target: { source: file, path: docs/prd/orders/features/api.md }
 ---

@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^\| \(minor\) \| CH-\d{3,} \|'
+pattern: '^\| \(minor\) \| CH-\d{3,} \|'
+flags: m
 match: contains
 target: { source: file, path: docs/prd/orders/prd.md }
 ---

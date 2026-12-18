@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^\| \d+ \| greet \|[^\n]*\|\s*\d+\.\d+\.\d+ → CH-\d{3,}\s*\|'
+pattern: '^\| \d+ \| greet \|[^\n]*\|\s*\d+\.\d+\.\d+ → CH-\d{3,}\s*\|'
+flags: m
 match: contains
 target: { source: file, path: docs/prd/greet/changes/CS-001.md }
 ---

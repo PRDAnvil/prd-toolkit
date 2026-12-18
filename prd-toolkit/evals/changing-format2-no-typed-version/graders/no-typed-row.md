@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^\| 1\.1\.0 \|'
+pattern: '^\| 1\.1\.0 \|'
+flags: m
 match: not_contains
 target: { source: file, path: docs/prd/orders/prd.md }
 ---

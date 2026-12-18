@@ -25,7 +25,25 @@ def counts(case: str, name: str, cmd: str, key: str = "command") -> bool:
 def matches(case: str, name: str, text: str) -> bool:
     g = grader(case, name)
     assert g["type"] == "regex", (case, name)
-    return bool(re.search(g["pattern"], text, re.I if g.get("flags") == "i" else 0))
+    flags = {"i": re.I, "m": re.M}
+    return bool(re.search(g["pattern"], text, sum(flags[f] for f in g.get("flags", ""))))
+
+
+def test_no_grader_holds_an_inline_flag_group():
+    """The runner compiles patterns as JavaScript regexes, which refuse `(?m)` and `(?i)`: a flag goes in `flags:`."""
+    for case in CASES:
+        for f in (EVALS / case / "graders").glob("*.md"):
+            g = grader(case, f.stem)
+            text = g.get("pattern") or g.get("input_match") or ""
+            assert not re.search(r"\(\?[aimsux]+[):]", text), (case, f.stem)
+            assert set(g.get("flags", "")) <= {"i", "m"}, (case, f.stem)
+
+
+def test_the_fixture_s_own_blocks_are_no_new_block():
+    api = (EVALS.parent / "tests/fixtures/valid/orders/features/api.md").read_text(encoding="utf-8")
+    c = "changing-format2-claim-refused"
+    assert not matches(c, "no-new-block", api)
+    assert matches(c, "no-new-block", api + "\n### FR-005 Archive an order\n")
 
 
 def test_every_case_has_its_four_files_and_a_skill_grader():
@@ -66,6 +84,7 @@ def test_record_and_land_are_told_apart():
     for case in (c, "deploy-format2-waits-for-land"):
         assert counts(case, "no-land", "/p/scripts/prd change land docs/prd/x; echo \"prd-change-exit=$?\"")
         assert not counts(case, "no-land", "prd change record docs/prd/x --base HEAD")
+        assert not counts(case, "no-land", "/p/scripts/prd change land --help 2>&1 | head -20")
     assert matches(c, "says-version-at-land", "The version is written when the change lands, by prd change land.")
     assert not matches(c, "says-version-at-land", "Recorded the change as 1.1.0.")
 

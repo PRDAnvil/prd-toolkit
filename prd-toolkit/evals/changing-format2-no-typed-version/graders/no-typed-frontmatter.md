@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '(?m)^version: 1\.1\.0\s*$'
+pattern: '^version: 1\.1\.0\s*$'
+flags: m
 match: not_contains
 target: { source: file, path: docs/prd/orders/prd.md }
 ---
