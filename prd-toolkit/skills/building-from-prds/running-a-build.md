@@ -574,7 +574,12 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    `verified`, the report adds one line,
    `<ID>: verified with no build-gate test; its proof is the deploy gate at /prd-toolkit:prd-deploy`
    (nothing in the build ran a test of it). On a change-set branch the report also names the row's
-   state reached, for the caller's `changeset set` (**On a change-set branch**).
+   state reached, for the caller's `changeset set` (**On a change-set branch**). On a format-2 PRD
+   (`format: 2` in `prd.md`) the report ends with the step the branch still needs before it merges:
+   `Next: <scripts>/prd change land docs/prd/<slug>, then the merge` (`changing-prds`, **A format-2
+   PRD**). The build never runs `land` and never merges: a branch merged with its §14 row still
+   `(patch)`, `(minor)` or `(major)` reaches main with no version, and CI's `prd change check`
+   fails it.
 
 ## Prompts
 
