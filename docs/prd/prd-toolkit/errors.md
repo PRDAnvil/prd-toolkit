@@ -2811,6 +2811,7 @@ Recurrence of: -
 ### E-202 In a fresh home the launcher can run on Python 3.15, where pydantic-core has no wheel and the command fails
 Detected: 2026-12-18, user report (/prd-toolkit:prd-error)
 Classification: spec gap
+Confirmed: 2026-12-18, "Confirm the class (form)"
 Touches: FR-069
 Evidence: User report (/prd-toolkit:prd-error), from the format-2 eval RED round 1 on 2026-12-17:
   In a fresh HOME, the launcher scripts/prd (uv python find --system ">=3.11", falling back to ">=3.11")
