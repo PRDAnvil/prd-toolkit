@@ -2844,3 +2844,24 @@ Explanation: I ran the new test file for the format-2 eval scaffold the way the 
 Diagnosis: Root cause: `prd-toolkit/tests/test_ledger_repo.py` (added in 83240f3d) runs `sh prd-toolkit/scripts/prd lint docs/prd/orders` through its `run` helper with the caller environment, so lint resolves the orders fixture Skills registry row `| plans | superpowers:writing-plans | required |` against `~/.claude/plugins/installed_plugins.json` (`prdlint/packs.py`: `PRD_PLUGINS_FILE` or that path). The suite convention is to set `PRD_PLUGINS_FILE` to `tests/fixtures/installed_plugins.json` (`tests/conftest.py` fixtures `prd`, `ctx` and the facts PRDs; `tests/test_build_repo.py` env). Runs: (1) `scripts/ci-local.sh` (test-unit under `env -i HOME=<fresh>`): `FAILED tests/test_ledger_repo.py::test_landed_state - assert 1 == 0`, lint stdout `superpowers:writing-plans is not installed; if it is built into Claude Code, mark the row recommended`, expected exit `0`. (2) `env -i HOME=<fresh scratch dir> PATH=$PATH UV_CACHE_DIR=~/.cache/uv uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_ledger_repo.py`: `1 failed, 3 passed`, the same assertion and output. (3) The plain unit run on this machine (superpowers installed) earlier on 2026-12-18: `4237 passed, 1 skipped`. No adopted Boundary covers `prd-toolkit/tests/test_ledger_repo.py` or `prd-toolkit/evals/scaffolds/ledger_repo.py` (eval-scaffolds covers only `prd-toolkit/evals/scaffolds/install_files.py`), so this is code no area covers, and the faulty code is the test itself.
 Resolution: fixed in 164d1584d1ac803052ccc17a620c474d2c9c16a8, red run prd-toolkit/tests/test_ledger_repo.py [unit]
 Recurrence of: -
+
+### E-204 test_ledger_repo.py fails on the CI runner: prd change land in the scaffold helper cannot commit, git author identity unknown
+Detected: 2026-12-18, failing test tests/test_ledger_repo.py (PR #178 CI test-unit)
+Classification: unclassified
+URL: https://github.com/PRDAnvil/prd-toolkit/actions/runs/50346621164/job/155312795090?pr=178
+Evidence: PR #178 CI, job test-unit (GitHub Actions run 50346621164, job 155312795090), 2026-12-18, at e50c1283:
+  4 failed, 4236 passed, 1 skipped in 526.68s
+  FAILED tests/test_ledger_repo.py::test_landed_state
+  FAILED tests/test_ledger_repo.py::test_unreachable_state
+  FAILED tests/test_ledger_repo.py::test_unlanded_branch_state
+  FAILED tests/test_ledger_repo.py::test_main_moved_state
+  each at tests/test_ledger_repo.py scaffold():
+    r = run(repo, sys.executable, "-B", str(HELPER), str(repo), DIR, state)
+    assert r.returncode == 0, r.stdout + r.stderr
+  E AssertionError: prd change land docs/prd/orders failed (2):
+  E   prd_change: internal error: RuntimeError: git commit failed: Author identity unknown
+  E   *** Please tell me who you are.
+  scripts/ci-local.sh on macOS passed the same commit (test-unit 4240 passed, 1 skipped).
+Diagnosis: -
+Resolution: -
+Recurrence of: -
