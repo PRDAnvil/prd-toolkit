@@ -2807,3 +2807,18 @@ Evidence: build prd-grammar FR-305, step 7 full run at c20dc929 (the round chang
 Diagnosis: not reproduced: the build step 7 run `uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd` at c20dc929 printed `FAILED tests/test_hooks_install.py::test_shim_runs_launcher_without_exec_bit` and `1 failed, 4213 passed, 1 skipped in 384.66s`, but the run was kept only as its last lines, so the assertion and the hook stderr it carries are lost. The test checks the FR-103 edge case that a launcher without its executable bit still runs through `sh` (AC-103.1): it expects the pre-commit hook to exit 0 without the skip line, then a non-zero exit once `sh` is taken out. Run alone, `uv run --directory prd-toolkit pytest -q tests/test_hooks_install.py -k test_shim_runs_launcher_without_exec_bit` printed `1 passed, 53 deselected in 22.89s`. The two-run limit is spent (one fail, one pass: nondeterministic). The build round changed only prd-toolkit/references/prd-format.md, which the test does not read, so the FR-305 build did not cause it; Touches is FR-103. Hypothesis, not shown by a run: run_hook gives the hook an empty uv cache (`hook-uv-cache` under the test base temp), so the launcher makes uv resolve and download openapi-spec-validator, pyyaml and sqlglot from PyPI in the middle of the full parallel run, and a slow or failed fetch exits non-zero; E-194 and E-200 share that shape. What would reproduce it: the next full unit run that fails this test, with its whole output kept to a file, so the assertion shows the hook stderr
 Resolution: -
 Recurrence of: -
+
+### E-202 In a fresh home the launcher can run on Python 3.15, where pydantic-core has no wheel and the command fails
+Detected: 2026-12-18, user report (/prd-toolkit:prd-error)
+Classification: unclassified
+Touches: FR-069
+Evidence: User report (/prd-toolkit:prd-error), from the format-2 eval RED round 1 on 2026-12-17:
+  In a fresh HOME, the launcher scripts/prd (uv python find --system ">=3.11", falling back to ">=3.11")
+  lets uv pick a uv-managed or system Python 3.15. pydantic-core 2.46.5 (pulled in by
+  openapi-spec-validator) has no cp315 wheel, so uv tries to build it from source and fails without a
+  Rust toolchain, and the command fails (prd change land's commit hooks, prd lint).
+  Four eval scaffolds (deploy, error, brief, change-set) failed inside land's commit hooks.
+  The eval scaffold works around it by running `uv python install -q 3.14` first.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
