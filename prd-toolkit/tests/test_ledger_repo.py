@@ -1,5 +1,6 @@
 """evals/scaffolds/ledger_repo.py: the format-2 start states the format-2 eval cases scaffold from."""
 import datetime
+import os
 import shutil
 import subprocess
 import sys
@@ -10,10 +11,12 @@ HELPER = ROOT / "evals/scaffolds/ledger_repo.py"
 PRD = ROOT / "scripts/prd"
 ORDERS = ROOT / "tests/fixtures/valid/orders"
 DIR = "docs/prd/orders"
+PLUGINS_FILE = ROOT / "tests/fixtures/installed_plugins.json"
 
 
 def run(repo: Path, *cmd: str) -> subprocess.CompletedProcess:
-    return subprocess.run(list(cmd), cwd=repo, capture_output=True, text=True, encoding="utf-8")
+    env = {**os.environ, "PRD_PLUGINS_FILE": str(PLUGINS_FILE)}  # lint reads the fixture plugins, not the runner's (E-203)
+    return subprocess.run(list(cmd), cwd=repo, capture_output=True, text=True, encoding="utf-8", env=env)
 
 
 def git(repo: Path, *args: str) -> str:
