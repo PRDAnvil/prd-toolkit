@@ -168,6 +168,12 @@ Text with no record is a new change set: step 1.
    <start>/.prd-toolkit/prd links changeset set <record> <prd> version=<X.Y.Z> ids=<IDs>; echo "prd-links-exit=$?"
    ```
 
+   `<X.Y.Z>` is the version that member's `record` wrote. A format-2 member (`format: 2` in its
+   `prd.md`) has none until its change lands: its `record` printed a change number and left the
+   version as it was, so its row takes that number, `version=<CH-nnn>`, and reads
+   `<base> → CH-nnn`. Never work out a version from the level (`1.0.3 → 1.1.0`) and set it: another
+   change may land in that member first. The landed version replaces it at step 6.
+
    A blocker in a member's step 2 (its lint or its dry run fails for a reason this change cannot
    fix, such as a pack or a toolkit defect) stops the chain before the approval, with the stop of
    step 5: `changeset stop <record> <prd> '<the blocker>'`, then the record write. Nothing is
@@ -255,7 +261,10 @@ Text with no record is a new change set: step 1.
    ```
 
    Then the record write. `close` writes the Merge order, upstream first. The toolkit pushes and
-   merges nothing; the user lands each member, upstream first. After an upstream lands (the user
+   merges nothing; the user lands each member, upstream first. A format-2 member's branch runs
+   `prd change land` before it merges (`changing-prds`, **A format-2 PRD**); once it has landed, set
+   its row to the version `land` printed, `changeset set <record> <prd> version=<X.Y.Z>`, then the
+   record write. After an upstream lands (the user
    says so), `sync` re-locks each downstream against the upstream's default branch, committed in
    the downstream (`git -C <root> add docs/prd/<prd>/links.md docs/prd/<prd>/contracts/upstream`,
    then a commit with `Refs: none (no behaviour change)` and the trailer, each its own call):
