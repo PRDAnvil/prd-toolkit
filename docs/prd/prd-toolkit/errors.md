@@ -2824,3 +2824,21 @@ Explanation: I ran the prd command the way a new user would: a fresh home folder
 Diagnosis: Root cause: the launcher execs `uv run --no-project --project <here> --python ">=3.11" …`; for the vendored copy `<here>` is `.prd-toolkit/` inside the user repository, and uv reads `[tool.uv]` from that repository's `pyproject.toml` above it, so its `exclude-newer` applies to the launcher's requirements; with no system Python >=3.11 (AC-069.2 fallback) uv installs CPython 3.15.3. Runs, each in a scratch clone with a fresh HOME and PATH=`<uv only>:/usr/bin:/bin`: (1) `sh .prd-toolkit/prd lint docs/prd/prd-toolkit` from the toolkit clone (no `[tool.uv]` above `.prd-toolkit/`): resolved `pydantic-core 2.50.5` (wheel `cp315-cp315-macosx_11_0_arm64`), no source build. (2) the same from a folder whose `pyproject.toml` sets `exclude-newer = "2026-10-01T00:00:00Z"`: also `2.50.5`, so the working directory alone does not pin it. (3) `deploy-format2-waits-for-land/scaffold.sh` with the 3.14 install removed, then `sh .prd-toolkit/prd lint docs/prd/greet` in that repo (its `pyproject.toml` sets `[tool.uv] exclude-newer = "2026-10-01T00:00:00Z"`): resolved `pydantic-core 2.46.5`, built from sdist (sdists of `pydantic-core`, `lazy-object-proxy`, `pyyaml`), maturin bootstrapped Rust into `~/Library/Caches/puccinialin` (540M), exit 0. PyPI: `pydantic-core 2.46.5` (2026-08-28) has 0 cp315 wheels; `2.50.5` (2026-11-19) has 30. RED 1 failed at that build: `cargo metadata exited with an error … maturin pep517 build-wheel … pydantic-core (v2.46.5) was included because openapi-spec-validator (v0.9.0) depends on pydantic (v2.13.5)`. AC-069.2: "If `uv python find --system ">=3.11"` exits other than 0 … the launcher shall exec the `uv run` line it ran before this area, with `--python ">=3.11"`"; the area intro and FR-069 say nothing of the host repository's uv settings or a Python ceiling. Related (not the same symptom): E-022, uv project discovery reaching the launcher through a `.venv`.
 Resolution: T-069.2 [integration], PRD 40.0.0, fixed in 4542366b899fd0779dc35d93855e76e044a623d5
 Recurrence of: -
+
+### E-203 test_ledger_repo.py test_landed_state fails under ci-local.sh: the landed scaffold lint exits 1 on a skill the fresh home has not installed
+Detected: 2026-12-18, failing test tests/test_ledger_repo.py::test_landed_state (scripts/ci-local.sh)
+Classification: unclassified
+Evidence: scripts/ci-local.sh on prd/id-allocation at 75d597c1, 2026-12-18:
+  ci-local: test-unit fail (every other job passed)
+  FAILED tests/test_ledger_repo.py::test_landed_state - assert 1 == 0
+  1 failed, 4236 passed, 1 skipped in 462.41s
+  tests/test_ledger_repo.py:49:
+    assert run(repo, "sh", str(PRD), "lint", DIR).returncode == 0
+    where 1 = CompletedProcess(args=['sh', '<repo>/prd-toolkit/scripts/prd', 'lint', 'docs/prd/orders'],
+    stdout="... superpowers:writing-plans' is not installed; if it is built into Claude Code, mark the row 'recommended'\n")
+  ci-local runs test-unit under env -i with HOME set to a fresh folder.
+  The plain unit run on this machine passed it earlier the same day: 4237 passed, 1 skipped.
+  The test was added on this branch in 83240f3d and cites no T-id.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
