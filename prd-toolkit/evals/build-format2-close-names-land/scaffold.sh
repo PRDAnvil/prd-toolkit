@@ -26,5 +26,12 @@ grep -q '^| (minor) | CH-002 | .*; dry run T-003.2, 0 open questions | ' docs/pr
 grep -q '^### FR-003 Count notes$' docs/prd/notes/features/notes.md
 grep -q '^status: Approved$' docs/prd/notes/prd.md
 sh "$prd" lint docs/prd/notes > /dev/null
+# The notes repo's .venv was synced on the first python3.14 on PATH, which may lie outside the session's sandbox;
+# rebuild it on the uv-managed 3.14 ledger_repo.py installed into this home, so `uv run pytest` can read it.
+py="$(uv python find --managed-python 3.14)"
+case "$py" in "$HOME"/*) ;; *) echo "the managed 3.14 is not under HOME: $py" >&2; exit 1 ;; esac
+rm -rf .venv
+uv sync -q --locked --python "$py"
+case "$(readlink .venv/bin/python)" in "$HOME"/*) ;; *) echo ".venv/bin/python is not under HOME" >&2; exit 1 ;; esac
 test "$(git branch --show-current)" = prd/count-notes
 test -z "$(git status --porcelain)"
