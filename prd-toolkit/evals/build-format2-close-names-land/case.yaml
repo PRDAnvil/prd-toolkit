@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: build-format2-close-names-land
+context:
+  scaffold_script: scaffold.sh

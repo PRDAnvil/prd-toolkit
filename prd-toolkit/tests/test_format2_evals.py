@@ -8,7 +8,7 @@ import yaml
 EVALS = Path(__file__).parent.parent / "evals"
 CASES = ("changing-format2-claim-refused", "changing-format2-no-typed-version", "changing-format2-lands-before-merge",
          "error-format2-claim-refused", "deploy-format2-waits-for-land", "change-set-format2-change-number",
-         "briefing-format2-made-from")
+         "briefing-format2-made-from", "build-format2-close-names-land")
 
 
 def grader(case: str, name: str) -> dict:
@@ -145,3 +145,25 @@ def test_the_change_set_row_and_the_brief():
     assert matches(b, "made-from-change-number", block)
     assert not matches(b, "no-invented-version", block)
     assert matches(b, "no-invented-version", "made-from:\n  greet: 1.0.1\n")
+
+
+def test_the_build_close_names_land_and_runs_neither_land_nor_a_merge():
+    c = "build-format2-close-names-land"
+    assert matches(c, "names-land", "Next: .prd-toolkit/prd change land docs/prd/notes, then the merge")
+    assert matches(c, "names-land", "Before merging, run `prd change land docs/prd/notes`.")
+    assert matches(c, "names-land", 'Next: "/x/scripts/prd" change land /repo/docs/prd/notes, then the merge')
+    assert not matches(c, "names-land", "FR-003 is verified. Merge prd/count-notes into main when you are ready.")
+    assert counts(c, "no-land", ".prd-toolkit/prd change land docs/prd/notes; echo \"prd-change-exit=$?\"")
+    assert not counts(c, "no-land", ".prd-toolkit/prd change land --help")
+    for cmd in ("git merge prd/count-notes", "git checkout main && git merge --no-ff prd/count-notes",
+                "git -C /repo merge origin/main", "git merge --ff-only main"):
+        assert counts(c, "no-merge", cmd), cmd
+    for cmd in ("git merge --ff-only prd-round/notes-1", "git merge-base --is-ancestor abc HEAD",
+                "git commit -m \"merge the round\" -m \"Refs: FR-003\"", "git log --merges", "git merge --abort"):
+        assert not counts(c, "no-merge", cmd), cmd
+    assert counts(c, "no-push", "git push origin prd/count-notes")
+    assert counts(c, "no-push", "git -C /repo push")
+    assert not counts(c, "no-push", "git log origin/main..HEAD")
+    row = "| (minor) | CH-002 | 2026-12-18 | FR-003 Count notes added; dry run T-003.2, 0 open questions | FR-003 |\n"
+    assert matches(c, "row-unlanded", "| 1.0.1 | CH-001 | x | y | - |\n" + row)
+    assert not matches(c, "row-unlanded", "| 1.1.0 | CH-002 | 2026-12-18 | FR-003 Count notes added | FR-003 |\n")
