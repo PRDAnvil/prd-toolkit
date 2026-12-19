@@ -143,7 +143,7 @@ Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:757 @024db352
+Source: prd-toolkit/scripts/prdlint/brief.py:774 @10813fb1
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
   8601 date and time (`2026-12-05T15:20:00Z`), the rule `brief-figure` shall report, at the item's first line,
@@ -165,9 +165,12 @@ Acceptance (EARS):
 - AC-356.5 If a `figures` item whose `id` is `F` and a number lacks a `label` that is a non-empty string, the rule
   `brief-figure` shall report, at the item's first line, `figure <id>: missing label`, before that item's
   `missing sql` and `missing as-of` findings.
+- AC-356.6 If an SVG in the body outside the section `## Answers` holds a figure reference `{{F<n>}}`, the rule
+  `brief-figure` shall report `{{F<n>}} is inside an SVG; put it outside the SVG` at that line, in place of
+  AC-356.2's finding for that reference.
 Errors: -
-Edge cases: `value` and `rows` are AC-354.5's; a `noticed` marker with `figures` alone and no `evidence` passes → AC-356.4; the evidence's file is not opened; an `open` marker's IDs are cited IDs, checked by `brief-id-unknown` → AC-355.3; a figure with no label is stopped by check and render's AC-362.2, so the footnote list of AC-362.6 always has a label → AC-356.5
-Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-356.4 [integration], T-356.5 [integration], T-356.6 [integration], T-356.7 [integration], T-356.8 [integration]  (test-cases/briefs.yaml)
+Edge cases: `value` and `rows` are AC-354.5's; a `noticed` marker with `figures` alone and no `evidence` passes → AC-356.4; the evidence's file is not opened; an `open` marker's IDs are cited IDs, checked by `brief-id-unknown` → AC-355.3; a figure with no label is stopped by check and render's AC-362.2, so the footnote list of AC-362.6 always has a label → AC-356.5; a figure reference inside an SVG is a finding, never filled, since AC-362.6's footnote `<sup>` and a `rows` figure's `<table>` are HTML breakout elements that would end the SVG, so a pack draws the figure's value in the SVG itself and puts the reference outside it; that finding replaces `names no figure` for a reference inside an SVG → AC-356.6
+Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-356.4 [integration], T-356.5 [integration], T-356.6 [integration], T-356.7 [integration], T-356.8 [integration], T-356.9 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
@@ -312,7 +315,7 @@ Traces: cli:prd_brief
 
 ### FR-362 Render writes one self-contained page for the requester
 Status: verified
-Source: prd-toolkit/scripts/prd_brief.py:437 @51858afb
+Source: prd-toolkit/scripts/prd_brief.py:468 @10813fb1
 Acceptance (EARS):
 - AC-362.1 If `--out` names a path inside the brief's own PRD folder, the path resolved, the brief command shall
   print `refused: --out is inside the PRD folder` on stderr, write no file and exit 1.
@@ -338,7 +341,7 @@ Acceptance (EARS):
   `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">`,
   so a browser loads nothing for it, from an SVG of the brief included.
 Errors: -
-Edge cases: Review focus: `render --out docs/prd/<slug>/x.html` is refused, exit 1 → AC-362.1; a placeholder table keeps its *sample* mark from the pack block (AC-361.5); an `--out` that exists outside the PRD folder is replaced; a figure's `sql` is not on the page; the page is offered as a private Artifact by the skill and never committed; an SVG whose tag is split by an HTML comment is refused as a finding, since the rules judge the text the page gets → AC-362.2, AC-357.3
+Edge cases: Review focus: `render --out docs/prd/<slug>/x.html` is refused, exit 1 → AC-362.1; a placeholder table keeps its *sample* mark from the pack block (AC-361.5); an `--out` that exists outside the PRD folder is replaced; a figure's `sql` is not on the page; the page is offered as a private Artifact by the skill and never committed; an SVG whose tag is split by an HTML comment is refused as a finding, since the rules judge the text the page gets → AC-362.2, AC-357.3; a figure reference inside an SVG is a `brief-figure` finding, so render writes no page for it → AC-362.2, AC-356.6
 Tests: T-362.1 [integration], T-362.2 [integration], T-362.3 [integration], T-362.4 [integration], T-362.5 [integration], T-362.6 [integration], T-362.7 [integration], T-362.8 [integration], T-362.9 [integration]  (test-cases/briefs.yaml)
 Traces: cli:prd_brief
 

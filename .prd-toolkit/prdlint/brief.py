@@ -790,12 +790,24 @@ def _figures(c: _Ctx) -> list[Finding]:
             out.append(_f(b, line, R, f"figure {fid}: missing as-of"))
         elif not iso_datetime(as_of):
             out.append(_f(b, line, R, f"figure {fid}: as-of '{as_of}' is not an ISO 8601 date and time"))
+    in_svg: dict[tuple[int, str], int] = {}  # (line, F<n>) -> its references inside an SVG as the page gets it
+    for first, head, text in page_parts(b):
+        if head == ANSWERS:
+            continue
+        for s in svgs(text, first):
+            for m in _FIG_REF.finditer(s.text):
+                n = s.line + s.text.count("\n", 0, m.start())
+                in_svg[(n, m.group(1))] = in_svg.get((n, m.group(1)), 0) + 1
+                out.append(_f(b, n, R, f"{{{{{m.group(1)}}}}} is inside an SVG; put it outside the SVG"))
     known = figure_ids(b)
     secs = section_of(b)
     for n, t in body_lines(b):
         if secs.get(n) == ANSWERS or t.rstrip() == ANSWERS:
             continue
         for m in _FIG_REF.finditer(t):
+            if in_svg.get((n, m.group(1)), 0) > 0:
+                in_svg[(n, m.group(1))] -= 1  # AC-356.6's finding takes this reference's place
+                continue
             if m.group(1) not in known:
                 out.append(_f(b, n, R, f"{{{{{m.group(1)}}}}} names no figure"))
     return out
