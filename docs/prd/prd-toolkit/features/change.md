@@ -716,7 +716,8 @@ Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-51
 Traces: cli:prd_change; FR-512; FR-514
 
 ### FR-561 Note a renumbered block in the changelog row
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:811 @e548c244
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. check each `--renumbered <old>=<new>` pair → 3. write the row
       as FR-260 or FR-514 writes it, its IDs cell ending in one `renumbered <old> -> <new>` per pair
 Acceptance (EARS):

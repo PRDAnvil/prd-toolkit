@@ -648,7 +648,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
-| FR-561 | Note a renumbered block in the changelog row | approved | features/change.md |  |
+| FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 
 ## 12. Assumptions index
 
