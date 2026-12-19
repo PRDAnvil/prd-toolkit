@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 40.0.1
+version: 40.0.2
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-18
@@ -779,4 +779,4 @@ None.
 | 39.5.0 | - | 2026-12-17 | on a format-2 PRD resume compares the run header with the version AC-401.5 takes, the last unlanded row change number, so a run stopped at a human step before landing can resume (a gap the 39.4.0 deploy build found); testing.md says how a fixture name maps to its file; dry run T-411.3, 0 open questions, 0 dismissed by quote (an earlier round's 1 gap fixed) | FR-411, AC-411.3, T-411.3 |
 | 40.0.0 | - | 2026-12-18 | for E-202: the prd launcher asks uv for a Python of at least 3.11 and below 3.15, in its system search (AC-069.1) and its fallback (AC-069.2), so it never runs on a Python newer than those the toolkit requirements ship wheels for; contracts/cli.yaml prd_launcher find and run, the launcher area notes and T-069.1, T-069.2, T-366.1 and T-366.2 follow; FR-069 and FR-366 return to approved; major because a system Python 3.15 or later is no longer taken; dry run T-069.1, T-069.2, T-366.1, T-366.2, 0 open questions, 0 dismissed by quote | FR-069, FR-366, AC-069.1, AC-069.2, T-069.1, T-069.2, T-366.1, T-366.2 |
 | 40.0.1 | - | 2026-12-18 | testing.md: the launcher Setup paragraph names the Python T-069.3 needs as AC-069.1 has since 40.0.0 (E-202), one of at least 3.11 and below 3.15 that uv python find --system ">=3.11,<3.15" finds, in place of the old ">=3.11"; no dry run (wording only) | - |
-| (patch) | CH-001 | 2026-12-18 | format: 2 (prd-toolkit 0.8.43); no dry run (format move only) | - |
+| 40.0.2 | CH-001 | 2026-12-18 | format: 2 (prd-toolkit 0.8.43); no dry run (format move only) | - |
