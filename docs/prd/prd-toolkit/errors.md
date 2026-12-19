@@ -2893,6 +2893,7 @@ Recurrence of: -
 ### E-206 A brief figure reference inside an inline SVG is never filled
 Detected: 2026-12-19, user report (/prd-toolkit:prd-error)
 Classification: spec gap
+Confirmed: 2026-12-19, "Confirm the class (form)"
 Touches: FR-362, FR-356
 Evidence: User report (/prd-toolkit:prd-error), first recorded 2026-12-10 on branch prd/brief-svg-figure-ref as E-181, a number main has since given another entry; re-recorded under the ID ledger.
   A brief whose figure reference {{F<n>}} sits inside an inline SVG block is never filled.
