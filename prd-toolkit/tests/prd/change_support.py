@@ -1146,14 +1146,22 @@ def FX(c: Case) -> None:
     c.shas["FX"] = c.shas["GC"]
 
 
+MANAGED_BLOCK_FILES = ("CLAUDE.md", "docs/prd/README.md", "docs/prd/orders/README.md")  # paths from <tmp> (FH)
+
+
 @named("FH")
 def FH(c: Case) -> None:
-    """GH; python BLOCK docs/prd/orders; GC: <tmp>/CLAUDE.md holds the managed block."""
+    """GH; python BLOCK docs/prd/orders; GC: <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and
+    <tmp>/docs/prd/orders/README.md hold the managed block. A file of the three that does not exist after the step
+    ends the test as an error: the state the step states was never built."""
     GH(c)
     r = c.run("python BLOCK docs/prd/orders")
     if r.exit != 0:
         raise StepError(f"FH: prd_block.py exited {r.exit}: {r.stderr.strip()}")
     GC(c)
+    missing = [rel for rel in MANAGED_BLOCK_FILES if not (c.tmp / rel).is_file()]
+    if missing:
+        raise StepError(f"FH: after prd_block.py, no file {', '.join(missing)} under <tmp>")
     c.shas["FH"] = c.shas["GC"]
 
 

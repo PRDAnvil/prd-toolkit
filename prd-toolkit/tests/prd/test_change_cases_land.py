@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from change_support import (
-    F2, FB, FH, FL, FM, FMO, FM_ROW, FN, FX, G0, GC, GF, LC, LO, LX, ROW_1_0_0_F2, append, case, changelog_body,
-    exit_is, given, git_in_tmp, git_out, head_sha, no_file_changes, one_json_line, parents_of, prd_md_lines,
-    run_case, snapshot, status_clean, stderr_is, stderr_single_line_starts, stdout_is,
+    F2, FB, FH, FL, FM, FMO, FM_ROW, FN, FX, G0, GC, GF, LC, LO, LX, MANAGED_BLOCK_FILES, ROW_1_0_0_F2, StepError,
+    append, case, changelog_body, exit_is, given, git_in_tmp, git_out, head_sha, named, no_file_changes,
+    one_json_line, parents_of, prd_md_lines, run_case, snapshot, status_clean, stderr_is,
+    stderr_single_line_starts, stdout_is,
 )
 
 __all__ = ["case"]
@@ -204,8 +205,32 @@ def test_t515_9_row_without_change_number(case):
     assert head_sha(case) == case.shas["GC"], "HEAD is not the commit the last GC made"
 
 
+def managed_files_bytes(case) -> dict[str, bytes]:
+    """The bytes of <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and <tmp>/docs/prd/orders/README.md, by path from
+    <tmp>; a file of the three that does not exist fails the test."""
+    out = {}
+    for rel in MANAGED_BLOCK_FILES:
+        path = case.tmp / rel
+        assert path.is_file(), f"<tmp>/{rel} does not exist after the run"
+        out[rel] = path.read_bytes()
+    return out
+
+
+def block_run_leaves_unchanged(case) -> dict[str, bytes]:
+    """`python BLOCK docs/prd/orders` in <tmp> exits 0 and leaves the three managed block files unchanged; returns
+    their bytes from before that run."""
+    before = managed_files_bytes(case)
+    block = case.run("python BLOCK docs/prd/orders")
+    exit_is(block, 0)
+    after = {rel: (case.tmp / rel).read_bytes() if (case.tmp / rel).is_file() else None
+             for rel in MANAGED_BLOCK_FILES}
+    changed = [rel for rel in MANAGED_BLOCK_FILES if after[rel] != before[rel]]
+    assert changed == [], f"prd_block.py changed {changed} after the run"
+    return before
+
+
 @given(G0, GF, FH, F2, FB, FM)
-def test_t515_10_claude_md_block_rewritten(case):
+def test_t515_10_managed_blocks_rewritten(case):
     """@prd T-515.10"""
     r = run_case(case, LAND)
     exit_is(r, 0)
@@ -214,14 +239,71 @@ def test_t515_10_claude_md_block_rewritten(case):
     shown = git_out(case, "show", "--name-only", "--format=", "HEAD")
     assert shown.exit == 0, str(shown)
     paths = [line for line in shown.stdout.splitlines() if line]
-    assert sorted(paths) == ["CLAUDE.md", "docs/prd/orders/prd.md"], paths
+    assert sorted(paths) == sorted(["CLAUDE.md", "docs/prd/README.md", "docs/prd/orders/README.md",
+                                    "docs/prd/orders/prd.md"]), paths
     status_clean(case)
-    claude = case.tmp / "CLAUDE.md"
-    before = claude.read_bytes()
-    block = case.run("python BLOCK docs/prd/orders")
-    exit_is(block, 0)
-    assert claude.read_bytes() == before, "prd_block.py changed CLAUDE.md after the run"
-    assert "1.2.0" in before.decode("utf-8"), "CLAUDE.md does not hold the text 1.2.0"
+    before = block_run_leaves_unchanged(case)
+    lacking = [rel for rel in MANAGED_BLOCK_FILES if "1.2.0" not in before[rel].decode("utf-8")]
+    assert lacking == [], f"{lacking} do not hold the text 1.2.0"
+
+
+@named("switch to main; version 1.1.0, updated 2026-11-20 and the CH-009 row; BLOCK; GC; switch to feat/ids")
+def _MAIN_MOVES_WITH_BLOCKS(c) -> None:
+    """T-515.14's step in words: on main, `version: 1.0.0` becomes `version: 1.1.0`, the frontmatter `updated:` line
+    becomes `updated: 2026-11-20`, the CH-009 row is appended to prd.md; `python BLOCK docs/prd/orders` (an exit
+    other than 0 ends the test as an error); GC; switch to feat/ids. Main's tip is kept as shas["main"]."""
+    _SWITCH_MAIN(c)
+    path = c.path("prd.md")
+    lines = path.read_bytes().decode("utf-8").split("\n")
+    hits = [i for i, line in enumerate(lines) if line == "version: 1.0.0"]
+    if len(hits) != 1:
+        raise StepError(f"main moves: prd.md holds {len(hits)} lines `version: 1.0.0`, not 1")
+    lines[hits[0]] = "version: 1.1.0"
+    if not lines or lines[0] != "---":
+        raise StepError("main moves: prd.md does not start with a frontmatter line `---`")
+    end = next((i for i in range(1, len(lines)) if lines[i] == "---"), None)
+    if end is None:
+        raise StepError("main moves: prd.md's frontmatter has no closing `---`")
+    updated = [i for i in range(1, end) if lines[i].startswith("updated:")]
+    if len(updated) != 1:
+        raise StepError(f"main moves: prd.md's frontmatter holds {len(updated)} `updated:` lines, not 1")
+    lines[updated[0]] = "updated: 2026-11-20"
+    text = "\n".join(lines)
+    if text and not text.endswith("\n"):
+        text += "\n"
+    path.write_bytes((text + FM_ROW + "\n").encode("utf-8"))
+    block = c.run("python BLOCK docs/prd/orders")
+    if block.exit != 0:
+        raise StepError(f"main moves: prd_block.py exited {block.exit}: {block.stderr.strip()}")
+    GC(c)
+    c.shas["main"] = c.shas["GC"]
+    _SWITCH_FEAT(c)
+
+
+_SWITCH_MAIN = git_in_tmp("switch to main", ["switch", "-q", "main"])
+_SWITCH_FEAT = git_in_tmp("switch to feat/ids", ["switch", "-q", "feat/ids"])
+
+
+@given(G0, GF, FH, F2, FB, FL, _MAIN_MOVES_WITH_BLOCKS)
+def test_t515_14_managed_block_conflicts_resolved(case):
+    """@prd T-515.14"""
+    r = run_case(case, LAND)
+    exit_is(r, 0)
+    stderr_is(r, "")
+    stdout_is(r, "landed CH-001 as 1.2.0\n")
+    parents = parents_of(case)
+    assert len(parents) == 2 and parents[1] == case.shas["main"], f"HEAD's parents: {parents}"
+    status_clean(case)
+    for rel in ("docs/prd/orders/prd.md", "docs/prd/README.md", "docs/prd/orders/README.md"):
+        path = case.tmp / rel
+        assert path.is_file(), f"<tmp>/{rel} does not exist after the run"
+        marked = [i + 1 for i, line in enumerate(path.read_bytes().decode("utf-8").splitlines())
+                  if line.startswith(("<<<<<<<", "=======", ">>>>>>>"))]
+        assert marked == [], f"<tmp>/{rel} lines holding conflict markers: {marked}"
+    before = block_run_leaves_unchanged(case)
+    lacking = [rel for rel in ("docs/prd/README.md", "docs/prd/orders/README.md")
+               if "1.2.0" not in before[rel].decode("utf-8")]
+    assert lacking == [], f"{lacking} do not hold the text 1.2.0"
 
 
 @given(G0, GF, F2, FB)
