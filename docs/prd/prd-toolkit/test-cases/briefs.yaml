@@ -714,6 +714,31 @@ T-356.8:
     errors: []
     leaks: none
 
+T-356.9:
+  ac: AC-356.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'L 34: - The report ends with <svg xmlns="http://www.w3.org/2000/svg"><text>%LB%F9%RB%</text></svg> the total. <!-- ids: FR-006 -->',
+      'L 35: - Last month held <svg xmlns="http://www.w3.org/2000/svg"><text>%LB%F1%RB%</text></svg> orders. <!-- ids: FR-006 -->']
+    note: "F1 is a figure of the brief and F9 is not; each reference sits inside an SVG, so each gets the SVG finding alone, and render stops at them"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:34: brief-figure: %LB%F9%RB% is inside an SVG; put it outside the SVG",
+          "R:35: brief-figure: %LB%F1%RB% is inside an SVG; put it outside the SVG"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
 T-357.1:
   ac: AC-357.1
   level: integration
