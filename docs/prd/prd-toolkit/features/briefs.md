@@ -142,7 +142,7 @@ Tests: T-355.1 [integration], T-355.2 [integration], T-355.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/brief.py:774 @10813fb1
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
@@ -314,7 +314,7 @@ Tests: T-361.1 [integration], T-361.2 [integration], T-361.3 [integration], T-36
 Traces: cli:prd_brief
 
 ### FR-362 Render writes one self-contained page for the requester
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_brief.py:468 @10813fb1
 Acceptance (EARS):
 - AC-362.1 If `--out` names a path inside the brief's own PRD folder, the path resolved, the brief command shall
