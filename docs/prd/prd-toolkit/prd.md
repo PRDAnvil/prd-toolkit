@@ -1,10 +1,10 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 40.0.2
+version: 41.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -780,3 +780,4 @@ None.
 | 40.0.0 | - | 2026-12-18 | for E-202: the prd launcher asks uv for a Python of at least 3.11 and below 3.15, in its system search (AC-069.1) and its fallback (AC-069.2), so it never runs on a Python newer than those the toolkit requirements ship wheels for; contracts/cli.yaml prd_launcher find and run, the launcher area notes and T-069.1, T-069.2, T-366.1 and T-366.2 follow; FR-069 and FR-366 return to approved; major because a system Python 3.15 or later is no longer taken; dry run T-069.1, T-069.2, T-366.1, T-366.2, 0 open questions, 0 dismissed by quote | FR-069, FR-366, AC-069.1, AC-069.2, T-069.1, T-069.2, T-366.1, T-366.2 |
 | 40.0.1 | - | 2026-12-18 | testing.md: the launcher Setup paragraph names the Python T-069.3 needs as AC-069.1 has since 40.0.0 (E-202), one of at least 3.11 and below 3.15 that uv python find --system ">=3.11,<3.15" finds, in place of the old ">=3.11"; no dry run (wording only) | - |
 | 40.0.2 | CH-001 | 2026-12-18 | format: 2 (prd-toolkit 0.8.43); no dry run (format move only) | - |
+| 41.0.0 | CH-002 | 2026-12-18 | for E-205: land writes, stages and compares every managed block file that exists (CLAUDE.md where git does not ignore it, the PRD folder README.md and the parent prd README.md) and resolves conflict hunks inside any of their blocks, not CLAUDE.md alone, so hooks check passes after a land; T-515.10 follows and T-515.14 is new; FR-515 returns to approved; major because the land commit now holds the README files; dry run T-515.10, T-515.14, 0 open questions, 0 dismissed by quote | FR-515, AC-515.3, AC-515.4, AC-515.5, AC-515.8, AC-515.9, T-515.10, T-515.14 |
