@@ -9,6 +9,7 @@ from change_support import (
     F2, G0, GA, GF, Case, assert_lines, exit_is, given, git_out, ledger_lines, prd_md_lines, stderr_is,
     stdout_is, stdout_is_today,
 )
+from change_support import case  # noqa: F401  (the `case` fixture @given parametrizes)
 
 RECORD = "python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'"
 ROW_IDS = "FR-008, AC-008.1, T-008.1, renumbered FR-002 -> FR-008"
