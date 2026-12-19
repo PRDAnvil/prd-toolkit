@@ -364,12 +364,13 @@ prd_practices:
     2: "a usage error, an unsupported --json=N without --interface, a folder without prd.md, or an internal error (FR-052)"
 prd_change:
   # The change area (FR-255 to FR-263, FR-509 to FR-512 for ids claim, FR-514 to FR-517 for format 2's record, land, check and migrate); FR-054 for the S and P kinds, FR-060 for --lift.
-  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>] | land <prd_dir> | check <prd_dir> <base>..<head> | migrate <prd_dir>} [--json] [--interface]; through the launcher, prd change …"
+  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> [--renumbered <old>=<new>]… | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>] | land <prd_dir> | check <prd_dir> <base>..<head> | migrate <prd_dir>} [--json] [--interface]; through the launcher, prd change …"
   kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>; ids claim, and ids next on a format-2 PRD, also A, CS and E (FR-509)"
   arguments:
     --base: "bump, record: the git ref the PRD folder is compared with (FR-258)"
     --bump: "record: patch, minor, major, or needs-judgment, which is refused (FR-260)"
     --change: "record: the §14 Change text, one line without | (FR-260)"
+    --renumbered: "record, repeatable: <old>=<new>, two different FR or NFR IDs, a block this change renumbered from <old> to <new>, noted in the row's IDs cell (FR-561)"
     --reply: "approve: the owner's reply, verbatim (FR-262, FR-263)"
     --dry-run: "approve: the dry-run record that replaces pending (FR-262, FR-263)"
     --refs: "approve: the trailer's IDs, one line (FR-263)"
@@ -398,8 +399,9 @@ prd_change:
     bump_no_repo: "stderr: bump: <PRD folder> is not in a git repository (FR-258)"
     record_lines: "stdout: <version>, then | <version> | <YYYY-MM-DD> | <text>; pending | <IDs> | (FR-260)"
     record_json: '{"interface": 1, "kind": "change.record", "version", "row"} (FR-260, FR-261)'
-    record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260)"
+    record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260) | renumbered <old>: no block at the base | renumbered <new>: not a block this change adds (FR-561)"
     record_no_version: "stderr: record: the base prd.md has no frontmatter version (FR-260)"
+    record_renumbered_usage: "stderr: record: --renumbered <value> is not <old>=<new> with two different FR or NFR IDs, exit 2 (FR-561)"
     record_format2_lines: "stdout, record on a format-2 PRD: <CH-nnn>, then | (<level>) | <CH-nnn> | <YYYY-MM-DD> | <text>; pending | <IDs> |, the frontmatter version: left as it is (FR-514)"
     record_format2_json: '{"interface": 1, "kind": "change.record", "version": "(<level>)", "change": <CH-nnn>, "row"} (FR-514)'
     record_format2_refusals: "refused: §14 of a format-2 PRD has no Change no. column | a refused claim's reason (FR-514)"

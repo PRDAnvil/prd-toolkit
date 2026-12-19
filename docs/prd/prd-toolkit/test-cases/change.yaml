@@ -3122,3 +3122,121 @@ T-517.5:
       - "no line of prd-ids:orders.ids in <tmp2>/origin.git starts `CH-`"
     errors: []
     leaks: none
+
+T-561.1:
+  ac: AC-561.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-008 --renumbered FR-002=FR-008
+    note: "a format-1 PRD; the same pair is given twice"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_exact_lines: ["1.1.0", "| 1.1.0 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1, renumbered FR-002 -> FR-008 |"]
+    effects:
+      - "prd.md's last line is the row the run printed"
+      - "git diff --cached --name-only prints nothing"
+    errors: []
+    leaks: none
+
+T-561.2:
+  ac: AC-561.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-008
+    note: "a format-2 PRD with the Change no. column, no remote and no ID ledger yet"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "CH-001\n| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1, renumbered FR-002 -> FR-008 |\n"
+    effects:
+      - "prd.md line 3 is still `version: 1.0.0`, and its last line is the row the run printed"
+    errors: []
+    leaks: none
+
+T-561.3:
+  ac: AC-561.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-099=FR-008
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-001
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-099=FR-001
+    note: "FR-099 is no block of the base; FR-001 is a block of the base, not one GA adds"
+  expect:
+    output:
+      each_run: {exit: 1, stdout: ""}
+      run_1: {stderr: "refused: renumbered FR-099: no block at the base\n"}
+      run_2: {stderr: "refused: renumbered FR-001: not a block this change adds\n"}
+      run_3: {stderr: "refused: renumbered FR-099: no block at the base\n"}
+    effects: ["prd.md unchanged after each run"]
+    errors: []
+    leaks: none
+
+T-561.4:
+  ac: AC-561.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-008=FR-008
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered UJ-01=FR-008
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_contains_line: "record: --renumbered FR-002 is not <old>=<new> with two different FR or NFR IDs"}
+      run_2: {stderr_contains_line: "record: --renumbered FR-008=FR-008 is not <old>=<new> with two different FR or NFR IDs"}
+      run_3: {stderr_contains_line: "record: --renumbered UJ-01=FR-008 is not <old>=<new> with two different FR or NFR IDs"}
+    effects: ["prd.md unchanged after each run"]
+    errors: []
+    leaks: none
+
+T-561.5:
+  ac: AC-561.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-099=FR-008
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-008
+    note: "a format-2 PRD with the Change no. column, no remote and no ID ledger yet; the first run is refused, so the second claims the first change number"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: renumbered FR-099: no block at the base\n"}
+      run_2: {exit: 0, stdout_first_line: "CH-001"}
+    effects:
+      - "prd.md is unchanged after run_1"
+      - "exactly one line of prd-ids:orders.ids in <tmp> starts `CH-`, and it starts `CH-001 `"
+    errors: []
+    leaks: none
