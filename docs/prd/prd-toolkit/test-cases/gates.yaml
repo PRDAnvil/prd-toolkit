@@ -1,0 +1,1528 @@
+# Format: references/prd-format.md, "Test cases". One entry per T-id. Conventions for every case:
+#   <repo> is the repository root, <tmp> the test's tmp_path. Setup steps are testing.md's (Setup steps). IC0 builds the
+#   repository <tmp>/main from status-next/base with E-001 proposed, committed on main, and the worktree <tmp>/wt on the
+#   branch other. A status-next step (NA1, NR3, NR4, NR5) named after IC0 runs with <tmp>/main as its <tmp>, and
+#   nothing is committed. MAIN and WT are str(Path(<tmp>/main).resolve()) and the same of <tmp>/wt.
+#   PRD = <tmp>/main/docs/prd/orders, PRDW = <tmp>/wt/docs/prd/orders. GATES, CONFIRM, CHANGE are
+#   <repo>/prd-toolkit/scripts/prd_gates.py, prd_confirm.py, prd_change.py, run as `python <script>` (Lifecycle).
+#   LOG = <tmp>/main/.git/prd-gates-log.jsonl; LOCK = <tmp>/main/.git/prd-inbox-orders.json.
+#   Steps of this file:
+#   GV(P, R): in P/prd.md the Change cell `Initial release; no dry run (fixture)` becomes `Initial release; pending`;
+#     D = stdout of `python CHANGE digest P`, stripped; write P/.prd-review.json as the JSON object
+#     {"interface": 1, "kind": "review", "digest": D, "restate": "Refuse an empty import file.", "touches": ["FR-001"],
+#      "impact": {"lines": []}, "bump": {"level": "minor", "decided": []}, "dry_run": {"record": R}, "ready": true}.
+#     GV runs after every other step that edits P.
+#   GS: append to PRD/test-cases/import.yaml the case `T-001.9` {ac: AC-001.1, level: acceptance, target:
+#     code:importer.import_file, environment: local, identity: none, preconditions: [], input: {}, expect: {output: {},
+#     effects: [], errors: [], leaks: none}, signoff: Sample Owner, steps: [Open the import page, Upload a file with no
+#     header]}; L9 is the line of its key.
+#   GB: NA1, then write PRD/features/billing.md as BILLING and delete <tmp>/main/.prd-confirm-billing.json. BILLING is
+#     "# Billing", a blank line, then the block `### FR-008 Bill a shipped order` / `Status: as-built` /
+#     `Source: src/billing/bill.py:3` / `Acceptance (EARS):` / `- AC-008.1 When an order ships, the biller shall write
+#     one invoice.` / `Errors: -` / `Tests: T-008.1 [integration]  (test-cases/billing.yaml)` / "Traces: `BILLING_DAY`".
+#   GB1: GB, then write `{}` to <tmp>/main/.prd-confirm-billing.json.
+#   INBOX(P): in the test process, with prd-toolkit/scripts on sys.path, `server, token = prdlint.gates.make_inbox(P)`,
+#     a daemon thread runs `server.serve_forever()`, and after the case `server.shutdown()` then `server.server_close()`.
+#   FORM(area): the same with `prdlint.confirm.make_server(prd, area, prdlint.confirm.build_items(prd, area), {},
+#     <the assembled templates/confirm/form.html>)`, prd = prdlint.model.load(PRD).
+#   REQ(method, path, body): an HTTP request to http://127.0.0.1:<port><path>, header `X-Prd-Token: <token>` unless the
+#     case says otherwise, body JSON-encoded with its Content-Length; the result is (status, parsed JSON body).
+#   %NC% in a value stands for the text of key nc of fixture prd-grammar/texts (`[NEEDS` + ` CLARIFICATION`), which
+#   lint does not read there; a test replaces it by that text before it writes or compares.
+#   Q1 = "Proposed class: code bug. Confirm it, or correct it to another class."
+
+T-520.1:
+  ac: AC-520.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: []
+  input: {command: "python GATES --interface", cwd: "<tmp>"}
+  expect: {output: {exit: 0, stdout: "1\n"}, effects: [], errors: [], leaks: none}
+
+T-520.2:
+  ac: AC-520.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    runs:
+    - "python GATES list PRD --json=2"
+    - "python GATES wait PRD error-class:E-001 --json=2"
+  expect:
+    output:
+      run_1: {exit: 2, stderr: "prd_gates: unsupported interface 2; this toolkit speaks 1\n", stdout_json: {interface: 1, kind: gates, error: "unsupported interface 2; this toolkit speaks 1"}}
+      run_2: {exit: 2, stdout_json: {interface: 1, kind: gates.outcome, error: "unsupported interface 2; this toolkit speaks 1"}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-520.3:
+  ac: AC-520.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: []
+  input: {command: "python GATES", cwd: "<tmp>"}
+  expect: {output: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_gates.py"}, effects: [], errors: [], leaks: none}
+
+T-520.4:
+  ac: AC-520.4
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: []
+  input: {command: "python GATES list <tmp>/nowhere", cwd: "<tmp>", note: "<tmp>/nowhere is an empty folder the test makes"}
+  expect: {output: {exit: 2, stdout: "", stderr_single_line_starts: "prd_gates: "}, effects: [], errors: [], leaks: none}
+
+T-521.1:
+  ac: AC-521.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_json_at:
+        gates.0.id: "approval:main"
+        gates.0.kind: approval
+        gates.0.title: "Approve orders 1.0.0"
+        gates.0.question: "Refuse an empty import file. Approve it, or send it back with changes?"
+        gates.0.evidence: ["dry run T-001.1, 0 open questions", "touches: FR-001"]
+        gates.0.choices: [approve, changes]
+        gates.0.source: ".prd-review.json"
+        gates.1.id: "error-class:E-001"
+    effects: []
+    errors: []
+    leaks: none
+
+T-521.2:
+  ac: AC-521.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions'), then the key restate removed from the verdict (the digest does not read .prd-review.json)"], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect: {output: {exit: 0, stdout_json_at: {gates.0.question: "Initial release Approve it, or send it back with changes?"}}, effects: [], errors: [], leaks: none}
+
+T-521.3:
+  ac: AC-521.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"]
+    variants:
+      ready_false: "the verdict's ready becomes false"
+      digest_stale: "append the line `x` to PRD/nfr.md"
+      not_pending: "the Change cell `Initial release; pending` becomes `Initial release; no dry run (fixture)` again"
+      not_json: "the verdict file holds the text `{`"
+      no_touches: "the key touches removed from the verdict"
+    command: "python GATES list PRD, once per variant, each on a fresh setup"
+    cwd: "<tmp>/main"
+  expect: {output: {each_run: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}}, effects: [], errors: [], leaks: none}
+
+T-522.1:
+  ac: AC-522.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, "write the one line `# Error ledger` to PRDW/errors.md", "GV(PRDW, 'dry run T-001.1, 0 open questions')"]
+    runs: ["python GATES list PRD --worktrees --json", "python GATES list PRD --json"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 0, stdout_json_at: {gates.0.id: "approval:other", gates.0.path: WT, gates.1.id: "error-class:E-001"}}
+      relations: ["run_1's gates.1 has no key path", "run_2's gates are only error-class:E-001, with no key path"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-523.1:
+  ac: AC-523.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_json_at: {gates.0.id: "error-class:E-001", gates.0.kind: error-class, gates.0.title: "The importer stops at row 1000", gates.0.question: Q1, gates.0.evidence: [], gates.0.source: "errors.md:3"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-524.1:
+  ac: AC-524.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR3], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_json_at:
+        gates.1.id: "deploy-step:20261111T090000Z-all:2"
+        gates.1.title: "Run 20261111T090000Z-all step 2: Approve production"
+        gates.1.question: "Approve production. read the staging result and reply \"deploy production\""
+        gates.1.evidence: ["Check: the reply says \"deploy production\""]
+        gates.1.choices: [confirm]
+        gates.1.source: operations.md
+    effects: []
+    errors: []
+    leaks: none
+
+T-524.2:
+  ac: AC-524.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR3, NR5], command: "python GATES list PRD", cwd: "<tmp>/main"}
+  expect: {output: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}, effects: [], errors: [], leaks: none}
+
+T-525.1:
+  ac: AC-525.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR4], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_json_at: {gates.1.id: "deploy-step:20261112T090000Z-all:unreadable", gates.1.title: "run log 20261112T090000Z-all could not be read", gates.1.question: "Expecting value: line 1 column 1 (char 0)", gates.1.evidence: [], gates.1.choices: [], gates.1.source: operations.md}
+    effects: []
+    errors: []
+    leaks: none
+
+T-525.2:
+  ac: AC-525.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR4], command: "python GATES answer PRD deploy-step:20261112T090000Z-all:unreadable --reply go", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "refused: run log 20261112T090000Z-all could not be read: Expecting value: line 1 column 1 (char 0)\n"}, effects: ["LOG does not exist"], errors: [], leaks: none}
+
+T-526.1:
+  ac: AC-526.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_json_at: {gates.1.id: "adoption:billing", gates.1.title: "Adopt area billing", gates.1.question: "1 of 1 items of area billing are open. Answer each, then mark the area done.", gates.1.evidence: [], gates.1.choices: [confirm, correct, bug, ask, done], gates.1.source: ".prd-confirm-billing.json", gates.1.items: ["FR-008"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-526.2:
+  ac: AC-526.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NA1], command: "python GATES list PRD --json", cwd: "<tmp>/main", note: "billing's features file holds no block, so its items are refused"}
+  expect: {output: {exit: 0, stdout_json_at: {gates.1.id: "adoption:billing", gates.1.question: "0 of 0 items of area billing are open. Answer each, then mark the area done.", gates.1.choices: [done], gates.1.items: []}}, effects: [], errors: [], leaks: none}
+
+T-526.3:
+  ac: AC-526.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, NA1]
+    runs:
+    - {command: "python GATES list PRD", note: "after <tmp>/main/.prd-confirm-billing.json is written as {\"done\": true}"}
+    - {command: "python GATES list PRD", note: "after that file is deleted"}
+    cwd: "<tmp>/main"
+  expect: {output: {each_run: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}}, effects: [], errors: [], leaks: none}
+
+T-527.1:
+  ac: AC-527.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GS], command: "python GATES list PRD --json", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_json_at: {gates.1.id: "signoff:T-001.9", gates.1.title: "Sign off T-001.9", gates.1.question: "Sample Owner walks the steps of T-001.9 and reports the result: pass or fail.", gates.1.evidence: ["Open the import page", "Upload a file with no header"], gates.1.choices: [pass, fail], gates.1.source: "test-cases/import.yaml:L9"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-527.2:
+  ac: AC-527.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GS, "insert after the Sign-offs separator of PRD/testing.md the row `| T-001.9 | Sample Owner | 2026-11-05 | pass |`"], command: "python GATES list PRD", cwd: "<tmp>/main"}
+  expect: {output: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}, effects: [], errors: [], leaks: none}
+
+T-528.1:
+  ac: AC-528.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR3, NA1, GS, "GV(PRD, 'dry run T-001.1, 0 open questions')"], command: "python GATES list PRD", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 0
+      stdout_exact_lines:
+      - "approval:main Approve orders 1.0.0"
+      - "error-class:E-001 The importer stops at row 1000"
+      - "deploy-step:20261111T090000Z-all:2 Run 20261111T090000Z-all step 2: Approve production"
+      - "adoption:billing Adopt area billing"
+      - "signoff:T-001.9 Sign off T-001.9"
+    effects: []
+    errors: []
+    leaks: none
+
+T-529.1:
+  ac: AC-529.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES answer PRD error-class:E-001 '--reply=   '", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "refused: the reply is empty\n"}, effects: [], errors: [], leaks: none}
+
+T-529.2:
+  ac: AC-529.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    runs: ["python GATES answer PRD error-class:E-999 --reply yes", "python GATES answer PRD error-class:E-001 --reply yes --question 'Another question'"]
+    cwd: "<tmp>/main"
+  expect: {output: {each_run: {exit: 1, stdout: "", stderr: "refused: the gate changed; list again\n"}}, effects: [], errors: [], leaks: none}
+
+T-529.3:
+  ac: AC-529.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    runs: ["python GATES answer PRD error-class:E-001 --reply yes --result pass", "python GATES answer PRD error-class:E-001 --reply yes --item FR-001"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: --result does not apply to error-class\n"}
+      run_2: {exit: 1, stderr: "refused: --item does not apply to error-class\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-529.4:
+  ac: AC-529.4
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    runs:
+    - "python GATES answer PRD error-class:E-001 --reply yes --choice approve"
+    - "python GATES answer PRD error-class:E-001 --reply yes --choice correct"
+    - "python GATES answer PRD error-class:E-001 --reply yes --class 'spec gap'"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: error-class:E-001 offers confirm, correct, question, not approve\n"}
+      run_2: {exit: 1, stderr: "refused: --choice correct needs --class\n"}
+      run_3: {exit: 1, stderr: "refused: --class goes with --choice correct\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-529.5:
+  ac: AC-529.5
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES answer PRD error-class:E-001 --reply yes --choice approve", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 1, stdout: ""}
+    effects: ["PRD/errors.md unchanged", "`git rev-parse HEAD` in <tmp>/main prints the commit it printed before the run", "`git status --porcelain` in <tmp>/main prints nothing", "LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-530.1:
+  ac: AC-530.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: ["IC0 and GV(PRD, 'dry run T-001.1, 0 open questions') in <tmp>/a, and the same again in <tmp>/b"]
+    runs:
+    - {command: "python GATES answer <tmp>/a/main/docs/prd/orders approval:main --reply 'Approved.'", cwd: "<tmp>/a/main"}
+    - {command: "python CHANGE approve <tmp>/b/main/docs/prd/orders --reply=Approved. '--dry-run=dry run T-001.1, 0 open questions'", cwd: "<tmp>/b/main"}
+  expect:
+    output:
+      relations: ["run_1's exit code equals run_2's", "run_1's stdout lines equal run_2's"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-530.2:
+  ac: AC-530.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "GV(PRD, null)"], command: "python GATES answer PRD approval:main --reply 'Approved.'", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "refused: the verdict holds no dry-run record\n"}, effects: ["LOG does not exist"], errors: [], leaks: none}
+
+T-531.1:
+  ac: AC-531.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"]
+    runs: ["python GATES answer PRD approval:main --choice changes --reply 'Split it in two.'", "python GATES list PRD"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "recorded changes for approval:main\n"}
+      run_2: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}
+    effects:
+    - "PRD/.prd-review.json parses to the verdict GV wrote with ready false, blockers [\"owner: Split it in two.\"] and owner {choice: changes, reply: \"Split it in two.\", at: an ISO 8601 time}"
+    - "`git rev-parse HEAD` in <tmp>/main prints the commit it printed before the runs"
+    errors: []
+    leaks: none
+
+T-532.1:
+  ac: AC-532.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "write the line `x` to <tmp>/main/staged.txt and run `git add staged.txt`"], command: "python GATES answer PRD error-class:E-001 --reply 'Yes, a code bug.'", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0}
+    effects:
+    - "`git log -1 --format=%s` prints `docs(prd): confirm E-001`; `git log -1 --format=%B` holds the line `Refs: E-001`"
+    - "`git show --name-only --format= HEAD` prints `docs/prd/orders/errors.md` alone"
+    - "the E-001 entry of PRD/errors.md holds a `Confirmed:` line holding `Yes, a code bug.`"
+    - "`git diff --cached --name-only` prints `staged.txt`"
+    errors: []
+    leaks: none
+
+T-532.2:
+  ac: AC-532.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES answer PRD error-class:E-001 --choice correct --class 'spec gap' --reply 'The PRD says nothing about it.'", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0}
+    effects: ["`git log -1 --format=%s` prints `docs(prd): confirm E-001`", "the E-001 entry of PRD/errors.md holds the line `Classification: spec gap` and a `Confirmed:` line"]
+    errors: []
+    leaks: none
+
+T-533.1:
+  ac: AC-533.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, NR3]
+    runs: ["python GATES answer PRD deploy-step:20261111T090000Z-all:2 --reply 'deploy production'", "python GATES list PRD"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 0}
+      run_2: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}
+    effects: ["`git rev-parse HEAD` in <tmp>/main prints the commit it printed before the runs", "LOG's last line has gate deploy-step:20261111T090000Z-all:2, choice confirm, reply \"deploy production\", by cli"]
+    errors: []
+    leaks: none
+
+T-534.1:
+  ac: AC-534.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], command: "python GATES answer PRD adoption:billing --item FR-008 --choice confirm --reply 'Right.'", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0, stdout: "answered FR-008\n"}
+    effects: ["in <tmp>/main/.prd-confirm-billing.json, the answer of item FR-008 has decision confirm and reply `Right.`", "LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-534.2:
+  ac: AC-534.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs:
+    - "python GATES answer PRD adoption:billing --choice done --reply Done"
+    - "python GATES answer PRD adoption:billing --item FR-008 --choice confirm --reply Right."
+    - "python GATES answer PRD adoption:billing --choice done --reply Done"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: 1 item(s) still open: FR-008\n"}
+      run_3: {exit: 0, stdout: "done billing\n"}
+    effects: ["LOG holds one line, with gate adoption:billing, choice done, reply Done, by cli", "the answers file holds done true"]
+    errors: []
+    leaks: none
+
+T-534.3:
+  ac: AC-534.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs:
+    - "python GATES answer PRD adoption:billing --item FR-008 --reply x"
+    - "python GATES answer PRD adoption:billing --item FR-008 --choice done --reply x"
+    - "python GATES answer PRD adoption:billing --item FR-999 --choice confirm --reply x"
+    - "python GATES answer PRD adoption:billing --item FR-008 --choice intended --reply x"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: an adoption answer needs --item with --choice, or --choice done\n"}
+      run_2: {exit: 1, stderr: "refused: --item does not apply to --choice done\n"}
+      run_3: {exit: 1, stderr: "refused: unknown item 'FR-999'\n"}
+      run_4: {exit: 1, stderr: "refused: FR-008 cannot be answered intended; allowed: ask, bug, confirm, correct\n"}
+    effects: ["the answers file is unchanged"]
+    errors: []
+    leaks: none
+
+T-535.1:
+  ac: AC-535.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GS, "git add -A and git commit -q -m signoff-case in <tmp>/main"], command: "python GATES answer PRD signoff:T-001.9 --result pass --reply 'It refused the file.'", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0, stdout: "| T-001.9 | Sample Owner | <today> | pass |\n"}
+    effects:
+    - "PRD/testing.md's line after `|---|---|---|---|` under `## Sign-offs` is `| T-001.9 | Sample Owner | <today> | pass |`"
+    - "`git log -1 --format=%s` prints `docs(prd): sign off T-001.9`; `git log -1 --format=%B` holds the line `Refs: FR-001`; the commit changes docs/prd/orders/testing.md alone"
+    errors: []
+    leaks: none
+
+T-535.2:
+  ac: AC-535.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GS]
+    runs:
+    - "python GATES answer PRD signoff:T-001.9 --reply x"
+    - "python GATES answer PRD signoff:T-001.9 --reply x --result maybe"
+    - "python GATES answer PRD signoff:T-001.9 --reply x --result pass --choice fail"
+    - {command: "python GATES answer PRD signoff:T-001.9 --reply x --result pass", note: "after the line `## Sign-offs` of PRD/testing.md becomes `## Signatures`"}
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: signoff needs --result pass|fail\n"}
+      run_2: {exit: 1, stderr: "refused: --result must be pass or fail\n"}
+      run_3: {exit: 1, stderr: "refused: --choice fail disagrees with --result pass\n"}
+      run_4: {exit: 1, stderr: "refused: testing.md has no Sign-offs section\n"}
+    effects: ["LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-536.1:
+  ac: AC-536.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "write <tmp>/main/hooks/pre-commit as `#!/bin/sh`, `echo blocked by hook >&2`, `exit 1`, mode 755, and run `git config core.hooksPath <tmp>/main/hooks`"], command: "python GATES answer PRD error-class:E-001 --reply 'Yes.'", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 1, stderr_contains_line: "git commit failed: blocked by hook"}
+    effects: ["PRD/errors.md differs from before", "`git status --porcelain` in <tmp>/main prints ` M docs/prd/orders/errors.md` and `?? hooks/`", "`git rev-parse HEAD` prints the commit it printed before", "LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-537.1:
+  ac: AC-537.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"], command: "python GATES answer PRD approval:main --choice changes --reply 'Split it.'", cwd: "<tmp>/main"}
+  expect: {output: {exit: 0, stdout: "recorded changes for approval:main\n", stderr: ""}, effects: [], errors: [], leaks: none}
+
+T-537.2:
+  ac: AC-537.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"], command: "python GATES answer PRD approval:main --choice changes --reply 'Split it.' --json", cwd: "<tmp>/main"}
+  expect: {output: {exit: 0, stdout_json: {interface: 1, kind: gates.answer, gate: "approval:main", result: {stdout: ["recorded changes for approval:main"], exit: 0}}}, effects: [], errors: [], leaks: none}
+
+T-538.1:
+  ac: AC-538.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES answer PRD error-class:E-001 --reply ' Yes, verbatim. '", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0}
+    effects: ["LOG holds one line; parsed, its keys in order are at, prd, worktree, gate, choice, reply, by; at matches `\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z`; prd orders; worktree MAIN; gate error-class:E-001; choice confirm; reply \" Yes, verbatim. \"; by cli"]
+    errors: []
+    leaks: none
+
+T-539.1:
+  ac: AC-539.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "write to LOG the one line {\"at\": \"9999-01-01T00:00:00Z\", \"prd\": \"orders\", \"worktree\": MAIN, \"gate\": \"error-class:E-001\", \"choice\": \"confirm\", \"reply\": \"Yes.\", \"by\": \"form\"}"], command: "python GATES wait PRD error-class:E-001 --timeout 30", cwd: "<tmp>/main"}
+  expect: {output: {exit: 0, stdout_json: {interface: 1, kind: gates.outcome, gate: "error-class:E-001", worktree: MAIN, choice: confirm, reply: "Yes.", by: form, at: "9999-01-01T00:00:00Z"}}, effects: [], errors: [], leaks: none}
+
+T-539.2:
+  ac: AC-539.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES wait PRD error-class:E-999 --timeout 30", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout_json: {interface: 1, kind: gates.outcome, gate: "error-class:E-999", worktree: MAIN, choice: null, reply: null, by: null, at: null}}, effects: [], errors: [], leaks: none}
+
+T-539.3:
+  ac: AC-539.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES wait PRD error-class:E-001 --timeout 1", cwd: "<tmp>/main"}
+  expect: {output: {exit: 3, stdout: "", stderr: "prd_gates: timed out waiting for error-class:E-001\n"}, effects: [], errors: [], leaks: none}
+
+T-539.4:
+  ac: AC-539.4
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES wait PRD error-class:E-001 --timeout 6, started in the background; once its waiting marker exists under <tmp>/main/.git/prd-gates-waiting/ (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 3 seconds, moves it back, and waits up to 30 s for wait to end", cwd: "<tmp>/main"}
+  expect: {output: {exit: 3, stdout: "", stderr: "prd_gates: timed out waiting for error-class:E-001\n"}, effects: ["wait was still running when prd.md was moved back"], errors: [], leaks: none}
+
+T-540.1:
+  ac: AC-540.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES wait PRD error-class:E-999 --timeout 30", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 1}
+    effects: ["<tmp>/main/.git/prd-gates-waiting holds no file whose name starts with sha1(MAIN + NUL + \"error-class:E-999\") hex followed by `-`"]
+    errors: []
+    leaks: none
+
+T-540.2:
+  ac: AC-540.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    call: "K = sha1(MAIN + NUL + 'error-class:E-001') hex; L1 = INBOX(PRD) listing with no marker; write <tmp>/main/.git/prd-gates-waiting/K-<this test's pid> holding that pid, L2 = the listing again; replace it with K-<pid of a finished `python -c pass`> holding that pid, L3 = the listing again; the return is the waiting of the first group's E-001 card in L1, L2 and L3"
+    cwd: "<tmp>/main"
+  expect: {output: {return: [false, true, false]}, effects: ["the marker naming the finished process no longer exists"], errors: [], leaks: none}
+
+T-541.1:
+  ac: AC-541.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    runs: ["python GATES serve PRD --no-open --idle-minutes 0.05", "python GATES serve PRD --no-open --idle-minutes 0.05 --gate error-class:E-001"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 3, stdout_first_line: "matches url=http://127\\.0\\.0\\.1:\\d+/\\?token=[A-Za-z0-9_-]{32}"}
+      run_2: {exit: 3, stdout_first_line: "matches url=http://127\\.0\\.0\\.1:\\d+/\\?token=[A-Za-z0-9_-]{32}#gate=error-class:E-001"}
+    effects: ["LOCK does not exist after each run"]
+    errors: []
+    leaks: none
+
+T-541.2:
+  ac: AC-541.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); read LOCK and its mode while it serves; then shut it down and close it; the return is {keys: the record's keys in order, port: record.port == server.server_address[1], token: record.token == token, prd: record.prd, mode: oct of the mode's permission bits, after: LOCK exists after the close}", cwd: "<tmp>/main"}
+  expect: {output: {return: {keys: [pid, port, token, started, prd], port: true, token: true, prd: orders, mode: "0o600", after: false}}, effects: [], errors: [], leaks: none}
+
+T-541.3:
+  ac: AC-541.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES serve PRD --no-open --json", cwd: "<tmp>/main"}
+  expect: {output: {exit: 2, stderr: "prd_gates: serve prints no JSON document\n", stdout_json: {interface: 1, kind: gates, error: "serve prints no JSON document"}}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-542.1:
+  ac: AC-542.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES serve PRD --no-open --idle-minutes 0.05", cwd: "<tmp>/main", note: "nothing sends a request; 0.05 minutes is 3 seconds"}
+  expect: {output: {exit: 3}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-542.2:
+  ac: AC-542.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES serve PRD --no-open, started in the background; once its url= line is on stdout (waited for up to 30 s), the test sends it SIGTERM and waits up to 30 s for it to end", cwd: "<tmp>/main"}
+  expect: {output: {exit: 3}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-543.1:
+  ac: AC-543.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "INBOX(PRD), serving, port P and token T"], command: "python GATES serve PRD --no-open", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "prd_gates: an inbox is already serving at http://127.0.0.1:P/?token=T\n"}, effects: ["LOCK is unchanged"], errors: [], leaks: none}
+
+T-543.2:
+  ac: AC-543.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "write LOCK as {\"pid\": <pid of a finished `python -c pass`>, \"port\": 9, \"token\": \"old\", \"started\": \"2026-01-01T00:00:00Z\", \"prd\": \"orders\"}"], command: "python GATES serve PRD --no-open --idle-minutes 0.05", cwd: "<tmp>/main"}
+  expect: {output: {exit: 3, stdout_first_line: "matches url=http://127\\.0\\.0\\.1:\\d+/\\?token=[A-Za-z0-9_-]{32}"}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-544.1:
+  ac: AC-544.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], command: "python GATES serve PRD --no-open --gate error-class:E-999", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "prd_gates: error-class:E-999 is not pending\n"}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-544.2:
+  ac: AC-544.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "INBOX(PRD), serving, port P and token T"], command: "python GATES serve PRD --no-open --gate error-class:E-001 --idle-minutes 0.05", cwd: "<tmp>/main"}
+  expect: {output: {exit: 3, stdout: "", stderr_first_line_starts: "prd_gates: an inbox is already serving at http://127.0.0.1:P/?token=T"}, effects: [], errors: [], leaks: none}
+
+T-544.3:
+  ac: AC-544.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "INBOX(PRD), serving, port P and token T"], command: "python GATES serve PRD --no-open --gate error-class:E-001 --idle-minutes 0.2, started in the background; once its stderr holds the already-serving line (up to 30 s), the test shuts the in-process inbox down and closes it, then waits up to 30 s for the line url= on its stdout, sends REQ(GET, /ping) with token T to port P, and lets it idle to its end (up to 60 s)", cwd: "<tmp>/main"}
+  expect: {output: {exit: 3, stdout_first_line: "url=http://127.0.0.1:P/?token=T#gate=error-class:E-001", ping: [200, {ok: true}]}, effects: ["LOCK does not exist after it ends"], errors: [], leaks: none}
+
+T-544.4:
+  ac: AC-544.4
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "INBOX(PRD), serving"], command: "python GATES serve PRD --no-open --gate error-class:E-001, started in the background; once its stderr holds the already-serving line (up to 30 s), the test runs `python GATES answer PRD error-class:E-001 --reply Yes.` and waits up to 30 s for the standby to end", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stderr_last_line: "prd_gates: error-class:E-001 is not pending", relations: ["the standby ends at least 5 seconds after the answer's run ends"]}, effects: [], errors: [], leaks: none}
+
+T-544.5:
+  ac: AC-544.5
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "INBOX(PRD), serving"], command: "python GATES serve PRD --no-open --gate error-class:E-001, started in the background; once its stderr holds the already-serving line (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 8 seconds, moves it back, runs `python GATES answer PRD error-class:E-001 --reply Yes.` and waits up to 30 s for the standby to end", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stderr_last_line: "prd_gates: error-class:E-001 is not pending", relations: ["the standby was still running when prd.md was moved back", "the standby ends at least 5 seconds after the answer's run ends"]}, effects: [], errors: [], leaks: none}
+
+T-545.1:
+  ac: AC-545.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "the test binds and listens on a socket at 127.0.0.1 port N (a free port), kept open for the run"], command: "python GATES serve PRD --no-open --port N", cwd: "<tmp>/main"}
+  expect: {output: {exit: 2, stdout: "", stderr: "prd_gates: port N is in use\n"}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-545.2:
+  ac: AC-545.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps", "testing.md#Fixtures"]
+  input: {setup: [IC0, "the fixture repo/vendored copied to <tmp>/vendored/.prd-toolkit, then <tmp>/vendored/.prd-toolkit/confirm/panel.html deleted"], command: "python <tmp>/vendored/.prd-toolkit/prd_gates.py serve PRD --no-open", cwd: "<tmp>/main"}
+  expect: {output: {exit: 2, stdout: "", stderr: "prd_gates: cannot start the inbox: include panel.html not found\n"}, effects: ["LOCK does not exist"], errors: [], leaks: none}
+
+T-545.3:
+  ac: AC-545.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps", "testing.md#Fixtures"]
+  input: {setup: [IC0, "repo/vendored copied to <tmp>/vendored/.prd-toolkit, then its gates/inbox.html deleted"], call: "INBOX(PRD) with <tmp>/vendored/.prd-toolkit on sys.path in place of prd-toolkit/scripts (a subprocess of python running that copy's prdlint), then REQ(GET, /?token=<token>) with no header; the return is the status and the body", cwd: "<tmp>/main"}
+  expect: {output: {return: {status: 200, body_contains: "The inbox page is not installed. This inbox answers GET /gates and POST /answer."}}, effects: [], errors: [], leaks: none}
+
+T-546.1:
+  ac: AC-546.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR3], call: "INBOX(PRD); L = REQ(GET, /gates); the return is, per group in order, {path, ids: its cards' ids}", cwd: "<tmp>/main"}
+  expect: {output: {return: [{path: MAIN, ids: ["error-class:E-001", "deploy-step:20261111T090000Z-all:2"]}, {path: WT, ids: []}]}, effects: [], errors: [], leaks: none}
+
+T-546.2:
+  ac: AC-546.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "write LOG with three lines: A {at 2020-01-01T00:00:00Z, prd orders, gate g1}, B {at 9999-01-01T00:00:00Z, prd orders, gate g2}, C {at 9999-01-01T00:00:00Z, prd other, gate g3}, each also with worktree MAIN, choice confirm, reply x, by cli"], call: "INBOX(PRD); the return is the gate of each entry of REQ(GET, /gates)'s answers", cwd: "<tmp>/main"}
+  expect: {output: {return: [g2]}, effects: [], errors: [], leaks: none}
+
+T-547.1:
+  ac: AC-547.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"], call: "INBOX(PRD); C = the first card of the first group of REQ(GET, /gates); the return is C less diff, and whether C.diff holds the line `+| 1.0.0 | 2026-11-01 | Initial release; pending | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |`", cwd: "<tmp>/main"}
+  expect:
+    output:
+      return:
+        card_at: {id: "approval:main", restate: "Refuse an empty import file.", touches: ["FR-001"], bump: {level: minor, decided: []}, impact: {lines: []}, dry_run: {record: "dry run T-001.1, 0 open questions"}, diff_truncated: false, version: {from: "1.0.0", to: "1.0.0"}, waiting: false}
+        diff_holds_line: true
+    effects: []
+    errors: []
+    leaks: none
+
+T-547.2:
+  ac: AC-547.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, NR3, NA1, GS], call: "INBOX(PRD); the return maps each card id of the first group of REQ(GET, /gates) to the card's keys after url, less waiting, and their values", cwd: "<tmp>/main"}
+  expect:
+    output:
+      return:
+        "deploy-step:20261111T090000Z-all:2": {run: 20261111T090000Z-all, step: 2, env: production, actor: human, do: "read the staging result and reply \"deploy production\"", check: "the reply says \"deploy production\""}
+        "adoption:billing": {area: billing}
+        "signoff:T-001.9": {tid: T-001.9, owner: Sample Owner, input: {}, expect: {output: {}, effects: [], errors: [], leaks: none}}
+    effects: []
+    errors: []
+    leaks: none
+
+T-548.1:
+  ac: AC-548.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GS]
+    call: "INBOX(PRD); R1 = REQ(POST, /answer, {worktree: MAIN, gate: error-class:E-001, question: Q1, choice: correct, class: spec gap, words: '  It is a gap.  '}); R2 = REQ(POST, /answer, {worktree: MAIN, gate: signoff:T-001.9, question: 'Sample Owner walks the steps of T-001.9 and reports the result: pass or fail.', result: pass, words: ''}); the return is [R1 status, R1 body gate, R1 body result exit, R2 status], and the reply and by of LOG's two lines"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      return:
+        statuses: [200, "error-class:E-001", 0, 200]
+        log: [{reply: "Correct it to spec gap: It is a gap. (form)", by: form}, {reply: "Pass (form)", by: form}]
+    effects: []
+    errors: []
+    leaks: none
+
+T-548.2:
+  ac: AC-548.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0]
+    call: "INBOX(PRD); four REQ(POST, /answer) with worktree MAIN, gate error-class:E-001, question Q1 and: (a) choice correct, words '', class spec gap; (b) choice correct, words why, no class; (c) choice correct, words why, class unclassified; (d) choice approve, words ''; the return is each [status, body]"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      return:
+      - [400, {error: "refused: Correct it to … needs your words"}]
+      - [400, {error: "refused: Correct it to… needs a class"}]
+      - [400, {error: "refused: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got 'unclassified'"}]
+      - [400, {error: "refused: a error-class gate has no button 'approve'"}]
+    effects: ["PRD/errors.md unchanged", "LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-548.3:
+  ac: AC-548.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); the return is [status, body] of REQ(POST, /answer, {worktree: MAIN, gate: error-class:E-001, question: 'An older question', choice: confirm, words: ''})", cwd: "<tmp>/main"}
+  expect: {output: {return: [409, {error: "refused: the gate changed; list again"}]}, effects: ["LOG does not exist"], errors: [], leaks: none}
+
+T-549.1:
+  ac: AC-549.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, NA1]
+    call: "INBOX(PRD); REQ(POST, /answer, B) for each B below, all others keys being worktree MAIN, gate error-class:E-001, question Q1, choice confirm, words '' unless B says otherwise; the return is each [status, body]"
+    bodies:
+    - "no worktree"
+    - "worktree <tmp>/elsewhere"
+    - "no gate"
+    - "no question"
+    - "words 5"
+    - "no choice"
+    - "gate adoption:billing, question its gate's question"
+    - "words 'a\\u0000b'"
+  expect:
+    output:
+      return:
+      - [400, {error: "name the worktree by its absolute path"}]
+      - [404, {error: "<tmp>/elsewhere is not a worktree of this repository holding docs/prd/orders"}]
+      - [400, {error: "name the gate"}]
+      - [400, {error: "send the question the page showed; the inbox never answers without it"}]
+      - [400, {error: "words and class must be text"}]
+      - [400, {error: "send the button: choice"}]
+      - [400, {error: "an adoption gate is answered item by item, then Done, through /adoption/<area>/"}]
+      - [400, {error: "refused: --reply holds a NUL character"}]
+    effects: ["PRD/errors.md unchanged", "LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-550.1:
+  ac: AC-550.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], call: "INBOX(PRD); I = REQ(GET, /adoption/billing/items?wt=MAIN); A = REQ(POST, /adoption/billing/answer?wt=MAIN, {id: FR-008, decision: confirm}); U = REQ(POST, /adoption/billing/undo?wt=MAIN, {id: FR-008}); the return is [I status, I body keys, I items' ids, I open, A, U]", cwd: "<tmp>/main"}
+  expect: {output: {return: [200, [area, items, answers, open, changed], ["FR-008"], ["FR-008"], [200, {open: []}], [200, {open: ["FR-008"]}]]}, effects: [], errors: [], leaks: none}
+
+T-550.2:
+  ac: AC-550.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    call: "INBOX(PRD); Q = the adoption:billing card's question from REQ(GET, /gates); D1 = REQ(POST, /adoption/billing/done?wt=MAIN, {question: Q}); D2 = the same with {}; then answer FR-008 confirm through /adoption/billing/answer; Q2 = the card's question listed again; D3 = done with {question: Q}; D4 = done with {question: Q2}; the return is [D1, D2, D3, D4]"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      return:
+      - [409, {open: ["FR-008"]}]
+      - [400, {error: "send the question the page showed; the inbox never answers without it"}]
+      - [409, {open: [], error: "refused: the gate changed; list again"}]
+      - [200, {open: []}]
+    effects: ["LOG's one line has gate adoption:billing, choice done, reply \"Done (form)\", by form", "<tmp>/main/.prd-confirm-billing.json holds done true"]
+    errors: []
+    leaks: none
+
+T-550.3:
+  ac: AC-550.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], call: "INBOX(PRD); the return is [status, body] of REQ(GET, /adoption/billing/items), REQ(GET, /adoption/nope/items?wt=MAIN), REQ(GET, /adoption/export/items?wt=MAIN), REQ(POST, /adoption/billing/items?wt=MAIN, {}), REQ(GET, /adoption/billing/answer?wt=MAIN)", cwd: "<tmp>/main"}
+  expect:
+    output:
+      return:
+      - [400, {error: "name the worktree: ?wt=<absolute path>"}]
+      - [404, {error: "area nope is not in adoption.md"}]
+      - [404, {error: "area export has no answers file in MAIN"}]
+      - [404, {error: "no such request"}]
+      - [404, {error: "no such request"}]
+    effects: []
+    errors: []
+    leaks: none
+
+T-551.1:
+  ac: AC-551.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); the return is [status, body] of GET /gates with no token, GET /gates?token=wrong, GET /gates with header X-Prd-Token <token>, GET / with header X-Prd-Token <token> and no query, and POST /answer with no token and a valid confirm body", cwd: "<tmp>/main"}
+  expect:
+    output:
+      return:
+      - [403, {error: "missing or wrong token"}]
+      - [403, {error: "missing or wrong token"}]
+      - "status 200"
+      - [403, {error: "missing or wrong token"}]
+      - [403, {error: "missing or wrong token"}]
+    effects: ["PRD/errors.md unchanged", "LOG does not exist"]
+    errors: []
+    leaks: none
+
+T-551.2:
+  ac: AC-551.2
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); the return is [status, body] of REQ(GET, /ping) and REQ(GET, /nothing)", cwd: "<tmp>/main"}
+  expect: {output: {return: [[200, {ok: true}], [404, {error: "no such request"}]]}, effects: [], errors: [], leaks: none}
+
+T-551.3:
+  ac: AC-551.3
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); POST /answer with the token header and: no Content-Length; a body of 1048577 bytes; Content-Length 10 and a 2-byte body, the write side then shut; the body `nope`; the body `[]`; the return is each [status, body]", cwd: "<tmp>/main"}
+  expect:
+    output:
+      return:
+      - [400, {error: "a POST needs a Content-Length"}]
+      - [413, {error: "request body is over 1 MB"}]
+      - [400, {error: "body is shorter than its Content-Length"}]
+      - [400, {error: "body is not JSON"}]
+      - [400, {error: "body must be a JSON object"}]
+    effects: []
+    errors: []
+    leaks: none
+
+T-551.4:
+  ac: AC-551.4
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); the return is the Content-Type, Cache-Control and whether Content-Length equals the body's length, of REQ(GET, /gates) and of GET /?token=<token>", cwd: "<tmp>/main"}
+  expect: {output: {return: [["application/json; charset=utf-8", no-store, true], ["text/html; charset=utf-8", no-store, true]]}, effects: [], errors: [], leaks: none}
+
+T-552.1:
+  ac: AC-552.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0], call: "INBOX(PRD); G = GET /?token=<token>; E = the text of <repo>/prd-toolkit/templates/gates/inbox.html with its line `<!-- include: panel.html -->` replaced by the text of <repo>/prd-toolkit/templates/confirm/panel.html; the return is [G status, G's Content-Security-Policy header, G body == E, any of `<script src`, `<link`, `@import`, `url(` in G body]", cwd: "<tmp>/main"}
+  expect: {output: {return: [200, "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'", true, false]}, effects: [], errors: [], leaks: none}
+
+T-552.2:
+  ac: AC-552.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], call: "FORM(billing); G = GET /?token=<token>; E = templates/confirm/form.html with its include line replaced by panel.html's text; the return is [G status, G body == E]", cwd: "<tmp>/main"}
+  expect: {output: {return: [200, true]}, effects: [], errors: [], leaks: none}
+
+T-553.1:
+  ac: AC-553.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB, "append to PRD/errors.md the entry `### E-002 An invoice was written twice` / `Detected: 2026-11-06, a billing run` / `Classification: unclassified` / `Touches: FR-008` / `Resolution: -` / `Recurrence of: -`", "in PRD/prd.md the line `None.` under `## 13. Open questions` becomes `- Q-01 Who sets the due day of FR-008?`", "write PRD/contracts/config.yaml as `settings:` / `  BILLING_DAY:` / `    type: int` / `    default: \"%NC%: which day of the month?]\"`"]
+    command: "python CONFIRM status PRD --area billing"
+    cwd: "<tmp>/main"
+  expect: {output: {exit: 0, stdout_exact_lines: ["0/4", "open FR-008", "open E-002", "open Q-01", "open config.yaml:BILLING_DAY.default"]}, effects: [], errors: [], leaks: none}
+
+T-553.2:
+  ac: AC-553.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB]
+    runs: ["python CONFIRM status PRD --area nope", "python CONFIRM status PRD --area export"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd_confirm: area nope is not in adoption.md\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_confirm: area export has no item to confirm\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-553.3:
+  ac: AC-553.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB, "in PRD/prd.md the line `None.` under `## 13. Open questions` becomes the two lines `- Q-02 Is FR-008 monthly?` and `- What does FR-008 bill?`"], command: "python CONFIRM status PRD --area billing", cwd: "<tmp>/main"}
+  expect: {output: {exit: 2, stderr: "prd_confirm: item ID Q-02 appears twice in prd.md §13\n"}, effects: [], errors: [], leaks: none}
+
+T-554.1:
+  ac: AC-554.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs: ["python CONFIRM status PRD --area billing", "python CONFIRM answer PRD billing FR-008 --decision confirm --reply Right.", "python CONFIRM status PRD --area billing"]
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "0/1\nopen FR-008\n"}
+      run_3: {exit: 0, stdout: "1/1\n"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-555.1:
+  ac: AC-555.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB, "write <tmp>/s.json as {\"FR-008\": \"FR-008 writes one invoice per shipped order.\"}"], command: "python CONFIRM open PRD --area billing --summaries <tmp>/s.json", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0, stdout: "MAIN/.prd-confirm-billing.json\n"}
+    effects:
+    - "MAIN/.prd-confirm-billing.json parses to {prd: orders, area: billing, commit: <the output of git rev-parse HEAD>, summaries: {FR-008: \"FR-008 writes one invoice per shipped order.\"}, answers: {}}"
+    - "<tmp>/main/.git/info/exclude holds the line `/.prd-confirm-*.json` exactly once"
+    errors: []
+    leaks: none
+
+T-555.2:
+  ac: AC-555.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], command: "python CONFIRM open PRD --area billing", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "refused: .prd-confirm-billing.json exists; answer, run status, or move it aside\n"}, effects: ["<tmp>/main/.prd-confirm-billing.json unchanged"], errors: [], leaks: none}
+
+T-555.3:
+  ac: AC-555.3
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB]
+    runs:
+    - "python CONFIRM open PRD --area billing --summaries <tmp>/a.json, a.json being {\"FR-008\": \"It bills.\"}"
+    - "the same with b.json {\"FR-099\": \"FR-099 is not here.\"}"
+    - "the same with c.json {\"FR-008\": 5}"
+    - "the same with d.json {\"FR-008\": \"FR-008 \" followed by 400 letters x}"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: summary for FR-008 does not mention FR-008\n"}
+      run_2: {exit: 1, stderr: "refused: summary for FR-099 names no item of billing\n"}
+      run_3: {exit: 1, stderr: "refused: summary for FR-008 must be text\n"}
+      run_4: {exit: 1, stderr: "refused: summary for FR-008 is over 400 characters\n"}
+    effects: ["<tmp>/main/.prd-confirm-billing.json does not exist"]
+    errors: []
+    leaks: none
+
+T-556.1:
+  ac: AC-556.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB, "write <tmp>/main/.prd-confirm-billing.json as {\"summaries\": {\"FR-008\": \"FR-008 bills.\"}, \"done\": true, \"answers\": {}}"], command: "python CONFIRM answer PRD billing FR-008 --decision correct --reply ' Bills weekly. ' --correction '  It bills weekly.  '", cwd: "<tmp>/main"}
+  expect:
+    output: {exit: 0, stdout: "answered FR-008\n"}
+    effects: ["the file parses to an object holding summaries as before, no key done, prd orders, area billing, commit the HEAD commit, and answers.FR-008 with decision correct, text \"It bills weekly.\", reply \" Bills weekly. \", where \"src/billing/bill.py:3\", and the keys fingerprint, served and at"]
+    errors: []
+    leaks: none
+
+T-556.2:
+  ac: AC-556.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs:
+    - "python CONFIRM answer PRD billing FR-008 --decision confirm '--reply=  '"
+    - "python CONFIRM answer PRD billing FR-008 --decision correct --reply x '--correction= '"
+    - "python CONFIRM answer PRD billing FR-099 --decision confirm --reply x"
+    - "python CONFIRM answer PRD billing FR-008 --decision maybe --reply x"
+    - "python CONFIRM answer PRD billing FR-008 --decision intended --reply x"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: the reply is empty\n"}
+      run_2: {exit: 1, stderr: "refused: --correction is empty\n"}
+      run_3: {exit: 1, stderr: "refused: unknown item 'FR-099'\n"}
+      run_4: {exit: 1, stderr: "refused: unknown decision 'maybe'\n"}
+      run_5: {exit: 1, stderr: "refused: decision intended is not allowed for a requirement\n"}
+    effects: ["<tmp>/main/.prd-confirm-billing.json unchanged"]
+    errors: []
+    leaks: none
+
+T-557.1:
+  ac: AC-557.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs: ["python CONFIRM answer PRD billing FR-008 --decision confirm --reply Right.", "python CONFIRM done PRD billing"]
+    cwd: "<tmp>/main"
+  expect: {output: {run_2: {exit: 0, stdout: "done billing\n"}}, effects: ["the answers file holds done true and still holds answers.FR-008"], errors: [], leaks: none}
+
+T-557.2:
+  ac: AC-557.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], command: "python CONFIRM done PRD billing", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stdout: "", stderr: "refused: 1 item(s) still open: FR-008\n"}, effects: ["the answers file is `{}` as before"], errors: [], leaks: none}
+
+T-557.3:
+  ac: AC-557.3
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs: ["python CONFIRM answer PRD billing FR-008 --decision confirm --reply Right.", "python CONFIRM done PRD billing", "python CONFIRM answer PRD billing FR-008 --decision ask --reply 'Sam decides.'", "python GATES list PRD"]
+    cwd: "<tmp>/main"
+  expect: {output: {run_4: {exit: 0, stdout_contains_line: "adoption:billing Adopt area billing"}}, effects: ["the answers file holds no key done"], errors: [], leaks: none}
+
+T-558.1:
+  ac: AC-558.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    runs:
+    - "python CONFIRM answer PRD billing FR-008 --decision confirm --reply Right."
+    - {command: "python CONFIRM status PRD --area billing", note: "after the AC line of FR-008 in PRD/features/billing.md ends `two invoices.` in place of `one invoice.`"}
+    cwd: "<tmp>/main"
+  expect: {output: {run_2: {exit: 0, stdout: "0/1\nopen FR-008\n"}}, effects: [], errors: [], leaks: none}
+
+T-558.2:
+  ac: AC-558.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB, "append to PRD/errors.md the entry `### E-002 An invoice was written twice` / `Detected: 2026-11-06, a billing run` / `Classification: code bug` / `Confirmed: 2026-11-07, \"Yes.\"` / `Touches: FR-008` / `Resolution: -` / `Recurrence of: -`"], command: "python CONFIRM status PRD --area billing", cwd: "<tmp>/main", note: "no answers file exists"}
+  expect: {output: {exit: 0, stdout: "1/2\nopen FR-008\n"}, effects: [], errors: [], leaks: none}
+
+T-559.1:
+  ac: AC-559.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], command: "python CONFIRM serve PRD --area billing --no-open --idle-minutes 0.05", cwd: "<tmp>/main"}
+  expect:
+    output:
+      exit: 3
+      stdout_first_line: "matches url=http://127\\.0\\.0\\.1:\\d+/\\?token=[0-9a-f]{64}"
+      stderr: "prd_confirm: stopped after 0.05 minutes with no page open; 0 of 1 answered, kept in .prd-confirm-billing.json; serve again to go on\n"
+    effects: ["<tmp>/main/.git/info/exclude holds the line `/.prd-confirm-*.json`"]
+    errors: []
+    leaks: none
+
+T-559.2:
+  ac: AC-559.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GB1]
+    call: "FORM(billing); the return is [status, body] of REQ(POST, /answer, {id: FR-008, decision: confirm, acs: {AC-008.1: x}}), REQ(POST, /answer, {id: FR-008, decision: correct}), REQ(POST, /answer, {id: FR-008, decision: correct, acs: {AC-009.1: x}}), REQ(POST, /answer, {id: FR-008, decision: correct, acs: {AC-008.1: 'the biller shall write two invoices.'}}), REQ(POST, /undo, {id: FR-008}), REQ(GET, /items)'s open"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      return:
+      - [400, {error: "acs is allowed only with correct"}]
+      - [400, {error: "correct needs text or an edited AC"}]
+      - [400, {error: "AC-009.1 is not an AC of FR-008"}]
+      - [200, {open: []}]
+      - [200, {open: ["FR-008"]}]
+      - ["FR-008"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-559.3:
+  ac: AC-559.3
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB1], call: "FORM(billing), its thread running prdlint.confirm.run(server) in place of serve_forever; D1 = REQ(POST, /done, {}); answer FR-008 confirm through /answer; D2 = REQ(POST, /done, {}); the thread is joined for up to 30 s; the return is [D1, D2, run's return value]", cwd: "<tmp>/main"}
+  expect: {output: {return: [[409, {open: ["FR-008"]}], [200, {open: []}], 0]}, effects: ["the answers file holds done true"], errors: [], leaks: none}
+
+T-560.1:
+  ac: AC-560.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: []
+  input: {runs: ["python CONFIRM", "python CONFIRM status <tmp>/nowhere --area x"], cwd: "<tmp>", note: "<tmp>/nowhere is an empty folder"}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_confirm.py"}
+      run_2: {exit: 2, stdout: "", stderr_single_line_starts: "prd_confirm: "}
+    effects: []
+    errors: []
+    leaks: none
+
+T-560.2:
+  ac: AC-560.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, GB, "write the text `not json` to <tmp>/main/.prd-confirm-billing.json"], command: "python CONFIRM status PRD --area billing", cwd: "<tmp>/main"}
+  expect: {output: {exit: 2, stdout: "", stderr: "prd_confirm: answers file MAIN/.prd-confirm-billing.json is not valid JSON; move it aside to start over\n"}, effects: [], errors: [], leaks: none}

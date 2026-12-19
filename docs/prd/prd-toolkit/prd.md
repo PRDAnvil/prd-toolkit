@@ -2,7 +2,7 @@
 prd: prd-toolkit
 format: 2
 version: 41.1.0
-status: Approved
+status: In review
 owner: Ivan Histand
 updated: 2026-12-19
 ---
@@ -648,6 +648,47 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
+| FR-520 | The gates command's own arguments | live | features/gates.md | CH-004 |
+| FR-521 | An approval gate | live | features/gates.md | CH-004 |
+| FR-522 | Approval gates of every worktree | live | features/gates.md | CH-004 |
+| FR-523 | An error-class gate | live | features/gates.md | CH-004 |
+| FR-524 | A deploy-step gate | live | features/gates.md | CH-004 |
+| FR-525 | A run log that cannot be read | live | features/gates.md | CH-004 |
+| FR-526 | An adoption gate | live | features/gates.md | CH-004 |
+| FR-527 | A sign-off gate | live | features/gates.md | CH-004 |
+| FR-528 | The order of the gates | live | features/gates.md | CH-004 |
+| FR-529 | What answer refuses | live | features/gates.md | CH-004 |
+| FR-530 | Approve a change | live | features/gates.md | CH-004 |
+| FR-531 | Send a change back | live | features/gates.md | CH-004 |
+| FR-532 | Confirm or correct an error's class | live | features/gates.md | CH-004 |
+| FR-533 | Reply to a deploy run's human step | live | features/gates.md | CH-004 |
+| FR-534 | Answer an adoption area | live | features/gates.md | CH-004 |
+| FR-535 | Sign off an acceptance case | live | features/gates.md | CH-004 |
+| FR-536 | A commit that fails | live | features/gates.md | CH-004 |
+| FR-537 | What answer prints | live | features/gates.md | CH-004 |
+| FR-538 | The answer log | live | features/gates.md | CH-004 |
+| FR-539 | Wait for one gate's answer | approved | features/gates.md |  |
+| FR-540 | A session waiting on a gate | live | features/gates.md | CH-004 |
+| FR-541 | Start the decision inbox | live | features/gates.md | CH-004 |
+| FR-542 | Stop the decision inbox | live | features/gates.md | CH-004 |
+| FR-543 | One live inbox per PRD | live | features/gates.md | CH-004 |
+| FR-544 | serve --gate and the standby | approved | features/gates.md |  |
+| FR-545 | When the inbox cannot start | live | features/gates.md | CH-004 |
+| FR-546 | The inbox's listing | live | features/gates.md | CH-004 |
+| FR-547 | What a card holds by kind | live | features/gates.md | CH-004 |
+| FR-548 | Answer a gate in the inbox | live | features/gates.md | CH-004 |
+| FR-549 | The inbox's request checks | live | features/gates.md | CH-004 |
+| FR-550 | The inbox's adoption routes | live | features/gates.md | CH-004 |
+| FR-551 | The token and the request rules | live | features/gates.md | CH-004 |
+| FR-552 | The served page | live | features/gates.md | CH-004 |
+| FR-553 | The items of an area | live | features/gates.md | CH-004 |
+| FR-554 | Print what is still open | live | features/gates.md | CH-004 |
+| FR-555 | Start the answers file | live | features/gates.md | CH-004 |
+| FR-556 | Answer one item outside the form | live | features/gates.md | CH-004 |
+| FR-557 | Mark an area done | live | features/gates.md | CH-004 |
+| FR-558 | What counts as open | live | features/gates.md | CH-004 |
+| FR-559 | The confirm form | live | features/gates.md | CH-004 |
+| FR-560 | The confirm command's errors | live | features/gates.md | CH-004 |
 
 ## 12. Assumptions index
 
@@ -782,3 +823,4 @@ None.
 | 40.0.2 | CH-001 | 2026-12-18 | format: 2 (prd-toolkit 0.8.43); no dry run (format move only) | - |
 | 41.0.0 | CH-002 | 2026-12-18 | for E-205: land writes, stages and compares every managed block file that exists (CLAUDE.md where git does not ignore it, the PRD folder README.md and the parent prd README.md) and resolves conflict hunks inside any of their blocks, not CLAUDE.md alone, so hooks check passes after a land; T-515.10 follows and T-515.14 is new; FR-515 returns to approved; major because the land commit now holds the README files; dry run T-515.10, T-515.14, 0 open questions, 0 dismissed by quote | FR-515, AC-515.3, AC-515.4, AC-515.5, AC-515.8, AC-515.9, T-515.10, T-515.14 |
 | 41.1.0 | CH-003 | 2026-12-19 | for E-206: a figure reference inside a brief SVG is a brief-figure finding, `{{F<n>}} is inside an SVG; put it outside the SVG`, so check and render refuse it instead of leaving it unfilled; dry run T-356.9, 0 open questions, 1 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-368, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, AC-356.6, T-356.9 |
+| (minor) | CH-004 | 2026-12-19 | gates area adopted: the pending human decisions, their answers, the decision inbox and the confirm form (FR-520 to FR-560); contracts/cli.yaml gains the rest of prd_gates and prd_confirm, testing.md the gates waits, adoption.md the templates in the Boundary; E-207 and E-208 recorded; pending | FR-062, FR-066, FR-067, FR-071, FR-254, FR-520, FR-521, FR-522, FR-523, FR-524, FR-525, FR-526, FR-527, FR-528, FR-529, FR-530, FR-531, FR-532, FR-533, FR-534, FR-535, FR-536, FR-537, FR-538, FR-539, FR-540, FR-541, FR-542, FR-543, FR-544, FR-545, FR-546, FR-547, FR-548, FR-549, FR-550, FR-551, FR-552, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, AC-520.1, AC-520.2, AC-520.3, AC-520.4, AC-521.1, AC-521.2, AC-521.3, AC-522.1, AC-523.1, AC-524.1, AC-524.2, AC-525.1, AC-525.2, AC-526.1, AC-526.2, AC-526.3, AC-527.1, AC-527.2, AC-528.1, AC-529.1, AC-529.2, AC-529.3, AC-529.4, AC-529.5, AC-530.1, AC-530.2, AC-531.1, AC-532.1, AC-533.1, AC-534.1, AC-534.2, AC-534.3, AC-535.1, AC-535.2, AC-536.1, AC-537.1, AC-537.2, AC-538.1, AC-539.1, AC-539.2, AC-539.3, AC-539.4, AC-540.1, AC-540.2, AC-541.1, AC-541.2, AC-541.3, AC-542.1, AC-543.1, AC-543.2, AC-544.1, AC-544.2, AC-544.3, AC-544.4, AC-544.5, AC-545.1, AC-545.2, AC-545.3, AC-546.1, AC-546.2, AC-547.1, AC-547.2, AC-548.1, AC-548.2, AC-548.3, AC-549.1, AC-550.1, AC-550.2, AC-550.3, AC-551.1, AC-551.2, AC-551.3, AC-551.4, AC-552.1, AC-553.1, AC-553.2, AC-554.1, AC-555.1, AC-555.2, AC-555.3, AC-556.1, AC-556.2, AC-557.1, AC-557.2, AC-557.3, AC-558.1, AC-559.1, AC-559.2, AC-559.3, AC-560.1, T-520.1, T-520.2, T-520.3, T-520.4, T-521.1, T-521.2, T-521.3, T-522.1, T-523.1, T-524.1, T-524.2, T-525.1, T-525.2, T-526.1, T-526.2, T-526.3, T-527.1, T-527.2, T-528.1, T-529.1, T-529.2, T-529.3, T-529.4, T-529.5, T-530.1, T-530.2, T-531.1, T-532.1, T-532.2, T-533.1, T-534.1, T-534.2, T-534.3, T-535.1, T-535.2, T-536.1, T-537.1, T-537.2, T-538.1, T-539.1, T-539.2, T-539.3, T-539.4, T-540.1, T-540.2, T-541.1, T-541.2, T-541.3, T-542.1, T-542.2, T-543.1, T-543.2, T-544.1, T-544.2, T-544.3, T-544.4, T-544.5, T-545.1, T-545.2, T-545.3, T-546.1, T-546.2, T-547.1, T-547.2, T-548.1, T-548.2, T-548.3, T-549.1, T-550.1, T-550.2, T-550.3, T-551.1, T-551.2, T-551.3, T-551.4, T-552.1, T-552.2, T-553.1, T-553.2, T-553.3, T-554.1, T-555.1, T-555.2, T-555.3, T-556.1, T-556.2, T-557.1, T-557.2, T-557.3, T-558.1, T-558.2, T-559.1, T-559.2, T-559.3, T-560.1, T-560.2 |
