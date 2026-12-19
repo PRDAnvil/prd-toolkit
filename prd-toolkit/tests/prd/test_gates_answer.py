@@ -97,28 +97,36 @@ def test_approve_without_dry_run(case):
     assert not case.LOG.exists()
 
 
-def _iso(text: str) -> bool:
-    try:
-        datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
-        return True
-    except (TypeError, ValueError):
+def _utc_iso(text) -> bool:
+    """A time in UTC that Python's datetime.fromisoformat reads, with a `+00:00` or `Z` offset (T-531.1)."""
+    if not isinstance(text, str) or not (text.endswith("+00:00") or text.endswith("Z")):
         return False
+    try:
+        parsed = datetime.datetime.fromisoformat(text)
+    except ValueError:
+        return False
+    return parsed.utcoffset() == datetime.timedelta(0)
 
 
 @given("IC0", "GV")
 def test_send_back(case):
     """@prd T-531.1"""
-    verdict = case.verdict()
+    verdict = case.verdict()  # the verdict GV wrote
     head = case.head()
-    r1 = case.run("python GATES answer PRD approval:main --choice changes --reply 'Split it in two.'")
-    assert r1.exit == 0, r1.err
+    r1 = case.run("python GATES answer PRD approval:main --choice changes --reply 'Split it in two.'",
+                  cwd=case.main)
+    assert r1.exit == 0, (r1.out, r1.err)
     assert r1.stdout == b"recorded changes for approval:main\n"
-    r2 = case.run("python GATES list PRD")
-    assert r2.exit == 0, r2.err
+    r2 = case.run("python GATES list PRD", cwd=case.main)
+    assert r2.exit == 0, (r2.out, r2.err)
     assert r2.out.splitlines() == [E001]
     got = json.loads((case.PRD / ".prd-review.json").read_text(encoding="utf-8"))
+    assert isinstance(got, dict), got
     owner = got.get("owner")
-    assert isinstance(owner, dict) and _iso(owner.get("at")), got
+    assert isinstance(owner, dict), got
+    assert set(owner) == {"choice", "reply", "at"}, owner  # owner holds those three keys alone
+    assert (owner["choice"], owner["reply"]) == ("changes", "Split it in two."), owner
+    assert _utc_iso(owner["at"]), owner
     expected = dict(verdict, ready=False, blockers=["owner: Split it in two."],
                     owner={"choice": "changes", "reply": "Split it in two.", "at": owner["at"]})
     assert got == expected

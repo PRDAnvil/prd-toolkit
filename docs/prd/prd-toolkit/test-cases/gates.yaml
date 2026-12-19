@@ -1,5 +1,6 @@
 # Format: references/prd-format.md, "Test cases". One entry per T-id. Conventions for every case:
-#   <repo> is the repository root, <tmp> the test's tmp_path. Setup steps are testing.md's (Setup steps). IC0 builds the
+#   <repo> is the repository root, found as for the release cases (testing.md); <tmp> is the test's tmp_path as pytest
+#   gives it, written unresolved wherever a case names it (MAIN and WT are the resolved forms). Setup steps are testing.md's (Setup steps). IC0 builds the
 #   repository <tmp>/main from status-next/base with E-001 proposed, committed on main, and the worktree <tmp>/wt on the
 #   branch other. A status-next step (NA1, NR3, NR4, NR5) named after IC0 runs with <tmp>/main as its <tmp>, and
 #   nothing is committed. MAIN and WT are str(Path(<tmp>/main).resolve()) and the same of <tmp>/wt.
@@ -8,25 +9,37 @@
 #   LOG = <tmp>/main/.git/prd-gates-log.jsonl; LOCK = <tmp>/main/.git/prd-inbox-orders.json.
 #   Steps of this file:
 #   GV(P, R): in P/prd.md the Change cell `Initial release; no dry run (fixture)` becomes `Initial release; pending`;
-#     D = stdout of `python CHANGE digest P`, stripped; write P/.prd-review.json as the JSON object
+#     D = stdout of `python CHANGE digest P`, run in P, stripped; write P/.prd-review.json as the JSON object
 #     {"interface": 1, "kind": "review", "digest": D, "restate": "Refuse an empty import file.", "touches": ["FR-001"],
 #      "impact": {"lines": []}, "bump": {"level": "minor", "decided": []}, "dry_run": {"record": R}, "ready": true}.
 #     GV runs after every other step that edits P.
 #   GS: append to PRD/test-cases/import.yaml the case `T-001.9` {ac: AC-001.1, level: acceptance, target:
 #     code:importer.import_file, environment: local, identity: none, preconditions: [], input: {}, expect: {output: {},
 #     effects: [], errors: [], leaks: none}, signoff: Sample Owner, steps: [Open the import page, Upload a file with no
-#     header]}; L9 is the line of its key.
+#     header]}, written after an empty line in YAML block style (no expected value depends on its layout); L9 is the
+#     line of its key.
 #   GB: NA1, then write PRD/features/billing.md as BILLING and delete <tmp>/main/.prd-confirm-billing.json. BILLING is
 #     "# Billing", a blank line, then the block `### FR-008 Bill a shipped order` / `Status: as-built` /
 #     `Source: src/billing/bill.py:3` / `Acceptance (EARS):` / `- AC-008.1 When an order ships, the biller shall write
 #     one invoice.` / `Errors: -` / `Tests: T-008.1 [integration]  (test-cases/billing.yaml)` / "Traces: `BILLING_DAY`".
 #   GB1: GB, then write `{}` to <tmp>/main/.prd-confirm-billing.json.
 #   INBOX(P): in the test process, with prd-toolkit/scripts on sys.path, `server, token = prdlint.gates.make_inbox(P)`,
-#     a daemon thread runs `server.serve_forever()`, and after the case `server.shutdown()` then `server.server_close()`.
+#     the inbox's port is `server.server_address[1]`, a daemon thread runs `server.serve_forever()`, and after the case
+#     `server.shutdown()` then `server.server_close()`. A case that names the already-serving line means a stderr line
+#     that starts with `prd_gates: an inbox is already serving at http://127.0.0.1:P/?token=T`, P and T that INBOX's
+#     port and token.
 #   FORM(area): the same with `prdlint.confirm.make_server(prd, area, prdlint.confirm.build_items(prd, area), {},
-#     <the assembled templates/confirm/form.html>)`, prd = prdlint.model.load(PRD).
+#     <the assembled templates/confirm/form.html, a str>)`, prd = prdlint.model.load(PRD), which returns
+#     `server, token` as make_inbox does.
+#   The listing is REQ(GET, /gates) of the case's INBOX. A valid confirm body is T-549.1's base body, the JSON object
+#     {"worktree": MAIN, "gate": "error-class:E-001", "question": Q1, "choice": "confirm", "words": ""} (the keys of
+#     contracts/cli.yaml inbox_answer). A value quoted with `\u` escapes in a body
+#     (`'a\u0000b'`) is the text those escapes stand for, as JSON reads them.
 #   REQ(method, path, body): an HTTP request to http://127.0.0.1:<port><path>, header `X-Prd-Token: <token>` unless the
-#     case says otherwise, body JSON-encoded with its Content-Length; the result is (status, parsed JSON body).
+#     case says otherwise; a body is JSON-encoded and sent with `Content-Type: application/json` and its Content-Length,
+#     and a request with no body sends neither; a query value (`wt=MAIN`) is percent-encoded as
+#     `urllib.parse.quote(value, safe="/")`; the result is (status, parsed JSON body).
+#   A setup that appends an entry to PRD/errors.md appends an empty line first, then the entry's lines.
 #   %NC% in a value stands for the text of key nc of fixture prd-grammar/texts (`[NEEDS` + ` CLARIFICATION`), which
 #   lint does not read there; a test replaces it by that text before it writes or compares.
 #   Q1 = "Proposed class: code bug. Confirm it, or correct it to another class."
@@ -52,8 +65,8 @@ T-520.2:
   input:
     setup: [IC0]
     runs:
-    - "python GATES list PRD --json=2"
-    - "python GATES wait PRD error-class:E-001 --json=2"
+    - {command: "python GATES list PRD --json=2", cwd: "<tmp>/main"}
+    - {command: "python GATES wait PRD error-class:E-001 --json=2", cwd: "<tmp>/main"}
   expect:
     output:
       run_1: {exit: 2, stderr: "prd_gates: unsupported interface 2; this toolkit speaks 1\n", stdout_json: {interface: 1, kind: gates, error: "unsupported interface 2; this toolkit speaks 1"}}
@@ -463,7 +476,7 @@ T-531.1:
       run_1: {exit: 0, stdout: "recorded changes for approval:main\n"}
       run_2: {exit: 0, stdout_exact_lines: ["error-class:E-001 The importer stops at row 1000"]}
     effects:
-    - "PRD/.prd-review.json parses to the verdict GV wrote with ready false, blockers [\"owner: Split it in two.\"] and owner {choice: changes, reply: \"Split it in two.\", at: an ISO 8601 time}"
+    - "PRD/.prd-review.json parses to the verdict GV wrote with ready false, blockers [\"owner: Split it in two.\"] and owner {choice: changes, reply: \"Split it in two.\", at: a time in UTC that Python's `datetime.fromisoformat` reads, with a `+00:00` or `Z` offset}, and no other key; owner holds those three keys alone"
     - "`git rev-parse HEAD` in <tmp>/main prints the commit it printed before the runs"
     errors: []
     leaks: none
@@ -725,7 +738,7 @@ T-539.4:
   input: {setup: [IC0], command: "python GATES wait PRD error-class:E-001 --timeout 6, started in the background; once its waiting marker exists under <tmp>/main/.git/prd-gates-waiting/ (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 3 seconds, moves it back, and waits up to 30 s for wait to end", cwd: "<tmp>/main"}
   expect: {output: {exit: 3, stdout: "", stderr: "prd_gates: timed out waiting for error-class:E-001\n"}, effects: ["wait was still running when prd.md was moved back"], errors: [], leaks: none}
   known-failing: E-207
-  symptom: "wait exits 1 with the outcome's choice null once the PRD folder cannot be read at one of its looks, instead of counting the gate as pending"
+  symptom: "wait exits 1 while prd.md is moved aside, before it is moved back, and its stdout is one JSON line whose choice is null"
 
 T-540.1:
   ac: AC-540.1
@@ -960,7 +973,7 @@ T-547.1:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"], call: "INBOX(PRD); C = the first card of the first group of REQ(GET, /gates); the return is C less diff, and whether C.diff holds the line `+| 1.0.0 | 2026-11-01 | Initial release; pending | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |`", cwd: "<tmp>/main"}
+  input: {setup: [IC0, "GV(PRD, 'dry run T-001.1, 0 open questions')"], call: "INBOX(PRD); C = the first card of the first group of REQ(GET, /gates); the return is card_at, the keys of C the case lists (no other key of C is compared, and diff never), and diff_holds_line, whether C.diff holds the line `+| 1.0.0 | 2026-11-01 | Initial release; pending | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |`", cwd: "<tmp>/main"}
   expect:
     output:
       return:
@@ -1057,13 +1070,14 @@ T-549.1:
     call: "INBOX(PRD); REQ(POST, /answer, B) for each B below, all others keys being worktree MAIN, gate error-class:E-001, question Q1, choice confirm, words '' unless B says otherwise; the return is each [status, body]"
     bodies:
     - "no worktree"
-    - "worktree <tmp>/elsewhere"
+    - "worktree <tmp>/elsewhere, a path that does not exist"
     - "no gate"
     - "no question"
     - "words 5"
     - "no choice"
     - "gate adoption:billing, question its gate's question"
     - "words 'a\\u0000b'"
+    cwd: "<tmp>/main"
   expect:
     output:
       return:
@@ -1142,7 +1156,7 @@ T-551.1:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0], call: "INBOX(PRD); the return is [status, body] of GET /gates with no token, GET /gates?token=wrong, GET /gates with header X-Prd-Token <token>, GET / with header X-Prd-Token <token> and no query, and POST /answer with no token and a valid confirm body", cwd: "<tmp>/main"}
+  input: {setup: [IC0], call: "INBOX(PRD); the return is [status, body] of GET /gates with no token, GET /gates?token=wrong, GET /gates with header X-Prd-Token <token>, GET / with header X-Prd-Token <token> and no query, and POST /answer with no token and a valid confirm body; for GET /gates with the header X-Prd-Token only the status is compared, written `status 200`", cwd: "<tmp>/main"}
   expect:
     output:
       return:
@@ -1174,7 +1188,7 @@ T-551.3:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0], call: "INBOX(PRD); POST /answer with the token header and: no Content-Length; a body of 1048577 bytes; Content-Length 10 and a 2-byte body, the write side then shut; the body `nope`; the body `[]`; the return is each [status, body]", cwd: "<tmp>/main"}
+  input: {setup: [IC0], call: "INBOX(PRD); five POST /answer requests, each written by hand on a socket with the head lines `POST /answer HTTP/1.1`, `Host: 127.0.0.1`, `X-Prd-Token: <token>`, `Content-Type: application/json` and `Connection: close`, its answer read to the end of the connection: (1) no Content-Length and no body; (2) Content-Length 1048577 and that many bytes of `x`, all sent, a reset while sending them ignored (a reset while reading the answer fails the test); (3) Content-Length 10 and the 2-byte body `{}`, then the client shuts its write side (`socket.SHUT_WR`); (4) the 4-byte body `nope` with Content-Length 4; (5) the 2-byte body `[]` with Content-Length 2; the return is each [status, body]", cwd: "<tmp>/main"}
   expect:
     output:
       return:
@@ -1350,7 +1364,7 @@ T-556.1:
   input: {setup: [IC0, GB, "write <tmp>/main/.prd-confirm-billing.json as {\"summaries\": {\"FR-008\": \"FR-008 bills.\"}, \"done\": true, \"answers\": {}}"], command: "python CONFIRM answer PRD billing FR-008 --decision correct --reply ' Bills weekly. ' --correction '  It bills weekly.  '", cwd: "<tmp>/main"}
   expect:
     output: {exit: 0, stdout: "answered FR-008\n"}
-    effects: ["the file parses to an object holding summaries as before, no key done, prd orders, area billing, commit the HEAD commit, and answers.FR-008 with decision correct, text \"It bills weekly.\", reply \" Bills weekly. \", where \"src/billing/bill.py:3\", and the keys fingerprint, served and at"]
+    effects: ["the file parses to an object holding summaries as before, no key done, prd orders, area billing, commit the HEAD commit, and answers.FR-008 with decision correct, text \"It bills weekly.\", reply \" Bills weekly. \", where \"src/billing/bill.py:3\", and the keys fingerprint, served and at; other keys of answers.FR-008 are not asserted"]
     errors: []
     leaks: none
 

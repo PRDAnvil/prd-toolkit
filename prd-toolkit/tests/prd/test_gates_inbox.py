@@ -1,5 +1,9 @@
 """The decision inbox's routes (features/gates.md FR-546 to FR-552; test-cases/gates.yaml)."""
 import json
+import socket
+import threading
+
+import pytest
 
 from gates_support import (DRY, Q1, TEMPLATES, assemble, case, given, qwt, write)  # noqa: F401
 
@@ -43,16 +47,21 @@ def test_approval_card(case):
     served = case.INBOX()
     status, body = served.req("GET", "/gates")
     assert status == 200, body
-    card = body["worktrees"][0]["gates"][0]
-    expected = {"id": "approval:main", "restate": "Refuse an empty import file.", "touches": ["FR-001"],
-                "bump": {"level": "minor", "decided": []}, "impact": {"lines": []}, "dry_run": {"record": DRY},
-                "diff_truncated": False, "version": {"from": "1.0.0", "to": "1.0.0"}, "waiting": False}
-    less_diff = {k: v for k, v in card.items() if k != "diff"}
-    for key, value in expected.items():
-        assert less_diff.get(key, KeyError) == value, (key, less_diff.get(key, KeyError))
+    card = body["worktrees"][0]["gates"][0]  # C: the first card of the first group
+    expected_card_at = {"id": "approval:main", "restate": "Refuse an empty import file.", "touches": ["FR-001"],
+                        "bump": {"level": "minor", "decided": []}, "impact": {"lines": []},
+                        "dry_run": {"record": "dry run T-001.1, 0 open questions"}, "diff_truncated": False,
+                        "version": {"from": "1.0.0", "to": "1.0.0"}, "waiting": False}
+    missing = [key for key in expected_card_at if key not in card]
+    assert not missing, (missing, sorted(card))
+    # card_at: the keys of C the case lists, no other key, and diff never.
+    card_at = {key: card[key] for key in expected_card_at}
     line = ("+| 1.0.0 | 2026-11-01 | Initial release; pending | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, "
             "FR-007 |")
-    assert line in str(card.get("diff", "")).splitlines()
+    diff = card.get("diff")
+    diff_holds_line = isinstance(diff, str) and line in diff.splitlines()
+    assert {"card_at": card_at, "diff_holds_line": diff_holds_line} == {
+        "card_at": expected_card_at, "diff_holds_line": True}
 
 
 @given("IC0", "NR3", "NA1", "GS")
@@ -137,8 +146,12 @@ def test_request_checks(case):
     served = case.INBOX()
     status, listing = served.req("GET", "/gates")
     assert status == 200, listing
-    adoption_q = next(c["question"] for g in listing["worktrees"] for c in g["gates"] if c["id"] == "adoption:billing")
-    elsewhere = f"{case.tmp}/elsewhere"
+    adoption = [c for g in listing["worktrees"] if g.get("path") == case.MAIN for c in g["gates"]
+                if c["id"] == "adoption:billing"]
+    assert len(adoption) == 1, listing
+    adoption_q = adoption[0]["question"]  # its gate's question
+    elsewhere = f"{case.tmp}/elsewhere"  # <tmp> unresolved, a path that does not exist
+    assert not (case.tmp / "elsewhere").exists()
     base = {"worktree": case.MAIN, "gate": "error-class:E-001", "question": Q1, "choice": "confirm", "words": ""}
 
     def without(key):
@@ -232,14 +245,16 @@ def test_token(case):
     """@prd T-551.1"""
     errors = (case.PRD / "errors.md").read_bytes()
     served = case.INBOX()
+    # a valid confirm body: T-549.1's base body (test-cases/gates.yaml, conventions)
     confirm = {"worktree": case.MAIN, "gate": "error-class:E-001", "question": Q1, "choice": "confirm", "words": ""}
-    r1 = list(served.req("GET", "/gates", token=False))
-    r2 = list(served.req("GET", "/gates?token=wrong", token=False))
-    r3_status, _ = served.req("GET", "/gates", token=True)
-    r4 = list(served.req("GET", "/", token=True))
-    r5 = list(served.req("POST", "/answer", confirm, token=False))
+    r1 = list(served.req("GET", "/gates", token=False))  # no token
+    r2 = list(served.req("GET", "/gates?token=wrong", token=False))  # a wrong token in the query
+    r3_status, _ = served.req("GET", "/gates", token=True)  # the header X-Prd-Token <token>: status only
+    r4 = list(served.req("GET", "/", token=True))  # the header on /, no query
+    r5 = list(served.req("POST", "/answer", confirm, token=False))  # no token, a valid confirm body
     forbidden = [403, {"error": "missing or wrong token"}]
-    assert [r1, r2, r3_status, r4, r5] == [forbidden, forbidden, 200, forbidden, forbidden]
+    got = [r1, r2, f"status {r3_status}", r4, r5]
+    assert got == [forbidden, forbidden, "status 200", forbidden, forbidden]
     assert (case.PRD / "errors.md").read_bytes() == errors
     assert not case.LOG.exists()
 
@@ -250,6 +265,46 @@ def test_ping_and_unknown(case):
     served = case.INBOX()
     got = [list(served.req("GET", "/ping")), list(served.req("GET", "/nothing"))]
     assert got == [[200, {"ok": True}], [404, {"error": "no such request"}]]
+
+
+def _by_hand(port: int, data: bytes, shut_write: bool = False):
+    """One request written by hand on a socket, its answer read to the end of the connection (T-551.3).
+
+    The bytes are sent from a thread, so the answer is read while they are sent; a reset while sending them is
+    ignored, and a reset while reading the answer fails the test. Returns (status, parsed JSON body)."""
+    sock = socket.create_connection(("127.0.0.1", port), timeout=30)
+
+    def send():
+        try:
+            sock.sendall(data)
+            if shut_write:
+                sock.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass  # a reset while sending is ignored
+
+    sender = threading.Thread(target=send, daemon=True)
+    sender.start()
+    answer = b""
+    try:
+        while True:
+            try:
+                chunk = sock.recv(65536)
+            except ConnectionResetError as exc:
+                pytest.fail(f"the connection was reset while reading the answer, after {answer!r}: {exc!r}")
+            if not chunk:
+                break
+            answer += chunk
+    finally:
+        sender.join(30)
+        sock.close()
+    head, sep, body = answer.partition(b"\r\n\r\n")
+    assert sep, f"no complete answer head: {answer!r}"
+    status_line = head.decode("iso-8859-1").split("\r\n")[0]
+    status = int(status_line.split()[1])
+    try:
+        return status, json.loads(body.decode("utf-8"))
+    except ValueError:
+        return status, body.decode("utf-8", "replace")
 
 
 @given("IC0")
@@ -265,11 +320,11 @@ def test_post_bodies(case):
         return ("\r\n".join(lines) + "\r\n\r\n").encode("ascii")
 
     big = 1048577
-    got = [list(served.raw(head())),
-           list(served.raw(head(big) + b"a" * big)),
-           list(served.raw(head(10) + b"{}", shut_write=True)),
-           list(served.raw(head(4) + b"nope")),
-           list(served.raw(head(2) + b"[]"))]
+    got = [list(_by_hand(served.port, head())),
+           list(_by_hand(served.port, head(big) + b"x" * big)),
+           list(_by_hand(served.port, head(10) + b"{}", shut_write=True)),
+           list(_by_hand(served.port, head(4) + b"nope")),
+           list(_by_hand(served.port, head(2) + b"[]"))]
     assert got == [
         [400, {"error": "a POST needs a Content-Length"}],
         [413, {"error": "request body is over 1 MB"}],

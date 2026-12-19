@@ -538,7 +538,7 @@ prd_gates:
     "list <prd_dir> [--worktrees]": "every pending gate; --worktrees adds the approval gate of each other worktree, with path (FR-522)"
     "answer <prd_dir> <gate id> --reply R [--question Q] [--choice C] [--class K] [--result pass|fail] [--item ID] [--correction T]": "re-lists, refuses, passes to the owner (FR-529 to FR-537)"
     "wait <prd_dir> <gate id> [--worktree PATH] [--timeout S]": "FR-539, FR-540"
-    "serve <prd_dir> [--gate ID] [--port N] [--no-open] [--idle-minutes M]": "default 120 minutes (FR-541 to FR-545)"
+    "serve <prd_dir> [--gate ID] [--port N] [--no-open] [--idle-minutes M]": "--idle-minutes default 120 minutes; --port N binds port N, and without it the inbox binds a free port the system picks (FR-541 to FR-545)"
     "--json, --json=N, --interface": "on the top parser and each leaf (FR-520)"
   output_more:
     refused: "stderr: refused: <why>, exit 1 (FR-529)"
@@ -584,6 +584,7 @@ prd_confirm:
   decisions: "requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer (FR-556)"
   exclude_line: "/.prd-confirm-*.json in <git common dir>/info/exclude (FR-555, FR-559)"
   routes: "GET /, GET /ping, GET /items, POST /answer, POST /undo, POST /done (FR-559)"
+  items_body: "GET /items and the inbox's GET /adoption/<area>/items: {area, items, answers, open, changed}; each item {id, kind, title, text, acs, excerpts, fingerprint, where, related, confirmed, summary}, kind requirement, bug, question or marker (FR-550, FR-553, FR-559)"
 prd_error:
   # What the errors area adds: new, list, propose, confirm and resolve's own flags, the lint guard, and check's
   # structure, code-commit and resolution findings (FR-343 to FR-352).

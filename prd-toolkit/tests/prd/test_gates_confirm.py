@@ -119,17 +119,25 @@ def _done_file(c):
 def test_answer_item(case):
     """@prd T-556.1"""
     r = case.run("python CONFIRM answer PRD billing FR-008 --decision correct --reply ' Bills weekly. ' "
-                 "--correction '  It bills weekly.  '")
-    assert r.exit == 0, r.err
+                 "--correction '  It bills weekly.  '", cwd=case.main)
+    assert r.exit == 0, (r.out, r.err)
     assert r.stdout == b"answered FR-008\n"
     got = json.loads(case.answers_file.read_text(encoding="utf-8"))
-    assert got.get("summaries") == {"FR-008": "FR-008 bills."}, got
+    assert isinstance(got, dict), got
+    assert got.get("summaries") == {"FR-008": "FR-008 bills."}, got  # summaries as before
     assert "done" not in got, got
-    assert (got.get("prd"), got.get("area"), got.get("commit")) == ("orders", "billing", case.head()), got
-    answer = got["answers"]["FR-008"]
-    assert (answer.get("decision"), answer.get("text"), answer.get("reply"), answer.get("where")) == (
-        "correct", "It bills weekly.", " Bills weekly. ", "src/billing/bill.py:3"), answer
-    assert {"fingerprint", "served", "at"} <= set(answer), answer
+    assert got.get("prd") == "orders", got
+    assert got.get("area") == "billing", got
+    assert got.get("commit") == case.head(), got  # the HEAD commit
+    answers = got.get("answers")
+    assert isinstance(answers, dict) and isinstance(answers.get("FR-008"), dict), got
+    answer = answers["FR-008"]
+    assert answer.get("decision") == "correct", answer
+    assert answer.get("text") == "It bills weekly.", answer
+    assert answer.get("reply") == " Bills weekly. ", answer
+    assert answer.get("where") == "src/billing/bill.py:3", answer
+    for key in ("fingerprint", "served", "at"):
+        assert key in answer, (key, answer)  # other keys of answers.FR-008 are not asserted
 
 
 @given("IC0", "GB1")

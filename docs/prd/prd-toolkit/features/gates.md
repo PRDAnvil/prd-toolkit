@@ -74,7 +74,7 @@ Status: live (since CH-004)
 Source: prd-toolkit/scripts/prdlint/gates.py:268 @cb33d856
 Acceptance (EARS):
 - AC-526.1 While an `adoption.md` row is `extracted` and `.prd-confirm-<area>.json` exists at the repository root without `"done": true`, the gates command shall list one gate with id `adoption:<area>`, kind `adoption`, title `Adopt area <area>`, question `<open> of <total> items of area <area> are open. Answer each, then mark the area done.`, no evidence, source `.prd-confirm-<area>.json`, `items` the open item IDs in item order, and choices the decisions the open items' kinds allow, in the order `confirm`, `correct`, `bug`, `intended`, `fix`, `answer`, `ask`, then `done`.
-- AC-526.2 If the area's items cannot be built (FR-553's refusals), the gates command shall still list the gate, with 0 of 0 items, no `items` and the one choice `done`.
+- AC-526.2 If the area's items cannot be built (FR-553's refusals), the gates command shall still list the gate, with 0 of 0 items, `items` an empty list and the one choice `done`.
 - AC-526.3 When the answers file is missing or holds `"done": true`, the gates command shall list no gate for that area.
 Errors: -
 Edge cases: an answers file that is not valid JSON counts as one with no answers → AC-526.1
@@ -309,7 +309,7 @@ Status: live (since CH-004)
 Source: prd-toolkit/scripts/prdlint/gates.py:1079 @cb33d856
 Acceptance (EARS):
 - AC-548.1 When `POST /answer` names a group's worktree, a gate and its question, the inbox shall build the reply from the button and the words, their surrounding white space removed: `<label>` with no words, `<label>: <words>` with words, then ` (form)`, the labels `Approve`, `Request changes`, `Confirm the class`, `Correct it to <class>`, `Ask a question`, `Pass`, `Fail`; a deploy-step's reply being its words, then ` (form)`; it shall run the answer in that worktree with `by` `form`, and answer 200 with `{"gate", "result"}` when the result exits 0.
-- AC-548.2 If the button needs words (`changes`, `correct`, `question`, `fail`, a deploy-step's `send`) and there are none, the inbox shall answer 400 with `refused: <label, or Send reply> needs your words`; `correct` without a class with `refused: Correct it to… needs a class`; a class that is not one of the six with `refused: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got '<class>'`; a button the kind lacks with `refused: a <kind> gate has no button '<button>'`.
+- AC-548.2 If the button needs words (`changes`, `correct`, `question`, `fail`, a deploy-step's `send`) and there are none, the inbox shall answer 400 with `refused: <label, or Send reply> needs your words`, a label's class written `…` (`refused: Correct it to … needs your words`); `correct` without a class with `refused: Correct it to… needs a class`; a class that is not one of the six with `refused: class must be one of code bug, spec gap, invalid requirement, environment, standard, not a defect; got '<class>'`; a button the kind lacks with `refused: a <kind> gate has no button '<button>'`.
 - AC-548.3 If the answer is refused because the gate changed, the inbox shall answer 409 with `refused: the gate changed; list again`; for another refusal, 400 with `refused: <why>`; for an owner that exits 1 (or a deploy-step owner that exits 2 without an internal error), 400 with the result and `error`; for any other owner exit, 500.
 Errors: -
 Tests: T-548.1 [integration], T-548.2 [integration], T-548.3 [integration]  (test-cases/gates.yaml)
@@ -351,7 +351,7 @@ Traces: cli:prd_gates; cli:prd_confirm
 Status: live (since CH-004)
 Source: prd-toolkit/scripts/prdlint/formserver.py:34 @cb33d856
 Acceptance (EARS):
-- AC-552.1 When an authorized `GET /` is sent, the inbox shall answer 200 `text/html; charset=utf-8` with the header `Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'` and the body `templates/gates/inbox.html` with each line that is only `<!-- include: <name> -->` (leading spaces allowed) replaced by the text of `templates/confirm/<name>`, includes not nested; the confirm form shall do the same with `templates/confirm/form.html`.
+- AC-552.1 When an authorized `GET /` is sent, the inbox shall answer 200 `text/html; charset=utf-8` with the header `Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'` and the body `templates/gates/inbox.html` with each line that is only `<!-- include: <name> -->` (leading spaces allowed) replaced, its line end included, by the text of `templates/confirm/<name>`, with a newline added after that text when it ends in none and the line had one, includes not nested; the confirm form shall do the same with `templates/confirm/form.html`.
 Errors: -
 Edge cases: a vendored copy reads `.prd-toolkit/gates/inbox.html` and `.prd-toolkit/confirm/` → AC-552.1
 Tests: T-552.1 [integration], T-552.2 [integration]  (test-cases/gates.yaml)
@@ -380,7 +380,7 @@ Traces: cli:prd_confirm
 Status: live (since CH-004)
 Source: prd-toolkit/scripts/prdlint/confirm.py:470 @cb33d856
 Acceptance (EARS):
-- AC-555.1 When `prd_confirm.py open <prd_dir> --area <area> [--summaries F]` is run and no answers file exists, the confirm command shall write `<repository root>/.prd-confirm-<area>.json` as `{"prd", "area", "commit" (HEAD), "summaries", "answers": {}}`, add the line `/.prd-confirm-*.json` to `<git common dir>/info/exclude` once, print the file's path and exit 0.
+- AC-555.1 When `prd_confirm.py open <prd_dir> --area <area> [--summaries F]` is run and no answers file exists, the confirm command shall write `<repository root>/.prd-confirm-<area>.json` as `{"prd", "area", "commit" (HEAD's full SHA, as `git rev-parse HEAD` prints it), "summaries", "answers": {}}`, add the line `/.prd-confirm-*.json` to `<git common dir>/info/exclude` once, print the file's path and exit 0.
 - AC-555.2 If the answers file exists, the confirm command shall print `refused: .prd-confirm-<area>.json exists; answer, run status, or move it aside` on stderr, leave the file as it was and exit 1.
 - AC-555.3 If a summary names no item of the area, is not text, does not mention its item's ID, or is over 400 characters, the confirm command shall refuse with `summary for <id> names no item of <area>`, `summary for <id> must be text`, `summary for <id> does not mention <id>` or `summary for <id> is over 400 characters`, write no file and exit 1.
 Errors: -
@@ -391,7 +391,7 @@ Traces: cli:prd_confirm
 Status: live (since CH-004)
 Source: prd-toolkit/scripts/prdlint/confirm.py:438 @cb33d856
 Acceptance (EARS):
-- AC-556.1 When `prd_confirm.py answer <prd_dir> <area> <id> --decision <d> --reply <r>` is run with a decision the item's kind allows (requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer), the confirm command shall store under `answers.<id>` `{"decision", "text" (the correction, else the reply, stripped), "reply" (verbatim), "fingerprint", "where", "served", "at"}`, keep every other key of the file but `done`, which it removes, print `answered <id>` and exit 0.
+- AC-556.1 When `prd_confirm.py answer <prd_dir> <area> <id> --decision <d> --reply <r>` is run with a decision the item's kind allows (requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer), the confirm command shall store under `answers.<id>` `{"decision", "text" (the correction, else the reply, stripped), "reply" (verbatim), "fingerprint", "where", "served", "at"}`, set the file's `prd` and `area`, and its `commit` (HEAD's full SHA) when the file holds none, keep every other key of the file but `done`, which it removes, print `answered <id>` and exit 0.
 - AC-556.2 If the reply is empty, the confirm command shall refuse with `the reply is empty`; an empty `--correction` with `--correction is empty`; an unknown item with `unknown item '<id>'`; an unknown decision with `unknown decision '<d>'`; a decision the kind does not allow with `decision <d> is not allowed for a <kind>`; a bug confirmed in `errors.md` with `<id> is confirmed in errors.md; change it through /prd-toolkit:prd-error`; each as `refused: <why>` on stderr, exit 1.
 Errors: -
 Tests: T-556.1 [integration], T-556.2 [integration]  (test-cases/gates.yaml)

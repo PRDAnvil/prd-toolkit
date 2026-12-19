@@ -52,32 +52,47 @@ def _wait_for_marker(c, timeout: float = 30) -> None:
     raise AssertionError(f"no waiting marker under {folder} within {timeout} s")
 
 
-def _e207_symptom(r) -> bool:
-    """T-539.4's symptom: wait exits 1 with the outcome's choice null."""
-    if r.exit != 1:
+def _one_json_line_choice_null(stdout: bytes) -> bool:
+    """stdout is one JSON line (one line ending in a newline, a JSON object) whose choice is null."""
+    try:
+        text = stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    if not text.endswith("\n") or len(text.splitlines()) != 1:
         return False
     try:
-        doc = json.loads(r.stdout.decode("utf-8"))
+        doc = json.loads(text)
     except ValueError:
         return False
     return isinstance(doc, dict) and "choice" in doc and doc["choice"] is None
+
+
+def _e207_symptom(r, running_when_moved_aside: bool, running_when_moved_back: bool) -> bool:
+    """T-539.4's symptom, every clause: wait exits 1 while prd.md is moved aside, before it is moved back
+    (it ran when prd.md was moved aside and had ended when prd.md was moved back), and its stdout is one JSON
+    line whose choice is null."""
+    return (running_when_moved_aside and not running_when_moved_back and r.exit == 1
+            and _one_json_line_choice_null(r.stdout))
 
 
 @pytest.mark.xfail(strict=True, raises=pytest.xfail.Exception)
 @given("IC0")
 def test_wait_unreadable_folder(case):
     """@prd T-539.4 known-failing E-207"""
-    bg = case.start("python GATES wait PRD error-class:E-001 --timeout 6")
-    _wait_for_marker(case)
+    bg = case.start("python GATES wait PRD error-class:E-001 --timeout 6", cwd=case.main)
+    _wait_for_marker(case, timeout=30)
     aside = case.tmp / "prd.md.aside"
+    running_when_moved_aside = bg.running()
     os.replace(case.PRD / "prd.md", aside)
     time.sleep(3)
+    running_when_moved_back = bg.running()
     os.replace(aside, case.PRD / "prd.md")
-    still_running = bg.running()
     r = bg.wait_end(30)
-    if _e207_symptom(r):
-        pytest.xfail("E-207: wait exited 1 with choice null once the PRD folder could not be read")
-    assert still_running, f"wait had ended before prd.md was moved back: exit {r.exit}, stdout {r.out!r}, stderr {r.err!r}"
+    if _e207_symptom(r, running_when_moved_aside, running_when_moved_back):
+        pytest.xfail("E-207: wait exited 1 while prd.md was moved aside, its stdout one JSON line with choice null")
+    # effects: wait was still running when prd.md was moved back
+    assert running_when_moved_back, (f"wait had ended before prd.md was moved back: exit {r.exit}, "
+                                     f"stdout {r.out!r}, stderr {r.err!r}")
     assert r.exit == 3, (r.out, r.err)
     assert r.stdout == b""
     assert r.stderr == b"prd_gates: timed out waiting for error-class:E-001\n"
