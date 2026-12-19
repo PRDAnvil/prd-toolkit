@@ -232,9 +232,10 @@ Source: prd-toolkit/scripts/prd_gates.py:143 @cb33d856
 Acceptance (EARS):
 - AC-541.1 When `prd_gates.py serve <prd_dir>` starts, the gates command shall bind 127.0.0.1, print `url=http://127.0.0.1:<port>/?token=<token>` as its first stdout line, `#gate=<id>` appended when `--gate` is given, the token a new 32-character URL-safe one, and open the browser unless `--no-open`.
 - AC-541.2 While the inbox serves, the gates command shall hold the lock file `<git common dir>/prd-inbox-<slug>.json`, mode 0600, holding `{"pid", "port", "token", "started", "prd"}`, and shall delete it when the inbox stops or its server is closed.
-- AC-541.3 If `serve` is given `--json`, the gates command shall print `prd_gates: serve prints no JSON document` on stderr and the error document of AC-520.2's shape on stdout, and exit 2.
+- AC-541.3 If `--json` is given before `serve` (`prd_gates.py --json serve <prd_dir>`), the gates command shall print `prd_gates: serve prints no JSON document` on stderr and the error document of AC-520.2's shape on stdout, and exit 2.
 Errors: -
 Tests: T-541.1 [integration], T-541.2 [integration], T-541.3 [integration]  (test-cases/gates.yaml)
+Edge cases: `--json` after `serve` (`prd_gates.py serve <prd_dir> --json`) is a usage error: `serve` takes no `--json` of its own, so the argument parser reports `unrecognized arguments: --json` on stderr and the command exits 2 → AC-541.3
 Traces: cli:prd_gates
 
 ### FR-542 Stop the decision inbox

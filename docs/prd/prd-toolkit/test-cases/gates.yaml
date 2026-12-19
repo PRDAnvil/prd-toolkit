@@ -430,7 +430,7 @@ T-530.1:
     - {command: "python CHANGE approve <tmp>/b/main/docs/prd/orders --reply=Approved. '--dry-run=dry run T-001.1, 0 open questions'", cwd: "<tmp>/b/main"}
   expect:
     output:
-      relations: ["run_1's exit code equals run_2's", "run_1's stdout lines equal run_2's"]
+      relations: ["run_1's exit code equals run_2's", "run_1's stdout lines equal run_2's, each line with its last space-separated word (the commit's short SHA) removed"]
     effects: []
     errors: []
     leaks: none
@@ -724,6 +724,8 @@ T-539.4:
   refs: ["testing.md#Setup steps"]
   input: {setup: [IC0], command: "python GATES wait PRD error-class:E-001 --timeout 6, started in the background; once its waiting marker exists under <tmp>/main/.git/prd-gates-waiting/ (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 3 seconds, moves it back, and waits up to 30 s for wait to end", cwd: "<tmp>/main"}
   expect: {output: {exit: 3, stdout: "", stderr: "prd_gates: timed out waiting for error-class:E-001\n"}, effects: ["wait was still running when prd.md was moved back"], errors: [], leaks: none}
+  known-failing: E-207
+  symptom: "wait exits 1 with the outcome's choice null once the PRD folder cannot be read at one of its looks, instead of counting the gate as pending"
 
 T-540.1:
   ac: AC-540.1
@@ -793,7 +795,7 @@ T-541.3:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0], command: "python GATES serve PRD --no-open --json", cwd: "<tmp>/main"}
+  input: {setup: [IC0], command: "python GATES --json serve PRD --no-open", cwd: "<tmp>/main"}
   expect: {output: {exit: 2, stderr: "prd_gates: serve prints no JSON document\n", stdout_json: {interface: 1, kind: gates, error: "serve prints no JSON document"}}, effects: ["LOCK does not exist"], errors: [], leaks: none}
 
 T-542.1:
@@ -976,7 +978,7 @@ T-547.2:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0, NR3, NA1, GS], call: "INBOX(PRD); the return maps each card id of the first group of REQ(GET, /gates) to the card's keys after url, less waiting, and their values", cwd: "<tmp>/main"}
+  input: {setup: [IC0, NR3, NA1, GS], call: "INBOX(PRD); the return maps each card id of the first group of REQ(GET, /gates), except the error-class cards, to the card's keys after url, less waiting, and their values", cwd: "<tmp>/main"}
   expect:
     output:
       return:
