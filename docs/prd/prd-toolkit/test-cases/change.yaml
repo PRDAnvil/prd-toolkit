@@ -104,7 +104,8 @@
 #       <tmp2>/other/docs/prd/orders/prd.md, git commit -q -am main-move and git push -q origin main; <FM> is that commit
 #   FX  a conflict outside the PRD's books: switch to main; features/reports.md line 1 becomes `# Reports of main`; GC;
 #       switch to feat/ids; features/reports.md line 1 becomes `# Reports of the branch`; GC
-#   FH  GH; then run `python BLOCK docs/prd/orders`; then GC, so <tmp>/CLAUDE.md holds the managed block
+#   FH  GH; then run `python BLOCK docs/prd/orders`; then GC, so <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and
+#       <tmp>/docs/prd/orders/README.md hold the managed block
 
 T-255.1:
   ac: AC-255.1
@@ -2697,12 +2698,12 @@ T-515.10:
   input:
     setup: [G0, GF, FH, F2, FB, FM]
     command: python CHANGE land docs/prd/orders
-    note: "<tmp>/CLAUDE.md holds the managed block, written at version 1.0.0"
+    note: "<tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and <tmp>/docs/prd/orders/README.md hold the managed block, written at version 1.0.0"
   expect:
     output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.2.0\n"}
     effects:
-      - "running `python BLOCK docs/prd/orders` in <tmp> after the run exits 0 and leaves <tmp>/CLAUDE.md unchanged, and <tmp>/CLAUDE.md holds the text `1.2.0`"
-      - "`git show --name-only --format= HEAD` in <tmp> lists exactly `CLAUDE.md` and `docs/prd/orders/prd.md`, and no other path, and `git status --porcelain` prints nothing"
+      - "running `python BLOCK docs/prd/orders` in <tmp> after the run exits 0 and leaves <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and <tmp>/docs/prd/orders/README.md unchanged, and each of the three holds the text `1.2.0`"
+      - "`git show --name-only --format= HEAD` in <tmp> lists exactly `CLAUDE.md`, `docs/prd/README.md`, `docs/prd/orders/README.md` and `docs/prd/orders/prd.md`, and no other path, and `git status --porcelain` prints nothing"
     errors: []
     leaks: none
 
@@ -2766,6 +2767,33 @@ T-515.13:
     effects:
       - "the last two lines of operations.md are `| staging | 1.1.0 | 1234567 | 2026-12-01 | 20261201T090000Z-staging |` and `| production | CH-002 | 1234567 | 2026-11-02 | 20261102T103000Z-production |`, and its other lines are as the step left them"
       - "`git show --name-only --format= HEAD` in <tmp> lists exactly `docs/prd/orders/operations.md` and `docs/prd/orders/prd.md` and no other path, and `git status --porcelain` in <tmp> prints nothing"
+    errors: []
+    leaks: none
+
+T-515.14:
+  ac: AC-515.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - FH
+      - F2
+      - FB
+      - FL
+      - "switch to main; in prd.md, `version: 1.0.0` becomes `version: 1.1.0`, the frontmatter `updated:` line becomes `updated: 2026-11-20`, and append to prd.md the row `| 1.1.0 | CH-009 | 2026-11-20 | Report the daily total; no dry run (wording only) | FR-005 |`; run `python BLOCK docs/prd/orders`, ending the test as an error when it exits other than 0; GC; switch to feat/ids"
+    command: python CHANGE land docs/prd/orders
+    note: "feat/ids landed CH-001 as 1.1.0, then main took 1.1.0 for CH-009 and rewrote its managed blocks, so both sides changed §14 and the managed blocks of the two README files since their merge base"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.2.0\n"}
+    effects:
+      - "HEAD has two parents, the second main's tip; `git status --porcelain` in <tmp> prints nothing; and none of prd.md, <tmp>/docs/prd/README.md and <tmp>/docs/prd/orders/README.md holds a line starting `<<<<<<<`, `=======` or `>>>>>>>`"
+      - "running `python BLOCK docs/prd/orders` in <tmp> after the run exits 0 and leaves <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and <tmp>/docs/prd/orders/README.md unchanged, and each of the two README files holds the text `1.2.0`"
     errors: []
     leaks: none
 

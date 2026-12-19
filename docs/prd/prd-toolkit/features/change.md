@@ -499,11 +499,11 @@ Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-51
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge main and write its version
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/change.py:1560 @cd0c30f0
 Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
-      and the CLAUDE.md block → 6. commit
+      and the managed blocks → 6. commit
 Acceptance (EARS):
 - AC-515.1 When `prd change land <prd_dir>` is run on a format-2 PRD and no check of AC-515.7 refuses it, the change
   command shall take as main, where the repository has a remote, `refs/remotes/<remote>/main` after fetching the
@@ -515,8 +515,8 @@ Acceptance (EARS):
   print the one stdout line `land: nothing to land`, merge nothing, write nothing and exit 0.
 - AC-515.3 When main is not an ancestor of `HEAD`, the change command shall merge main into `HEAD` without
   committing (`git merge --no-commit --no-ff`), and shall resolve each conflict hunk of `prd.md` whose lines, on
-  both sides, are all frontmatter `version:` or `updated:` lines or §14 body rows, and each conflict hunk of the
-  repository root's `CLAUDE.md` that lies inside the block `prd_block.py` manages, by writing those parts as
+  both sides, are all frontmatter `version:` or `updated:` lines or §14 body rows, and each conflict hunk of a
+  managed block file of AC-515.4 that lies inside the block `prd_block.py` manages, by writing those parts as
   AC-515.4 says.
 - AC-515.4 The change command shall write `prd.md`'s §14 body as main's rows, in main's order and as main holds them
   (each given the Change no. cell `-` second when main's table has no such column), followed by the branch's own rows
@@ -524,10 +524,11 @@ Acceptance (EARS):
   own row before it for each later one, bumped by the row's level (`major` X+1.0.0, `minor` X.Y+1.0, `patch`
   X.Y.Z+1), the level being the one its Version cell names in parentheses or, for a row whose Version cell names a
   version, the level by which that version rises from the version of the row before it in `HEAD`'s §14; write the
-  frontmatter `version:` as the last own row's version and `updated:` as today's local date; and, when the
-  repository root's `CLAUDE.md` exists and git does not ignore it, write its managed block as `prd_block.py`
-  renders it for the folder.
-- AC-515.5 The change command shall then stage `prd.md` and that `CLAUDE.md` and commit, as the merge's commit when
+  frontmatter `version:` as the last own row's version and `updated:` as today's local date; and write, in each
+  managed block file of AC-104.1 that exists (the repository root's `CLAUDE.md` where git does not ignore it, the
+  PRD folder's `README.md`, and the parent folder's `README.md` when that parent is named `prd`), its managed block
+  as `prd_block.py` renders it for the folder, creating none of them.
+- AC-515.5 The change command shall then stage `prd.md` and those managed block files and commit, as the merge's commit when
   a merge is in progress, with the message `docs(prd): land <changes> as <version>`, `<changes>` the own rows' change numbers joined by
   `, ` and `<version>` the last own row's version, an empty line and the trailer `Refs: none (no behaviour change)`; print one stdout line
   `landed <CH-nnn> as <version>` per own row, in order; and exit 0; with `--json`, the one line
@@ -547,12 +548,12 @@ Acceptance (EARS):
   (`<main> has no <the PRD folder from the repository root>/prd.md`); and a body row of `HEAD`'s §14 that no row of
   main's §14 equals cell for cell (main's given AC-515.4's `-`) and whose Change no. cell names no change number
   (`§14 row <n> is not main's and names no change number`, `<n>` its position among the body rows, from 1).
-- AC-515.8 When the writes of AC-515.4 leave `prd.md` and `CLAUDE.md` as they were and no merge is in progress, the
+- AC-515.8 When the writes of AC-515.4 leave `prd.md` and the managed block files as they were and no merge is in progress, the
   change command shall commit nothing, print AC-515.5's lines and exit 0.
 - AC-515.9 When the change command writes the own rows' versions (AC-515.4), it shall also write, in the PRD
   folder's `operations.md`, the PRD version cell of each `## Deployed` row that names an own row's change number
   as that row's version, leaving every other cell and line as it was; stage `operations.md` with `prd.md` for
-  AC-515.5's commit; and count `operations.md` with `prd.md` and `CLAUDE.md` in AC-515.8's comparison.
+  AC-515.5's commit; and count `operations.md` with `prd.md` and the managed block files in AC-515.8's comparison.
 Errors: -
 Edge cases: the refusals of AC-515.7 up to the remote come before the fetch, the rest after it, and AC-515.2's
 `nothing to land` after them all → AC-515.7, AC-515.2; two branches landed from one base append different rows
@@ -565,8 +566,12 @@ person who finishes a refused merge commits it and runs `land` again, which then
 → AC-515.6, AC-515.3; a second `land` with main unchanged rewrites nothing → AC-515.8; a deploy made before
 landing wrote the change number in its Deployed row (AC-401.5, AC-420.3), and landing writes the version there →
 AC-515.9; a Deployed row that names another change's number is left as it is → AC-515.9; an `operations.md` that
-conflicts in the merge is AC-515.6's refusal → AC-515.6
-Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration]  (test-cases/change.yaml)
+conflicts in the merge is AC-515.6's refusal → AC-515.6; each managed block names the PRD's version, so a land that
+writes a version leaves none of them stale for `prd hooks check` (AC-111.1) → AC-515.4; two branches landed from
+one base both rewrite each managed block, so whichever merges second conflicts inside it too, and `land` run again
+resolves it → AC-515.3; a managed block file that does not exist stays absent, as it is before the land →
+AC-515.4
+Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration], T-515.14 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
