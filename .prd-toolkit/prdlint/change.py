@@ -1506,7 +1506,7 @@ def _prd_hunks_ok(segments: list) -> bool:
     return True
 
 
-def _claude_hunks_ok(segments: list) -> bool:
+def _block_hunks_ok(segments: list) -> bool:
     """Does each hunk lie inside the block prd_block.py manages, neither side holding one of its markers (AC-515.3)?"""
     from_block = _prd_block()
     inside = False
@@ -1589,7 +1589,7 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
     if not own:
         return None
     if _git(repo, "merge-base", "--is-ancestor", main_sha, "HEAD").returncode != 0:
-        _merge_main(repo, main_sha, main_name, md_rel)
+        _merge_main(repo, main_sha, main_name, prd_root)
     # AC-515.4: the versions, from main's frontmatter version, each own row raised by its level
     prev = _version(main.fm.get("version"))
     if prev is None:
@@ -1613,7 +1613,7 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
         landed.append((head.number(r), _vtext(prev)))
         new_rows.append(_with_cell(head_lines[r.line - 1], vcol, f" {_vtext(prev)} "))
     version = landed[-1][1]
-    md_path, claude = prd_root / "prd.md", repo / "CLAUDE.md"
+    md_path = prd_root / "prd.md"
     old_md = md_path.read_bytes()
     raw = old_md.decode("utf-8")
     eol = "\r\n" if "\r\n" in raw else "\n"
@@ -1629,18 +1629,22 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
     old_ops = _land_deployed(ops_path, dict(landed))
     if old_ops is not None:
         paths.append(ops_path.relative_to(repo).as_posix())
-    old_claude = None
-    if claude.is_file() and not _ignored(repo, "CLAUDE.md"):
-        block = _prd_block()
-        old_claude = claude.read_bytes()
+    # AC-515.4: each managed block file of AC-104.1 that exists, its block as prd_block.py renders it; all merged
+    # first, so a bad marker writes none of them
+    block, landed_prd = _prd_block(), model.load(prd_root)
+    planned: list[tuple[Path, bytes, str]] = []
+    for path, position, render in _block_files(repo, prd_root):
+        old = path.read_bytes()
         try:
-            _, merged = block._merged(claude, block.render_block(model.load(prd_root), rel), "end")
+            _, merged = block._merged(path, render(landed_prd), position)
         except block.BlockError as e:
-            raise RuntimeError(f"CLAUDE.md: {e}") from None
-        claude.write_bytes(merged.encode("utf-8"))
-        paths.append("CLAUDE.md")
+            raise RuntimeError(f"{path.relative_to(repo).as_posix()}: {e}") from None
+        planned.append((path, old, merged))
+    for path, _, merged in planned:
+        path.write_bytes(merged.encode("utf-8"))
+        paths.append(path.relative_to(repo).as_posix())
     merging = _rev(repo, "MERGE_HEAD") is not None
-    same = (md_path.read_bytes() == old_md and (old_claude is None or claude.read_bytes() == old_claude)
+    same = (md_path.read_bytes() == old_md and all(path.read_bytes() == old for path, old, _ in planned)
             and (old_ops is None or ops_path.read_bytes() == old_ops))
     if same and not merging:  # AC-515.8
         return Landed(landed, None)
@@ -1680,19 +1684,41 @@ def _ignored(repo: Path, path: str) -> bool:
     return _git(repo, "check-ignore", "-q", "--", path).returncode == 0
 
 
-def _merge_main(repo: Path, main_sha: str, main_name: str, md_rel: str) -> None:
+def _block_files(repo: Path, prd_root: Path) -> list[tuple[Path, str, object]]:
+    """The managed block files of AC-104.1 that exist, each with its position and its block's renderer, as
+    `prd_block.py`'s targets give them: the repository root's CLAUDE.md where git does not ignore it, the PRD
+    folder's README.md, and the parent folder's README.md when that parent is named `prd` (AC-515.4)."""
+    block = _prd_block()
+    rel = prd_root.relative_to(repo).as_posix()
+    under_prd = prd_root.parent.name == "prd"
+    out: list[tuple[Path, str, object]] = []
+    claude = repo / "CLAUDE.md"
+    if claude.is_file() and not _ignored(repo, "CLAUDE.md"):
+        out.append((claude, "end", lambda p: block.render_block(p, rel)))
+    readme = prd_root / "README.md"
+    if readme.is_file():
+        out.append((readme, "top", lambda p: block.render_readme(p, under_prd)))
+    parent = prd_root.parent / "README.md"
+    if under_prd and parent.is_file():
+        out.append((parent, "top", lambda p: block.render_parent(prd_root.parent, block.homepage())[0]))
+    return out
+
+
+def _merge_main(repo: Path, main_sha: str, main_name: str, prd_root: Path) -> None:
     """Merge main into HEAD without committing; resolve the conflicts landing expects, refuse any other (AC-515.3,
     AC-515.6)."""
+    md_rel = (prd_root / "prd.md").relative_to(repo).as_posix()
     merged = _git(repo, "merge", "--no-commit", "--no-ff", main_sha)
     if _rev(repo, "MERGE_HEAD") is None:
         raise RuntimeError(f"git merge failed: {_last_line(merged.stderr or merged.stdout)}")
     listed = _plumb(repo, "diff", "--name-only", "-z", "--diff-filter=U").split("\0")
     conflicted = list(dict.fromkeys(p for p in listed if p))
+    block_rels = {path.relative_to(repo).as_posix() for path, _, _ in _block_files(repo, prd_root)}
     parts = {}
     for p in conflicted:
         path = repo / p
-        segs = _segments(path.read_bytes().decode("utf-8", errors="replace")) if p in (md_rel, "CLAUDE.md") and path.is_file() else None
-        ok = segs is not None and (_prd_hunks_ok(segs) if p == md_rel else _claude_hunks_ok(segs))
+        segs = _segments(path.read_bytes().decode("utf-8", errors="replace")) if (p == md_rel or p in block_rels) and path.is_file() else None
+        ok = segs is not None and (_prd_hunks_ok(segs) if p == md_rel else _block_hunks_ok(segs))
         if not ok:
             raise ChangeError(f"the merge of {main_name} conflicts in {', '.join(conflicted)}; finish the merge, commit it and run land again")
         parts[p] = segs
