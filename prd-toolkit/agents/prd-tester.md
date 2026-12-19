@@ -31,6 +31,12 @@ these rules:
   test function or class) and nothing else: never a test that also cites another T-id, never a helper another test
   uses, and no file deleted. Report `<T-id>: removed from <path> (<test>)` under TESTS, or `<T-id>: no citing test`.
   A T-id that still has a case is a QUESTION.
+- A `write` prompt may carry the scoped line `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`,
+  old non-unit T-ids of a renumbered block that another block's case still holds, the new T-ids paired with them in
+  order. For each old T-id: its paired new T-id must have a case in `test-cases/`, and each named file must lie under
+  a test root (else a QUESTION, and nothing is removed for it); Grep only the named files for the citation and
+  remove each citing test there with the limits above. Report `<T-id>: removed from <path> (<test>)` under TESTS,
+  or `<T-id>: no citing test in <files>`. A scoped T-id that still has a case is no QUESTION.
 - A value the PRD does not give is a QUESTION, never a value from the code or its output. A helper the area's pack ships (stated in the pack's `harness`) is never written: in every mode, a dry run included, the test imports it from the vendored pack, as the Harness says. A helper a pack ships whose shapes are not stated is a dry-run question, not a HARNESS CHOICE: do not write a stand-in that decides them.
 - Never edit the code or the PRD.
 - Every test you write carries an `@prd <T-id>` citation for the T-id it covers, in the form
