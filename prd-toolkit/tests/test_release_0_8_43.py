@@ -1,6 +1,7 @@
 """Pins for the 0.8.43 release, format 2: IDs claimed on an ID ledger and the version written at landing (FR-509 to
 FR-519; E-195 to E-199, E-202 to E-204): the version and the changelog entry."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
@@ -20,14 +21,14 @@ def entry(version: str, before: str) -> str:
 
 def test_versions():
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
-    assert plugin["version"] == "0.8.43"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])  # the current release is pinned in the newest test_release_*.py
     d = plugin["description"]
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
-        ("0.8.43", d)]
-    assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == "0.8.43"
+        (plugin["version"], d)]
+    assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == plugin["version"]
     head = flat(README[:README.index("\n## ")])
-    assert "Version 0.8.43." in head
+    assert f"Version {plugin['version']}." in head
     assert "`format: 2`" in head and "ID ledger" in head
 
 
