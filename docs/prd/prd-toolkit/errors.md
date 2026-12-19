@@ -2871,6 +2871,7 @@ Recurrence of: -
 ### E-205 prd change land writes the new version but leaves the README blocks prd_block.py writes at the old one, so hooks check reports them stale after every land
 Detected: 2026-12-18, failing test test_vendored_copy.py and CI job prd-lint, PR #179
 Classification: invalid requirement
+Confirmed: 2026-12-18, "Confirm the class (form)"
 Touches: FR-515
 URL: https://github.com/PRDAnvil/prd-toolkit/actions/runs/50432633352
 Evidence: PR #179 (format-2 migration of this PRD), after prd change land wrote 40.0.2 at 06b0814a.
