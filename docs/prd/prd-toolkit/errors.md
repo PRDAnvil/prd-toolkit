@@ -2889,3 +2889,16 @@ Explanation: I made a scratch copy of the repository at the approval commit of t
 Diagnosis: Run: a probe in a scratch clone of this repository at f06469f8 (`docs(prd): approve prd-toolkit CH-001`, format 2, §14 row `(patch) | CH-001`, `version: 40.0.1`), with the clone's origin main at e40b62da. `uv run --directory prd-toolkit python scripts/prd_hooks.py check ../docs/prd/prd-toolkit` before land: `before-land-check-exit=0`, nothing printed. `.prd-toolkit/prd change land docs/prd/prd-toolkit`: `landed CH-001 as 40.0.2`, commit `55c26b84 docs(prd): land CH-001 as 40.0.2` changing only `CLAUDE.md` and `docs/prd/prd-toolkit/prd.md`. The same check after land: `stale: docs/prd/prd-toolkit/README.md; run prd_block.py docs/prd/prd-toolkit`, `stale: docs/prd/README.md; run prd_block.py docs/prd/prd-toolkit`, `after-land-check-exit=1`. Root cause: AC-515.4 says land shall write `prd.md`'s §14 and frontmatter and, `when the repository root's CLAUDE.md exists and git does not ignore it, write its managed block as prd_block.py renders it for the folder`, and AC-515.5 `shall then stage prd.md and that CLAUDE.md and commit`; `land` in `prd-toolkit/scripts/prdlint/change.py` (the `_prd_block()` call before `paths.append("CLAUDE.md")`) does exactly that. AC-111.1 says `When check or check --ci runs and a managed block file of AC-104.1 is not what prd_block.py would write now, the hooks command shall print stale: <file>; run prd_block.py <prd>, <file> relative to the top, and exit 1`, and the managed block files are CLAUDE.md, the PRD folder's README.md and the parent README.md, whose blocks name the version. So following AC-515.4 and AC-515.5 to the letter leaves two managed block files stale after every land that writes a version, and the generated CI's `prd-lint` job (`hooks check --ci`) and `tests/test_vendored_copy.py` fail. The fix is an FR-515 change: AC-515.4 writes every managed block file of AC-104.1 that exists (git-ignored CLAUDE.md excepted, as AC-111.3), AC-515.5 stages them, and AC-515.8 counts them.
 Resolution: T-515.10 [integration], PRD CH-002, fixed in 96c996ffa1dad787c522f929cbc33e892fe8c34e
 Recurrence of: -
+
+### E-206 A brief figure reference inside an inline SVG is never filled
+Detected: 2026-12-19, user report (/prd-toolkit:prd-error)
+Classification: unclassified
+Touches: FR-362, FR-356
+Evidence: User report (/prd-toolkit:prd-error), first recorded 2026-12-10 on branch prd/brief-svg-figure-ref as E-181, a number main has since given another entry; re-recorded under the ID ledger.
+  A brief whose figure reference {{F<n>}} sits inside an inline SVG block is never filled.
+  prd brief render lifts SVGs out of the text before it fills figure references, so the literal {{F1}} reaches the page.
+  AC-362.6 says the page writes each figure reference {{F<n>}} as the figure's value.
+  Found by a pack renderer that draws a dashboard wireframe as an SVG; it works around this by drawing the figure's value into the SVG itself and putting {{Fn}} in a markdown block after the SVG.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
