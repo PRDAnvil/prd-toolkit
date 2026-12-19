@@ -2867,3 +2867,23 @@ Explanation: GitHub CI ran the new tests for the format-2 eval scaffold helper o
 Diagnosis: Root cause: `prd-toolkit/evals/scaffolds/ledger_repo.py` passes `IDENTITY = ("-c", "user.name=Eval", "-c", "user.email=eval@example.com")` to every `git` call (`git()`), but its `prd()` wrapper runs `sh scripts/prd change land <prd>` with the caller environment, and `land` commits (`docs(prd): land ...`) with whatever identity git finds. The ID claim is unaffected: `prdlint/change.py` sets `GIT_AUTHOR_*`/`GIT_COMMITTER_*` for its own commit. Runs: (1) PR #178 CI test-unit (ubuntu runner, no global git identity): `4 failed, 4236 passed, 1 skipped`, each of `tests/test_ledger_repo.py::test_landed_state`, `test_unreachable_state`, `test_unlanded_branch_state`, `test_main_moved_state` failing in `scaffold()` at `assert r.returncode == 0` with `prd change land docs/prd/orders failed (2): prd_change: internal error: RuntimeError: git commit failed: Author identity unknown`; expected exit `0`. (2) `scripts/ci-local.sh` on macOS at the same commit: test-unit `4240 passed, 1 skipped` (git guesses the identity from the system account). (3) `env -i HOME=<fresh> ... GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true uv run --project prd-toolkit pytest -q -n auto prd-toolkit/tests/test_ledger_repo.py`: the same four failures and message. No adopted Boundary covers `prd-toolkit/evals/scaffolds/ledger_repo.py` (eval-scaffolds covers only `prd-toolkit/evals/scaffolds/install_files.py`), so this is code no area covers.
 Resolution: fixed in 9d48a8fd222614427c5c034e23b9fde902732f90, red run prd-toolkit/tests/test_ledger_repo.py [unit]
 Recurrence of: -
+
+### E-205 prd change land writes the new version but leaves the README blocks prd_block.py writes at the old one, so hooks check reports them stale after every land
+Detected: 2026-12-18, failing test test_vendored_copy.py and CI job prd-lint, PR #179
+Classification: unclassified
+Touches: FR-515
+URL: https://github.com/PRDAnvil/prd-toolkit/actions/runs/50432633352
+Evidence: PR #179 (format-2 migration of this PRD), after prd change land wrote 40.0.2 at 06b0814a.
+  land commit 06b0814a changed only CLAUDE.md and docs/prd/prd-toolkit/prd.md.
+  GitHub CI run 50432633352, job prd-lint: fail.
+  ci-local.sh prd-lint job printed:
+    stale: docs/prd/prd-toolkit/README.md; run prd_block.py docs/prd/prd-toolkit
+    stale: docs/prd/README.md; run prd_block.py docs/prd/prd-toolkit
+  test-unit, locally and in CI: 1 failed, 4239 passed, 1 skipped
+    FAILED tests/test_vendored_copy.py::test_the_vendored_copy_matches_the_plugin - AssertionError: stale: docs/prd/prd-toolkit/README.md; run prd_block.py docs/prd/prd-toolkit
+  docs/prd/prd-toolkit/README.md after land: Version 40.0.1 · Approved · Owner: Ivan Histand · Updated 2026-12-18
+  docs/prd/README.md after land: | [prd-toolkit](prd-toolkit/) | 40.0.1 | Approved | …
+  Worked around on the PR by running prd block docs/prd/prd-toolkit and committing both READMEs (ea355cd6); CI then passed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
