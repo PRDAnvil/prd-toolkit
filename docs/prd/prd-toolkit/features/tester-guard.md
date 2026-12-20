@@ -320,7 +320,7 @@ Tests: T-334.1 [integration], T-334.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-335 Allow a Levels harness command, with the arguments added after it checked
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prd_tester_guard.py:441 @9226db97
   prd-toolkit/scripts/prd_tester_guard.py:118 @e5de196c
   prd-toolkit/scripts/prd_tester_guard.py:512 @9226db97

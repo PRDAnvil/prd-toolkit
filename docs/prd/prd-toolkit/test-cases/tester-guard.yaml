@@ -1451,9 +1451,9 @@ T-335.1:
       run_1: {exit: 0, stdout: "", stderr: ""}
       run_2: {exit: 0, stdout: "", stderr: ""}
       run_3: {exit: 0, stdout: "", stderr: ""}
-      run_4: {exit: 2, stdout: "", stderr: "<RUN>\n"}
-      run_5: {exit: 2, stdout: "", stderr: "<RUN>\n"}
-      run_6: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: pytest tests/unit_other is not an allowed command)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: pytest tests is not an allowed command)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: pytest is not an allowed command)\n"}
     effects: []
     errors: []
     leaks: none
