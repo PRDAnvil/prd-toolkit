@@ -30,6 +30,7 @@ Version 41.1.0 · Approved · Owner: Ivan Histand · Updated 2026-12-19
 | error-replay | adopted | [features/error-replay.md](features/error-replay.md) |
 | errors | adopted | [features/errors.md](features/errors.md) |
 | eval-scaffolds | adopted | [features/eval-scaffolds.md](features/eval-scaffolds.md) |
+| gates | adopted | [features/gates.md](features/gates.md) |
 | help | adopted | [features/help.md](features/help.md) |
 | hook-shims | adopted | [features/hook-shims.md](features/hook-shims.md) |
 | hooks-install | adopted | [features/hooks-install.md](features/hooks-install.md) |

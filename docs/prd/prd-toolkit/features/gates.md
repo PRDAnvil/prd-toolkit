@@ -264,7 +264,7 @@ Source: prd-toolkit/scripts/prd_gates.py:168 @cb33d856
 Acceptance (EARS):
 - AC-544.1 If `serve --gate <id>` names a gate the folder's listing does not hold, the gates command shall print `prd_gates: <id> is not pending` on stderr and exit 1.
 - AC-544.2 When `serve --gate` finds a live inbox, the gates command shall print AC-543.1's line and stand by, looking once a second, and shall exit 3 once `--idle-minutes` have passed since it began standing by.
-- AC-544.3 When the inbox it stands behind stops while the gate is pending, the gates command shall take over at the same port with the same token, print `url=<that URL>#gate=<id>`, open no browser, and serve as FR-541 and FR-542 say.
+- AC-544.3 While the gate is pending, when the inbox it stands behind stops, the gates command shall take over at the same port with the same token, print `url=<that URL>#gate=<id>`, open no browser, and serve as FR-541 and FR-542 say.
 - AC-544.4 When the gate leaves the listing and no answering marker holds it, the standby shall wait 5 seconds, print `prd_gates: <id> is not pending` on stderr and exit 1.
 - AC-544.5 If the PRD folder cannot be read at one of the standby's looks, the standby shall count the gate as pending at that look, and a later look shall decide.
 Errors: -
