@@ -2904,3 +2904,23 @@ Explanation: I took the briefs tests' own sample brief, put a small drawing (an 
 Diagnosis: Run: a probe in a scratch clone of main at `b1519874` (`uv run --directory prd-toolkit python <tmp>/probe.py <tmp>/repo <tmp>/work`), the fixture `B0` of `tests/prd/briefs_support.py` with `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40"><text x="10" y="25">Orders: {{F1}}</text></svg>` added after the first `{{F1}}` of `docs/prd/orders/briefs/reports.md`, then `BRIEF check R` and `BRIEF render R --out out.html`. Expected by AC-362.6 (`The page shall write each figure reference {{F<n>}} as the figure's value ... each followed by a superscript footnote number`): F1's value in the SVG. Printed: `check exit: 0`, `render exit: 0 wrote out.html` and the page's SVG `<text x="10" y="25">Orders: {{F1}}</text>`. Root cause: `render_page` in `prd-toolkit/scripts/prd_brief.py:506-533` replaces each SVG with a `BRIEFSVGSLOT<k>X` token before it fills `{{F<n>}}` and puts the SVGs back after, so a reference inside an SVG is never filled and gets no footnote. Why spec gap: AC-362.6's form is a value with a `<sup>` footnote or a `<table>`, and the HTML breakout elements of features/briefs.md (`sup`, `table`) end an SVG in the browser, so the AC cannot be followed inside one; no AC says what a reference inside an SVG is written as, and AC-356.2 (`brief-figure`) accepts it as a reference. Re-recorded from E-181 of branch prd/brief-svg-figure-ref (confirmed there 2026-12-10), a number main gave another entry.
 Resolution: T-356.9 [integration], PRD CH-003, fixed in e9c55142736c01cdbcf2878a22ea19558515811d
 Recurrence of: -
+
+### E-211 prd-tester guard prints the path line for every refusal, so a refused chain segment or a grep option after the pattern reads as a path problem
+Detected: 2026-12-20, user report (/prd-toolkit:prd-error), GitHub issue #186
+Classification: unclassified
+Touches: FR-327, FR-333, FR-336
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/186
+Evidence: GitHub issue PRDAnvil/prd-toolkit#186, found on prd-toolkit 0.8.43 area adoption dry runs (guard unchanged in 0.8.44).
+  The prd-tester guard prints the path line for refusals that are not about a path:
+  prd-tester may only run under: <scratchpad>, <worktree>/prd-toolkit/tests
+  A chained command (three dry runs, absolute paths, same working directory each time):
+  REFUSED   uv run python -m py_compile <dry-run dir>/a.py <dry-run dir>/b.py ... && echo ok
+  ACCEPTED  uv run python -m py_compile <dry-run dir>/a.py <dry-run dir>/b.py ...
+  A grep option after the pattern (a correct refusal, mislabelled):
+  REFUSED   grep -rn -B 2 -e '@prd T-' <test root> --include='test_x_*.py'
+  ACCEPTED  grep -rn --include='*.py' -e '@prd T-' <test root>
+  Reported cause: Context.deny(verb, reason=None) accepts a reason, but the command check builds one deny = ctx.deny("run") up front and raises it for every refusal.
+  Asked for: a reason at each refusal site, the path line alone only for refusals about a path outside the roots.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
