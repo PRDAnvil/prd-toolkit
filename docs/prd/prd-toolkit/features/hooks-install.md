@@ -42,8 +42,8 @@ Tests: T-097.1 [integration], T-097.2 [integration], T-097.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:215 @c21535cd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:216 @32b17128
   prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
 - AC-098.1 When `prd_hooks.py install <prd_dir>` runs from the plugin in a git checkout that holds the PRD folder,

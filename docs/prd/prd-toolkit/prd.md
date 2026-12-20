@@ -246,7 +246,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
@@ -637,10 +637,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
-| FR-509 | Claim IDs on the ID ledger | approved | features/change.md |  |
+| FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
 | FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
 | FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
-| FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge main and write its version | verified | features/change.md |  |
@@ -649,7 +649,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
-| FR-562 | Keep a README on the ID ledger | approved | features/change.md |  |
+| FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
 
 ## 12. Assumptions index
 

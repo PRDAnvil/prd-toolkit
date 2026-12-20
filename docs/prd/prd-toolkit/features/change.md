@@ -366,8 +366,8 @@ Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-509 Claim IDs on the ID ledger
-Status: approved
-Source: prd-toolkit/scripts/prdlint/change.py:950 @2b46ddd0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1061 @32b17128
 Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
       working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
 Acceptance (EARS):
@@ -484,8 +484,8 @@ Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-512 Seed the ID ledger file of a PRD folder
-Status: approved
-Source: prd-toolkit/scripts/prdlint/change.py:1064 @2b46ddd0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1189 @32b17128
 Acceptance (EARS):
 - AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
   included), the change command shall write that file in the claim's commit as the seed lines followed by the
@@ -744,7 +744,8 @@ Tests: T-561.1 [integration], T-561.2 [integration], T-561.3 [integration], T-56
 Traces: cli:prd_change; FR-260; FR-514
 
 ### FR-562 Keep a README on the ID ledger
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1051 @0f35e4e3
 Flow: 1. read the ledger README template → 2. make the claim's commit (AC-509.4) with `README.md` beside the `.ids`
       files holding the template → 3. publish it (FR-510)
 Acceptance (EARS):
