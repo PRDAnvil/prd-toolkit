@@ -42,7 +42,7 @@ Tests: T-097.1 [integration], T-097.2 [integration], T-097.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:215 @c21535cd
   prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
@@ -56,7 +56,8 @@ Acceptance (EARS):
     `prd_help.py`, `prd_practices.py`, `prd_pack.py`, `prd_trd.py`, `requirements.txt` and `prd`;
   - every file under `scripts/prdlint/` outside a `__pycache__` folder and not ending `.pyc`, at `prdlint/<path>`;
   - `templates/hooks/commit-msg` and `templates/hooks/pre-commit`, at `hooks/`;
-  - `templates/claude-block.md`, `templates/readme-prd.md` and `templates/readme-prds.md`, at `templates/`;
+  - `templates/claude-block.md`, `templates/readme-prd.md`, `templates/readme-prds.md` and `templates/ledger-readme.md`,
+    at `templates/`;
   - `templates/confirm/form.html` and `templates/confirm/panel.html`, at `confirm/`;
   - `templates/gates/inbox.html`, at `gates/inbox.html`;
   - every file under `templates/judge/`, a folder that holds no Python file and so no `__pycache__` folder, at `judge/<path>`;

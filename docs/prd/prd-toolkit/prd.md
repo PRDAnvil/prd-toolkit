@@ -246,7 +246,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
@@ -637,10 +637,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
-| FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
+| FR-509 | Claim IDs on the ID ledger | approved | features/change.md |  |
 | FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
 | FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
-| FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge main and write its version | verified | features/change.md |  |
@@ -649,6 +649,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
+| FR-562 | Keep a README on the ID ledger | approved | features/change.md |  |
 
 ## 12. Assumptions index
 
@@ -784,3 +785,4 @@ None.
 | 41.0.0 | CH-002 | 2026-12-18 | for E-205: land writes, stages and compares every managed block file that exists (CLAUDE.md where git does not ignore it, the PRD folder README.md and the parent prd README.md) and resolves conflict hunks inside any of their blocks, not CLAUDE.md alone, so hooks check passes after a land; T-515.10 follows and T-515.14 is new; FR-515 returns to approved; major because the land commit now holds the README files; dry run T-515.10, T-515.14, 0 open questions, 0 dismissed by quote | FR-515, AC-515.3, AC-515.4, AC-515.5, AC-515.8, AC-515.9, T-515.10, T-515.14 |
 | 41.1.0 | CH-003 | 2026-12-19 | for E-206: a figure reference inside a brief SVG is a brief-figure finding, `{{F<n>}} is inside an SVG; put it outside the SVG`, so check and render refuse it instead of leaving it unfilled; dry run T-356.9, 0 open questions, 1 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-358, FR-359, FR-360, FR-361, FR-362, FR-363, FR-364, FR-368, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, AC-356.6, T-356.9 |
 | 41.2.0 | CH-005 | 2026-12-19 | a renumbered block is noted in its changelog row (record --renumbered), and a build retires the tests that cite its old T-ids with a Remove: line scoped to named test files when another block still holds them (issue 182); dry run T-561.1, T-561.2, T-561.3, T-561.4, T-561.5, 0 open questions, 0 dismissed by quote | FR-054, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-561, AC-561.1, AC-561.2, AC-561.3, T-561.1, T-561.2, T-561.3, T-561.4, T-561.5 |
+| (major) | CH-006 | 2026-12-20 | every claim commit writes README.md on the ID ledger from the ledger README template templates/ledger-readme.md (beside prd_change.py, else one folder up; left as it is when neither exists), so a seed adds it and a later claim replaces a missing, older or hand-edited one; numbers come from the .ids files alone; AC-509.4 makes README.md the one other file a claim changes, T-509.5 and T-512.1 list it, install vendors the template (AC-098.1), and the claim_commit and vendored_files contracts say so; major because the claim commit tree, the vendored file set and two test expectations change; dry run T-509.5, T-512.1, T-562.1, T-562.2, T-562.3, T-562.4, T-562.5, T-562.6, T-562.7, T-562.8, 0 open questions, 0 dismissed by quote | FR-054, FR-068, FR-070, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-561, FR-562, AC-098.1, AC-509.4, AC-562.1, AC-562.2, AC-562.3, AC-562.4, T-509.5, T-512.1, T-562.1, T-562.2, T-562.3, T-562.4, T-562.5, T-562.6, T-562.7, T-562.8, T-562.9 |
