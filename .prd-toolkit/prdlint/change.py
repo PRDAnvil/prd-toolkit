@@ -1048,6 +1048,8 @@ def lift(repo_root: Path, prd_root: Path, name: str, version: str, source: str |
 
 LEDGER_BRANCH = "prd-ids"
 LEDGER_REF = "refs/heads/" + LEDGER_BRANCH
+LEDGER_README = "README.md"  # beside the .ids files, the ledger README template's text (AC-562.1)
+LEDGER_README_TEMPLATE = "templates/ledger-readme.md"
 CLAIM_TRIES = 5
 _CLAIM_KIND = re.compile(r"^(?:(UJ|FR|NFR)|(AC|T)-(\d+)|(S|P|A|CS|E))$")
 _LEDGER_ID = re.compile(r"(UJ|FR|NFR|E|S|P|A|CS|CH)-(\d+)|(AC|T)-(\d+)\.(\d+)")
@@ -1322,11 +1324,25 @@ def _identity(repo: Path) -> tuple[dict, bool]:
     return env, False
 
 
-def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[str], env: dict) -> str:
-    """A commit on `tip` (none: a root commit) whose tree is the tip's with `name` holding `text`."""
-    blob = _plumb(repo, "hash-object", "-w", "--stdin", input=text)
-    entries = [e for e in (_plumb(repo, "ls-tree", "-z", tip).split("\0") if tip else []) if e and e.split("\t", 1)[1] != name]
-    entries.append(f"100644 blob {blob}\t{name}")
+def _ledger_readme(repo: Path) -> str | None:
+    """The blob of the ledger README template (AC-562.2): `templates/ledger-readme.md` in the folder that holds
+    prd_change.py (a vendored copy), else in its parent (the plugin); None where neither holds it."""
+    scripts = Path(__file__).resolve().parent.parent
+    for path in (scripts / LEDGER_README_TEMPLATE, scripts.parent / LEDGER_README_TEMPLATE):
+        if path.is_file():
+            return _plumb(repo, "hash-object", "-w", "--no-filters", "--", str(path))
+    return None
+
+
+def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[str], env: dict,
+                  readme: str | None = None) -> str:
+    """A commit on `tip` (none: a root commit) whose tree is the tip's with `name` holding `text` and, given the
+    template's blob `readme`, `README.md` holding it (AC-562.1)."""
+    put = {name: _plumb(repo, "hash-object", "-w", "--stdin", input=text)}
+    if readme is not None:
+        put[LEDGER_README] = readme
+    entries = [e for e in (_plumb(repo, "ls-tree", "-z", tip).split("\0") if tip else []) if e and e.split("\t", 1)[1] not in put]
+    entries += [f"100644 blob {blob}\t{path}" for path, blob in put.items()]
     tree = _plumb(repo, "mktree", "-z", input="".join(e + "\0" for e in entries))
     message = f"ids: claim {', '.join(ids)} [skip ci]"
     return _plumb(repo, "commit-tree", tree, *(["-p", tip] if tip else []), "-m", message, env=env)
@@ -1355,6 +1371,7 @@ def _claim(repo_root: Path, prd: model.Prd, keys: list[tuple], today: str) -> li
     tree = tree_numbers(prd)
     env, neutral = _identity(repo)
     remote = _claim_remote(repo)
+    readme = _ledger_readme(repo)
     for _ in range(CLAIM_TRIES):
         if remote is not None:
             tip = _joined_tip(repo, remote, _fetch_remote_tip(repo, remote))
@@ -1371,7 +1388,7 @@ def _claim(repo_root: Path, prd: model.Prd, keys: list[tuple], today: str) -> li
             text = "".join(ln + "\n" for ln in _seed_lines(_seed_numbers(repo, remote, rel, prd), today))
         ids = _numbered(keys, _ledger_numbers(text), tree)
         text += "".join(f"{i} {today} claim\n" for i in ids)
-        commit = _claim_commit(repo, tip, name, text, ids, env)
+        commit = _claim_commit(repo, tip, name, text, ids, env, readme)
         if remote is not None:
             if _push(repo, remote, commit, neutral):
                 _plumb(repo, "update-ref", f"refs/remotes/{remote}/{LEDGER_BRANCH}", commit)

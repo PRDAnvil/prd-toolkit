@@ -83,6 +83,7 @@ def _source_files(scripts: Path, templates: Path) -> dict[str, Path]:
     files[f"{BLOCK_TEMPLATE_DIR}/{BLOCK_TEMPLATE}"] = templates.parent / BLOCK_TEMPLATE  # prd_block.py reads it from the copy
     for readme in ("readme-prd.md", "readme-prds.md"):  # the README blocks' templates, read the same way
         files[f"{BLOCK_TEMPLATE_DIR}/{readme}"] = templates.parent / readme
+    files[f"{BLOCK_TEMPLATE_DIR}/ledger-readme.md"] = templates.parent / "ledger-readme.md"  # prd_change.py's claim reads it (AC-098.1)
     files[CONFIRM_PAGE] = templates.parent / CONFIRM_PAGE
     files[CONFIRM_PANEL] = templates.parent / CONFIRM_PANEL  # form.html includes it
     files[INBOX_PAGE] = templates.parent / INBOX_PAGE  # and so does the inbox page

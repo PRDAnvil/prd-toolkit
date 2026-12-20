@@ -93,7 +93,8 @@ def test_claim_commit_message_and_neutral_identity(case: Case):
     assert_lines(case, ledger_lines(case.tmp, "prd-ids", "orders.ids"), [
         "FR-007 2026-12-01 seed", "FR-008 <today> claim", "NFR-009 <today> claim"])
     assert ledger_lines(case.tmp, "prd-ids", "billing.ids") == ["FR-001 2026-12-01 seed"]
-    assert sorted(git_lines(case.tmp, "ls-tree", "--name-only", "prd-ids")) == ["billing.ids", "orders.ids"]
+    names = git_lines(case.tmp, "ls-tree", "--name-only", "prd-ids")
+    assert sorted(names) == sorted(["README.md", "billing.ids", "orders.ids"]), names
     parents = git_at(case.tmp, "log", "-1", "--format=%P", "prd-ids")
     assert parents.exit == 0 and parents.stdout == case.shas["LL"] + "\n", str(parents)
     body = git_lines(case.tmp, "log", "-1", "--format=%B", "prd-ids")
@@ -449,7 +450,8 @@ def test_first_claim_seeds_the_ledger(case: Case):
     r = run_case(case, "python CHANGE ids claim docs/prd/orders FR")
     ok_run(r, "FR-008\n")
     assert git_lines(case.tmp, "rev-list", "--count", "prd-ids") == ["1"]
-    assert git_lines(case.tmp, "ls-tree", "--name-only", "prd-ids") == ["orders.ids"]
+    names = git_lines(case.tmp, "ls-tree", "--name-only", "prd-ids")
+    assert sorted(names) == sorted(["README.md", "orders.ids"]), names
     lines = ledger_lines(case.tmp, "prd-ids", "orders.ids")
     assert lines and line_matches(case, lines[0], "FR-007 <today> seed"), lines
     assert line_matches(case, lines[-1], "FR-008 <today> claim"), lines
