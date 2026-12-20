@@ -475,16 +475,16 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-324 | Find the repository and its PRD folders from the session's working directory | live | features/tester-guard.md | 18.1.0 |
 | FR-325 | Read each PRD folder's test roots from its testing.md | verified | features/tester-guard.md |  |
 | FR-326 | Allow only reads of the PRD folders when no PRD folder yields a test root | approved | features/tester-guard.md |  |
-| FR-327 | Name the allowed folders in a refusal's one stderr line | built | features/tester-guard.md |  |
+| FR-327 | Name the allowed folders in a refusal's one stderr line | verified | features/tester-guard.md |  |
 | FR-328 | Confine the file tools to the read and write roots | live | features/tester-guard.md | 18.1.0 |
 | FR-329 | Take the scratchpad from the hook input | live | features/tester-guard.md | 18.1.0 |
 | FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | live | features/tester-guard.md | 18.1.0 |
 | FR-331 | Let the tester Read its own background run's output | verified | features/tester-guard.md |  |
 | FR-332 | Fail closed for the tester | verified | features/tester-guard.md |  |
-| FR-333 | Check every segment of a tester's Bash command | built | features/tester-guard.md |  |
+| FR-333 | Check every segment of a tester's Bash command | verified | features/tester-guard.md |  |
 | FR-334 | Allow ls, mkdir and py_compile on paths in the roots | approved | features/tester-guard.md |  |
-| FR-335 | Allow a Levels harness command, with the arguments added after it checked | approved | features/tester-guard.md |  |
-| FR-336 | Allow a checked grep on readable files | built | features/tester-guard.md |  |
+| FR-335 | Allow a Levels harness command, with the arguments added after it checked | verified | features/tester-guard.md |  |
+| FR-336 | Allow a checked grep on readable files | verified | features/tester-guard.md |  |
 | FR-337 | The plugin runs the guard before every file and shell tool | live | features/tester-guard.md | 18.1.0 |
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
