@@ -2908,6 +2908,7 @@ Recurrence of: -
 ### E-211 prd-tester guard prints the path line for every refusal, so a refused chain segment or a grep option after the pattern reads as a path problem
 Detected: 2026-12-20, user report (/prd-toolkit:prd-error), GitHub issue #186
 Classification: invalid requirement
+Confirmed: 2026-12-20, "Confirm the class (form)"
 Touches: FR-327, FR-333, FR-336
 URL: https://github.com/PRDAnvil/prd-toolkit/issues/186
 Evidence: GitHub issue PRDAnvil/prd-toolkit#186, found on prd-toolkit 0.8.43 area adoption dry runs (guard unchanged in 0.8.44).
