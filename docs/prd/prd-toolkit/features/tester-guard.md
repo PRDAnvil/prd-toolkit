@@ -128,7 +128,7 @@ Tests: T-326.1 [integration], T-326.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-327 Name the allowed folders in a refusal's one stderr line
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_tester_guard.py:270 @f9de1edc
 Acceptance (EARS):
 - AC-327.1 When the guard refuses a call with a verb, it shall print nothing on stdout and exit 2, and it shall print
@@ -252,9 +252,9 @@ Tests: T-332.1 [integration], T-332.2 [integration], T-332.3 [integration], T-33
 Traces: cli:prd_tester_guard; E-119
 
 ### FR-333 Check every segment of a tester's Bash command
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:292 @f9de1edc
-  prd-toolkit/scripts/prd_tester_guard.py:391 @f9de1edc
+Status: built
+Source: prd-toolkit/scripts/prd_tester_guard.py:293 @f0eea0c7
+  prd-toolkit/scripts/prd_tester_guard.py:405 @f0eea0c7
 Acceptance (EARS):
 - AC-333.1 If a tester's Bash `command` is not a string, is empty or only white space, the guard shall refuse with
   run and the reason `no command to check`. If it holds `$(`, a backtick, `<(` or `>(` anywhere (inside quotes too),
@@ -320,10 +320,10 @@ Tests: T-334.1 [integration], T-334.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-335 Allow a Levels harness command, with the arguments added after it checked
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:422 @f9de1edc
+Status: built
+Source: prd-toolkit/scripts/prd_tester_guard.py:441 @9226db97
   prd-toolkit/scripts/prd_tester_guard.py:118 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:493 @f9de1edc
+  prd-toolkit/scripts/prd_tester_guard.py:512 @9226db97
 Acceptance (EARS):
 - AC-335.1 The guard shall take its harness commands from the `testing.md` of each PRD folder that yields at least one
   test root. In the level-2 section titled `Levels` (in any case), from the first table, it takes the first backticked
@@ -372,8 +372,8 @@ Tests: T-335.1 [integration], T-335.2 [integration], T-335.3 [integration], T-33
 Traces: cli:prd_tester_guard
 
 ### FR-336 Allow a checked grep on readable files
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:576 @f9de1edc
+Status: built
+Source: prd-toolkit/scripts/prd_tester_guard.py:595 @f0eea0c7
 Acceptance (EARS):
 - AC-336.1 When a segment's first word is `grep` and all of the following hold, the guard shall allow it when each
   file operand holds none of `*`, `?` and `[` (quoted or not) and lies in a read root:
