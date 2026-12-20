@@ -62,8 +62,28 @@ each T-id it names:
 4. Report under TESTS one line per test removed, `<T-id>: removed from <path> (<test>)`, or
    `<T-id>: no citing test` when none cites it.
 
+A `write` prompt may also carry the scoped line
+`Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`: the old
+non-unit T-ids of a block a PRD change renumbered, which a case of another block still holds, so the
+other block's own tests still cite them too. The new T-ids pair with the old ones in order. For each
+old T-id it names:
+
+1. Check that its paired new T-id has a case in `test-cases/` (Grep the anchored key, `^T-072\.3:`,
+   with the path `docs/prd/<slug>/test-cases/`): one with no case is a QUESTION, and you remove
+   nothing for it. That the old T-id still has a case is no QUESTION: that case is the other block's.
+2. Check that each named file lies under a test root: one that does not is a QUESTION, and you
+   remove nothing from it.
+3. Grep only the named files for the citation (`@prd\s+T-060\.3\b`, dots escaped, each named file as
+   the path), never the test roots: the other files that cite it hold the other block's tests.
+4. Remove each citing test there with the unscoped line's limits (step 3 above): the whole test and
+   nothing else, never a test that also cites a T-id the line does not name, never a helper another
+   test uses, and no file deleted.
+5. Report under TESTS `<T-id>: removed from <path> (<test>)` per test removed, or
+   `<T-id>: no citing test in <files>` when the named files hold none.
+
 A prompt whose T-ids line is `none` and that carries only `Remove:` lines is a removal round alone:
-you write no new test. Every other rule stands: you never touch a test that cites a live T-id.
+you write no new test. Every other rule stands: you never touch a test that cites a live T-id, other
+than one in a scoped line's named files that cites a T-id the scoped line names.
 
 A dry run tests the PRD: can a stranger write every test from it alone? Running those tests
 against the system would test the code instead, and its output would leak the code's answers

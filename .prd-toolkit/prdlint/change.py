@@ -808,9 +808,44 @@ def _pending_change(prd_root: Path) -> str | None:
     return change_number(cell_at(last.cells, cols[CHANGE_NO]))
 
 
-def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, today: str) -> Recorded:
+_RENUMBERED = re.compile(r"((?:FR|NFR)-\d{3,})=((?:FR|NFR)-\d{3,})")
+
+
+def renumbered_pair(value: str) -> tuple[str, str]:
+    """One `--renumbered <old>=<new>` value as its pair; UsageError unless it is two different FR or NFR IDs (AC-561.3)."""
+    m = _RENUMBERED.fullmatch(value)
+    if m is None or m.group(1) == m.group(2):
+        raise UsageError(f"record: --renumbered {value} is not <old>=<new> with two different FR or NFR IDs")
+    return m.group(1), m.group(2)
+
+
+def _log_ready(prd_root: Path) -> None:
+    """On a format-1 PRD, refuse what AC-260.8 refuses before the renumbered pairs are checked (FR-561's flow)."""
+    text = (prd_root / "prd.md").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    if _table_of(text, 14) is None:
+        raise ChangeError("§14 has no changelog table")
+    _set_frontmatter(text.split("\n"), (("version", ""), ("updated", "")))
+
+
+def _renumbered_note(old: model.Prd, items: list[BumpItem], pairs: list[tuple[str, str]]) -> str:
+    """Check each pair in the order given (AC-561.2), then the IDs cell's tail: one `, renumbered <old> -> <new>` per
+    distinct pair, ordered by the number of `<new>` (AC-561.1)."""
+    at_base = {b.id for b in old.blocks if b.kind in ("FR", "NFR")}
+    added = {i.id for i in items if i.change == "added" and _BLOCK_ID.fullmatch(i.id)}
+    for was, now in pairs:
+        if was not in at_base:
+            raise ChangeError(f"renumbered {was}: no block at the base")
+        if now not in added:
+            raise ChangeError(f"renumbered {now}: not a block this change adds")
+    distinct = sorted(dict.fromkeys(pairs), key=lambda p: int(p[1].split("-")[1]))
+    return "".join(f", renumbered {was} -> {now}" for was, now in distinct)
+
+
+def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, today: str,
+           renumbered: list[tuple[str, str]] | None = None) -> Recorded:
     """Write the version bumped from `base`'s, `updated`, the §14 row (`<text>; pending`) and the §11 rows; run again, it gives the same file.
-    On a format-2 PRD the row carries the level and a change number instead, and the version stays (FR-514)."""
+    On a format-2 PRD the row carries the level and a change number instead, and the version stays (FR-514). Each
+    `renumbered` pair is checked and noted at the end of the row's IDs cell (FR-561)."""
     repo_root, prd_root = Path(repo_root).resolve(), Path(prd_root).resolve()
     if level == "needs-judgment":
         raise ChangeError("a needs-judgment bump must be decided first")
@@ -829,8 +864,13 @@ def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, to
             if i.file.startswith("contracts/") and not _REQ_ID.fullmatch(i.id):
                 cited.update(_contract_ids(old, i.file, i.id, cited_old, now) if i.change == "removed" else _contract_ids(now, i.file, i.id, cited_now, old))
     ids = ", ".join(_record_ids(result.items, now, old, extra=frozenset(cited))) or "-"
-    if format_2(now):
-        kept = _pending_change(prd_root)  # AC-260.8 and AC-514.5 refuse before any claim
+    fmt2 = format_2(now)
+    kept = _pending_change(prd_root) if fmt2 else None  # AC-260.8 and AC-514.5 refuse before any claim
+    if renumbered:
+        if not fmt2:
+            _log_ready(prd_root)
+        ids += _renumbered_note(old, result.items, renumbered)  # AC-561.2 refuses before any claim, AC-561.1
+    if fmt2:
         number = kept or claim_change(repo_root, now, today)  # AC-514.2, AC-514.3
         row = f"| ({level}) | {number} | {today} | {text.strip()}; pending | {ids} |"
         _write_prd_md(prd_root / "prd.md", None, today, row, _index_rows(base_md, now, result.items), replace=kept is not None)

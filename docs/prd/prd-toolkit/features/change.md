@@ -9,6 +9,51 @@ FR-512), the change number a record claims (FR-514), landing a change on main's 
 range before it merges (FR-516) and the move of a format-1 PRD to format 2 (FR-517). `ids next S|P` and the unknown-kind refusal are FR-054 (practices), and `pack --lift` is FR-060
 (pack-authoring).
 
+**A renumbered block** (FR-561). When two branches of one PRD give one ID to two blocks, the change that
+renumbers one of them runs `record` with `--renumbered <old>=<new>`, and its §14 row's IDs cell ends
+`renumbered <old> -> <new>`. The renumbered block keeps each AC's and T-id's suffix (`T-060.3` becomes
+`T-072.3`). Tests already written for it still cite the old T-ids, and where the other block's case holds an old
+T-id, the `Remove:` line cannot retire them: the tester refuses a T-id that still has a case, and the removal
+check finds the other block's own tests. So the same build adds a `Remove:` line scoped to named test files and
+edits the skills that carry it; what each edit does is stated here:
+
+- `skills/changing-prds/SKILL.md` (area `changing-prds`): beside the ID table, a block renumbered because another
+  block holds its ID keeps each AC's and T-id's suffix and is recorded with `record --renumbered <old>=<new>`;
+  the tests that cite its old T-ids leave through the build's scoped `Remove:` line.
+- `skills/building-from-prds/running-a-build.md` (area `building-from-prds`): **A removal round** says that when
+  the §14 row of the change being built notes `renumbered <old> -> <new>`, each old non-unit T-id that no case
+  holds goes on the line `Remove: <T-ids> (removed in <X.Y.Z>)`, and each that a case of another block still
+  holds goes on the scoped line `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`,
+  `<X.Y.Z>` being that row's version (its `CH-nnn` while a format-2 row has not landed). The caller names the
+  files: it greps the old T-ids' citations under the test roots and names each file that holds tests of the
+  renumbered block's area by testing.md's Layout, never one that holds the other block's tests; a file that holds
+  tests of both, or one it cannot place, it names to the owner and leaves off the line. A unit T-id is never on a
+  scoped line: unit tests stay the builder's. A removal round run on its own takes the scoped line the same way.
+- `skills/testing-from-prds/dispatching.md` (area `testing-from-prds`): step 3 gives the scoped line beside the
+  unscoped one, and step 4's removal check, for a scoped line, greps each T-id it names with each named file as
+  the path, and no match may remain in those files while other files may still cite it; each test file the round
+  changed is still one that TESTS names in a `removed from` line or for a T-id the round wrote, and for a scoped
+  T-id one of its named files.
+- `skills/testing-from-prds/SKILL.md` (area `testing-from-prds`) and `agents/prd-tester.md` (area `agents`):
+  **A removal round** and the agent's rule take the scoped line. For each old T-id it names, the tester checks
+  that the paired new T-id has a case in `test-cases/` (else a QUESTION, and it removes nothing for it), and that
+  each named file lies under a test root (else a QUESTION); it greps only the named files for the citation and
+  removes each citing test there, with the unscoped line's limits (the whole test and nothing else, never a test
+  that also cites a T-id the line does not name, never a helper another test uses, no file deleted); and it
+  reports `<T-id>: removed from <path> (<test>)`, or `<T-id>: no citing test in <files>`. A scoped T-id that still
+  has a case is no QUESTION.
+- `references/help/commands.yaml` (area `help`): `--renumbered` among `change`'s arguments, and in
+  `change record`'s usage line.
+- `references/prd-format.md` (area `prd-grammar`): decision 6 adds that the row that renumbers a block notes
+  `renumbered <old> -> <new>` in its IDs cell.
+
+**An `errors.md` entry.** A scoped removal resolves no entry of its own. When the renumbering change was made for
+an entry (`--fixes E-nnn`), the scoped line rides on that build's `write` round, and the entry resolves as that
+build resolves it, by its regression T-id's replay. A scoped removal round run on its own, for stale citations
+found after the renumbering's build closed, is committed `Refs: none (no behaviour change)`, records no entry
+and is never resolved with `resolve --trace`: the tests it removes cite live T-ids and pass, so trace passes
+before and after it and there is no failure for a replay to prove.
+
 ### FR-255 The change command's exit codes and usage errors
 Status: verified
 Source: prd-toolkit/scripts/prd_change.py:189 @64c70454
@@ -669,3 +714,31 @@ AC-517.1; a branch the stderr line names still carries an old-style pending vers
 main is format 1, so it lands first → AC-517.2; the stderr line never blocks → AC-517.2
 Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-517.4 [integration], T-517.5 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-512; FR-514
+
+### FR-561 Note a renumbered block in the changelog row
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:811 @e548c244
+Flow: 1. run AC-260.5's and AC-260.8's checks → 2. check each `--renumbered <old>=<new>` pair → 3. write the row
+      as FR-260 or FR-514 writes it, its IDs cell ending in one `renumbered <old> -> <new>` per pair
+Acceptance (EARS):
+- AC-561.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is given one or more
+  `--renumbered <old>=<new>` arguments and no check of AC-260.5, AC-260.8, AC-514.5 or AC-561.2 refuses it, the
+  change command shall write the §14 row as AC-260.1 writes it on a format-1 PRD and AC-514.1 on a format-2 PRD,
+  its IDs cell being the IDs AC-260.2 and AC-260.9 give followed by `, renumbered <old> -> <new>` for each
+  distinct pair, ordered by the number of `<new>`, and print that row as those ACs print it.
+- AC-561.2 If a pair's `<old>` names no FR or NFR block of the base's PRD, the change command shall refuse
+  `record` with `renumbered <old>: no block at the base`; else if its `<new>` names no block that a bump item
+  of FR-259 names as a new block, with `renumbered <new>: not a block this change adds`; each writing no file,
+  claiming no change number and exiting 1, the pairs checked in the order given.
+- AC-561.3 If a `--renumbered` value is not `<old>=<new>` with `<old>` and `<new>` two different IDs, each
+  `FR-nnn` or `NFR-nnn`, the change command shall print on stderr
+  `record: --renumbered <value> is not <old>=<new> with two different FR or NFR IDs` and exit 2, writing no
+  file.
+Errors: -
+Edge cases: the old ID stays in use when another block holds it (the collision the renumbering mends), so the
+check reads only that the base defines it → AC-561.2; a pair given twice is written once → AC-561.1; a second
+`record` replaces the pending row (AC-260.4, AC-260.10, AC-514.2) and writes only the pairs that run gives →
+AC-561.1; a UJ has no T-ids, so no test cites it and a renumbered UJ needs no note → AC-561.3; the note names
+blocks, never T-ids: a renumbered block's T-ids keep their suffix (`T-060.3` becomes `T-072.3`) → AC-561.1
+Tests: T-561.1 [integration], T-561.2 [integration], T-561.3 [integration], T-561.4 [integration], T-561.5 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-260; FR-514
