@@ -545,10 +545,10 @@ Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge main and write its version
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1560 @cd0c30f0
+Source: prd-toolkit/scripts/prdlint/change.py:1617 @97cedb9d
 Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
-      and the managed blocks → 6. commit
+      and the managed blocks, and the Deployed rows and live statuses that name an own row's change number → 6. commit
 Acceptance (EARS):
 - AC-515.1 When `prd change land <prd_dir>` is run on a format-2 PRD and no check of AC-515.7 refuses it, the change
   command shall take as main, where the repository has a remote, `refs/remotes/<remote>/main` after fetching the
@@ -599,6 +599,13 @@ Acceptance (EARS):
   folder's `operations.md`, the PRD version cell of each `## Deployed` row that names an own row's change number
   as that row's version, leaving every other cell and line as it was; stage `operations.md` with `prd.md` for
   AC-515.5's commit; and count `operations.md` with `prd.md` and the managed block files in AC-515.8's comparison.
+- AC-515.10 When the change command writes the own rows' versions (AC-515.4), it shall also write, in the PRD
+  folder's `nfr.md` and each file `features/*.md` that exists, each line `Status: live (since <CH-nnn>)` whose
+  `<CH-nnn>` is an own row's change number as `Status: live (since <that row's version>)`, and, in `prd.md`'s §11
+  table, the Since cell of each row whose Status cell is `live` and whose Since cell is an own row's change number
+  as that row's version, leaving every other cell and line as it was; stage each of those files it writes with
+  `prd.md` for AC-515.5's commit; and count them with `prd.md`, `operations.md` and the managed block files in
+  AC-515.8's comparison.
 Errors: -
 Edge cases: the refusals of AC-515.7 up to the remote come before the fetch, the rest after it, and AC-515.2's
 `nothing to land` after them all → AC-515.7, AC-515.2; two branches landed from one base append different rows
@@ -615,8 +622,11 @@ conflicts in the merge is AC-515.6's refusal → AC-515.6; each managed block na
 writes a version leaves none of them stale for `prd hooks check` (AC-111.1) → AC-515.4; two branches landed from
 one base both rewrite each managed block, so whichever merges second conflicts inside it too, and `land` run again
 resolves it → AC-515.3; a managed block file that does not exist stays absent, as it is before the land →
-AC-515.4
-Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration], T-515.14 [integration]  (test-cases/change.yaml)
+AC-515.4; a requirement an adoption confirms on a branch is written `live (since <CH-nnn>)` before its change
+lands (AC-305.10), and landing writes the version there and in its §11 row, as for a Deployed row → AC-515.10; a
+`live (since <CH-nnn>)` that names another change's number, and a `removed (since <CH-nnn>)` or
+`(removed in <CH-nnn>)`, which keep the change number (AC-305.7), are left as they are → AC-515.10
+Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration], T-515.14 [integration], T-515.15 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
@@ -670,7 +680,8 @@ Edge cases: the generated CI runs it on every pull or merge request of a format-
 `id-claimed` finding is a `warn` (FR-513), and this finding makes it fail where the ledger is fetched → AC-516.6; a fork
 cannot claim on the upstream's ID ledger, so it fails every fork pull request that adds an ID, a known limit →
 AC-516.6; a block's `Status: live (since X.Y.Z)` is written on main after a deploy, so a branch names main's version
-there or one below it → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
+there or one below it, and a block a branch makes live before its change lands names the change number,
+`live (since <CH-nnn>)`, which landing writes as the version (AC-515.10) → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
 AC-516.2
 Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-513

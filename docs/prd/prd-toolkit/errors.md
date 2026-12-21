@@ -2925,8 +2925,9 @@ Recurrence of: -
 
 ### E-209 prd change land leaves live (since CH-nnn) and the section 11 Since cell unversioned on a format-2 PRD
 Detected: 2026-12-19, adoption of gates, step 3 (CH-004)
-Classification: unclassified
-Touches: FR-515
+Classification: spec gap
+Confirmed: 2026-12-21, "Confirm the class (form)"
+Touches: FR-515, FR-305, FR-516
 Evidence: Found while adopting the gates area on the format-2 PRD docs/prd/prd-toolkit (change CH-004).
   Adoption step 3 marks each confirmed requirement `Status: live (since <version>)`, and record copies it into the section 11 Since cell.
   On format 2 a branch never knows its version; the changing-prds skill says what names a change before it lands names CH-nnn,
@@ -2935,8 +2936,9 @@ Evidence: Found while adopting the gates area on the format-2 PRD docs/prd/prd-t
   and the managed blocks; it rewrites no `(since CH-nnn)` on a Status line and no section 11 Since cell.
   So 39 blocks of features/gates.md and their section 11 rows say `live (since CH-004)` after the land, not the landed version.
   Lint accepts it (model.py reads any text in `(since ...)`), and section 14's Change no. column maps CH-004 to its version.
-Diagnosis: -
-Resolution: -
+Explanation: What was run: in a scratch copy of the repository, the step that gives a format-2 change its version (prd change land) was run again, with the code now on main, on the gates adoption branch just before it landed. What it printed: it gave the two changes their versions (CH-004 became 43.1.0, CH-009 became 43.1.1) in the changelog and the version line, but the 39 gates requirements the adoption marked live still read "live (since CH-004)", and so do their 39 rows in the requirements index. Lint passes. What the PRD says: the land requirement lists exactly what land rewrites (the changelog rows, the version line, the generated blocks and the Deployed rows), and nothing about a "live (since ...)" status; the PRD gives a change-number form only for removed items, and the one line about "live (since X.Y.Z)" assumes it is written on main after a deploy, never on a branch before its version is known. Why spec gap: the code does what the PRD says, and the PRD is silent on what an adoption branch writes for "live (since ...)" on a format-2 PRD and on whether land should version it; not a code bug, because no line says land rewrites it. The fix is a PRD change that decides it (for example, land rewrites each "(since CH-nnn)" and Since cell of its own changes to the landed version, as it already does for Deployed rows), then a build.
+Diagnosis: Probe in a scratch clone at 874ed41e (the adopt-gates branch after its merge of main, CH-004 and CH-009 unlanded), local main at ea521c9c, remote removed: `/…/e209/.prd-toolkit/prd change land docs/prd/prd-toolkit` (main 3a1f6e2b code) printed `landed CH-004 as 43.1.0`, `landed CH-009 as 43.1.1`, exit 0, commit `docs(prd): land CH-004, CH-009 as 43.1.1`. After it `grep -c "live (since CH-004)" features/gates.md` printed `39`, `grep -c "live (since 43.1.0)"` printed `0`, and 39 §11 rows read `| live | features/gates.md | CH-004 |` (e.g. `| FR-520 | The gates command's own arguments | live | features/gates.md | CH-004 |`); `prd lint` exit 0. Root cause: AC-515.4 and AC-515.9 name what land writes (§14 rows, frontmatter `version:`/`updated:`, managed blocks, `operations.md` Deployed rows) and nothing else, so land leaves Status `(since CH-nnn)` and §11 Since cells as they are; AC-305.7 gives the CH-nnn form only for `(removed in CH-nnn)` and `Status: removed (since CH-nnn)`; FR-516's edge case says `a block's Status: live (since X.Y.Z) is written on main after a deploy, so a branch names main's version there or one below it`, which an adoption branch (adopting-prds step 3 marks confirmed blocks `live (since <version>)` before landing) does not follow; AC-125.6 lint takes any text in `(since …)`. No AC states the format-2 form of `live (since …)` or that land versions it.
+Resolution: T-515.15 [integration], PRD CH-010, fixed in 9523f762bbc51b53acfc1ff6e04d5a859b629ab8
 Recurrence of: -
 
 ### E-210 the help catalogue covers none of the prd_gates and prd_confirm contract items the gates adoption added, so site_docs.py --check prints 16 coverage findings

@@ -1680,12 +1680,16 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
         raise RuntimeError(f"{md_rel} has no §14 table after the merge")
     _replace_rows(lines, t, new_rows)
     _set_frontmatter(lines, (("version", version), ("updated", today)))
+    _land_index_since(lines, dict(landed))
     md_path.write_bytes(eol.join(lines).encode("utf-8"))
     paths = [md_rel]
     ops_path = prd_root / "operations.md"
     old_ops = _land_deployed(ops_path, dict(landed))
     if old_ops is not None:
         paths.append(ops_path.relative_to(repo).as_posix())
+    # AC-515.10: each `Status: live (since <CH-nnn>)` of an own row, in nfr.md and features/*.md
+    lived = _land_live(prd_root, dict(landed))
+    paths += [path.relative_to(repo).as_posix() for path, _ in lived]
     # AC-515.4: each managed block file of AC-104.1 that exists, its block as prd_block.py renders it; all merged
     # first, so a bad marker writes none of them
     block, landed_prd = _prd_block(), model.load(prd_root)
@@ -1702,7 +1706,8 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
         paths.append(path.relative_to(repo).as_posix())
     merging = _rev(repo, "MERGE_HEAD") is not None
     same = (md_path.read_bytes() == old_md and all(path.read_bytes() == old for path, old, _ in planned)
-            and (old_ops is None or ops_path.read_bytes() == old_ops))
+            and (old_ops is None or ops_path.read_bytes() == old_ops)
+            and all(path.read_bytes() == old for path, old in lived))
     if same and not merging:  # AC-515.8
         return Landed(landed, None)
     _plumb(repo, "add", "--", *paths)
@@ -1735,6 +1740,43 @@ def _land_deployed(path: Path, versions: dict[str, str]) -> bytes | None:
             lines[r.line - 1] = _with_cell(lines[r.line - 1], 1, f" {versions[number]} ")
     path.write_bytes(eol.join(lines).encode("utf-8"))
     return old
+
+
+_LIVE_SINCE = re.compile(r"^(Status:\s*live\s*\(since\s+)(CH-\d{3,})(\)\s*)$")
+
+
+def _land_index_since(lines: list[str], versions: dict[str, str]) -> None:
+    """In `prd.md`'s lines, write the §11 Since cell of each row whose Status cell is `live` and whose Since cell is
+    a landed change number as that change's version, leaving every other cell as it was (AC-515.10)."""
+    t = _table_of("\n".join(lines), 11)
+    for r in t.rows if t else []:
+        since = cell_at(r.cells, 4).strip().strip("`")
+        if cell_at(r.cells, 2).strip().strip("`") == "live" and since in versions:
+            lines[r.line - 1] = _with_cell(lines[r.line - 1], 4, f" {versions[since]} ")
+
+
+def _land_live(prd_root: Path, versions: dict[str, str]) -> list[tuple[Path, bytes]]:
+    """Write, in the PRD folder's `nfr.md` and each `features/*.md` that exists, each line
+    `Status: live (since <CH-nnn>)` of a landed change number as `Status: live (since <its version>)`, leaving every
+    other line as it was (AC-515.10); each file it wrote, with its bytes before."""
+    out: list[tuple[Path, bytes]] = []
+    for path in [prd_root / "nfr.md", *sorted((prd_root / "features").glob("*.md"))]:
+        if not path.is_file():
+            continue
+        old = path.read_bytes()
+        raw = old.decode("utf-8")
+        eol = "\r\n" if "\r\n" in raw else "\n"
+        lines = raw.replace("\r\n", "\n").split("\n")
+        hit = False
+        for n, ln in enumerate(lines):
+            m = _LIVE_SINCE.match(ln)
+            if m and m.group(2) in versions:
+                lines[n] = m.group(1) + versions[m.group(2)] + m.group(3)
+                hit = True
+        if hit:
+            path.write_bytes(eol.join(lines).encode("utf-8"))
+            out.append((path, old))
+    return out
 
 
 def _ignored(repo: Path, path: str) -> bool:

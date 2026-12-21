@@ -2797,6 +2797,27 @@ T-515.14:
     errors: []
     leaks: none
 
+T-515.15:
+  ac: AC-515.10
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FB, "on feat/ids: features/reports.md line 18 `Status: live (since 1.0.0)` becomes `Status: live (since CH-001)` and line 11 `Status: live (since 1.0.0)` becomes `Status: live (since CH-002)`; in prd.md, `| FR-007 | Refuse an unknown month | live | features/reports.md | 1.0.0 |` becomes `| FR-007 | Refuse an unknown month | live | features/reports.md | CH-001 |` and `| FR-006 | Total the monthly report | live | features/reports.md | 1.0.0 |` becomes `| FR-006 | Total the monthly report | live | features/reports.md | CH-002 |`; then GC"]
+    command: python CHANGE land docs/prd/orders
+    note: "CH-001 is the branch's own change, and FR-007 went live under it; CH-002 is no change of the branch"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
+    effects:
+      - "features/reports.md line 18 is `Status: live (since 1.1.0)`, its line 11 is `Status: live (since CH-002)`, and its other lines are as the step left them"
+      - "prd.md holds the line `| FR-007 | Refuse an unknown month | live | features/reports.md | 1.1.0 |` and the line `| FR-006 | Total the monthly report | live | features/reports.md | CH-002 |`"
+      - "`git show --name-only --format= HEAD` in <tmp> lists exactly `docs/prd/orders/features/reports.md` and `docs/prd/orders/prd.md` and no other path, and `git status --porcelain` in <tmp> prints nothing"
+    errors: []
+    leaks: none
+
 T-516.1:
   ac: AC-516.1
   level: integration
