@@ -444,6 +444,7 @@ commands:
       --base: For bump and record, the git ref the PRD folder is compared with, usually where the change's branch started.
       --bump: For record, the level, patch, minor or major. A needs-judgment level must be decided first.
       --change: For record, the changelog row's text, one line with no `|`.
+      --renumbered: For record, `<old>=<new>`, a block this change renumbered from one FR or NFR ID to another, noted at the end of the row's IDs cell as `renumbered <old> -> <new>`. Give it once per block.
       --reply: For approve, the owner's reply, word for word.
       --dry-run: For approve, the dry-run record, or `no dry run (<why>)`.
       --refs: For approve, the IDs the approval commit cites, on one line.
@@ -467,8 +468,9 @@ commands:
       bump_no_repo: The PRD folder is not in a git repository.
       record_lines: The new version, then the changelog row written, its dry-run record still pending.
       record_json: The record for a program.
-      record_refusals: Why record refused. A needs-judgment level is not yet decided, the change text is empty or holds `|`, the level is lower than the diff needs, or prd.md lacks its changelog table or a frontmatter key.
+      record_refusals: Why record refused. A needs-judgment level is not yet decided, the change text is empty or holds `|`, the level is lower than the diff needs, or prd.md lacks its changelog table or a frontmatter key. A renumbered block's old ID names no block at the base, or its new ID is not a block this change adds.
       record_no_version: The base prd.md has no version in its frontmatter.
+      record_renumbered_usage: A --renumbered value is not `<old>=<new>` with two different FR or NFR IDs. The exit is 2.
       record_format2_lines: On a format-2 PRD, the change number record claimed (CH-nnn), then the changelog row written, its level in brackets where the version goes and its dry-run record still pending. The frontmatter version is left as it is.
       record_format2_json: The format-2 record for a program, with the level, the change number and the row.
       record_format2_refusals: Why record refused on a format-2 PRD. The changelog table has no Change no. column, or the claim of the change number was refused.
@@ -491,7 +493,7 @@ commands:
       claimed_ids: The IDs `ids claim` took on the ID ledger, one per line, in the order of the kinds you named.
       claimed_json: With --json, the claimed IDs for a program.
       claim_next_warning: On a format-2 PRD, `ids next` claims the ID it prints. Use `ids claim` instead; the exit stays 0.
-      claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed. Your working tree, index and HEAD are left as they were.
+      claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed, with the branch's README.md rewritten from the toolkit's ledger README template when it differs. Your working tree, index and HEAD are left as they were.
       claim_refusals: Why the claim refused. The PRD is not format 2, there is no remote or it cannot be reached, the remote refused the commit, five claims in a row lost the race to another clone, or the local and remote ledgers are unrelated. A host that accepts only a known committer needs PRD_IDS_IDENTITY=repository.
     exit_codes:
       0: Done.
@@ -523,7 +525,7 @@ commands:
     stage: change
     what: Writes the new version, the updated date and the changelog row for the change.
     when: After bump, once every item it left to judgment is decided.
-    usage: prd change record <prd folder> --base <ref> --bump patch|minor|major --change <text>
+    usage: prd change record <prd folder> --base <ref> --bump patch|minor|major --change <text> [--renumbered <old>=<new>]…
     covers: []
 
   - command: change pack

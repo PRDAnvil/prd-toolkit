@@ -63,6 +63,12 @@ def test_t333_10_tilde_inside_a_word(guard):
     guard.check()
 
 
+@case("T-333.11")
+def test_t333_11_reason_names_the_refused_segment(guard):
+    """@prd T-333.11"""
+    guard.check()
+
+
 @case("T-334.1")
 def test_t334_1_ls_mkdir_py_compile_allowed(guard):
     """@prd T-334.1"""

@@ -808,9 +808,44 @@ def _pending_change(prd_root: Path) -> str | None:
     return change_number(cell_at(last.cells, cols[CHANGE_NO]))
 
 
-def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, today: str) -> Recorded:
+_RENUMBERED = re.compile(r"((?:FR|NFR)-\d{3,})=((?:FR|NFR)-\d{3,})")
+
+
+def renumbered_pair(value: str) -> tuple[str, str]:
+    """One `--renumbered <old>=<new>` value as its pair; UsageError unless it is two different FR or NFR IDs (AC-561.3)."""
+    m = _RENUMBERED.fullmatch(value)
+    if m is None or m.group(1) == m.group(2):
+        raise UsageError(f"record: --renumbered {value} is not <old>=<new> with two different FR or NFR IDs")
+    return m.group(1), m.group(2)
+
+
+def _log_ready(prd_root: Path) -> None:
+    """On a format-1 PRD, refuse what AC-260.8 refuses before the renumbered pairs are checked (FR-561's flow)."""
+    text = (prd_root / "prd.md").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    if _table_of(text, 14) is None:
+        raise ChangeError("§14 has no changelog table")
+    _set_frontmatter(text.split("\n"), (("version", ""), ("updated", "")))
+
+
+def _renumbered_note(old: model.Prd, items: list[BumpItem], pairs: list[tuple[str, str]]) -> str:
+    """Check each pair in the order given (AC-561.2), then the IDs cell's tail: one `, renumbered <old> -> <new>` per
+    distinct pair, ordered by the number of `<new>` (AC-561.1)."""
+    at_base = {b.id for b in old.blocks if b.kind in ("FR", "NFR")}
+    added = {i.id for i in items if i.change == "added" and _BLOCK_ID.fullmatch(i.id)}
+    for was, now in pairs:
+        if was not in at_base:
+            raise ChangeError(f"renumbered {was}: no block at the base")
+        if now not in added:
+            raise ChangeError(f"renumbered {now}: not a block this change adds")
+    distinct = sorted(dict.fromkeys(pairs), key=lambda p: int(p[1].split("-")[1]))
+    return "".join(f", renumbered {was} -> {now}" for was, now in distinct)
+
+
+def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, today: str,
+           renumbered: list[tuple[str, str]] | None = None) -> Recorded:
     """Write the version bumped from `base`'s, `updated`, the §14 row (`<text>; pending`) and the §11 rows; run again, it gives the same file.
-    On a format-2 PRD the row carries the level and a change number instead, and the version stays (FR-514)."""
+    On a format-2 PRD the row carries the level and a change number instead, and the version stays (FR-514). Each
+    `renumbered` pair is checked and noted at the end of the row's IDs cell (FR-561)."""
     repo_root, prd_root = Path(repo_root).resolve(), Path(prd_root).resolve()
     if level == "needs-judgment":
         raise ChangeError("a needs-judgment bump must be decided first")
@@ -829,8 +864,13 @@ def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, to
             if i.file.startswith("contracts/") and not _REQ_ID.fullmatch(i.id):
                 cited.update(_contract_ids(old, i.file, i.id, cited_old, now) if i.change == "removed" else _contract_ids(now, i.file, i.id, cited_now, old))
     ids = ", ".join(_record_ids(result.items, now, old, extra=frozenset(cited))) or "-"
-    if format_2(now):
-        kept = _pending_change(prd_root)  # AC-260.8 and AC-514.5 refuse before any claim
+    fmt2 = format_2(now)
+    kept = _pending_change(prd_root) if fmt2 else None  # AC-260.8 and AC-514.5 refuse before any claim
+    if renumbered:
+        if not fmt2:
+            _log_ready(prd_root)
+        ids += _renumbered_note(old, result.items, renumbered)  # AC-561.2 refuses before any claim, AC-561.1
+    if fmt2:
         number = kept or claim_change(repo_root, now, today)  # AC-514.2, AC-514.3
         row = f"| ({level}) | {number} | {today} | {text.strip()}; pending | {ids} |"
         _write_prd_md(prd_root / "prd.md", None, today, row, _index_rows(base_md, now, result.items), replace=kept is not None)
@@ -1008,6 +1048,8 @@ def lift(repo_root: Path, prd_root: Path, name: str, version: str, source: str |
 
 LEDGER_BRANCH = "prd-ids"
 LEDGER_REF = "refs/heads/" + LEDGER_BRANCH
+LEDGER_README = "README.md"  # beside the .ids files, the ledger README template's text (AC-562.1)
+LEDGER_README_TEMPLATE = "templates/ledger-readme.md"
 CLAIM_TRIES = 5
 _CLAIM_KIND = re.compile(r"^(?:(UJ|FR|NFR)|(AC|T)-(\d+)|(S|P|A|CS|E))$")
 _LEDGER_ID = re.compile(r"(UJ|FR|NFR|E|S|P|A|CS|CH)-(\d+)|(AC|T)-(\d+)\.(\d+)")
@@ -1282,11 +1324,25 @@ def _identity(repo: Path) -> tuple[dict, bool]:
     return env, False
 
 
-def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[str], env: dict) -> str:
-    """A commit on `tip` (none: a root commit) whose tree is the tip's with `name` holding `text`."""
-    blob = _plumb(repo, "hash-object", "-w", "--stdin", input=text)
-    entries = [e for e in (_plumb(repo, "ls-tree", "-z", tip).split("\0") if tip else []) if e and e.split("\t", 1)[1] != name]
-    entries.append(f"100644 blob {blob}\t{name}")
+def _ledger_readme(repo: Path) -> str | None:
+    """The blob of the ledger README template (AC-562.2): `templates/ledger-readme.md` in the folder that holds
+    prd_change.py (a vendored copy), else in its parent (the plugin); None where neither holds it."""
+    scripts = Path(__file__).resolve().parent.parent
+    for path in (scripts / LEDGER_README_TEMPLATE, scripts.parent / LEDGER_README_TEMPLATE):
+        if path.is_file():
+            return _plumb(repo, "hash-object", "-w", "--no-filters", "--", str(path))
+    return None
+
+
+def _claim_commit(repo: Path, tip: str | None, name: str, text: str, ids: list[str], env: dict,
+                  readme: str | None = None) -> str:
+    """A commit on `tip` (none: a root commit) whose tree is the tip's with `name` holding `text` and, given the
+    template's blob `readme`, `README.md` holding it (AC-562.1)."""
+    put = {name: _plumb(repo, "hash-object", "-w", "--stdin", input=text)}
+    if readme is not None:
+        put[LEDGER_README] = readme
+    entries = [e for e in (_plumb(repo, "ls-tree", "-z", tip).split("\0") if tip else []) if e and e.split("\t", 1)[1] not in put]
+    entries += [f"100644 blob {blob}\t{path}" for path, blob in put.items()]
     tree = _plumb(repo, "mktree", "-z", input="".join(e + "\0" for e in entries))
     message = f"ids: claim {', '.join(ids)} [skip ci]"
     return _plumb(repo, "commit-tree", tree, *(["-p", tip] if tip else []), "-m", message, env=env)
@@ -1315,6 +1371,7 @@ def _claim(repo_root: Path, prd: model.Prd, keys: list[tuple], today: str) -> li
     tree = tree_numbers(prd)
     env, neutral = _identity(repo)
     remote = _claim_remote(repo)
+    readme = _ledger_readme(repo)
     for _ in range(CLAIM_TRIES):
         if remote is not None:
             tip = _joined_tip(repo, remote, _fetch_remote_tip(repo, remote))
@@ -1331,7 +1388,7 @@ def _claim(repo_root: Path, prd: model.Prd, keys: list[tuple], today: str) -> li
             text = "".join(ln + "\n" for ln in _seed_lines(_seed_numbers(repo, remote, rel, prd), today))
         ids = _numbered(keys, _ledger_numbers(text), tree)
         text += "".join(f"{i} {today} claim\n" for i in ids)
-        commit = _claim_commit(repo, tip, name, text, ids, env)
+        commit = _claim_commit(repo, tip, name, text, ids, env, readme)
         if remote is not None:
             if _push(repo, remote, commit, neutral):
                 _plumb(repo, "update-ref", f"refs/remotes/{remote}/{LEDGER_BRANCH}", commit)

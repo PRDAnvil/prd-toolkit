@@ -5,9 +5,54 @@
 The change bookkeeping of a PRD, `prd_change.py` (`prd change` through the launcher): the next free IDs, the
 folder digest a review verdict carries, the proposed version bump, the record of a change in §14 and §11, a
 pack version move, and the approval commit; and, for a format-2 PRD, the IDs claimed on the ID ledger (FR-509 to
-FR-512), the change number a record claims (FR-514), landing a change on main's version (FR-515), the check of a
+FR-512) and the README kept beside them (FR-562), the change number a record claims (FR-514), landing a change on main's version (FR-515), the check of a
 range before it merges (FR-516) and the move of a format-1 PRD to format 2 (FR-517). `ids next S|P` and the unknown-kind refusal are FR-054 (practices), and `pack --lift` is FR-060
 (pack-authoring).
+
+**A renumbered block** (FR-561). When two branches of one PRD give one ID to two blocks, the change that
+renumbers one of them runs `record` with `--renumbered <old>=<new>`, and its §14 row's IDs cell ends
+`renumbered <old> -> <new>`. The renumbered block keeps each AC's and T-id's suffix (`T-060.3` becomes
+`T-072.3`). Tests already written for it still cite the old T-ids, and where the other block's case holds an old
+T-id, the `Remove:` line cannot retire them: the tester refuses a T-id that still has a case, and the removal
+check finds the other block's own tests. So the same build adds a `Remove:` line scoped to named test files and
+edits the skills that carry it; what each edit does is stated here:
+
+- `skills/changing-prds/SKILL.md` (area `changing-prds`): beside the ID table, a block renumbered because another
+  block holds its ID keeps each AC's and T-id's suffix and is recorded with `record --renumbered <old>=<new>`;
+  the tests that cite its old T-ids leave through the build's scoped `Remove:` line.
+- `skills/building-from-prds/running-a-build.md` (area `building-from-prds`): **A removal round** says that when
+  the §14 row of the change being built notes `renumbered <old> -> <new>`, each old non-unit T-id that no case
+  holds goes on the line `Remove: <T-ids> (removed in <X.Y.Z>)`, and each that a case of another block still
+  holds goes on the scoped line `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`,
+  `<X.Y.Z>` being that row's version (its `CH-nnn` while a format-2 row has not landed). The caller names the
+  files: it greps the old T-ids' citations under the test roots and names each file that holds tests of the
+  renumbered block's area by testing.md's Layout, never one that holds the other block's tests; a file that holds
+  tests of both, or one it cannot place, it names to the owner and leaves off the line. A unit T-id is never on a
+  scoped line: unit tests stay the builder's. A removal round run on its own takes the scoped line the same way.
+- `skills/testing-from-prds/dispatching.md` (area `testing-from-prds`): step 3 gives the scoped line beside the
+  unscoped one, and step 4's removal check, for a scoped line, greps each T-id it names with each named file as
+  the path, and no match may remain in those files while other files may still cite it; each test file the round
+  changed is still one that TESTS names in a `removed from` line or for a T-id the round wrote, and for a scoped
+  T-id one of its named files.
+- `skills/testing-from-prds/SKILL.md` (area `testing-from-prds`) and `agents/prd-tester.md` (area `agents`):
+  **A removal round** and the agent's rule take the scoped line. For each old T-id it names, the tester checks
+  that the paired new T-id has a case in `test-cases/` (else a QUESTION, and it removes nothing for it), and that
+  each named file lies under a test root (else a QUESTION); it greps only the named files for the citation and
+  removes each citing test there, with the unscoped line's limits (the whole test and nothing else, never a test
+  that also cites a T-id the line does not name, never a helper another test uses, no file deleted); and it
+  reports `<T-id>: removed from <path> (<test>)`, or `<T-id>: no citing test in <files>`. A scoped T-id that still
+  has a case is no QUESTION.
+- `references/help/commands.yaml` (area `help`): `--renumbered` among `change`'s arguments, and in
+  `change record`'s usage line.
+- `references/prd-format.md` (area `prd-grammar`): decision 6 adds that the row that renumbers a block notes
+  `renumbered <old> -> <new>` in its IDs cell.
+
+**An `errors.md` entry.** A scoped removal resolves no entry of its own. When the renumbering change was made for
+an entry (`--fixes E-nnn`), the scoped line rides on that build's `write` round, and the entry resolves as that
+build resolves it, by its regression T-id's replay. A scoped removal round run on its own, for stale citations
+found after the renumbering's build closed, is committed `Refs: none (no behaviour change)`, records no entry
+and is never resolved with `resolve --trace`: the tests it removes cite live T-ids and pass, so trace passes
+before and after it and there is no failure for a replay to prove.
 
 ### FR-255 The change command's exit codes and usage errors
 Status: verified
@@ -322,7 +367,7 @@ Traces: cli:prd_change
 
 ### FR-509 Claim IDs on the ID ledger
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:950 @2b46ddd0
+Source: prd-toolkit/scripts/prdlint/change.py:1061 @32b17128
 Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
       working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
 Acceptance (EARS):
@@ -345,8 +390,8 @@ Acceptance (EARS):
   `prd-toolkit <prd-toolkit@invalid>`, or the repository's git identity (`user.name`, `user.email`) where the setting
   `PRD_IDS_IDENTITY` is `repository`, and whose tree is the tip's tree with one line appended to
   `<PRD folder name>.ids` per claimed ID, in claim order: `<ID> <YYYY-MM-DD> claim`, the date today's local date;
-  every other file of the tree staying as it was. `ids claim` takes no `--title`, and a run that gives one is a usage
-  error (exit 2) that claims nothing.
+  every other file of the tree staying as it was, `README.md` aside (AC-562.1). `ids claim` takes no `--title`,
+  and a run that gives one is a usage error (exit 2) that claims nothing.
 - AC-509.5 The change command shall make a claim without writing any file of the working tree, without changing
   the index, and without moving `HEAD`.
 - AC-509.6 If a `<kind>` is none of AC-509.1's, the change command shall refuse with
@@ -371,7 +416,7 @@ repository asks for its own (a host that accepts only a known committer) → AC-
 same line → AC-509.4; a newer format is refused, because this toolkit cannot know how it numbers → AC-509.7; where the ID ledger is and how the commit reaches it
 are FR-510's, and its refusals FR-511's; an ID ledger with no file for this PRD is seeded first (FR-512)
 Tests: T-509.1 [integration], T-509.2 [integration], T-509.3 [integration], T-509.4 [integration], T-509.5 [integration], T-509.6 [integration], T-509.7 [integration], T-509.8 [integration], T-509.9 [integration], T-509.10 [integration], T-509.11 [integration], T-509.12 [integration]  (test-cases/change.yaml)
-Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512
+Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512; FR-562
 
 ### FR-510 Publish a claim on the remote's ledger or the local one
 Status: verified
@@ -440,7 +485,7 @@ Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-512 Seed the ID ledger file of a PRD folder
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1064 @2b46ddd0
+Source: prd-toolkit/scripts/prdlint/change.py:1189 @32b17128
 Acceptance (EARS):
 - AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
   included), the change command shall write that file in the claim's commit as the seed lines followed by the
@@ -669,3 +714,66 @@ AC-517.1; a branch the stderr line names still carries an old-style pending vers
 main is format 1, so it lands first → AC-517.2; the stderr line never blocks → AC-517.2
 Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-517.4 [integration], T-517.5 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-512; FR-514
+
+### FR-561 Note a renumbered block in the changelog row
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:811 @e548c244
+Flow: 1. run AC-260.5's and AC-260.8's checks → 2. check each `--renumbered <old>=<new>` pair → 3. write the row
+      as FR-260 or FR-514 writes it, its IDs cell ending in one `renumbered <old> -> <new>` per pair
+Acceptance (EARS):
+- AC-561.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is given one or more
+  `--renumbered <old>=<new>` arguments and no check of AC-260.5, AC-260.8, AC-514.5 or AC-561.2 refuses it, the
+  change command shall write the §14 row as AC-260.1 writes it on a format-1 PRD and AC-514.1 on a format-2 PRD,
+  its IDs cell being the IDs AC-260.2 and AC-260.9 give followed by `, renumbered <old> -> <new>` for each
+  distinct pair, ordered by the number of `<new>`, and print that row as those ACs print it.
+- AC-561.2 If a pair's `<old>` names no FR or NFR block of the base's PRD, the change command shall refuse
+  `record` with `renumbered <old>: no block at the base`; else if its `<new>` names no block that a bump item
+  of FR-259 names as a new block, with `renumbered <new>: not a block this change adds`; each writing no file,
+  claiming no change number and exiting 1, the pairs checked in the order given.
+- AC-561.3 If a `--renumbered` value is not `<old>=<new>` with `<old>` and `<new>` two different IDs, each
+  `FR-nnn` or `NFR-nnn`, the change command shall print on stderr
+  `record: --renumbered <value> is not <old>=<new> with two different FR or NFR IDs` and exit 2, writing no
+  file.
+Errors: -
+Edge cases: the old ID stays in use when another block holds it (the collision the renumbering mends), so the
+check reads only that the base defines it → AC-561.2; a pair given twice is written once → AC-561.1; a second
+`record` replaces the pending row (AC-260.4, AC-260.10, AC-514.2) and writes only the pairs that run gives →
+AC-561.1; a UJ has no T-ids, so no test cites it and a renumbered UJ needs no note → AC-561.3; the note names
+blocks, never T-ids: a renumbered block's T-ids keep their suffix (`T-060.3` becomes `T-072.3`) → AC-561.1
+Tests: T-561.1 [integration], T-561.2 [integration], T-561.3 [integration], T-561.4 [integration], T-561.5 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-260; FR-514
+
+### FR-562 Keep a README on the ID ledger
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1051 @0f35e4e3
+Flow: 1. read the ledger README template → 2. make the claim's commit (AC-509.4) with `README.md` beside the `.ids`
+      files holding the template → 3. publish it (FR-510)
+Acceptance (EARS):
+- AC-562.1 When the change command makes a claim's commit (AC-509.4), a seed's commit (AC-512.1) included, it shall
+  give the commit's tree, at its root beside the `.ids` files, the file `README.md` holding the ledger README
+  template byte for byte, whether the tip's tree holds no `README.md` or one with any other content.
+- AC-562.2 The change command shall read the ledger README template from `templates/ledger-readme.md` in the folder
+  that holds the running `prd_change.py`, as a vendored copy holds it (`.prd-toolkit/templates/ledger-readme.md`),
+  or, where that folder holds none, from `templates/ledger-readme.md` in that folder's parent, as the plugin holds
+  it (`prd-toolkit/templates/ledger-readme.md`); and where neither file exists, it shall leave `README.md` as the
+  tip's tree holds it, absent included, and claim as AC-509.4 says.
+- AC-562.3 The change command shall take the numbers a line of the ID ledger names (AC-509.2) from the
+  `<PRD folder name>.ids` files alone, so that no text of the ledger's `README.md` changes an ID a claim gives.
+- AC-562.4 The ledger README template, `prd-toolkit/templates/ledger-readme.md`, shall hold the texts
+  `cannot reach the remote`, `refused the claim`, `PRD_IDS_IDENTITY=repository`,
+  `5 claims in a row lost the race to another claim; retry`, `are unrelated ledgers; join them by hand` and
+  `no remote to claim on`; the commands `prd change ids claim`, `prd error new`, `prd change record`,
+  `prd links changeset` and `prd change land`; and the text `[skip ci]`; and no date, that is no text of four
+  digits, a hyphen, two digits, a hyphen and two digits.
+Errors: -
+Edge cases: a person who finds the branch `prd-ids` on a git host reads what it is, why it is never merged, rebased,
+force-pushed, deleted or edited, and how IDs are claimed, from the README the host shows → AC-562.1; a toolkit release
+that changes the template reaches a repository at its next claim, with no extra commit or command → AC-562.1; a
+README edited by hand is replaced at the next claim, and the template says so → AC-562.1; a README that already
+holds the template keeps its blob, so the claim's commit changes only the `.ids` file → AC-562.1; a local-only ledger
+(AC-510.3) gets the README the same way → AC-562.1; the template names no project, branch or person, since the
+ledger is public and never rewritten, so its blob is the same in every repository → AC-562.4; an ID written in the
+README (an example) is never counted → AC-562.3; lint's unclaimed-ID rule (FR-513) and `check` (FR-516) read the
+`.ids` file of their own PRD folder by name, so the README changes no finding of theirs → AC-562.3
+Tests: T-562.1 [integration], T-562.2 [integration], T-562.3 [integration], T-562.4 [integration], T-562.5 [integration], T-562.6 [integration], T-562.7 [integration], T-562.8 [integration], T-562.9 [unit]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-510; FR-512

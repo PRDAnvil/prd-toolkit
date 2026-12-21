@@ -128,19 +128,22 @@ Tests: T-326.1 [integration], T-326.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-327 Name the allowed folders in a refusal's one stderr line
-Status: live (since 18.1.0)
-Source: prd-toolkit/scripts/prd_tester_guard.py:266 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:270 @f9de1edc
 Acceptance (EARS):
 - AC-327.1 When the guard refuses a call with a verb, it shall print nothing on stdout and exit 2, and it shall print
   the one stderr line `prd-tester may only <verb> under: <folders>`. When FR-324 or FR-325 recorded a problem, the line
-  continues with ` (testing.md is missing or has no Test roots: <problems>)`. When FR-335 gives a reason, it continues
-  with ` (prd_tester_guard: <reason>)`. `<folders>` are the read roots for `read`, and the write roots for `write`
-  and `run`. Each is written resolved, and they are joined by `, `, or `(none)` stands when there is none.
-  `<problems>` are joined by `; ` in the order they were recorded, PRD folders taken by name.
+  continues with ` (testing.md is missing or has no Test roots: <problems>)`. When FR-333, FR-335 or FR-336 gives a
+  reason, it continues with ` (prd_tester_guard: <reason>)`; a refusal they give no reason ends without one.
+  `<folders>` are the read roots for `read`, and the write roots for `write` and `run`. Each is written resolved, and
+  they are joined by `, `, or `(none)` stands when there is none. `<problems>` are joined by `; ` in the order they
+  were recorded, PRD folders taken by name.
 - AC-327.2 When the refusal line would hold a newline (a folder whose path holds one), the guard shall write each
   newline as a space, so the line stays one line.
 Errors: -
-Edge cases: `run` names the write roots → AC-327.1; the packs folder ends the read roots → AC-327.1
+Edge cases: `run` names the write roots → AC-327.1; the packs folder ends the read roots → AC-327.1; an FR-333 or
+  FR-336 refusal of a path outside the roots names no reason, so there a reason marks a refusal that is not about where
+  a path lies → AC-327.1
 Tests: T-327.1 [integration], T-327.2 [integration]  (test-cases/tester-guard.yaml)
 Traces: cli:prd_tester_guard
 
@@ -250,37 +253,52 @@ Traces: cli:prd_tester_guard; E-119
 
 ### FR-333 Check every segment of a tester's Bash command
 Status: verified
-Source: prd-toolkit/scripts/prd_tester_guard.py:288 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:387 @a32ede88
+Source: prd-toolkit/scripts/prd_tester_guard.py:293 @f0eea0c7
+  prd-toolkit/scripts/prd_tester_guard.py:405 @f0eea0c7
 Acceptance (EARS):
-- AC-333.1 If a tester's Bash `command` is not a string, is empty or only white space, or holds `$(`, a backtick,
-  `<(` or `>(` anywhere (inside quotes too), the guard shall refuse with run.
+- AC-333.1 If a tester's Bash `command` is not a string, is empty or only white space, the guard shall refuse with
+  run and the reason `no command to check`. If it holds `$(`, a backtick, `<(` or `>(` anywhere (inside quotes too),
+  the guard shall refuse with run and the reason `<token> is refused anywhere in a command`, where `<token>` is the one
+  of them that starts first in the command.
 - AC-333.2 The guard shall check each line of the command, and each segment of a line between `&&`, `||`, `;`, `|`,
   `&`, `|&` and `;;`, on its own, with words split as a POSIX shell splits them and with no comments. It shall allow
-  the command only when every segment passes.
-- AC-333.3 If a segment holds any of the following, the guard shall refuse with run: an unterminated quote; one of the
-  characters U+0001 to U+0005; an operator other than the redirections of AC-333.4 (`(`, `)`, `<<`, `<<<`, `&>`); a
-  word outside a redirection that holds `$`, `{` or `~`; or a first word that is `cd`, `env`, `sh`,
-  `bash`, `zsh`, `eval` or `exec`, even when it starts a Levels harness command.
+  the command only when every segment passes, and the first segment it refuses gives the refusal.
+- AC-333.3 If a segment holds any of the following, the guard shall refuse with run and the reason given after it: an
+  unterminated quote (`unterminated quote`); one of the characters U+0001 to U+0005 (`a character U+0001 to U+0005`);
+  an operator other than the redirections of AC-333.4, such as `(`, `)`, `<<`, `<<<` or `&>`
+  (`operator <operator> is refused`); a word outside a redirection that holds `$`, `{` or `~`
+  (`<word> holds $, { or ~`, the word as the shell splits it); or a first word that is `cd`, `env`, `sh`, `bash`,
+  `zsh`, `eval` or `exec`, even when it starts a Levels harness command (`<word> is not an allowed command`). Each
+  reason names the first operator or word of its kind in the segment.
 - AC-333.4 When a segment holds `>`, `>>`, `>|`, `>&` or `<` followed by a target, the guard shall take the operator,
   its target and a descriptor number written against the operator (`2>&1`, `2>/dev/null`) out of the segment's words.
   It allows the redirection when the target is `/dev/null`, when the target is a number or `-` after `>&`, or when the
   target holds none of `*`, `?`, `[`, `$`, `{` and `~`, and lies in a write root (a read root for
-  `<`). It refuses with write (read for `<`) a target that holds `*`, `?` or `[`, quoted or not, or that lies outside
-  those roots, and it refuses with run an operator that has no target.
+  `<`). It refuses with write (read for `<`) and no reason a target that lies outside those roots; with write (read for
+  `<`) and the reason `<target> holds *, ? or [` a target that holds `*`, `?` or `[`, quoted or not, the target as the
+  shell splits it; and with run and the reason `<operator> has no target` an operator that has no target.
 - AC-333.5 If a segment, once its redirections are out, is none of a harness command (FR-335), `grep` (FR-336),
-  `uv run python -m py_compile`, `mkdir` and `ls` (FR-334), the guard shall refuse with run. That includes `egrep`,
-  `/usr/bin/grep` and an assignment before the command (`TEST_ENV=ci pytest …`).
+  `uv run python -m py_compile`, `mkdir` and `ls` (FR-334), the guard shall refuse with run and the reason
+  `<segment> is not an allowed command`, where `<segment>` is the segment's words, once its redirections are out, as
+  the shell splits them, joined by single spaces. That includes `egrep`, `/usr/bin/grep` and an assignment before the
+  command (`TEST_ENV=ci pytest …`).
 - AC-333.6 The guard shall take a word of digits as a redirection's descriptor only when it is written against the
   operator with no space between (`2>&1`, `2>/dev/null`); a word of digits set apart by a space before the operator
   (`2026 > /dev/null`) is an argument, checked as the segment's other arguments are.
-- AC-333.7 If a redirection's target holds `$`, `{` or `~`, the guard shall refuse with run, as AC-333.3 refuses such
-  a word outside a redirection.
+- AC-333.7 If a redirection's target holds `$`, `{` or `~`, the guard shall refuse with run and the reason
+  `<target> holds $, { or ~`, the target as the shell splits it, as AC-333.3 refuses such a word outside a redirection.
+- AC-333.8 When the command holds more than one segment, on one line or on several, and the segment that gives the
+  refusal is refused with the reason `<word> is not an allowed command` (AC-333.3) or
+  `<segment> is not an allowed command` (AC-333.5), the guard shall continue that reason with
+  `; run each command as its own call`. Every other reason stays as it is.
 Errors: -
 Edge cases: `$(` inside single quotes is refused → AC-333.1; the Levels row `bash run.sh` is still refused →
   AC-333.3; one forbidden segment refuses the whole command → AC-333.2; `mkdir tests/a 2026 > /dev/null` makes `2026` an
-  operand of `mkdir` → AC-333.6; `ls tests > tests/${HOME:+../src/app.py}` → AC-333.7; `ls tests/a~b` → AC-333.3
-Tests: T-333.1 [integration], T-333.2 [integration], T-333.3 [integration], T-333.4 [integration], T-333.5 [integration], T-333.6 [integration], T-333.7 [integration], T-333.8 [integration], T-333.9 [integration], T-333.10 [integration]  (test-cases/tester-guard.yaml)
+  operand of `mkdir` → AC-333.6; `ls tests > tests/${HOME:+../src/app.py}` → AC-333.7; `ls tests/a~b` → AC-333.3;
+  `uv run python -m py_compile <files> && echo ok`, every file in a write root, is refused for its `echo ok` segment,
+  not for a path → AC-333.5, AC-333.8; `ls tests && (cat src/app.py)` names the operator and no hint → AC-333.3,
+  AC-333.8
+Tests: T-333.1 [integration], T-333.2 [integration], T-333.3 [integration], T-333.4 [integration], T-333.5 [integration], T-333.6 [integration], T-333.7 [integration], T-333.8 [integration], T-333.9 [integration], T-333.10 [integration], T-333.11 [integration]  (test-cases/tester-guard.yaml)
 Traces: cli:prd_tester_guard; E-115; E-116; E-117
 
 ### FR-334 Allow ls, mkdir and py_compile on paths in the roots
@@ -302,10 +320,10 @@ Tests: T-334.1 [integration], T-334.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-335 Allow a Levels harness command, with the arguments added after it checked
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:372 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:441 @9226db97
   prd-toolkit/scripts/prd_tester_guard.py:118 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:443 @e5de196c
+  prd-toolkit/scripts/prd_tester_guard.py:512 @9226db97
 Acceptance (EARS):
 - AC-335.1 The guard shall take its harness commands from the `testing.md` of each PRD folder that yields at least one
   test root. In the level-2 section titled `Levels` (in any case), from the first table, it takes the first backticked
@@ -354,8 +372,8 @@ Tests: T-335.1 [integration], T-335.2 [integration], T-335.3 [integration], T-33
 Traces: cli:prd_tester_guard
 
 ### FR-336 Allow a checked grep on readable files
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:526 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:595 @f0eea0c7
 Acceptance (EARS):
 - AC-336.1 When a segment's first word is `grep` and all of the following hold, the guard shall allow it when each
   file operand holds none of `*`, `?` and `[` (quoted or not) and lies in a read root:
@@ -367,16 +385,23 @@ Acceptance (EARS):
     neither does any option value other than an `--include=` or `--exclude=` value;
   - a `-f` file is readable;
   - the segment names at least one file operand.
-- AC-336.2 If a grep segment holds any of the following, the guard shall refuse with run: an option outside that
-  list (`-R`, `-P`, `-D`, or any long option but `--include=` and `--exclude=`); an option after the first operand
-  (`--` included); an option that takes a value with nothing after it; no pattern; or an unquoted `*`, `?`, `[`, `^`
-  or `#` in the pattern or in an option value.
-- AC-336.3 If a grep segment names no file operand, or a file operand or `-f` file that holds `*`, `?` or `[` or lies
-  in no read root (the word `-` included), the guard shall refuse with read.
+- AC-336.2 If a grep segment holds any of the following, the guard shall refuse with run and the reason given after
+  it, for the first of them it meets reading the words from the left: an option outside that list, such as `-R`, `-P`,
+  `-D` or any long option but `--include=` and `--exclude=` (`grep option <option> is not allowed`, where `<option>`
+  is `-` and the letter for a short option, clustered or not, and the word up to any `=` for a long one); an option
+  after the first operand, `--` included (`grep option <word> comes after the pattern; every option goes before it`,
+  the word as the shell splits it); an option that takes a value with nothing after it
+  (`grep option <option> has no value`); no pattern (`grep has no pattern`); or an unquoted `*`, `?`, `[`, `^` or `#`
+  in the pattern or in an option value (`unquoted glob in <word>`, naming that pattern or value).
+- AC-336.3 If a grep segment names no file operand, the guard shall refuse with read and the reason
+  `grep names no file`. If a file operand or `-f` file holds `*`, `?` or `[`, quoted or not, it shall refuse with read
+  and the reason `<word> holds *, ? or [`, the word as the shell splits it. If one lies in no read root (the word `-`
+  included), it shall refuse with read and no reason.
 Errors: -
 Edge cases: `-R` and `--dereference-recursive` would follow symbolic links → AC-336.2; a symbolic link in a test root
   that points out is refused → AC-336.3; an unquoted glob in an `--include=` value passes → AC-336.1; a word of digits set apart by a space before a
-  redirection is a file operand (`grep -rn x tests 2026 > tests/out.txt`) → AC-333.6, AC-336.3
+  redirection is a file operand (`grep -rn x tests 2026 > tests/out.txt`) → AC-333.6, AC-336.3;
+  `grep -rn -B 2 -e x tests --include='*.py'` is refused for the option's place, not for a path → AC-336.2
 Tests: T-336.1 [integration], T-336.2 [integration], T-336.3 [integration]  (test-cases/tester-guard.yaml)
 Traces: cli:prd_tester_guard
 

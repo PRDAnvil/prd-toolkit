@@ -256,6 +256,13 @@ so you count instead of it.
 | Contract items | revise | delete only what nothing else cites (`error-codes` checks) |
 | `errors.md` ledger | existing entries stay as written | existing entries stay as written |
 
+**A renumbered block.** When two branches gave one ID to two blocks and this change renumbers one of
+them because the other holds its ID, the renumbered block keeps each AC's and T-id's suffix
+(`AC-060.2` becomes `AC-072.2`, `T-060.3` becomes `T-072.3`). Record it with
+`record --renumbered <old>=<new>` (one per block), so its §14 row's IDs cell ends
+`renumbered <old> -> <new>`. The tests that cite its old T-ids leave through the build's scoped
+`Remove:` line (`running-a-build.md`, **A removal round**).
+
 ## The five steps
 
 0. **Check the PRD was ever approved.** If `prd.md` §14 holds no row at 1.0.0 or above, the PRD

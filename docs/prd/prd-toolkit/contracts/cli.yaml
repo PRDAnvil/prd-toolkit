@@ -364,12 +364,13 @@ prd_practices:
     2: "a usage error, an unsupported --json=N without --interface, a folder without prd.md, or an internal error (FR-052)"
 prd_change:
   # The change area (FR-255 to FR-263, FR-509 to FR-512 for ids claim, FR-514 to FR-517 for format 2's record, land, check and migrate); FR-054 for the S and P kinds, FR-060 for --lift.
-  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>] | land <prd_dir> | check <prd_dir> <base>..<head> | migrate <prd_dir>} [--json] [--interface]; through the launcher, prd change …"
+  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> [--renumbered <old>=<new>]… | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>] | land <prd_dir> | check <prd_dir> <base>..<head> | migrate <prd_dir>} [--json] [--interface]; through the launcher, prd change …"
   kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>; ids claim, and ids next on a format-2 PRD, also A, CS and E (FR-509)"
   arguments:
     --base: "bump, record: the git ref the PRD folder is compared with (FR-258)"
     --bump: "record: patch, minor, major, or needs-judgment, which is refused (FR-260)"
     --change: "record: the §14 Change text, one line without | (FR-260)"
+    --renumbered: "record, repeatable: <old>=<new>, two different FR or NFR IDs, a block this change renumbered from <old> to <new>, noted in the row's IDs cell (FR-561)"
     --reply: "approve: the owner's reply, verbatim (FR-262, FR-263)"
     --dry-run: "approve: the dry-run record that replaces pending (FR-262, FR-263)"
     --refs: "approve: the trailer's IDs, one line (FR-263)"
@@ -382,7 +383,7 @@ prd_change:
     claimed_ids: "stdout, ids claim: each claimed ID on its own line, in the order of the kinds (FR-509)"
     claimed_json: 'stdout, ids claim --json: one line, {"interface": 1, "kind": "change.ids", "claimed": [<ID>, …]} (FR-509)'
     claim_next_warning: "stderr, ids next on a format-2 PRD: prd_change: on a format-2 PRD ids next claims the ID; use ids claim, on exit 0 (FR-509)"
-    claim_commit: "the branch prd-ids, on the remote branch.main.remote names, else origin, else the local branch where there is no remote: one commit on the tip, author and committer prd-toolkit <prd-toolkit@invalid>, or the repository's git identity where PRD_IDS_IDENTITY is repository, message ids: claim <IDs joined by , > [skip ci], appending to <PRD folder name>.ids one line <ID> <YYYY-MM-DD> claim per ID, after the seed lines <ID> <YYYY-MM-DD> seed when the file is new; the remote's prd-ids and, for a seed, its refs/heads/* fetched by refspecs given on the command line; the working tree, the index and HEAD unchanged (FR-509, FR-510, FR-512)"
+    claim_commit: "the branch prd-ids, on the remote branch.main.remote names, else origin, else the local branch where there is no remote: one commit on the tip, author and committer prd-toolkit <prd-toolkit@invalid>, or the repository's git identity where PRD_IDS_IDENTITY is repository, message ids: claim <IDs joined by , > [skip ci], appending to <PRD folder name>.ids one line <ID> <YYYY-MM-DD> claim per ID, after the seed lines <ID> <YYYY-MM-DD> seed when the file is new, and README.md at the tree's root written as the ledger README template, templates/ledger-readme.md beside prd_change.py or one folder up, left as it is when neither exists; the remote's prd-ids and, for a seed, its refs/heads/* fetched by refspecs given on the command line; the working tree, the index and HEAD unchanged (FR-509, FR-510, FR-512, FR-562)"
     claim_refusals: "refused: ids claim needs a format-2 PRD; <PRD folder name> is format <n> | ids next reads formats 1 and 2; <PRD folder name> is format <n> | no remote to claim on: set branch.main.remote or add the remote origin | cannot reach the remote <remote>: <git's last stderr line>; retry when it is reachable | the remote <remote> refused the claim: <reason>[; if the host requires a known committer, set PRD_IDS_IDENTITY=repository] | 5 claims in a row lost the race to another claim; retry | the local prd-ids <7 hex> and <remote>/prd-ids <7 hex> are unrelated ledgers; join them by hand (FR-509, FR-510, FR-511)"
     usage: "stderr: usage: prd_change.py …, for no subcommand or ids without next (FR-255)"
     refused: "stderr: refused: <reason> (FR-255)"
@@ -398,8 +399,9 @@ prd_change:
     bump_no_repo: "stderr: bump: <PRD folder> is not in a git repository (FR-258)"
     record_lines: "stdout: <version>, then | <version> | <YYYY-MM-DD> | <text>; pending | <IDs> | (FR-260)"
     record_json: '{"interface": 1, "kind": "change.record", "version", "row"} (FR-260, FR-261)'
-    record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260)"
+    record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260) | renumbered <old>: no block at the base | renumbered <new>: not a block this change adds (FR-561)"
     record_no_version: "stderr: record: the base prd.md has no frontmatter version (FR-260)"
+    record_renumbered_usage: "stderr: record: --renumbered <value> is not <old>=<new> with two different FR or NFR IDs, exit 2 (FR-561)"
     record_format2_lines: "stdout, record on a format-2 PRD: <CH-nnn>, then | (<level>) | <CH-nnn> | <YYYY-MM-DD> | <text>; pending | <IDs> |, the frontmatter version: left as it is (FR-514)"
     record_format2_json: '{"interface": 1, "kind": "change.record", "version": "(<level>)", "change": <CH-nnn>, "row"} (FR-514)'
     record_format2_refusals: "refused: §14 of a format-2 PRD has no Change no. column | a refused claim's reason (FR-514)"
@@ -825,7 +827,7 @@ prd_hooks:
     pack_refused: "stderr: prd_hooks: install refused: pack <name> <X.Y.Z> (<source>) not found; looked in: <places>[; to move the PRD to <name> <have>, run prd_change.py pack <prd> <name> <have>] (FR-099)"
     blocks_refused: "stderr: prd_hooks: install refused: <file>: <problem>; fix the marker, then run prd_block.py <prd> (FR-104)"
   hook_line: 'prd_top="$(git rev-parse --show-toplevel)" || exit 1; if [ -f "$prd_top/.prd-toolkit/prd_git_hook.py" ] && [ ! -f "$prd_top/.prd-toolkit/prd" ]; then echo "prd-toolkit: .prd-toolkit/ on this branch predates 0.8.8 (no .prd-toolkit/prd); hook skipped" >&2; elif [ -f "$prd_top/.prd-toolkit/prd_git_hook.py" ] && [ -f "$prd_top/.prd-toolkit/prd" ] && [ -d "$prd_top/<prd>" ]; then command -v uv >/dev/null 2>&1 || { echo "prd-toolkit: uv is not on PATH; install uv to run this hook" >&2; exit 1; }; sh "$prd_top/.prd-toolkit/prd" git-hook <hook> "$prd_top/<prd>" "$@" || exit $?; else echo "prd-toolkit: no .prd-toolkit/ (or no PRD folder) on this branch; hook skipped" >&2; fi (FR-102, FR-103)'
-  vendored_files: ".prd-toolkit/: the 22 files of AC-098.1's first list, prdlint/**, hooks/{commit-msg,pre-commit}, templates/{claude-block.md,readme-prd.md,readme-prds.md}, confirm/{form.html,panel.html}, gates/inbox.html, judge/**, languages/*.yaml, help/{fields.yaml,commands.yaml,findings.yaml}, LICENSE, packs/<name>/, pack-sources.json, VERSION, HOMEPAGE (when the plugin has a homepage), .gitignore (FR-098, FR-099)"
+  vendored_files: ".prd-toolkit/: the 22 files of AC-098.1's first list, prdlint/**, hooks/{commit-msg,pre-commit}, templates/{claude-block.md,readme-prd.md,readme-prds.md,ledger-readme.md}, confirm/{form.html,panel.html}, gates/inbox.html, judge/**, languages/*.yaml, help/{fields.yaml,commands.yaml,findings.yaml}, LICENSE, packs/<name>/, pack-sources.json, VERSION, HOMEPAGE (when the plugin has a homepage), .gitignore (FR-098, FR-099)"
   gitignore_lines: ".gitignore at the top gains .prd-judge/ and .prd-review.json, each once (FR-100)"
   vendor_output:
     vendored: "stdout: vendored the toolkit into .prd-toolkit/ (version <X.Y.Z>) (FR-107)"
@@ -1118,7 +1120,7 @@ prd_tester_guard:
   output:
     refusal: "stderr: prd-tester may only <read|write|run> under: <roots joined by ', ' | (none)>[ (testing.md is missing or has no Test roots: <problems joined by '; '>)][ (prd_tester_guard: <reason>)] (FR-327)"
     problem: "<name>/testing.md is missing | <name>/testing.md has no `Test roots:` entries | <name>/testing.md test root '<item>' is not inside the repo | <name>/testing.md test root '<item>' overlaps a PRD folder | no docs/prd/*/ folder (FR-324, FR-325)"
-    reason: "<word> is not under a test root | <option> is refused after a harness command | unquoted glob in <word> (FR-335)"
+    reason: "<word> is not under a test root | <option> is refused after a harness command | unquoted glob in <word> (FR-335); no command to check | <token> is refused anywhere in a command | unterminated quote | a character U+0001 to U+0005 | operator <operator> is refused | <word> holds $, { or ~ | <word> is not an allowed command | <segment> is not an allowed command | <target> holds *, ? or [ | <operator> has no target | <target> holds $, { or ~, the two not-an-allowed-command reasons followed by '; run each command as its own call' when the command holds more than one segment (FR-333); grep option <option> is not allowed | grep option <word> comes after the pattern; every option goes before it | grep option <option> has no value | grep has no pattern | unquoted glob in <word> | grep names no file | <word> holds *, ? or [ (FR-336); a refusal of a path outside the roots in FR-333 or FR-336 gives none (FR-327)"
     no_cwd: "stderr: prd-tester: hook input has no cwd (FR-324)"
     unknown_tool: "stderr: prd-tester: cannot check tool <tool_name as Python repr> (FR-332)"
     unreadable: "stderr: prd-tester guard error: unreadable hook input (blocked) (FR-323)"

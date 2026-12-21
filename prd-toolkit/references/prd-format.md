@@ -359,8 +359,10 @@ optional outside `as-built`.
    included, plus 1, written with two digits (`UJ-03`). A removed requirement keeps its block and
    index row with status `removed`; a removed AC keeps its line, marked as above. Every removed
    ID, T-ids included, is listed in the IDs cell of the changelog row for the version that
-   removes it. `prd_change.py ids next <prd dir> <FR|NFR|UJ|AC-<nnn>|T-<nnn>>` prints the next
-   free ID by these rules.
+   removes it. The changelog row of a change that renumbers a block, because another block holds
+   its ID, notes `renumbered <old> -> <new>` in its IDs cell (`prd change record --renumbered
+   <old>=<new>`); the renumbered block keeps each AC's and T-id's suffix. `prd_change.py ids next
+   <prd dir> <FR|NFR|UJ|AC-<nnn>|T-<nnn>>` prints the next free ID by these rules.
 7. A format-2 PRD takes every new ID from `prd change ids claim`. The claim records each ID on
    the ID ledger, the file `<PRD folder name>.ids` on the branch `prd-ids`, as one line
    `<ID> <YYYY-MM-DD> claim`. When the file does not exist yet, the claim first seeds it with one

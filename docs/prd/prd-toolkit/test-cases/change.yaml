@@ -1698,7 +1698,7 @@ T-509.5:
     output: {exit: 0, stderr: "", stdout: "FR-008\nNFR-009\n"}
     effects:
       - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `FR-008 <today> claim` and `NFR-009 <today> claim`"
-      - "the lines of prd-ids:billing.ids in <tmp> are exactly `FR-001 2026-12-01 seed`, and `git ls-tree --name-only prd-ids` prints `billing.ids` and `orders.ids` and nothing else"
+      - "the lines of prd-ids:billing.ids in <tmp> are exactly `FR-001 2026-12-01 seed`, and `git ls-tree --name-only prd-ids` prints `README.md`, `billing.ids` and `orders.ids` and nothing else"
       - "`git log -1 --format=%P prd-ids` prints <LL> and a newline, and `git log -1 --format=%B prd-ids` prints `ids: claim FR-008, NFR-009 [skip ci]` as its first line"
       - "`git log -1 --format='%an <%ae>|%cn <%ce>' prd-ids` prints `prd-toolkit <prd-toolkit@invalid>|prd-toolkit <prd-toolkit@invalid>`"
     errors: []
@@ -2193,7 +2193,7 @@ T-512.1:
   expect:
     output: {exit: 0, stderr: "", stdout: "FR-008\n"}
     effects:
-      - "`git rev-list --count prd-ids` in <tmp> prints `1`, and `git ls-tree --name-only prd-ids` prints `orders.ids` and nothing else"
+      - "`git rev-list --count prd-ids` in <tmp> prints `1`, and `git ls-tree --name-only prd-ids` prints `README.md` and `orders.ids` and nothing else"
       - "the first line of prd-ids:orders.ids in <tmp> is `FR-007 <today> seed` and its last line `FR-008 <today> claim`"
     errors: []
     leaks: none
@@ -3120,5 +3120,307 @@ T-517.5:
     effects:
       - "no file changes: prd.md is byte for byte as G0 committed it"
       - "no line of prd-ids:orders.ids in <tmp2>/origin.git starts `CH-`"
+    errors: []
+    leaks: none
+
+T-561.1:
+  ac: AC-561.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-008 --renumbered FR-002=FR-008
+    note: "a format-1 PRD; the same pair is given twice"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_exact_lines: ["1.1.0", "| 1.1.0 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1, renumbered FR-002 -> FR-008 |"]
+    effects:
+      - "prd.md's last line is the row the run printed"
+      - "git diff --cached --name-only prints nothing"
+    errors: []
+    leaks: none
+
+T-561.2:
+  ac: AC-561.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-008
+    note: "a format-2 PRD with the Change no. column, no remote and no ID ledger yet"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "CH-001\n| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1, renumbered FR-002 -> FR-008 |\n"
+    effects:
+      - "prd.md line 3 is still `version: 1.0.0`, and its last line is the row the run printed"
+    errors: []
+    leaks: none
+
+T-561.3:
+  ac: AC-561.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-099=FR-008
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-001
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-099=FR-001
+    note: "FR-099 is no block of the base; FR-001 is a block of the base, not one GA adds"
+  expect:
+    output:
+      each_run: {exit: 1, stdout: ""}
+      run_1: {stderr: "refused: renumbered FR-099: no block at the base\n"}
+      run_2: {stderr: "refused: renumbered FR-001: not a block this change adds\n"}
+      run_3: {stderr: "refused: renumbered FR-099: no block at the base\n"}
+    effects: ["prd.md unchanged after each run"]
+    errors: []
+    leaks: none
+
+T-561.4:
+  ac: AC-561.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-008=FR-008
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered UJ-01=FR-008
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr_contains_line: "record: --renumbered FR-002 is not <old>=<new> with two different FR or NFR IDs"}
+      run_2: {stderr_contains_line: "record: --renumbered FR-008=FR-008 is not <old>=<new> with two different FR or NFR IDs"}
+      run_3: {stderr_contains_line: "record: --renumbered UJ-01=FR-008 is not <old>=<new> with two different FR or NFR IDs"}
+    effects: ["prd.md unchanged after each run"]
+    errors: []
+    leaks: none
+
+T-561.5:
+  ac: AC-561.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, GA]
+    runs:
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-099=FR-008
+      - python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file' --renumbered FR-002=FR-008
+    note: "a format-2 PRD with the Change no. column, no remote and no ID ledger yet; the first run is refused, so the second claims the first change number"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: renumbered FR-099: no block at the base\n"}
+      run_2: {exit: 0, stdout_first_line: "CH-001"}
+    effects:
+      - "prd.md is unchanged after run_1"
+      - "exactly one line of prd-ids:orders.ids in <tmp> starts `CH-`, and it starts `CH-001 `"
+    errors: []
+    leaks: none
+
+T-562.1:
+  ac: AC-562.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LL]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "a local ledger whose tree holds only orders.ids"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "`git ls-tree --name-only prd-ids` in <tmp> prints `README.md` and `orders.ids` and nothing else"
+      - "the bytes `git show prd-ids:README.md` prints in <tmp> are the bytes of <repo>/prd-toolkit/templates/ledger-readme.md"
+      - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed` and `FR-008 <today> claim`"
+    errors: []
+    leaks: none
+
+T-562.2:
+  ac: AC-562.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "LL, with the ledger commit's tree also holding `README.md` with the one line `old text`"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "the ledger's README is out of date, as after a hand edit or an older toolkit"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "the bytes `git show prd-ids:README.md` prints in <tmp> are the bytes of <repo>/prd-toolkit/templates/ledger-readme.md"
+      - "`git log -1 --format=%P prd-ids` in <tmp> prints <LL> and a newline"
+    errors: []
+    leaks: none
+
+T-562.3:
+  ac: AC-562.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "LL, with the ledger commit's tree also holding `README.md` whose bytes are those of <repo>/prd-toolkit/templates/ledger-readme.md"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "the ledger's README already holds the template"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "`git rev-parse prd-ids:README.md` and `git rev-parse <LL>:README.md` in <tmp> print the same line"
+      - "`git diff-tree --no-commit-id --name-only -r <LL> prd-ids` in <tmp> prints `orders.ids` and nothing else"
+    errors: []
+    leaks: none
+
+T-562.4:
+  ac: AC-562.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LO, LR]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "the claim goes to the remote's ledger, whose tree holds only orders.ids"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "`git ls-tree --name-only prd-ids` in <tmp2>/origin.git prints `README.md` and `orders.ids` and nothing else"
+      - "the bytes `git show prd-ids:README.md` prints in <tmp2>/origin.git are the bytes of <repo>/prd-toolkit/templates/ledger-readme.md"
+    errors: []
+    leaks: none
+
+T-562.5:
+  ac: AC-562.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LO]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "a remote with no prd-ids: the first claim seeds the remote's ledger"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "`git rev-list --count prd-ids` in <tmp2>/origin.git prints `1`"
+      - "the bytes `git show prd-ids:README.md` prints in <tmp2>/origin.git are the bytes of <repo>/prd-toolkit/templates/ledger-readme.md"
+      - "the first line of prd-ids:orders.ids in <tmp2>/origin.git is `FR-007 <today> seed` and its last line `FR-008 <today> claim`"
+    errors: []
+    leaks: none
+
+T-562.6:
+  ac: AC-562.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, LL, "copy the folder <repo>/prd-toolkit/scripts to <tmp>/kit with shutil.copytree, leaving out every __pycache__ folder; then write <tmp>/kit/templates/ledger-readme.md as the bytes of <repo>/prd-toolkit/templates/ledger-readme.md followed by the line `vendored copy`"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python <tmp>/kit/prd_change.py ids claim docs/prd/orders FR
+    note: "<tmp>/kit is laid out as a vendored copy is, the template beside the scripts, and its template differs from the plugin's"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "the bytes `git show prd-ids:README.md` prints in <tmp> are the bytes of <tmp>/kit/templates/ledger-readme.md"
+    errors: []
+    leaks: none
+
+T-562.7:
+  ac: AC-562.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "LL, with the ledger commit's tree also holding `README.md` with the one line `old text`", "copy the folder <repo>/prd-toolkit/scripts to <tmp>/kit with shutil.copytree, leaving out every __pycache__ folder"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python <tmp>/kit/prd_change.py ids claim docs/prd/orders FR
+    note: "neither <tmp>/kit/templates/ledger-readme.md nor <tmp>/templates/ledger-readme.md exists"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "the lines of prd-ids:README.md in <tmp> are exactly `old text`"
+      - "the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed` and `FR-008 <today> claim`"
+    errors: []
+    leaks: none
+
+T-562.8:
+  ac: AC-562.3
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "LL, with the ledger commit's tree also holding `README.md` with the two lines `FR-999 2026-12-01 claim` and `FR-998 2026-12-01 seed`"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "the README holds lines shaped like ledger lines, with higher numbers than orders.ids"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "the last line of prd-ids:orders.ids in <tmp> is `FR-008 <today> claim`"
+    errors: []
+    leaks: none
+
+T-562.9:
+  ac: AC-562.4
+  level: unit
+  target: "code:prd-toolkit/templates/ledger-readme.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "<repo>/prd-toolkit/templates/ledger-readme.md, as UTF-8 text"
+  expect:
+    output:
+      holds: "each of `cannot reach the remote`, `refused the claim`, `PRD_IDS_IDENTITY=repository`, `5 claims in a row lost the race to another claim; retry`, `are unrelated ledgers; join them by hand`, `no remote to claim on`, `prd change ids claim`, `prd error new`, `prd change record`, `prd links changeset`, `prd change land` and `[skip ci]`, each at least once"
+      no_date: "no match of the regular expression [0-9]{4}-[0-9]{2}-[0-9]{2}"
+    effects: []
     errors: []
     leaks: none
