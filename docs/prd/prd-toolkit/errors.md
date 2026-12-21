@@ -2982,3 +2982,23 @@ Explanation: What was run: the tester guard, fed the four commands from the issu
 Diagnosis: Reproduced by a probe in a scratch clone at f3278052 (toolkit 0.8.45): the guard run on a hook input with agent_type `prd-toolkit:prd-tester`, tool Bash, cwd the clone. `uv run python -m py_compile <repo>/prd-toolkit/tests/test_a.py <repo>/prd-toolkit/tests/test_b.py && echo ok` printed exit 2 and `prd-tester may only run under: <repo>/prd-toolkit/tests`; without `&& echo ok` exit 0, nothing printed. `grep -rn -B 2 -e '@prd T-' <repo>/prd-toolkit/tests --include='test_x_*.py'` printed exit 2 and the same line; `grep -rn --include='*.py' -e '@prd T-' <repo>/prd-toolkit/tests` exit 0. The PRD expects that output: the area preamble says "Refuse with read (or write, or run) means printing FR-327's line for that verb and exiting 2", AC-327.1 says the line is `prd-tester may only <verb> under: <folders>` and "When FR-335 gives a reason, it continues with ` (prd_tester_guard: <reason>)`"; AC-333.5 says a segment that is none of the allowed commands "the guard shall refuse with run", and AC-336.2 says an option after the first operand makes "the guard shall refuse with run". Test cases T-333.1, T-333.3, T-333.4, T-333.5, T-333.7, T-333.9, T-333.10 and T-336.2 expect stderr exactly `<RUN>\n`, and T-336.3 exactly `<READ>\n`, for refusals that are not about a path (no file operand, a glob in an operand) beside ones that are. Root cause in the code, matching the PRD: prd-toolkit/scripts/prd_tester_guard.py check_bash builds one `deny = ctx.deny("run")` and raises it at every refusal of _segments, _check_segment and _check_grep; Context.deny(verb, reason) adds a reason only where the FR-335 checks pass one. Not a code bug: the code prints what AC-327.1, AC-333.5, AC-336.2 and their test cases say. Not a spec gap: the output is stated and pinned, not left unsaid. Invalid requirement: those ACs and cases ask for a reasonless line where the refusal is not about a path. Fix route: a /prd-toolkit:prd-change in tester-guard giving each refusal kind of FR-333 and FR-336 a reason, keeping the bare folders line for a path outside the roots, revising the pinned cases of FR-333 and FR-336 (major, since they expect the exact line), then `/prd-toolkit:prd-build tester-guard <IDs> --fixes E-211`.
 Resolution: T-333.5 [integration], PRD CH-007, fixed in f0eea0c7fd72ca4121ec238a2764948653c52c4d
 Recurrence of: -
+
+### E-212 prd error check prints a false `Reopened: added without its Confirmed:` once its range crosses the merge commit of a branch that confirmed, reopened and confirmed an entry again
+Detected: 2026-12-21, user report (/prd-toolkit:prd-error), GitHub issue #197
+Classification: unclassified
+Touches: FR-252, FR-349
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/197
+Evidence: GitHub issue #197, seen with the vendored 0.8.47 in an adopting repository, on an environment entry.
+  On main the entry is unclassified: no Confirmed: line and no Reopened: line.
+  On a branch cut from main: prd error propose, then a confirm from the inbox (Confirmed: written);
+  prd error reopen (the Confirmed: line becomes Reopened: ...; was Confirmed: ...);
+  propose again, and confirm again from the inbox (a new Confirmed: line).
+  prd error check <start>..<branch tip> exits 0.
+  The branch is merged into main with a merge commit (gh pr merge --merge).
+  prd error check <branch tip>..<merge commit> exits 1 and prints:
+  errors.md: E-nnn: Reopened: added without its Confirmed:
+  So does every later range that crosses the merge, such as the entry's whole loop from its start to its resolution.
+  The issue suspects the same of Confirmed: changed and Classification: changed after Confirmed: across a merge.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
