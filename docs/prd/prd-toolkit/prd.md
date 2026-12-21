@@ -667,7 +667,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-536 | A commit that fails | live | features/gates.md | CH-004 |
 | FR-537 | What answer prints | live | features/gates.md | CH-004 |
 | FR-538 | The answer log | live | features/gates.md | CH-004 |
-| FR-539 | Wait for one gate's answer | approved | features/gates.md |  |
+| FR-539 | Wait for one gate's answer | verified | features/gates.md |  |
 | FR-540 | A session waiting on a gate | live | features/gates.md | CH-004 |
 | FR-541 | Start the decision inbox | live | features/gates.md | CH-004 |
 | FR-542 | Stop the decision inbox | live | features/gates.md | CH-004 |
