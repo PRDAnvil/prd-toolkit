@@ -2,9 +2,11 @@
 (test-cases/errors.yaml)."""
 from __future__ import annotations
 
+import pytest
+
 from errors_support import (
-    XM_LINES, commit, delete, expect, fixture_text, given, git_step, replace_line, replace_numbered, rev, run,
-    scratch, steps, write_lines, write_text,
+    XM_LINES, KnownFailure, commit, delete, expect, fixture_text, given, git_step, replace_line, replace_numbered,
+    rev, run, run_step, scratch, steps, symptom_lines_on_stdout, symptom_stdout_is, write_lines, write_text,
 )
 
 CHECK = "python ERROR check docs/prd/orders start..HEAD"
@@ -57,10 +59,12 @@ def test_check_finds_a_changed_class_and_confirmed(scratch):
              git_step("switch", "-q", "-")),
        steps(replace_line("errors.md", OCTOBER, REPORT), commit("main"), git_step("tag", "start")),
        git_step("merge", "-q", "--no-ff", "-m", "merge", "side"))
+@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_check_compares_a_merge_with_each_parent(scratch):
-    """@prd T-349.5"""
-    r = run(scratch, CHECK)
-    expect(r, 1, stdout="errors.md: E-002: Detected: changed\n", stderr="")
+    """@prd T-349.5 known-failing E-212"""
+    symptom = symptom_stdout_is("errors.md: E-002: Detected: changed", 1)
+    r = run(scratch, CHECK, symptom=symptom)
+    expect(r, 0, stdout="", stderr="")
 
 
 @given("X0", "NE2", "XK", "XW", "XN")
@@ -111,6 +115,66 @@ def test_check_cannot_load_the_prd_at_head(scratch):
     expect(r, 2, stdout="")
     lines = r.err.splitlines()
     assert len(lines) == 1 and lines[0].startswith(f"prd_error: cannot load the PRD at {head7}: "), r.err
+
+
+@given("X0", "XM", "XK",
+       git_step("switch", "-q", "-c", "loop"),
+       steps(run_step("python ERROR propose docs/prd/orders E-002 --class environment "
+                      "--diagnosis 'the report job ran out of time'"), commit("propose")),
+       steps(run_step("python ERROR confirm docs/prd/orders E-002 --reply 'Yes.'"), commit("confirm")),
+       steps(run_step("python ERROR reopen docs/prd/orders E-002 --reason 'a second look'"), commit("reopen")),
+       steps(run_step("python ERROR confirm docs/prd/orders E-002 --reply 'Yes, still.'"),
+             commit("confirm again"), git_step("switch", "-q", "-")),
+       steps(write_lines("<tmp>/notes.txt", ["notes"]), commit("main")),
+       git_step("merge", "-q", "--no-ff", "-m", "merge", "loop"))
+@pytest.mark.xfail(strict=True, raises=KnownFailure)
+def test_check_merge_of_a_reconfirmed_entry(scratch):
+    """@prd T-349.10 known-failing E-212"""
+    symptom = symptom_stdout_is("errors.md: E-002: Reopened: added without its Confirmed:", 1)
+    for text in ("python ERROR check docs/prd/orders start..loop",
+                 "python ERROR check docs/prd/orders loop..HEAD",
+                 "python ERROR check docs/prd/orders start..HEAD"):
+        r = run(scratch, text, symptom=symptom)
+        expect(r, 0, stdout="", stderr="")
+
+
+@given("X0", "XM", "XK",
+       git_step("switch", "-q", "-c", "loop"),
+       steps(run_step("python ERROR reopen docs/prd/orders E-004 --reason 'the run points elsewhere'"),
+             commit("reopen")),
+       steps(run_step("python ERROR propose docs/prd/orders E-004 --class standard "
+                      "--diagnosis 'the runner image is older than the standard allows'"), commit("propose")),
+       steps(run_step("python ERROR confirm docs/prd/orders E-004 --reply 'Yes, a standard.'"),
+             commit("confirm"), git_step("switch", "-q", "-")),
+       git_step("merge", "-q", "--no-ff", "-m", "merge", "loop"))
+@pytest.mark.xfail(strict=True, raises=KnownFailure)
+def test_check_merge_of_a_reclassified_entry(scratch):
+    """@prd T-349.11 known-failing E-212"""
+    symptom = symptom_stdout_is("errors.md: E-004: Classification: changed after Confirmed:", 1)
+    for text in ("python ERROR check docs/prd/orders start..loop",
+                 "python ERROR check docs/prd/orders start..HEAD"):
+        r = run(scratch, text, symptom=symptom)
+        expect(r, 0, stdout="", stderr="")
+
+
+@given("X0", "XM", "XK",
+       git_step("switch", "-q", "-c", "loop"),
+       steps(run_step("python ERROR reopen docs/prd/orders E-004 --reason 'a first doubt'"), commit("reopen")),
+       steps(run_step("python ERROR confirm docs/prd/orders E-004 --reply 'Yes, once.'"), commit("confirm")),
+       steps(run_step("python ERROR reopen docs/prd/orders E-004 --reason 'a second doubt'"),
+             commit("reopen again")),
+       steps(run_step("python ERROR confirm docs/prd/orders E-004 --reply 'Yes, twice.'"),
+             commit("confirm again"), git_step("switch", "-q", "-")),
+       git_step("merge", "-q", "--no-ff", "-m", "merge", "loop"))
+@pytest.mark.xfail(strict=True, raises=KnownFailure)
+def test_check_merge_of_a_twice_reopened_entry(scratch):
+    """@prd T-349.12 known-failing E-212"""
+    symptom = symptom_lines_on_stdout(["errors.md: E-004: Confirmed: changed",
+                                       "errors.md: E-004: Reopened: added without its Confirmed:"], 1)
+    for text in ("python ERROR check docs/prd/orders start..loop",
+                 "python ERROR check docs/prd/orders start..HEAD"):
+        r = run(scratch, text, symptom=symptom)
+        expect(r, 0, stdout="", stderr="")
 
 
 @given("X0", "NE1", "XK",

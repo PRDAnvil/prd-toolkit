@@ -151,6 +151,14 @@ def symptom_stdout_is(text: str, exit: int) -> Callable[[Result], bool]:
     return lambda r: r.exit == exit and r.stdout == (text + "\n").encode("utf-8")
 
 
+def symptom_lines_on_stdout(lines: list[str], exit: int) -> Callable[[Result], bool]:
+    """Each `<line>` on stdout (one whole stdout line equals it) and exit <exit>."""
+    def holds(r: Result) -> bool:
+        out = r.stdout.decode("utf-8", "replace").splitlines()
+        return r.exit == exit and all(line in out for line in lines)
+    return holds
+
+
 # -- an entry's lines, NEW_ENTRY and <today> --
 
 def entry_lines(text: str, eid: str) -> list[str]:
@@ -552,6 +560,11 @@ def commit(*messages: str) -> Callable[[Path], None]:
 
 def git_step(*args: str) -> Callable[[Path], None]:
     return lambda tmp: git(tmp, *args) and None
+
+
+def run_step(text: str) -> Callable[[Path], None]:
+    """"run `<command>`": the command becomes its argument list as a run's text does, and must exit 0."""
+    return lambda tmp: _step_run(tmp, text)
 
 
 def steps(*items) -> Callable[[Path], None]:
