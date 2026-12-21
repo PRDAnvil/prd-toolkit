@@ -477,7 +477,7 @@ commands:
       claimed_ids: The IDs `ids claim` took on the ID ledger, one per line, in the order of the kinds you named.
       claimed_json: With --json, the claimed IDs for a program.
       claim_next_warning: On a format-2 PRD, `ids next` claims the ID it prints. Use `ids claim` instead; the exit stays 0.
-      claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed. Your working tree, index and HEAD are left as they were.
+      claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed, with the branch's README.md rewritten from the toolkit's ledger README template when it differs. Your working tree, index and HEAD are left as they were.
       claim_refusals: Why the claim refused. The PRD is not format 2, there is no remote or it cannot be reached, the remote refused the commit, five claims in a row lost the race to another clone, or the local and remote ledgers are unrelated. A host that accepts only a known committer needs PRD_IDS_IDENTITY=repository.
     exit_codes:
       0: Done.

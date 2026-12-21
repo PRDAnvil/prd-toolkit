@@ -33,7 +33,7 @@ def _ac_098_1_files():
     templates = PLUGIN / "templates"
     for hook in ("commit-msg", "pre-commit"):
         pairs.append((templates / "hooks" / hook, f"hooks/{hook}"))
-    for name in ("claude-block.md", "readme-prd.md", "readme-prds.md"):
+    for name in ("claude-block.md", "readme-prd.md", "readme-prds.md", "ledger-readme.md"):
         pairs.append((templates / name, f"templates/{name}"))
     for name in ("form.html", "panel.html"):
         pairs.append((templates / "confirm" / name, f"confirm/{name}"))
