@@ -13,6 +13,8 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     case_setup,
     check,
     is_real_dir,
+    known_failing,
+    raise_if_symptom,
     site_case,
     snapshot,
 )
@@ -93,12 +95,15 @@ _WRITE_342_2 = {
 }
 
 
+@known_failing("E-210")
 @pytest.mark.parametrize("site_case", case_setup("D0", "DW", write=_WRITE_342_2), indirect=True)
 def test_check_names_stale_pages(site_case):
-    """@prd T-342.2"""
+    """@prd T-342.2 known-failing E-210"""
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.tmp)
+    # E-210's symptom, checked right after the --check run and before its assertions and the case's effects.
+    raise_if_symptom(r, "coverage: prd_gates.arguments: covered by no entry", "E-210")
     expected = [f"missing {DOCS_REL}/{page}" for page in PAGES] + [
         f"stale {DOCS_REL}/reference/cli.md",
         f"stale {DOCS_REL}/reference/lint-rules.md",
