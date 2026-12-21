@@ -2939,7 +2939,7 @@ Recurrence of: -
 
 ### E-210 the help catalogue covers none of the prd_gates and prd_confirm contract items the gates adoption added, so site_docs.py --check prints 16 coverage findings
 Detected: 2026-12-19, build-gate level integration, adoption of gates
-Classification: unclassified
+Classification: code bug
 Touches: FR-315, FR-341, FR-342
 Evidence: build-gate level integration, adoption of gates, prd/adopt-gates at 38139bdd plus the uncommitted adopted row and AC-544.3 wording:
     uv run --directory prd-toolkit pytest -q -n auto tests/prd
@@ -2953,6 +2953,7 @@ Evidence: build-gate level integration, adoption of gates, prd/adopt-gates at 38
     (then prd_gates.output_more ... prd_confirm.items_body)
   On the adoption's base cb33d856, in a scratch worktree, the same three test files: 8 passed,
   and site_docs.py --check prints no coverage line.
-Diagnosis: -
+Explanation: I ran the toolkit's three site-docs test files after the gates area was written into the PRD. Four tests failed: the docs-site check printed sixteen coverage lines, one for each new part of the gates and confirm commands' contract that no help entry describes (eight for gates, such as its arguments, its answer log and its inbox routes, and eight for confirm, which has no help entry at all). The PRD says the repository's own sources give no such finding, so that a command item added without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-167 had for publish, now for gates.
+Diagnosis: reproduced at e8476869: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `uv run --script scripts/site_docs.py --check` printed sixteen lines `coverage: <item>: covered by no entry`, for `prd_gates.arguments`, `prd_gates.output_more`, `prd_gates.exit_codes_more`, `prd_gates.answer_log`, `prd_gates.answering_marker`, `prd_gates.waiting_marker`, `prd_gates.lock_file`, `prd_gates.routes`, `prd_confirm.invocation`, `prd_confirm.output`, `prd_confirm.exit_codes`, `prd_confirm.answers_file`, `prd_confirm.decisions`, `prd_confirm.exclude_line`, `prd_confirm.routes` and `prd_confirm.items_body`; on cb33d856 the same files printed `8 passed` and the check no coverage line. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the gates extraction gave contracts/cli.yaml's `prd_gates` item eight new keys and added the `prd_confirm` item; the help catalogue (prd-toolkit/references/help/commands.yaml) covers only the older `prd_gates` keys (its `gates` entries) and holds no entry for `prd_confirm`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
 Resolution: -
-Recurrence of: -
+Recurrence of: E-167
