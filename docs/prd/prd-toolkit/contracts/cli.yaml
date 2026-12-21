@@ -498,7 +498,7 @@ prd_pack:
     1: "compare: no shared custom contract type (FR-058); check: one or more findings (FR-059)"
     2: "a usage error, an unsupported --json=N without --interface, a PRD folder without prd.md, or an internal error (FR-058)"
 prd_gates:
-  # Only what the card-context area needs so far; the gates area adds the rest when it is adopted.
+  # The card-context and inbox-cards items first; the gates area's (FR-520 to FR-552) after them.
   invocation: "uv run --script prd-toolkit/scripts/prd_gates.py list <prd_dir> [--worktrees] [--json]; through the launcher, prd gates list"
   output:
     list_line: "stdout, list: <id> <title>, one line per gate, as before this area: the areas and the URL are not printed (FR-067)"
@@ -535,6 +535,58 @@ prd_gates:
   answer_output:
     question: "an error-class gate answered with --choice question: errors.md left as it was, no commit, one answer-log line {\"gate\": <id>, \"choice\": \"question\", \"reply\": <words>, …}, the result {\"stdout\": [\"recorded a question for <id>\"], \"exit\": 0}, and the gate still listed (FR-254)"
   wait_invocation: "uv run --script prd-toolkit/scripts/prd_gates.py wait <prd_dir> <gate id>; through the launcher, prd gates wait; exit 0 and one gates.outcome document {\"gate\", \"worktree\", \"choice\", \"reply\", \"by\", \"at\"} on the first answer logged after it started, a question included (FR-254)"
+  # The gates area (FR-520 to FR-552).
+  arguments:
+    "list <prd_dir> [--worktrees]": "every pending gate; --worktrees adds the approval gate of each other worktree, with path (FR-522)"
+    "answer <prd_dir> <gate id> --reply R [--question Q] [--choice C] [--class K] [--result pass|fail] [--item ID] [--correction T]": "re-lists, refuses, passes to the owner (FR-529 to FR-537)"
+    "wait <prd_dir> <gate id> [--worktree PATH] [--timeout S]": "FR-539, FR-540"
+    "serve <prd_dir> [--gate ID] [--port N] [--no-open] [--idle-minutes M]": "--idle-minutes default 120 minutes; --port N binds port N, and without it the inbox binds a free port the system picks (FR-541 to FR-545)"
+    "--json, --json=N, --interface": "on the top parser and each leaf (FR-520)"
+  output_more:
+    refused: "stderr: refused: <why>, exit 1 (FR-529)"
+    commit_failed: "stderr: git commit failed: <git's message>, exit 1 (FR-536)"
+    wait_timeout: "stderr: prd_gates: timed out waiting for <gate id>, exit 3 (FR-539)"
+    serve_url: "stdout, first line: url=http://127.0.0.1:<port>/?token=<token>[#gate=<id>] (FR-541, FR-544)"
+    serve_json: "stderr: prd_gates: serve prints no JSON document, exit 2 (FR-541)"
+    inbox_live: "stderr: prd_gates: an inbox is already serving at <url>, exit 1, or the standby (FR-543, FR-544)"
+    not_pending: "stderr: prd_gates: <id> is not pending, exit 1 (FR-544)"
+    port_in_use: "stderr: prd_gates: port <N> is in use, exit 2 (FR-545)"
+    cannot_bind: "stderr: prd_gates: cannot bind port <N>: <reason>, exit 2"
+    cannot_start: "stderr: prd_gates: cannot start the inbox: <why>, exit 2 (FR-545)"
+    cannot_take_over: "stderr: prd_gates: cannot take over the inbox at port <N>: <reason>, exit 2 (FR-544)"
+    standby_error: "stderr: prd_gates: standby: <type>: <message>, once per distinct error"
+    internal_error: "stderr: prd_gates: internal error: <type>: <message>, exit 2"
+  exit_codes_more:
+    1: "refused; wait: the gate is not pending; serve: --gate not pending, an inbox already serving, a standby whose gate left"
+    2: "usage, no prd.md, dependency or internal error; serve: --json, a port it cannot bind or take over, a page it cannot assemble"
+    3: "wait timed out; serve stopped (idle, Ctrl-C, SIGTERM)"
+    owner: "answer exits with the owning script's exit code (FR-537)"
+  answer_log: "<git common dir>/prd-gates-log.jsonl, one JSON line per accepted answer: {at, prd, worktree, gate, choice, reply, by} (FR-538)"
+  answering_marker: "<git common dir>/prd-gates-answering/<key>, the pid of an answer at work; stale after 15 minutes or a dead pid (FR-539)"
+  waiting_marker: "<git common dir>/prd-gates-waiting/<key>-<pid>, the pid of a running wait; <key> sha1 hex of <resolved worktree> NUL <gate id>, the path empty for a deploy-step (FR-540)"
+  lock_file: "<git common dir>/prd-inbox-<slug>.json, mode 0600, {pid, port, token, started, prd} (FR-541, FR-543)"
+  routes: "GET / (page), GET /ping, GET /gates, POST /answer, GET /adoption/<area>/items?wt=, POST /adoption/<area>/answer|undo|done?wt= (FR-546 to FR-552)"
+prd_confirm:
+  invocation: "uv run --script prd-toolkit/scripts/prd_confirm.py {serve <prd_dir> --area A [--summaries F] [--port N] [--no-open] [--idle-minutes M] | status <prd_dir> --area A | open <prd_dir> --area A [--summaries F] | answer <prd_dir> <area> <item id> --decision D --reply R [--correction T] | done <prd_dir> <area>}; through the launcher, prd confirm …"
+  output:
+    status: "stdout: <answered>/<total>, then open <id> per open item (FR-554)"
+    open: "stdout: the answers file's path (FR-555)"
+    answer: "stdout: answered <id> (FR-556)"
+    done: "stdout: done <area> (FR-557)"
+    serve_url: "stdout: url=http://127.0.0.1:<port>/?token=<64 hex> (FR-559)"
+    idle: "stderr: prd_confirm: stopped after <N> minutes with no page open; <a> of <t> answered, kept in .prd-confirm-<area>.json; serve again to go on (FR-559)"
+    refused: "stderr, answer, done, open: refused: <why>, exit 1"
+    error: "stderr: prd_confirm: <why>, exit 2 (FR-560)"
+  exit_codes:
+    0: "Done, or the step succeeded"
+    1: "answer, done or open refused"
+    2: "usage or tool error, the item and answers-file refusals of status and serve"
+    3: "serve stopped before Done (idle, Ctrl-C, SIGTERM)"
+  answers_file: "<repository root>/.prd-confirm-<area>.json: {prd, area, commit, summaries?, answers: {<id>: {decision, text?, acs?, reply?, fingerprint, where, served, at}}, done?} (FR-555 to FR-558)"
+  decisions: "requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer (FR-556)"
+  exclude_line: "/.prd-confirm-*.json in <git common dir>/info/exclude (FR-555, FR-559)"
+  routes: "GET /, GET /ping, GET /items, POST /answer, POST /undo, POST /done (FR-559)"
+  items_body: "GET /items and the inbox's GET /adoption/<area>/items: {area, items, answers, open, changed}; each item {id, kind, title, text, acs, excerpts, fingerprint, where, related, confirmed, summary}, kind requirement, bug, question or marker (FR-550, FR-553, FR-559)"
 prd_error:
   # What the errors area adds: new, list, propose, confirm and resolve's own flags, the lint guard, and check's
   # structure, code-commit and resolution findings (FR-343 to FR-352).

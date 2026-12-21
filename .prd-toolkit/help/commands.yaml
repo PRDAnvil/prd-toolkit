@@ -407,7 +407,23 @@ commands:
     what: Confirms an adopted area with its owner, through a form in the browser or one answer at a time.
     when: During adoption, once an area's requirements have been extracted from the code and need the owner's word.
     usage: prd confirm serve | status | answer | done | open …
-    covers: []
+    covers: [prd_confirm.invocation, prd_confirm.output, prd_confirm.exit_codes, prd_confirm.answers_file,
+             prd_confirm.decisions, prd_confirm.exclude_line, prd_confirm.routes, prd_confirm.items_body]
+    details:
+      answers_file: The answers file, `.prd-confirm-<area>.json` at the repository root. It holds the PRD, the area, the commit, the summaries when given, each item's answer with its decision, text, reply and when it was given, and whether the form is done.
+      decisions: The answers each kind of item takes. A requirement is confirmed, corrected, called a bug or asked about; a bug is a bug, intended or asked about; a question is intended, to fix or answered; a marker is answered.
+      exclude_line: The line `/.prd-confirm-*.json` in the repository's git exclude file, so git never offers to commit an answers file.
+      routes: The addresses the form serves. The page itself, a ping, its items, an answer, an undo and done.
+      items_body: The items the form shows, for the area, with their answers, how many are open and which changed. Each item is a requirement, a bug, a question or a marker, with its ID, title, text, acceptance criteria, code excerpts, related items, where it came from and its summary.
+    outputs:
+      status: How many items are answered out of how many, then one line per item still open.
+      open: The path of the answers file.
+      answer: The item that was answered.
+      done: The area whose confirmation is done.
+      serve_url: The form's address, with its token.
+      idle: The form stopped after the given minutes with no page open. The answers so far are kept in the answers file; serve again to go on.
+      refused: answer, done or open refused the step, and the line says why. Fix it and run the step again.
+      error: A usage or tool error, and the line says what went wrong.
     exit_codes:
       0: Done, or the step succeeded.
       1: answer, done or open refused. The line after `refused:` says why.
@@ -552,11 +568,20 @@ commands:
     what: Lists the decisions waiting on the PRD's owner, passes one reply on, waits for one, or serves the decision inbox.
     when: When a change, an error class, a deploy step, an adoption or a sign-off waits on a person.
     usage: prd gates list | answer | wait | serve <prd folder> …
-    covers: [prd_gates.output, prd_gates.card_keys, prd_gates.gate_areas, prd_gates.gate_url, prd_gates.exit_codes]
+    covers: [prd_gates.arguments, prd_gates.output, prd_gates.output_more, prd_gates.card_keys, prd_gates.gate_areas,
+             prd_gates.gate_url, prd_gates.exit_codes, prd_gates.exit_codes_more]
+    arguments:
+      "list <prd_dir> [--worktrees]": Lists every pending decision of the PRD folder. With --worktrees, it also lists the approval decision of each other worktree of the repository, with that worktree's path.
+      "answer <prd_dir> <gate id> --reply R [--question Q] [--choice C] [--class K] [--result pass|fail] [--item ID] [--correction T]": Lists the decisions again, refuses an answer that no longer fits the decision, and passes the rest to the script that owns it. --reply is the owner's words, kept as given; --question is the question you showed, and a decision whose question has changed is refused; --choice is one of the decision's choices; --class is the corrected class of an error, with --choice correct; --result is a sign-off's pass or fail; --item and --correction name the adoption item answered and its corrected text.
+      "wait <prd_dir> <gate id> [--worktree PATH] [--timeout S]": Waits for the owner's answer to one decision. --worktree names the worktree whose decision it is, the PRD's own when left out; --timeout is how many seconds to wait, without it until the answer comes.
+      "serve <prd_dir> [--gate ID] [--port N] [--no-open] [--idle-minutes M]": Serves the decision inbox. --gate opens the page on one decision, refused when it is not pending; --port binds that port, and without it the system picks a free one; --no-open leaves the browser closed; --idle-minutes stops the inbox after that many minutes with no request, 120 when left out.
+      "--json, --json=N, --interface": On the command and on each subcommand. --json prints one JSON document for a program to read, --json=N asks for interface `N`, and --interface prints the interface number this toolkit speaks, 1.
     details:
+      output_more: The other lines gates prints. A refused answer prints `refused:` and why, and a failed commit git's message, both exit 1. wait prints a timeout, exit 3. serve prints the inbox's address with its token first; it refuses --json, a port in use or one it cannot bind, an inbox it cannot start or take over, all exit 2, and an inbox already serving or a --gate that is not pending, exit 1. A bug prints `internal error:` and exits 2.
       card_keys: What each kind of card in the decision inbox shows beyond the gate's own fields. An approval shows the change's summary, version bump and diff, an error class its diagnosis and explanation, a deploy step what to do and check, an adoption its area, and a sign-off its test case.
       gate_areas: Which areas each kind of gate concerns, so the inbox can group it.
       gate_url: Which address each kind of gate links to, so the owner can see what it concerns.
+      exit_codes_more: What each exit code covers in each subcommand. 1 is a refused answer, a wait on a decision that is not pending, or a serve whose --gate is not pending, whose inbox is already serving, or whose standby decision left. 2 is a usage error, a folder with no `prd.md`, a missing package or a bug, and for serve --json, a port it cannot bind or take over, or a page it cannot build. 3 is a wait that timed out or a serve that stopped, idle, by Ctrl-C or by SIGTERM. answer exits with the exit code of the script that owns the decision.
     outputs:
       list_line: One pending decision, its ID and title.
       list_json: Every pending decision for a program, with its question, evidence, choices, areas and address.
@@ -579,7 +604,10 @@ commands:
     what: Passes one reply for one decision to the script that owns it.
     when: When the owner answers in the chat rather than in the inbox.
     usage: prd gates answer <prd folder> <gate id> --reply <words> [--choice CHOICE] [--class CLASS]
-    covers: [prd_gates.answer_invocation, prd_gates.answer_output]
+    covers: [prd_gates.answer_invocation, prd_gates.answer_output, prd_gates.answer_log, prd_gates.answering_marker]
+    details:
+      answer_log: The log of accepted answers, `prd-gates-log.jsonl` in the repository's git folder, one JSON line per answer with when it came, the PRD, the worktree, the decision, the choice, the reply and who gave it.
+      answering_marker: A file in the git folder's `prd-gates-answering` folder that holds the process ID of an answer at work. It counts as stale after 15 minutes or once that process has ended.
     outputs:
       question: An error-class decision answered with a question. Nothing is written or committed, the question is logged, and the decision stays pending until it is answered.
 
@@ -588,15 +616,20 @@ commands:
     what: Waits until the owner answers one decision, then prints the outcome.
     when: After asking the owner a question in the inbox, so the session picks up the answer as soon as it is given.
     usage: prd gates wait <prd folder> <gate id>
-    covers: [prd_gates.wait_invocation]
+    covers: [prd_gates.wait_invocation, prd_gates.waiting_marker]
+    details:
+      waiting_marker: A file in the git folder's `prd-gates-waiting` folder that holds the process ID of a running wait, named from the worktree and the decision it waits on.
 
   - command: gates serve
     stage: change
     what: Serves the decision inbox, a local web page with every pending decision of the PRD across its worktrees.
     when: When the owner prefers to answer in a browser.
     usage: prd gates serve <prd folder>
-    covers: [prd_gates.serve_invocation, prd_gates.listing, prd_gates.inbox_answer]
+    covers: [prd_gates.serve_invocation, prd_gates.listing, prd_gates.inbox_answer, prd_gates.lock_file,
+             prd_gates.routes]
     details:
+      lock_file: The inbox's lock file, `prd-inbox-<slug>.json` in the repository's git folder, readable by you alone. It holds the inbox's process ID, port, token, start time and PRD, so a second serve finds the inbox already running.
+      routes: The addresses the inbox serves. The page itself, a ping, the list of decisions, the answer, and for an adoption its items and its answer, undo and done.
       listing: What the inbox lists, one group per worktree that holds the PRD, this one first, each with its branch and its cards.
       inbox_answer: What the inbox does with an answer. It runs the answer in that worktree and commits it there; a question is logged and nothing is committed.
 

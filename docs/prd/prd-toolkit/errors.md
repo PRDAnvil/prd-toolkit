@@ -2905,6 +2905,60 @@ Diagnosis: Run: a probe in a scratch clone of main at `b1519874` (`uv run --dire
 Resolution: T-356.9 [integration], PRD CH-003, fixed in e9c55142736c01cdbcf2878a22ea19558515811d
 Recurrence of: -
 
+### E-207 prd gates wait exits 1, "not pending", when the PRD folder cannot be read at one of its looks
+Detected: 2026-12-19, adoption extract of gates (prd-toolkit/scripts/prdlint/gates.py:734 @cb33d856)
+Classification: unclassified
+Touches: FR-539, FR-544
+Diagnosis: read from the code, not reproduced: `wait_gate`'s `pending()` (gates.py:734-738) catches any exception from `model.load(root)` and returns False, so a PRD folder caught mid-write counts as the gate gone: `gone()` waits only the one-second grace for a log line, then `wait` exits 1 with `choice` null though the gate may still be pending. The sibling standby check `_pending` (prd_gates.py:158-165) handles the same moment the other way, and its docstring says a PRD that cannot be read this moment counts as pending and the next look decides; the 0.8.2 decision-inbox design spec, section 3, gives exit 1 only when the gate stopped being pending with no answer in the log.
+Resolution: open
+Recurrence of: -
+
+### E-208 The 0.8.13 changelog says prd gates list --worktrees lists an entry's error-class gate in every worktree; the code lists only other worktrees' approval gates
+Detected: 2026-12-19, adoption extract of gates (prd-toolkit/scripts/prdlint/gates.py:307 @cb33d856)
+Classification: unclassified
+Touches: FR-522
+Diagnosis: read from the code, not reproduced: `prd-toolkit/CHANGELOG.md` line 94 (0.8.13) says `prd gates list --worktrees` still lists an entry's `error-class` gate in every worktree that holds the entry. `list_gates` (gates.py:307-311) reads other worktrees only in `_approval` (gates.py:169-189), so `--worktrees` adds approval gates alone and error-class gates come from the given folder only. The flag's own help (prd_gates.py:41, "also list the approval gates of every worktree") and the 0.8.1 design spec, section 5, agree with the code, so the changelog line may be the one in error.
+Resolution: open, intended: the code is as intended, and FR-522 says so: `prd gates list --worktrees` adds only the approval gates of other worktrees, as the flag's help and the 0.8.1 design spec say; the 0.8.13 changelog line is the loose one. The owner, 2026-12-19, in the adoption form for gates: intended
+Recurrence of: -
+
+### E-209 prd change land leaves live (since CH-nnn) and the section 11 Since cell unversioned on a format-2 PRD
+Detected: 2026-12-19, adoption of gates, step 3 (CH-004)
+Classification: unclassified
+Touches: FR-515
+Evidence: Found while adopting the gates area on the format-2 PRD docs/prd/prd-toolkit (change CH-004).
+  Adoption step 3 marks each confirmed requirement `Status: live (since <version>)`, and record copies it into the section 11 Since cell.
+  On format 2 a branch never knows its version; the changing-prds skill says what names a change before it lands names CH-nnn,
+  and prd-format.md gives that form only for a removal: `removed (since CH-nnn)` and `(removed in CH-nnn)`.
+  prd change land (prdlint/change.py land) rewrites the section 14 rows, the frontmatter version, operations.md Deployed rows
+  and the managed blocks; it rewrites no `(since CH-nnn)` on a Status line and no section 11 Since cell.
+  So 39 blocks of features/gates.md and their section 11 rows say `live (since CH-004)` after the land, not the landed version.
+  Lint accepts it (model.py reads any text in `(since ...)`), and section 14's Change no. column maps CH-004 to its version.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
+
+### E-210 the help catalogue covers none of the prd_gates and prd_confirm contract items the gates adoption added, so site_docs.py --check prints 16 coverage findings
+Detected: 2026-12-19, build-gate level integration, adoption of gates
+Classification: code bug
+Confirmed: 2026-12-21, "Confirm the class (form)"
+Touches: FR-315, FR-341, FR-342
+Evidence: build-gate level integration, adoption of gates, prd/adopt-gates at 38139bdd plus the uncommitted adopted row and AC-544.3 wording:
+    uv run --directory prd-toolkit pytest -q -n auto tests/prd
+    FAILED tests/prd/test_site_docs_check.py::test_check_names_missing_and_differing_pages[D0-DW]
+    FAILED tests/prd/test_site_docs_check.py::test_check_after_write_is_clean[D0-DW]
+    FAILED tests/prd/test_site_docs_coverage.py::test_repository_sources_give_no_coverage_finding[D0]
+    FAILED tests/prd/test_site_docs_stale.py::test_check_names_stale_pages[D0-DW]
+    4 failed, 2516 passed, 1 xfailed
+  uv run --script scripts/site_docs.py --check prints 16 coverage findings, the first:
+    coverage: prd_gates.arguments: covered by no entry
+    (then prd_gates.output_more ... prd_confirm.items_body)
+  On the adoption's base cb33d856, in a scratch worktree, the same three test files: 8 passed,
+  and site_docs.py --check prints no coverage line.
+Explanation: I ran the toolkit's three site-docs test files after the gates area was written into the PRD. Four tests failed: the docs-site check printed sixteen coverage lines, one for each new part of the gates and confirm commands' contract that no help entry describes (eight for gates, such as its arguments, its answer log and its inbox routes, and eight for confirm, which has no help entry at all). The PRD says the repository's own sources give no such finding, so that a command item added without its help text is caught. That is what happened: the PRD is right and the help catalogue is missing the text, so this is a code bug (the catalogue is code of the help area), not an invalid requirement, which would mean the rule itself is wrong. It is the same gap E-167 had for publish, now for gates.
+Diagnosis: reproduced at e8476869: `uv run --directory prd-toolkit pytest -q -n auto tests/prd/test_site_docs_check.py tests/prd/test_site_docs_stale.py tests/prd/test_site_docs_coverage.py` printed `4 failed, 4 passed`; `uv run --script scripts/site_docs.py --check` printed sixteen lines `coverage: <item>: covered by no entry`, for `prd_gates.arguments`, `prd_gates.output_more`, `prd_gates.exit_codes_more`, `prd_gates.answer_log`, `prd_gates.answering_marker`, `prd_gates.waiting_marker`, `prd_gates.lock_file`, `prd_gates.routes`, `prd_confirm.invocation`, `prd_confirm.output`, `prd_confirm.exit_codes`, `prd_confirm.answers_file`, `prd_confirm.decisions`, `prd_confirm.exclude_line`, `prd_confirm.routes` and `prd_confirm.items_body`; on cb33d856 the same files printed `8 passed` and the check no coverage line. AC-341.4: `The repository's own sources shall give no finding of this block, so that --check, run against a site whose pages the script has just written, prints no coverage: line and the toolkit's own tests fail when a cli.yaml key, a rule or a setting is added without its text.` Root cause: the gates extraction gave contracts/cli.yaml's `prd_gates` item eight new keys and added the `prd_confirm` item; the help catalogue (prd-toolkit/references/help/commands.yaml) covers only the older `prd_gates` keys (its `gates` entries) and holds no entry for `prd_confirm`. The catalogue is the help area's (Boundary `prd-toolkit/references/help/**`).
+Resolution: T-341.4 [integration], PRD CH-009, fixed in 00143b4976ccf201d433c8128b0887b4e9932bf9
+Recurrence of: E-167
+
 ### E-211 prd-tester guard prints the path line for every refusal, so a refused chain segment or a grep option after the pattern reads as a path problem
 Detected: 2026-12-20, user report (/prd-toolkit:prd-error), GitHub issue #186
 Classification: invalid requirement
