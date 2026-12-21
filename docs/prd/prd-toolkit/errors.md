@@ -2907,10 +2907,12 @@ Recurrence of: -
 
 ### E-207 prd gates wait exits 1, "not pending", when the PRD folder cannot be read at one of its looks
 Detected: 2026-12-19, adoption extract of gates (prd-toolkit/scripts/prdlint/gates.py:734 @cb33d856)
-Classification: unclassified
-Touches: FR-539, FR-544
-Diagnosis: read from the code, not reproduced: `wait_gate`'s `pending()` (gates.py:734-738) catches any exception from `model.load(root)` and returns False, so a PRD folder caught mid-write counts as the gate gone: `gone()` waits only the one-second grace for a log line, then `wait` exits 1 with `choice` null though the gate may still be pending. The sibling standby check `_pending` (prd_gates.py:158-165) handles the same moment the other way, and its docstring says a PRD that cannot be read this moment counts as pending and the next look decides; the 0.8.2 decision-inbox design spec, section 3, gives exit 1 only when the gate stopped being pending with no answer in the log.
-Resolution: open
+Classification: code bug
+Confirmed: 2026-12-21, "Confirm the class (form)"
+Touches: FR-539
+Explanation: What was run: the toolkit's own test for this case, which starts prd gates wait on a pending gate with a six-second timeout, moves the PRD's prd.md aside for three seconds, then puts it back. What it printed: wait ended while prd.md was still aside, with exit 1 and an answer whose choice is empty, the same as if the gate had gone away with nobody answering. What the PRD says: AC-539.4, a PRD folder that cannot be read at one of wait's looks counts as pending at that look, and a later look decides; so wait should still be running when prd.md comes back, and end on its timeout. Why a code bug and not an invalid requirement: the PRD line is right and matches its sibling, AC-544.5, which the inbox's standby already follows; only wait does the opposite, so the code is wrong and the PRD stays as it is.
+Diagnosis: reproduced at 869aa81f: `uv run --directory prd-toolkit pytest -q -rxX tests/prd/test_gates_wait.py::test_wait_unreadable_folder` printed `XFAIL ... E-207: wait exited 1 while prd.md was moved aside, its stdout one JSON line with choice null`, `1 xfailed`; AC-539.4 expects wait still running when prd.md is moved back, then `exit 3` and `prd_gates: timed out waiting for error-class:E-001`. Root cause: `_wait`'s `pending()` (prd-toolkit/scripts/prdlint/gates.py:734-738) catches any exception from `model.load(root)` and returns False, so an unreadable PRD folder reads as the gate gone and `gone()` returns exit 1 after GRACE. AC-539.4: "If the PRD folder cannot be read at one of `wait`'s looks (a write in progress, or `prd.md` gone), the gates command shall count the gate as pending at that look, and a later look shall decide." The standby check `_pending` (prd-toolkit/scripts/prd_gates.py:158-165) returns True on the same exception, as AC-544.5 says, and T-544.5 passes, so FR-544 is not affected.
+Resolution: T-539.4 [integration], PRD 43.1.1, fixed in 335c6c7fa98d351adc101c6a1408c3e8abd77771
 Recurrence of: -
 
 ### E-208 The 0.8.13 changelog says prd gates list --worktrees lists an entry's error-class gate in every worktree; the code lists only other worktrees' approval gates

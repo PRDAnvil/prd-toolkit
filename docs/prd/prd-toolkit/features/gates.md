@@ -204,7 +204,7 @@ Tests: T-538.1 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_gates
 
 ### FR-539 Wait for one gate's answer
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/gates.py:703 @cb33d856
 Acceptance (EARS):
 - AC-539.1 When the answer log holds a line for the gate whose `at` is at or after the second `wait` started, from the waited worktree (`--worktree`, else the one holding `prd_dir`), or from any worktree for a deploy-step gate, the gates command shall print `{"interface": 1, "kind": "gates.outcome", "gate", "worktree", "choice", "reply", "by", "at"}` from that line and exit 0.
