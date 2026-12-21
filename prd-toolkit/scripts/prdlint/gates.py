@@ -734,8 +734,8 @@ def _wait(root: Path, wt: Path, gate_id: str, started: str, begun: float, timeou
     def pending():
         try:
             return any(g.id == gate_id for g in list_gates(model.load(root), wt))
-        except Exception:
-            return False
+        except Exception:  # AC-539.4: a folder that cannot be read at this look counts as pending; a later look decides
+            return True
 
     def gone():
         """The gate left the list: an owner still at work holds the marker until its log line is written; GRACE then
