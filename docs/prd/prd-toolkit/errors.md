@@ -2926,6 +2926,7 @@ Recurrence of: -
 ### E-209 prd change land leaves live (since CH-nnn) and the section 11 Since cell unversioned on a format-2 PRD
 Detected: 2026-12-19, adoption of gates, step 3 (CH-004)
 Classification: spec gap
+Confirmed: 2026-12-21, "Confirm the class (form)"
 Touches: FR-515, FR-305, FR-516
 Evidence: Found while adopting the gates area on the format-2 PRD docs/prd/prd-toolkit (change CH-004).
   Adoption step 3 marks each confirmed requirement `Status: live (since <version>)`, and record copies it into the section 11 Since cell.
