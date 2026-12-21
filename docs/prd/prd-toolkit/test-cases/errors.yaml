@@ -17,7 +17,8 @@
 #   GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1. The test sets those two in its own process, through
 #   pytest's monkeypatch, before its first step, so the `git init` of step N0 inherits them. A step's command
 #   must exit 0, and a step that does not find the line or the text it changes ends the test as an error, not a
-#   failure. Every line a step writes ends in a newline. "commit `<m>`" runs, with <tmp> as the working
+#   failure. Every line a step writes ends in a newline. A command a step runs ("run `<command>`") becomes its
+#   argument list as a run's text does, and is run the same way: with no shell, from <tmp>. "commit `<m>`" runs, with <tmp> as the working
 #   directory, `git add -A` and then `git commit -q -m '<m>'`; "commit `<m1>` and `<m2>`" passes both messages,
 #   each with its own -m. A setup item that is not a step name below is a step written out in full. "line <n>"
 #   of errors.md counts from 1. "errors.md is unchanged" means byte for byte as it was before the run.
@@ -1359,10 +1360,12 @@ T-349.5:
     - "run `git merge -q --no-ff -m merge side`"
     runs:
     - "python ERROR check docs/prd/orders start..HEAD"
-    note: "the range holds the commit `side` and the merge; only the merge's comparison with its second parent, `side`, shows the change"
+    note: "the range holds the commit `side` and the merge. The merge takes E-002 as its first parent, `main`, holds it, and `side` holds E-002 as the merge base `base` does, so the comparison with `side` prints nothing for E-002; the commit `main`, which changed the line, is before the range"
+  known-failing: E-212
+  symptom: "exit 1 and stdout is `errors.md: E-002: Detected: changed`"
   expect:
     output:
-      run_1: {exit: 1, stdout: "errors.md: E-002: Detected: changed\n", stderr: ""}
+      run_1: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
     leaks: none
@@ -1476,6 +1479,138 @@ T-349.9:
         exit: 2
         stdout: ""
         stderr_single_line_starts: "prd_error: cannot load the PRD at <HEAD7>: "
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.10:
+  ac: AC-349.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "run `git switch -q -c loop`"
+    - "run `python ERROR propose docs/prd/orders E-002 --class environment --diagnosis 'the report job ran out of time'`; commit `propose`"
+    - "run `python ERROR confirm docs/prd/orders E-002 --reply 'Yes.'`; commit `confirm`"
+    - "run `python ERROR reopen docs/prd/orders E-002 --reason 'a second look'`; commit `reopen`"
+    - "run `python ERROR confirm docs/prd/orders E-002 --reply 'Yes, still.'`; commit `confirm again`; run `git switch -q -`"
+    - "write <tmp>/notes.txt with the one line `notes`; commit `main`"
+    - "run `git merge -q --no-ff -m merge loop`"
+    runs:
+    - "python ERROR check docs/prd/orders start..loop"
+    - "python ERROR check docs/prd/orders loop..HEAD"
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the branch `loop` confirms E-002, reopens it and confirms it again, one commit per write, and each write is clean against the one before it (run_1). The merge takes E-002 as `loop` holds it, and its first parent, `main`, holds E-002 as the merge base `start` does, so the comparison with `main` prints nothing for E-002. The range of run_2 holds the commit `main` and the merge; the range of run_3 holds the commits of `loop` too"
+  known-failing: E-212
+  symptom: "exit 1 and stdout is `errors.md: E-002: Reopened: added without its Confirmed:`"
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.11:
+  ac: AC-349.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "run `git switch -q -c loop`"
+    - "run `python ERROR reopen docs/prd/orders E-004 --reason 'the run points elsewhere'`; commit `reopen`"
+    - "run `python ERROR propose docs/prd/orders E-004 --class standard --diagnosis 'the runner image is older than the standard allows'`; commit `propose`"
+    - "run `python ERROR confirm docs/prd/orders E-004 --reply 'Yes, a standard.'`; commit `confirm`; run `git switch -q -`"
+    - "run `git merge -q --no-ff -m merge loop`"
+    runs:
+    - "python ERROR check docs/prd/orders start..loop"
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the branch `loop` reopens the confirmed E-004, proposes another class and confirms it, one commit per write (run_1). The merge takes E-004 as `loop` holds it, and its first parent, `start`, is the merge base, so the comparison with it prints nothing for E-004, whose Classification differs from the one `start` holds beside a Confirmed: line"
+  known-failing: E-212
+  symptom: "exit 1 and stdout is `errors.md: E-004: Classification: changed after Confirmed:`"
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.12:
+  ac: AC-349.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - "run `git switch -q -c loop`"
+    - "run `python ERROR reopen docs/prd/orders E-004 --reason 'a first doubt'`; commit `reopen`"
+    - "run `python ERROR confirm docs/prd/orders E-004 --reply 'Yes, once.'`; commit `confirm`"
+    - "run `python ERROR reopen docs/prd/orders E-004 --reason 'a second doubt'`; commit `reopen again`"
+    - "run `python ERROR confirm docs/prd/orders E-004 --reply 'Yes, twice.'`; commit `confirm again`; run `git switch -q -`"
+    - "run `git merge -q --no-ff -m merge loop`"
+    runs:
+    - "python ERROR check docs/prd/orders start..loop"
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the branch `loop` reopens the confirmed E-004 and confirms it, twice, one commit per write (run_1). The merge takes E-004 as `loop` holds it, and its first parent, `start`, is the merge base, so the comparison with it prints nothing for E-004, which holds two Reopened: lines more than `start` does and another Confirmed: value"
+  known-failing: E-212
+  symptom: "exit 1, `errors.md: E-004: Confirmed: changed` on stdout and `errors.md: E-004: Reopened: added without its Confirmed:` on stdout"
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-349.13:
+  ac: AC-349.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XM
+    - XK
+    - XW
+    - "run `git tag kept`"
+    - "run `git switch -q -c side start`; run `python ERROR propose docs/prd/orders E-001 --class 'spec gap' --diagnosis 'no requirement names a row limit'`; commit `side`"
+    - "run `git merge -q --no-ff -s ours -m merge kept`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the merge keeps the tree of its first parent, `side`, so it drops the Confirmed: line that its second parent, `kept`, added to E-001. Both parents changed E-001 since the merge base `start`, so the merge is compared with `kept` as one write; the commits `side` and `docs(prd): confirm E-001` give no finding of their own"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: Classification: changed after Confirmed:\nerrors.md: E-001: Confirmed: changed\n", stderr: ""}
     effects: []
     errors: []
     leaks: none

@@ -16,6 +16,7 @@ Words used below.
 - A **refusal** prints each of its reasons on stderr as its own line, `refused: ` followed by the reason. It prints nothing on stdout, leaves `errors.md` byte for byte as it was, and exits 1. A **usage error** prints one stderr line, `prd_error: ` followed by its message. It prints nothing on stdout, leaves `errors.md` byte for byte as it was, and exits 2.
 - A **defined ID** is the ID of a requirement block of the PRD.
 - The **range** of `check <base>..<head>` is the commits that `git rev-list <base>..<head>` lists. **errors.md at** a commit is the PRD folder's `errors.md` in that commit's tree. A tree that holds no such file reads as a ledger with no entry. A path is **outside the PRD folder** when, read from the repository root, it neither equals the PRD folder's path nor starts with that path and `/`.
+- An entry's **checked lines** at a commit are four things, as errors.md at that commit holds them: the text after its `Detected:`, its Classification, the text after its `Confirmed:` (or that it has no such line) and its `Reopened:` lines, in order. They are what AC-349.3, AC-349.4 and FR-252 compare. An entry that errors.md at a commit does not hold has no checked lines there, and they equal none. A **merge base** of two commits is a commit that `git merge-base --all` prints for them.
 - A **test root**, a file that **cites** a T-id, and a line that **tags** a T-id known-failing on an E-id are as error-replay defines them (features/error-replay.md, Words used below).
 
 ## Requirements
@@ -242,10 +243,11 @@ Tests: T-348.1 [integration], T-348.2 [integration], T-348.3 [integration]  (tes
 Traces: cli:prd_error; FR-008; FR-026; FR-064; FR-080; FR-081; FR-251; FR-253; FR-322
 
 ### FR-349 Check each write to errors.md in a range
-Status: live (since 20.1.0)
-Source: prd-toolkit/scripts/prdlint/errors.py:319 @51d1cd73
-  prd-toolkit/scripts/prdlint/errors.py:448 @51d1cd73
-Flow: 1. read the range → 2. for each commit, oldest first, compare errors.md with errors.md at each parent →
+Status: approved
+Source: prd-toolkit/scripts/prdlint/errors.py:362 @8885dd63
+  prd-toolkit/scripts/prdlint/errors.py:522 @8885dd63
+Flow: 1. read the range → 2. for each commit, oldest first, compare errors.md with errors.md at each parent,
+      a merge leaving out the entries it takes from another parent (AC-349.5) →
       3. then the code commits (FR-350) → 4. then the resolutions added (FR-351) → 5. print each finding once
 Acceptance (EARS):
 - AC-349.1 When `prd_error.py check <prd_dir> <base>..<head>` compares errors.md at a commit of the range with
@@ -262,7 +264,11 @@ Acceptance (EARS):
   When its `Confirmed:` value differs, or the line is gone, and no reopen accounts for the change (AC-252.1),
   it shall print `errors.md: <E-id>: Confirmed: changed`.
 - AC-349.5 When a commit of the range has more than one parent, the check command shall compare its errors.md
-  with errors.md at each of its parents.
+  with errors.md at each of its parents. From the comparison with one parent it shall print no finding of
+  AC-349.3, AC-349.4, AC-252.2 or AC-252.3 for an entry whose checked lines at the commit equal its checked
+  lines at another parent of the commit, when the two parents have a merge base and the entry's checked lines
+  at the one parent equal its checked lines at every merge base of the two. It shall print every other finding
+  of that comparison.
 - AC-349.6 The check command shall print each finding as a stdout line `errors.md: <E-id>: <finding>`,
   whatever the PRD folder's path. The findings of AC-349.1 to AC-349.4 and FR-252 come first, commit by commit
   from the oldest, then FR-350's, then those of the resolutions added in the range (FR-351, FR-081, FR-322).
@@ -280,10 +286,16 @@ Errors: -
 Edge cases: a commit whose errors.md text equals its parent's gives no finding → AC-349.6; a commit that
 deletes errors.md deletes every entry → AC-349.1; an entry ID reused for another entry after a merge (a
 renumbering) differs in `Detected:` → AC-349.3; a range that starts before a merge of another branch reads
-that branch's commits too, so their findings are printed (E-113) → AC-349.5; the
+that branch's commits too, so their findings are printed (E-113) → AC-349.5; a merge that takes an entry as
+one parent holds it, where the other parent's side left the entry as their merge base holds it, prints no
+finding for it: each commit that changed it is compared with its own parent, so a branch that confirms,
+reopens and confirms an entry again is clean across its merge (E-212) → AC-349.5; a change made to an entry
+before the range starts is not reported at a later merge that takes it → AC-349.5; a merge that takes one
+parent's entry where the other parent's side changed the entry too is compared with that other parent as one
+write, so a `Confirmed:` line it drops is reported → AC-349.5; the
 findings of a reopen are FR-252's → AC-349.4
-Tests: T-349.1 [integration], T-349.2 [integration], T-349.3 [integration], T-349.4 [integration], T-349.5 [integration], T-349.6 [integration], T-349.7 [integration], T-349.8 [integration], T-349.9 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-252; E-018; E-113
+Tests: T-349.1 [integration], T-349.2 [integration], T-349.3 [integration], T-349.4 [integration], T-349.5 [integration], T-349.6 [integration], T-349.7 [integration], T-349.8 [integration], T-349.9 [integration], T-349.10 [integration], T-349.11 [integration], T-349.12 [integration], T-349.13 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-252; E-018; E-113; E-212
 
 ### FR-350 Check that a commit that changes code cites only a confirmed entry
 Status: live (since 20.1.0)
