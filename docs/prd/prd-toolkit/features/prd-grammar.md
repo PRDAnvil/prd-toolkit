@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -242,9 +242,13 @@ Acceptance (EARS):
   change number of the last §14 row that has not landed, for a deploy made before that change lands (FR-401,
   FR-420); that `prd change land` writes the landed version in its place (FR-515); and that a production run waits
   until the change lands (FR-400).
+- AC-305.10 The file prd-format.md shall state that on a format-2 PRD a requirement made live before its change
+  lands, such as one an adoption confirms, has the status `Status: live (since CH-nnn)` and the §11 Since cell
+  `CH-nnn`, `CH-nnn` the change number of that change, and that `prd change land` writes the landed version in
+  their place (FR-515).
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration]  (test-cases/prd-grammar.yaml)
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration]  (test-cases/prd-grammar.yaml)
 Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
