@@ -541,13 +541,44 @@ def check_findings(prd: Prd, repo_root: Path, rng: str) -> list[str]:
             cache[text] = _errors_ledger(text)
         return cache[text]
 
+    def checked(e: ErrorEntry) -> tuple:
+        """An entry's checked lines: what AC-349.3, AC-349.4 and FR-252 compare."""
+        return e.detected, e.classification, e.confirmed_raw, [raw for raw, _ in e.reopened]
+
+    bases: dict[tuple[str, str], list[str]] = {}
+
+    def merge_bases(one: str, other: str) -> list[str]:
+        if (one, other) not in bases:
+            proc = subprocess.run(["git", "merge-base", "--all", one, other], cwd=repo_root, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=60)
+            if proc.returncode not in (0, 1):  # 1: the two have no merge base
+                raise RuntimeError(f"git merge-base --all {one} {other} failed: {(proc.stderr.strip().splitlines() or ['no output'])[0]}")
+            bases[one, other] = proc.stdout.split()
+        return bases[one, other]
+
+    def taken(cur: dict[str, ErrorEntry], parent: str, parents: list[str]) -> dict[str, ErrorEntry]:
+        """AC-349.5: the entries a merge takes from another parent, where `parent` holds them as every merge base of the
+        two does. Each commit that changed one was compared with its own parent, so the merge is no second write."""
+        prev = ledger_at(parent)
+        took: dict[str, ErrorEntry] = {}
+        for other in parents:
+            if other == parent:
+                continue
+            theirs = ledger_at(other)
+            ids = [i for i, e in cur.items() if i in prev and i in theirs and i not in took
+                   and checked(e) == checked(theirs[i]) and checked(e) != checked(prev[i])]
+            olds = [ledger_at(b) for b in merge_bases(parent, other)] if ids else []  # no merge base: nothing is left out
+            took |= {i: cur[i] for i in ids if olds and all(i in old and checked(old[i]) == checked(prev[i]) for old in olds)}
+        return took
+
     out: list[tuple[str, str]] = []
     for sha, *parents in commits:
         cur = ledger_at(sha)
         for parent in parents:  # a merge is compared with each parent
             prev = ledger_at(parent)
             if cur is not prev:
-                out += _structure(prev, cur)
+                # an entry the merge takes from another parent stands for itself: no finding on its checked lines
+                out += _structure(prev | taken(cur, parent, parents), cur)
 
     is_code = trace.outside_prd(prd, repo_root)
     for sha in shas:
