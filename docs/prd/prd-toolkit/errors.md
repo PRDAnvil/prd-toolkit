@@ -2986,6 +2986,7 @@ Recurrence of: -
 ### E-212 prd error check prints a false `Reopened: added without its Confirmed:` once its range crosses the merge commit of a branch that confirmed, reopened and confirmed an entry again
 Detected: 2026-12-21, user report (/prd-toolkit:prd-error), GitHub issue #197
 Classification: invalid requirement
+Confirmed: 2026-12-21, "Confirm the class (form)"
 Touches: FR-349, FR-252
 URL: https://github.com/PRDAnvil/prd-toolkit/issues/197
 Evidence: GitHub issue #197, seen with the vendored 0.8.47 in an adopting repository, on an environment entry.
