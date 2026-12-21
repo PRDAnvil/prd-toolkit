@@ -737,8 +737,6 @@ T-539.4:
   refs: ["testing.md#Setup steps"]
   input: {setup: [IC0], command: "python GATES wait PRD error-class:E-001 --timeout 6, started in the background; once its waiting marker exists under <tmp>/main/.git/prd-gates-waiting/ (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 3 seconds, moves it back, and waits up to 30 s for wait to end", cwd: "<tmp>/main"}
   expect: {output: {exit: 3, stdout: "", stderr: "prd_gates: timed out waiting for error-class:E-001\n"}, effects: ["wait was still running when prd.md was moved back"], errors: [], leaks: none}
-  known-failing: E-207
-  symptom: "wait exits 1 while prd.md is moved aside, before it is moved back, and its stdout is one JSON line whose choice is null"
 
 T-540.1:
   ac: AC-540.1
