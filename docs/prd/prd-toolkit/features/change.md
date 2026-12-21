@@ -544,8 +544,8 @@ Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-51
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge main and write its version
-Status: approved
-Source: prd-toolkit/scripts/prdlint/change.py:1560 @cd0c30f0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1617 @97cedb9d
 Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
       and the managed blocks, and the Deployed rows and live statuses that name an own row's change number → 6. commit
