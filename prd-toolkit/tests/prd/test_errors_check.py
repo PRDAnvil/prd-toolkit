@@ -2,10 +2,8 @@
 (test-cases/errors.yaml)."""
 from __future__ import annotations
 
-import pytest
-
 from errors_support import (
-    XM_LINES, KnownFailure, commit, delete, expect, fixture_text, given, git_step, replace_line, replace_numbered,
+    XM_LINES, commit, delete, expect, fixture_text, given, git_step, replace_line, replace_numbered,
     rev, run, run_step, scratch, steps, symptom_lines_on_stdout, symptom_stdout_is, write_lines, write_text,
 )
 
@@ -59,9 +57,8 @@ def test_check_finds_a_changed_class_and_confirmed(scratch):
              git_step("switch", "-q", "-")),
        steps(replace_line("errors.md", OCTOBER, REPORT), commit("main"), git_step("tag", "start")),
        git_step("merge", "-q", "--no-ff", "-m", "merge", "side"))
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_check_compares_a_merge_with_each_parent(scratch):
-    """@prd T-349.5 known-failing E-212"""
+    """@prd T-349.5"""
     symptom = symptom_stdout_is("errors.md: E-002: Detected: changed", 1)
     r = run(scratch, CHECK, symptom=symptom)
     expect(r, 0, stdout="", stderr="")
@@ -127,9 +124,8 @@ def test_check_cannot_load_the_prd_at_head(scratch):
              commit("confirm again"), git_step("switch", "-q", "-")),
        steps(write_lines("<tmp>/notes.txt", ["notes"]), commit("main")),
        git_step("merge", "-q", "--no-ff", "-m", "merge", "loop"))
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_check_merge_of_a_reconfirmed_entry(scratch):
-    """@prd T-349.10 known-failing E-212"""
+    """@prd T-349.10"""
     symptom = symptom_stdout_is("errors.md: E-002: Reopened: added without its Confirmed:", 1)
     for text in ("python ERROR check docs/prd/orders start..loop",
                  "python ERROR check docs/prd/orders loop..HEAD",
@@ -147,9 +143,8 @@ def test_check_merge_of_a_reconfirmed_entry(scratch):
        steps(run_step("python ERROR confirm docs/prd/orders E-004 --reply 'Yes, a standard.'"),
              commit("confirm"), git_step("switch", "-q", "-")),
        git_step("merge", "-q", "--no-ff", "-m", "merge", "loop"))
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_check_merge_of_a_reclassified_entry(scratch):
-    """@prd T-349.11 known-failing E-212"""
+    """@prd T-349.11"""
     symptom = symptom_stdout_is("errors.md: E-004: Classification: changed after Confirmed:", 1)
     for text in ("python ERROR check docs/prd/orders start..loop",
                  "python ERROR check docs/prd/orders start..HEAD"):
@@ -166,15 +161,27 @@ def test_check_merge_of_a_reclassified_entry(scratch):
        steps(run_step("python ERROR confirm docs/prd/orders E-004 --reply 'Yes, twice.'"),
              commit("confirm again"), git_step("switch", "-q", "-")),
        git_step("merge", "-q", "--no-ff", "-m", "merge", "loop"))
-@pytest.mark.xfail(strict=True, raises=KnownFailure)
 def test_check_merge_of_a_twice_reopened_entry(scratch):
-    """@prd T-349.12 known-failing E-212"""
+    """@prd T-349.12"""
     symptom = symptom_lines_on_stdout(["errors.md: E-004: Confirmed: changed",
                                        "errors.md: E-004: Reopened: added without its Confirmed:"], 1)
     for text in ("python ERROR check docs/prd/orders start..loop",
                  "python ERROR check docs/prd/orders start..HEAD"):
         r = run(scratch, text, symptom=symptom)
         expect(r, 0, stdout="", stderr="")
+
+
+@given("X0", "XM", "XK", "XW",
+       git_step("tag", "kept"),
+       steps(git_step("switch", "-q", "-c", "side", "start"),
+             run_step("python ERROR propose docs/prd/orders E-001 --class 'spec gap' "
+                      "--diagnosis 'no requirement names a row limit'"), commit("side")),
+       git_step("merge", "-q", "--no-ff", "-s", "ours", "-m", "merge", "kept"))
+def test_check_merge_that_drops_a_confirmed_line(scratch):
+    """@prd T-349.13"""
+    r = run(scratch, CHECK)
+    expect(r, 1, stderr="", stdout=(
+        "errors.md: E-001: Classification: changed after Confirmed:\nerrors.md: E-001: Confirmed: changed\n"))
 
 
 @given("X0", "NE1", "XK",
