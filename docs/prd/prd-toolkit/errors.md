@@ -2940,6 +2940,7 @@ Recurrence of: -
 ### E-210 the help catalogue covers none of the prd_gates and prd_confirm contract items the gates adoption added, so site_docs.py --check prints 16 coverage findings
 Detected: 2026-12-19, build-gate level integration, adoption of gates
 Classification: code bug
+Confirmed: 2026-12-21, "Confirm the class (form)"
 Touches: FR-315, FR-341, FR-342
 Evidence: build-gate level integration, adoption of gates, prd/adopt-gates at 38139bdd plus the uncommitted adopted row and AC-544.3 wording:
     uv run --directory prd-toolkit pytest -q -n auto tests/prd
