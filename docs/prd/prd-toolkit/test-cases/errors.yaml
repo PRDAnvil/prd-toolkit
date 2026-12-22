@@ -99,7 +99,8 @@
 #     XR  run `git remote add origin <tmp>/missing.git`, a folder that does not exist
 #   <start7> is the first 7 hex digits of what `git rev-parse start` prints in <tmp>. <HEAD7> and <HEAD8> are the
 #   first 7 and 8 hex digits of what `git rev-parse HEAD` prints after the case's last step. <code8> is the first
-#   8 hex digits of what `git rev-parse code` prints.
+#   8 hex digits of what `git rev-parse code` prints. A step that says "take what `<command>` prints as <X>" makes
+#   <X> that output with its trailing newline removed.
 #   NEW_ENTRY(<n>, <title>) stands for the six lines `### E-00<n> <title>`, `Detected: <today>, a reader`,
 #   `Classification: unclassified`, `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`.
 
@@ -1162,6 +1163,39 @@ T-347.7:
     errors: []
     leaks: none
 
+T-347.8:
+  ac: AC-347.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVA
+    - NR3
+    - XK
+    - "take what `git rev-parse start` prints as <S>"
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261111T100000Z-staging.jsonl with the two lines `{"kind": "header", "by": "hand", "run": "20261111T100000Z-staging", "head": "<S>", "commit": "<S>", "prd": "docs/prd/orders", "version": "1.0.0", "until": "staging", "started": "2026-11-11T10:00:00Z"}` and `{"kind": "hand", "env": "staging", "commit": "<S>", "reply": "promoted by hand", "at": "2026-11-11T10:00:00Z"}`, <S> written as its value'
+    runs:
+    - "python ERROR resolve docs/prd/orders E-001 --run 20261111T100000Z-staging --version 1.0.0"
+    - "python ERROR resolve docs/prd/orders E-001 --run 20261111T090000Z-all --version 1.0.0"
+    note: "E-001 is confirmed and open; 20261111T100000Z-staging is a by-hand record of staging, and 20261111T090000Z-all a run the deploy command made, which resolve takes as it is"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: run 20261111T100000Z-staging is a by-hand record, which resolves no entry\n"}
+      run_2: {exit: 0, stdout: "E-001 resolved environment\n", stderr: ""}
+    effects:
+    - "after run_1, errors.md is unchanged"
+    - "after run_2, errors.md line 8 is `Resolution: -, PRD 1.0.0, run 20261111T090000Z-all`"
+    errors: []
+    leaks: none
+
 T-348.1:
   ac: AC-348.1
   level: integration
@@ -1908,6 +1942,160 @@ T-351.9:
   expect:
     output:
       run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.10:
+  ac: AC-351.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVB
+    - NR1
+    - XK
+    - "take what `git rev-parse start` prints as <S>"
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261111T090000Z-staging.jsonl with the two lines `{"kind": "header", "run": "20261111T090000Z-staging", "head": "<S>", "prd": "docs/prd/orders", "version": "1.0.0", "until": "staging"}` and `{"kind": "step", "step": 1, "env": "staging", "actor": "agent", "result": "pass"}`, <S> written as its value'
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T090000Z-staging`; commit `resolve`"
+    - 'in operations.md, the line `2. Approve production (actor: human) (env: production)` becomes the four lines "2. Check staging (actor: agent) (env: staging)", "   Run: `./deploy.sh staging --check`", "   Check: `./deploy.sh staging --status` prints `ok`" and "3. Approve production (actor: human) (env: production)", and the line `3. Deploy to production (actor: agent) (env: production)` becomes `4. Deploy to production (actor: agent) (env: production)`; commit `add a staging step`'
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the run 20261111T090000Z-staging was made at start, whose runbook ends staging at step 1, and it passed step 1; the later change makes staging end at step 2 in HEAD's runbook"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.11:
+  ac: AC-351.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVA
+    - "in errors.md, line 4 becomes `Detected: 2026-11-10, deploy run 20261110T090000Z-all, step 3`"
+    - XK
+    - "take what `git rev-parse start` prints as <S>"
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261110T090000Z-all.jsonl with the three lines `{"kind": "header", "run": "20261110T090000Z-all", "head": "<S>", "prd": "docs/prd/orders", "version": "1.0.0", "until": null}`, `{"kind": "step", "step": 1, "env": "staging", "actor": "agent", "result": "pass"}` and `{"kind": "step", "step": 3, "env": "production", "actor": "agent", "result": "fail"}`, <S> written as its value'
+    - 'in operations.md, the line `2. Approve production (actor: human) (env: production)` becomes the seven lines "2. Check staging (actor: agent) (env: staging)", "   Run: `./deploy.sh staging --check`", "   Check: `./deploy.sh staging --status` prints `ok`", "3. Smoke staging (actor: agent) (env: staging)", "   Run: `./deploy.sh staging --smoke`", "   Check: `./deploy.sh staging --status` prints `ok`" and "4. Approve production (actor: human) (env: production)", and the line `3. Deploy to production (actor: agent) (env: production)` becomes `5. Deploy to production (actor: agent) (env: production)`; commit `add two staging steps`'
+    - "take what `git rev-parse HEAD` prints as <M>"
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261112T090000Z-staging.jsonl with the four lines `{"kind": "header", "run": "20261112T090000Z-staging", "head": "<M>", "prd": "docs/prd/orders", "version": "1.0.0", "until": "staging"}`, `{"kind": "step", "step": 1, "env": "staging", "actor": "agent", "result": "pass"}`, `{"kind": "step", "step": 2, "env": "staging", "actor": "agent", "result": "pass"}` and `{"kind": "step", "step": 3, "env": "staging", "actor": "agent", "result": "pass"}`, <M> written as its value'
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261112T090000Z-staging`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the failed run 20261110T090000Z-all was made at start, where step 3 is on production; in the runbook at <M> and HEAD, step 3 is on staging; the run 20261112T090000Z-staging, made at <M>, finished staging and nothing else"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: run 20261112T090000Z-staging did not finish production\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.12:
+  ac: AC-351.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVB
+    - NR1
+    - XK
+    - "take as <D> the runbook digest AC-401.3 defines, of operations.md and then testing.md as they stand now"
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261111T090000Z-staging.jsonl with the two lines `{"kind": "header", "run": "20261111T090000Z-staging", "head": "1111111111111111111111111111111111111111", "prd": "docs/prd/orders", "runbook": "<D>", "version": "1.0.0", "until": "staging"}` and `{"kind": "step", "step": 1, "env": "staging", "actor": "agent", "result": "pass"}`, <D> written as its value'
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T090000Z-staging`; commit `resolve`"
+    - 'in operations.md, the line `2. Approve production (actor: human) (env: production)` becomes the four lines "2. Check staging (actor: agent) (env: staging)", "   Run: `./deploy.sh staging --check`", "   Check: `./deploy.sh staging --status` prints `ok`" and "3. Approve production (actor: human) (env: production)", and the line `3. Deploy to production (actor: agent) (env: production)` becomes `4. Deploy to production (actor: agent) (env: production)`; commit `add a staging step`'
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the header's head names no commit of the repository; the commit start holds the runbook whose digest the header gives, which ends staging at step 1"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.13:
+  ac: AC-351.5
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVB
+    - NR1
+    - XK
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261111T090000Z-staging.jsonl with the two lines `{"kind": "header", "run": "20261111T090000Z-staging", "head": "1111111111111111111111111111111111111111", "prd": "docs/prd/orders", "runbook": "0000000000000000000000000000000000000000000000000000000000000000", "version": "1.0.0", "until": "staging"}` and `{"kind": "step", "step": 1, "env": "staging", "actor": "agent", "result": "pass"}`'
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T090000Z-staging`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "the header's head names no commit of the repository, and no commit holds a runbook whose digest is the header's"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: no commit in the history of HEAD holds the runbook run 20261111T090000Z-staging ran\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-351.14:
+  ac: AC-351.6
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - X0
+    - XVB
+    - NR1
+    - XK
+    - "take what `git rev-parse start` prints as <S>"
+    - 'write <tmp>/.git/prd-toolkit/deploys/20261111T100000Z-staging.jsonl with the two lines `{"kind": "header", "by": "hand", "run": "20261111T100000Z-staging", "head": "<S>", "commit": "<S>", "prd": "docs/prd/orders", "version": "1.0.0", "until": "staging", "started": "2026-11-11T10:00:00Z"}` and `{"kind": "hand", "env": "staging", "commit": "<S>", "reply": "promoted by hand", "at": "2026-11-11T10:00:00Z"}`, <S> written as its value'
+    - "in errors.md line 8, `Resolution: -`, becomes `Resolution: -, PRD 1.0.0, run 20261111T100000Z-staging`; commit `resolve`"
+    runs:
+    - "python ERROR check docs/prd/orders start..HEAD"
+    note: "Detected: names the run 20261110T090000Z-all, which failed at step 1 on staging; the resolving run is a by-hand record of staging"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "errors.md: E-001: run 20261111T100000Z-staging is a by-hand record, which resolves no entry\n", stderr: ""}
     effects: []
     errors: []
     leaks: none

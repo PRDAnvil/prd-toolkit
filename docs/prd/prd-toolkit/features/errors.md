@@ -175,7 +175,7 @@ Tests: T-346.1 [integration], T-346.2 [integration], T-346.3 [integration], T-34
 Traces: cli:prd_error; FR-251; FR-253; FR-254; FR-348
 
 ### FR-347 Resolve with a T-id, a run or not a defect: the flags and the refusals
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errors.py:237 @dc7be744
   prd-toolkit/scripts/prd_error.py:82 @0eabcb27
 Acceptance (EARS):
@@ -208,15 +208,20 @@ Acceptance (EARS):
 - AC-347.5 If the flags pass AC-347.2 to AC-347.4, the error command shall refuse with the reason
   `<E-id> is not an entry` when `<E-id>` names no entry, `<E-id> is already resolved` when the entry is
   resolved, and `<E-id> is not confirmed` when its state is `unclassified` or `proposed`.
+- AC-347.6 If the flags pass AC-347.2 to AC-347.4, the entry passes AC-347.5, and `--run <run id>` names a run
+  whose deploy log in the folder AC-081.3 gives is a by-hand record (the log's header has `by` `hand`,
+  AC-420.1), the error command shall refuse with the reason
+  `run <run id> is a by-hand record, which resolves no entry`.
 Errors: -
 Edge cases: `--run` takes any run id with no white space and no comma, and only `check` asks whether it has a
-deploy log → AC-347.1, AC-081.3; a usage error comes before any look at the entry, so `resolve` on an ID that
+deploy log; `resolve` reads a run's log only to refuse a by-hand record, so a run with no log, or a log whose
+header it cannot read, is not refused (E-213) → AC-347.1, AC-347.6, AC-081.3; a usage error comes before any look at the entry, so `resolve` on an ID that
 names no entry, with no `--version`, gets the usage error → AC-347.3; which of these checks runs first when
 `--t` names a T-id with no test case, or a malformed one, is AC-347.3's usage errors first, then AC-347.4 (E-122)
 → AC-347.3, AC-347.4; a malformed run id is named as such (E-125) → AC-347.3; the flags of `--red-run`, `--ci-run`,
 `--trace` and `--test-correction` are AC-080.2, AC-081.7, AC-322.2 and AC-508.2's; the write passes the lint guard → FR-348
-Tests: T-347.1 [integration], T-347.2 [integration], T-347.3 [integration], T-347.4 [integration], T-347.5 [integration], T-347.6 [integration], T-347.7 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-080; FR-081; FR-322; FR-348; FR-508; E-122; E-125
+Tests: T-347.1 [integration], T-347.2 [integration], T-347.3 [integration], T-347.4 [integration], T-347.5 [integration], T-347.6 [integration], T-347.7 [integration], T-347.8 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-080; FR-081; FR-322; FR-348; FR-420; FR-508; E-122; E-125; E-213
 
 ### FR-348 A ledger write never adds a lint finding to errors.md
 Status: live (since 20.1.0)
@@ -319,7 +324,7 @@ Tests: T-350.1 [integration], T-350.2 [integration]  (test-cases/errors.yaml)
 Traces: cli:prd_error; FR-093; FR-252; E-113
 
 ### FR-351 Check a resolution added in the range: the fix with a T-id and the environment run
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errors.py:519 @dc7be744
   prd-toolkit/scripts/prdlint/errors.py:361 @dc7be744
   prd-toolkit/scripts/prdlint/errors.py:425 @dc7be744
@@ -359,14 +364,35 @@ Acceptance (EARS):
   a human step, a confirmation and a resume, with no later step failing), a pass for every level of each of
   that environment's `tests` steps, and no step on that environment that started without finishing.
   `<folder>` is as AC-081.3 gives it.
+- AC-351.5 The check command shall read AC-351.4's runbook steps for each run from the runbook that run ran:
+  for the failed run named in `Detected:`, the environment of its step; for the run `<run id>`, its plan and
+  the environments it finished. The runbook a run ran is operations.md and testing.md of the PRD folder in the
+  tree of the commit its log header names as `head`, when that commit is in the repository and either the
+  header has no `runbook` or those two files there give the header's `runbook` digest. Two files give a digest
+  when it is the lowercase SHA-256 hex digest of one byte string: for `operations.md` and then `testing.md`,
+  in that tree, the file's bare name in UTF-8, a NUL byte, the file's length in bytes written as decimal ASCII
+  digits, a NUL byte and the file's bytes, a missing file read as empty, the two files' parts joined with
+  nothing between them (the digest AC-401.3 describes). Else, when
+  the header has a `runbook`, it is those two files in the tree of the first commit that
+  `git log --format=%H <head> -- <PRD folder>/operations.md <PRD folder>/testing.md` lists, `<head>` being the
+  range's, whose two files give that digest. A header that holds neither `head` nor `runbook` takes the runbook
+  at `<head>`. When a run's header names a runbook that none of these finds, the check command shall print
+  `errors.md: <E-id>: no commit in the history of HEAD holds the runbook run <id> ran`, `<id>` being that run's
+  id, in place of AC-351.4's lines that need that run's runbook, and exit 1.
+- AC-351.6 If the log of the run `<run id>` is a by-hand record (its header has `by` `hand`, AC-420.1), the
+  check command shall print `errors.md: <E-id>: run <run id> is a by-hand record, which resolves no entry` in
+  place of AC-351.4's lines after the version line, read no runbook for it, and exit 1.
 Errors: -
 Edge cases: the forms that are not a fix with a T-id or an environment run, a T-id with no test case, and a
 run with no log are AC-081.1 to AC-081.3, AC-081.9 and AC-322.11's; the version line accepts any version that
 has a section 14 row and is not above the PRD's, the version of another change included (E-080) → AC-351.3;
 `HEAD` in the ancestor line is literal, whatever `<head>` is → AC-351.3; the citations and the tags are read
-from `<head>`'s tree, never from the working tree (E-121) → AC-351.3
-Tests: T-351.1 [integration], T-351.2 [integration], T-351.3 [integration], T-351.4 [integration], T-351.5 [integration], T-351.6 [integration], T-351.7 [integration], T-351.8 [integration], T-351.9 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-081; FR-322; E-080; E-121
+from `<head>`'s tree, never from the working tree (E-121) → AC-351.3; a run is judged against the runbook it
+ran, so a later change that adds, removes or renumbers runbook steps moves no finding on an older run (E-213)
+→ AC-351.5; a log written before the header held `head` and `runbook` is judged against `<head>`'s runbook →
+AC-351.5; a by-hand record resolves no entry, and `resolve` refuses one (E-213) → AC-351.6, AC-347.6
+Tests: T-351.1 [integration], T-351.2 [integration], T-351.3 [integration], T-351.4 [integration], T-351.5 [integration], T-351.6 [integration], T-351.7 [integration], T-351.8 [integration], T-351.9 [integration], T-351.10 [integration], T-351.11 [integration], T-351.12 [integration], T-351.13 [integration], T-351.14 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-081; FR-322; FR-401; FR-420; E-080; E-121; E-213
 
 ### FR-352 What every run of the error command prints when it cannot start
 Status: live (since 20.1.0)
