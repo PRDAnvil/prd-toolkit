@@ -3008,3 +3008,28 @@ Explanation: In a scratch clone I ran an entry through its loop on a branch, one
 Diagnosis: Root cause: `check_findings` in prd-toolkit/scripts/prdlint/errors.py compares the ledger of a merge commit with the ledger at each parent (`for parent in parents`), as AC-349.5 says: "When a commit of the range has more than one parent, the check command shall compare its errors.md with errors.md at each of its parents." Compared with the first parent, every write the branch made to an entry is one write, so `_structure` and `errorreopen.findings` report a loop that is clean commit by commit; the comparison with the second parent finds the two ledgers equal. Probe in a scratch clone, on E-212 itself, one commit per ledger write, each branch merged with `git merge --no-ff`. A, the first parent holds the entry unclassified and the branch runs propose, confirm, reopen, propose, confirm: `prd error check docs/prd/prd-toolkit m0..a-loop` printed nothing, exit 0; `prd error check docs/prd/prd-toolkit a-loop..a-main`, a range that holds the merge commit alone, printed `errors.md: E-212: Reopened: added without its Confirmed:`, exit 1, which is what AC-349.5 and AC-252.3 ("one Reopened: line more or several that AC-252.1 does not account for") expect and what the report calls false; `m0..a-main` printed the same line, exit 1. B, the first parent holds the entry confirmed as environment and the branch runs reopen, propose code bug, confirm: `b0..b-loop` printed nothing, exit 0; `b-loop..b-main` printed `errors.md: E-212: Classification: changed after Confirmed:`, exit 1, as AC-349.4 expects of one write. C, the first parent holds the entry confirmed and the branch reopens and confirms it twice: `b0..c-loop` printed nothing, exit 0; `c-loop..c-main` printed `errors.md: E-212: Confirmed: changed` and `errors.md: E-212: Reopened: added without its Confirmed:`, exit 1. D, as A with a commit on the first parent between the branch point and the merge: `d1..d-main` printed `errors.md: E-212: Reopened: added without its Confirmed:`, exit 1. T-349.5 expects the same comparison from the other side: a `Detected:` change made on the first parent before the range starts is reported at the merge, against the second parent.
 Resolution: T-349.10 [integration], PRD CH-011, fixed in 704b025d639821e127e3bfe6cfe9b4a20537cb5c
 Recurrence of: -
+
+### E-213 prd error check judges a deploy run against the range head's runbook, so a run that finished an environment reports `did not finish` after a later change renumbers that environment's steps
+Detected: 2026-12-21, GitHub issue #202 (adopting repository)
+Classification: unclassified
+Touches: FR-351, FR-347
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/202
+Evidence: GitHub issue #202, from an adopting repository (Incise), vendored 0.8.47 and again 0.8.50:
+  prd error check reports errors.md: E-nnn: run <run id> did not finish <env> for an environment entry
+  resolved by a deploy run that did finish that environment, once a later PRD change adds a step to it.
+  The release runbook ended the app-store environment at step 10. Two environment entries were resolved
+  with prd error resolve ... --run <id> by a run that logged pass for step 10 and ended prd-deploy: done step=10,
+  and prd error check was clean. A patch change then inserted a new step 2, so app-store now ends at step 11.
+  Every check range whose head is past that change reports both resolutions as run <id> did not finish app-store;
+  the same range ending just before the change exits 0.
+  Reproduction: a runbook whose environment prod ends at step N; run R logs pass for step N and ends done step=N;
+  an environment entry resolved with --run R, committed, check exits 0; a later approved change inserts a step
+  before prod's steps, so prod ends at N+1; check over the same range exits 1: run R did not finish prod.
+  Reported cause: the resolution is judged against the PRD at the range's head, whose runbook gives each
+  environment's last step; the run's log was written under the older runbook.
+  Follow-ups on the thread: the Detected step of a failed run can map to a different environment under a
+  renumbered runbook (Incise E-091: deploy run 20261221T184452Z-all, step 8, where step 8 moved from the
+  app-store approval to a testflight step), and a by-hand deploy record should resolve no environment entry.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
