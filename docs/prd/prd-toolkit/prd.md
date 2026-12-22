@@ -639,14 +639,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 | FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
-| FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
-| FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | built | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | built | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
-| FR-515 | Land a change: merge the trunk and write its version | approved | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
-| FR-517 | Move a format-1 PRD to format 2 | approved | features/change.md |  |
+| FR-515 | Land a change: merge the trunk and write its version | built | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | built | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | built | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-520 | The gates command's own arguments | live | features/gates.md | 43.1.0 |
