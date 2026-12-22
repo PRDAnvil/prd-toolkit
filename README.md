@@ -32,7 +32,7 @@ This branch only ever moves forward, one claim commit at a time. Doing any of th
 breaks numbering for everyone working on the repository:
 
 - **Don't merge it** into another branch, or another branch into it. It shares no history
-  with the trunk, the branch a PRD's changes merge into, and never will.
+  with `main` and never will.
 - **Don't rebase, reset or force-push it.** A claim that disappears from the ledger can be
   handed out again, and two changes end up with one ID.
 - **Don't delete it.** The next claim would start a new ledger from the numbers on the branches
@@ -78,7 +78,7 @@ problem this branch exists to prevent. Each refusal says what to fix:
 | `…; if the host requires a known committer, set PRD_IDS_IDENTITY=repository` | The host accepts only a known committer. Set `PRD_IDS_IDENTITY=repository`, and claims are then committed under your repository's git identity. |
 | `5 claims in a row lost the race to another claim; retry` | Many claims arrived at once. Run the command again. |
 | `the local prd-ids … and <remote>/prd-ids … are unrelated ledgers; join them by hand` | The repository was copied rather than cloned, and both copies claimed IDs. Ask the PRD's owner to combine the two ledgers before anyone claims again. |
-| `no remote to claim on: …` | Set `branch.<trunk>.remote`, `<trunk>` being the branch the PRD's `prd.md` names as `trunk:` (`branch.main.remote` for a PRD that names no trunk), or add a remote named `origin`. |
+| `no remote to claim on: …` | Set `branch.main.remote`, or add a remote named `origin`. |
 
 ## CI
 
