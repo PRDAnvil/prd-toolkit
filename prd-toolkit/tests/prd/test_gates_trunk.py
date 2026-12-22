@@ -5,7 +5,7 @@ features/gates.md (AC-547.1), contracts/cli.yaml (`prd_gates.listing`) and testi
 """
 from __future__ import annotations
 
-from gates_support import DRY, given, replace_line, step_git
+from gates_support import DRY, case, given, replace_line, step_git  # noqa: F401  (case is the pytest fixture)
 
 
 def _trunk_dev(c) -> None:
