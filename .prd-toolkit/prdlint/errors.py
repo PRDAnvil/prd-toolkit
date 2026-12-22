@@ -1,4 +1,6 @@
 """errors.md writes: each command replaces or inserts lines inside one entry and nothing else in the file moves."""
+import dataclasses
+import hashlib
 import re
 import subprocess
 import tempfile
@@ -10,7 +12,7 @@ from .buildcheck import _resolve, _show
 from .cardcontext import ENTRY_URL, well_formed
 from .deploy import LEDGER_PLACEHOLDER, Refused
 from .markdown import tables
-from .model import CLASSES, ErrorEntry, Prd, _errors_ledger, load
+from .model import CLASSES, ErrorEntry, Prd, _errors_ledger, _operations, load, repo_root as _repo_root
 
 MAX_EVIDENCE = 20
 ORDER = ("Detected", "Classification", "Reopened", "Confirmed", "Touches", "Evidence", "Explanation", "Diagnosis", "Resolution",
@@ -286,7 +288,27 @@ def resolve(prd: Prd, eid: str, *, t: str | None, level: str | None, version: st
         raise Refused([f"{eid} is already resolved"])
     if e.state != "confirmed":
         raise Refused([f"{eid} is not confirmed"])
+    if run is not None and _by_hand(prd, run):  # AC-347.6 (E-213)
+        raise Refused([f"run {run} {BY_HAND}"])
     _write(prd, _set(text, eid, "Resolution", value))
+
+
+BY_HAND = "is a by-hand record, which resolves no entry"
+
+
+def _header(recs: list) -> dict:
+    """A deploy run log's header record; empty when the log holds none."""
+    return next((r for r in recs if isinstance(r, dict) and r.get("kind") == "header"), {})
+
+
+def _by_hand(prd: Prd, run_id: str) -> bool:
+    """AC-347.6: the run's deploy log, in the folder AC-081.3 gives, is a by-hand record (its header has `by` `hand`). A
+    run with no log, or a log whose header cannot be read, is not one."""
+    try:
+        recs = deploy.read_log(_repo_root(prd.root), run_id)
+    except (OSError, ValueError, RuntimeError):  # RuntimeError: no git, so no log folder
+        return False
+    return _header(recs).get("by") == "hand"
 
 
 def resolve_usage(*, t: str | None, version: str, commit: str | None, run: str | None, fmt2: bool = False) -> None:
@@ -389,7 +411,7 @@ def _structure(prev: dict[str, ErrorEntry], cur: dict[str, ErrorEntry]) -> list[
 
 def _resolution(prd: Prd, repo_root: Path, head: str, e: ErrorEntry, cited: dict, tagged: dict, versions: set[str],
                 prefix: str) -> list[str]:
-    """Findings on a resolution added in the range, judged against the PRD at head."""
+    """Findings on a resolution added in the range, judged against the PRD at head; a run, against the runbook it ran."""
     from . import errorreplay  # FR-081: the red run is the error-replay area's
 
     text = e.resolution
@@ -427,7 +449,7 @@ def _resolution(prd: Prd, repo_root: Path, head: str, e: ErrorEntry, cited: dict
         if not ok:
             out.append(f"commit {commit} is not an ancestor of HEAD")
     else:
-        out += _run_finished(prd, repo_root, e, env.group(3))
+        out += _run_finished(prd, repo_root, head, prefix, e, env.group(3))
     return out
 
 
@@ -456,23 +478,103 @@ def _failed_env(prd: Prd, recs: list[dict], step: int | None) -> str | None:
     return next((s.env for s in prd.operations.steps if s.number == step), None)
 
 
-def _run_finished(prd: Prd, repo_root: Path, e: ErrorEntry, run_id: str) -> list[str]:
+_RUNBOOK = ("operations.md", "testing.md")
+_BATCH = 64  # commits whose runbook one `git cat-file --batch` reads
+
+
+def runbook_digest(files: dict[str, bytes]) -> str:
+    """AC-351.5 (the digest AC-401.3 describes): the lowercase SHA-256 hex digest of, for operations.md and then
+    testing.md, the bare name, a NUL, the length in decimal ASCII digits, a NUL and the bytes, a missing file empty."""
+    h = hashlib.sha256()
+    for name in _RUNBOOK:
+        data = files.get(name, b"")
+        h.update(name.encode() + b"\0" + str(len(data)).encode() + b"\0" + data)
+    return h.hexdigest()
+
+
+def _runbook_files(repo_root: Path, revs: list[str], prefix: str) -> dict[str, dict[str, bytes]]:
+    """Each commit's operations.md and testing.md of the PRD folder, a file missing from its tree read as empty."""
+    want = [(rev, name, f"{rev}:{name if prefix == '.' else f'{prefix}/{name}'}") for rev in revs for name in _RUNBOOK]
+    got: dict[str, dict[str, bytes]] = {rev: {} for rev in revs}
+    if not want:
+        return got
+    proc = subprocess.run(["git", "cat-file", "--batch=%(objectsize)"], input="".join(w + "\n" for _, _, w in want).encode(),
+                          cwd=repo_root, capture_output=True, timeout=60)
+    if proc.returncode != 0:
+        raise RuntimeError(f"git cat-file --batch failed: {(proc.stderr.decode('utf-8', 'replace').strip().splitlines() or ['no output'])[0]}")
+    out, at = proc.stdout, 0
+    for rev, name, _ in want:
+        nl = out.index(b"\n", at)
+        line, at = out[at:nl], nl + 1
+        if line.isdigit():  # else `<object> missing`: the file is not in that tree
+            size = int(line)
+            got[rev][name] = out[at:at + size]
+            at += size + 1
+    return got
+
+
+def _commit(repo_root: Path, rev: str) -> str | None:
+    """The commit `rev` names in the repository, or None."""
+    p = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "--end-of-options", f"{rev}^{{commit}}"], cwd=repo_root,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    return p.stdout.strip() if p.returncode == 0 and rev else None
+
+
+def _ran(prd: Prd, repo_root: Path, head: str, prefix: str, recs: list) -> Prd | None:
+    """AC-351.5: the PRD at head with the runbook the run ran in place of its own, or None when the run's header names a
+    runbook that no commit in the history of head holds. That runbook is the one in the tree of the commit the header
+    names as `head`, when that commit is in the repository and the header has no `runbook` or the files give its digest;
+    else the first commit `git log` lists for the two files from head whose files give the digest. A header with
+    neither `head` nor `runbook` takes head's runbook."""
+    header = _header(recs)
+    named, digest = header.get("head"), header.get("runbook")
+    if named is None and digest is None:
+        return prd
+    found = None
+    sha = _commit(repo_root, named) if isinstance(named, str) else None
+    if sha:
+        files = _runbook_files(repo_root, [sha], prefix)[sha]
+        if digest is None or runbook_digest(files) == digest:
+            found = files
+    if found is None and digest is not None:
+        paths = [name if prefix == "." else f"{prefix}/{name}" for name in _RUNBOOK]
+        revs = deploy._git(repo_root, "log", "--format=%H", head, "--", *paths).split()
+        for i in range(0, len(revs), _BATCH):
+            files_at = _runbook_files(repo_root, revs[i:i + _BATCH], prefix)
+            found = next((files_at[r] for r in revs[i:i + _BATCH] if runbook_digest(files_at[r]) == digest), None)
+            if found is not None:
+                break
+    if found is None:
+        return None
+    text = found["operations.md"].decode("utf-8", "replace") if "operations.md" in found else ""
+    return dataclasses.replace(prd, operations=_operations(text.replace("\r\n", "\n").replace("\r", "\n")))
+
+
+def _no_runbook(run_id: str) -> str:
+    return f"no commit in the history of HEAD holds the runbook run {run_id} ran"
+
+
+def _run_finished(prd: Prd, repo_root: Path, head: str, prefix: str, e: ErrorEntry, run_id: str) -> list[str]:
     """A `run R` resolution: R has a log, and it shows the environment of the entry's failed run finished (or, when
-    `Detected:` names no run, every environment R's own plan covered)."""
+    `Detected:` names no run, every environment R's own plan covered), each run read against the runbook it ran
+    (AC-351.5); a by-hand record resolves nothing (AC-351.6)."""
     logs = deploy.log_dir(repo_root)
     try:
         recs = deploy.read_log(repo_root, run_id)
     except (OSError, ValueError):
         return [f"run {run_id} has no log in {logs}"]
-    finished = deploy.finished_envs(recs, prd)
+    if _header(recs).get("by") == "hand":  # AC-351.6: and no runbook read for it
+        return [f"run {run_id} {BY_HAND}"]
     step = _STEP.search(e.detected)
     failed = next((m.group(0) for m in _TOKEN.finditer(e.detected) if _RUN_NAME.fullmatch(m.group(0).rstrip("."))), None)
     if failed is None:
-        header = next((r for r in recs if r.get("kind") == "header"), {})
+        ran = _ran(prd, repo_root, head, prefix, recs)
+        if ran is None:
+            return [_no_runbook(run_id)]
         try:
-            plan = deploy.plan_steps(prd, header.get("until"))
+            plan = deploy.plan_steps(ran, _header(recs).get("until"))
         except ValueError:
-            plan = list(prd.operations.steps)
+            plan = list(ran.operations.steps)
         envs = list(dict.fromkeys(s.env for s in plan if s.env))
     else:
         failed = failed.rstrip(".")
@@ -480,8 +582,17 @@ def _run_finished(prd: Prd, repo_root: Path, e: ErrorEntry, run_id: str) -> list
             frecs = deploy.read_log(repo_root, failed)
         except (OSError, ValueError):
             return [f"the failed run {failed} named in Detected: has no log in {logs}"]
-        env = _failed_env(prd, frecs, int(step.group(1)) if step else None)
-        envs = [env] if env else []
+        failed_ran = _ran(prd, repo_root, head, prefix, frecs)
+        ran = _ran(prd, repo_root, head, prefix, recs)
+        if failed_ran is None:  # the failed run's environment is unknown, so its line is not printed
+            return list(dict.fromkeys([_no_runbook(failed)] + ([_no_runbook(run_id)] if ran is None else [])))
+        env = _failed_env(failed_ran, frecs, int(step.group(1)) if step else None)
+        if env is None:
+            return []
+        if ran is None:
+            return [_no_runbook(run_id)]
+        envs = [env]
+    finished = deploy.finished_envs(recs, ran)
     return [f"run {run_id} did not finish {env}" for env in envs if env not in finished]
 
 
