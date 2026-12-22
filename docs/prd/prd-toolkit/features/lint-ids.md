@@ -146,7 +146,7 @@ Tests: T-131.1 [integration], T-131.2 [integration], T-131.3 [integration], T-13
 Traces: UJ-01; cli:prd_lint
 
 ### FR-513 Warn of an ID the ID ledger never claimed
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/rules/ids.py:108 @de74eaef
 Flow: 1. on a format-2 PRD, find the ID ledger ref this clone already holds → 2. read its `<PRD folder name>.ids`
       → 3. report each defined ID above its sequence's seed line that no line names
