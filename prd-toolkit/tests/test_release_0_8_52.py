@@ -1,0 +1,47 @@
+"""Pins for the 0.8.52 release, the tester guard lets prd-tester run one test by name on a level whose One test
+argument is name (FR-335; E-183): the version and the changelog entry."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+REPO = ROOT.parent
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+def flat(s: str) -> str:
+    return " ".join(s.split())
+
+
+def entry(version: str, before: str) -> str:
+    c = CHANGELOG
+    return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
+
+
+def test_versions():
+    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+    assert plugin["version"] == "0.8.52"
+    d = plugin["description"]
+    market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
+    assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
+        ("0.8.52", d)]
+    assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == "0.8.52"
+    assert "Version 0.8.52." in flat(README[:README.index("\n## ")])
+
+
+def test_the_plugin_holds_what_it_held():
+    skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
+    commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
+    assert len(skills) == 12 and len(commands) == 13
+
+
+def test_changelog_entry():
+    e = entry("0.8.52", "0.8.51")
+    for needle in ("(FR-335; E-183)", "One test argument", "`name`", "is not under a test root`",
+                   "`prd error replay`", "holds no `/` and no `::`", "a regular file in a test root",
+                   "symbolic links resolved", "refused as before", "46.0.0", "49", "**Upgrade:**",
+                   "the plugin's own hook", "from the 0.8.52 plugin", "commit `.prd-toolkit/`",
+                   "only its `VERSION` changes", "A PRD needs no change."):
+        assert needle in e, needle
+    assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
+    assert "AIT-" not in e and "Acuantia" not in e and "Looker" not in e and "Incise" not in e
