@@ -1172,6 +1172,33 @@ T-513.4:
     effects: ["`git for-each-ref --format=%(refname) refs/remotes` in <tmp> prints exactly the one line `refs/remotes/origin/prd-ids`, and that ref still points at the ledger commit the setup made"]
     errors: []
     leaks: none
+T-513.5:
+  ac: AC-513.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup:
+      - I0
+      - "insert after line 2 of prd.md (prd: orders) the line trunk: dev"
+      - "in <tmp>: git remote add origin <tmp>/missing.git, a folder that does not exist"
+      - "in <tmp>: git remote add upstream <tmp>/missing-up.git, a folder that does not exist"
+      - "in <tmp>: git config branch.dev.remote upstream"
+      - "git update-ref refs/remotes/origin/prd-ids <a ledger commit of `orders.ids` holding the lines FULL>"
+      - "git update-ref refs/remotes/upstream/prd-ids <a ledger commit of `orders.ids` holding the lines NOEA>"
+    cwd: <tmp>
+    command: LINT
+    note: "the PRD names the trunk dev and branch.dev.remote names upstream, so the ref read is refs/remotes/upstream/prd-ids, whose file has no seed line for E or A, and not origin's, whose file names every ID; branch.main.remote is not set; the trunk line is prd.md line 3, so the §12 row A-01 is line 114"
+  expect:
+    output:
+      exit: 0
+      stdout_lines_any_order_exact: ["WARN(E-001, errors.md:3)", "WARN(A-01, prd.md:114)"]
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
 T-519.1:
   ac: AC-519.1
   level: integration

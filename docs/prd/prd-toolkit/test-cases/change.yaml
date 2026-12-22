@@ -83,7 +83,8 @@
 #   branch F2 or FN names `main`. Each step edits prd.md by its text, never by a line
 #   number, and an edit of a line ("`X` becomes `Y`") changes the one whole line equal to `X`, never a part of a longer
 #   line. §14's body rows are the lines of its table after its separator line, up to the first line that does not
-#   start with `|`. "Switch to <b>" is `git switch -q <b>` in <tmp>.
+#   start with `|`. "Switch to <b>" is `git switch -q <b>` in <tmp>. "On <b>:" at the start of a step states the
+#   branch HEAD is on when the step runs; it switches no branch.
 #   F2  after GF: in prd.md, `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`,
 #       `|---|---|---|---|` becomes `|---|---|---|---|---|`, and the row that starts `| 1.0.0 | 2026-11-01 |` gains the
 #       cell `-` second (`| 1.0.0 | - | 2026-11-01 | Initial release; …`); then GC; then in <tmp>: git branch -f main HEAD.
@@ -106,6 +107,15 @@
 #       switch to feat/ids; features/reports.md line 1 becomes `# Reports of the branch`; GC
 #   FH  GH; then run `python BLOCK docs/prd/orders`; then GC, so <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and
 #       <tmp>/docs/prd/orders/README.md hold the managed block
+#   The trunk steps (FR-510, FR-511, FR-515 to FR-517). A case that uses FT names no line of prd.md by its number:
+#   FT's line moves every later line down one, so it names a §14 row by the step that wrote it.
+#   Once FT has run, each prd.md line number a later step states is one more than the step says: FB's row is
+#   line 96, the §14 header line 93 and the 1.0.0 row line 95.
+#   FT(<b>)  after GF: in prd.md, the line `format: 2` becomes the two lines `format: 2` and `trunk: <b>`; then GC
+#   FD(<b>)  in <tmp>: git branch -f <b> HEAD, so the local branch <b> points at HEAD's commit
+#   LT  create <tmp2>/up.git; in <tmp>: git remote add upstream <tmp2>/up.git, git config branch.dev.remote upstream;
+#       then make a ledger commit of `orders.ids` holding <L>, message `upstream seed`, and push it with
+#       `git push -q <tmp2>/up.git <sha>:refs/heads/prd-ids`, so that no ref of <tmp> moves; its SHA is <LT>
 
 T-255.1:
   ac: AC-255.1
@@ -2057,6 +2067,28 @@ T-510.9:
     errors: []
     leaks: none
 
+T-510.10:
+  ac: AC-510.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "FT(dev)", LO, LR, LT]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "the PRD names the trunk dev, and branch.dev.remote names upstream; branch.main.remote is not set, and origin holds a ledger too"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "FR-008\n"}
+    effects:
+      - "the lines of prd-ids:orders.ids in <tmp2>/up.git are exactly `FR-007 2026-12-01 seed` and `FR-008 <today> claim`, and the parent of its prd-ids is <LT>"
+      - "`git rev-parse prd-ids` in <tmp2>/origin.git prints <LR>"
+      - "`git rev-parse refs/remotes/upstream/prd-ids` in <tmp> prints what `git rev-parse prd-ids` prints in <tmp2>/up.git"
+    errors: []
+    leaks: none
+
 T-511.1:
   ac: AC-511.1
   level: integration
@@ -2175,6 +2207,25 @@ T-511.6:
     output:
       run_1: {exit: 1, stdout: "", stderr: "refused: the remote origin refused the claim: pre-receive hook declined\n"}
     effects: ["`git rev-parse prd-ids` in <tmp2>/origin.git prints <LR>"]
+    errors: []
+    leaks: none
+
+T-511.7:
+  ac: AC-511.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "FT(dev)", LL, "in <tmp>: git remote add backup <tmp2>/backup.git", "in <tmp>: git config branch.main.remote backup"]
+    ledger: ["FR-007 2026-12-01 seed"]
+    command: python CHANGE ids claim docs/prd/orders FR
+    note: "the PRD names the trunk dev; branch.main.remote names backup, but branch.dev.remote names no remote and no remote is named origin; <tmp2>/backup.git does not exist and is never reached"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: no remote to claim on: set branch.dev.remote or add the remote origin\n"}
+    effects: ["`git rev-parse prd-ids` in <tmp> prints <LL>"]
     errors: []
     leaks: none
 
@@ -2818,6 +2869,95 @@ T-515.15:
     errors: []
     leaks: none
 
+T-515.16:
+  ac: AC-515.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - "FT(dev)"
+      - "FD(dev)"
+      - FB
+      - LO
+      - "in <tmp>: git push -q <tmp2>/origin.git main dev"
+    runs:
+      - python CHANGE land docs/prd/orders
+      - setup_before:
+          - "in <tmp>: git push -q <tmp2>/origin.git HEAD:refs/heads/dev"
+          - "in <tmp>: git switch -q -c feat/two dev"
+          - "append to prd.md the row `| (minor) | CH-002 | 2026-11-21 | Report the weekly total; pending | - |`"
+          - GC
+        command: python CHANGE land docs/prd/orders
+    note: "a repository that integrates on dev and releases on main: origin's main is the commit F2 made, version 1.0.0, and stays there; origin's dev is one commit ahead (FT's) when feat/ids lands, and holds feat/ids' landing when feat/two, cut from the local dev before that landing, lands. Each push names the bare repository by its path, so no remote-tracking ref of <tmp> moves. Both rows are minor: numbered from main, both would be 1.1.0"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
+      run_2: {exit: 0, stderr: "", stdout: "landed CH-002 as 1.2.0\n"}
+    effects:
+      - "prd.md holds the line `version: 1.2.0`; its §14 body rows are exactly, in order, `| 1.0.0 | - | 2026-11-01 | Initial release; no dry run (fixture) | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |`, <FB> with its first cell `1.1.0` in place of `(minor)`, and `| 1.2.0 | CH-002 | 2026-11-21 | Report the weekly total; pending | - |`; and prd.md holds no line starting `<<<<<<<`, `=======` or `>>>>>>>`"
+      - "HEAD has two parents, the second the commit run_1 made, which `git rev-parse refs/remotes/origin/dev` in <tmp> prints; and `git log -1 --format=%s` prints `docs(prd): land CH-002 as 1.2.0`"
+      - "`git show-ref --verify --quiet refs/remotes/origin/main` in <tmp> exits 1, and `git rev-parse main` in <tmp2>/origin.git prints the commit F2 made"
+      - "`git status --porcelain` in <tmp> prints nothing"
+    errors: []
+    leaks: none
+
+T-515.17:
+  ac: AC-515.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, "FT(dev)", FB]
+    runs:
+      - python CHANGE land docs/prd/orders
+      - setup_before: [LO, "in <tmp>: git push -q <tmp2>/origin.git main"]
+        command: python CHANGE land docs/prd/orders
+    note: "the PRD names the trunk dev, and no branch dev exists: first with no remote, where the local branch main exists; then on origin, which holds main alone"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: the trunk dev is not a local branch; create it or name another trunk\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: the trunk dev is not a branch of origin; push it or name another trunk\n"}
+    effects:
+      - "each run changes no file, and HEAD is the commit FB made"
+      - "`git rev-parse -q --verify MERGE_HEAD` in <tmp> exits 1"
+    errors: []
+    leaks: none
+
+T-515.18:
+  ac: AC-515.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - "FT(dev)"
+      - "FD(dev)"
+      - "append to prd.md the row `| 1.0.1 | - | 2026-11-30 | a row written by hand; no dry run (wording only) | - |`"
+      - GC
+    command: python CHANGE land docs/prd/orders
+    note: "no remote, so the trunk is the local branch dev; feat/ids holds a row dev does not, with no change number"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: §14 row 2 is not dev's and names no change number\n"}
+    effects: ["no file changes", "HEAD is the commit the last GC made"]
+    errors: []
+    leaks: none
+
 T-516.1:
   ac: AC-516.1
   level: integration
@@ -3013,6 +3153,24 @@ T-516.9:
     errors: []
     leaks: none
 
+T-516.10:
+  ac: AC-516.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, "FT(dev)", FB, "in <tmp>: git remote add backup <tmp2>/backup.git", "in <tmp>: git config branch.main.remote backup"]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "feat/ids' prd.md names the trunk dev, and main's names none; branch.main.remote names backup, but branch.dev.remote names no remote and no remote is named origin; <tmp2>/backup.git does not exist and is never reached"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: no remote to check against: set branch.dev.remote or add the remote origin\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
 T-517.1:
   ac: AC-517.1
   level: integration
@@ -3141,6 +3299,91 @@ T-517.5:
     effects:
       - "no file changes: prd.md is byte for byte as G0 committed it"
       - "no line of prd-ids:orders.ids in <tmp2>/origin.git starts `CH-`"
+    errors: []
+    leaks: none
+
+T-517.6:
+  ac: AC-517.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - "in <tmp>: git branch -M shared"
+      - "in <tmp>: git switch -q -c topic"
+      - "append the line `x` to features/import.md"
+      - GC
+      - "in <tmp>: git switch -q shared"
+      - "in <tmp>: git switch -q -c feat/move"
+    runs:
+      - python CHANGE migrate docs/prd/orders --trunk shared
+      - setup_before: [GC]
+        command: python CHANGE land docs/prd/orders
+    note: "a repository with no main: the branch G0 committed on is renamed shared, topic changes the PRD folder, and feat/move is cut from shared; no remote, so the trunk is the local branch shared and the claim is made on the local prd-ids; <release> is the `version` of <repo>/prd-toolkit/.claude-plugin/plugin.json"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: "migrate: topic changes docs/prd/orders; land it before the first format-2 change\n"
+        stdout: "CH-001\n| (patch) | CH-001 | <today> | format: 2 (prd-toolkit <release>); pending | - |\n"
+      run_2: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.0.1\n"}
+    effects:
+      - "prd.md lines 3, 4 and 5 are `version: 1.0.1`, `format: 2` and `trunk: shared`"
+      - "prd.md's last two lines are `| 1.0.0 | - | 2026-11-01 | Initial release; no dry run (fixture) | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007 |` and `| 1.0.1 | CH-001 | <today> | format: 2 (prd-toolkit <release>); pending | - |`"
+      - "`git log -1 --format=%s` in <tmp> prints `docs(prd): land CH-001 as 1.0.1`, and HEAD's only parent is the commit the GC before run_2 made"
+      - "`git show-ref --verify --quiet refs/heads/main` in <tmp> exits 1, and the local branch shared still points at the commit G0 made"
+    errors: []
+    leaks: none
+
+T-517.7:
+  ac: AC-517.6
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF]
+    runs:
+      - python CHANGE migrate docs/prd/orders --trunk 'a b'
+      - python CHANGE migrate docs/prd/orders --trunk prd-ids
+    note: "a name git refuses, then the ID ledger's branch; the PRD is already format 2, and the usage error comes before that refusal"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "migrate: --trunk a b is not a branch a PRD can name as its trunk\n"}
+      run_2: {exit: 2, stdout: "", stderr: "migrate: --trunk prd-ids is not a branch a PRD can name as its trunk\n"}
+    effects: ["each run changes no file", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-517.8:
+  ac: AC-517.7
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, FN]
+    runs:
+      - python CHANGE migrate docs/prd/orders --trunk nope
+      - setup_before: [LO, LC]
+        command: python CHANGE migrate docs/prd/orders --trunk nope
+      - setup_before: ["in prd.md, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `trunk: gone`", GC]
+        command: python CHANGE migrate docs/prd/orders
+    note: "a trunk --trunk names that is no local branch, with no remote; then, with origin holding main alone, one that is no branch of origin; then a trunk the format-1 PRD's own frontmatter names, with no --trunk"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "", stderr: "refused: the trunk nope is not a local branch; create it or name another trunk\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: the trunk nope is not a branch of origin; push it or name another trunk\n"}
+      run_3: {exit: 1, stdout: "", stderr: "refused: the trunk gone is not a branch of origin; push it or name another trunk\n"}
+    effects: ["each run changes no file", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
     errors: []
     leaks: none
 

@@ -146,7 +146,7 @@ Tests: T-131.1 [integration], T-131.2 [integration], T-131.3 [integration], T-13
 Traces: UJ-01; cli:prd_lint
 
 ### FR-513 Warn of an ID the ID ledger never claimed
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/ids.py:108 @de74eaef
 Flow: 1. on a format-2 PRD, find the ID ledger ref this clone already holds → 2. read its `<PRD folder name>.ids`
       → 3. report each defined ID above its sequence's seed line that no line names
@@ -166,8 +166,9 @@ Acceptance (EARS):
 Errors: -
 Edge cases: a clone that has not fetched since another machine claimed an ID warns of it until the next fetch, so
 the rule warns and never fails a gate → AC-513.1; CI's checkout often holds no ledger ref, so the rule says nothing
-there → AC-513.2; the sequences are AC-509.2's → AC-513.1
-Tests: T-513.1 [integration], T-513.2 [integration], T-513.3 [integration], T-513.4 [integration]  (test-cases/lint-ids.yaml)
+there → AC-513.2; the sequences are AC-509.2's → AC-513.1; the remote AC-510.1 picks follows the PRD's trunk, so a PRD that names
+`trunk: dev` is read against the ledger ref of the remote `branch.dev.remote` names → AC-513.1
+Tests: T-513.1 [integration], T-513.2 [integration], T-513.3 [integration], T-513.4 [integration], T-513.5 [integration]  (test-cases/lint-ids.yaml)
 Traces: UJ-01; cli:prd_lint; FR-122; FR-509; FR-510; FR-512
 
 ### FR-519 A change number marks a removed AC on a format-2 PRD

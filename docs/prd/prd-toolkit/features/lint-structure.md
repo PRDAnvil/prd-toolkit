@@ -189,3 +189,17 @@ Errors: -
 Edge cases: YAML, SQL and JSON files are not read by this rule; the Term cell is printed as written, backticks included; a hidden file is not part of the PRD (E-011) → AC-032.4
 Tests: T-032.1 [integration], T-032.2 [integration], T-032.3 [integration], T-032.4 [integration], T-032.5 [integration]  (test-cases/lint-structure.yaml)
 Traces: UJ-01; cli:prd_lint; prd.md section 3
+
+### FR-565 Check the trunk a PRD names
+Status: approved
+Flow: 1. read the frontmatter's `trunk` value, when it has one → 2. report a value git refuses as a branch name, and `prd-ids`
+      → 3. on a format-2 PRD, read the frontmatter of each `prd.md` in a folder beside the PRD folder and report each format-2 one whose trunk differs
+Acceptance (EARS):
+- AC-565.1 When the frontmatter has a `trunk` key and `git check-ref-format --branch <value>` exits with a status other than 0 for its value, the lint command shall report `frontmatter` at the `trunk:` line with `'trunk: <value>' must be a git branch name`.
+- AC-565.2 When the frontmatter's `trunk` value is `prd-ids`, the lint command shall report `frontmatter` at the `trunk:` line with `'trunk: prd-ids' names the ID ledger's branch, which no change merges into`.
+- AC-565.3 When, on a format-2 PRD, another folder of the PRD folder's parent holds a `prd.md` whose frontmatter `format` is `2` and whose trunk differs from this PRD's, a PRD's trunk being its frontmatter's `trunk` value, or `main` where its frontmatter has no `trunk` key, the lint command shall report `frontmatter`, at the `trunk:` line or, where the frontmatter has no `trunk` key, at line 1, with `trunk '<this PRD's trunk>' differs from <that folder's name>'s '<its trunk>'; the PRDs of one repository share one trunk`, one finding per such folder, in the order of the folders' names.
+- AC-565.4 The lint command shall report no `trunk` finding for a frontmatter with no `trunk` key beside which no folder of AC-565.3 names another trunk; none of AC-565.3 on a format-1 PRD, nor for a folder that holds no `prd.md` or whose `prd.md` is not format 2; and it shall run no git command that reaches a remote, so that it reports nothing about whether the trunk exists.
+Errors: -
+Edge cases: the trunk is the branch a PRD's changes merge into (prd.md section 3), and a frontmatter with no `trunk` key names `main`, so a PRD written before the key existed lints as it did → AC-565.4; `a b`, `main..x` and an empty value are each refused by git, and `release/1.x` is accepted, as for an environment's Branch (AC-017.1) → AC-565.1; where git cannot be run, the name is not checked → AC-565.1; `prd-ids` is a branch name git accepts, so it is AC-565.2's finding alone → AC-565.2; the PRDs of one repository are the folders that share the PRD folder's parent, read from disk with no git command, and a format-1 PRD lands nothing, so it is never compared → AC-565.3, AC-565.4; a PRD with no `trunk` key is reported at line 1 against a PRD that names another trunk → AC-565.3; lint never fetches, and a clone's refs cannot tell a branch the remote lacks from one it has not fetched, so a trunk that does not exist is refused where the remote is reached, by `prd change land` (AC-515.7) and `prd change migrate` (AC-517.7) → AC-565.4
+Tests: T-565.1 [integration], T-565.2 [integration], T-565.3 [integration], T-565.4 [integration], T-565.5 [integration], T-565.6 [integration]  (test-cases/lint-structure.yaml)
+Traces: UJ-01; cli:prd_lint; FR-020; FR-515; FR-517

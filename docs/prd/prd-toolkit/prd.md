@@ -4,7 +4,7 @@ format: 2
 version: 45.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -73,6 +73,7 @@ Out of scope: the target projects' own code.
 | vendored copy | the scripts copied into a target repository's `.prd-toolkit/` by `prd_hooks.py install` | none |
 | format-2 PRD | a PRD folder whose `prd.md` frontmatter holds `format: 2`; a folder with no `format` key or `format: 1` is a format-1 PRD | none |
 | ID ledger | the file `<PRD folder name>.ids` on the git branch `prd-ids`: one line per ID claimed for a format-2 PRD, which every new ID of that PRD comes from | ID counter |
+| trunk | the branch a PRD's changes merge into: the `trunk` value of its `prd.md` frontmatter, or `main` where the frontmatter has no `trunk` key | none |
 
 ## 4. Architecture
 
@@ -453,7 +454,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -638,14 +639,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 | FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
-| FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
-| FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
-| FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
+| FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
-| FR-515 | Land a change: merge main and write its version | verified | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
-| FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
+| FR-515 | Land a change: merge the trunk and write its version | approved | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | approved | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-520 | The gates command's own arguments | live | features/gates.md | 43.1.0 |
@@ -675,7 +676,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-544 | serve --gate and the standby | approved | features/gates.md |  |
 | FR-545 | When the inbox cannot start | live | features/gates.md | 43.1.0 |
 | FR-546 | The inbox's listing | live | features/gates.md | 43.1.0 |
-| FR-547 | What a card holds by kind | live | features/gates.md | 43.1.0 |
+| FR-547 | What a card holds by kind | approved | features/gates.md |  |
 | FR-548 | Answer a gate in the inbox | live | features/gates.md | 43.1.0 |
 | FR-549 | The inbox's request checks | live | features/gates.md | 43.1.0 |
 | FR-550 | The inbox's adoption routes | live | features/gates.md | 43.1.0 |
@@ -691,6 +692,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-560 | The confirm command's errors | live | features/gates.md | 43.1.0 |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
+| FR-565 | Check the trunk a PRD names | approved | features/lint-structure.md |  |
 
 ## 12. Assumptions index
 
@@ -834,3 +836,4 @@ None.
 | 43.2.0 | CH-010 | 2026-12-21 | land writes the landed version in each live (since CH-nnn) Status line and section 11 Since cell of its own changes, and prd-format.md names that form; the gates blocks CH-004 left unversioned now read 43.1.0 (E-209); dry run T-515.15, T-305.10, 0 open questions, 0 dismissed by quote | FR-305, FR-515, FR-516, FR-520, FR-521, FR-522, FR-523, FR-524, FR-525, FR-526, FR-527, FR-528, FR-529, FR-530, FR-531, FR-532, FR-533, FR-534, FR-535, FR-536, FR-537, FR-538, FR-540, FR-541, FR-542, FR-543, FR-545, FR-546, FR-547, FR-548, FR-549, FR-550, FR-551, FR-552, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, AC-305.10, AC-515.10, T-305.10, T-515.15 |
 | 44.0.0 | CH-011 | 2026-12-21 | prd error check no longer judges a merge commit against a parent for an entry the merge takes from another parent when that parent left the entry as their merge base holds it, so a branch that confirms, reopens and confirms an entry again is clean across its merge (E-212, GitHub issue 197); dry run T-349.5, T-349.10, T-349.11, T-349.12, T-349.13, 0 open questions, 0 dismissed by quote (an earlier dry run over the same T-ids: 4 gaps fixed) | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-349.5, T-349.5, T-349.10, T-349.11, T-349.12, T-349.13 |
 | 45.0.0 | CH-012 | 2026-12-21 | prd error check judges each deploy run against the runbook it ran, and a by-hand record resolves no entry (E-213); dry run T-347.8, T-351.10, T-351.11, T-351.12, T-351.13, T-351.14, 0 open questions, 0 dismissed by quote | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-347.6, AC-351.5, AC-351.6, T-347.8, T-351.10, T-351.11, T-351.12, T-351.13, T-351.14 |
+| (minor) | CH-014 | 2026-12-22 | a PRD names its trunk as trunk: in the prd.md frontmatter (main with none): the claim remote, land, check and migrate read it, migrate --trunk writes it, lint checks the name and that the format-2 PRDs of one repository share one trunk, and the approval card falls back to it; dry run T-510.10, T-511.7, T-515.16, T-515.17, T-515.18, T-516.10, T-517.6, T-517.7, T-517.8, T-547.3, T-513.5, T-305.11, T-565.1, T-565.2, T-565.3, T-565.4, T-565.5, T-565.6, 0 open questions, 1 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-054, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-354, FR-355, FR-356, FR-357, FR-401, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-509, FR-510, FR-511, FR-512, FR-513, FR-514, FR-515, FR-516, FR-517, FR-547, FR-561, FR-562, FR-565, AC-305.11, AC-510.1, AC-511.1, AC-515.1, AC-515.2, AC-515.3, AC-515.4, AC-515.6, AC-515.7, AC-516.7, AC-517.2, AC-517.5, AC-517.6, AC-517.7, AC-547.1, AC-565.1, AC-565.2, AC-565.3, AC-565.4, T-305.11, T-510.10, T-511.7, T-513.5, T-515.16, T-515.17, T-515.18, T-516.10, T-517.6, T-517.7, T-517.8, T-547.3, T-565.1, T-565.2, T-565.3, T-565.4, T-565.5, T-565.6 |

@@ -295,13 +295,14 @@ Tests: T-546.1 [integration], T-546.2 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_gates; inbox-cards FR-071
 
 ### FR-547 What a card holds by kind
-Status: live (since 43.1.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/gates.py:1005 @cb33d856
 Acceptance (EARS):
-- AC-547.1 The card of an approval gate shall hold the verdict's `restate`, `touches`, `bump`, `impact` and `dry_run`; `diff`, the output of `git diff --no-color --no-ext-diff <base> -- <PRD folder>` in its worktree, cut at 200 KiB with `diff_truncated` true when cut; and `version`, `{"from": <prd.md's version at the base>, "to": <its version now>}`, the base being the verdict's `base` when it is a commit, else the branch's upstream, else `main` when it is a commit, else HEAD.
+- AC-547.1 The card of an approval gate shall hold the verdict's `restate`, `touches`, `bump`, `impact` and `dry_run`; `diff`, the output of `git diff --no-color --no-ext-diff <base> -- <PRD folder>` in its worktree, cut at 200 KiB with `diff_truncated` true when cut; and `version`, `{"from": <prd.md's version at the base>, "to": <its version now>}`, the base being the verdict's `base` when it is a commit, else the branch's upstream, else the PRD's trunk (the `trunk` value of its `prd.md` frontmatter, or `main` where the frontmatter has no `trunk` key) when a commit has that name, else HEAD.
 - AC-547.2 The card of a deploy-step gate shall hold `run`, `step` (a number), `env`, `actor`, `do` and `check` of the runbook step; of an unreadable run log, `run` and `unreadable` true; of a sign-off gate, `tid`, `owner`, and the case's `input` and `expect` as JSON values; of an adoption gate, `area`.
 Errors: -
-Tests: T-547.1 [integration], T-547.2 [integration]  (test-cases/gates.yaml)
+Edge cases: a PRD that names no trunk falls back to `main`, as before the key existed → AC-547.1; the trunk is read from the working tree's `prd.md`, whatever the PRD's format → AC-547.1
+Tests: T-547.1 [integration], T-547.2 [integration], T-547.3 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_gates; card-context FR-067
 
 ### FR-548 Answer a gate in the inbox

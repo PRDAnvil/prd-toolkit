@@ -616,6 +616,21 @@ T-305.10:
     effects: []
     errors: []
     leaks: none
+T-305.11:
+  ac: AC-305.11
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      prefix_block: ['| `format` |', '| `trunk` |']
+      holds_flat: ["the branch a PRD's changes merge into", 'A PRD with no `trunk` key has the trunk `main`', '`prd change land` merges the trunk', '`prd change migrate --trunk <branch>` writes the key', 'The format-2 PRDs of one repository name one trunk']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration
