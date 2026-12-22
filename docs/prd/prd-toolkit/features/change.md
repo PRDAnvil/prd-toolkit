@@ -18,25 +18,28 @@ check use (`branch.<trunk>.remote`, AC-510.1), the branch `land` merges and numb
 Moving `trunk:` on a format-2 PRD is a PRD change like any other: recorded, approved and landed. Lint checks the
 name, and that the format-2 PRDs of one repository share one trunk (FR-565); it never checks that the trunk
 exists. `land` (AC-515.7) and `migrate` (AC-517.7), which reach the remote, refuse a trunk the PRD names and the
-remote lacks. The same build edits the files that name the trunk to people and agents; what each edit does is
-stated here:
+remote lacks. The change that adds the trunk also edits the files that name the trunk to people and agents.
+This area's build makes these edits:
 
-- `skills/changing-prds/SKILL.md` (area `changing-prds`): **A format-2 PRD** says the trunk where it said main
-  (`land` merges the trunk, and runs before the branch merges into its trunk; a refused claim is never met by
-  setting `branch.<trunk>.remote`), and adds that `trunk:` in `prd.md`'s frontmatter names the trunk, `main` with
-  none, and that moving `trunk:` is a PRD change, a patch; its Red Flags and Common Rationalizations name the trunk
-  likewise.
-- `skills/changing-prds/reviewing-a-change.md` (area `changing-prds`): where the branch has no upstream, the base
-  is the PRD's trunk.
-- `skills/building-from-prds/SKILL.md` and `skills/building-from-prds/running-a-build.md` (area
-  `building-from-prds`): an unlanded row reaches the trunk, where they said main.
-- `references/prd-format.md` (area `prd-grammar`): the `trunk` key's table row and its statements (AC-305.11), and
-  `prd change land` merges the trunk.
-- `references/help/commands.yaml` and `references/help/findings.yaml` (area `help`): `--trunk` among `change`'s
-  arguments and in `migrate`'s usage line, the `migrate_trunk_usage` output, the refusals that name the trunk, and
-  the `frontmatter` finding's trunk messages.
+- `references/prd-format.md` (area `prd-grammar`): `prd change land` merges the trunk. The `trunk` key's table
+  row and its statements are AC-305.11's, and the prd-grammar build writes them.
+- `references/help/commands.yaml` (area `help`): `--trunk` among `change`'s arguments, the `migrate_trunk_usage`
+  output and the refusals that name the trunk.
 - `templates/ledger-readme.md`: the ledger shares no history with the trunk, and the `no remote to claim on` row
   says to set `branch.<trunk>.remote`, `branch.main.remote` for a PRD that names no trunk (AC-562.4's texts stay).
+
+The skills lie in areas that are not adopted, and an edit to one follows `superpowers:writing-skills` (prd.md
+section 6), whose scenarios run with subagents. So the session that runs the build makes these edits beside it,
+under that skill, and the builder makes none of them:
+
+- `skills/changing-prds/SKILL.md`: **A format-2 PRD** says the trunk where it said main (`land` merges the
+  trunk, and runs before the branch merges into its trunk; a refused claim is never met by setting
+  `branch.<trunk>.remote`), and adds that `trunk:` in `prd.md`'s frontmatter names the trunk, `main` with none,
+  and that moving `trunk:` is a PRD change like any other; its Red Flags and Common Rationalizations name the
+  trunk likewise.
+- `skills/changing-prds/reviewing-a-change.md`: where the branch has no upstream, the base is the PRD's trunk.
+- `skills/building-from-prds/SKILL.md` and `skills/building-from-prds/running-a-build.md`: an unlanded row
+  reaches the trunk, where they said main.
 
 **A renumbered block** (FR-561). When two branches of one PRD give one ID to two blocks, the change that
 renumbers one of them runs `record` with `--renumbered <old>=<new>`, and its §14 row's IDs cell ends
