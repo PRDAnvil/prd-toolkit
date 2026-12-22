@@ -497,7 +497,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-346 | Confirm a class | live | features/errors.md | 20.1.0 |
 | FR-347 | Resolve with a T-id, a run or not a defect: the flags and the refusals | verified | features/errors.md |  |
 | FR-348 | A ledger write never adds a lint finding to errors.md | live | features/errors.md | 20.1.0 |
-| FR-349 | Check each write to errors.md in a range | approved | features/errors.md |  |
+| FR-349 | Check each write to errors.md in a range | verified | features/errors.md |  |
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |

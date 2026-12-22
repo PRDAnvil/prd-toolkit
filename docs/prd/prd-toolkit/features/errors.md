@@ -243,7 +243,7 @@ Tests: T-348.1 [integration], T-348.2 [integration], T-348.3 [integration]  (tes
 Traces: cli:prd_error; FR-008; FR-026; FR-064; FR-080; FR-081; FR-251; FR-253; FR-322
 
 ### FR-349 Check each write to errors.md in a range
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/errors.py:362 @8885dd63
   prd-toolkit/scripts/prdlint/errors.py:522 @8885dd63
 Flow: 1. read the range → 2. for each commit, oldest first, compare errors.md with errors.md at each parent,
