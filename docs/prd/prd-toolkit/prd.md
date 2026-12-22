@@ -692,7 +692,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-560 | The confirm command's errors | live | features/gates.md | 43.1.0 |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
-| FR-565 | Check the trunk a PRD names | approved | features/lint-structure.md |  |
+| FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
 
 ## 12. Assumptions index
 

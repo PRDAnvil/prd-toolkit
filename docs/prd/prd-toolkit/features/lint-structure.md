@@ -191,7 +191,8 @@ Tests: T-032.1 [integration], T-032.2 [integration], T-032.3 [integration], T-03
 Traces: UJ-01; cli:prd_lint; prd.md section 3
 
 ### FR-565 Check the trunk a PRD names
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/structure.py:135 @49ea35ab
 Flow: 1. read the frontmatter's `trunk` value, when it has one → 2. report a value git refuses as a branch name, and `prd-ids`
       → 3. on a format-2 PRD, read the frontmatter of each `prd.md` in a folder beside the PRD folder and report each format-2 one whose trunk differs
 Acceptance (EARS):
