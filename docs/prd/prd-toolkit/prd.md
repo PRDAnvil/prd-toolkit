@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 45.0.0
+version: 46.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-22
@@ -834,4 +834,4 @@ None.
 | 43.2.0 | CH-010 | 2026-12-21 | land writes the landed version in each live (since CH-nnn) Status line and section 11 Since cell of its own changes, and prd-format.md names that form; the gates blocks CH-004 left unversioned now read 43.1.0 (E-209); dry run T-515.15, T-305.10, 0 open questions, 0 dismissed by quote | FR-305, FR-515, FR-516, FR-520, FR-521, FR-522, FR-523, FR-524, FR-525, FR-526, FR-527, FR-528, FR-529, FR-530, FR-531, FR-532, FR-533, FR-534, FR-535, FR-536, FR-537, FR-538, FR-540, FR-541, FR-542, FR-543, FR-545, FR-546, FR-547, FR-548, FR-549, FR-550, FR-551, FR-552, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, AC-305.10, AC-515.10, T-305.10, T-515.15 |
 | 44.0.0 | CH-011 | 2026-12-21 | prd error check no longer judges a merge commit against a parent for an entry the merge takes from another parent when that parent left the entry as their merge base holds it, so a branch that confirms, reopens and confirms an entry again is clean across its merge (E-212, GitHub issue 197); dry run T-349.5, T-349.10, T-349.11, T-349.12, T-349.13, 0 open questions, 0 dismissed by quote (an earlier dry run over the same T-ids: 4 gaps fixed) | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-349.5, T-349.5, T-349.10, T-349.11, T-349.12, T-349.13 |
 | 45.0.0 | CH-012 | 2026-12-21 | prd error check judges each deploy run against the runbook it ran, and a by-hand record resolves no entry (E-213); dry run T-347.8, T-351.10, T-351.11, T-351.12, T-351.13, T-351.14, 0 open questions, 0 dismissed by quote | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-347.6, AC-351.5, AC-351.6, T-347.8, T-351.10, T-351.11, T-351.12, T-351.13, T-351.14 |
-| (major) | CH-013 | 2026-12-22 | the tester guard lets a harness command of a name level take a test file name under a test root (E-183); dry run T-335.8, 0 open questions, 0 dismissed by quote | FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, AC-335.2, AC-335.5, AC-335.7, T-335.8 |
+| 46.0.0 | CH-013 | 2026-12-22 | the tester guard lets a harness command of a name level take a test file name under a test root (E-183); dry run T-335.8, 0 open questions, 0 dismissed by quote | FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, AC-335.2, AC-335.5, AC-335.7, T-335.8 |
