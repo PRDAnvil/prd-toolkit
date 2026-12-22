@@ -1,0 +1,50 @@
+"""Pins for the 0.8.50 release, prd error check passes a merge that takes an entry's confirm, reopen and confirm loop
+from its branch (FR-349; E-212): the version and the changelog entry."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+REPO = ROOT.parent
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+def flat(s: str) -> str:
+    return " ".join(s.split())
+
+
+def entry(version: str, before: str) -> str:
+    c = CHANGELOG
+    return flat(c[c.index(f"- **{version}:**"):c.index(f"- **{before}:**")])
+
+
+def test_versions():
+    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+    assert plugin["version"] == "0.8.50"
+    d = plugin["description"]
+    market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
+    assert [(p["version"], p["description"]) for p in market["plugins"] if p["name"] == "prd-toolkit"] == [
+        ("0.8.50", d)]
+    assert (REPO / ".prd-toolkit/VERSION").read_text().strip() == "0.8.50"
+    assert "Version 0.8.50." in flat(README[:README.index("\n## ")])
+
+
+def test_the_plugin_holds_what_it_held():
+    skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
+    commands = sorted(p.stem for p in (ROOT / "commands").glob("*.md"))
+    assert len(skills) == 12 and len(commands) == 13
+
+
+def test_changelog_entry():
+    e = entry("0.8.50", "0.8.49")
+    for needle in ("(FR-349; E-212, #197)", "`prd error check`", "the merge commit of a branch",
+                   "`errors.md: <E-id>: Reopened: added without its Confirmed:`",
+                   "`Classification: changed after Confirmed:`", "`Confirmed: changed`", "each of its parents",
+                   "read as one write", "every merge base", "one commit at a time",
+                   "A merge that drops one side's change to an entry is still reported",
+                   "deleted, renumbered or moved", "44.0.0", "49", "**Upgrade:**", "from the 0.8.50 plugin",
+                   "commit `.prd-toolkit/`", "its `VERSION` and `prdlint/errors.py` change",
+                   "A PRD needs no change."):
+        assert needle in e, needle
+    assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
+    assert "AIT-" not in e and "Acuantia" not in e and "Looker" not in e and "Incise" not in e
