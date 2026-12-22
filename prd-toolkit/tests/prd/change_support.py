@@ -125,6 +125,8 @@ class Case:
         self.run_path: Path | None = None
         # The rows a landing step names (<FB>), by step name.
         self.rows: dict[str, str] = {}
+        # The trunk steps: once FT has run, each prd.md line number a later step states is one more than it says.
+        self.line_shift = 0
         self._note_date()
 
     @property
@@ -1026,11 +1028,12 @@ def F2(c: Case) -> None:
     GC(c)
     _git_ok(c, "F2", "branch", "-f", "main", "HEAD")
     now = path.read_bytes().decode("utf-8").splitlines()
-    if len(now) < 93 or now[90] != F2_HEADER or not now[92].startswith("| 1.0.0 | - | 2026-11-01 |"):
-        raise StepError(f"F2: prd.md line 91 is {now[90] if len(now) > 90 else None!r} and line 93 "
-                        f"{now[92] if len(now) > 92 else None!r}")
-    if any(line.startswith("|") for line in now[93:]):
-        raise StepError("F2: §14 holds a body row after line 93")
+    s = c.line_shift  # once FT has run, each line number F2 states is one more
+    if len(now) < 93 + s or now[90 + s] != F2_HEADER or not now[92 + s].startswith("| 1.0.0 | - | 2026-11-01 |"):
+        raise StepError(f"F2: prd.md line {91 + s} is {now[90 + s] if len(now) > 90 + s else None!r} and line "
+                        f"{93 + s} {now[92 + s] if len(now) > 92 + s else None!r}")
+    if any(line.startswith("|") for line in now[93 + s:]):
+        raise StepError(f"F2: §14 holds a body row after line {93 + s}")
     main, feat = _rev(c, "F2", "refs/heads/main"), _rev(c, "F2", "refs/heads/feat/ids")
     if main != feat:
         raise StepError(f"F2: main is {main} and feat/ids {feat}")
@@ -1073,14 +1076,15 @@ def FB(c: Case) -> None:
         raise StepError(f"FB: record exited {r.exit}: {r.stderr.strip()}")
     GC(c)
     lines = c.path("prd.md").read_bytes().decode("utf-8").splitlines()
-    if len(lines) < 95:
-        raise StepError(f"FB: prd.md has {len(lines)} lines, no line 95")
-    if lines[91] != F2_HEADER or not lines[93].startswith("| 1.0.0 | - | 2026-11-01 |"):
-        raise StepError(f"FB: prd.md line 92 is {lines[91]!r} and line 94 {lines[93]!r}, not the §14 header and "
-                        "the 1.0.0 row")
-    if not held_ch and not line_matches(c, lines[94], FB_ROW):
-        raise StepError(f"FB: prd.md line 95 is {lines[94]!r}, not {FB_ROW!r}")
-    c.rows["FB"] = lines[94]
+    s = c.line_shift  # once FT has run: FB's row is line 96, the §14 header line 93 and the 1.0.0 row line 95
+    if len(lines) < 95 + s:
+        raise StepError(f"FB: prd.md has {len(lines)} lines, no line {95 + s}")
+    if lines[91 + s] != F2_HEADER or not lines[93 + s].startswith("| 1.0.0 | - | 2026-11-01 |"):
+        raise StepError(f"FB: prd.md line {92 + s} is {lines[91 + s]!r} and line {94 + s} {lines[93 + s]!r}, not "
+                        "the §14 header and the 1.0.0 row")
+    if not held_ch and not line_matches(c, lines[94 + s], FB_ROW):
+        raise StepError(f"FB: prd.md line {95 + s} is {lines[94 + s]!r}, not {FB_ROW!r}")
+    c.rows["FB"] = lines[94 + s]
     c.shas["FB"] = c.shas["GC"]
 
 
@@ -1163,6 +1167,66 @@ def FH(c: Case) -> None:
     if missing:
         raise StepError(f"FH: after prd_block.py, no file {', '.join(missing)} under <tmp>")
     c.shas["FH"] = c.shas["GC"]
+
+
+# -- the trunk steps (the header of test-cases/change.yaml, FR-510, FR-511, FR-515 to FR-517) --
+#
+# A case that uses FT names no line of prd.md by its number: FT's line moves every later line down one, so
+# Case.line_shift is 1 once FT has run, and F2 and FB check the lines they state one further down.
+
+def line_gains(rel: str, old: str, new: str, name: str | None = None):
+    """The one whole line of `rel` equal to `old` becomes the two lines `old` and `new`."""
+    step_name = name or f"in {rel}, the line `{old}` becomes the two lines `{old}` and `{new}`"
+
+    @named(step_name)
+    def step(c: Case) -> None:
+        path = c.path(rel)
+        lines = _read(path)
+        hits = [i for i, line in enumerate(lines) if line == old]
+        if len(hits) != 1:
+            raise StepError(f"{step_name}: {rel} holds {len(hits)} lines {old!r}, not 1")
+        lines.insert(hits[0] + 1, new)
+        _write_lines(path, lines)
+    return step
+
+
+def FT(branch: str):
+    """FT(<b>), after GF: prd.md's line `format: 2` becomes the two lines `format: 2` and `trunk: <b>`; then GC.
+    The SHA of its commit is kept as `FT(<b>)`."""
+    name = f"FT({branch})"
+    edit = line_gains("prd.md", "format: 2", f"trunk: {branch}", name=name)
+
+    @named(name)
+    def step(c: Case) -> None:
+        edit(c)
+        GC(c)
+        c.shas[name] = c.shas["GC"]
+        c.line_shift = 1
+    return step
+
+
+def FD(branch: str):
+    """FD(<b>): in <tmp>, git branch -f <b> HEAD, so the local branch <b> points at HEAD's commit."""
+    name = f"FD({branch})"
+
+    @named(name)
+    def step(c: Case) -> None:
+        _git_ok(c, name, "branch", "-f", branch, "HEAD")
+    return step
+
+
+def LT(ledger: list[str]):
+    """LT: up.git, the remote upstream, branch.dev.remote upstream, and a ledger commit (`upstream seed`) pushed to
+    up.git's prd-ids by its path, so that no ref of <tmp> moves; its SHA is <LT>."""
+    @named("LT")
+    def step(c: Case) -> None:
+        up = _bare(c, "LT", "up.git")
+        _step_git(c, "LT", c.tmp, "remote", "add", "upstream", str(up))
+        _step_git(c, "LT", c.tmp, "config", "branch.dev.remote", "upstream")
+        sha = ledger_commit(c, "LT", {"orders.ids": ledger}, "upstream seed")
+        _step_git(c, "LT", c.tmp, "push", "-q", str(up), f"{sha}:refs/heads/prd-ids")
+        c.shas["LT"] = sha
+    return step
 
 
 # -- the landing cases' assertions --
