@@ -2887,6 +2887,7 @@ T-515.16:
       - FB
       - LO
       - "in <tmp>: git push -q <tmp2>/origin.git main dev"
+      - "in <tmp>: git update-ref -d refs/remotes/origin/main"
     runs:
       - python CHANGE land docs/prd/orders
       - setup_before:
@@ -2895,7 +2896,7 @@ T-515.16:
           - "append to prd.md the row `| (minor) | CH-002 | 2026-11-21 | Report the weekly total; pending | - |`"
           - GC
         command: python CHANGE land docs/prd/orders
-    note: "a repository that integrates on dev and releases on main: origin's main is the commit F2 made, version 1.0.0, and stays there; origin's dev is one commit ahead (FT's) when feat/ids lands, and holds feat/ids' landing when feat/two, cut from the local dev before that landing, lands. Each push names the bare repository by its path, so no remote-tracking ref of <tmp> moves. Both rows are minor: numbered from main, both would be 1.1.0"
+    note: "a repository that integrates on dev and releases on main: origin's main is the commit F2 made, version 1.0.0, and stays there; origin's dev is one commit ahead (FT's) when feat/ids lands, and holds feat/ids' landing when feat/two, cut from the local dev before that landing, lands. A push to the path a remote is configured at may write that remote's tracking refs in <tmp>, so the setup deletes refs/remotes/origin/main after its push (the command exits 0 whether or not the ref exists): the third effect then shows that no landing fetched main. Both rows are minor: numbered from main, both would be 1.1.0"
   expect:
     output:
       run_1: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
