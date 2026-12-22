@@ -75,6 +75,7 @@ sql-dialect: postgres
 | `sql-dialect` | a sqlglot dialect; required when `contracts/schema.sql` exists |
 | `language` | optional; a BCP 47 primary language subtag, `^[a-z]{2,3}$`; default `en` |
 | `format` | optional; a whole number from 1, `^[1-9][0-9]*$`; the version of this grammar the folder is written to; default `1` |
+| `trunk` | optional; the name of the branch the PRD's changes merge into; default `main` |
 
 `language` is the language of the PRD's prose: requirement text and ACs, the glossary, test-case
 `steps:`, `rubric:` items and published summaries. Field labels (`Status:`, `Acceptance (EARS):`),
@@ -89,6 +90,12 @@ as format 1, so a short PRD is never mistaken for an old one. A malformed value 
 folder: lint reports it as its only finding and exits 1, because an older toolkit cannot tell a fault
 from grammar it does not know. Update prd-toolkit, then run `prd hooks install` to refresh
 `.prd-toolkit/`.
+
+`trunk` names the PRD's trunk: the trunk is the branch a PRD's changes merge into.
+A PRD with no `trunk` key has the trunk `main`.
+`prd change land` merges the trunk, and
+`prd change migrate --trunk <branch>` writes the key.
+The format-2 PRDs of one repository name one trunk.
 
 ## prd.md sections
 
