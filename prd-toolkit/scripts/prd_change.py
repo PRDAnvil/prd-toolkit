@@ -74,7 +74,7 @@ def _build() -> argparse.ArgumentParser:
     app.add_argument("--dry-run", required=True, help="the dry-run record for the §14 row")
     app.add_argument("--refs", help="the trailer's IDs, for an E-nnn change")
     _flags(app, leaf=True)
-    lnd = sub.add_parser("land", help="merge main and write the version of each of the branch's own changelog rows")
+    lnd = sub.add_parser("land", help="merge the trunk and write the version of each of the branch's own changelog rows")
     lnd.add_argument("prd_dir")
     _flags(lnd, leaf=True)
     chk = sub.add_parser("check", help="check a range of a format-2 PRD before it merges")
@@ -83,6 +83,8 @@ def _build() -> argparse.ArgumentParser:
     _flags(chk, leaf=True)
     mig = sub.add_parser("migrate", help="move a format-1 PRD to format 2")
     mig.add_argument("prd_dir")
+    mig.add_argument("--trunk", metavar="<branch>",
+                     help="the branch the PRD's changes merge into, written as the frontmatter line trunk: <branch>")
     _flags(mig, leaf=True)
     return parser
 
@@ -162,7 +164,7 @@ def _cmd_check(prd: model.Prd, args) -> tuple[str, dict, int]:
 
 
 def _cmd_migrate(prd: model.Prd, args) -> tuple[str, dict]:
-    done = change.migrate(change.repo_root(prd.root), prd.root, datetime.date.today().isoformat())
+    done = change.migrate(change.repo_root(prd.root), prd.root, datetime.date.today().isoformat(), trunk=args.trunk)
     return done.lines(), done.payload()
 
 

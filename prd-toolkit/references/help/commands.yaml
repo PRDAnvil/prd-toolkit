@@ -448,6 +448,7 @@ commands:
       --reply: For approve, the owner's reply, word for word.
       --dry-run: For approve, the dry-run record, or `no dry run (<why>)`.
       --refs: For approve, the IDs the approval commit cites, on one line.
+      --trunk: "For migrate, the trunk, the branch the PRD's changes merge into. Migrate writes it to prd.md's frontmatter as `trunk: <branch>`, and land then merges that branch. Without it migrate writes no trunk line and leaves one prd.md already holds; a PRD that names no trunk merges into main."
       --interface: *interface_arg
       range: For check, `<base>..<head>`, two refs that each name a commit holding the PRD's prd.md.
     outputs:
@@ -476,14 +477,15 @@ commands:
       record_format2_refusals: Why record refused on a format-2 PRD. The changelog table has no Change no. column, or the claim of the change number was refused.
       land_lines: "One line per change of this branch that land gave a version, with its change number and the version, or `land: nothing to land` when there is none."
       land_json: The landing for a program, each change with its version, and the commit land made, or null when it made none.
-      land_commit: "The commit land makes, `docs(prd): land <changes> as <version>`, citing `Refs: none (no behaviour change)`. During a merge of main it is the merge's commit."
-      land_refusals: Why land refused. The PRD is not format 2, a merge is in progress, the working tree has uncommitted changes, there is no remote or it cannot be reached, main has no prd.md for the PRD, a changelog row is not main's and names no change number, or the merge of main conflicts. Fix the one named and run land again.
+      land_commit: "The commit land makes, `docs(prd): land <changes> as <version>`, citing `Refs: none (no behaviour change)`. During a merge of the trunk it is the merge's commit."
+      land_refusals: Why land refused. The PRD is not format 2, a merge is in progress, the working tree has uncommitted changes, there is no remote for the trunk or it cannot be reached, the trunk prd.md names is not a branch, the trunk has no prd.md for the PRD, a changelog row is not the trunk's and names no change number, or the merge of the trunk conflicts. The trunk is the branch prd.md's frontmatter names as `trunk:`, or main when it names none. With several remotes and none named origin, set `branch.<trunk>.remote`. Fix the one named and run land again.
       check_finding: One finding of check, its file, line, rule and message. The rule is history, version-order, unlanded, version-ahead or id-unclaimed.
       check_json: The findings of check for a program.
-      check_refusals: Why check refused. There is no remote, the ID ledger cannot be fetched or holds no file for the PRD, or the PRD is not format 2 at the head. Check fails closed when it cannot read the ledger.
+      check_refusals: Why check refused. There is no remote for the trunk the head's prd.md names (set `branch.<trunk>.remote`, or add a remote named origin), the ID ledger cannot be fetched or holds no file for the PRD, or the PRD is not format 2 at the head. Check fails closed when it cannot read the ledger.
       check_usage: The range does not name two commits that hold the PRD's prd.md. The exit is 2.
       migrate_warning: A branch that changes the PRD folder, one line each. Land it before the PRD's first format-2 change; the migration still exits 0.
-      migrate_refusals: Why migrate refused. The PRD is already format 2 or is not format 1, the PRD folder has uncommitted changes, the changelog table is missing or its header is not Version, Date, Change and IDs, or the claim was refused.
+      migrate_refusals: Why migrate refused. The PRD is already format 2 or is not format 1, the PRD folder has uncommitted changes, the changelog table is missing or its header is not Version, Date, Change and IDs, the claim was refused, or the trunk that --trunk or prd.md names is not a branch of the remote, or with no remote not a local branch. Push or create the branch, or name another trunk.
+      migrate_trunk_usage: The --trunk value is prd-ids, the ID ledger's branch, or a name git does not accept for a branch, so a PRD cannot name it as its trunk. The exit is 2 and nothing is written.
       pack_refusals: Why the pack move refused. The version is not X.Y.Z, no line names the pack, the lines disagree, the PRD already names that version, the PRD folder has uncommitted changes, or the pack cannot be found.
       approve_line: The approval commit, with the PRD, its new version and the commit.
       approve_json: The approval commit for a program.
@@ -494,7 +496,7 @@ commands:
       claimed_json: With --json, the claimed IDs for a program.
       claim_next_warning: On a format-2 PRD, `ids next` claims the ID it prints. Use `ids claim` instead; the exit stays 0.
       claim_commit: The commit `ids claim` adds to the prd-ids branch on the remote, one ledger line per ID claimed, with the branch's README.md rewritten from the toolkit's ledger README template when it differs. Your working tree, index and HEAD are left as they were.
-      claim_refusals: Why the claim refused. The PRD is not format 2, there is no remote or it cannot be reached, the remote refused the commit, five claims in a row lost the race to another clone, or the local and remote ledgers are unrelated. A host that accepts only a known committer needs PRD_IDS_IDENTITY=repository.
+      claim_refusals: Why the claim refused. The PRD is not format 2, there is no remote to claim on (set `branch.<trunk>.remote` for the PRD's trunk, `branch.main.remote` when prd.md names none, or add a remote named origin) or it cannot be reached, the remote refused the commit, five claims in a row lost the race to another clone, or the local and remote ledgers are unrelated. A host that accepts only a known committer needs PRD_IDS_IDENTITY=repository.
     exit_codes:
       0: Done.
       1: Refused. The line after `refused:` says what to fix.

@@ -142,7 +142,7 @@ A format-2 PRD's §14 header row is `| Version | Change no. | Date | Change | ID
 On such a PRD, `prd change record` writes a new row's Version cell as `(patch)`, `(minor)` or `(major)`,
 the level of the bump, and its Change no. cell as the `CH-nnn` it claims on the ID ledger, as
 `prd change ids claim` claims an ID; the `version` key stays as it is.
-`prd change land` writes the version: it merges main and puts each of the branch's own rows'
+`prd change land` writes the version: it merges the trunk and puts each of the branch's own rows'
 version in place of its level. `prd change check` checks a range `<base>..<head>` of a format-2
 PRD before it merges, and `prd change migrate` moves a format-1 PRD to format 2: `format: 2`, the
 Change no. column, and the move recorded as a patch under the first change number.
