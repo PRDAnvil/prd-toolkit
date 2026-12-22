@@ -451,7 +451,7 @@ Tests: T-509.1 [integration], T-509.2 [integration], T-509.3 [integration], T-50
 Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512; FR-562
 
 ### FR-510 Publish a claim on the remote's ledger or the local one
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1251 @10a905cd
 Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
       → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
@@ -491,7 +491,7 @@ Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-511
 
 ### FR-511 Refuse a claim the shared ledger cannot take
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1065 @10a905cd
 Acceptance (EARS):
 - AC-511.1 If the repository has a remote, `git config branch.<trunk>.remote` names none and no remote is named
@@ -580,7 +580,7 @@ Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-51
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge the trunk and write its version
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1635 @10a905cd
 Flow: 1. refuse what cannot land → 2. fetch the trunk → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge the trunk, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
@@ -677,7 +677,7 @@ Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-51
 Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1892 @10a905cd
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
@@ -735,7 +735,7 @@ Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-51
 Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1995 @fab59cd3
 Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2`, the
       Change no. column and, given `--trunk`, the `trunk:` line → 4. record the move as a patch under the first change
