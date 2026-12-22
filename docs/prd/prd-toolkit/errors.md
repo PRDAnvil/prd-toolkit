@@ -3035,3 +3035,27 @@ Explanation: What was run: a probe in a scratch copy of the toolkit that sets up
 Diagnosis: Root cause: check_findings loads the PRD at the range head (h_prd) and _resolution passes it to _run_finished (prdlint/errors.py), which calls deploy.finished_envs(recs, prd) and, when Detected: names no run, deploy.plan_steps(prd, until); _failed_env maps the Detected step to its environment through prd.operations.steps. All three read the head runbook, not the runbook each run ran (its log header holds head and a runbook hash since 29c3bc45). A by-hand record (header by=hand, prdlint/deploy.py record) has no step records, and resolve --run accepts it: resolve_usage checks only the run id form. AC-351.4 says `otherwise errors.md: <E-id>: run <run id> did not finish <env> when the run <run id> did not finish the environment of the failed run's step` and `A run finished an environment when its log records a pass on the last runbook step on that environment`, with no word on which runbook, nor on a by-hand record; AC-347.1 sets `-, PRD <X.Y.Z>, run <run id>` for any run id. Searched FR-351, FR-347, FR-081 and deploy.md FR-420, FR-423 and FR-424: none says which runbook judges a run in prd error check, or whether a by-hand record may resolve an entry. Run: `uv run --directory <TMP>/repo/prd-toolkit python <TMP>/probe.py <TMP>/repo <TMP>/work` on 466e753a plus E-213's record. Case A (good run --until staging, then a change inserts a staging step 2): before, `[]`; after, expected `[]`, printed `errors.md: E-002: run 20261222T032933Z-staging did not finish staging`. Case B (run failed at step 4, production; a change inserts two staging steps so step 4 is staging; a new run --until staging): expected `errors.md: E-002: run <id> did not finish production`, printed `[]`; the same check with a staging-only run made before the change printed `errors.md: E-002: run 20261222T032936Z-staging did not finish production`. Case C (prd deploy record --env staging, then resolve --run with its id): resolve printed `E-002 resolved environment` and exited 0; check printed `errors.md: E-002: run 20261222T032941Z-staging did not finish staging`.
 Resolution: T-351.10 [integration], PRD CH-012, fixed in a9c2020e386f34e3166f9e7c2a0dae383bce6344
 Recurrence of: -
+
+### E-214 T-544.4 failed once in a full integration run: the standby ended 4.88 seconds after the answer's run ended, where the case expects at least 5
+Detected: 2026-12-22, failing test T-544.4
+Classification: unclassified
+Touches: FR-544
+Evidence: Step 7 full run of the lint-ids build (FR-513) at ac5acc86, 2026-12-22:
+  uv run --directory prd-toolkit pytest -q -n auto tests/prd
+          answer = case.run("python GATES answer PRD error-class:E-001 --reply Yes.")
+          answered_at = time.monotonic()
+          assert answer.exit == 0, answer.err
+          r = bg.wait_end(30)
+          assert r.exit == 1, r.err
+          assert r.err.splitlines()[-1] == "prd_gates: error-class:E-001 is not pending", r.err
+  >       assert bg.ended_at - answered_at >= 5, bg.ended_at - answered_at
+  E       AssertionError: 4.875711083994247
+  prd-toolkit/tests/prd/test_gates_serve.py:163: AssertionError
+  FAILED tests/prd/test_gates_serve.py::test_standby_gate_answered[setup] - Ass...
+  1 failed, 2556 passed in 619.95s (0:10:19)
+  The exit and the last stderr line were checked before that assertion and passed.
+  The earlier full integration run of this branch, at 8d9a7dfb, printed 2556 passed with this test in it.
+  No file of the gates area changed between the two runs.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
