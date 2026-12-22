@@ -85,9 +85,12 @@ def test_check_finds_a_failed_run_with_no_log(scratch):
         f" {scratch}/.git/prd-toolkit/deploys\n"))
 
 
-@given("X0", "NE1", "XK", resolve_line_8("Resolution: T-003.1 [integration], PRD 1.0.0, fixed in <start7>"),
+@given("X0", "NE1", "XK",
+       resolve_line_8("Resolution: T-003.1 [integration], PRD 1.0.0, fixed in <start7>"),
+       # "delete <tmp>/tests/test_orders.py, with no commit": only the working tree loses the file; at HEAD it
+       # still cites T-003.1 and tags it known-failing on no entry.
        delete("<tmp>/tests/test_orders.py"))
-def test_check_reads_citations_from_the_head_tree(scratch):
+def test_check_reads_citations_from_the_head_tree_not_the_working_tree(scratch):
     """@prd T-351.9"""
     r = run(scratch, CHECK)
     expect(r, 0, stdout="", stderr="")
