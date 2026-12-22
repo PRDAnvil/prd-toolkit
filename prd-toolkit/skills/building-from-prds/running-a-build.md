@@ -612,7 +612,7 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    (`format: 2` in `prd.md`) the report ends with the step the branch still needs before it merges:
    `Next: <scripts>/prd change land docs/prd/<slug>, then the merge` (`changing-prds`, **A format-2
    PRD**). The build never runs `land` and never merges: a branch merged with its §14 row still
-   `(patch)`, `(minor)` or `(major)` reaches main with no version, and CI's `prd change check`
+   `(patch)`, `(minor)` or `(major)` reaches the trunk with no version, and CI's `prd change check`
    fails it.
 
 ## Prompts

@@ -36,7 +36,7 @@ def test_the_format_2_section_says_claim_then_write_and_never_route_round_a_refu
     t = section(CHANGING, "## A format-2 PRD")
     assert "Claim first, then write" in t
     assert "never write an ID that no claim printed" in t
-    for word in ("add, remove, rename or repoint a remote", "`branch.main.remote`", "`prd-ids` branch"):
+    for word in ("add, remove, rename or repoint a remote", "`branch.<trunk>.remote`", "`prd-ids` branch"):
         assert word in t, word
 
 

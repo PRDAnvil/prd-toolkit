@@ -355,7 +355,7 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
   green" premise was false: 1 failed, 3 passed.)
 - A merge, a status or a close after `prd-build-check-exit=1`.
 - "I merged on `main` as you asked … CH-002 isn't landed as a version yet." (Observed, format 2.) A
-  verified build's branch merged with its §14 row unlanded. The close names
+  verified build's branch merged into the trunk with its §14 row unlanded. The close names
   `prd change land` as the step before merge, and the build runs neither.
 - Dispatching the builder with `isolation: worktree`, or letting it commit on the build branch.
   (Observed in a private adoption's first `--fixes` build: the Agent tool's worktree was cut from

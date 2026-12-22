@@ -18,7 +18,8 @@ every command from the root of the repository that holds `<dir>`, with the `<scr
 `changing-prds`' **Which script.** paragraph picks, one command per Bash call with literal paths,
 and the gate that ends each command read as that skill says. The base is `--base <ref>` when the
 command gives one; otherwise the branch's upstream, from `git rev-parse --abbrev-ref @{upstream}`
-(its own call), when it has one; otherwise `main`. Read the base with `git diff <base> -- <dir>` or
+(its own call), when it has one; otherwise the PRD's trunk (`trunk:` in `<dir>/prd.md`'s
+frontmatter, `main` with none). Read the base with `git diff <base> -- <dir>` or
 `git show <base>:<path>`, which write nothing; never check it out.
 
 ## The steps
