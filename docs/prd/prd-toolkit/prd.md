@@ -676,7 +676,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-544 | serve --gate and the standby | approved | features/gates.md |  |
 | FR-545 | When the inbox cannot start | live | features/gates.md | 43.1.0 |
 | FR-546 | The inbox's listing | live | features/gates.md | 43.1.0 |
-| FR-547 | What a card holds by kind | approved | features/gates.md |  |
+| FR-547 | What a card holds by kind | verified | features/gates.md |  |
 | FR-548 | Answer a gate in the inbox | live | features/gates.md | 43.1.0 |
 | FR-549 | The inbox's request checks | live | features/gates.md | 43.1.0 |
 | FR-550 | The inbox's adoption routes | live | features/gates.md | 43.1.0 |
