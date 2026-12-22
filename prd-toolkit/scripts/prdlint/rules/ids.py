@@ -118,7 +118,8 @@ def _ledger_text(prd: Prd) -> str | None:
     root = Path(prd.root).resolve()
     try:
         try:
-            remote = change._claim_remote(root)
+            # the remote follows the PRD's trunk: `trunk: dev` reads the remote `branch.dev.remote` names
+            remote = change._claim_remote(root, change.trunk_of(prd.frontmatter))
         except change.ChangeError:  # remotes, but none AC-510.1 picks: no ledger ref to read
             return None
         ref = f"refs/remotes/{remote}/{change.LEDGER_BRANCH}" if remote is not None else change.LEDGER_REF
