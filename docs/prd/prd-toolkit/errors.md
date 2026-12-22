@@ -3012,6 +3012,7 @@ Recurrence of: -
 ### E-213 prd error check judges a deploy run against the range head's runbook, so a run that finished an environment reports `did not finish` after a later change renumbers that environment's steps
 Detected: 2026-12-21, GitHub issue #202 (adopting repository)
 Classification: spec gap
+Confirmed: 2026-12-21, "Confirm the class (form)"
 Touches: FR-351, FR-347
 URL: https://github.com/PRDAnvil/prd-toolkit/issues/202
 Evidence: GitHub issue #202, from an adopting repository (Incise), vendored 0.8.47 and again 0.8.50:
