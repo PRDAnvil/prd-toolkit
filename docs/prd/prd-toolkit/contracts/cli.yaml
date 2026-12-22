@@ -37,7 +37,7 @@ prd_lint:
     1: "one or more error findings, or --sample-tids with no non-unit test case"
     2: "usage error, an unsupported --json=N without --interface, folder without prd.md, missing dependency, or internal error (load or rule)"
   structure_findings:
-    frontmatter: "prd.md: missing key '<key>' | '<key>: <value>' <reason> | missing key 'sql-dialect' (required because contracts/schema.sql exists) | 'sql-dialect: <value>' is not a sqlglot dialect (<sqlglot error>) | 'format: <value>' must be a whole number from 1 | 'format: <n>' is newer than this toolkit, which reads format 1; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/, the one finding lint prints for that folder (FR-020)"
+    frontmatter: "prd.md: missing key '<key>' | '<key>: <value>' <reason> | missing key 'sql-dialect' (required because contracts/schema.sql exists) | 'sql-dialect: <value>' is not a sqlglot dialect (<sqlglot error>) | 'format: <value>' must be a whole number from 1 | 'format: <n>' is newer than this toolkit, which reads formats 1 and 2; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/, the one finding lint prints for that folder (FR-020)"
     language-table: "prd.md, at the language: line: language '<code>' has no table (FR-021) | language table <path>: the top level must be a mapping | language table <path>: missing key ubiquitous | language table <path>: <the YAML parser's first line> | language table <path>: <the error's message> | language table <path>: language '<value>' does not match the file name | language table <tables folder>/en.yaml: not found (FR-507)"
     sections_headings: "prd.md: missing section '## <n>. <title>' | sections are out of order | unexpected section '## <n>. <title>' (FR-022)"
     sections_files: "<entry>:0 mandatory '<entry>' is missing | mandatory '<entry>' cannot be marked not applicable | '<slot>' is absent and section 1 has no 'Not applicable: `<slot>` — reason' line (FR-023)"
@@ -53,9 +53,10 @@ prd_lint:
     brief-sections: "briefs/<name>.md: missing section '<heading>' | section '<heading>' is out of order | unexpected section '<heading>' (FR-354)"
     brief-claim-unmarked: "briefs/<name>.md, at the claim: a <paragraph|list item|table row> in '<heading>' has no ids marker (FR-355)"
     brief-id-unknown: "briefs/<name>.md, at the marker: <cited ID> is in no member PRD | <cited ID> is removed | '<token>' is not an ID | '<token>': an area brief cites its own PRD only | '<token>': <prd> is not a member of <scope> (FR-355)"
-    brief-figure: "briefs/<name>.md, at the item or the reference: figure <id>: missing label | figure <id>: missing sql | figure <id>: missing as-of | figure <id>: as-of '<value>' is not an ISO 8601 date and time | {{F<n>}} names no figure (FR-356)"
+    brief-figure: "briefs/<name>.md, at the item or the reference: figure <id>: missing label | figure <id>: missing sql | figure <id>: missing as-of | figure <id>: as-of '<value>' is not an ISO 8601 date and time | {{F<n>}} names no figure | {{F<n>}} is inside an SVG; put it outside the SVG (FR-356)"
     brief-question: "briefs/<name>.md, at the heading or the marker: question heading must be ### Q<n> <title> | question Q<n> repeats an earlier Q<n> | question Q<n> has no q marker | question Q<n>: an open marker cites no ID | question Q<n>: a noticed marker needs evidence or figures | question Q<n>: evidence '<value>' must be <path>:<line> or <path>:<first>-<last> | question Q<n>: figures=<Fn> names no figure (FR-356)"
     brief-pack-block: "briefs/<name>.md, at the line: pack block is not closed | pack block opened inside the pack block at line <n> | <!-- /pack --> closes no pack block | pack block names area '<area>', which is not a member area | pack block names pack '<pack>', but area '<area>' uses pack '<its pack>' | svg is not self-contained: <reason> (FR-357)"
+    id-claimed: "<file>, at the definition, severity warn, format-2 PRD only: <ID> was never claimed on the ID ledger; take new IDs from prd change ids claim (FR-513)"
   registries_findings:
     registries_decision: "prd.md, at the row: standards Decision '<d>' is not one of enforced, declined, proposed | skills Decision '<d>' is not one of required, recommended, declined, proposed | standards row is still 'proposed' but the PRD is Approved | skills row is still 'proposed' but the PRD is Approved (FR-132)"
     registries_command: "prd.md, at the row: enforced standards row has no linter command ('<cell>'); put it in backticks | enforced linter command '<word>' is not on PATH (FR-133)"
@@ -65,7 +66,7 @@ prd_lint:
     production-gate: "operations.md, at the step: step <n> deploys <env> with no human step at or just before it (FR-141)"
     runbook-tests: "operations.md, at the Run: line: step <n>: level '<level>' is not in testing.md Levels | step <n>: level '<level>' has Gate <gate or none>; a tests step runs deploy-gate levels | step <n>: level '<level>' has no Harness command (FR-142)"
     drift-rows: "operations.md, at the row: check '<check>' is not version or config, `schema` included | a config drift row needs contracts/config.yaml (FR-143)"
-    error-entries: "errors.md: <E-id> is the first entry: <missing> <tail> | <E-id> follows <E-id>: <missing> <tail> | <E-id> follows <E-id>: entries run from E-001 upward, newest last (FR-144); <E-id>: Classification: '<value>' is not one of code bug, spec gap, invalid requirement, environment, standard, not a defect, unclassified | <E-id>: Evidence: is <n> lines; at most 20 (FR-145); <E-id>: Confirmed: must be '<YYYY-MM-DD>, \"<reply>\"' | <E-id>: Confirmed: on an unclassified entry | <E-id>: Reopened: must be '<YYYY-MM-DD>, \"<reason>\"; was Confirmed: <YYYY-MM-DD>, \"<reply>\"' (FR-146); <E-id>: Detected: must be \"<YYYY-MM-DD>, <source>\" | <E-id>: Recurrence of: <item> is not an entry (FR-147)"
+    error-entries: "errors.md: <E-id> is the first entry: <missing> <tail> | <E-id> follows <E-id>: <missing> <tail> | <E-id> follows <E-id>: entries run from E-001 upward, newest last (FR-144; on a format-2 PRD no finding for a skipped number, AC-144.7); <E-id>: Classification: '<value>' is not one of code bug, spec gap, invalid requirement, environment, standard, not a defect, unclassified | <E-id>: Evidence: is <n> lines; at most 20 (FR-145); <E-id>: Confirmed: must be '<YYYY-MM-DD>, \"<reply>\"' | <E-id>: Confirmed: on an unclassified entry | <E-id>: Reopened: must be '<YYYY-MM-DD>, \"<reason>\"; was Confirmed: <YYYY-MM-DD>, \"<reply>\"' (FR-146); <E-id>: Detected: must be \"<YYYY-MM-DD>, <source>\" | <E-id>: Recurrence of: <item> is not an entry (FR-147)"
   testcases_findings:
     ac-has-test: "features/*.md or nfr.md, at the AC: <AC-id> has no test case whose ac: is <AC-id> (FR-149)"
     test-cases-consistent: "at the Tests line: the Tests line of <block-id> names no test-cases file; end it with (test-cases/<area>.yaml) | <T-id>: the named file <file> does not exist | <T-id> has no entry in <file> | <T-id> is [<level>] on the Tests line but level: <level> in <file>:<line>; at the case: <T-id> is cited by no Tests line naming <file> (FR-150)"
@@ -156,7 +157,7 @@ prd_brief:
     brief-sections: "the seven sections, in order, and Answers last (FR-354)"
     brief-claim-unmarked: "a claim with no ids marker (FR-355)"
     brief-id-unknown: "a cited ID no member holds, removed, malformed or of a non-member (FR-355)"
-    brief-figure: "a figure's label, sql and as-of, and a reference to no figure (FR-356)"
+    brief-figure: "a figure's label, sql and as-of, a reference to no figure, and a reference inside an SVG (FR-356)"
     brief-question: "a question's heading and marker (FR-356)"
     brief-pack-block: "pack blocks and self-contained SVGs (FR-357)"
   exit_codes:
@@ -362,27 +363,34 @@ prd_practices:
     0: "the listing, printed or empty, the JSON document, --interface or --help"
     2: "a usage error, an unsupported --json=N without --interface, a folder without prd.md, or an internal error (FR-052)"
 prd_change:
-  # The change area (FR-255 to FR-263); FR-054 for the S and P kinds, FR-060 for --lift.
-  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>]} [--json] [--interface]; through the launcher, prd change …"
-  kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>"
+  # The change area (FR-255 to FR-263, FR-509 to FR-512 for ids claim, FR-514 to FR-517 for format 2's record, land, check and migrate); FR-054 for the S and P kinds, FR-060 for --lift.
+  invocation: "uv run --script prd-toolkit/scripts/prd_change.py {ids next <prd_dir> <kind> | ids claim <prd_dir> <kind>… | digest <prd_dir> | bump <prd_dir> --base <ref> | record <prd_dir> --base <ref> --bump patch|minor|major --change <text> [--renumbered <old>=<new>]… | pack <prd_dir> <name> <X.Y.Z> [--lift [--source SOURCE]] | approve <prd_dir> --reply <reply> --dry-run <record> [--refs <ids>] | land <prd_dir> | check <prd_dir> <base>..<head> | migrate <prd_dir>} [--json] [--interface]; through the launcher, prd change …"
+  kinds: "FR, NFR, UJ, S (the next source ID, FR-054), P (the next practice ID, FR-054), AC-<nnn> or T-<nnn>; ids claim, and ids next on a format-2 PRD, also A, CS and E (FR-509)"
   arguments:
     --base: "bump, record: the git ref the PRD folder is compared with (FR-258)"
     --bump: "record: patch, minor, major, or needs-judgment, which is refused (FR-260)"
     --change: "record: the §14 Change text, one line without | (FR-260)"
+    --renumbered: "record, repeatable: <old>=<new>, two different FR or NFR IDs, a block this change renumbered from <old> to <new>, noted in the row's IDs cell (FR-561)"
     --reply: "approve: the owner's reply, verbatim (FR-262, FR-263)"
     --dry-run: "approve: the dry-run record that replaces pending (FR-262, FR-263)"
     --refs: "approve: the trailer's IDs, one line (FR-263)"
     --interface: "print 1 (FR-255)"
+    range: "check: <base>..<head>, two refs that each name a commit holding prd.md at the PRD folder's path (FR-516)"
   output:
     next_id: "stdout: the next free ID of the kind, one line (FR-054)"
     json_document: 'stdout, --json: one line, {"interface": 1, "kind": "change.ids", "next": <the ID>} (FR-054)'
-    unknown_kind: "stderr: refused: unknown kind <kind>; use FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn> (FR-054)"
+    unknown_kind: "stderr: refused: unknown kind <kind>; use FR, NFR, UJ, S, P, AC-<nnn> or T-<nnn> (FR-054); for ids claim, and ids next on a format-2 PRD, refused: unknown kind <kind>; use FR, NFR, UJ, S, P, A, CS, E, AC-<nnn> or T-<nnn> (FR-509)"
+    claimed_ids: "stdout, ids claim: each claimed ID on its own line, in the order of the kinds (FR-509)"
+    claimed_json: 'stdout, ids claim --json: one line, {"interface": 1, "kind": "change.ids", "claimed": [<ID>, …]} (FR-509)'
+    claim_next_warning: "stderr, ids next on a format-2 PRD: prd_change: on a format-2 PRD ids next claims the ID; use ids claim, on exit 0 (FR-509)"
+    claim_commit: "the branch prd-ids, on the remote branch.main.remote names, else origin, else the local branch where there is no remote: one commit on the tip, author and committer prd-toolkit <prd-toolkit@invalid>, or the repository's git identity where PRD_IDS_IDENTITY is repository, message ids: claim <IDs joined by , > [skip ci], appending to <PRD folder name>.ids one line <ID> <YYYY-MM-DD> claim per ID, after the seed lines <ID> <YYYY-MM-DD> seed when the file is new, and README.md at the tree's root written as the ledger README template, templates/ledger-readme.md beside prd_change.py or one folder up, left as it is when neither exists; the remote's prd-ids and, for a seed, its refs/heads/* fetched by refspecs given on the command line; the working tree, the index and HEAD unchanged (FR-509, FR-510, FR-512, FR-562)"
+    claim_refusals: "refused: ids claim needs a format-2 PRD; <PRD folder name> is format <n> | ids next reads formats 1 and 2; <PRD folder name> is format <n> | no remote to claim on: set branch.main.remote or add the remote origin | cannot reach the remote <remote>: <git's last stderr line>; retry when it is reachable | the remote <remote> refused the claim: <reason>[; if the host requires a known committer, set PRD_IDS_IDENTITY=repository] | 5 claims in a row lost the race to another claim; retry | the local prd-ids <7 hex> and <remote>/prd-ids <7 hex> are unrelated ledgers; join them by hand (FR-509, FR-510, FR-511)"
     usage: "stderr: usage: prd_change.py …, for no subcommand or ids without next (FR-255)"
     refused: "stderr: refused: <reason> (FR-255)"
     unsupported_interface: "stderr: prd_change: unsupported interface <N>; this toolkit speaks 1 (FR-255)"
     not_a_prd: "stderr: prd_change: <message> (FR-255)"
     internal_error: "stderr: prd_change: internal error: <type>: <message> (FR-255)"
-    json_error: 'stdout, --json on exit 2: {"interface": 1, "kind": "change.ids|change.digest|change.bump|change.record|change.pack|change.approve|change", "error": <message>} (FR-255)'
+    json_error: 'stdout, --json on exit 2: {"interface": 1, "kind": "change.ids|change.digest|change.bump|change.record|change.pack|change.approve|change.land|change.check|change.migrate|change", "error": <message>} (FR-255)'
     no_block: "stderr: refused: no block FR-<nnn> or NFR-<nnn> (FR-256)"
     digest: 'stdout: 64 lowercase hex digits; --json {"interface": 1, "kind": "change.digest", "digest": <digest>} (FR-257)'
     bump_item: "stdout: <level> <ID> <file>:<line> <reason>, then level <level> (FR-258, FR-259)"
@@ -391,18 +399,32 @@ prd_change:
     bump_no_repo: "stderr: bump: <PRD folder> is not in a git repository (FR-258)"
     record_lines: "stdout: <version>, then | <version> | <YYYY-MM-DD> | <text>; pending | <IDs> | (FR-260)"
     record_json: '{"interface": 1, "kind": "change.record", "version", "row"} (FR-260, FR-261)'
-    record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260)"
+    record_refusals: "refused: a needs-judgment bump must be decided first | the change text must be one non-empty line without | | the diff needs <level>, not <given> | §14 has no changelog table | prd.md frontmatter has no <key>: (FR-260) | renumbered <old>: no block at the base | renumbered <new>: not a block this change adds (FR-561)"
     record_no_version: "stderr: record: the base prd.md has no frontmatter version (FR-260)"
+    record_renumbered_usage: "stderr: record: --renumbered <value> is not <old>=<new> with two different FR or NFR IDs, exit 2 (FR-561)"
+    record_format2_lines: "stdout, record on a format-2 PRD: <CH-nnn>, then | (<level>) | <CH-nnn> | <YYYY-MM-DD> | <text>; pending | <IDs> |, the frontmatter version: left as it is (FR-514)"
+    record_format2_json: '{"interface": 1, "kind": "change.record", "version": "(<level>)", "change": <CH-nnn>, "row"} (FR-514)'
+    record_format2_refusals: "refused: §14 of a format-2 PRD has no Change no. column | a refused claim's reason (FR-514)"
+    land_lines: "stdout: landed <CH-nnn> as <X.Y.Z>, one line per own row | land: nothing to land (FR-515)"
+    land_json: '{"interface": 1, "kind": "change.land", "landed": [{"change", "version"}], "commit": <full sha> | null} (FR-515)'
+    land_commit: "docs(prd): land <CH-nnn, …> as <X.Y.Z>, blank, Refs: none (no behaviour change); the merge's commit when a merge of main is in progress (FR-515)"
+    land_refusals: "refused: land needs a format-2 PRD; <PRD folder name> is format <n> | a merge is in progress; finish it and commit it first | the working tree has uncommitted changes; commit or set them aside first | no remote to land from: set branch.main.remote or add the remote origin | cannot reach the remote <remote>: <git's last stderr line>; retry when it is reachable | <main> has no <PRD folder>/prd.md | §14 row <n> is not main's and names no change number | the merge of <main> conflicts in <paths>; finish the merge, commit it and run land again (FR-515)"
+    check_finding: "stdout: <file>:<line>: <rule>: <message>, <rule> history, version-order, unlanded, version-ahead or id-unclaimed (FR-516)"
+    check_json: '{"interface": 1, "kind": "change.check", "findings": [{"file", "line", "rule", "message"}]} (FR-516)'
+    check_refusals: "refused: no remote to check against: set branch.main.remote or add the remote origin | cannot fetch the ID ledger from <remote>: <git's last stderr line>; check fails closed | the ID ledger holds no <PRD folder name>.ids; check fails closed | check needs a format-2 PRD; <PRD folder name> is format <n> at <head> (FR-516)"
+    check_usage: "stderr: check: <range> does not name two commits that hold <PRD folder>/prd.md, exit 2 (FR-516)"
+    migrate_warning: "stderr: migrate: <branch> changes <PRD folder>; land it before the first format-2 change, one line per branch, on exit 0 (FR-517)"
+    migrate_refusals: "refused: <PRD folder name> is already format 2 | migrate moves a format-1 PRD; <PRD folder name> is format <n> | <rel> has uncommitted changes; commit or set them aside first | §14 has no changelog table | §14's header is not | Version | Date | Change | IDs | | a refused claim's reason (FR-517)"
     pack_refusals: "pack: <v> is not a version X.Y.Z (exit 2) | refused: no Pack: or Target: pack line names <name> | the lines naming <name> disagree on its version or source | every line naming <name> already names <X.Y.Z> | <rel> has uncommitted changes; commit or set them aside first | <the resolver's message> (FR-261)"
-    approve_line: "stdout: approved <folder name> <version> <short sha> (FR-263)"
+    approve_line: "stdout: approved <folder name> <version> <short sha>; on a format-2 PRD, <CH-nnn> in place of <version> (FR-263)"
     approve_json: '{"interface": 1, "kind": "change.approve", "commit": <full sha>} (FR-263)'
     approve_refusals: "refused: the owner's reply is empty | the dry-run record is pending; give the record or \"no dry run (<why>)\" | the dry-run record must be one non-empty line without | | there is no .prd-review.json; run the review first | .prd-review.json is not valid JSON | the review is not ready[: <blockers>] | the PRD changed after its review; review it again | lint exits <code>; fix it first | the change adds or revises a non-unit test (<T-ids>) and has no dry-run record | a first approval is authoring's, not a change's | the last §14 row is not recorded and pending; run record first | CLAUDE.md has uncommitted changes; commit or set them aside first | <CI file> has uncommitted changes; commit or set them aside first | git add failed: <msg> | git commit failed: <msg> (FR-262, FR-263)"
     approve_refs_usage: "stderr: approve: --refs must be one line (FR-263)"
-    approve_commit: "docs(prd): approve <folder name> <version>, blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
+    approve_commit: "docs(prd): approve <folder name> <version> (on a format-2 PRD, <CH-nnn>), blank, Reply: \"<reply>\", Dry run: <record>, blank, Refs: none (no behaviour change) | Refs: <refs> (FR-263)"
   exit_codes:
-    0: "done: an ID, a digest, a bump, a record, a pack move or an approval, --interface, --help"
-    1: "refused: an unknown kind (FR-054) or another refusal (FR-255)"
-    2: "a usage error, an unsupported --json=N, a folder without prd.md, a missing base, a folder in no git repository, a missing dependency, or an internal error (FR-255)"
+    0: "done: an ID, a claim, a digest, a bump, a record, a pack move, an approval, a landing, a check with no finding or a migration, --interface, --help"
+    1: "refused: an unknown kind (FR-054), a claim refused (FR-509 to FR-511) or another refusal (FR-255); check: one or more findings (FR-516)"
+    2: "a usage error, an unsupported --json=N, a folder without prd.md, a missing base, a folder in no git repository, a range that names no two commits (FR-516), a missing dependency, or an internal error (FR-255)"
 prd_change_pack_lift:
   # The --lift form of prd_change.py pack (pack-authoring); the version move without --lift is the change area's.
   invocation: "uv run --script prd-toolkit/scripts/prd_change.py pack <prd_dir> <name> <X.Y.Z> --lift [--source SOURCE] [--json]; through the launcher, prd change pack … --lift (FR-060)"
@@ -476,7 +498,7 @@ prd_pack:
     1: "compare: no shared custom contract type (FR-058); check: one or more findings (FR-059)"
     2: "a usage error, an unsupported --json=N without --interface, a PRD folder without prd.md, or an internal error (FR-058)"
 prd_gates:
-  # Only what the card-context area needs so far; the gates area adds the rest when it is adopted.
+  # The card-context and inbox-cards items first; the gates area's (FR-520 to FR-552) after them.
   invocation: "uv run --script prd-toolkit/scripts/prd_gates.py list <prd_dir> [--worktrees] [--json]; through the launcher, prd gates list"
   output:
     list_line: "stdout, list: <id> <title>, one line per gate, as before this area: the areas and the URL are not printed (FR-067)"
@@ -513,6 +535,58 @@ prd_gates:
   answer_output:
     question: "an error-class gate answered with --choice question: errors.md left as it was, no commit, one answer-log line {\"gate\": <id>, \"choice\": \"question\", \"reply\": <words>, …}, the result {\"stdout\": [\"recorded a question for <id>\"], \"exit\": 0}, and the gate still listed (FR-254)"
   wait_invocation: "uv run --script prd-toolkit/scripts/prd_gates.py wait <prd_dir> <gate id>; through the launcher, prd gates wait; exit 0 and one gates.outcome document {\"gate\", \"worktree\", \"choice\", \"reply\", \"by\", \"at\"} on the first answer logged after it started, a question included (FR-254)"
+  # The gates area (FR-520 to FR-552).
+  arguments:
+    "list <prd_dir> [--worktrees]": "every pending gate; --worktrees adds the approval gate of each other worktree, with path (FR-522)"
+    "answer <prd_dir> <gate id> --reply R [--question Q] [--choice C] [--class K] [--result pass|fail] [--item ID] [--correction T]": "re-lists, refuses, passes to the owner (FR-529 to FR-537)"
+    "wait <prd_dir> <gate id> [--worktree PATH] [--timeout S]": "FR-539, FR-540"
+    "serve <prd_dir> [--gate ID] [--port N] [--no-open] [--idle-minutes M]": "--idle-minutes default 120 minutes; --port N binds port N, and without it the inbox binds a free port the system picks (FR-541 to FR-545)"
+    "--json, --json=N, --interface": "on the top parser and each leaf (FR-520)"
+  output_more:
+    refused: "stderr: refused: <why>, exit 1 (FR-529)"
+    commit_failed: "stderr: git commit failed: <git's message>, exit 1 (FR-536)"
+    wait_timeout: "stderr: prd_gates: timed out waiting for <gate id>, exit 3 (FR-539)"
+    serve_url: "stdout, first line: url=http://127.0.0.1:<port>/?token=<token>[#gate=<id>] (FR-541, FR-544)"
+    serve_json: "stderr: prd_gates: serve prints no JSON document, exit 2 (FR-541)"
+    inbox_live: "stderr: prd_gates: an inbox is already serving at <url>, exit 1, or the standby (FR-543, FR-544)"
+    not_pending: "stderr: prd_gates: <id> is not pending, exit 1 (FR-544)"
+    port_in_use: "stderr: prd_gates: port <N> is in use, exit 2 (FR-545)"
+    cannot_bind: "stderr: prd_gates: cannot bind port <N>: <reason>, exit 2"
+    cannot_start: "stderr: prd_gates: cannot start the inbox: <why>, exit 2 (FR-545)"
+    cannot_take_over: "stderr: prd_gates: cannot take over the inbox at port <N>: <reason>, exit 2 (FR-544)"
+    standby_error: "stderr: prd_gates: standby: <type>: <message>, once per distinct error"
+    internal_error: "stderr: prd_gates: internal error: <type>: <message>, exit 2"
+  exit_codes_more:
+    1: "refused; wait: the gate is not pending; serve: --gate not pending, an inbox already serving, a standby whose gate left"
+    2: "usage, no prd.md, dependency or internal error; serve: --json, a port it cannot bind or take over, a page it cannot assemble"
+    3: "wait timed out; serve stopped (idle, Ctrl-C, SIGTERM)"
+    owner: "answer exits with the owning script's exit code (FR-537)"
+  answer_log: "<git common dir>/prd-gates-log.jsonl, one JSON line per accepted answer: {at, prd, worktree, gate, choice, reply, by} (FR-538)"
+  answering_marker: "<git common dir>/prd-gates-answering/<key>, the pid of an answer at work; stale after 15 minutes or a dead pid (FR-539)"
+  waiting_marker: "<git common dir>/prd-gates-waiting/<key>-<pid>, the pid of a running wait; <key> sha1 hex of <resolved worktree> NUL <gate id>, the path empty for a deploy-step (FR-540)"
+  lock_file: "<git common dir>/prd-inbox-<slug>.json, mode 0600, {pid, port, token, started, prd} (FR-541, FR-543)"
+  routes: "GET / (page), GET /ping, GET /gates, POST /answer, GET /adoption/<area>/items?wt=, POST /adoption/<area>/answer|undo|done?wt= (FR-546 to FR-552)"
+prd_confirm:
+  invocation: "uv run --script prd-toolkit/scripts/prd_confirm.py {serve <prd_dir> --area A [--summaries F] [--port N] [--no-open] [--idle-minutes M] | status <prd_dir> --area A | open <prd_dir> --area A [--summaries F] | answer <prd_dir> <area> <item id> --decision D --reply R [--correction T] | done <prd_dir> <area>}; through the launcher, prd confirm …"
+  output:
+    status: "stdout: <answered>/<total>, then open <id> per open item (FR-554)"
+    open: "stdout: the answers file's path (FR-555)"
+    answer: "stdout: answered <id> (FR-556)"
+    done: "stdout: done <area> (FR-557)"
+    serve_url: "stdout: url=http://127.0.0.1:<port>/?token=<64 hex> (FR-559)"
+    idle: "stderr: prd_confirm: stopped after <N> minutes with no page open; <a> of <t> answered, kept in .prd-confirm-<area>.json; serve again to go on (FR-559)"
+    refused: "stderr, answer, done, open: refused: <why>, exit 1"
+    error: "stderr: prd_confirm: <why>, exit 2 (FR-560)"
+  exit_codes:
+    0: "Done, or the step succeeded"
+    1: "answer, done or open refused"
+    2: "usage or tool error, the item and answers-file refusals of status and serve"
+    3: "serve stopped before Done (idle, Ctrl-C, SIGTERM)"
+  answers_file: "<repository root>/.prd-confirm-<area>.json: {prd, area, commit, summaries?, answers: {<id>: {decision, text?, acs?, reply?, fingerprint, where, served, at}}, done?} (FR-555 to FR-558)"
+  decisions: "requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer (FR-556)"
+  exclude_line: "/.prd-confirm-*.json in <git common dir>/info/exclude (FR-555, FR-559)"
+  routes: "GET /, GET /ping, GET /items, POST /answer, POST /undo, POST /done (FR-559)"
+  items_body: "GET /items and the inbox's GET /adoption/<area>/items: {area, items, answers, open, changed}; each item {id, kind, title, text, acs, excerpts, fingerprint, where, related, confirmed, summary}, kind requirement, bug, question or marker (FR-550, FR-553, FR-559)"
 prd_error:
   # What the errors area adds: new, list, propose, confirm and resolve's own flags, the lint guard, and check's
   # structure, code-commit and resolution findings (FR-343 to FR-352).
@@ -527,10 +601,12 @@ prd_error:
     --recurrence E-ID: "propose: an entry of errors.md, written as Recurrence of: <E-ID> (FR-345)"
     --reply R: "confirm: the owner's reply, collapsed, written as Confirmed: <today>, \"<R>\" (FR-346)"
     --t T-ID / --version X.Y.Z / --commit SHA / --run RUN-ID / --not-a-defect WHY: "resolve: a fix with a T-id, an environment run (with or without --t) or not a defect (FR-347, FR-081)"
+    --version CH-NNN: "resolve, on a format-2 PRD only: the change number of the fix's PRD change, written PRD <CH-nnn> in the form's line in place of PRD <X.Y.Z>, with any flag set that takes --version (FR-518)"
     --url ADDRESS: "new: write the line URL: <address> after Touches:, or after Classification: with no Touches: (FR-064)"
     url: "set or replace the entry's URL: line; - removes it (FR-064)"
   output:
-    new_id: "stdout, new: the new entry's ID, E- and one above the highest entry number, at least three digits, one line (FR-343)"
+    new_id: "stdout, new: the new entry's ID, one line: on a format-1 PRD E- and one above the highest entry number, at least three digits; on a format-2 PRD the ID prd change ids claim <prd_dir> E claims (FR-343, FR-509)"
+    new_claim_refused: "stderr, errors.md unchanged, exit 1, format-2 PRD: refused: <the claim's reason> (FR-343, FR-511)"
     new_entry: "errors.md, new: ### <E-id> <title>, Detected: <today>, <source>, Classification: unclassified, [Touches: <items>], [URL: <address>], [Evidence: <line> and its continuations], Diagnosis: -, Resolution: -, Recurrence of: -; in place of the template's placeholder line when the ledger has no entry, else after the ledger's text and one empty line, else as # Error ledger, an empty line and the entry (FR-343)"
     new_refused: "stderr, errors.md unchanged, exit 1: refused: Touches: - cannot be combined with IDs | refused: --title would open a code fence; drop it or put text before it | refused: Touches: <IDs> is not defined in the PRD | refused: Touches: <IDs> are not defined in the PRD | refused: Evidence: is <n> lines; at most 20 | refused: Evidence: line <n> would open a code fence; drop it or put text before it (FR-343)"
     new_usage: "stderr, errors.md unchanged, exit 2: prd_error: a title and a source are required (FR-343)"
@@ -589,12 +665,14 @@ prd_error:
   replay_output:
     holds: "stdout, one line: <E-id>: <T-id or test id> fails on <sha>^ and passes on <sha> (FR-076, FR-077)"
     skipped: "stdout, one line: skipped: <E-id>: resolved by an environment run | skipped: <E-id>: resolved as not a defect | skipped: <E-id>: <level> is a deploy-gate level | skipped: <E-id>: <level> has no One test command (FR-078)"
-    findings: "stdout, one line each: <E-id> is not resolved | <E-id>: resolution is not one of the five forms | <E-id>: <level> is not a level of testing.md | <E-id>: <sha> names no commit | <E-id>: <sha> names more than one commit | <E-id>: <sha> has no parent | <E-id>: <T-id> is cited by no test in <resolving commit> | <E-id>: <T-id or test id> passes on <sha>^; <sha> did not turn it green | <E-id>: <T-id or test id> fails on <sha>: <file or test id> | <E-id>: timed out after <N> s on <sha>^ or <sha> | <E-id>: <program> cannot start on <sha>^ or <sha>, <program> the first word of the One test command (FR-076 to FR-078)"
+    findings: "stdout, one line each: <E-id> is not resolved | <E-id>: resolution is not one of the six forms | <E-id>: <level> is not a level of testing.md | <E-id>: <sha> names no commit | <E-id>: <sha> names more than one commit | <E-id>: <sha> has no parent | <E-id>: <T-id> is cited by no test in <resolving commit> | <E-id>: <T-id or test id> passes on <sha>^; <sha> did not turn it green | <E-id>: <T-id or test id> fails on <sha>: <file or test id> | <E-id>: <T-id> known-failing fails on <sha>^: <file> | <E-id>: timed out after <N> s on <sha>^ or <sha> | <E-id>: <program> cannot start on <sha>^ or <sha>, <program> the first word of the One test command (FR-076 to FR-078)"
     trace_holds: "stdout, one line, for a trace fix: <E-id>: trace fails on <sha>^ and passes on <sha> (FR-322)"
     trace_findings: "stdout, one line each, for a trace fix: <E-id>: trace finds no stale citation on <sha>^; <sha> did not turn it green | <E-id>: trace fails on <sha>: <a line the trace run printed> | <E-id>: trace fails on <sha>: exit <code> (FR-322)"
+    test_correction_holds: "stdout, one line, for a test correction: <E-id>: <T-id> passes on <sha>, which changes tests only (FR-508)"
+    test_correction_findings: "stdout, for a test correction, no run on <sha>^: <E-id>: <sha> changes <path>, which lies under no test root | <E-id>: <T-id> is cited by no test in <sha> | <E-id>: <T-id> is tagged known-failing on <E-id> in <sha> | <E-id>: <T-id> fails on <sha>: <file>, one line per file | <E-id>: timed out after <N> s on <sha> | <E-id>: <program> cannot start on <sha> (FR-508)"
     no_entry: "stderr: refused: <E-id> is not an entry; nothing on stdout, with or without --json (FR-078)"
     bad_timeout: "stderr: prd_error: --timeout must be a whole number of seconds of at least 1 (FR-078)"
-    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "error-replay", "entry", "outcome": "holds" | "skipped" | "findings", "subject", "reason", "findings": [<line>], "runs": [{"commit", "when": "before" | "after", "argument", "exit", "seconds", "timed_out"}]}; subject, reason and exit may be null, exit null for a run that timed out or cannot start, and timed_out false for one that cannot start (FR-078)'
+    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "error-replay", "entry", "outcome": "holds" | "skipped" | "findings", "subject", "reason", "findings": [<line>], "runs": [{"commit", "when": "before" | "after" | "known-failing", "argument", "exit", "seconds", "timed_out"}]}; subject, reason and exit may be null, exit null for a run that timed out or cannot start, and timed_out false for one that cannot start (FR-078)'
     json_error: 'stdout, --json on exit 2: one line, {"interface": 1, "kind": "error-replay", "error": <message>} (FR-078)'
     interface: "stdout, --interface: 1 (FR-078)"
     unsupported_interface: "stderr, --json=N with N other than 1 and no --interface: prd_error: unsupported interface <N>; this toolkit speaks 1 (FR-078)"
@@ -606,16 +684,18 @@ prd_error:
   resolve_red_run_invocation: "uv run --script prd-toolkit/scripts/prd_error.py resolve <prd_dir> <E-id> --commit <sha> --red-run <test id> --level <level>; through the launcher, prd error resolve (FR-080)"
   resolve_ci_run_invocation: "uv run --script prd-toolkit/scripts/prd_error.py resolve <prd_dir> <E-id> --ci-run <url> --version <X.Y.Z>; through the launcher, prd error resolve (FR-081)"
   resolve_trace_invocation: "uv run --script prd-toolkit/scripts/prd_error.py resolve <prd_dir> <E-id> --trace --commit <sha> --version <X.Y.Z>; through the launcher, prd error resolve (FR-322)"
+  resolve_test_correction_invocation: "uv run --script prd-toolkit/scripts/prd_error.py resolve <prd_dir> <E-id> --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>; through the launcher, prd error resolve (FR-508)"
   resolve_arguments:
     --red-run TEST_ID: "the argument the level's One test command takes, a path or a test id; with --commit and --level only (FR-080)"
     --level LEVEL: "a build-gate level of testing.md Levels with a One test command; with --red-run only (FR-080)"
     --ci-run URL: "the address of a green forge CI run, starting http:// or https:// with no white space; with --version only, for an environment or standard entry (FR-081)"
+    --test-correction: "a corrected test case proven by one run on the commit, which changes tests only; with --t, --commit and --version only, for an invalid requirement (FR-508)"
     --trace: "a fix proven by trace, the commit of a removal round; with --commit and --version only, for a code bug (FR-322)"
   resolve_output:
     run_line_no_t: "errors.md, --run <run id> --version <X.Y.Z> with no --t: Resolution: -, PRD <X.Y.Z>, run <run id>; no run made (FR-347)"
     base_usage: "stderr, errors.md unchanged, exit 2: prd_error: --not-a-defect stands alone | prd_error: say why it is not a defect | prd_error: version must be X.Y.Z; got '<value>' | prd_error: not a T-id: '<t>' | prd_error: --run takes a run id and no commit | prd_error: a fix needs a T-id, its level and a commit | prd_error: commit must be 7 to 40 lowercase hex digits; got '<value>' (FR-347)"
-    base_refused: "stderr, errors.md unchanged, exit 1: refused: --not-a-defect would open a code fence; drop it or put text before it | refused: <T-id> has no test case | refused: <T-id> has no level in its test case | refused: <E-id> is not an entry | refused: <E-id> is already resolved | refused: <E-id> is not confirmed (FR-347)"
-    resolved: "stdout, every form: <E-id> resolved <class>, the entry's Classification, which is code bug for a red run (FR-080, FR-081)"
+    base_refused: "stderr, errors.md unchanged, exit 1: refused: --not-a-defect would open a code fence; drop it or put text before it | refused: <T-id> has no test case | refused: <T-id> has no level in its test case | refused: <E-id> is not an entry | refused: <E-id> is already resolved | refused: <E-id> is not confirmed | refused: run <run id> is a by-hand record, which resolves no entry (FR-347)"
+    resolved: "stdout, every form: <E-id> resolved <class>, the entry's Classification, which is code bug for a red run and invalid requirement for a test correction (FR-080, FR-081, FR-508)"
     red_run_line: "errors.md: Resolution: fixed in <sha>, red run <test id> [<level>], in place of the entry's Resolution: line (FR-080)"
     fix_line: "errors.md, --t <T-id> --version <X.Y.Z> --commit <sha>: Resolution: <T-id> [<level>], PRD <X.Y.Z>, fixed in <sha>, <level> the level: of the T-id's test case, in place of the entry's Resolution: line; no run made (FR-081)"
     run_line: "errors.md, --t <T-id> --version <X.Y.Z> --run <run id>: Resolution: <T-id>, PRD <X.Y.Z>, run <run id>, in place of the entry's Resolution: line; no run made (FR-081)"
@@ -623,26 +703,32 @@ prd_error:
     ci_run_line: "errors.md, --ci-run <url> --version <X.Y.Z>: Resolution: -, PRD <X.Y.Z>, CI run <url>, in place of the entry's Resolution: line; no run made (FR-081)"
     ci_run_usage: "stderr, errors.md unchanged, exit 2: prd_error: --ci-run takes --version, and no --t, --commit, --run, --red-run, --level or --not-a-defect | prd_error: --ci-run must start with http:// or https:// and hold no white space; got '<url>' | prd_error: version must be X.Y.Z; got '<X.Y.Z>' (FR-081)"
     ci_run_refused: "stderr, errors.md unchanged, exit 1: refused: <E-id> is not an entry | refused: <E-id> is already resolved | refused: <E-id> is not confirmed | refused: <E-id> is classed <class>; a CI run resolves an environment or standard entry only (FR-081)"
+    format_2_version: "stderr, errors.md unchanged, exit 2, on a format-2 PRD: prd_error: version must be X.Y.Z or CH-nnn; got '<value>', in place of prd_error: version must be X.Y.Z; got '<value>' (FR-518)"
     trace_line: "errors.md, --trace --commit <sha> --version <X.Y.Z>: Resolution: trace, PRD <X.Y.Z>, fixed in <sha>, in place of the entry's Resolution: line, once its trace replay holds (FR-322)"
     trace_usage: "stderr, errors.md unchanged, exit 2: prd_error: --trace takes --commit and --version, and no --t, --run, --red-run, --level, --ci-run or --not-a-defect | prd_error: commit must be 7 to 40 lowercase hex digits; got '<value>' | prd_error: version must be X.Y.Z; got '<X.Y.Z>' (FR-322)"
     trace_refused: "stderr, errors.md unchanged, exit 1: refused: <E-id> is not an entry | refused: <E-id> is already resolved | refused: <E-id> is not confirmed | refused: <E-id> is classed <class>; a trace fix resolves a code bug only | refused: <sha> changes <path>, which lies under no test root; a trace fix changes tests only | refused: <a replay finding>, one line per finding (FR-322)"
+    test_correction_line: "errors.md, --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>: Resolution: <T-id> [<level>], PRD <X.Y.Z>, test corrected in <sha>, <level> the level: of the T-id's test case, in place of the entry's Resolution: line, once its replay holds (FR-508)"
+    test_correction_usage: "stderr, errors.md unchanged, exit 2: prd_error: --test-correction takes --t, --commit and --version, and no --run, --red-run, --level, --ci-run, --trace or --not-a-defect | prd_error: not a T-id: '<T-id>' | prd_error: commit must be 7 to 40 lowercase hex digits; got '<value>' | prd_error: version must be X.Y.Z; got '<X.Y.Z>' (FR-508)"
+    test_correction_refused: "stderr, errors.md unchanged, exit 1: refused: <E-id> is not an entry | refused: <E-id> is already resolved | refused: <E-id> is not confirmed | refused: <E-id> is classed <class>; a test correction resolves an invalid requirement only | refused: <T-id> has no test case | refused: <T-id> has no level in its test case | refused: <level> is not a level of testing.md | refused: <level> is a deploy-gate level | refused: <level> has no One test command; add the One test column to testing.md Levels through /prd-toolkit:prd-change | refused: <sha> changes <path>, which lies under no test root; a test correction changes tests only | refused: <a replay finding>, one line per finding (FR-508)"
     flag_mix: "stderr: prd_error: --red-run takes --commit and --level, and no --t, --version, --run or --not-a-defect (FR-080)"
     bad_commit: "stderr: prd_error: commit must be 7 to 40 lowercase hex digits; got '<value>' (FR-080)"
     refused: "stderr, errors.md unchanged: refused: <E-id> is not an entry | refused: <E-id> is already resolved | refused: <E-id> is not confirmed | refused: <E-id> is classed <class>; a red run resolves a code bug only | refused: <level> is not a level of testing.md | refused: <level> is a deploy-gate level | refused: <level> has no One test command; add the One test column to testing.md Levels through /prd-toolkit:prd-change | refused: the test id must hold no white space and must not start with - | refused: the PRD has no adoption map, so every path is covered; resolve with a regression T-id | refused: <sha> changes <path>, which area <area> covers; resolve with a regression T-id | refused: <a replay finding>, one line per finding (FR-080)"
   resolve_exit_codes:
     0: "the line written (FR-080, FR-081)"
     1: "refused (FR-080)"
-    2: "a mix of flags --red-run, --ci-run or --trace does not take, a malformed --commit, --ci-run address or version, or a usage error of the T-id, run or not-a-defect form (FR-080, FR-081, FR-322, FR-347)"
+    2: "a mix of flags --red-run, --ci-run, --trace or --test-correction does not take, a malformed --commit, --ci-run address or version, or a usage error of the T-id, run or not-a-defect form (FR-080, FR-081, FR-322, FR-347, FR-508)"
   check_invocation: "uv run --script prd-toolkit/scripts/prd_error.py check <prd_dir> <base>..<head>; through the launcher, prd error check (FR-081)"
   check_findings:
-    structure: "stdout, for each commit of the range against each of its parents: errors.md: <E-id>: deleted | errors.md: <E-id>: renumbered to <E-id> | errors.md: <E-id>: moved before <E-id> | errors.md: <E-id>: Detected: changed | errors.md: <E-id>: Classification: changed after Confirmed: | errors.md: <E-id>: Confirmed: changed (FR-349, FR-252)"
+    structure: "stdout, for each commit of the range against each of its parents, a merge leaving out the entries it takes from another parent (AC-349.5): errors.md: <E-id>: deleted | errors.md: <E-id>: renumbered to <E-id> | errors.md: <E-id>: moved before <E-id> | errors.md: <E-id>: Detected: changed | errors.md: <E-id>: Classification: changed after Confirmed: | errors.md: <E-id>: Confirmed: changed (FR-349, FR-252)"
     code_commit: "stdout: errors.md: <E-id>: commit <sha8> changes code and cites <E-id>, which was not confirmed at that commit, for a commit that changes a path outside the PRD folder and cites in Refs: an entry with no Confirmed: line at that commit (FR-350, FR-252)"
-    resolution: "stdout, for a resolution added in the range, no run made: errors.md: <E-id>: resolved without Confirmed: | errors.md: <E-id>: <T-id> is cited by no test | errors.md: <E-id>: <T-id> is still known-failing on <E-id> | errors.md: <E-id>: PRD <X.Y.Z> is above the PRD version <version> | errors.md: <E-id>: PRD <X.Y.Z> has no changelog row | errors.md: <E-id>: commit <sha> is not an ancestor of HEAD | errors.md: <E-id>: run <run id> did not finish <env> | errors.md: <E-id>: the failed run <run id> named in Detected: has no log in <folder> (FR-351)"
+    resolution: "stdout, for a resolution added in the range, no run made: errors.md: <E-id>: resolved without Confirmed: | errors.md: <E-id>: <T-id> is cited by no test | errors.md: <E-id>: <T-id> is still known-failing on <E-id> | errors.md: <E-id>: PRD <X.Y.Z> is above the PRD version <version> | errors.md: <E-id>: PRD <X.Y.Z> has no changelog row | errors.md: <E-id>: commit <sha> is not an ancestor of HEAD | errors.md: <E-id>: run <run id> did not finish <env> | errors.md: <E-id>: the failed run <run id> named in Detected: has no log in <folder> | errors.md: <E-id>: no commit in the history of HEAD holds the runbook run <run id> ran | errors.md: <E-id>: run <run id> is a by-hand record, which resolves no entry (FR-351)"
     order: "the structure findings commit by commit from the oldest, then the code-commit findings, then the resolution findings; each line once (FR-349)"
     red_run: "stdout, for a red run added in the range, no run made: errors.md: <E-id>: commit <sha> is not an ancestor of HEAD | errors.md: <E-id>: the PRD has no adoption map, so every path is covered | errors.md: <E-id>: commit <sha> changes <path>, which area <area> covers | errors.md: <E-id>: <level> is not a level of testing.md (FR-081)"
-    no_form: "stdout: errors.md: <E-id>: resolution is not one of the five forms (FR-081)"
+    no_form: "stdout: errors.md: <E-id>: resolution is not one of the six forms (FR-081)"
+    change_number: "stdout, for a resolution added in the range that names PRD <CH-nnn>, no run made: errors.md: <E-id>: PRD <CH-nnn> has no changelog row, when no section 14 body row at <head> holds <CH-nnn> in its Change no. cell, in place of the version findings (FR-518)"
     ci_run: "stdout, for a CI run added in the range, no run made, and whether or not a deploy run log exists: errors.md: <E-id>: a CI run resolves an environment or standard entry only | errors.md: <E-id>: PRD <X.Y.Z> is above the PRD version <version> | errors.md: <E-id>: PRD <X.Y.Z> has no changelog row (FR-081)"
     trace: "stdout, for a trace fix added in the range, no run made: errors.md: <E-id>: a trace fix resolves a code bug only | errors.md: <E-id>: commit <sha> is not an ancestor of HEAD | errors.md: <E-id>: PRD <X.Y.Z> is above the PRD version <version> | errors.md: <E-id>: PRD <X.Y.Z> has no changelog row | errors.md: <E-id>: commit <sha> changes <path>, which lies under no test root (FR-322)"
+    test_correction: "stdout, for a test correction added in the range, no run made: errors.md: <E-id>: a test correction resolves an invalid requirement only | errors.md: <E-id>: <T-id> has no test case | errors.md: <E-id>: commit <sha> is not an ancestor of HEAD | errors.md: <E-id>: PRD <X.Y.Z> is above the PRD version <version> | errors.md: <E-id>: PRD <X.Y.Z> has no changelog row | errors.md: <E-id>: commit <sha> changes <path>, which lies under no test root (FR-508)"
     older_forms: "stdout, no run made: errors.md: <E-id>: <T-id> has no test case, for a fix with a T-id whose T-id has no test case | errors.md: <E-id>: run <run id> has no log in <folder>, for an environment run with no deploy run log, <folder> the absolute path of prd-toolkit/deploys in the git common folder | nothing for not a defect, or for a fix with a T-id that passes every check AC-081.3 names (FR-081)"
   check_usage: "stderr, exit 2: prd_error: bad range <range>: expected <base>..<head> | prd_error: bad range <range>: <rev> is not a commit | prd_error: cannot load the PRD at <head7>: <reason> (FR-349)"
   check_exit_codes:
@@ -741,7 +827,7 @@ prd_hooks:
     pack_refused: "stderr: prd_hooks: install refused: pack <name> <X.Y.Z> (<source>) not found; looked in: <places>[; to move the PRD to <name> <have>, run prd_change.py pack <prd> <name> <have>] (FR-099)"
     blocks_refused: "stderr: prd_hooks: install refused: <file>: <problem>; fix the marker, then run prd_block.py <prd> (FR-104)"
   hook_line: 'prd_top="$(git rev-parse --show-toplevel)" || exit 1; if [ -f "$prd_top/.prd-toolkit/prd_git_hook.py" ] && [ ! -f "$prd_top/.prd-toolkit/prd" ]; then echo "prd-toolkit: .prd-toolkit/ on this branch predates 0.8.8 (no .prd-toolkit/prd); hook skipped" >&2; elif [ -f "$prd_top/.prd-toolkit/prd_git_hook.py" ] && [ -f "$prd_top/.prd-toolkit/prd" ] && [ -d "$prd_top/<prd>" ]; then command -v uv >/dev/null 2>&1 || { echo "prd-toolkit: uv is not on PATH; install uv to run this hook" >&2; exit 1; }; sh "$prd_top/.prd-toolkit/prd" git-hook <hook> "$prd_top/<prd>" "$@" || exit $?; else echo "prd-toolkit: no .prd-toolkit/ (or no PRD folder) on this branch; hook skipped" >&2; fi (FR-102, FR-103)'
-  vendored_files: ".prd-toolkit/: the 22 files of AC-098.1's first list, prdlint/**, hooks/{commit-msg,pre-commit}, templates/{claude-block.md,readme-prd.md,readme-prds.md}, confirm/{form.html,panel.html}, gates/inbox.html, judge/**, languages/*.yaml, help/{fields.yaml,commands.yaml,findings.yaml}, LICENSE, packs/<name>/, pack-sources.json, VERSION, HOMEPAGE (when the plugin has a homepage), .gitignore (FR-098, FR-099)"
+  vendored_files: ".prd-toolkit/: the 22 files of AC-098.1's first list, prdlint/**, hooks/{commit-msg,pre-commit}, templates/{claude-block.md,readme-prd.md,readme-prds.md,ledger-readme.md}, confirm/{form.html,panel.html}, gates/inbox.html, judge/**, languages/*.yaml, help/{fields.yaml,commands.yaml,findings.yaml}, LICENSE, packs/<name>/, pack-sources.json, VERSION, HOMEPAGE (when the plugin has a homepage), .gitignore (FR-098, FR-099)"
   gitignore_lines: ".gitignore at the top gains .prd-judge/ and .prd-review.json, each once (FR-100)"
   vendor_output:
     vendored: "stdout: vendored the toolkit into .prd-toolkit/ (version <X.Y.Z>) (FR-107)"
@@ -908,8 +994,8 @@ prd_drift:
 prd_launcher:
   # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069).
   invocation: "prd-toolkit/scripts/prd <command> [arguments], or .prd-toolkit/prd <command> [arguments]; prd --version prints the toolkit's version"
-  find: "first: uv python find --system \">=3.11\", its stderr not shown (FR-069)"
-  run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
+  find: "first: uv python find --system \">=3.11,<3.15\", its stderr not shown (FR-069)"
+  run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11,<3.15 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
   output:
     no_uv: "stderr: prd: uv is not on PATH; install uv"
   exit_codes:
@@ -1034,7 +1120,7 @@ prd_tester_guard:
   output:
     refusal: "stderr: prd-tester may only <read|write|run> under: <roots joined by ', ' | (none)>[ (testing.md is missing or has no Test roots: <problems joined by '; '>)][ (prd_tester_guard: <reason>)] (FR-327)"
     problem: "<name>/testing.md is missing | <name>/testing.md has no `Test roots:` entries | <name>/testing.md test root '<item>' is not inside the repo | <name>/testing.md test root '<item>' overlaps a PRD folder | no docs/prd/*/ folder (FR-324, FR-325)"
-    reason: "<word> is not under a test root | <option> is refused after a harness command | unquoted glob in <word> (FR-335)"
+    reason: "<word> is not under a test root | <option> is refused after a harness command | unquoted glob in <word> (FR-335); no command to check | <token> is refused anywhere in a command | unterminated quote | a character U+0001 to U+0005 | operator <operator> is refused | <word> holds $, { or ~ | <word> is not an allowed command | <segment> is not an allowed command | <target> holds *, ? or [ | <operator> has no target | <target> holds $, { or ~, the two not-an-allowed-command reasons followed by '; run each command as its own call' when the command holds more than one segment (FR-333); grep option <option> is not allowed | grep option <word> comes after the pattern; every option goes before it | grep option <option> has no value | grep has no pattern | unquoted glob in <word> | grep names no file | <word> holds *, ? or [ (FR-336); a refusal of a path outside the roots in FR-333 or FR-336 gives none (FR-327)"
     no_cwd: "stderr: prd-tester: hook input has no cwd (FR-324)"
     unknown_tool: "stderr: prd-tester: cannot check tool <tool_name as Python repr> (FR-332)"
     unreadable: "stderr: prd-tester guard error: unreadable hook input (blocked) (FR-323)"

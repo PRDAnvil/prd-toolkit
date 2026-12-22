@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from status_support import (  # noqa: F401 (repo is a fixture)
-    CLAUDE_BASE, README_BASE, KnownFailure, absent, block, orders, repo, rtmp, snapshot, steps,
+    CLAUDE_BASE, README_BASE, absent, block, orders, repo, rtmp, snapshot, steps,
 )
 
 STALE = ["stale: CLAUDE.md", "stale: docs/prd/orders/README.md", "stale: docs/prd/README.md"]
@@ -145,8 +145,6 @@ def test_t246_2_claude_md_option(repo):
 def test_t246_3_no_checkout_refused(repo):
     """@prd T-246.3"""
     r = block(repo, "python BLOCK docs/prd/orders")
-    if r.exit == 0 and (repo / "docs/prd/orders/CLAUDE.md").exists():
-        raise KnownFailure("the run exits 0 and writes docs/prd/orders/CLAUDE.md")
     assert r.exit == 2
     assert r.out == b""
     assert r.stderr.splitlines() == [

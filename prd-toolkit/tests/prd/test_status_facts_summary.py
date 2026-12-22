@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from status_support import KnownFailure, as_json, facts, repo, steps  # noqa: F401 (facts and repo are fixtures)
+from status_support import as_json, facts, repo, steps  # noqa: F401 (facts and repo are fixtures)
 
 SUMMARY = "The orders service imports order files and prints monthly reports."
 
@@ -45,10 +45,7 @@ def test_t247_5_first_sentence_question(repo, facts):
 @steps("N0", "SS9")
 def test_t247_6_comment_inside_line(repo, facts):
     """@prd T-247.6"""
-    value = as_json(facts(repo).summary)
-    if value == "Intro" + " " * 15 + "text":
-        raise KnownFailure("the comment's width is left as spaces")
-    assert value == "Intro  text"
+    assert as_json(facts(repo).summary) == "Intro  text"
 
 
 @steps("N0", "SS3")

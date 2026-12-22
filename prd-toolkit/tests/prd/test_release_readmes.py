@@ -74,7 +74,9 @@ def test_root_readme_slash_commands():
 
 def test_rule_count(tmp_path):
     """@prd T-272.1"""
-    # <tmp> is the test's tmp_path resolved (testing.md, the release cases' paragraph).
+    # `python <repo>/prd-toolkit/scripts/prd_lint.py --list-rules`, run with the test's own
+    # interpreter (Harness, Lifecycle) and the Subprocess environment, in <tmp>, the test's
+    # tmp_path resolved (testing.md, the release cases' paragraph).
     tmp = tmp_path.resolve()
     r = run(
         [sys.executable, str(REPO / "prd-toolkit" / "scripts" / "prd_lint.py"), "--list-rules"],
@@ -83,12 +85,12 @@ def test_rule_count(tmp_path):
     )
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
     lines = r.stdout.decode("utf-8").splitlines()
-    assert len(lines) == 48, f"--list-rules printed {len(lines)} lines"
+    assert len(lines) == 49, f"--list-rules printed {len(lines)} lines"
     # Every text flattened, as AC-272.1 says.
-    assert "a 48-rule linter" in flat(plugin()["description"]), "plugin.json description"
-    assert "a 48-rule linter" in flat(intro(preadme())), "intro of prd-toolkit/README.md"
-    assert "a 48-rule linter" in flat(intro(rreadme())), "intro of README.md"
-    assert "checks 48 rules" in flat(rreadme()), "README.md"
+    assert "a 49-rule linter" in flat(plugin()["description"]), "plugin.json description"
+    assert "a 49-rule linter" in flat(intro(preadme())), "intro of prd-toolkit/README.md"
+    assert "a 49-rule linter" in flat(intro(rreadme())), "intro of README.md"
+    assert "checks 49 rules" in flat(rreadme()), "README.md"
 
 
 def _file_lines(text):

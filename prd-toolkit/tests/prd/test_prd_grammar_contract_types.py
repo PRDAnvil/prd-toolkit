@@ -80,8 +80,4 @@ def test_custom_section_sentences():
 
 def test_custom_example_validator_can_fail():
     """@prd T-308.6"""
-    text = REF("contract-types.md")
-    bad = '`python3 -c "import sys; sys.exit(0)"`'
-    # symptom: the file holds `` `python3 -c "import sys; sys.exit(0)"` `` (one space just inside the double
-    # backticks dropped)
-    check_known(lambda: lacks(text, [bad]), [bad in text], "E-107")
+    lacks(REF("contract-types.md"), ['`python3 -c "import sys; sys.exit(0)"`'])

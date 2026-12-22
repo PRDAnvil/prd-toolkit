@@ -3,6 +3,7 @@
 > **Date:** 2026-11-20 and 2026-11-21
 > **Plan:** `2026-11-20-prd-toolkit-0.8.14.md`, Task 5. **Spec:** `../specs/2026-11-20-prd-toolkit-0.8.14-error-replay-design.md`.
 > **Result:** passed, with the findings below. The toolkit's own PRD is 9.0.0; one entry, E-034, is left open.
+> **Updated:** 2026-12-12, at PRD 33.0.0: the nine findings replayed again (see the last section).
 
 ## What was run
 
@@ -91,3 +92,28 @@ A review of the whole branch before the push found no wrong result in the replay
 - **E-035's form:** the entry is classed `environment`, and it is resolved in the form of a fix with a
   T-id, because its fix was a PRD change and a build, not a deploy run. `resolve` does not tie the form
   to the class.
+
+## Update, 2026-12-12: the findings at PRD 33.0.0
+
+FR-076 and FR-078 have changed since this record. The replay now takes the test roots of the proof
+commit rather than of the resolving commit. PRD 33.0.0 (E-185, E-186 and E-187) then:
+
+- passes over commits that change only the PRD folder;
+- leaves out the files that cite only other T-ids and that the tree under test lacks;
+- runs the test known-failing on `<sha>^` with the roots of the commit that marked it, and that run
+  must pass (AC-076.6).
+
+`prd error replay docs/prd/prd-toolkit <E-nnn>` was run again for E-001 to E-009 on main at
+`b830cfae`. The record above stands as written; this is what the replay prints now.
+
+| Entries | Now | Cause |
+|---|---|---|
+| E-001 to E-007 | the same finding, then `<T-id> known-failing fails on <sha>^: <file>` | The same trees, too old for `-n auto`. With `--json`, every run of E-001 and E-007 exits 4, the known-failing run included. The new line is AC-076.6: a run that fails on `<sha>^` for any reason is no longer taken for the red test. |
+| E-008 | the same finding | The fix still lies wholly inside a test root, so the trees on `<sha>^` and `<sha>` are still the same. |
+| E-009 | `T-022.4 fails on dbad7a3^ and passes on dbad7a3` (holds) | The roots now come from the proof commit, not from the resolving commit. With them every test of the file passes on the fix commit, so T-022.5's later behaviour no longer fails it. |
+
+None of them is a defect of the replay. E-009 is now proven.
+
+The three entries this record left open are closed: E-034 by a red run
+(`fixed in af56defaa0a8…, red run prd-toolkit/tests/test_inbox_page_slow_items.py [unit]`), E-036 by
+T-079.9 (PRD 9.7.1) and E-037 by T-079.8 (PRD 9.6.1).

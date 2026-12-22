@@ -9,7 +9,7 @@ from launcher_support import LS0, LV, SCRIPTS, log_lines, plugin_version, run_la
 
 def _expected_log(python_value: str) -> list[str]:
     return [
-        "python", "find", "--system", ">=3.11", "--",
+        "python", "find", "--system", ">=3.11,<3.15", "--",
         "run", "--quiet", "--no-project", "--project", SCRIPTS,
         "--python", python_value,
         "--with-requirements", SCRIPTS + "/requirements.txt",
@@ -53,7 +53,7 @@ def test_find_fails_or_prints_nothing_falls_back(tmp_path: Path) -> None:
         assert r.stdout == b"", f"run_{i}"
         assert r.stderr == b"", f"run_{i}"
     for name in ("uv1.log", "uv2.log"):
-        assert log_lines(tmp_path / name) == _expected_log(">=3.11"), name
+        assert log_lines(tmp_path / name) == _expected_log(">=3.11,<3.15"), name
 
 
 def test_unreadable_venv_interpreter_does_not_stop_it(tmp_path: Path) -> None:

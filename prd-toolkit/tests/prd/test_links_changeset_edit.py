@@ -135,6 +135,17 @@ def test_set_malformed_fields(ws):
     assert file_lines(ws.rec) == CS0
 
 
+@given("LU", lambda w: w.format2(w.uord, w.up), "LD", "LS", "LL", "LC")
+def test_set_version_change_number(ws):
+    """@prd T-453.6"""
+    expect(ws, ws.run("LINKS changeset set REC orders version=CH-007", ws.down), exit=0, stdout="REC\n")
+    expect(ws, ws.run("LINKS changeset set REC dash version=CH-007", ws.down), exit=2, stdout="",
+           stderr="prd_links: version 'CH-007': must be X.Y.Z\n")
+    want = list(CS0)
+    want[7] = "| 1 | orders | `../up` | cs-001-wider-amount | 1.0.0 → CH-007 | — | — | verified | proposed |"
+    assert file_lines(ws.rec) == want
+
+
 # -- FR-454 --
 
 @given("LU", "LD", "LS", "LL", "LC", "LA")

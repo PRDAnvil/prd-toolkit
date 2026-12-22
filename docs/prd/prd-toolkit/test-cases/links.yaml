@@ -1456,6 +1456,65 @@ T-450.6:
     errors: []
     leaks: none
 
+T-450.7:
+  ac: AC-450.7
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - LU
+    - LD
+    - LS
+    - LL
+    - "in DASH/prd.md the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`, the line `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`, the line after it becomes `|---|---|---|---|---|`, and in the line that starts `| 1.0.0 | 2026-11-01 |` the cell `CH-001` is inserted after the first cell, so DASH is a format-2 PRD whose one §14 row is CH-001, landed as 1.0.0; commit `format 2` in DOWN"
+    - "make DOWN's local branch prd-ids point at a commit made in DOWN with git hash-object -w, git mktree and git commit-tree, with no parent and the message `seed`, whose tree holds only `dash.ids` with the one line `CS-004 2026-12-01 seed`; it writes no file of DOWN and changes neither the index nor HEAD"
+    cwd: DOWN
+    runs: ["LINKS changeset new DASH --title 'Wider amount' --member ../up"]
+    note: "a format-2 start PRD with no remote: the record's number comes from the local ID ledger, whose highest CS is CS-004, though DASH/changes/ holds no record"
+  expect:
+    output: {run_1: {exit: 0, stdout: "<tmp>/down/docs/prd/dash/changes/CS-005.md\n"}}
+    effects:
+    - "DASH/changes/CS-005.md is CS0 with every `CS-001` and `cs-001` written `CS-005` and `cs-005`, and DASH/changes/ holds no other file"
+    - "`git -C DOWN show prd-ids:dash.ids` prints exactly the two lines `CS-004 2026-12-01 seed` and `CS-005 2026-12-06 claim`, and `git -C DOWN rev-parse prd-ids^` prints the seed commit"
+    errors: []
+    leaks: none
+
+T-450.8:
+  ac: AC-450.8
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - LU
+    - LD
+    - LS
+    - LL
+    - "in DASH/prd.md the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`, the line `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`, the line after it becomes `|---|---|---|---|---|`, and in the line that starts `| 1.0.0 | 2026-11-01 |` the cell `CH-001` is inserted after the first cell, so DASH is a format-2 PRD whose one §14 row is CH-001, landed as 1.0.0; commit `format 2` in DOWN"
+    - "`git -C DOWN remote add origin <tmp>/missing.git`, a folder that does not exist"
+    cwd: DOWN
+    runs: ["LINKS changeset new DASH --title 'Wider amount' --member ../up"]
+    note: "a format-2 start PRD whose remote cannot be reached: the claim refuses, and changeset new passes its reason on"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout: ""
+        stderr_single_line_starts: "refused: cannot reach the remote origin: "
+        relations: ["the stderr line ends `; retry when it is reachable`"]
+    effects:
+    - "no file whose name starts `CS-` is under DASH/changes/, a DASH/changes/ that does not exist holding none"
+    - "`git -C DOWN show-ref --verify --quiet refs/heads/prd-ids` exits 1"
+    errors: []
+    leaks: none
+
 T-451.1:
   ac: AC-451.1
   level: integration
@@ -1748,6 +1807,33 @@ T-453.5:
       run_5: {exit: 2, stdout: "", stderr: "prd_links: ids 'X-1': must be comma-separated UJ-, FR- or NFR- IDs, or —\n"}
       run_6: {exit: 1, stdout: "", stderr: "refused: CS-001 has no row nobody\n"}
     effects: ["REC is CS0"]
+    errors: []
+    leaks: none
+
+T-453.6:
+  ac: AC-453.5
+  level: integration
+  target: "cli:prd_links"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - LU
+    - "in UORD/prd.md the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`, the line `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`, the line after it becomes `|---|---|---|---|---|`, and in the line that starts `| 1.0.0 | 2026-11-01 |` the cell `CH-001` is inserted after the first cell, so UORD is a format-2 PRD whose one §14 row is CH-001, landed as 1.0.0; commit `format 2` in UP"
+    - LD
+    - LS
+    - LL
+    - LC
+    cwd: DOWN
+    runs: ["LINKS changeset set REC orders version=CH-007", "LINKS changeset set REC dash version=CH-007"]
+    note: "orders is a format-2 member, dash a format-1 one: a change number is a Version only for the format-2 member"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "REC\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_links: version 'CH-007': must be X.Y.Z\n"}
+    effects: ["REC is CS0 with the Version cell of line 8 (the orders row) `1.0.0 → CH-007`"]
     errors: []
     leaks: none
 

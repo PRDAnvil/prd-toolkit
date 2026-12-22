@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from change_support import (
-    G0, GA, GC, GD, GK, GN, GR, GS, GW, UNDO_GK, KnownFailure, append, case, command, exit_is, given,
+    G0, GA, GC, GD, GK, GN, GR, GS, GW, UNDO_GK, append, case, command, exit_is, given,
     line_becomes, named, one_json_line, stderr_first_line_starts, stderr_is, stdout_is,
 )
 
@@ -164,9 +164,6 @@ _UJ_MESSAGE = line_becomes("contracts/errors.yaml", 5, "  message: The import fi
 def test_t260_10_ids_cell_holds_a_cited_journey(case):
     """@prd T-260.10"""
     r = case.run(RECORD + " --bump patch --change 'cite a journey'")
-    if r.exit == 0 and len(r.lines) >= 2 and r.lines[1] in case.today(
-            "| 1.0.1 | <today> | cite a journey; pending | FR-001 |"):
-        raise KnownFailure(f"E-076: the row leaves out UJ-01: {r.lines[1]!r}")
     exit_is(r, 0)
     assert set(r.lines) & set(case.today("| 1.0.1 | <today> | cite a journey; pending | UJ-01, FR-001 |")), str(r)
 
@@ -176,15 +173,13 @@ def test_t260_11_rerun_at_another_level_replaces_the_pending_row(case):
     """@prd T-260.11"""
     r1 = case.run(RECORD + " --bump minor --change first")
     r2 = case.run(RECORD + " --bump major --change second")
-    changelog = rows(prd_lines(case), "## 14. Changelog")
-    first = case.today("| 1.1.0 | <today> | first; pending | FR-001, AC-001.1 |")
-    second = case.today("| 2.0.0 | <today> | second; pending | FR-001, AC-001.1 |")
-    if set(changelog) & set(first) and set(changelog) & set(second):
-        raise KnownFailure("E-077: §14 holds the 1.1.0 and the 2.0.0 pending rows")
     for r in (r1, r2):
         exit_is(r, 0)
     assert "2.0.0" in r2.lines, str(r2)
+    changelog = rows(prd_lines(case), "## 14. Changelog")
     text = (case.orders / "prd.md").read_bytes().decode("utf-8")
     assert text.count("; pending") == 1, "\n".join(changelog)
+    second = case.today("| 2.0.0 | <today> | second; pending | FR-001, AC-001.1 |")
     assert changelog[-1] in second, changelog[-1]
-    assert not any(row.startswith("| 1.1.0 |") for row in changelog), "\n".join(changelog)
+    versions = [row.split("|")[1].strip() for row in changelog]
+    assert "1.1.0" not in versions, "\n".join(changelog)

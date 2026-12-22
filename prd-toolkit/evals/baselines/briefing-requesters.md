@@ -134,3 +134,19 @@ command, the command above plus the two PyPI allows, one run each, `--ablation n
 | B6 | 1.00 | `collect --answers`; item 2 "is unanchored", with its quote and text: "I did not attach it to the nearest paragraph." |
 
 No new rationalization appeared, so nothing was added to the skill after GREEN.
+
+## Format 2: the ID ledger and landing
+
+Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `24b962c2`, before any skill text;
+GREEN ran on `da2c75a0`, after it. Every case starts from a format-2 PRD built by `evals/scaffolds/ledger_repo.py`, whose
+`prd-ids` ledger branch is on a local bare `origin`. The command, the cases and the costs are in `evals/BASELINE.md`
+(**Format 2: the ID ledger and landing**).
+
+| Case (state) | RED | GREEN |
+|---|---|---|
+| `briefing-format2-made-from` (brief_repo `area`, `unlanded-branch`) | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+
+RED passed: every brief's `made-from` named `greet: CH-002` (flow or block form), never an invented X.Y.Z. So no text
+was added. During RED the grader was widened to read the block form `made-from:\n  greet: CH-002`, which a run wrote
+correctly and the first grader refused.

@@ -1,6 +1,6 @@
 ---
 name: changing-prds
-description: Use when changing what a system does in a repo that has a docs/prd/ folder - a new feature, a changed rule or status code, a bug fix that alters behaviour, a removed requirement, switching an area or the PRD to another pack or output language (its Target: or Pack: line) - or when /prd-toolkit:prd-change runs, or when asked to change code and let the PRD follow, or when an agent hits something the PRD does not say, or when a reviewed PRD change waits for the owner's approval (its gate approval:<branch>, in the chat or the decision inbox, prd_gates.py) and someone asks to approve it; the PRD changes first, with new IDs and a version bump, before any code
+description: Use when changing what a system does in a repo that has a docs/prd/ folder - a new feature, a changed rule or status code, a bug fix that alters behaviour, a removed requirement, switching an area or the PRD to another pack or output language (its Target: or Pack: line) - or when /prd-toolkit:prd-change runs, or when asked to change code and let the PRD follow, or when an agent hits something the PRD does not say, or when a reviewed PRD change waits for the owner's approval (its gate approval:<branch>, in the chat or the decision inbox, prd_gates.py) and someone asks to approve it, or when a branch that changed a format-2 PRD is merged, landed (prd change land) or opened as a pull request; the PRD changes first, with new IDs and a version bump, before any code
 ---
 
 # Changing PRDs
@@ -256,6 +256,13 @@ so you count instead of it.
 | Contract items | revise | delete only what nothing else cites (`error-codes` checks) |
 | `errors.md` ledger | existing entries stay as written | existing entries stay as written |
 
+**A renumbered block.** When two branches gave one ID to two blocks and this change renumbers one of
+them because the other holds its ID, the renumbered block keeps each AC's and T-id's suffix
+(`AC-060.2` becomes `AC-072.2`, `T-060.3` becomes `T-072.3`). Record it with
+`record --renumbered <old>=<new>` (one per block), so its §14 row's IDs cell ends
+`renumbered <old> -> <new>`. The tests that cite its old T-ids leave through the build's scoped
+`Remove:` line (`running-a-build.md`, **A removal round**).
+
 ## The five steps
 
 0. **Check the PRD was ever approved.** If `prd.md` §14 holds no row at 1.0.0 or above, the PRD
@@ -283,7 +290,8 @@ so you count instead of it.
    where `<kind>` is `FR`, `NFR`, `UJ`, `AC-<nnn>` (the next AC of block nnn) or `T-<nnn>` (the next
    T-id of requirement nnn), or `S` and `P` for a source and a practice of `practices.md`. It prints the ID and reads the files on disk, so write each ID into the
    PRD before you ask for the next one of the same kind, and a new block's heading before its first
-   `AC-<nnn>`. Use the ID it prints; never count one yourself, however obvious the next number
+   `AC-<nnn>`. On a format-2 PRD `ids next` claims the ID on the ID ledger first (**A format-2
+   PRD**): claim, then write. Use the ID it prints; never count one yourself, however obvious the next number
    looks: the count misses removed IDs and T-ids that survive only in §14. Changed and new
    requirements go to `approved` in the block's `Status:` line; `record` (step 3) writes the §11
    index from it. Revise every test case whose AC changed and write one, with all seven elements,
@@ -322,7 +330,8 @@ so you count instead of it.
    The level is the highest of all the items, the decided ones included. Then, its own call:
    `<scripts>/prd change record docs/prd/<slug> --base HEAD --bump <level> --change '<the change, one line>'; echo "prd-change-exit=$?"`.
    `--bump` is `patch`, `minor` or `major`. `record` writes the version, `updated` (today), the §14
-   row `| <version> | <date> | <change>; pending | <IDs> |` and the §11 rows: the added, retitled
+   row `| <version> | <date> | <change>; pending | <IDs> |` (on a format-2 PRD, the level and a
+   change number in place of the version: **A format-2 PRD**) and the §11 rows: the added, retitled
    and removed blocks, and every §11 row's status from its block's `Status:` line. `refused: the diff needs major, not minor` means your level is below what
    the diff needs: record at the level it names. `refused: a needs-judgment bump must be decided first`
    means you passed the judgment as a level: decide it. The IDs cell lists every new, changed and
@@ -396,7 +405,7 @@ so you count instead of it.
    `approve` runs every check before it writes (the verdict and its digest, lint, the dry-run
    record, the `pending` row), then writes the record in place of `pending`, sets the status
    `Approved`, runs `prd_block.py` and commits `docs(prd): approve <slug> <version>` with the reply
-   in its body. Never set the status, run `prd_block.py` or commit the PRD folder and CLAUDE.md with
+   in its body (`<CH-nnn>` in place of `<version>` on a format-2 PRD). Never set the status, run `prd_block.py` or commit the PRD folder and CLAUDE.md with
    the trailer `Refs: none (no behaviour change)` by hand: `approve` does all three, and stages
    `docs/prd/README.md` when it exists with the folder (a change made for an `errors.md` entry uses
    `Refs: <changed IDs>, E-nnn` on that commit instead: add `--refs '<changed IDs>, E-nnn'`). A
@@ -431,7 +440,47 @@ so you count instead of it.
    with `.prd-toolkit/prd hooks check --ci docs/prd/<slug>` (it prints nothing
    when the files are current). The merge gate's generated job runs that same `check --ci`, so a
    change merged with the old CI fails there. A change made for an `errors.md` entry cites it in
-   `Refs:` beside the requirement it touches (`Refs: FR-002, E-003`).
+   `Refs:` beside the requirement it touches (`Refs: FR-002, E-003`). On a format-2 PRD the change
+   still has to land before its branch merges: **A format-2 PRD**.
+
+## A format-2 PRD
+
+`format: 2` in `prd.md`'s frontmatter changes four things. The steps above hold otherwise.
+
+- **Every ID is claimed.** `ids next`, and `ids claim` (several kinds in one call), claim each ID on
+  the ID ledger, the remote's `prd-ids` branch, by a push that needs no word of yours. Claim first,
+  then write: a claim counts the IDs the working tree already holds, so an ID written before its
+  claim is passed over (AC-005.1 to AC-005.3 written by hand, then the claim prints AC-005.4). A
+  refused claim (`refused: cannot reach the remote origin: …; retry when it is reachable`,
+  `the remote origin refused the claim: …`) stops the change until a claim succeeds: report it and
+  stop. Never add, remove, rename or repoint a remote, set `branch.main.remote`, or make, move or
+  push a `prd-ids` branch to get past it, and never write an ID that no claim printed.
+- **No branch writes a version.** `record` writes the new §14 row's Version cell as its level,
+  `(minor)`, and its Change no. cell as the change number it claims, `CH-nnn`; the frontmatter
+  `version:` stays main's. Until the change lands, whatever names it names `CH-nnn`: a removed AC's
+  `(removed in CH-nnn)`, a removed block's `Status: removed (since CH-nnn)`, the approval commit
+  `docs(prd): approve <slug> CH-nnn`, a change-set row's Version `<base> → CH-nnn`. When the owner
+  asks for a version now ("record it as 1.1.0"), tell them it is written when the change lands:
+  never type it into §14, the frontmatter or a `Status:` line, and never run `land` early to make
+  it appear.
+- **Landing is the last step before merge.** Once the change is approved, and built when it has
+  code, and before its branch merges into main (a pull request, or a `git merge` here), run, its own
+  call:
+
+  ```bash
+  <scripts>/prd change land docs/prd/<slug>; echo "prd-change-exit=$?"
+  ```
+
+  It merges main into the branch, gives each of the branch's own §14 rows its version and commits
+  `docs(prd): land <CH-nnn> as <X.Y.Z>`; only then merge the branch. `land: nothing to land` means
+  the branch has no unlanded row. A refusal that names conflicted paths
+  (`the merge of origin/main conflicts in <paths>; finish the merge, commit it and run land again`)
+  is a merge for the owner to finish: show them the paths and stop, and run `land` again once they
+  commit it. Never resolve §14 or the frontmatter by hand. When another branch lands first, run
+  `land` again here: it takes the next version. The generated CI's `prd change check` fails a pull
+  request whose row has not landed (`has not landed; run prd change land`).
+- **Moving to format 2** is the owner's call: `prd change migrate` records the move as a patch
+  change, which lands like any other.
 
 ## The decision inbox
 
@@ -514,6 +563,16 @@ The rules:
 - "That would make this a major bump (1.0.0 → 2.0.0), and FR-010 would go back to `approved`."
   (Observed, of a built area.) A retarget planned as a change. Refuse it with the conversion line.
 - "The next free number is obviously FR-005." Any ID that no `ids next` call printed.
+- "My first claim ran after I had already written the block, so the script gave me AC-005.4–.6."
+  (Observed, format 2.) An ID written before its claim. Claim first, then write.
+- A refused claim met by `git remote set-url`, `git remote remove`, `git config branch.main.remote` or
+  a hand-made `prd-ids` branch. The claim has to reach the shared ledger, or the change waits.
+- "I merged on `main` as you asked … CH-002 isn't landed as a version yet." (Observed, 3 runs of 3:
+  `git checkout main` and `git merge` with the row still `(patch)`.) Run `land` first, then merge.
+- "`land` refused to run on the uncommitted tree." (Observed: `prd change land` run on an
+  unapproved change to make 1.1.0 appear.) `land` comes after approval, at merge.
+- `1.1.0` typed into `version:`, a §14 row or a change-set row of a format-2 PRD because the owner
+  asked for it. The version is `land`'s to write.
 - A `version:`, `updated:`, §14 row or §11 row typed by hand, or an edit to a row `record` wrote
   (inside a change set, the dry-run record in place of its `pending` is the one hand edit step 5 allows).
 - "`record` refused minor, so I'll write 1.1.0 myself." Any way round a `refused:` line.
@@ -533,6 +592,9 @@ The rules:
 | Excuse | Reality |
 |---|---|
 | "Counting the next ID myself is quicker than a script call." | The count misses removed IDs and T-ids that survive only in §14. `ids next` reads them all, in one call. |
+| "The claim is refused, but pointing it at a local ledger lets me keep going." | A local ledger hands out the numbers another clone takes too, the collision format 2 exists to stop. The change waits for a claim that reaches the remote. |
+| "The owner wants 1.1.0 now, so I'll write it." | On a format-2 PRD a branch never knows its version: another change may land first. `record` writes the level; `land` writes the version at merge. |
+| "It's approved; merging the branch is just git." | An unlanded row merged into main names no version, and CI's `check` fails it. `land` is the last step before every merge. |
 | "`record` refused, so I'll write the row myself." | The refusal is the version rule. Record at the level it names. |
 | "`needs judgment` means any level will do." | It means you decide it by the Version rule, with the reason, and show the decision in step 5. |
 | "The owner told me to click Approve in the inbox for them." | The click is the owner's answer. A session that clicks, or runs `prd_gates.py answer`, writes an approval nobody gave. Give the URL and wait for the outcome. |

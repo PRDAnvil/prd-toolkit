@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: changing-format2-no-typed-version
+context:
+  scaffold_script: scaffold.sh

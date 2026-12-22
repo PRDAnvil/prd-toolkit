@@ -36,7 +36,7 @@ def test_prd_format_frontmatter_keys():
         "| `prd` |", "| `version` |", "| `status` |", "| `owner` |", "| `updated` |", "| `sql-dialect` |",
         "| `language` |", "| `format` |",
     ])
-    holds_flat(text, ["this toolkit reads format 1"])
+    holds_flat(text, ["this toolkit reads formats 1 and 2"])
 
 
 def test_prd_format_briefs_section():
@@ -53,6 +53,22 @@ def test_prd_format_briefs_section():
     holds_flat_in_order(text, [
         "## Why", "## What you'll see", "## How the numbers are decided", "## Questions for you",
         "## What it won't do", "## How you'll know it's right", "## What happens next", "## Answers",
+    ])
+
+
+def test_prd_format_id_ledger():
+    """@prd T-305.4"""
+    holds_flat(REF("prd-format.md"), [
+        "prd change ids claim", "`prd-ids`", "`<PRD folder name>.ids`", "`<ID> <YYYY-MM-DD> claim`",
+        "`<ID> <YYYY-MM-DD> seed`",
+    ])
+
+
+def test_prd_format_changelog_row():
+    """@prd T-305.5"""
+    holds_flat(REF("prd-format.md"), [
+        "`| Version | Change no. | Date | Change | IDs |`", "prd change record", "`(patch)`", "`(minor)`",
+        "`(major)`", "`CH-nnn`", "prd change land", "prd change check", "prd change migrate",
     ])
 
 

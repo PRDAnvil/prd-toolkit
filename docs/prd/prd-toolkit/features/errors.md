@@ -2,7 +2,7 @@
 
 # errors
 
-`prd error` writes and checks a PRD's `errors.md` ledger. `new` records an entry, `list` prints the entries, `propose` and `confirm` set an entry's class, `resolve` closes it, and `check` reads every change to the ledger in a range of commits. Every write passes a lint guard, which refuses a write that adds a lint finding in `errors.md`. The area's files are `prd-toolkit/scripts/prd_error.py` (the command) and `prd-toolkit/scripts/prdlint/errors.py` (its ledger writes and the check). Other areas already state the following parts of these files, and the blocks below name them where they rely on them: the subcommands `reopen` and `replay`, the flags `--url`, `--explanation`, `--red-run`, `--ci-run` and `--trace`, the class `not a defect`, the four Resolution lines `resolve` writes for a T-id, a run, not a defect and a CI run, and `check`'s reading of a red run, a CI run, a trace fix and a line that is none of the five forms (error-reopen, error-replay, card-context).
+`prd error` writes and checks a PRD's `errors.md` ledger. `new` records an entry, `list` prints the entries, `propose` and `confirm` set an entry's class, `resolve` closes it, and `check` reads every change to the ledger in a range of commits. Every write passes a lint guard, which refuses a write that adds a lint finding in `errors.md`. The area's files are `prd-toolkit/scripts/prd_error.py` (the command) and `prd-toolkit/scripts/prdlint/errors.py` (its ledger writes and the check). Other areas already state the following parts of these files, and the blocks below name them where they rely on them: the subcommands `reopen` and `replay`, the flags `--url`, `--explanation`, `--red-run`, `--ci-run`, `--trace` and `--test-correction`, the class `not a defect`, the four Resolution lines `resolve` writes for a T-id, a run, not a defect and a CI run, and `check`'s reading of a red run, a CI run, a trace fix, a test correction and a line that is none of the six forms (error-reopen, error-replay, card-context).
 
 Words used below.
 
@@ -16,21 +16,21 @@ Words used below.
 - A **refusal** prints each of its reasons on stderr as its own line, `refused: ` followed by the reason. It prints nothing on stdout, leaves `errors.md` byte for byte as it was, and exits 1. A **usage error** prints one stderr line, `prd_error: ` followed by its message. It prints nothing on stdout, leaves `errors.md` byte for byte as it was, and exits 2.
 - A **defined ID** is the ID of a requirement block of the PRD.
 - The **range** of `check <base>..<head>` is the commits that `git rev-list <base>..<head>` lists. **errors.md at** a commit is the PRD folder's `errors.md` in that commit's tree. A tree that holds no such file reads as a ledger with no entry. A path is **outside the PRD folder** when, read from the repository root, it neither equals the PRD folder's path nor starts with that path and `/`.
+- An entry's **checked lines** at a commit are four things, as errors.md at that commit holds them: the text after its `Detected:`, its Classification, the text after its `Confirmed:` (or that it has no such line) and its `Reopened:` lines, in order. They are what AC-349.3, AC-349.4 and FR-252 compare. An entry that errors.md at a commit does not hold has no checked lines there, and they equal none. A **merge base** of two commits is a commit that `git merge-base --all` prints for them.
 - A **test root**, a file that **cites** a T-id, and a line that **tags** a T-id known-failing on an E-id are as error-replay defines them (features/error-replay.md, Words used below).
 
 ## Requirements
 
 ### FR-343 Record a new entry
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errors.py:98 @51d1cd73
-  prd-toolkit/scripts/prd_error.py:89 @51d1cd73
+Source: prd-toolkit/scripts/prdlint/errors.py:98 @f9cd8dcc
+  prd-toolkit/scripts/prd_error.py:92 @b0283aee
 Flow: 1. read the flags → 2. check the Touches, the title, the source, the URL and the Evidence → 3. number the
       entry one above the highest → 4. write it after the ledger's text, in place of the template's placeholder
       line, or as a new file → 5. print its ID
 Acceptance (EARS):
 - AC-343.1 When `prd_error.py new <prd_dir> --title <title> --source <source>` is run, the error command shall
-  write a new entry whose ID is `E-` followed by the number one above the highest entry number in `errors.md` (1
-  when it holds no entry), written with at least three digits. The entry's lines, in this order, shall be:
+  write a new entry whose ID is the one AC-343.9 gives. The entry's lines, in this order, shall be:
   `### <E-id> <title>`, `Detected: <today>, <source>`, `Classification: unclassified`, `Touches: <items>` when
   `--touches` gives any (AC-343.3), `URL: <address>` when `--url` is given (AC-064.1), the Evidence lines when
   `--evidence-file` gives any (AC-343.4), `Diagnosis: -`, `Resolution: -` and `Recurrence of: -`, where
@@ -69,16 +69,23 @@ Acceptance (EARS):
   opened or is not UTF-8), the error command shall make the usage error
   `prd_error: --evidence-file <file>: cannot be read`, `<file>` being the value given, before any other check
   of `new`.
+- AC-343.9 The error command shall give a new entry, on a format-1 PRD, the ID `E-` and the number one above the
+  highest entry number in `errors.md` (1 when it holds no entry), written with at least three digits; and, on a
+  format-2 PRD, the ID that `prd change ids claim <prd_dir> E` claims (FR-509), with no title or other note,
+  claimed only once every check of AC-343.7 has passed.
+- AC-343.10 If the claim of AC-343.9 refuses, the error command shall refuse with the claim's reason, write nothing
+  to `errors.md` and exit 1.
 Errors: -
-Edge cases: the new ID counts from the highest number, not from the number of entries, so a ledger that holds
-E-001 and E-003 gets E-004 → AC-343.1; a heading inside a code fence is no entry → AC-343.1; the source is
+Edge cases: on a format-1 PRD the new ID counts from the highest number, not from the number of entries, so a
+ledger that holds E-001 and E-003 gets E-004 → AC-343.9; on a format-2 PRD it comes from the ID ledger, so it may
+skip a number another branch claimed, and the entry's title stays in errors.md, out of the ID ledger → AC-343.9; a refused claim leaves errors.md as it was → AC-343.10; a heading inside a code fence is no entry → AC-343.1; the source is
 never checked for a code fence, because it never starts a line → AC-343.6; empty lines at the Evidence file's
 start are dropped, so `new` counts the lines the error-entries rule counts (E-123) → AC-343.4; an Evidence file
 that cannot be read is a usage error, not an internal error (E-124) → AC-343.8; one placeholder line is the only
 case supported, and a ledger that holds the template's placeholder line more than once is outside what `new`
 promises → AC-343.2; the write passes the lint guard → FR-348
-Tests: T-343.1 [integration], T-343.2 [integration], T-343.3 [integration], T-343.4 [integration], T-343.5 [integration], T-343.6 [integration], T-343.7 [integration], T-343.8 [integration], T-343.9 [integration], T-343.10 [integration], T-343.11 [integration], T-343.12 [integration], T-343.13 [integration], T-343.14 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-064; FR-301; FR-348; E-123; E-124
+Tests: T-343.1 [integration], T-343.2 [integration], T-343.3 [integration], T-343.4 [integration], T-343.5 [integration], T-343.6 [integration], T-343.7 [integration], T-343.8 [integration], T-343.9 [integration], T-343.10 [integration], T-343.11 [integration], T-343.12 [integration], T-343.13 [integration], T-343.14 [integration], T-343.15 [integration], T-343.16 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-064; FR-301; FR-348; FR-509; E-123; E-124
 
 ### FR-344 List the entries
 Status: live (since 20.1.0)
@@ -169,8 +176,8 @@ Traces: cli:prd_error; FR-251; FR-253; FR-254; FR-348
 
 ### FR-347 Resolve with a T-id, a run or not a defect: the flags and the refusals
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errors.py:237 @dc7be744
-  prd-toolkit/scripts/prd_error.py:79 @51d1cd73
+Source: prd-toolkit/scripts/prdlint/errors.py:267 @79541dc5
+  prd-toolkit/scripts/prd_error.py:83 @79541dc5
 Acceptance (EARS):
 - AC-347.1 When `prd_error.py resolve <prd_dir> <E-id> --run <run id> --version <X.Y.Z>` is run with no `--t`
   on a `confirmed` entry, the error command shall set the entry's `Resolution` to
@@ -180,7 +187,8 @@ Acceptance (EARS):
   shall make the usage error `prd_error: --not-a-defect stands alone`. If `<why>`, collapsed, is empty, it
   shall make the usage error `prd_error: say why it is not a defect`. If `<why>`, collapsed, opens a code
   fence, it shall refuse with the reason `--not-a-defect would open a code fence; drop it or put text before it`.
-- AC-347.3 If `resolve` is given none of `--not-a-defect`, `--red-run`, `--level`, `--ci-run` and `--trace`,
+- AC-347.3 If `resolve` is given none of `--not-a-defect`, `--red-run`, `--level`, `--ci-run`, `--trace` and
+  `--test-correction`,
   the error command shall make the first of these usage errors that applies, before it looks up the T-id's
   test case:
   `prd_error: version must be X.Y.Z; got '<value>'` when `--version` is absent (`<value>` empty) or is not
@@ -200,15 +208,20 @@ Acceptance (EARS):
 - AC-347.5 If the flags pass AC-347.2 to AC-347.4, the error command shall refuse with the reason
   `<E-id> is not an entry` when `<E-id>` names no entry, `<E-id> is already resolved` when the entry is
   resolved, and `<E-id> is not confirmed` when its state is `unclassified` or `proposed`.
+- AC-347.6 If the flags pass AC-347.2 to AC-347.4, the entry passes AC-347.5, and `--run <run id>` names a run
+  whose deploy log in the folder AC-081.3 gives is a by-hand record (the log's header has `by` `hand`,
+  AC-420.1), the error command shall refuse with the reason
+  `run <run id> is a by-hand record, which resolves no entry`.
 Errors: -
 Edge cases: `--run` takes any run id with no white space and no comma, and only `check` asks whether it has a
-deploy log → AC-347.1, AC-081.3; a usage error comes before any look at the entry, so `resolve` on an ID that
+deploy log; `resolve` reads a run's log only to refuse a by-hand record, so a run with no log, or a log whose
+header it cannot read, is not refused (E-213) → AC-347.1, AC-347.6, AC-081.3; a usage error comes before any look at the entry, so `resolve` on an ID that
 names no entry, with no `--version`, gets the usage error → AC-347.3; which of these checks runs first when
 `--t` names a T-id with no test case, or a malformed one, is AC-347.3's usage errors first, then AC-347.4 (E-122)
-→ AC-347.3, AC-347.4; a malformed run id is named as such (E-125) → AC-347.3; the flags of `--red-run`, `--ci-run` and
-`--trace` are AC-080.2, AC-081.7 and AC-322.2's; the write passes the lint guard → FR-348
-Tests: T-347.1 [integration], T-347.2 [integration], T-347.3 [integration], T-347.4 [integration], T-347.5 [integration], T-347.6 [integration], T-347.7 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-080; FR-081; FR-322; FR-348; E-122; E-125
+→ AC-347.3, AC-347.4; a malformed run id is named as such (E-125) → AC-347.3; the flags of `--red-run`, `--ci-run`,
+`--trace` and `--test-correction` are AC-080.2, AC-081.7, AC-322.2 and AC-508.2's; the write passes the lint guard → FR-348
+Tests: T-347.1 [integration], T-347.2 [integration], T-347.3 [integration], T-347.4 [integration], T-347.5 [integration], T-347.6 [integration], T-347.7 [integration], T-347.8 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-080; FR-081; FR-322; FR-348; FR-420; FR-508; E-122; E-125; E-213
 
 ### FR-348 A ledger write never adds a lint finding to errors.md
 Status: live (since 20.1.0)
@@ -235,10 +248,11 @@ Tests: T-348.1 [integration], T-348.2 [integration], T-348.3 [integration]  (tes
 Traces: cli:prd_error; FR-008; FR-026; FR-064; FR-080; FR-081; FR-251; FR-253; FR-322
 
 ### FR-349 Check each write to errors.md in a range
-Status: live (since 20.1.0)
-Source: prd-toolkit/scripts/prdlint/errors.py:319 @51d1cd73
-  prd-toolkit/scripts/prdlint/errors.py:448 @51d1cd73
-Flow: 1. read the range → 2. for each commit, oldest first, compare errors.md with errors.md at each parent →
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errors.py:362 @8885dd63
+  prd-toolkit/scripts/prdlint/errors.py:522 @8885dd63
+Flow: 1. read the range → 2. for each commit, oldest first, compare errors.md with errors.md at each parent,
+      a merge leaving out the entries it takes from another parent (AC-349.5) →
       3. then the code commits (FR-350) → 4. then the resolutions added (FR-351) → 5. print each finding once
 Acceptance (EARS):
 - AC-349.1 When `prd_error.py check <prd_dir> <base>..<head>` compares errors.md at a commit of the range with
@@ -255,7 +269,11 @@ Acceptance (EARS):
   When its `Confirmed:` value differs, or the line is gone, and no reopen accounts for the change (AC-252.1),
   it shall print `errors.md: <E-id>: Confirmed: changed`.
 - AC-349.5 When a commit of the range has more than one parent, the check command shall compare its errors.md
-  with errors.md at each of its parents.
+  with errors.md at each of its parents. From the comparison with one parent it shall print no finding of
+  AC-349.3, AC-349.4, AC-252.2 or AC-252.3 for an entry whose checked lines at the commit equal its checked
+  lines at another parent of the commit, when the two parents have a merge base and the entry's checked lines
+  at the one parent equal its checked lines at every merge base of the two. It shall print every other finding
+  of that comparison.
 - AC-349.6 The check command shall print each finding as a stdout line `errors.md: <E-id>: <finding>`,
   whatever the PRD folder's path. The findings of AC-349.1 to AC-349.4 and FR-252 come first, commit by commit
   from the oldest, then FR-350's, then those of the resolutions added in the range (FR-351, FR-081, FR-322).
@@ -273,10 +291,16 @@ Errors: -
 Edge cases: a commit whose errors.md text equals its parent's gives no finding → AC-349.6; a commit that
 deletes errors.md deletes every entry → AC-349.1; an entry ID reused for another entry after a merge (a
 renumbering) differs in `Detected:` → AC-349.3; a range that starts before a merge of another branch reads
-that branch's commits too, so their findings are printed (E-113) → AC-349.5; the
+that branch's commits too, so their findings are printed (E-113) → AC-349.5; a merge that takes an entry as
+one parent holds it, where the other parent's side left the entry as their merge base holds it, prints no
+finding for it: each commit that changed it is compared with its own parent, so a branch that confirms,
+reopens and confirms an entry again is clean across its merge (E-212) → AC-349.5; a change made to an entry
+before the range starts is not reported at a later merge that takes it → AC-349.5; a merge that takes one
+parent's entry where the other parent's side changed the entry too is compared with that other parent as one
+write, so a `Confirmed:` line it drops is reported → AC-349.5; the
 findings of a reopen are FR-252's → AC-349.4
-Tests: T-349.1 [integration], T-349.2 [integration], T-349.3 [integration], T-349.4 [integration], T-349.5 [integration], T-349.6 [integration], T-349.7 [integration], T-349.8 [integration], T-349.9 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-252; E-018; E-113
+Tests: T-349.1 [integration], T-349.2 [integration], T-349.3 [integration], T-349.4 [integration], T-349.5 [integration], T-349.6 [integration], T-349.7 [integration], T-349.8 [integration], T-349.9 [integration], T-349.10 [integration], T-349.11 [integration], T-349.12 [integration], T-349.13 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-252; E-018; E-113; E-212
 
 ### FR-350 Check that a commit that changes code cites only a confirmed entry
 Status: live (since 20.1.0)
@@ -301,9 +325,8 @@ Traces: cli:prd_error; FR-093; FR-252; E-113
 
 ### FR-351 Check a resolution added in the range: the fix with a T-id and the environment run
 Status: verified
-Source: prd-toolkit/scripts/prdlint/errors.py:519 @dc7be744
-  prd-toolkit/scripts/prdlint/errors.py:361 @dc7be744
-  prd-toolkit/scripts/prdlint/errors.py:425 @dc7be744
+Source: prd-toolkit/scripts/prdlint/errors.py:557 @a9c2020e
+  prd-toolkit/scripts/prdlint/errors.py:412 @79541dc5
 Acceptance (EARS):
 - AC-351.1 The check command shall read a Resolution line only for an entry that is resolved in errors.md at
   `<head>` and that either is not in errors.md at `<base>` or has another `Resolution:` value there. An entry
@@ -340,14 +363,35 @@ Acceptance (EARS):
   a human step, a confirmation and a resume, with no later step failing), a pass for every level of each of
   that environment's `tests` steps, and no step on that environment that started without finishing.
   `<folder>` is as AC-081.3 gives it.
+- AC-351.5 The check command shall read AC-351.4's runbook steps for each run from the runbook that run ran:
+  for the failed run named in `Detected:`, the environment of its step; for the run `<run id>`, its plan and
+  the environments it finished. The runbook a run ran is operations.md and testing.md of the PRD folder in the
+  tree of the commit its log header names as `head`, when that commit is in the repository and either the
+  header has no `runbook` or those two files there give the header's `runbook` digest. Two files give a digest
+  when it is the lowercase SHA-256 hex digest of one byte string: for `operations.md` and then `testing.md`,
+  in that tree, the file's bare name in UTF-8, a NUL byte, the file's length in bytes written as decimal ASCII
+  digits, a NUL byte and the file's bytes, a missing file read as empty, the two files' parts joined with
+  nothing between them (the digest AC-401.3 describes). Else, when
+  the header has a `runbook`, it is those two files in the tree of the first commit that
+  `git log --format=%H <head> -- <PRD folder>/operations.md <PRD folder>/testing.md` lists, `<head>` being the
+  range's, whose two files give that digest. A header that holds neither `head` nor `runbook` takes the runbook
+  at `<head>`. When a run's header names a runbook that none of these finds, the check command shall print
+  `errors.md: <E-id>: no commit in the history of HEAD holds the runbook run <id> ran`, `<id>` being that run's
+  id, in place of AC-351.4's lines that need that run's runbook, and exit 1.
+- AC-351.6 If the log of the run `<run id>` is a by-hand record (its header has `by` `hand`, AC-420.1), the
+  check command shall print `errors.md: <E-id>: run <run id> is a by-hand record, which resolves no entry` in
+  place of AC-351.4's lines after the version line, read no runbook for it, and exit 1.
 Errors: -
 Edge cases: the forms that are not a fix with a T-id or an environment run, a T-id with no test case, and a
 run with no log are AC-081.1 to AC-081.3, AC-081.9 and AC-322.11's; the version line accepts any version that
 has a section 14 row and is not above the PRD's, the version of another change included (E-080) → AC-351.3;
 `HEAD` in the ancestor line is literal, whatever `<head>` is → AC-351.3; the citations and the tags are read
-from `<head>`'s tree, never from the working tree (E-121) → AC-351.3
-Tests: T-351.1 [integration], T-351.2 [integration], T-351.3 [integration], T-351.4 [integration], T-351.5 [integration], T-351.6 [integration], T-351.7 [integration], T-351.8 [integration], T-351.9 [integration]  (test-cases/errors.yaml)
-Traces: cli:prd_error; FR-081; FR-322; E-080; E-121
+from `<head>`'s tree, never from the working tree (E-121) → AC-351.3; a run is judged against the runbook it
+ran, so a later change that adds, removes or renumbers runbook steps moves no finding on an older run (E-213)
+→ AC-351.5; a log written before the header held `head` and `runbook` is judged against `<head>`'s runbook →
+AC-351.5; a by-hand record resolves no entry, and `resolve` refuses one (E-213) → AC-351.6, AC-347.6
+Tests: T-351.1 [integration], T-351.2 [integration], T-351.3 [integration], T-351.4 [integration], T-351.5 [integration], T-351.6 [integration], T-351.7 [integration], T-351.8 [integration], T-351.9 [integration], T-351.10 [integration], T-351.11 [integration], T-351.12 [integration], T-351.13 [integration], T-351.14 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; FR-081; FR-322; FR-401; FR-420; E-080; E-121; E-213
 
 ### FR-352 What every run of the error command prints when it cannot start
 Status: live (since 20.1.0)
@@ -368,3 +412,38 @@ Edge cases: the `replay` subcommand's own exits are FR-078's; a missing Python p
 FR-010 names it for prd_lint.py → AC-352.2
 Tests: T-352.1 [integration], T-352.2 [integration], T-352.3 [integration]  (test-cases/errors.yaml)
 Traces: cli:prd_error; FR-009; FR-010
+
+### FR-518 A resolution names its change number on a format-2 PRD
+Status: verified
+Source: prd-toolkit/scripts/prdlint/errors.py:23 @23663844
+Flow: 1. `resolve` takes `--version CH-nnn` on a format-2 PRD → 2. it writes the form's line with
+      `PRD CH-nnn` → 3. `check` finds the change number in §14 at the range's head
+Acceptance (EARS):
+- AC-518.1 Where the PRD is format 2, when `resolve` is given a `--version` value that is `CH-` and three or more
+  digits, with the other flags of a fix with a T-id or a run with a T-id (AC-081.4), a run with no `--t`
+  (AC-347.1), a CI run (AC-081.6), a trace fix (AC-322.1) or a test correction (AC-508.1), the error command
+  shall write that form's line with `PRD <CH-nnn>` in place of `PRD <X.Y.Z>`, `<CH-nnn>` being the value as
+  given, and shall otherwise do what that AC says.
+- AC-518.2 Where the PRD is format 2, the error command shall print the usage line
+  `prd_error: version must be X.Y.Z or CH-nnn; got '<value>'` in place of the line
+  `prd_error: version must be X.Y.Z; got '<value>'` of AC-347.3, AC-081.7, AC-322.2 and AC-508.2, and shall
+  make it when `--version` is absent (`<value>` empty) or is neither three whole numbers joined by `.` nor `CH-`
+  and three or more digits.
+- AC-518.3 When `prd_error.py check <prd_dir> <base>..<head>` reads a Resolution line added in its range whose
+  PRD version is `CH-` and three or more digits, in any of the forms AC-518.1 names, the check command shall
+  read it as that form, and shall print, in place of the version line of AC-351.3, AC-351.4, AC-081.9,
+  AC-322.11 and AC-508.13, the line `errors.md: <E-id>: PRD <CH-nnn> has no changelog row` when no body row of
+  the section 14 table at `<head>` has `<CH-nnn>` in its Change no. cell, and no line that it is above the PRD
+  version; it shall print that form's other lines as its AC gives them.
+- AC-518.4 The help catalogue the toolkit ships shall say, in the `rules` of its entry `kind.E`, that on a
+  format-2 PRD the PRD version of a form of resolution may be the change number `CH-nnn` of the change that
+  carried the fix.
+Errors: -
+Edge cases: a fix that carries no PRD change names the version it was built under, as on a format-1 PRD, so
+`--version` still takes `X.Y.Z` on a format-2 PRD → AC-518.1; on a format-1 PRD `--version CH-001` gets the
+usage line those ACs give, unchanged → AC-518.2; a section 14 table with no Change no. column, a format-1 one,
+has no row with a change number, so a `PRD CH-nnn` line read against it has no changelog row → AC-518.3; the
+change number of an unlanded row and of a landed one both count, since landing keeps the row's Change no. cell
+→ AC-518.3; the replay reads no PRD version, so a change number changes no run it makes → AC-518.3
+Tests: T-518.1 [integration], T-518.2 [integration], T-518.3 [integration], T-518.4 [integration], T-518.5 [integration], T-518.6 [integration], T-518.7 [integration]  (test-cases/errors.yaml)
+Traces: cli:prd_error; cli:prd_help; FR-081; FR-322; FR-347; FR-351; FR-508; FR-514

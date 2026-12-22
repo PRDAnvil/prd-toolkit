@@ -27,6 +27,15 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: "sh .prd-toolkit/prd trace docs/prd/prd-toolkit --range ${{ github.event.pull_request.base.sha }}..HEAD"
 
+  prd-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: "sh .prd-toolkit/prd change check docs/prd/prd-toolkit ${{ github.event.pull_request.base.sha }}..HEAD"
+
   standards-1:
     runs-on: ubuntu-latest
     steps:

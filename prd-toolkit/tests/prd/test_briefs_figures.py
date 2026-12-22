@@ -63,3 +63,19 @@ def test_missing_label_stops_render(case_tmp):
     for command in ("BRIEF check R", "BRIEF render R --out out.html"):
         assert_lines(run(tmp, command), 1, ["R:9: brief-figure: figure F1: missing label"])
     assert not (tmp / "out.html").exists()
+
+
+@given("B0",
+       'L 34: - The report ends with <svg xmlns="http://www.w3.org/2000/svg"><text>%LB%F9%RB%</text></svg> the total.'
+       ' <!-- ids: FR-006 -->',
+       'L 35: - Last month held <svg xmlns="http://www.w3.org/2000/svg"><text>%LB%F1%RB%</text></svg> orders.'
+       ' <!-- ids: FR-006 -->')
+def test_reference_inside_svg_stops_render(case_tmp):
+    """@prd T-356.9"""
+    tmp = case_tmp
+    for command in ("BRIEF check R", "BRIEF render R --out out.html"):
+        assert_lines(run(tmp, command), 1, [
+            "R:34: brief-figure: %LB%F9%RB% is inside an SVG; put it outside the SVG",
+            "R:35: brief-figure: %LB%F1%RB% is inside an SVG; put it outside the SVG",
+        ])
+    assert not (tmp / "out.html").exists()

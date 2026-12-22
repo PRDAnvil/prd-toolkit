@@ -69,6 +69,7 @@ calling the API's SDK.
    Rewrite: <T-id>   (suite only; one line per stale T-id)
    Un-mark: <T-ids> (known-failing <E-nnn>)   (write and suite of a --fixes build)
    Remove: <T-ids> (removed in <X.Y.Z>)   (write only, optional: non-unit T-ids a PRD change removed)
+   Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]   (write only, optional: old non-unit T-ids of a renumbered block that another block's case still holds)
    ```
 
    Dispatch with the Agent tool; under `claude --agent` the `skills:` preload does not load.
@@ -82,6 +83,11 @@ calling the API's SDK.
    T-ids, and nothing else: name only T-ids that no case in `test-cases/` holds any more, the version
    being the one whose §14 row removed them, and never a unit T-id (the builder's). With no other T-id
    to write, the T-ids line is `none`.
+   A scoped line, `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`,
+   lets the tester remove, from the named files only, the tests that cite the old T-ids of a renumbered
+   block whose old IDs a case of another block still holds: the new T-ids pair with the old ones in
+   order, the version is the one whose §14 row notes the renumbering, and the files are the ones
+   `running-a-build.md` **A removal round** names, never a unit T-id.
    A dry run's T-ids are the ones `--sample-tids` printed. A suite's T-id list is every non-unit
    T-id in `test-cases/<area>.yaml`, which the caller reads; `--sample-tids` is for dry runs only.
 
@@ -101,10 +107,15 @@ calling the API's SDK.
 
    A dry run's check exempts only the run's own `.prd-dry-run-<YYYYMMDDTHHMMSS>/`: any other
    changed path, inside a test root or not, fails it. A write's and a suite's check exempt the test roots.
-   A round with a `Remove:` line also checks the removal: for each T-id it names, Grep the anchored
+   A round with a `Remove:` line also checks the removal: for each T-id an unscoped line names, Grep the anchored
    `@prd\s+<T-id>\b` (dots escaped) with each test root as the path, its own call, and no match may
    remain; and each test file the round changed is one that TESTS names in a `removed from` line or
-   for a T-id the round wrote. Either one failing fails the run.
+   for a T-id the round wrote. For a scoped line, Grep the same pattern for each T-id it names with
+   each named file as the path, its own call: no match may remain in those files, while other files
+   may still cite it;
+   and each test file the round changed is still one that TESTS names in a `removed from` line or
+   for a T-id the round wrote, and for a scoped T-id one of its named files. Either one failing fails
+   the run.
    Anything else changed (the PRD folder, source, config) **fails the run**, whatever the report
    says. Report the changed paths to the user and restore nothing automatically: the user decides
    what to keep.

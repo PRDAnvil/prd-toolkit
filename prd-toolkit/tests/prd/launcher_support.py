@@ -26,7 +26,7 @@ FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 PLUGIN_JSON = REPO / "prd-toolkit" / ".claude-plugin" / "plugin.json"
 
 # Harness, Subprocess environment: removed from the runner's environment.
-_HARNESS_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE", "PRD_HELP_DIR")
+_HARNESS_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 # Setup steps, launcher paragraph: removed as well for every run of a launcher case.
 _LAUNCHER_DROP = ("UV_PYTHON", "VIRTUAL_ENV", "CONDA_PREFIX", "UV_STUB_LOG", "UV_STUB_FIND", "UV_STUB_FIND_EXIT")
 

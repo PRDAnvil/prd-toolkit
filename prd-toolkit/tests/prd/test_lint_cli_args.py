@@ -13,14 +13,18 @@ RULES = [
     "brief-question error", "brief-sections error", "change-sets error",
     "classified-fixtures error", "contracts-valid error", "deny-tested error", "drift-rows error",
     "error-codes error", "error-entries error", "fr-has-ac error", "frontmatter error",
-    "glossary-synonym error", "id-format error", "id-removed-reused error", "id-unique error",
+    "glossary-synonym error", "id-claimed warn", "id-format error", "id-removed-reused error", "id-unique error",
     "index-consistent error", "judged-case error", "language-table error", "links-format error",
     "markers-open error", "nfr-bound error", "open-questions-empty error", "pack-resolves error",
-    "placeholder error", "platform-word warn", "practices error", "production-gate error",
-    "registries error", "runbook-env error", "runbook-steps error", "runbook-tests error", "schema-refs error",
+    "placeholder error", "platform-word warn", "practices error", "production-gate error", "registries error",
+    "runbook-env error", "runbook-steps error", "runbook-tests error", "schema-refs error",
     "sections error", "snapshot-cited error", "sufficiency error", "test-cases-consistent error",
     "test-level error", "test-refs error", "upstream-refs error", "vague-word error",
 ]
+
+# Dropped from every run as well (testing.md, Harness, Subprocess environment): who makes an ID
+# claim's commit.
+IDS_UNSET = ("PRD_IDS_IDENTITY",)
 
 # AC-004.1: the one-line usage.
 USAGE = "usage: prd_lint.py [-h] [--list-rules] [--list-packs] [--ci] [--sample-tids N] [--json] [--interface] [prd_dir]"
@@ -28,9 +32,10 @@ USAGE = "usage: prd_lint.py [-h] [--list-rules] [--list-packs] [--ci] [--sample-
 
 def test_t003_1_list_rules(tmp_path):
     """@prd T-003.1"""
+    assert len(RULES) == 49
     assert not (tmp_path / "missing").exists()  # run 2's folder does not exist
     for args in (["--list-rules"], ["--list-rules", str(tmp_path / "missing")]):
-        r = run(args, cwd=tmp_path)
+        r = run(args, cwd=tmp_path, unset=IDS_UNSET)
         assert r.exit == 0, args
         assert r.stderr == "", args
         assert r.stdout_lines == RULES, (args, r.stdout)

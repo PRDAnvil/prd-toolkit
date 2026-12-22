@@ -215,17 +215,41 @@ Acceptance (EARS):
   parsed.
 - AC-305.2 The file prd-format.md shall hold consecutive table rows for the frontmatter keys `prd`, `version`,
   `status`, `owner`, `updated`, `sql-dialect`, `language` and `format`, in that order, and shall state
-  `this toolkit reads format 1`.
+  `this toolkit reads formats 1 and 2`.
 - AC-305.3 The section `briefs/` of prd-format.md shall state the location `briefs/<scope>.md`; the front matter
   keys `brief`, `title`, `requester`, `state`, `made-from`, `rev`, `output` and `figures`; the seven section headings
   that AC-354.6 names (features/briefs.md) and `## Answers`, in order; the marker forms `<!-- ids: … -->`,
   `<!-- q: open … -->`, `<!-- q: noticed evidence="…" figures=… -->`, `<!-- pack: <pack> area=<area> -->` and
   `<!-- /pack -->`; the form `<prd>:<ID>` for another member's ID; the states `proposed`, `in-development` and `live`
   and when each holds; and the names of the seven `brief-*` rules.
+- AC-305.4 The file prd-format.md shall state that a format-2 PRD takes every new ID from
+  `prd change ids claim`, and shall name the branch `prd-ids`, the file `<PRD folder name>.ids`, the claim line form
+  `<ID> <YYYY-MM-DD> claim` and the seed line form `<ID> <YYYY-MM-DD> seed`.
+- AC-305.5 The file prd-format.md shall state that a format-2 PRD's §14 header row is
+  `| Version | Change no. | Date | Change | IDs |`, that `prd change record` writes a new row's Version cell as
+  `(patch)`, `(minor)` or `(major)` and its Change no. cell as the `CH-nnn` it claims, and that `prd change land`
+  writes the version; and shall name `prd change check` and `prd change migrate`.
+- AC-305.6 The file prd-format.md shall state that on a format-2 PRD a Resolution line may name
+  `PRD CH-nnn`, the change number of the fix's PRD change, in place of `PRD X.Y.Z` (FR-518).
+- AC-305.7 The file prd-format.md shall state that on a format-2 PRD a removed AC is marked
+  `(removed in CH-nnn)` and a removed requirement's status is `Status: removed (since CH-nnn)`, `CH-nnn` the
+  change number of the PRD change that removed it, in place of `X.Y.Z` (FR-519).
+- AC-305.8 The file prd-format.md shall state that a brief's `made-from` value may be `CH-nnn`, a format-2 member's
+  change number while that change has not landed (FR-359); that on a format-2 PRD `prd links changeset new` claims
+  the record's number on the ID ledger (FR-450); and that a change-set row's Version may read `<base> → CH-nnn` for
+  a format-2 member (FR-453).
+- AC-305.9 The file prd-format.md shall state that on a format-2 PRD a Deployed row's PRD version is `CH-nnn`, the
+  change number of the last §14 row that has not landed, for a deploy made before that change lands (FR-401,
+  FR-420); that `prd change land` writes the landed version in its place (FR-515); and that a production run waits
+  until the change lands (FR-400).
+- AC-305.10 The file prd-format.md shall state that on a format-2 PRD a requirement made live before its change
+  lands, such as one an adoption confirms, has the status `Status: live (since CH-nnn)` and the §11 Since cell
+  `CH-nnn`, `CH-nnn` the change number of that change, and that `prd change land` writes the landed version in
+  their place (FR-515).
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration]  (test-cases/prd-grammar.yaml)
-Traces: `code:prd-toolkit/references/prd-format.md`; FR-296
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

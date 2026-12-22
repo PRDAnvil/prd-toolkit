@@ -1,7 +1,7 @@
 """The CLAUDE.md block and its change line (FR-235, FR-236; test-cases/status.yaml)."""
 from __future__ import annotations
 
-from status_support import CLAUDE_BASE, KnownFailure, assert_lines_in_order, block, file_lines, repo, steps  # noqa: F401
+from status_support import CLAUDE_BASE, assert_lines_in_order, block, file_lines, repo, steps  # noqa: F401
 
 GAP = "- Gap rule: if the PRD is silent on what you need, stop and raise it with"
 
@@ -45,12 +45,8 @@ def test_t235_4_adopted_none_yet(repo):
 def test_t235_5_placeholder_in_value(repo):
     """@prd T-235.5"""
     r = block(repo, "python BLOCK docs/prd/orders")
-    claude = repo / "CLAUDE.md"
-    if claude.exists() and \
-            "- `superpowers:test-driven-development` for a change to all (new project)" in file_lines(claude):
-        raise KnownFailure("CLAUDE.md holds the skill line with {{adopted_areas}} replaced")
     assert r.exit == 0, r.stderr
-    assert_lines_in_order(file_lines(claude), [
+    assert_lines_in_order(file_lines(repo / "CLAUDE.md"), [
         "Required skills:", "- `superpowers:test-driven-development` for a change to {{adopted_areas}}", "",
         "Adopted areas: all (new project)"])
 

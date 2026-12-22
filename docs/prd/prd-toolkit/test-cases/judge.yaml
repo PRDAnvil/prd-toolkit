@@ -810,7 +810,7 @@ T-378.5:
   refs: ["testing.md#Setup steps"]
   input:
     setup: [J0]
-    replies: [{sleep: 5}]
+    replies: [{sleep: 30}]
     env: {PRD_JUDGE_TIMEOUT: "2"}
     command: "python JUDGE docs/prd/orders T-001.9 out/guide.md --runs 1"
   expect:
@@ -818,7 +818,7 @@ T-378.5:
       exit: 2
       stdout: ""
       stderr_exact_lines: ["prd_judge: cannot judge T-001.9: the grader did not answer in 2 s", "prd_judge: hint: run it again, or check the grader by hand"]
-    effects: ["CALLS holds 1 entry", "the command takes at least 2 seconds and ends before 5", "no record"]
+    effects: ["CALLS holds 1 entry", "the command takes at least 2 seconds and ends before 30, the grader's sleep", "no record"]
     errors: []
     leaks: none
 

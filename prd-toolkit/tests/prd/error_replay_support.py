@@ -3,7 +3,7 @@
 Everything here comes from docs/prd/prd-toolkit/testing.md (Harness; Fixtures, error-replay/files; Setup steps,
 the error-replay paragraph and its table) and from the header of test-cases/error-replay.yaml: the scratch
 repository <tmp>/repo, the environment that every run, every step's git command and the test's own git commands
-use, the names a case's text holds (<bug>, <test>, <fix>, <merge>, <removal>, <many>, FULL(<rev>), HEAD7, ERROR, LINT, HELP,
+use, the names a case's text holds (<bug>, <test>, <fix>, <merge>, <removal>, <corr>, <many>, FULL(<rev>), HEAD7, ERROR, LINT, HELP,
 <tmp>), the way a command text becomes its argument list, and the effect LEFT_AS_IT_WAS.
 
 A setup step that cannot be applied (a git command that exits other than 0, a line or a text it does not find)
@@ -44,11 +44,11 @@ AT_PRD = "@" + "prd"
 
 # testing.md, Subprocess environment and the error-replay paragraph: what a run never inherits, and what it adds.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "PRD_PLUGINS_FILE",
 )
 _GIT_ENV = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
-TAGS = ("bug", "test", "fix", "merge", "removal")
+TAGS = ("bug", "test", "fix", "merge", "removal", "corr")
 
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung command ends the test
 RMANY_LIMIT = 10  # runs of fast-import before RMANY gives up; a harness choice (three are enough, p > 0.99)
@@ -177,6 +177,16 @@ def _replace_line(path: Path, old: str, new: str) -> None:
         raise SetupError(f"{path}: expected one line {old!r}, found {len(hits)}")
     lines[hits[0]] = new
     _write_lines(path, lines)
+
+
+def _replace_text(path: Path, old: str, new: str) -> None:
+    """The text `old`, which the file must hold exactly once, becomes `new`."""
+    if not path.is_file():
+        raise SetupError(f"{path} does not exist")
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != 1:
+        raise SetupError(f"{path}: expected the text {old!r} once, found {text.count(old)}")
+    path.write_bytes(text.replace(old, new).encode("utf-8"))
 
 
 def _replace_in_line(path: Path, number: int, old: str, new: str) -> None:
@@ -338,7 +348,7 @@ class Case:
         text = text.replace("<tmp>", q(str(self.tmp)))
         if quote:
             text = re.sub(r"\b(ERROR|LINT|HELP)\b", lambda m: q(str(SCRIPTS[m.group(1)])), text)
-        left = re.findall(r"<(?:bug|test|fix|merge|removal|many)>", text)
+        left = re.findall(r"<(?:bug|test|fix|merge|removal|corr|many)>", text)
         if left:
             raise SetupError(f"no value for {left} in {text!r}: the steps set no such name")
         return text
@@ -576,6 +586,12 @@ class Case:
         _write(root / "tests/test_two.py", files("test_two_done"))
         self._commit(root, "un-mark 2")
 
+    def _step_RRN(self, root: Path, resolution) -> None:
+        """E-001's regression T-id renumbered T-006.2 after its fix, in a commit that cites the entry (E-192)."""
+        _replace_line(root / ORDERS / "test-cases" / "reports.yaml", "T-006.1:", "T-006.2:")
+        _replace_text(root / "tests/test_two.py", f"{AT_PRD} T-006.1", f"{AT_PRD} T-006.2")
+        self._commit_with(root, "renumber T-006.1", "Refs: FR-006, E-001")
+
     # the repaired-file case (T-076.15, E-182): a file un-marked with a misread check, then a test-only repair
 
     def _step_RUM(self, root: Path, resolution) -> None:
@@ -587,6 +603,75 @@ class Case:
         """A later round that puts the T-007.1 check right: a commit that changes tests only."""
         _write(root / "tests/test_total.py", files("test_repaired"))
         self._commit(root, "repair")
+
+    # the passed-over case (T-076.19, E-185): a file whose other test is stale, a PRD-only patch, a test-only rewrite
+
+    def _step_RUS(self, root: Path, resolution) -> None:
+        """T-006.1's test un-marked, in a file whose T-007.1 test expects a symptom the fix removes."""
+        _write(root / "tests/test_total.py", files("test_other_stale"))
+        self._commit(root, "un-mark")
+
+    def _step_RPO(self, root: Path, resolution) -> None:
+        """A patch to T-007.1's test case, a commit that changes only the PRD folder."""
+        _replace_line(root / ORDERS / "test-cases" / "reports.yaml",
+                      '  input: {month: "1999-01"}', '  input: {month: "1999-02"}')
+        self._commit_with(root, "patch T-007.1", "Refs: FR-007, E-001")
+
+    def _step_ROR(self, root: Path, resolution) -> None:
+        """T-007.1's test rewritten to its new symptom, its tag kept: a commit that changes tests only."""
+        _write(root / "tests/test_total.py", files("test_other_rewritten"))
+        self._commit(root, "rewrite other")
+
+    # the approval-commit cases (T-076.23, T-076.24, E-191)
+
+    def _approve(self, root: Path, *, pack: bool) -> None:
+        _replace_line(root / ORDERS / "prd.md", "version: 1.0.0", "version: 1.0.1")
+        for rel in ("CLAUDE.md", "docs/prd/README.md", ".github/workflows/prd-toolkit.yml"):
+            _write(root / rel, "orders 1.0.1\n")
+        if pack:
+            _write(root / ".prd-toolkit/packs/demo/pack.yaml", "name: demo\n")
+        self._commit_with(root, "docs(prd): approve orders 1.0.1", "Refs: FR-007, E-001")
+
+    def _step_RAP(self, root: Path, resolution) -> None:
+        """An approval commit: the PRD folder, CLAUDE.md, docs/prd/README.md and a generated CI file."""
+        self._approve(root, pack=False)
+
+    def _step_RAV(self, root: Path, resolution) -> None:
+        """RAP, with .prd-toolkit/packs/demo/pack.yaml also written: an approval that re-vendors a pack."""
+        self._approve(root, pack=True)
+
+    # the split-fix cases (T-076.20, E-186; T-076.21, E-187): a test bundle, builder rounds 1 and 2
+
+    def _step_RBU(self, root: Path, resolution) -> None:
+        """Integration's One test command reads every test file before it runs one, as a compiled bundle does."""
+        _write(root / "tools/one.py", files("one_bundle"))
+        self._commit(root, "bundle")
+
+    def _step_RR1(self, root: Path, resolution) -> None:
+        """Builder round 1, the fix, with no tag."""
+        _write(root / "src/calc.py", files("calc_fix"))
+        self._commit(root, "round 1")
+
+    def _step_RUN(self, root: Path, resolution) -> None:
+        """T-006.1's test un-marked, beside a new test of T-007.1 that calls a function no round writes."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        _write(root / "tests/test_notice.py", files("test_notice_first"))
+        self._commit(root, "un-mark")
+
+    def _step_RNR(self, root: Path, resolution) -> None:
+        """That call put right, to a function only builder round 2 writes: a commit that changes tests only."""
+        _write(root / "tests/test_notice.py", files("test_notice"))
+        self._commit(root, "rename")
+
+    def _step_RR2(self, root: Path, resolution) -> None:
+        """Builder round 2, which adds calc.notice and leaves the total as round 1 fixed it."""
+        _write(root / "src/calc.py", files("calc_round2"))
+        self._commit(root, "round 2")
+
+    def _step_RR2F(self, root: Path, resolution) -> None:
+        """RR2, then tag fix: builder round 2 named as the fix commit."""
+        self._step_RR2(root, resolution)
+        self._tag(root, "fix")
 
     # the corrected-case cases (T-076.11 to T-076.14, E-112): a case correction, then a test rewrite after it
 
@@ -633,8 +718,45 @@ class Case:
         _delete_line(root / ORDERS / "test-cases" / "reports.yaml", "  known-failing: E-001")
         self._commit_with(root, "T-006.1 no longer known-failing", "Refs: FR-006, E-001")
 
+    # the test-correction steps (FR-508, E-190): a commit under the test root only, tagged corr
+
+    def _correction(self, root: Path, message: str) -> None:
+        self._commit(root, message)
+        self._tag(root, "corr")
+
+    def _step_RTC(self, root: Path, resolution) -> None:
+        """T-006.1's test rewritten to its corrected test case; the commit changes tests/test_total.py only."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        self._correction(root, "correct test")
+
+    def _step_RTCF(self, root: Path, resolution) -> None:
+        """A test correction whose test fails on files.calc_fix."""
+        _write(root / "tests/test_total.py", files("test_inv"))
+        self._correction(root, "correct test")
+
+    def _step_RTCX(self, root: Path, resolution) -> None:
+        """A correction that also changes src/calc.py, a path under no test root."""
+        _write(root / "tests/test_total.py", files("test_total"))
+        _append_line(root / "src/calc.py", "y = 3")
+        self._correction(root, "correct test")
+
+    def _step_RTCN(self, root: Path, resolution) -> None:
+        """A commit under the test root after which no test cites T-006.1."""
+        _unlink(root / "tests/test_total.py")
+        self._correction(root, "drop test")
+
+    def _step_RTCK(self, root: Path, resolution) -> None:
+        """A correction whose test still tags T-006.1 known-failing on E-001."""
+        _write(root / "tests/test_total.py", files("test_marked"))
+        self._correction(root, "correct test")
+
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")
+
+    def _step_RFM(self, root: Path, resolution) -> None:
+        """A format-2 PRD (FR-509): in prd.md, the line `version: 1.0.0` becomes it and `format: 2`."""
+        _insert_after(root / ORDERS / "prd.md", "version: 1.0.0", "format: 2")
+        self._commit(root, "format 2")
 
     def _write_ledger(self, root: Path, resolution, key: str = "ledger") -> None:
         if resolution is None:
@@ -680,6 +802,16 @@ class Case:
     def _step_RG(self, root: Path, resolution) -> None:
         _write(root / ORDERS / "errors.md", files("ledger_spec"))
         self._commit(root, "spec gap")
+
+    def _step_RIO(self, root: Path, resolution) -> None:
+        """files.ledger_invalid_open: the invalid requirement E-001, confirmed and open."""
+        _write(root / ORDERS / "errors.md", files("ledger_invalid_open"))
+        self._commit(root, "open")
+
+    def _step_REI(self, root: Path, resolution) -> None:
+        """RE, with files.ledger_invalid in place of files.ledger: the Resolution line on the invalid requirement."""
+        self._write_ledger(root, resolution, "ledger_invalid")
+        self._commit(root, "resolve")
 
     def _step_RW(self, root: Path, resolution) -> None:
         _write(root / "tests/test_total.py", files("test_pass"))

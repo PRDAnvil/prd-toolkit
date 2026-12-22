@@ -82,10 +82,10 @@ IDs, YAML keys, kinds and section headings stay English. Lint reads a language's
 vague words from its language table (see Language tables); a `language:` with no table is a
 `language-table` violation (`language 'fr' has no table`).
 
-`format` records which version of this grammar the PRD was written to; this toolkit reads format 1.
-A folder written before the key existed has none and is read as format 1, so a short PRD is never
-mistaken for an old one. A malformed value is a `frontmatter` violation
-(`'format: 01' must be a whole number from 1`). A value above 1 means a newer toolkit wrote the
+`format` records which version of this grammar the PRD was written to;
+this toolkit reads formats 1 and 2. A folder written before the key existed has none and is read
+as format 1, so a short PRD is never mistaken for an old one. A malformed value is a `frontmatter` violation
+(`'format: 01' must be a whole number from 1`). A value above 2 means a newer toolkit wrote the
 folder: lint reports it as its only finding and exits 1, because an older toolkit cannot tell a fault
 from grammar it does not know. Update prd-toolkit, then run `prd hooks install` to refresh
 `.prd-toolkit/`.
@@ -137,6 +137,15 @@ the record in place of `pending`: a change is recorded and not yet approved exac
 §14 row's Change cell ends with `; pending`. The review verdict, `.prd-review.json` in the PRD
 folder, is git-ignored (`prd_hooks.py install` adds it to `.gitignore`), never committed, linted
 or counted in `prd_change.py digest`; `approve` deletes it.
+
+A format-2 PRD's §14 header row is `| Version | Change no. | Date | Change | IDs |`.
+On such a PRD, `prd change record` writes a new row's Version cell as `(patch)`, `(minor)` or `(major)`,
+the level of the bump, and its Change no. cell as the `CH-nnn` it claims on the ID ledger, as
+`prd change ids claim` claims an ID; the `version` key stays as it is.
+`prd change land` writes the version: it merges main and puts each of the branch's own rows'
+version in place of its level. `prd change check` checks a range `<base>..<head>` of a format-2
+PRD before it merges, and `prd change migrate` moves a format-1 PRD to format 2: `format: 2`, the
+Change no. column, and the move recorded as a patch under the first change number.
 
 Cells keep backticks; a `|` inside backticks does not split a cell. Section 7 built-in rows use
 the validator `built-in`; a custom type gives a validator command that exits 0 when its files
@@ -314,6 +323,12 @@ optional outside `as-built`.
   deleted, and its T-ids leave the `Tests:` line. `ac-ears`, `ac-has-test` and `vague-word` skip
   it; a test case whose `ac:` cites it, or an `x-prd-ids` or `Traces:` entry that does, is an
   `id-removed-reused` violation.
+- On a format-2 PRD a removed AC is marked `(removed in CH-nnn)` and a removed requirement's
+  status is `Status: removed (since CH-nnn)`, `CH-nnn` the change number of the PRD change that
+  removed it, in place of `X.Y.Z`.
+- On a format-2 PRD a requirement made live before its change lands, such as one an adoption
+  confirms, has the status `Status: live (since CH-nnn)` and the §11 Since cell `CH-nnn`, `CH-nnn`
+  the change number of that change. `prd change land` writes the landed version in their place.
 - `Errors:` is a comma-separated list of catalogue codes, then an optional parenthetical.
   Use `Errors: -` for none.
 - `Tests:` lists `T-nnn.n [level]` items, then `(test-cases/<area>.yaml)`. Blocks in `nfr.md`
@@ -347,8 +362,15 @@ optional outside `as-built`.
    included, plus 1, written with two digits (`UJ-03`). A removed requirement keeps its block and
    index row with status `removed`; a removed AC keeps its line, marked as above. Every removed
    ID, T-ids included, is listed in the IDs cell of the changelog row for the version that
-   removes it. `prd_change.py ids next <prd dir> <FR|NFR|UJ|AC-<nnn>|T-<nnn>>` prints the next
-   free ID by these rules.
+   removes it. The changelog row of a change that renumbers a block, because another block holds
+   its ID, notes `renumbered <old> -> <new>` in its IDs cell (`prd change record --renumbered
+   <old>=<new>`); the renumbered block keeps each AC's and T-id's suffix. `prd_change.py ids next
+   <prd dir> <FR|NFR|UJ|AC-<nnn>|T-<nnn>>` prints the next free ID by these rules.
+7. A format-2 PRD takes every new ID from `prd change ids claim`. The claim records each ID on
+   the ID ledger, the file `<PRD folder name>.ids` on the branch `prd-ids`, as one line
+   `<ID> <YYYY-MM-DD> claim`. When the file does not exist yet, the claim first seeds it with one
+   `<ID> <YYYY-MM-DD> seed` line per ID sequence, naming the highest number the PRD's branches
+   already use.
 
 ## Test cases
 
@@ -503,6 +525,8 @@ because the downstream PRD declares neither.
 `- YYYY-MM-DD <text>` lines; and, once closed, `## Merge order`. State and Target are `proposed`,
 `approved`, `built`, `verified` or `live in <env>`, in that order; a stop is on Status and in Log, never
 in State. The branch in every member is `cs-<nnn>-<slug>`.
+On a format-2 PRD `prd links changeset new` claims the record's number on the ID ledger.
+A change-set row's Version may read `<base> → CH-nnn` for a format-2 member.
 
 **The trailer.** A commit made for a change set carries `Change-set: <prd>/CS-nnn` beside `Refs:`,
 matched by `^Change-set:[ \t]*([a-z][a-z0-9-]*/CS-\d{3})[ \t]*$` (multiline). When `<prd>` is this
@@ -609,6 +633,7 @@ figures:                                       optional
 `brief`, `title`, `requester`, `state`, `made-from` and `rev` are required; `output` and `figures` are
 optional. A figure has `value` or `rows`, never both, at most 20 `data` rows, and the text cites it as
 `{{F1}}`.
+A brief's `made-from` value may be `CH-nnn`, a format-2 member's change number while that change has not landed.
 
 **Sections.** The body's level-2 headings are, in this order: `## Why`, `## What you'll see`,
 `## How the numbers are decided`, `## Questions for you`, `## What it won't do`,
@@ -799,6 +824,10 @@ is `version` or `config` (`drift-rows`; a `schema` row is reported as arriving i
 and a `config` row needs `contracts/config.yaml`). Without the table there is no drift check. A
 Deployed or Drift row's environment must be in both Environments tables (`runbook-env`).
 
+On a format-2 PRD a Deployed row's PRD version is `CH-nnn`, the change number of the last §14 row
+that has not landed, for a deploy made before that change lands. `prd change land` writes the
+landed version in its place. On a format-2 PRD a production run waits until the change lands.
+
 **Migration from 0.4.** A 0.4 runbook (`(actor: …)` only) fails `runbook-steps` until each step
 carries `(env: …)` and its labelled lines, and fails `runbook-env` until Environments has the
 `Production` column. The migration is a patch bump with the §14 row
@@ -859,17 +888,21 @@ The **state** of an entry is derived from its lines and never written:
 | `confirmed` | `Confirmed:`, no resolution |
 | `resolved` | a resolution (the open/resolved rule below) |
 
-A resolution has one of five forms: `<T-id> [<level>], PRD <X.Y.Z>, fixed in <7-40 hex>` (code
+A resolution has one of six forms: `<T-id> [<level>], PRD <X.Y.Z>, fixed in <7-40 hex>` (code
 bug, spec gap, invalid requirement, standard); an environment run, `<T-id or ->, PRD <X.Y.Z>,
 run <run id>` (environment), the id of a `/prd-toolkit:prd-deploy` run, or a **CI run**,
 `-, PRD <X.Y.Z>, CI run <url>` (environment, standard), the address of a green forge CI run for
 a fix that builds no T-id (a runner setting, a formatting change); `not a defect: <why>` (any
 class); a **red run**,
 `fixed in <7-40 hex>, red run <test id> [<level>]` (code bug), for a fix whose commit changes no
-path an adopted area covers; and a **trace fix**, `trace, PRD <X.Y.Z>, fixed in <7-40 hex>` (code
+path an adopted area covers; a **trace fix**, `trace, PRD <X.Y.Z>, fixed in <7-40 hex>` (code
 bug), for a removal round's commit, which deletes the tests that cite T-ids the PRD removed and
-leaves no T-id to replay. In a red run, `<test id>` holds no white space and does not start
-with `-`, and `<level>` holds no white space and no `]`. Lint does not check a resolution's form,
+leaves no T-id to replay; and a **test correction**,
+`<T-id> [<level>], PRD <X.Y.Z>, test corrected in <7-40 hex>` (invalid requirement), for a commit
+that corrects a test case to match its own unchanged AC and so changes tests only: its corrected
+test runs the same on `<sha>^` as on `<sha>`, so it is proven on `<sha>` alone. In a red run,
+`<test id>` holds no white space and does not start with `-`, and `<level>` holds no white space
+and no `]`. Lint does not check a resolution's form,
 since entries resolved before 0.6 hold free text; `prd_error.py check` checks the form of each
 resolution added inside its range, and for a red run that its commit is an ancestor of the
 range's head, that the PRD has an adoption map, that no path the commit changes is covered by an
@@ -877,13 +910,25 @@ area and that its level is a row of Levels; for a CI run, that the entry is clas
 or `standard` and that its version is not above the PRD's and has a section 14 row, with no
 deploy run log read; for a trace fix, that the entry is classed `code bug`, that its commit is an
 ancestor of the range's head, that its version is not above the PRD's and has a section 14 row, and
-that every path the commit changes lies under a test root. In a CI run, `<url>` starts with
+that every path the commit changes lies under a test root; for a test correction, that the entry is
+classed `invalid requirement`, that its T-id has a test case, that its commit is an ancestor of the
+range's head, that its version is not above the PRD's and has a section 14 row, and that every path
+the commit changes lies under a test root. In a CI run, `<url>` starts with
 `http://` or `https://` and holds no white space.
+
+On a format-2 PRD a Resolution line may name `PRD CH-nnn`, the change number of the fix's PRD
+change, in place of `PRD X.Y.Z`.
 
 `prd_error.py resolve <prd_dir> <E-id> --trace --commit <sha> --version <X.Y.Z>` writes a trace fix
 on a `confirmed` `code bug` entry whose commit changes only paths under a test root, only when the
 replay of that line holds; `--trace` takes `--commit` and `--version` and no other resolve flag, and
 `<X.Y.Z>` is the PRD version the removal round was made under.
+
+`prd_error.py resolve <prd_dir> <E-id> --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>`
+writes a test correction on a `confirmed` `invalid requirement` entry, for a T-id whose level is a
+build-gate level with a One test command and a commit that changes only paths under a test root,
+only when the replay of that line holds; `--test-correction` takes `--t`, `--commit` and `--version`
+and no other resolve flag, and `<X.Y.Z>` is the PRD version the correction was made under.
 
 `prd_error.py resolve <prd_dir> <E-id> --ci-run <url> --version <X.Y.Z>` writes a CI run on a
 `confirmed` `environment` or `standard` entry, and makes no run; `--ci-run` takes `--version` and
@@ -900,7 +945,9 @@ worktree to it. For a fix with a T-id it runs each file under a test root
 that cites the T-id in the proof commit (the first commit from the fix on whose tests cite the T-id
 without tagging it known-failing on the entry, up to the resolving commit, the first commit whose
 `errors.md` holds the entry's Resolution line, else `HEAD`), each tree's test roots replaced by the
-proof commit's. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
+proof commit's, less each file there that cites only other T-ids and that the tree under test does
+not hold, so a test of code only a later builder round wrote does not stop a harness that builds
+every test file before it runs one. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
 case, other than its `known-failing` and `symptom` lines (a patch that corrected the test case after
 the fix), moves the proof commit to the first commit after the last such one that changes a test file
 citing the T-id, un-marked (its tests cite the T-id without tagging it known-failing on the entry), so
@@ -908,14 +955,30 @@ the corrected test is the one replayed; with no such commit after it, the proof 
 first un-marked one. The proof commit then moves on through the commits right after it that change
 only paths under the test roots, keep the T-id un-marked and take no other entry's known-failing tag
 away, to the last of them, so a later round that put another test of a cited file right is the one
-replayed. A known-failing tag or a `Refs:` value that names the entry by an earlier number, one an
+replayed; the move passes over a commit that changes only paths in the PRD folder (`errors.md`
+among them) and not the T-id's test case, and also over one that changes, beside the PRD folder,
+only `CLAUDE.md`, the PRD folder's parent `README.md` and the generated CI files, as an approval
+commit does; a commit that changes code, or a pack re-vendored under `.prd-toolkit/`, ends it. An
+entry whose T-id has no test case in the fix commit, and that no commit before the fix tags
+known-failing on the entry while one other T-id of the same requirement is so tagged, is replayed
+under that earlier T-id, its proof path ending before the first commit whose test cases hold the
+entry's T-id, so a regression T-id a merge renumbered after its fix is replayed as its test stood
+under its earlier number; every line the replay prints names the entry's T-id. When a commit
+before the fix tags the T-id known-failing on the entry, the replay also runs the known-failing form
+of the test, from the last commit before the fix that tags it, on `<sha>^`, its test roots replaced
+by that commit's, where it must pass: a known-failing test is a strict expected failure, so a build
+or compile failure on `<sha>^` is never taken for the red test. A known-failing tag or a `Refs:` value that names the entry by an earlier number, one an
 entry with its title had in `errors.md` in a commit from the fix on, names the entry, so an entry a
 merge renumbered after its fix is still replayed. For a
 red run it runs the test id on each tree as committed. For a trace fix it runs the replaying
 toolkit's own trace (`prd_trace.py` beside its `prd_error.py`, never the copy vendored in the clone)
 on the PRD folder, in a clone of `<sha>^` and then of `<sha>`, each as committed: trace must print a
 stale citation (a `test-cites-live` finding) on `<sha>^` and pass on `<sha>`, and the proof line is
-`<E-id>: trace fails on <sha>^ and passes on <sha>`. It prints
+`<E-id>: trace fails on <sha>^ and passes on <sha>`. For a test correction it runs each file under
+a test root that cites the T-id in the tree of `<sha>`, in a clone of `<sha>` as committed, and
+makes no run on `<sha>^`; it first finds no path the commit changes under no test root, a file that
+cites the T-id, and no file that tags it known-failing on the entry. Each file must pass, and the
+proof line is `<E-id>: <T-id> passes on <sha>, which changes tests only`. It prints
 `<E-id>: <T-id or test id> fails on <sha>^ and passes on <sha>` and exits 0 when the proof holds,
 a `skipped: <E-id>: <reason>` line and exit 0 for an environment run (a CI run among them), not
 a defect, a deploy-gate level or a level with no One test command, and one finding per line and

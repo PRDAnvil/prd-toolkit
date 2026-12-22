@@ -11,7 +11,7 @@
 #   A uv log (T-069.1, T-069.2) is the file the stub uv of step LS0 writes: each argument of each call on its own
 #   line, then the line `--`; the test compares its text split by str.splitlines() to the case's list, in order
 #   and with nothing else. In an effect that lists a log's lines, `, ` separates two lines, and a line that holds a
-#   space is set in backticks, which are not part of the line.
+#   space or a comma is set in backticks, which are not part of the line.
 
 T-069.1:
   ac: AC-069.1
@@ -39,7 +39,7 @@ T-069.1:
       stdout: ""
       stderr: ""
     effects:
-    - "<tmp>/uv.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `<tmp>/py 3/bin/python3`, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, --version, --"
+    - "<tmp>/uv.log holds exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `<tmp>/py 3/bin/python3`, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, --version, --"
     errors: []
     leaks: none
 
@@ -70,7 +70,7 @@ T-069.2:
         stdout: ""
         stderr: ""
     effects:
-    - "<tmp>/uv1.log and <tmp>/uv2.log each hold exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, --version, --"
+    - "<tmp>/uv1.log and <tmp>/uv2.log each hold exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `>=3.11,<3.15`, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, --version, --"
     errors: []
     leaks: none
 
@@ -118,7 +118,7 @@ T-366.1:
       command: LAUNCHER brief check docs/prd/x/briefs/a.md
     - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/publish.log"}
       command: LAUNCHER publish docs/prd/x
-    note: "the stub's find prints nothing and exits 0, so --python is >=3.11 (AC-069.2); SCRIPTS holds requirements-publish.txt"
+    note: "the stub's find prints nothing and exits 0, so --python is >=3.11,<3.15 (AC-069.2); SCRIPTS holds requirements-publish.txt"
   expect:
     output:
       each_run:
@@ -126,8 +126,8 @@ T-366.1:
         stdout: ""
         stderr: ""
     effects:
-    - "<tmp>/brief.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements-publish.txt, python, SCRIPTS/prd_dispatch.py, brief, check, docs/prd/x/briefs/a.md, --"
-    - "<tmp>/publish.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements-publish.txt, python, SCRIPTS/prd_dispatch.py, publish, docs/prd/x, --"
+    - "<tmp>/brief.log holds exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `>=3.11,<3.15`, --with-requirements, SCRIPTS/requirements-publish.txt, python, SCRIPTS/prd_dispatch.py, brief, check, docs/prd/x/briefs/a.md, --"
+    - "<tmp>/publish.log holds exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `>=3.11,<3.15`, --with-requirements, SCRIPTS/requirements-publish.txt, python, SCRIPTS/prd_dispatch.py, publish, docs/prd/x, --"
     errors: []
     leaks: none
 
@@ -159,7 +159,7 @@ T-366.2:
         stdout: ""
         stderr: ""
     effects:
-    - "<tmp>/copy.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, <tmp>/v, --python, >=3.11, --with-requirements, <tmp>/v/requirements.txt, python, <tmp>/v/prd_dispatch.py, brief, check, docs/prd/x/briefs/a.md, --"
-    - "<tmp>/lint.log holds exactly the lines: python, find, --system, >=3.11, --, run, --quiet, --no-project, --project, SCRIPTS, --python, >=3.11, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, lint, docs/prd/x, --"
+    - "<tmp>/copy.log holds exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, <tmp>/v, --python, `>=3.11,<3.15`, --with-requirements, <tmp>/v/requirements.txt, python, <tmp>/v/prd_dispatch.py, brief, check, docs/prd/x/briefs/a.md, --"
+    - "<tmp>/lint.log holds exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `>=3.11,<3.15`, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, lint, docs/prd/x, --"
     errors: []
     leaks: none

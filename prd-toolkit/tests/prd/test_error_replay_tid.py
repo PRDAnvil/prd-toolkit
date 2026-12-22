@@ -188,7 +188,8 @@ def test_case_correction_with_no_rewrite_after_it(case):
 def test_test_only_repair_after_the_unmark_is_the_proof(case):
     """@prd T-076.15"""
     # E-182: the commit un-mark's file also holds a misread T-007.1 check and fails on every tree; the commit
-    # repair is test-only, un-marked and takes no tag away, so it is the proof commit; RKD ends the move.
+    # repair is test-only, un-marked and takes no tag away, so it is the proof commit; RKD and the commit resolve,
+    # PRD-only, are passed over, and no test-only commit follows them.
     run_1 = case.run(REPLAY)
     case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
     assert_left_as_it_was(run_1)
@@ -226,6 +227,102 @@ def test_move_ends_before_a_commit_taking_another_entrys_tag(case):
         "runs.1.exit": 0,
     })
     assert_left_as_it_was(run_2)
+
+
+@given("R0", "RKM", "RF", "RUS", "RKD", "RPO", "ROR", "RE", resolution=FIX)
+def test_prd_only_commits_are_passed_over_to_a_test_only_rewrite(case):
+    """@prd T-076.19"""
+    # E-185: the commit un-mark's file also holds T-007.1's stale known-failing test and fails on every tree; RKD
+    # and the commit patch T-007.1 (which changes T-007.1's test case, not T-006.1's) are PRD-only and passed over;
+    # the commit rewrite other, test-only, un-marked and taking no tag away, is the proof commit.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+
+
+@given("R0", "R2T", "R2F", "R2U", "R2G", "RRN", "RE", resolution="T-006.2 [integration], PRD 1.0.0, fixed in <fix>")
+def test_renumbered_regression_tid_replays_under_its_earlier_tid(case):
+    """@prd T-076.22"""
+    # E-192: no commit before <fix> tags T-006.2; two bugs, <fix>^, tags T-006.1 known-failing on E-001, so T-006.1
+    # is the earlier T-id. The proof path ends before the commit renumber T-006.1; under T-006.1 the commit un-mark
+    # is the proof commit, and the marked commit is two bugs.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout="E-001: T-006.2 fails on <fix>^ and passes on <fix>\n", stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "subject": "T-006.2",
+        "runs.0.argument": "tests/test_two.py",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.argument": "tests/test_two.py",
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+        "runs.2.argument": "tests/test_two.py",
+        "runs.2.when": "known-failing",
+        "runs.2.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+@given("R0", "RKM", "RF", "RUS", "RKD", "RPO", "RAP", "ROR", "RE", resolution=FIX)
+def test_approval_commit_is_passed_over(case):
+    """@prd T-076.23"""
+    # E-191: as T-076.19, with RAP's approval commit (the PRD folder, CLAUDE.md, docs/prd/README.md and
+    # .github/workflows/prd-toolkit.yml, all approval files) between the commit patch T-007.1 and the commit
+    # rewrite other: PRD-only, so passed over; the commit rewrite other is the proof commit.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+
+
+@given("R0", "RKM", "RF", "RUS", "RKD", "RPO", "RAV", "ROR", "RE", resolution=FIX)
+def test_approval_commit_that_revendors_a_pack_ends_the_move(case):
+    """@prd T-076.24"""
+    # E-191: RAV's approval commit also writes .prd-toolkit/packs/demo/pack.yaml, no approval file and under no
+    # test root, so it ends the move; the proof commit stays the commit un-mark, whose file fails on <fix>.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=1, stdout="E-001: T-006.1 fails on <fix>: tests/test_total.py\n", stderr="")
+    assert_left_as_it_was(run_1)
+
+
+@given("R0", "RBU", "RKM", "RF", "RUN", "RNR", "RR2", "RKD", "RE", resolution=FIX)
+def test_tests_of_a_later_round_are_left_out_of_both_trees(case):
+    """@prd T-076.20"""
+    # E-186: the proof commit is the commit rename, whose tests/test_notice.py calls calc.notice, which only round 2
+    # writes; neither <fix> nor <fix>^ holds that file, which cites T-007.1 only, so it is left out of both trees
+    # and the bundle builds. The marked commit is the commit test, <fix>^ itself.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=0, stdout=HOLDS, stderr="")
+    assert_left_as_it_was(run_1)
+    run_2 = case.run(REPLAY + " --json")
+    case.expect(run_2, exit=0, stderr="")
+    case.expect_json_at(run_2, {
+        "outcome": "holds",
+        "runs.0.when": "before",
+        "runs.0.exit": 1,
+        "runs.1.when": "after",
+        "runs.1.exit": 0,
+        "runs.2.commit": "FULL(fix^)",
+        "runs.2.when": "known-failing",
+        "runs.2.argument": "tests/test_total.py",
+        "runs.2.exit": 0,
+    })
+    assert_left_as_it_was(run_2)
+
+
+@given("R0", "RBU", "RKM", "RR1", "RUN", "RNR", "RR2F", "RKD", "RE", resolution=FIX)
+def test_known_failing_form_runs_on_the_fix_parent(case):
+    """@prd T-076.21"""
+    # E-187: <fix> is builder round 2; <fix>^, the commit rename, already holds round 1's fix, and its run of the
+    # cited file exits 65 (a build failure). The marked commit is the commit round 1; its tests/test_total.py, a
+    # strict expected failure, run on <fix>^ with round 1's roots, finds the total right and exits 1.
+    run_1 = case.run(REPLAY)
+    case.expect(run_1, exit=1, stdout="E-001: T-006.1 known-failing fails on <fix>^: tests/test_total.py\n",
+                stderr="")
+    assert_left_as_it_was(run_1)
 
 
 REPLAY_2 = "python ERROR replay docs/prd/orders E-002"

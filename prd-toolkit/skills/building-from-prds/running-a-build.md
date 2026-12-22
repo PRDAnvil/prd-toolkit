@@ -126,7 +126,30 @@ check on every later build, and only a `Remove:` line lets an agent delete it. W
 built removed T-ids (its §14 row's IDs cell names T-ids that no case in `test-cases/` holds any
 more), the tester's `write` in step 3 carries `Remove: <T-ids> (removed in <X.Y.Z>)` for the
 non-unit ones, and the builder prompt carries the same line for the unit ones: unit T-ids a change
-removed go to the builder, as every unit test does. When `test-cites-live` names removed T-ids that
+removed go to the builder, as every unit test does.
+
+A renumbered block keeps each AC's and T-id's suffix (`T-060.3` becomes `T-072.3`), and the tests
+already written for it still cite the old T-ids. Where another block's case still holds an old T-id,
+the plain line cannot retire them: the tester refuses a T-id that still has a case, and the removal
+check finds the other block's own tests. When the §14 row of the change being built notes
+`renumbered <old> -> <new>` in its IDs cell, take each non-unit T-id of `<new>` and its old T-id
+(the same suffix under `<old>`'s number), and put each old T-id on one of two lines, `<X.Y.Z>` being
+that row's version (its `CH-nnn` while a format-2 row has not landed):
+
+- an old T-id that no case in `test-cases/` holds goes on the line
+  `Remove: <T-ids> (removed in <X.Y.Z>)`, as above;
+- an old T-id that a case of another block still holds goes on the scoped line
+  `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`, the
+  new T-ids in the same order as the old ones they pair with.
+
+You name the files of a scoped line. Grep the anchored `@prd\s+<old T-id>\b` (dots escaped) with
+each test root as the path, each its own call, and name each file that holds tests of the renumbered
+block's area by testing.md's Layout, never one that holds the other block's tests. A file that holds
+tests of both, or one you cannot place, you name to the owner and leave off the line. A unit T-id is
+never on a scoped line: unit tests stay the builder's. A removal round run on its own takes the
+scoped line the same way.
+
+When `test-cites-live` names removed T-ids that
 no build carries (an older change deleted their cases, and every build of the area now stops on them
 at trace), run a removal round for them: step 1, step 2's snapshot, then `prd-toolkit:prd-tester`
 alone, `Mode: write`, its T-ids line `none` and the `Remove:` line with the non-unit ones, each
@@ -146,6 +169,14 @@ made under, its own call:
 Then commit `errors.md` and run `prd error check`, as `prd-toolkit:handling-errors`
 (`running-an-error.md` step 6) says. A `refused:` line writes nothing: report it, and the entry
 stays `confirmed`.
+
+A scoped removal resolves no entry of its own. When the renumbering change was made for an entry
+(`--fixes E-nnn`), the scoped line rides on that build's `write` round, and the entry resolves as
+that build resolves it, by its regression T-id's replay. A scoped removal round run on its own, for
+stale citations found after the renumbering's build closed, is committed
+`-m "Refs: none (no behaviour change)"`, records no entry and is never resolved with
+`resolve --trace`: the tests it removes cite live T-ids and pass, so trace passes before and after
+it and there is no failure for a replay to prove.
 
 **On a change-set branch.** A build on a branch `cs-<nnn>-<slug>` is one row of a change set
 (`prd-toolkit:coordinating-prds`), whose record `changes/CS-<nnn>.md` lives in the starting
@@ -292,7 +323,10 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
 
    When the change being built removed T-ids, the tester's `write` prompt carries one more line,
    `Remove: <T-ids> (removed in <X.Y.Z>)`, with the removed non-unit T-ids, and the builder
-   prompt the same line with the removed unit T-ids (**A removal round**, above).
+   prompt the same line with the removed unit T-ids (**A removal round**, above). When its §14 row
+   notes `renumbered <old> -> <new>`, the `write` prompt also carries the scoped line
+   `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]` for
+   each old non-unit T-id another block's case still holds, with the files you named.
 
    With no non-unit T-ids, dispatch the builder alone: the tester has no `write`. When every
    non-unit T-id is deploy-gate, dispatch the tester all the same: it writes their tests, and
@@ -574,7 +608,12 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    `verified`, the report adds one line,
    `<ID>: verified with no build-gate test; its proof is the deploy gate at /prd-toolkit:prd-deploy`
    (nothing in the build ran a test of it). On a change-set branch the report also names the row's
-   state reached, for the caller's `changeset set` (**On a change-set branch**).
+   state reached, for the caller's `changeset set` (**On a change-set branch**). On a format-2 PRD
+   (`format: 2` in `prd.md`) the report ends with the step the branch still needs before it merges:
+   `Next: <scripts>/prd change land docs/prd/<slug>, then the merge` (`changing-prds`, **A format-2
+   PRD**). The build never runs `land` and never merges: a branch merged with its §14 row still
+   `(patch)`, `(minor)` or `(major)` reaches main with no version, and CI's `prd change check`
+   fails it.
 
 ## Prompts
 
@@ -647,7 +686,10 @@ after the T-ids, with only its build-gate regression T-ids. Their cases still ca
 harness printed, so a fixed one is `pass`.
 A build whose change removed non-unit T-ids adds, after the T-ids (and any `Un-mark:` line),
 `Remove: <T-ids> (removed in <X.Y.Z>)`; the builder prompt adds the same line, after its other
-lines, for the removed unit T-ids.
+lines, for the removed unit T-ids. A build whose change renumbered a block adds, after those, the
+scoped line
+`Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`
+(**A removal round**); the builder prompt never carries it.
 
 A test-misread round is `Mode: suite` with one
 `Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"` line per

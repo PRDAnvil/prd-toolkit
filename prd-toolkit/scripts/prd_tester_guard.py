@@ -290,21 +290,33 @@ def has_glob(s: str) -> bool:
 
 
 def check_bash(ctx: Context, cmd: object) -> None:
-    deny = ctx.deny("run")
-    if ctx.degraded or not isinstance(cmd, str) or not cmd.strip():
-        raise deny
-    if any(x in cmd for x in EXPANSIONS):
-        raise deny
+    if ctx.degraded:
+        raise ctx.deny("run")
+    if not isinstance(cmd, str) or not cmd.strip():
+        raise ctx.deny("run", "no command to check")
+    found = [(cmd.find(x), x) for x in EXPANSIONS if x in cmd]
+    if found:
+        raise ctx.deny("run", f"{min(found)[1]} is refused anywhere in a command")
+    # Every line is split first, so a refusal knows whether the command holds more than one segment; a line that
+    # cannot be split holds at least one, and its refusal still comes in its turn.
+    lines: list[list[list[str]] | Block] = []
     for line in cmd.split("\n"):
-        for seg in _segments(line, deny):
-            _check_segment(ctx, seg, deny)
+        try:
+            lines.append(_segments(ctx, line))
+        except Block as e:
+            lines.append(e)
+    count = sum(1 if isinstance(segs, Block) else len(segs) for segs in lines)
+    hint = "; run each command as its own call" if count > 1 else ""
+    for segs in lines:
+        if isinstance(segs, Block):
+            raise segs
+        for seg in segs:
+            _check_segment(ctx, seg, hint)
 
 
-def _mask_globs(line: str, deny: Block) -> str:
+def _mask_globs(line: str) -> str:
     """`line` with each glob character the shell would expand replaced by its mask; quotes and escapes are kept as
-    they are, so the lexer splits the masked line exactly as the original one."""
-    if any(m in line for m in _GLOB_MASK.values()):
-        raise deny
+    they are, so the lexer splits the masked line exactly as the original one. The line holds no mask character."""
     out, quote, i = [], None, 0
     while i < len(line):
         c = line[i]
@@ -361,20 +373,22 @@ def _raw_words(line: str, whitespace: str) -> list[tuple[int, int]]:
     return spans
 
 
-def _segments(line: str, deny: Block) -> list[list[str]]:
+def _segments(ctx: Context, line: str) -> list[list[str]]:
     """The line's command segments, each a token list in which an unquoted glob character is still masked, and a
     file descriptor written against its redirection operator is an `_Fd`."""
-    line = _mask_globs(line, deny)
+    if any(m in line for m in _GLOB_MASK.values()):
+        raise ctx.deny("run", "a character U+0001 to U+0005")
+    line = _mask_globs(line)
     try:
         lex = shlex.shlex(line, posix=True, punctuation_chars=True)
         lex.whitespace_split = True
         lex.commenters = ""
         toks = list(lex)
-    except ValueError:
-        raise deny
+    except ValueError as e:
+        raise ctx.deny("run", "unterminated quote" if "No closing quotation" in str(e) else None)
     spans = _raw_words(line, lex.whitespace)
     if len(spans) != len(toks):
-        raise deny
+        raise ctx.deny("run")
     toks = [
         _Fd(t) if re.fullmatch(r"[0-9]+", line[s:e]) and e < len(line) and line[e] in "<>" else t
         for t, (s, e) in zip(toks, spans)
@@ -388,7 +402,9 @@ def _segments(line: str, deny: Block) -> list[list[str]]:
     return [s for s in segs if s]
 
 
-def _check_segment(ctx: Context, masked: list[str], deny: Block) -> None:
+def _check_segment(ctx: Context, masked: list[str], hint: str) -> None:
+    """`hint` follows a not-an-allowed-command reason: `; run each command as its own call` when the command holds
+    more than one segment, else empty."""
     toks = [t.translate(_UNMASK) for t in masked]
     args: list[str] = []
     margs: list[str] = []  # args as lexed, an unquoted glob character still masked
@@ -396,46 +412,49 @@ def _check_segment(ctx: Context, masked: list[str], deny: Block) -> None:
     while i < len(toks):
         t = toks[i]
         if set(t) <= _OP_CHARS:
-            if t not in (">", ">>", "<", ">&", ">|") or i + 1 >= len(toks):
-                raise deny
+            if t not in (">", ">>", "<", ">&", ">|"):
+                raise ctx.deny("run", f"operator {t} is refused")
+            if i + 1 >= len(toks):
+                raise ctx.deny("run", f"{t} has no target")
             target = toks[i + 1]
             if "$" in target or "{" in target or "~" in target:
-                raise deny  # the shell expands the target before it writes, so the checked path is not the written one
+                # the shell expands the target before it writes, so the checked path is not the written one
+                raise ctx.deny("run", f"{target} holds $, {{ or ~")
             if margs and isinstance(masked[i - 1], _Fd) and margs[-1] is masked[i - 1]:
                 args.pop()  # a file descriptor written against the operator, as in 2>&1; `2026 >` keeps its argument
                 margs.pop()
             if not (t == ">&" and (target.isdigit() or target == "-")) and target != "/dev/null":
-                if t == "<":
-                    if has_glob(target) or not ctx.can_read(target):
-                        raise ctx.deny("read")
-                elif has_glob(target) or not ctx.can_write(target):
-                    raise ctx.deny("write")
+                verb = "read" if t == "<" else "write"
+                if has_glob(target):
+                    raise ctx.deny(verb, f"{target} holds *, ? or [")
+                if not (ctx.can_read(target) if t == "<" else ctx.can_write(target)):
+                    raise ctx.deny(verb)
             i += 2
             continue
         if "$" in t or "{" in t or "~" in t:
-            raise deny
+            raise ctx.deny("run", f"{t} holds $, {{ or ~")
         args.append(t)
         margs.append(masked[i])
         i += 1
-    if not args or args[0] in SHELLS:
-        raise deny
+    if args and args[0] in SHELLS:
+        raise ctx.deny("run", f"{args[0]} is not an allowed command{hint}")
     for h in ctx.harness:
         if args[: len(h)] == h:
             denied = _check_harness_args(ctx, margs[len(h):], _harness_base(ctx, h))
             if denied:
                 raise Block(denied)
             return
-    if args[0] == "grep":
-        _check_grep(ctx, margs[1:], deny)
+    if args and args[0] == "grep":
+        _check_grep(ctx, margs[1:])
         return
     if args[: len(PY_COMPILE)] == PY_COMPILE:
         paths, verb = _non_flags(args[len(PY_COMPILE):]), "write"
-    elif args[0] == "mkdir":
+    elif args and args[0] == "mkdir":
         paths, verb = _non_flags(args[1:]), "write"
-    elif args[0] == "ls":
+    elif args and args[0] == "ls":
         paths, verb = _non_flags(args[1:]), "read"
     else:
-        raise deny
+        raise ctx.deny("run", f"{' '.join(args)} is not an allowed command{hint}")
     ok = ctx.can_read if verb == "read" else ctx.can_write
     if not paths or not all(not has_glob(p) and ok(p) for p in paths):
         raise ctx.deny(verb)
@@ -573,7 +592,7 @@ def _check_harness_args(ctx: Context, rest: list[str], base: Path) -> str | None
     return None
 
 
-def _check_grep(ctx: Context, margs: list[str], deny: Block) -> None:
+def _check_grep(ctx: Context, margs: list[str]) -> None:
     """`grep` with options from GREP_FLAGS, GREP_VALUE_FLAGS and GREP_GLOB_OPTS only (short flags may cluster, a value
     is the rest of its token or the next token), the pattern the first operand unless `-e` or `-f` gives it, `-f`'s
     file readable, and at least one file operand, none with a glob character, each readable. `margs` still holds each
@@ -583,9 +602,14 @@ def _check_grep(ctx: Context, margs: list[str], deny: Block) -> None:
     def unquoted_glob(t: str) -> bool:
         return t != t.translate(_UNMASK)
 
+    def run(reason: str) -> Block:
+        return ctx.deny("run", reason)
+
     def readable(m: str) -> None:
         p = m.translate(_UNMASK)
-        if not p or has_glob(p) or unquoted_glob(m) or not ctx.can_read(p):
+        if has_glob(p):
+            raise ctx.deny("read", f"{p} holds *, ? or [")
+        if not p or unquoted_glob(m) or not ctx.can_read(p):
             raise ctx.deny("read")
 
     operands: list[str] = []
@@ -594,29 +618,31 @@ def _check_grep(ctx: Context, margs: list[str], deny: Block) -> None:
         a = margs[i]
         i += 1
         if ended or not a.startswith("-") or a == "-":
+            if not operands and not pattern_given and unquoted_glob(a):
+                raise run(f"unquoted glob in {a.translate(_UNMASK)}")  # the pattern, met here reading from the left
             operands.append(a)
         elif operands:
             # GNU grep reads an option after an operand as an option, BSD grep as a file (`--` too): neither is checked
-            raise deny
+            raise run(f"grep option {a.translate(_UNMASK)} comes after the pattern; every option goes before it")
         elif a == "--":
             ended = True
         elif a.startswith(GREP_GLOB_OPTS):
             continue
         elif a.startswith("--"):
-            raise deny
+            raise run(f"grep option {a.translate(_UNMASK).partition('=')[0]} is not allowed")
         else:
             for j, ch in enumerate(a[1:], 1):
                 if ch in GREP_FLAGS:
                     continue
                 if ch not in GREP_VALUE_FLAGS:
-                    raise deny
+                    raise run(f"grep option -{ch.translate(_UNMASK)} is not allowed")
                 value = a[j + 1:]
                 if not value:
                     if i >= len(margs):
-                        raise deny
+                        raise run(f"grep option -{ch} has no value")
                     value, i = margs[i], i + 1
                 if unquoted_glob(value):
-                    raise deny
+                    raise run(f"unquoted glob in {value.translate(_UNMASK)}")
                 if ch in "ef":
                     pattern_given = True
                 if ch == "f":
@@ -624,12 +650,10 @@ def _check_grep(ctx: Context, margs: list[str], deny: Block) -> None:
                 break
     if not pattern_given:
         if not operands:
-            raise deny
-        pattern, operands = operands[0], operands[1:]
-        if unquoted_glob(pattern):
-            raise deny
+            raise run("grep has no pattern")
+        operands = operands[1:]
     if not operands:
-        raise ctx.deny("read")
+        raise ctx.deny("read", "grep names no file")
     for m in operands:
         readable(m)
 

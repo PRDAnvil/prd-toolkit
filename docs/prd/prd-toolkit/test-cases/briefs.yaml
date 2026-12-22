@@ -41,6 +41,12 @@
 #          then run `python <repo>/prd-toolkit/scripts/prd_gates.py list docs/prd/orders` in <tmp> and end the test as
 #          an error when its stdout does not hold `approval:brief`. BG is the last step of a case that names it.
 #   BA     write files.answers to <tmp>/answers.json, and files.worklist to <tmp>/wl.json.
+#   B2     in <P>/prd.md the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`; the line
+#          `| Version | Date | Change | IDs |` becomes `| Version | Change no. | Date | Change | IDs |`, the line after it
+#          becomes `|---|---|---|---|---|`, and in the line that starts `| 1.0.0 | 2026-11-01 |` the cell `CH-001` is
+#          inserted after the first cell: the orders PRD is a format-2 PRD whose one §14 row is CH-001, landed as 1.0.0.
+#   BC2    B2, then append the line `| (minor) | CH-002 | 2026-12-06 | the total counts refunds; pending | FR-006 |` to
+#          <P>/prd.md: a change CH-002, not landed, that names FR-006.
 #   L <n>: <text>        line <n> of R becomes <text>.
 #   CL <n>: <text>       line <n> of C becomes <text>.
 #   I <n>: [<lines>]     insert the lines after line <n> of R (CI for C); `I 0` inserts before line 1. [<lines>] is the
@@ -371,6 +377,31 @@ T-354.11:
     errors: []
     leaks: none
 
+T-354.12:
+  ac: AC-354.8
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, B2, "L 6: made-from: {orders: CH-001}", "W briefs/monthly.md: brief_reports", "E briefs/monthly.md 6: made-from: {orders: CH-01}"]
+    note: "R's made-from names the change number CH-001, the one §14 row, so nothing is stale; monthly.md's CH-01 has two digits, so it is neither a version nor a change number"
+    runs:
+      - BRIEF check R
+      - BRIEF check docs/prd/orders/briefs/monthly.md
+  expect:
+    output:
+      run_1: {exit: 0, stderr: "", stdout: ""}
+      run_2:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["docs/prd/orders/briefs/monthly.md:2: brief-front-matter: brief 'reports' does not match the file name monthly",
+          "docs/prd/orders/briefs/monthly.md:6: brief-front-matter: made-from must map each member to its version X.Y.Z"]
+    effects: []
+    errors: []
+    leaks: none
+
 T-355.1:
   ac: AC-355.1
   level: integration
@@ -679,6 +710,31 @@ T-356.8:
         exit: 1
         stderr: ""
         stdout_exact_lines: ["R:9: brief-figure: figure F1: missing label"]
+    effects: ["<tmp>/out.html does not exist"]
+    errors: []
+    leaks: none
+
+T-356.9:
+  ac: AC-356.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, 'L 34: - The report ends with <svg xmlns="http://www.w3.org/2000/svg"><text>%LB%F9%RB%</text></svg> the total. <!-- ids: FR-006 -->',
+      'L 35: - Last month held <svg xmlns="http://www.w3.org/2000/svg"><text>%LB%F1%RB%</text></svg> orders. <!-- ids: FR-006 -->']
+    note: "F1 is a figure of the brief and F9 is not; each reference sits inside an SVG, so each gets the SVG finding alone, and render stops at them"
+    runs:
+      - BRIEF check R
+      - BRIEF render R --out out.html
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+        stdout_exact_lines: ["R:34: brief-figure: %LB%F9%RB% is inside an SVG; put it outside the SVG",
+          "R:35: brief-figure: %LB%F1%RB% is inside an SVG; put it outside the SVG"]
     effects: ["<tmp>/out.html does not exist"]
     errors: []
     leaks: none
@@ -1014,6 +1070,57 @@ T-358.6:
     errors: []
     leaks: none
 
+T-358.7:
+  ac: AC-358.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BC2, "L 6: made-from: {orders: CH-001}"]
+    note: "made-from names CH-001; the row after it, CH-002, names FR-006, cited on lines 34 and 35, and the block of AC-006.1, cited on line 43"
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stderr: "", stdout_exact_lines: ["stale: FR-006, AC-006.1"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.8:
+  ac: AC-358.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, BC2]
+    note: "made-from is the version 1.0.0; the CH-002 row's Version cell is the level (minor), a change not landed, so it is above 1.0.0, and the CH-001 row's 1.0.0 is not"
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stderr: "", stdout_exact_lines: ["stale: FR-006, AC-006.1"]}
+    effects: []
+    errors: []
+    leaks: none
+
+T-358.9:
+  ac: AC-358.6
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [briefs/files, status-next/base]
+  input:
+    setup: [B0, B2, "L 6: made-from: {orders: CH-009}"]
+    note: "no row's Change no. cell is CH-009, so every row is above it, and the CH-001 row names every block the brief cites"
+    command: BRIEF check R
+  expect:
+    output: {exit: 0, stderr: "", stdout_exact_lines: ["stale: FR-005, AC-005.1, FR-006, AC-006.1, FR-007"]}
+    effects: []
+    errors: []
+    leaks: none
+
 T-359.1:
   ac: AC-359.1
   level: integration
@@ -1198,6 +1305,53 @@ T-359.7:
         - "the `members` list holds two items"
     note: "the brief cites FR-006 (live) of orders and billing's FR-001 (approved)"
     effects: []
+    errors: []
+    leaks: none
+
+T-359.8:
+  ac: AC-359.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [BN, BC2]
+    command: BRIEF scope docs/prd/orders reports
+    note: "the orders PRD is format 2 and its last §14 row, CH-002, is a change not landed"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        exists: false
+        made-from: {orders: CH-002}
+        members.0.prd: orders
+        members.0.version: 1.0.0
+    effects: ["no file under <tmp> changes"]
+    errors: []
+    leaks: none
+
+T-359.9:
+  ac: AC-359.5
+  level: integration
+  target: cli:prd_brief
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [BN, B2]
+    command: BRIEF scope docs/prd/orders reports
+    note: "the orders PRD is format 2 and its one §14 row, CH-001, has landed as 1.0.0, so made-from names the version"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_json_at:
+        exists: false
+        made-from: {orders: 1.0.0}
+        members.0.version: 1.0.0
+    effects: ["no file under <tmp> changes"]
     errors: []
     leaks: none
 

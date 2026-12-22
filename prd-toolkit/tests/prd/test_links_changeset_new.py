@@ -84,6 +84,51 @@ def test_new_branch_slug(ws):
     assert branches == ["cs-001-aaaaaaaaa-bbbbbbbbb-ccccccccc-ddddddddd"] * 2, branches
 
 
+def _dash_format2(w):
+    w.format2(w.dash, w.down)
+
+
+def _seed_ids_branch(w):
+    """DOWN's local branch prd-ids points at a parentless commit `seed` whose tree holds only `dash.ids` with the
+    one line `CS-004 2026-12-01 seed`, made with hash-object -w, mktree and commit-tree (no file of DOWN written,
+    neither the index nor HEAD changed)."""
+    blob = w.git(w.down, "hash-object", "-w", "--stdin", stdin=b"CS-004 2026-12-01 seed\n")
+    tree = w.git(w.down, "mktree", stdin=f"100644 blob {blob}\tdash.ids\n".encode("utf-8"))
+    seed = w.git(w.down, "commit-tree", tree, "-m", "seed")
+    w.git(w.down, "update-ref", "refs/heads/prd-ids", seed)
+    w.vars["<SEED>"] = seed
+
+
+@given("LU", "LD", "LS", "LL", _dash_format2, _seed_ids_branch)
+def test_new_format2_claims_on_ledger(ws):
+    """@prd T-450.7"""
+    expect(ws, ws.run(NEW, ws.down), exit=0, stdout="<tmp>/down/docs/prd/dash/changes/CS-005.md\n")
+    want = [line.replace("CS-001", "CS-005").replace("cs-001", "cs-005") for line in CS0]
+    assert file_lines(ws.dash / "changes" / "CS-005.md") == want
+    assert sorted(p.name for p in (ws.dash / "changes").iterdir()) == ["CS-005.md"]
+    show = ws.git_proc(ws.down, "show", "prd-ids:dash.ids")
+    assert show.returncode == 0, show.stderr.decode("utf-8", "replace")
+    assert show.stdout.decode("utf-8").splitlines() == ["CS-004 2026-12-01 seed", "CS-005 2026-12-06 claim"]
+    parent = ws.git_proc(ws.down, "rev-parse", "prd-ids^")
+    assert parent.returncode == 0, parent.stderr.decode("utf-8", "replace")
+    assert parent.stdout.decode("utf-8").strip() == ws.vars["<SEED>"]
+
+
+@given("LU", "LD", "LS", "LL", _dash_format2,
+       lambda w: w.git(w.down, "remote", "add", "origin", str(w.tmp / "missing.git")))
+def test_new_format2_claim_refused(ws):
+    """@prd T-450.8"""
+    assert not (ws.tmp / "missing.git").exists()
+    r = ws.run(NEW, ws.down)
+    expect(ws, r, exit=1, stdout="", stderr_single_line_starts="refused: cannot reach the remote origin: ")
+    assert r.stderr.splitlines()[0].endswith("; retry when it is reachable"), r.stderr
+    changes = ws.dash / "changes"
+    if changes.exists():
+        assert [p.name for p in changes.rglob("CS-*")] == [], list(changes.rglob("CS-*"))
+    ref = ws.git_proc(ws.down, "show-ref", "--verify", "--quiet", "refs/heads/prd-ids")
+    assert ref.returncode == 1, (ref.returncode, ref.stderr)
+
+
 # -- FR-451 --
 
 @given("LU", "LD", "LS", "LL")

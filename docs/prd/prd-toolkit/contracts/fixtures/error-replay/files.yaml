@@ -444,6 +444,84 @@ test_repaired: |
   kinds_ok = {"c", "h", "cpp"} == {"h", "c", "cpp"}
   sys.exit(0 if total_ok and kinds_ok else 1)
 
+# T-006.1's test un-marked in a file that also holds T-007.1's test, tagged known-failing on E-002, a strict
+# expected failure written for a symptom the E-001 fix removes: it expects the total of 1, 2 and 3 to be
+# wrong, so the file fails on calc_bug (the total wrong) and on calc_fix (the expected failure gone) (E-185).
+test_other_stale: |
+  # @prd T-006.1
+  # @prd T-007.1 known-failing E-002
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  other_ok = calc.total([1, 2, 3]) != 6
+  sys.exit(0 if total_ok and other_ok else 1)
+
+# The same file with T-007.1's test rewritten to its new symptom, its tag kept: that check holds on calc_bug
+# and on calc_fix alike, so the file fails on calc_bug and passes on calc_fix (E-185).
+test_other_rewritten: |
+  # @prd T-006.1
+  # @prd T-007.1 known-failing E-002
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  total_ok = calc.total([1, 2, 3]) == 6
+  other_ok = calc.total([]) == 0
+  sys.exit(0 if total_ok and other_ok else 1)
+
+# tools/one.py standing for a compiled test bundle: before it runs the file it is given, it reads every file
+# under tests/ and exits 65 on the first call calc.<name> that src/calc.py lacks, printing
+# `<file>: error: module calc has no member <name>`, as a test bundle fails to build on a missing member;
+# otherwise it runs the file with the interpreter that runs it and exits with that file's status (E-186).
+one_bundle: |
+  import re
+  import subprocess
+  import sys
+  from pathlib import Path
+
+  sys.path.insert(0, "src")
+  import calc
+
+  for f in sorted(Path("tests").rglob("*.py")):
+      for name in re.findall(r"calc\.(\w+)", f.read_text(encoding="utf-8")):
+          if not hasattr(calc, name):
+              print(f"{f}: error: module calc has no member {name}")
+              sys.exit(65)
+  sys.exit(subprocess.run([sys.executable, sys.argv[1]]).returncode)
+
+# src/calc.py fixed, with the function notice a second builder round adds (E-186).
+calc_round2: |
+  def total(values):
+      return sum(values)
+
+
+  def notice(name):
+      return f"unsupported {name}"
+
+# A test of T-007.1, another T-id, that calls calc.notice_for, a function no round writes (E-186).
+test_notice_first: |
+  # @prd T-007.1
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  sys.exit(0 if calc.notice_for("x") == "unsupported x" else 1)
+
+# The same test with the call put right, to calc.notice, which only the second round writes (E-186).
+test_notice: |
+  # @prd T-007.1
+  import sys
+
+  sys.path.insert(0, "src")
+  import calc
+
+  sys.exit(0 if calc.notice("x") == "unsupported x" else 1)
+
 # docs/prd/orders/errors.md after a merge renumbered the entry: E-001 is now another entry, and the entry of
 # ledger_open, with the same title, is E-002; the steps put the case's Resolution line in place of the word
 # RESOLUTION (E-132).
@@ -557,4 +635,31 @@ ledger_ci: |
   Touches: -
   Diagnosis: the runner lacks the report's locale
   Resolution: RESOLUTION
+  Recurrence of: -
+
+# One confirmed invalid requirement, E-001, whose fix is T-006.1's test case corrected to match its AC (E-190:
+# a test correction); the steps put the case's Resolution line in place of the word RESOLUTION, as in ledger.
+ledger_invalid: |
+  # Error ledger
+
+  ### E-001 The total's test expects the wrong total
+  Detected: 2026-11-20, a run of the monthly report
+  Classification: invalid requirement
+  Confirmed: 2026-11-20, "yes, the test case is wrong"
+  Touches: -
+  Diagnosis: T-006.1's test case expects a total of 7 where AC-006.1 gives 6
+  Resolution: RESOLUTION
+  Recurrence of: -
+
+# The same entry, confirmed and open.
+ledger_invalid_open: |
+  # Error ledger
+
+  ### E-001 The total's test expects the wrong total
+  Detected: 2026-11-20, a run of the monthly report
+  Classification: invalid requirement
+  Confirmed: 2026-11-20, "yes, the test case is wrong"
+  Touches: -
+  Diagnosis: T-006.1's test case expects a total of 7 where AC-006.1 gives 6
+  Resolution: -
   Recurrence of: -

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from status_support import (  # noqa: F401 (H and repo are fixtures)
-    PARENT_V, H, KnownFailure, absent, assert_lines_in_order, block, file_lines, repo, steps,
+    PARENT_V, H, absent, assert_lines_in_order, block, file_lines, repo, steps,
 )
 
 ORDERS_ROW = "| [orders](orders/) | 1.0.0 | Approved | The orders service imports order files and prints monthly reports. |"
@@ -71,9 +71,6 @@ def test_t242_5_placeholder_in_covers(repo):
     """@prd T-242.5"""
     r = block(repo, "python VBLOCK docs/prd/orders")
     parent = repo / "docs/prd/README.md"
-    if parent.exists() and \
-            "| [orders](orders/) | 1.0.0 | Approved | Prints https://example.com/toolkit as text. |" in file_lines(parent):
-        raise KnownFailure("the Covers cell's {{homepage}} was replaced by the homepage")
     assert r.exit == 0, r.stderr
     assert r.err == b""
     assert_lines_in_order(file_lines(parent), [

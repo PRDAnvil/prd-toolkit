@@ -180,8 +180,4 @@ def test_references_count_eight_sufficiency_elements():
 
 def test_test_levels_no_code_target_limit():
     """@prd T-312.6"""
-    text = REF("test-levels.md")
-    # symptom: flat(REF(test-levels.md)) holds `` `target: code:<function>` (unit level only) `` (one space just
-    # inside the double backticks dropped)
-    symptom = ["`target: code:<function>` (unit level only)" in flat(text)]
-    check_known(lambda: lacks_flat(text, ["unit level only"]), symptom, "E-105")
+    lacks_flat(REF("test-levels.md"), ["unit level only"])

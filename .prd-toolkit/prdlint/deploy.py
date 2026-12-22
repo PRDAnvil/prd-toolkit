@@ -107,7 +107,28 @@ def preflight(prd: Prd, repo_root: Path, until: str | None = None, notes: list[s
             for tid, level, _ in b.tests:
                 if tid not in cited and gate_of(prd, level) == "deploy":
                     reasons.append(f"{b.id}: {tid} (deploy gate) has no citing test; it cannot go live")
+        for n, number in unlanded_rows(prd.docs.get("prd.md", "")):  # AC-400.3: production runs a landed version
+            reasons.append(f"§14 row {n} ({number}) has not landed; a production run needs a landed version: run prd change land")
     return reasons
+
+
+def unlanded_rows(text: str) -> list[tuple[int, str]]:
+    """(position among §14's body rows, from 1; its Change no. cell) of each body row of a format-2 prd.md text whose
+    Version cell is `(patch)`, `(minor)` or `(major)`, a change that has not landed; none on a format-1 PRD."""
+    from .change import CHANGE_NO, _LEVEL_CELL, _Log, cell_at  # lazy: change pulls in modules a plain deploy does not need
+
+    log = _Log.of(text)
+    if log.fm.get("format") != "2":
+        return []
+    return [(n, cell_at(r.cells, log.cols[CHANGE_NO]).strip())
+            for n, r in enumerate(log.rows, 1) if _LEVEL_CELL.fullmatch(cell_at(r.cells, log.cols["Version"]).strip())]
+
+
+def run_version(text: str) -> str | None:
+    """The version a run names (AC-401.5, AC-411.3, AC-420.3): the Change no. cell of the last unlanded §14 body row of
+    a format-2 prd.md text, else its frontmatter version."""
+    pending = unlanded_rows(text)
+    return pending[-1][1] if pending else frontmatter(text)[0].get("version")
 
 
 def log_dir(repo_root: Path) -> Path:
@@ -164,7 +185,7 @@ def start_run(prd: Prd, repo_root: Path, run_id: str, until: str | None) -> None
     append(repo_root, run_id, {
         "kind": "header", "run": run_id, "head": _git(repo_root, "rev-parse", "HEAD").strip(),
         "prd": prd_rel(prd, repo_root), "runbook": runbook_hash(prd.root),
-        "version": prd.frontmatter.get("version"), "until": until, "started": _iso(),
+        "version": run_version(prd.docs.get("prd.md", "")), "until": until, "started": _iso(),
     })
 
 
@@ -446,7 +467,7 @@ def _moved(prd: Prd, repo_root: Path, header: dict) -> list[str]:
     reasons = []
     if _git(repo_root, "rev-parse", "HEAD").strip() != header.get("head"):
         reasons.append("HEAD moved since the run started")
-    if prd.frontmatter.get("version") != header.get("version"):
+    if run_version(prd.docs.get("prd.md", "")) != header.get("version"):  # AC-411.3: the version AC-401.5 takes
         reasons.append("the PRD version changed since the run started")
     if _git(repo_root, "status", "--porcelain", "--untracked-files=no").strip() and not run_entries_only(prd, repo_root, header, str(header.get("run"))):
         reasons.append("the tracked tree has changes")  # the runbook is read from the working tree
@@ -708,9 +729,10 @@ def record(prd: Prd, repo_root: Path, env: str, commit: str, reply: str) -> str:
     if not reply.strip():
         raise Refused(["the reply is empty"])
     prefix = prd_rel(prd, repo_root)
-    version = frontmatter(_show(repo_root, full, "prd.md" if prefix == "." else f"{prefix}/prd.md"))[0].get("version")
-    if not version:
+    text = _show(repo_root, full, "prd.md" if prefix == "." else f"{prefix}/prd.md")
+    if not frontmatter(text)[0].get("version"):
         raise Refused([f"commit {commit} has no {prefix}/prd.md version"])
+    version = run_version(text)  # AC-420.3: an unlanded change's number, else the commit's frontmatter version
     with repo_lock(repo_root):  # as recover: one prd_deploy command at a time in the repository
         run_id = new_run_id(repo_root, env)
         try:

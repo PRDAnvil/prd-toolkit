@@ -132,31 +132,32 @@ def test_publish_business_open_error_entries(built):
 
 
 @steps(S0, REPLACE(P_REL + "/features/api.md", "Flow: 1. Rep asks for an order by id → 2. API",
-                   "Flow: 1. Rep asks for an order by id →\n  2. API"))
+                   "Flow: 1. Rep asks for an order by id →" + "\n" + "  2. API"))  # \n is a line break
 def test_publish_business_flow_continuation(built):
     """@prd T-474.6"""
     tmp = built
-    r = _render(tmp)
-    out = tmp / "page.html"
+    r = run(tmp, "RENDER")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
-    holds(BU(page(out)), '<small class="none"> since 1.0.0</small></h3><p>1. Rep asks for an order by id → 2. API '
-                         'returns it, or ORDER_NOT_FOUND.</p>', "BU")
+    holds(BU(page(tmp / "page.html")),
+          '<small class="none"> since 1.0.0</small></h3><p>1. Rep asks for an order by id → 2. API returns it, or '
+          'ORDER_NOT_FOUND.</p>', "BU")
 
 
 @steps(S0, REPLACE(P_REL + "/prd.md", "| A-01 | Reps see only their own orders | confirmed |",
-                   "| A-01 | Reps see only their own orders | confirmed |\n| A-02 | Admins work weekdays | corrected |"))
+                   "| A-01 | Reps see only their own orders | confirmed |" + "\n"
+                   + "| A-02 | Admins work weekdays | corrected |"))
 def test_publish_business_corrected_assumption(built):
     """@prd T-474.7"""
     tmp = built
-    r = _render(tmp)
-    out = tmp / "page.html"
+    r = run(tmp, "RENDER")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, NOTE)
-    bu = BU(page(out))
-    holds(bu, "<h2>Open assumptions</h2>\n<p class=\"none\">None.</p>", "BU")
+    bu = BU(page(tmp / "page.html"))
+    # effects: BU holds "<h2>Open assumptions</h2>\n<p class=\"none\">None.</p>", and no `<td>A-02</td>`
+    holds(bu, '<h2>Open assumptions</h2>' + "\n" + '<p class="none">None.</p>', "BU")
     holds_not(bu, "<td>A-02</td>", "BU")
 
 

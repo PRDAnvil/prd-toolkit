@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from errors_support import (
-    entry_lines, errors_md, expect, files, given, line_after, lines_after, new_entry, one_of, run,
-    scratch, snapshot, write_lines, write_text, delete,
+    XI_COMMITS, entry_lines, errors_md, expect, files, git_result, given, line_after, lines_after, new_entry,
+    one_of, run, scratch, snapshot, write_lines, write_text, delete,
 )
 
 NEW_REPORT = "python ERROR new docs/prd/orders --title 'A report line is missing' --source 'a reader'"
@@ -189,3 +189,36 @@ def test_new_names_an_unreadable_evidence_file(scratch):
                      " --touches -,FR-003 --evidence-file <tmp>/missing.txt")
     expect(r, 2, stdout="", stderr=f"prd_error: --evidence-file {scratch}/missing.txt: cannot be read\n")
     assert snapshot(errors_md(scratch)) == before
+
+
+@given("X0", "XF", "XI")
+def test_new_numbers_from_the_local_id_ledger(scratch):
+    """@prd T-343.15"""
+    r1 = run(scratch, "python ERROR new docs/prd/orders --title 'A total is missing' --source 'a reader'"
+                      " --touches FR-099")
+    expect(r1, 1, stdout="", stderr="refused: Touches: FR-099 is not defined in the PRD\n")
+    r2 = run(scratch, "python ERROR new docs/prd/orders --title '  A report   line is missing ' --source 'a reader'")
+    expect(r2, 0, stdout="E-005\n", stderr="")
+    one_of(_text(scratch).splitlines(), r2.days, lambda day: [
+        "# Error ledger", "", *new_entry(5, "A report line is missing", day)])
+    code, shown = git_result(scratch, "show", "prd-ids:orders.ids")
+    assert code == 0, f"git show prd-ids:orders.ids exited {code}"
+    one_of(shown.splitlines(), r2.days, lambda day: ["E-004 2026-12-01 seed", f"E-005 {day} claim"])
+    code, parent = git_result(scratch, "rev-parse", "prd-ids^")
+    assert code == 0, f"git rev-parse prd-ids^ exited {code}"
+    assert parent.strip() == XI_COMMITS[scratch]
+
+
+@given("X0", "XF", "XR")
+def test_new_passes_on_the_claims_refusal_when_the_remote_is_unreachable(scratch):
+    """@prd T-343.16"""
+    before = snapshot(errors_md(scratch))
+    r = run(scratch, NEW_REPORT)
+    expect(r, 1, stdout="")
+    lines = r.err.splitlines()
+    assert len(lines) == 1, repr(r.stderr)
+    assert lines[0].startswith("refused: cannot reach the remote origin: "), repr(r.stderr)
+    assert lines[0].endswith("; retry when it is reachable"), repr(r.stderr)
+    assert snapshot(errors_md(scratch)) == before
+    code, _ = git_result(scratch, "show-ref", "--verify", "--quiet", "refs/heads/prd-ids")
+    assert code == 1

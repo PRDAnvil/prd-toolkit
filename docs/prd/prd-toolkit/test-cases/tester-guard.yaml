@@ -516,7 +516,7 @@ T-327.1:
     output:
       run_1: {exit: 2, stdout: "", stderr: "prd-tester may only read under: <tmp>/docs/prd/orders, <scratch>, <tmp>/tests, <tmp>/.prd-toolkit/packs\n"}
       run_2: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
-      run_3: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: cat src/app.py is not an allowed command)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1045,9 +1045,19 @@ T-333.1:
       - {stdin: {tool_name: Bash, tool_input: {command: "   "}}}
       - {stdin: {tool_name: Bash, tool_input: {command: 7}}}
       - {stdin: {tool_name: Bash, tool_input: {}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls `x` $(y)"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: $( is refused anywhere in a command)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: ` is refused anywhere in a command)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: <( is refused anywhere in a command)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: >( is refused anywhere in a command)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: $( is refused anywhere in a command)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: no command to check)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: no command to check)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: no command to check)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: no command to check)\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: ` is refused anywhere in a command)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1094,7 +1104,7 @@ T-333.3:
       - {stdin: {tool_name: Bash, tool_input: {command: "ls tests |& cat src/app.py"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      each_run: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: cat src/app.py is not an allowed command; run each command as its own call)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1128,7 +1138,22 @@ T-333.4:
       - {stdin: {tool_name: Bash, tool_input: {command: "exec ls tests"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unterminated quote)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: a character U+0001 to U+0005)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: operator ( is refused)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: operator << is refused)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: operator <<< is refused)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: operator &> is refused)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: $HOME holds $, { or ~)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: tests/{a,b} holds $, { or ~)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: ~ holds $, { or ~)\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: cd is not an allowed command)\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: env is not an allowed command)\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: sh is not an allowed command)\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: bash is not an allowed command)\n"}
+      run_14: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: zsh is not an allowed command)\n"}
+      run_15: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: eval is not an allowed command)\n"}
+      run_16: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: exec is not an allowed command)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1148,7 +1173,7 @@ T-333.5:
       - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
   expect:
     output:
-      run_1: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: bash is not an allowed command)\n"}
       run_2: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
@@ -1193,10 +1218,10 @@ T-333.6:
       run_9: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
       run_10: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
       run_11: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
-      run_12: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
-      run_13: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: tests/o*.txt holds *, ? or [)\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: tests/o*.txt holds *, ? or [)\n"}
       run_14: {exit: 2, stdout: "", stderr: "<READ>\n"}
-      run_15: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_15: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: > has no target)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1222,9 +1247,20 @@ T-333.7:
       - {stdin: {tool_name: Bash, tool_input: {command: "GREP_OPTIONS=-R grep x tests"}}}
       - {stdin: {tool_name: Bash, tool_input: {command: "TEST_ENV=ci pytest tests/unit"}}}
       - {stdin: {tool_name: Bash, tool_input: {command: "echo hi"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "echo hi > tests/out.txt"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: cat tests/test_orders.py is not an allowed command)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: head tests/test_orders.py is not an allowed command)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: find tests is not an allowed command)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: python3 tests/test_orders.py is not an allowed command)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: uv run python tests/test_orders.py is not an allowed command)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: egrep x tests is not an allowed command)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: /usr/bin/grep x tests is not an allowed command)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: GREP_OPTIONS=-R grep x tests is not an allowed command)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: TEST_ENV=ci pytest tests/unit is not an allowed command)\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: echo hi is not an allowed command)\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: echo hi is not an allowed command)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1267,7 +1303,8 @@ T-333.9:
       - {stdin: {cwd: <tmp>/tests, tool_name: Bash, tool_input: {command: "ls . > ~/notes"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: tests/${HOME:+../src/app.py} holds $, { or ~)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: ~/notes holds $, { or ~)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1284,7 +1321,42 @@ T-333.10:
     command: GUARD
     stdin: {tool_name: Bash, tool_input: {command: "ls tests/a~b"}}
   expect:
-    output: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+    output: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: tests/a~b holds $, { or ~)\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-333.11:
+  ac: AC-333.8
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "uv run python -m py_compile tests/a.py tests/b.py && echo ok"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests\necho ok"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "cd tests && pytest tests/unit"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests > /dev/null; echo ok > tests/out.txt"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "echo ok"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "cd tests"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests; ls $HOME"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests && grep -rn x tests -n"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "ls tests | ls src"}}}
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: echo ok is not an allowed command; run each command as its own call)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: echo ok is not an allowed command; run each command as its own call)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: cd is not an allowed command; run each command as its own call)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: echo ok is not an allowed command; run each command as its own call)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: echo ok is not an allowed command)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: cd is not an allowed command)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: $HOME holds $, { or ~)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -n comes after the pattern; every option goes before it)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<READ>\n"}
     effects: []
     errors: []
     leaks: none
@@ -1379,9 +1451,9 @@ T-335.1:
       run_1: {exit: 0, stdout: "", stderr: ""}
       run_2: {exit: 0, stdout: "", stderr: ""}
       run_3: {exit: 0, stdout: "", stderr: ""}
-      run_4: {exit: 2, stdout: "", stderr: "<RUN>\n"}
-      run_5: {exit: 2, stdout: "", stderr: "<RUN>\n"}
-      run_6: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: pytest tests/unit_other is not an allowed command)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: pytest tests is not an allowed command)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: pytest is not an allowed command)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1401,7 +1473,7 @@ T-335.2:
       - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
   expect:
     output:
-      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only run under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md has no `Test roots:` entries)\n"}
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only run under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md has no `Test roots:` entries) (prd_tester_guard: python3 tools/run.py is not an allowed command)\n"}
       run_2: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
@@ -1669,9 +1741,28 @@ T-336.2:
       - {stdin: {tool_name: Bash, tool_input: {command: "grep"}}}
       - {stdin: {tool_name: Bash, tool_input: {command: "grep -m"}}}
       - {stdin: {tool_name: Bash, tool_input: {command: "grep -e"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn -B 2 -e x tests --include='test_*.py'"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<RUN>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -R is not allowed)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -R is not allowed)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option --recursive is not allowed)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option --dereference-recursive is not allowed)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option --exclude-dir is not allowed)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option --include is not allowed)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -P is not allowed)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -Z is not allowed)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -D is not allowed)\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -n comes after the pattern; every option goes before it)\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -- comes after the pattern; every option goes before it)\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in s*)\n"}
+      run_13: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in s*)\n"}
+      run_14: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in s*)\n"}
+      run_15: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: unquoted glob in a#)\n"}
+      run_16: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep has no pattern)\n"}
+      run_17: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -m has no value)\n"}
+      run_18: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option -e has no value)\n"}
+      run_19: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: grep option --include=test_*.py comes after the pattern; every option goes before it)\n"}
     effects: []
     errors: []
     leaks: none
@@ -1701,7 +1792,18 @@ T-336.3:
       - {stdin: {tool_name: Bash, tool_input: {command: "grep -rn x /etc"}}}
   expect:
     output:
-      each_run: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_1: {exit: 2, stdout: "", stderr: "<READ> (prd_tester_guard: grep names no file)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<READ> (prd_tester_guard: grep names no file)\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<READ> (prd_tester_guard: grep names no file)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<READ> (prd_tester_guard: tests/*.py holds *, ? or [)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<READ> (prd_tester_guard: tests/*.py holds *, ? or [)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_10: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_11: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_12: {exit: 2, stdout: "", stderr: "<READ>\n"}
     effects: []
     errors: []
     leaks: none

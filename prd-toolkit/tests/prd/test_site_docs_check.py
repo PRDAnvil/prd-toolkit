@@ -8,16 +8,11 @@ from site_docs_support import (  # noqa: F401  (site_case is a fixture)
     DOCS_REL,
     PAGES,
     WROTE,
-    KnownFailure,
     case_setup,
     check,
-    raise_if_check_stdout_holds,
     site_case,
     snapshot,
 )
-
-# E-179's symptom (test-cases/site-docs.yaml, T-315.1 and T-315.2): the --check run's stdout holds this line.
-E179_SYMPTOM_LINE = "coverage: lint: prd_lint.output: no text for 'skipped_pack'"
 
 
 @pytest.mark.parametrize(
@@ -30,8 +25,6 @@ def test_check_names_missing_and_differing_pages(site_case):
     before = snapshot(site_case.tmp)
     r = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.tmp)
-    # The symptom, on the --check run, right after it and before every assertion and the effects.
-    raise_if_check_stdout_holds([r], E179_SYMPTOM_LINE, "E-179")
     expected = [
         f"differs {DOCS_REL}/{page}" if page == "reference/settings.md" else f"missing {DOCS_REL}/{page}"
         for page in PAGES
@@ -56,8 +49,6 @@ def test_check_after_write_is_clean(site_case):
     before = snapshot(site_case.site)
     r2 = site_case.run("python <repo>/scripts/site_docs.py --site <tmp>/site --check")
     after = snapshot(site_case.site)
-    # The symptom, on the --check run, right after it and before the assertions of every run and the effects.
-    raise_if_check_stdout_holds([r1, r2], E179_SYMPTOM_LINE, "E-179")
     check(r1, exit=0, stdout_exact_lines=WROTE)
     check(r2, exit=0, stdout="", stderr="")
     assert after == before, "run 2 changed a file under SITE"

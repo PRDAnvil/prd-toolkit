@@ -141,14 +141,15 @@ def _source_label() -> str:
 def test_publish_diagrams_source_label_language(built):
     """@prd T-482.3"""
     tmp = built
-    r = run(tmp, LAUNCH_RENDER)
-    out = tmp / "page.html"
+    r = run(tmp, "LAUNCH render P --out <tmp>/page.html")
     assert_exit(r, 0)
     assert_stdout(r, sub(tmp, "wrote <tmp>/page.html\n"))
     assert_stderr(r, "")
+    # S: the es.yaml label of the one en.yaml label key whose value is `Diagram source`; S is not `Diagram source`.
     s = _source_label()
     assert s != "Diagram source", "es.yaml's label for the diagram source is `Diagram source`"
-    text = page(out)
+    text = page(tmp / "page.html")
+    # `</svg></figure>`, a line break, `<details><summary>`, html.escape(S) and `</summary>`, joined with nothing between.
     want = "</svg></figure>" + "\n" + "<details><summary>" + html.escape(s) + "</summary>"
     for part, name in ((OV(text), "OV"), (TE(text), "TE")):
         holds(part, want, name)

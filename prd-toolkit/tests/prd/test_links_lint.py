@@ -2,7 +2,7 @@
 (test-cases/links.yaml, FR-460 to FR-463)."""
 import shutil
 
-from links_support import KnownFailure, expect, given, ws  # noqa: F401  (ws is the fixture)
+from links_support import expect, given, ws  # noqa: F401  (ws is the fixture)
 
 BAD_LOCATION = "location must be a backticked path or a backticked <git URL>#<folder>"
 
@@ -96,10 +96,7 @@ def test_links_format_no_links_md(ws):
        lambda w: w.insert_after_n(w.uord / "links.md", 12, ["| dash | `../down` |", "| Billing | `../b` |"]))
 def test_links_format_consumer_names(ws):
     """@prd T-460.8"""
-    r = ws.run("LINT UORD", ws.uord)
-    if not any("consumer '" in line for line in r.stdout.splitlines()):
-        raise KnownFailure("no stdout line contains `consumer '`")
-    expect(ws, r, exit=1, stdout_contains=[
+    expect(ws, ws.run("LINT UORD", ws.uord), exit=1, stdout_contains=[
         "links.md:13: links-format: consumer 'dash' appears twice",
         "links.md:14: links-format: consumer 'Billing' is not a PRD slug",
     ])
@@ -235,9 +232,6 @@ def _done_live_rows(w):
 @given("LU", "LD", "LS", "LL", "LC", _done_live_rows)
 def test_change_sets_done_row_in_another_environment(ws):
     """@prd T-463.8"""
-    r = _lint_dash(ws)
-    if not any("row orders is live in staging" in line for line in r.stdout.splitlines()):
-        raise KnownFailure("no stdout line contains `row orders is live in staging`")
-    expect(ws, r, exit=1, stdout_contains_line=(
+    expect(ws, _lint_dash(ws), exit=1, stdout_contains_line=(
         "changes/CS-001.md:8: change-sets: CS-001: Status done, but row orders is live in staging, "
         "not its target live in production"), stdout_not_contains="row dash is")

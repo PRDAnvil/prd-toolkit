@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from status_support import (  # noqa: F401 (repo is a fixture)
-    README_BASE, KnownFailure, assert_lines_in_order, block, file_lines, repo, steps,
+    README_BASE, assert_lines_in_order, block, file_lines, repo, steps,
 )
 
 
@@ -90,12 +90,6 @@ def test_t241_8_placeholder_in_summary(repo):
     """@prd T-241.8"""
     r = block(repo, "python BLOCK docs/prd/orders")
     readme = repo / "docs/prd/orders/README.md"
-    if readme.exists():
-        lines = file_lines(readme)
-        if "## What this PRD covers" in lines:
-            i = lines.index("## What this PRD covers")
-            if i + 2 < len(lines) and lines[i + 2].startswith("> See | Area | Adoption | File |"):
-                raise KnownFailure("the summary's {{areas}} was replaced by the areas table")
     assert r.exit == 0, r.stderr
     assert_lines_in_order(file_lines(readme), [
         "## What this PRD covers", "", "> See {{areas}} for the areas.", "", "## Areas"])

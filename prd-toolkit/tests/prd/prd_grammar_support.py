@@ -33,7 +33,7 @@ ORDERS = FIXTURES / "lint-cli" / "orders.yaml"
 SLOT = r"\{\{[^{}\n]*\}\}"
 
 # Harness, Subprocess environment: the runner's environment minus these.
-_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE")
+_DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 _GIT_DROPPED = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 
 
@@ -47,6 +47,8 @@ class KnownFailure(Exception):
 def read_text(p: Path) -> str:
     """A file's bytes decoded as UTF-8, with no newline translation. A missing file, one that is not a regular
     file or one that is not UTF-8 is a test failure that names it (testing.md, the prd-grammar paragraph)."""
+    if p.is_symlink():
+        pytest.fail(f"not a regular file (a symbolic link): {p}")
     if not p.exists():
         pytest.fail(f"missing file: {p}")
     if not p.is_file():

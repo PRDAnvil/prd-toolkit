@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -41,8 +42,8 @@ ORDERS_REL = "docs/prd/orders"
 
 # testing.md, Subprocess environment and the change paragraph: the variables a run never inherits.
 _DROPPED_ENV = (
-    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_FILE",
-    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+    "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",
+    "PRD_IDS_IDENTITY", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung script ends the test
 
@@ -116,7 +117,24 @@ class Case:
         self.dates: set[str] = set()
         # The bytes a step committed, by path from <tmp> (GY, GZ): "byte-identical to the file GY committed".
         self.committed: dict[str, dict[str, bytes]] = {}
+        # The ID ledger steps (LL to LW): the SHAs they name (<LL>, <LR>, <LU>, <L2>), <tmp2>, and the folder
+        # LW puts first on PATH for the case's runs.
+        self.shas: dict[str, str] = {}
+        self._tmp2: Path | None = None
+        self._tmp2_factory = None
+        self.run_path: Path | None = None
+        # The rows a landing step names (<FB>), by step name.
+        self.rows: dict[str, str] = {}
         self._note_date()
+
+    @property
+    def tmp2(self) -> Path:
+        """<tmp2>: a second empty folder, outside <tmp>, from pytest's tmp_path_factory."""
+        if self._tmp2 is None:
+            if self._tmp2_factory is None:
+                raise StepError("<tmp2> needs the case fixture's tmp_path_factory")
+            self._tmp2 = self._tmp2_factory.mktemp("tmp2")
+        return self._tmp2
 
     def _note_date(self) -> None:
         self.dates.add(datetime.date.today().isoformat())
@@ -446,22 +464,33 @@ def _git_ok(c: Case, name: str, *args: str) -> None:
 
 # -- the header's steps (test-cases/change.yaml) --
 
+def _note_head(c: Case, name: str) -> None:
+    """Keep the SHA of HEAD as the commit step `name` made (`HEAD is the commit G0 made`)."""
+    r = c.git("rev-parse", "--verify", "HEAD")
+    if r.exit != 0:
+        raise StepError(f"{name}: git rev-parse HEAD exited {r.exit}: {r.stderr.strip()}")
+    c.shas[name] = r.stdout.strip()
+
+
 @named("G0")
 def G0(c: Case) -> None:
     N0(c.tmp)
     _git_settings(c, hooks_off=True)
+    _note_head(c, "G0")
 
 
 @named("G0N")
 def G0N(c: Case) -> None:
     N0(c.tmp)
     _git_settings(c, hooks_off=False)
+    _note_head(c, "G0N")
 
 
 @named("GC")
 def GC(c: Case) -> None:
     _git_ok(c, "GC", "add", "-A")
     _git_ok(c, "GC", "commit", "-q", "-m", "edit")
+    _note_head(c, "GC")
 
 
 GQ = line_becomes("prd.md", 4, "status: Approved", "status: In review", name="GQ")
@@ -576,6 +605,7 @@ def G09(c: Case) -> None:
 def GH(c: Case) -> None:
     write_text(c.path("<tmp>/CLAUDE.md"), "# Notes\n")
     GC(c)
+    c.shas["GH"] = c.shas["GC"]
 
 
 @named("GN")
@@ -632,15 +662,601 @@ def N0X_here(c: Case) -> None:
     N0X(c.tmp)
 
 
+# -- GF and the ID ledger steps (the header of test-cases/change.yaml, FR-509 to FR-512) --
+
+@named("GF")
+def GF(c: Case) -> None:
+    """prd.md's line `version: 1.0.0` becomes `version: 1.0.0` and `format: 2`; GC; git switch -q -c feat/ids."""
+    path = c.path("prd.md")
+    lines = _read(path)
+    hits = [i for i, line in enumerate(lines) if line == "version: 1.0.0"]
+    if len(hits) != 1:
+        raise StepError(f"GF: prd.md holds {len(hits)} lines `version: 1.0.0`, not 1")
+    lines.insert(hits[0] + 1, "format: 2")
+    _write_lines(path, lines)
+    GC(c)
+    _git_ok(c, "GF", "switch", "-q", "-c", "feat/ids")
+
+
+# A ledger commit's author and committer (the header: Sample <sample@example.com>).
+LEDGER_IDENTITY = {
+    "GIT_AUTHOR_NAME": "Sample", "GIT_AUTHOR_EMAIL": "sample@example.com",
+    "GIT_COMMITTER_NAME": "Sample", "GIT_COMMITTER_EMAIL": "sample@example.com",
+}
+
+
+def git_at(cwd: Path, *args: str, input: bytes | None = None, env_extra: dict[str, str] | None = None) -> Result:
+    """A git command in `cwd` with the change environment: a test's own git command (it notes no date)."""
+    env = subprocess_env()
+    env.update(env_extra or {})
+    proc = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, timeout=RUN_TIMEOUT,
+                          input=input if input is not None else b"")
+    return Result(proc.returncode, proc.stdout, proc.stderr)
+
+
+def _step_git(c: Case, name: str, cwd: Path, *args: str, input: bytes | None = None,
+              env_extra: dict[str, str] | None = None) -> str:
+    """A step's git command in `cwd`; it must exit 0. Its stdout, decoded."""
+    c._note_date()
+    r = git_at(cwd, *args, input=input, env_extra=env_extra)
+    c._note_date()
+    if r.exit != 0:
+        raise StepError(f"{name}: git {' '.join(args)} in {cwd} exited {r.exit}: {r.stderr.strip()}")
+    return r.stdout
+
+
+def _lines_text(lines) -> bytes:
+    return "".join(line + "\n" for line in lines).encode("utf-8")
+
+
+def ledger_commit(c: Case, name: str, files: dict[str, list[str]], message: str, parent: str | None = None,
+                  cwd: Path | None = None) -> str:
+    """A ledger commit made with hash-object -w, mktree and commit-tree: its tree only `files`, each holding its
+    lines; no parent unless `parent`; author and committer Sample. It writes no file of the work tree and changes
+    neither the index nor HEAD. Returns its SHA."""
+    where = cwd or c.tmp
+    entries = []
+    for fname in sorted(files):
+        blob = _step_git(c, name, where, "hash-object", "-w", "--stdin", input=_lines_text(files[fname])).strip()
+        entries.append(f"100644 blob {blob}\t{fname}\n")
+    tree = _step_git(c, name, where, "mktree", input="".join(entries).encode("utf-8")).strip()
+    args = ["commit-tree", tree, "-m", message] + (["-p", parent] if parent else [])
+    return _step_git(c, name, where, *args, env_extra=LEDGER_IDENTITY).strip()
+
+
+def ledger_commit_appending(c: Case, name: str, base: str, fname: str, line: str, message: str,
+                            cwd: Path | None = None) -> str:
+    """A commit on `base`, made as a ledger commit is, whose tree is `base`'s with `line` appended to `fname`."""
+    where = cwd or c.tmp
+    old = _step_git(c, name, where, "show", f"{base}:{fname}")
+    if old and not old.endswith("\n"):
+        old += "\n"
+    blob = _step_git(c, name, where, "hash-object", "-w", "--stdin",
+                     input=(old + line + "\n").encode("utf-8")).strip()
+    entries = []
+    for entry in _step_git(c, name, where, "ls-tree", base).splitlines():
+        meta, path = entry.split("\t", 1)
+        entries.append(f"100644 blob {blob}\t{fname}" if path == fname else entry)
+    tree = _step_git(c, name, where, "mktree", input="".join(e + "\n" for e in entries).encode("utf-8")).strip()
+    return _step_git(c, name, where, "commit-tree", tree, "-p", base, "-m", message,
+                     env_extra=LEDGER_IDENTITY).strip()
+
+
+def LL(ledger: list[str], files: dict[str, list[str]] | None = None, label_text: str = "LL"):
+    """LL: the local branch prd-ids points at a ledger commit (message `seed`) of `orders.ids` holding <L>, or of
+    `files` when given; its SHA is <LL>."""
+    @named(label_text)
+    def step(c: Case) -> None:
+        sha = ledger_commit(c, label_text, files if files is not None else {"orders.ids": ledger}, "seed")
+        _step_git(c, label_text, c.tmp, "update-ref", "refs/heads/prd-ids", sha)
+        c.shas["LL"] = sha
+    return step
+
+
+def _bare(c: Case, name: str, repo: str) -> Path:
+    path = c.tmp2 / repo
+    _step_git(c, name, c.tmp2, "init", "-q", "--bare", str(path))
+    return path
+
+
+@named("LO")
+def LO(c: Case) -> None:
+    origin = _bare(c, "LO", "origin.git")
+    _step_git(c, "LO", c.tmp, "remote", "add", "origin", str(origin))
+
+
+def LR(ledger: list[str]):
+    """LR (after LO): a ledger commit of `orders.ids` holding <L>, message `remote seed`, pushed to origin.git's
+    prd-ids by its path, so that no ref of <tmp> moves; its SHA is <LR>."""
+    @named("LR")
+    def step(c: Case) -> None:
+        sha = ledger_commit(c, "LR", {"orders.ids": ledger}, "remote seed")
+        _step_git(c, "LR", c.tmp, "push", "-q", str(c.tmp2 / "origin.git"), f"{sha}:refs/heads/prd-ids")
+        c.shas["LR"] = sha
+    return step
+
+
+def LU(ledger: list[str]):
+    """LU: up.git, the remote upstream, branch.main.remote upstream, and a ledger commit (`upstream seed`) pushed to
+    up.git's prd-ids by its path; its SHA is <LU>."""
+    @named("LU")
+    def step(c: Case) -> None:
+        up = _bare(c, "LU", "up.git")
+        _step_git(c, "LU", c.tmp, "remote", "add", "upstream", str(up))
+        _step_git(c, "LU", c.tmp, "config", "branch.main.remote", "upstream")
+        sha = ledger_commit(c, "LU", {"orders.ids": ledger}, "upstream seed")
+        _step_git(c, "LU", c.tmp, "push", "-q", str(up), f"{sha}:refs/heads/prd-ids")
+        c.shas["LU"] = sha
+    return step
+
+
+@named("LX")
+def LX(c: Case) -> None:
+    _step_git(c, "LX", c.tmp, "remote", "add", "origin", str(c.tmp2 / "missing.git"))
+
+
+@named("LH")
+def LH(c: Case) -> None:
+    hook = c.tmp2 / "origin.git" / "hooks" / "pre-receive"
+    write_text(hook, "#!/bin/sh\necho protected branch >&2\nexit 1\n")
+    hook.chmod(0o755)
+
+
+@named("LC")
+def LC(c: Case) -> None:
+    _step_git(c, "LC", c.tmp, "push", "-q", "origin", "HEAD:refs/heads/main")
+    other = c.tmp2 / "other"
+    _step_git(c, "LC", c.tmp2, "clone", "-q", str(c.tmp2 / "origin.git"), str(other))
+    for key, value in (("user.name", "Other"), ("user.email", "other@example.com"),
+                       ("commit.gpgsign", "false"), ("core.hooksPath", "/dev/null")):
+        _step_git(c, "LC", other, "config", key, value)
+
+
+_SHIM = '''#!{python}
+# The race shim of step LW (test-cases/change.yaml): runs the real git, but before each of its first {n} calls that
+# push prd-ids or update-ref refs/heads/prd-ids, adds one commit on the tip of the ledger that call would move.
+import os
+import subprocess
+import sys
+
+REAL = {real!r}
+ORIGIN = {origin!r}
+COUNT = {count!r}
+N = {n}
+IDENTITY = {identity!r}
+args = sys.argv[1:]
+
+
+def kind():
+    if "push" in args and any("prd-ids" in a for a in args):
+        return "push"
+    if "update-ref" in args and "refs/heads/prd-ids" in args:
+        return "update-ref"
+    return None
+
+
+def here():
+    """The folder this git call runs in: the cwd, moved by each leading -C option."""
+    where = os.getcwd()
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        if args[i] == "-C" and i + 1 < len(args):
+            where = os.path.join(where, args[i + 1])
+            i += 2
+        elif args[i] in ("-c",) and i + 1 < len(args):
+            i += 2
+        else:
+            i += 1
+    return where
+
+
+def git(repo, *words, data=None):
+    env = dict(os.environ)
+    env.update(IDENTITY)
+    proc = subprocess.run([REAL, "-C", repo, *words], input=data if data is not None else b"",
+                          capture_output=True, env=env)
+    if proc.returncode != 0:
+        sys.stderr.write("race shim: git %s failed: %s" % (" ".join(words), proc.stderr.decode()))
+        sys.exit(97)
+    return proc.stdout.decode()
+
+
+def race(repo, i):
+    tip = git(repo, "rev-parse", "--verify", "refs/heads/prd-ids").strip()
+    line = "FR-0%d 2026-12-01 claim\\n" % (19 + i)
+    names = git(repo, "ls-tree", "--name-only", tip).splitlines()
+    old = git(repo, "show", tip + ":orders.ids") if "orders.ids" in names else ""
+    if old and not old.endswith("\\n"):
+        old += "\\n"
+    blob = git(repo, "hash-object", "-w", "--stdin", data=(old + line).encode()).strip()
+    entries = []
+    for entry in git(repo, "ls-tree", tip).splitlines():
+        if entry.split("\\t", 1)[1] != "orders.ids":
+            entries.append(entry)
+    entries.append("100644 blob %s\\torders.ids" % blob)
+    tree = git(repo, "mktree", data="".join(e + "\\n" for e in entries).encode()).strip()
+    new = git(repo, "commit-tree", tree, "-p", tip, "-m", "race").strip()
+    git(repo, "update-ref", "refs/heads/prd-ids", new, tip)
+
+
+which = kind()
+if which is not None:
+    try:
+        with open(COUNT) as f:
+            done = int(f.read().strip() or 0)
+    except FileNotFoundError:
+        done = 0
+    if done < N:
+        with open(COUNT, "w") as f:
+            f.write(str(done + 1))
+        race(ORIGIN if which == "push" else here(), done + 1)
+os.execv(REAL, [REAL, *args])
+'''
+
+
+def LW(n: int):
+    """LW: the race shim <tmp2>/bin/git, put first on PATH for the case's runs only; <n> is the case's `races:`."""
+    @named("LW")
+    def step(c: Case) -> None:
+        real = shutil.which("git")
+        if real is None:
+            raise StepError("LW: no git on PATH")
+        bin_dir = c.tmp2 / "bin"
+        shim = bin_dir / "git"
+        write_text(shim, _SHIM.format(python=sys.executable, real=real, origin=str(c.tmp2 / "origin.git"),
+                                      count=str(bin_dir / "races.count"), n=int(n),
+                                      identity=dict(LEDGER_IDENTITY)))
+        shim.chmod(0o755)
+        c.run_path = bin_dir
+    return step
+
+
+def run_case(c: Case, command: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> Result:
+    """A run of a case: as Case.run, with an empty stdin, and with LW's folder first on PATH when LW ran. `env` is a
+    run mapping's own `env` (testing.md, Subprocess environment), added for that run only."""
+    words = shlex.split(substitute(command, c.tmp, quote=True))
+    if words and words[0] == "python":
+        words = [sys.executable, *words[1:]]
+    run_env = subprocess_env()
+    run_env.update(env or {})
+    env = run_env
+    if c.run_path is not None:
+        env["PATH"] = str(c.run_path) + os.pathsep + env.get("PATH", "")
+    c._note_date()
+    proc = subprocess.run(words, cwd=cwd or c.tmp, env=env, capture_output=True, timeout=RUN_TIMEOUT, input=b"")
+    c._note_date()
+    return Result(proc.returncode, proc.stdout, proc.stderr)
+
+
+def ledger_lines(cwd: Path, ref: str, fname: str) -> list[str]:
+    """"The lines of <ref>:<file> in <repo dir>": `git show <ref>:<file>` there, split with str.splitlines()."""
+    r = git_at(cwd, "show", "--no-color", f"{ref}:{fname}")
+    assert r.exit == 0, f"git show {ref}:{fname} in {cwd}\n{r}"
+    return r.stdout.splitlines()
+
+
+def line_matches(c: Case, actual: str, expected: str) -> bool:
+    """`expected` with each <today> one of the dates taken just before or after a run or a step of the case."""
+    if "<today>" not in expected:
+        return actual == expected
+    return any(actual == variant for variant in c.today(expected))
+
+
+def assert_lines(c: Case, actual: list[str], expected: list[str]) -> None:
+    ok = len(actual) == len(expected) and all(line_matches(c, a, e) for a, e in zip(actual, expected))
+    assert ok, f"lines {actual!r}\nexpected {expected!r} (<today> one of {sorted(c.dates)})"
+
+
+# -- the landing steps (the header of test-cases/change.yaml, FR-514 to FR-517) --
+#
+# Each step edits prd.md by its text, never by a line number; an edit of a line ("`X` becomes `Y`") changes the
+# one whole line equal to `X`. "Switch to <b>" is `git switch -q <b>` in <tmp>.
+
+def _whole_line_at(path: Path, old: str, new: str, name: str) -> None:
+    lines = _read(path)
+    hits = [i for i, line in enumerate(lines) if line == old]
+    if len(hits) != 1:
+        raise StepError(f"{name}: {path} holds {len(hits)} lines {old!r}, not 1")
+    lines[hits[0]] = new
+    _write_lines(path, lines)
+
+
+def whole_line(rel: str, old: str, new: str, name: str | None = None):
+    """The one whole line of `rel` equal to `old` becomes `new`."""
+    step_name = name or f"in {rel}, `{old}` becomes `{new}`"
+
+    @named(step_name)
+    def step(c: Case) -> None:
+        _whole_line_at(c.path(rel), old, new, step_name)
+    return step
+
+
+def text_once(rel: str, old: str, new: str, name: str | None = None):
+    """The one occurrence of the text `old` in `rel` becomes `new`."""
+    step_name = name or f"in {rel}, the text `{old}` becomes `{new}`"
+
+    @named(step_name)
+    def step(c: Case) -> None:
+        path = c.path(rel)
+        if not path.is_file():
+            raise StepError(f"{step_name}: {path} does not exist")
+        text = path.read_bytes().decode("utf-8")
+        if text.count(old) != 1:
+            raise StepError(f"{step_name}: {rel} holds {old!r} {text.count(old)} times, not once")
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+    return step
+
+
+def git_in_tmp(name: str, *commands: list[str]):
+    """`in <tmp>: git …; git …`: each git command in <tmp>, `<tmp2>` in an argument replaced; each must exit 0."""
+    @named(name)
+    def step(c: Case) -> None:
+        for words in commands:
+            args = [w.replace("<tmp2>", str(c.tmp2)) if "<tmp2>" in w else w for w in words]
+            _step_git(c, name, c.tmp, *args)
+    return step
+
+
+def _switch(c: Case, name: str, branch: str, cwd: Path | None = None) -> None:
+    _step_git(c, name, cwd or c.tmp, "switch", "-q", branch)
+
+
+def _rev(c: Case, name: str, rev: str, cwd: Path | None = None) -> str:
+    return _step_git(c, name, cwd or c.tmp, "rev-parse", "--verify", rev).strip()
+
+
+F2_HEADER = "| Version | Change no. | Date | Change | IDs |"
+ROW_1_0_0_F2 = ("| 1.0.0 | - | 2026-11-01 | Initial release; no dry run (fixture) | FR-001, FR-002, FR-003, FR-004, "
+                "FR-005, FR-006, FR-007 |")
+
+
+@named("F2")
+def F2(c: Case) -> None:
+    """After GF: §14 takes the Change no. column; GC; git branch -f main HEAD. Its header is prd.md line 91 and its
+    one body row line 93, and feat/ids and main point at one commit."""
+    path = c.path("prd.md")
+    _whole_line_at(path, "| Version | Date | Change | IDs |", F2_HEADER, "F2")
+    _whole_line_at(path, "|---|---|---|---|", "|---|---|---|---|---|", "F2")
+    lines = _read(path)
+    hits = [i for i, line in enumerate(lines) if line.startswith("| 1.0.0 | 2026-11-01 |")]
+    if len(hits) != 1:
+        raise StepError(f"F2: prd.md holds {len(hits)} rows starting `| 1.0.0 | 2026-11-01 |`, not 1")
+    lines[hits[0]] = "| 1.0.0 | - |" + lines[hits[0]][len("| 1.0.0 |"):]
+    _write_lines(path, lines)
+    GC(c)
+    _git_ok(c, "F2", "branch", "-f", "main", "HEAD")
+    now = path.read_bytes().decode("utf-8").splitlines()
+    if len(now) < 93 or now[90] != F2_HEADER or not now[92].startswith("| 1.0.0 | - | 2026-11-01 |"):
+        raise StepError(f"F2: prd.md line 91 is {now[90] if len(now) > 90 else None!r} and line 93 "
+                        f"{now[92] if len(now) > 92 else None!r}")
+    if any(line.startswith("|") for line in now[93:]):
+        raise StepError("F2: §14 holds a body row after line 93")
+    main, feat = _rev(c, "F2", "refs/heads/main"), _rev(c, "F2", "refs/heads/feat/ids")
+    if main != feat:
+        raise StepError(f"F2: main is {main} and feat/ids {feat}")
+    c.shas["F2"] = feat
+
+
+@named("FN")
+def FN(c: Case) -> None:
+    """git branch -M main: the branch G0 committed on is main."""
+    _git_ok(c, "FN", "branch", "-M", "main")
+
+
+@named("FI")
+def FI(c: Case) -> None:
+    r = c.run("python CHANGE ids claim docs/prd/orders FR")
+    if r.exit != 0:
+        raise StepError(f"FI: ids claim exited {r.exit}: {r.stderr.strip()}")
+
+
+FB_ROW = "| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |"
+
+
+def _local_ledger_has_ch(c: Case) -> bool:
+    if git_at(c.tmp, "show-ref", "--verify", "--quiet", "refs/heads/prd-ids").exit != 0:
+        return False
+    r = git_at(c.tmp, "show", "--no-color", "refs/heads/prd-ids:orders.ids")
+    return r.exit == 0 and any(line.startswith("CH-") for line in r.stdout.splitlines())
+
+
+@named("FB")
+def FB(c: Case) -> None:
+    """On feat/ids: GA; record --bump minor; GC. Its row, prd.md line 95, is FB_ROW when the ID ledger held no CH
+    line before; <FB> is that row. The §11 row record writes for FR-008 moves §14 down one line, so after FB the
+    §14 header is prd.md line 92 and the 1.0.0 row line 94."""
+    _switch(c, "FB", "feat/ids")
+    held_ch = _local_ledger_has_ch(c)
+    GA(c)
+    r = c.run("python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'")
+    if r.exit != 0:
+        raise StepError(f"FB: record exited {r.exit}: {r.stderr.strip()}")
+    GC(c)
+    lines = c.path("prd.md").read_bytes().decode("utf-8").splitlines()
+    if len(lines) < 95:
+        raise StepError(f"FB: prd.md has {len(lines)} lines, no line 95")
+    if lines[91] != F2_HEADER or not lines[93].startswith("| 1.0.0 | - | 2026-11-01 |"):
+        raise StepError(f"FB: prd.md line 92 is {lines[91]!r} and line 94 {lines[93]!r}, not the §14 header and "
+                        "the 1.0.0 row")
+    if not held_ch and not line_matches(c, lines[94], FB_ROW):
+        raise StepError(f"FB: prd.md line 95 is {lines[94]!r}, not {FB_ROW!r}")
+    c.rows["FB"] = lines[94]
+    c.shas["FB"] = c.shas["GC"]
+
+
+@named("FL")
+def FL(c: Case) -> None:
+    r = c.run("python CHANGE land docs/prd/orders")
+    if r.exit != 0:
+        raise StepError(f"FL: land exited {r.exit}: {r.stderr.strip()}")
+    c.shas["FL"] = _rev(c, "FL", "HEAD")
+
+
+FM_ROW = "| 1.1.0 | CH-009 | 2026-11-20 | Report the daily total; no dry run (wording only) | FR-005 |"
+
+
+def _fm_edits(path: Path, name: str) -> None:
+    _whole_line_at(path, "version: 1.0.0", "version: 1.1.0", name)
+    text = path.read_bytes().decode("utf-8")
+    if text and not text.endswith("\n"):
+        text += "\n"
+    path.write_bytes((text + FM_ROW + "\n").encode("utf-8"))
+
+
+@named("FM")
+def FM(c: Case) -> None:
+    """main moves: on main, version 1.1.0 and the CH-009 row; GC; back to feat/ids. <FM> is main's commit."""
+    _switch(c, "FM", "main")
+    _fm_edits(c.path("prd.md"), "FM")
+    GC(c)
+    c.shas["FM"] = c.shas["GC"]
+    _switch(c, "FM", "feat/ids")
+
+
+@named("FMO")
+def FMO(c: Case) -> None:
+    """FM's edits made in <tmp2>/other and pushed to origin's main; <FM> is that commit."""
+    other = c.tmp2 / "other"
+    _step_git(c, "FMO", other, "switch", "-q", "-C", "main", "origin/main")
+    _fm_edits(other / ORDERS_REL / "prd.md", "FMO")
+    _step_git(c, "FMO", other, "commit", "-q", "-am", "main-move")
+    c.shas["FM"] = _rev(c, "FMO", "HEAD", cwd=other)
+    _step_git(c, "FMO", other, "push", "-q", "origin", "main")
+
+
+def _line_1(c: Case, rel: str, new: str, name: str) -> None:
+    path = c.path(rel)
+    lines = _read(path)
+    if not lines or (len(lines) == 1 and lines[0] == ""):
+        raise StepError(f"{name}: {rel} has no line 1")
+    lines[0] = new
+    _write_lines(path, lines)
+
+
+@named("FX")
+def FX(c: Case) -> None:
+    """A conflict outside the PRD's books: line 1 of features/reports.md changed on main and on feat/ids."""
+    _switch(c, "FX", "main")
+    _line_1(c, "features/reports.md", "# Reports of main", "FX")
+    GC(c)
+    c.shas["FX main"] = c.shas["GC"]
+    _switch(c, "FX", "feat/ids")
+    _line_1(c, "features/reports.md", "# Reports of the branch", "FX")
+    GC(c)
+    c.shas["FX"] = c.shas["GC"]
+
+
+MANAGED_BLOCK_FILES = ("CLAUDE.md", "docs/prd/README.md", "docs/prd/orders/README.md")  # paths from <tmp> (FH)
+
+
+@named("FH")
+def FH(c: Case) -> None:
+    """GH; python BLOCK docs/prd/orders; GC: <tmp>/CLAUDE.md, <tmp>/docs/prd/README.md and
+    <tmp>/docs/prd/orders/README.md hold the managed block. A file of the three that does not exist after the step
+    ends the test as an error: the state the step states was never built."""
+    GH(c)
+    r = c.run("python BLOCK docs/prd/orders")
+    if r.exit != 0:
+        raise StepError(f"FH: prd_block.py exited {r.exit}: {r.stderr.strip()}")
+    GC(c)
+    missing = [rel for rel in MANAGED_BLOCK_FILES if not (c.tmp / rel).is_file()]
+    if missing:
+        raise StepError(f"FH: after prd_block.py, no file {', '.join(missing)} under <tmp>")
+    c.shas["FH"] = c.shas["GC"]
+
+
+# -- the landing cases' assertions --
+
+_SEPARATOR_ROW = re.compile(r"^\|(?:-+\|)+$")
+
+
+def prd_md_lines(c: Case, root: Path | None = None) -> list[str]:
+    """prd.md of the PRD folder under `root` (<tmp> by default), split with str.splitlines()."""
+    return ((root or c.tmp) / ORDERS_REL / "prd.md").read_bytes().decode("utf-8").splitlines()
+
+
+def changelog_body(lines: list[str]) -> list[str]:
+    """§14's body rows: the lines of its table after its separator line, up to the first line that does not
+    start with `|`."""
+    heads = [i for i, line in enumerate(lines) if line == "## 14. Changelog"]
+    assert len(heads) == 1, f"prd.md holds {len(heads)} lines `## 14. Changelog`"
+    end = next((j for j in range(heads[0] + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
+    seps = [i for i in range(heads[0] + 1, end) if _SEPARATOR_ROW.match(lines[i])]
+    assert seps, "§14 holds no separator line"
+    body = []
+    for line in lines[seps[0] + 1:]:
+        if not line.startswith("|"):
+            break
+        body.append(line)
+    return body
+
+
+def stdout_is_today(c: Case, r: Result, text: str) -> None:
+    """The whole stdout is `text`, its <today> one of the dates taken around the case's runs and steps."""
+    assert any(r.out == variant.encode("utf-8") for variant in c.today(text)), \
+        f"{r}\nexpected {text!r} (<today> one of {sorted(c.dates)})"
+
+
+def _with_today(value, day: str):
+    if isinstance(value, str):
+        return value.replace("<today>", day)
+    if isinstance(value, list):
+        return [_with_today(v, day) for v in value]
+    if isinstance(value, dict):
+        return {k: _with_today(v, day) for k, v in value.items()}
+    return value
+
+
+def stdout_json_today(c: Case, r: Result, mapping: dict) -> None:
+    doc = one_json_line(r)
+    assert any(doc == _with_today(mapping, day) for day in sorted(c.dates)), \
+        f"{r}\nexpected {mapping!r} (<today> one of {sorted(c.dates)})"
+
+
+def git_out(c: Case, *args: str, cwd: Path | None = None) -> Result:
+    """A test's own git command (in <tmp> unless `cwd`), with the change environment."""
+    return git_at(cwd or c.tmp, *args)
+
+
+def head_sha(c: Case) -> str:
+    r = git_out(c, "rev-parse", "--verify", "HEAD")
+    assert r.exit == 0, str(r)
+    return r.stdout.strip()
+
+
+def parents_of(c: Case, rev: str = "HEAD") -> list[str]:
+    r = git_out(c, "rev-list", "--parents", "-n", "1", rev)
+    assert r.exit == 0, str(r)
+    return r.stdout.split()[1:]
+
+
+def prd_ids_absent(c: Case) -> None:
+    """`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1."""
+    r = git_out(c, "show-ref", "--verify", "--quiet", "refs/heads/prd-ids")
+    assert r.exit == 1, f"git show-ref --verify --quiet refs/heads/prd-ids\n{r}"
+
+
+def status_clean(c: Case) -> None:
+    """`git status --porcelain` in <tmp> prints nothing."""
+    r = git_out(c, "status", "--porcelain")
+    assert r.exit == 0 and r.out == b"", f"git status --porcelain\n{r}"
+
+
+def no_file_changes(before: dict[str, bytes], c: Case) -> None:
+    changed = diff(before, snapshot(c.tmp))
+    assert changed == [], f"files changed: {changed}"
+
+
 # -- the `case` fixture --
 
 @pytest.fixture
-def case(request, tmp_path, monkeypatch) -> Case:
+def case(request, tmp_path, tmp_path_factory, monkeypatch) -> Case:
     """<tmp> with the change environment set in the test's own process, then the case's `setup:` steps in order."""
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("PRD_PLUGINS_FILE", str(PLUGINS_NONE))
     c = Case(tmp_path)
+    c._tmp2_factory = tmp_path_factory
     for step in getattr(request, "param", ()):
         step(c)  # a failure here ends the test as an error, not a failure
     return c

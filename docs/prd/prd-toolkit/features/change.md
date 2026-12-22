@@ -1,15 +1,62 @@
 <!-- Format: references/prd-format.md, "Requirement blocks". -->
 
-# change: the next IDs, the digest, the bump, the record, the pack move and the approval
+# change: the next IDs, the digest, the bump, the record, the pack move, the approval, landing and its check
 
 The change bookkeeping of a PRD, `prd_change.py` (`prd change` through the launcher): the next free IDs, the
 folder digest a review verdict carries, the proposed version bump, the record of a change in §14 and §11, a
-pack version move, and the approval commit. `ids next S|P` and the unknown-kind refusal are FR-054
-(practices), and `pack --lift` is FR-060 (pack-authoring).
+pack version move, and the approval commit; and, for a format-2 PRD, the IDs claimed on the ID ledger (FR-509 to
+FR-512) and the README kept beside them (FR-562), the change number a record claims (FR-514), landing a change on main's version (FR-515), the check of a
+range before it merges (FR-516) and the move of a format-1 PRD to format 2 (FR-517). `ids next S|P` and the unknown-kind refusal are FR-054 (practices), and `pack --lift` is FR-060
+(pack-authoring).
+
+**A renumbered block** (FR-561). When two branches of one PRD give one ID to two blocks, the change that
+renumbers one of them runs `record` with `--renumbered <old>=<new>`, and its §14 row's IDs cell ends
+`renumbered <old> -> <new>`. The renumbered block keeps each AC's and T-id's suffix (`T-060.3` becomes
+`T-072.3`). Tests already written for it still cite the old T-ids, and where the other block's case holds an old
+T-id, the `Remove:` line cannot retire them: the tester refuses a T-id that still has a case, and the removal
+check finds the other block's own tests. So the same build adds a `Remove:` line scoped to named test files and
+edits the skills that carry it; what each edit does is stated here:
+
+- `skills/changing-prds/SKILL.md` (area `changing-prds`): beside the ID table, a block renumbered because another
+  block holds its ID keeps each AC's and T-id's suffix and is recorded with `record --renumbered <old>=<new>`;
+  the tests that cite its old T-ids leave through the build's scoped `Remove:` line.
+- `skills/building-from-prds/running-a-build.md` (area `building-from-prds`): **A removal round** says that when
+  the §14 row of the change being built notes `renumbered <old> -> <new>`, each old non-unit T-id that no case
+  holds goes on the line `Remove: <T-ids> (removed in <X.Y.Z>)`, and each that a case of another block still
+  holds goes on the scoped line `Remove: <old T-ids> (renumbered <new T-ids> in <X.Y.Z>) in <test file> [<test file> ...]`,
+  `<X.Y.Z>` being that row's version (its `CH-nnn` while a format-2 row has not landed). The caller names the
+  files: it greps the old T-ids' citations under the test roots and names each file that holds tests of the
+  renumbered block's area by testing.md's Layout, never one that holds the other block's tests; a file that holds
+  tests of both, or one it cannot place, it names to the owner and leaves off the line. A unit T-id is never on a
+  scoped line: unit tests stay the builder's. A removal round run on its own takes the scoped line the same way.
+- `skills/testing-from-prds/dispatching.md` (area `testing-from-prds`): step 3 gives the scoped line beside the
+  unscoped one, and step 4's removal check, for a scoped line, greps each T-id it names with each named file as
+  the path, and no match may remain in those files while other files may still cite it; each test file the round
+  changed is still one that TESTS names in a `removed from` line or for a T-id the round wrote, and for a scoped
+  T-id one of its named files.
+- `skills/testing-from-prds/SKILL.md` (area `testing-from-prds`) and `agents/prd-tester.md` (area `agents`):
+  **A removal round** and the agent's rule take the scoped line. For each old T-id it names, the tester checks
+  that the paired new T-id has a case in `test-cases/` (else a QUESTION, and it removes nothing for it), and that
+  each named file lies under a test root (else a QUESTION); it greps only the named files for the citation and
+  removes each citing test there, with the unscoped line's limits (the whole test and nothing else, never a test
+  that also cites a T-id the line does not name, never a helper another test uses, no file deleted); and it
+  reports `<T-id>: removed from <path> (<test>)`, or `<T-id>: no citing test in <files>`. A scoped T-id that still
+  has a case is no QUESTION.
+- `references/help/commands.yaml` (area `help`): `--renumbered` among `change`'s arguments, and in
+  `change record`'s usage line.
+- `references/prd-format.md` (area `prd-grammar`): decision 6 adds that the row that renumbers a block notes
+  `renumbered <old> -> <new>` in its IDs cell.
+
+**An `errors.md` entry.** A scoped removal resolves no entry of its own. When the renumbering change was made for
+an entry (`--fixes E-nnn`), the scoped line rides on that build's `write` round, and the entry resolves as that
+build resolves it, by its regression T-id's replay. A scoped removal round run on its own, for stale citations
+found after the renumbering's build closed, is committed `Refs: none (no behaviour change)`, records no entry
+and is never resolved with `resolve --trace`: the tests it removes cite live T-ids and pass, so trace passes
+before and after it and there is no failure for a replay to prove.
 
 ### FR-255 The change command's exit codes and usage errors
-Status: live (since 10.2.0)
-Source: prd-toolkit/scripts/prd_change.py:134 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prd_change.py:189 @64c70454
 Acceptance (EARS):
 - AC-255.1 If `prd_change.py` is run with no subcommand, or as `prd_change.py ids` with no `next`, the
   change command shall print its usage on stderr, print nothing on stdout and exit 2.
@@ -23,29 +70,29 @@ Acceptance (EARS):
   `refused: <reason>`, print nothing on stdout and exit 1.
 - AC-255.6 When a subcommand run with `--json` exits 2 having printed nothing on stdout, the change
   command shall print on stdout the one line `{"interface": 1, "kind": <kind>, "error": <message>}`,
-  where `<kind>` is `change.ids`, `change.digest`, `change.bump`, `change.record`, `change.pack` or
-  `change.approve` for the subcommand the command line names (`change` when it names none), and
+  where `<kind>` is `change.ids`, `change.digest`, `change.bump`, `change.record`, `change.pack`,
+  `change.approve`, `change.land`, `change.check` or `change.migrate` for the subcommand the command line names (`change` when it names none), and
   `<message>` is the stderr line.
 Errors: -
 Edge cases: an internal error prints `prd_change: internal error: <type>: <message>` and exits 2 → AC-255.4; argparse's own errors exit 2 → AC-255.1
-Tests: T-255.1 [integration], T-255.2 [integration], T-255.3 [integration], T-255.4 [integration], T-255.5 [integration], T-255.6 [integration]  (test-cases/change.yaml)
+Tests: T-255.1 [integration], T-255.2 [integration], T-255.3 [integration], T-255.4 [integration], T-255.5 [integration], T-255.6 [integration], T-255.7 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
 ### FR-256 The next free requirement, AC and T-id
-Status: live (since 10.2.0)
-Source: prd-toolkit/scripts/prdlint/change.py:48 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:81 @07928044
 Acceptance (EARS):
-- AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run, the change command shall print
+- AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run on a format-1 PRD, the change command shall print
   one stdout line, the kind asked, `-`, and one more than the highest number of any FR or NFR found in
   the requirement blocks (removed ones included), the §11 index rows and the `FR-` and `NFR-` IDs of
   the §14 changelog's IDs cells, written with at least three digits, and exit 0.
-- AC-256.2 When `prd change ids next <prd_dir> UJ` is run, the change command shall print `UJ-` and one
+- AC-256.2 When `prd change ids next <prd_dir> UJ` is run on a format-1 PRD, the change command shall print `UJ-` and one
   more than the highest UJ number found in the blocks, the §11 rows and the changelog's IDs cells,
   written with at least two digits, `UJ-01` when none is found, and exit 0.
-- AC-256.3 When `prd change ids next <prd_dir> AC-<nnn>` is run, the change command shall print `AC-`,
+- AC-256.3 When `prd change ids next <prd_dir> AC-<nnn>` is run on a format-1 PRD, the change command shall print `AC-`,
   `<nnn>` written with three digits, `.` and one more than the highest AC number of the FR or NFR block
   numbered `<nnn>`, its removed ACs included, and exit 0.
-- AC-256.4 When `prd change ids next <prd_dir> T-<nnn>` is run, the change command shall print `T-`,
+- AC-256.4 When `prd change ids next <prd_dir> T-<nnn>` is run on a format-1 PRD, the change command shall print `T-`,
   `<nnn>` written with three digits, `.` and one more than the highest second number among the T-ids of
   requirement `<nnn>` that its block's `Tests:` line, the keys of every test-cases file and the
   changelog's IDs cells name, and exit 0.
@@ -55,7 +102,7 @@ Acceptance (EARS):
 - AC-256.6 When `ids next` is run with `--json`, the change command shall print instead the one line
   `{"interface": 1, "kind": "change.ids", "next": <the ID>}`.
 Errors: -
-Edge cases: FR and NFR share one sequence → AC-256.1; an ID that survives only in §14 counts → AC-256.1, AC-256.2, AC-256.4; it reads and never writes → AC-256.1
+Edge cases: FR and NFR share one sequence → AC-256.1; an ID that survives only in §14 counts → AC-256.1, AC-256.2, AC-256.4; on a format-1 PRD it reads and never writes → AC-256.1; on a format-2 PRD it claims the ID instead (AC-509.8)
 Tests: T-256.1 [integration], T-256.2 [integration], T-256.3 [integration], T-256.4 [integration], T-256.5 [integration], T-256.6 [integration], T-256.7 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
@@ -161,10 +208,10 @@ Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES
 
 ### FR-260 Record a change in the version, §14 and §11
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:728 @169036a
+Source: prd-toolkit/scripts/prdlint/change.py:811 @64c70454
 Acceptance (EARS):
-- AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run and no
-  check of AC-260.5 refuses it, the change command shall write into `prd.md` the frontmatter
+- AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run on a
+  format-1 PRD and no check of AC-260.5 refuses it, the change command shall write into `prd.md` the frontmatter
   `version:` as the base's version bumped (`major` X+1.0.0, `minor` X.Y+1.0, `patch` X.Y.Z+1),
   `updated:` as today's local date, and the §14 row
   `| <version> | <YYYY-MM-DD> | <text, stripped>; pending | <IDs> |` after the table's last row; stage
@@ -276,7 +323,7 @@ Traces: cli:prd_change
 
 ### FR-263 The approval commit
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change_approve.py:236 @f8340fc
+Source: prd-toolkit/scripts/prdlint/change_approve.py:245 @65f444d3
 Acceptance (EARS):
 - AC-263.1 When `prd change approve <prd_dir> --reply <reply> --dry-run <record>` passes every check of
   FR-262, the change command shall replace the last §14 row's trailing `; pending` with
@@ -308,7 +355,436 @@ Acceptance (EARS):
   `prd_hooks.py ci --<forge> <prd_dir>` would write now (FR-113), the change command shall rewrite that
   file with that text, as `ci --<forge> --force` does (AC-113.2), before it commits; a CI file that does
   not exist, or already holds that text, it shall leave as it is. It prints no line for a rewrite.
+- AC-263.7 Where the PRD is format 2, the change command shall name the last §14 row's change number (its
+  Change no. cell, `CH-nnn`) in place of the version, in AC-263.1's stdout line
+  (`approved <the PRD folder's name> <CH-nnn> <the commit's short SHA>`) and in AC-263.2's first message line
+  (`docs(prd): approve <the PRD folder's name> <CH-nnn>`), since the row's Version cell holds a level until
+  the change lands (FR-514, FR-515).
 Errors: -
 Edge cases: the commit runs the repository's hooks; it never passes `--no-verify` → AC-263.5; the gate inbox's approve runs this same command → AC-263.1; approve never creates a CI file the repository does not have → AC-263.6; a rewritten CI file is what the merge gate's `hooks check --ci` compares (AC-068.5), so the approval commit leaves it current → AC-263.6
-Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-263.4 [integration], T-263.5 [integration], T-263.6 [integration], T-263.7 [integration], T-263.8 [integration], T-263.9 [integration], T-263.10 [integration], T-263.11 [integration]  (test-cases/change.yaml)
+Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-263.4 [integration], T-263.5 [integration], T-263.6 [integration], T-263.7 [integration], T-263.8 [integration], T-263.9 [integration], T-263.10 [integration], T-263.11 [integration], T-263.12 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
+
+### FR-509 Claim IDs on the ID ledger
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1061 @32b17128
+Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
+      working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
+Acceptance (EARS):
+- AC-509.1 When `prd change ids claim <prd_dir> <kind> [<kind> …]` is run on a format-2 PRD, the change command
+  shall claim one ID for each `<kind>`, in the order given, `<kind>` being `FR`, `NFR`, `UJ`, `S`, `P`, `A`, `CS`,
+  `E`, `AC-<nnn>` or `T-<nnn>`; print each claimed ID on its own stdout line in that order; and exit 0; with
+  `--json`, the one line `{"interface": 1, "kind": "change.ids", "claimed": [<the IDs, in that order>]}`.
+- AC-509.2 The change command shall give a claimed ID the number one above the higher of the highest number of its
+  sequence that a line of the ID ledger names and the highest number of that sequence AC-509.3 finds in the working
+  tree, each kind of AC-509.1 being one sequence except FR and NFR, which share one, and the AC numbers and the T
+  numbers of each block `<nnn>` being a sequence of their own; a kind given more than once in one run takes
+  consecutive numbers. It shall write FR, NFR, E and CS IDs with at least three digits, UJ, S, P and A IDs with at
+  least two, and `AC-<nnn>.<n>` and `T-<nnn>.<n>` with `<nnn>` in three digits.
+- AC-509.3 The change command shall find the working tree's highest number of a sequence as follows: FR, NFR, UJ,
+  `AC-<nnn>` and `T-<nnn>` as `ids next` counts them (AC-256.1 to AC-256.4), S and P as AC-054.1 and AC-054.2 count
+  them, E from the `### E-nnn` entry headings of `errors.md`, A from the `A-nn` IDs of §12's rows and of the
+  `[ASSUMPTION A-nn:` markers in the PRD folder's files, and CS from the files `changes/CS-nnn.md`; and 0 for a sequence it finds no number of.
+- AC-509.4 The change command shall add the claimed IDs to the ID ledger as one commit whose parent is the ID ledger's
+  tip, whose message is `ids: claim <the IDs joined by ", "> [skip ci]`, whose author and committer are
+  `prd-toolkit <prd-toolkit@invalid>`, or the repository's git identity (`user.name`, `user.email`) where the setting
+  `PRD_IDS_IDENTITY` is `repository`, and whose tree is the tip's tree with one line appended to
+  `<PRD folder name>.ids` per claimed ID, in claim order: `<ID> <YYYY-MM-DD> claim`, the date today's local date;
+  every other file of the tree staying as it was, `README.md` aside (AC-562.1). `ids claim` takes no `--title`,
+  and a run that gives one is a usage error (exit 2) that claims nothing.
+- AC-509.5 The change command shall make a claim without writing any file of the working tree, without changing
+  the index, and without moving `HEAD`.
+- AC-509.6 If a `<kind>` is none of AC-509.1's, the change command shall refuse with
+  `unknown kind <kind>; use FR, NFR, UJ, S, P, A, CS, E, AC-<nnn> or T-<nnn>`, and if a `<kind>` is `AC-<nnn>` or
+  `T-<nnn>` and the working tree holds no FR or NFR block numbered `<nnn>`, with
+  `no block FR-<nnn> or NFR-<nnn>`; it shall check every `<kind>` before it claims any, so that a refusal claims
+  none of them.
+- AC-509.7 If `ids claim` is run on a PRD whose format is not 2, the change command shall refuse with
+  `ids claim needs a format-2 PRD; <PRD folder name> is format <n>`, and if `ids next` is run on a PRD whose format
+  is neither 1 nor 2, with `ids next reads formats 1 and 2; <PRD folder name> is format <n>`, `<n>` being the
+  frontmatter's `format` value, or 1 where it has none; and claim nothing.
+- AC-509.8 When `prd change ids next <prd_dir> <kind>` is run on a format-2 PRD, the change command shall claim the
+  ID as `ids claim <prd_dir> <kind>` does, print it on stdout as AC-256.1 to AC-256.4 and AC-054.1 and AC-054.2 print
+  an ID (with `--json`, as AC-256.6 says), print the one stderr line
+  `prd_change: on a format-2 PRD ids next claims the ID; use ids claim`, and exit 0.
+Errors: -
+Edge cases: a number used only by a line of the ID ledger, never written into the PRD, is not used again, so an
+abandoned claim leaves a gap → AC-509.2; the ID ledger names IDs for several PRD folders of one repository, one
+file each, and a claim touches only its own → AC-509.4; the ID ledger is pushed before any review and is never
+rewritten, so a line names no branch, title or person, and the commit carries a neutral identity unless the
+repository asks for its own (a host that accepts only a known committer) → AC-509.4; a detached `HEAD` writes the
+same line → AC-509.4; a newer format is refused, because this toolkit cannot know how it numbers → AC-509.7; where the ID ledger is and how the commit reaches it
+are FR-510's, and its refusals FR-511's; an ID ledger with no file for this PRD is seeded first (FR-512)
+Tests: T-509.1 [integration], T-509.2 [integration], T-509.3 [integration], T-509.4 [integration], T-509.5 [integration], T-509.6 [integration], T-509.7 [integration], T-509.8 [integration], T-509.9 [integration], T-509.10 [integration], T-509.11 [integration], T-509.12 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512; FR-562
+
+### FR-510 Publish a claim on the remote's ledger or the local one
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1118 @2b46ddd0
+Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
+      → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
+      moved → 6. on a lost race, read the tip again and number again, up to five times
+Acceptance (EARS):
+- AC-510.1 Where the repository has a remote, the change command shall claim on the remote that
+  `git config branch.main.remote` names or, when that names none, on the remote `origin`: it shall fetch that
+  remote's `refs/heads/prd-ids` by a refspec it gives on the git command line, never by the remote's configured
+  fetch refspecs, make the claim's commit (AC-509.4) on the fetched tip, push the commit to that remote's
+  `refs/heads/prd-ids` without force, and, once the push succeeds, set `refs/remotes/<remote>/prd-ids` to it,
+  leaving the local branch `prd-ids` as it was.
+- AC-510.2 If the remote rejects a push of AC-510.1 because its `prd-ids` moved after the fetch (git reports the
+  ref rejected as `non-fast-forward` or `fetch first`), the change command shall fetch again, number the IDs again
+  from the new tip, make the commit again and push it again, up to five pushes in one run.
+- AC-510.3 Where the repository has no remote, the change command shall claim on the local branch `prd-ids`: it
+  shall make the claim's commit on the branch's tip and move the branch to it only while it still points at that
+  tip (`git update-ref refs/heads/prd-ids <new> <old>`), and when it no longer does, read the new tip, number the
+  IDs again and try again, up to five tries in one run, so that claims made from two worktrees of one repository
+  never take one number twice.
+- AC-510.4 Where the repository has a remote and the local branch `prd-ids` exists, the change command shall,
+  before it claims as AC-510.1 says, push the local branch to the remote's `refs/heads/prd-ids` without force when
+  the remote has no `prd-ids` or its tip is an ancestor of the local one; leave the local branch out when its tip
+  is the remote's or an ancestor of it; and otherwise, when neither tip is an ancestor of the other, refuse with
+  `the local prd-ids <local tip, 7 hex digits> and <remote>/prd-ids <remote tip, 7 hex digits> are unrelated ledgers; join them by hand`
+  and claim nothing.
+Errors: -
+Edge cases: a repository whose remote is added after its first claims keeps them, since the local ID ledger is pushed
+before the first claim on the remote → AC-510.4; a cloud session claims by pushing a branch, which a git host's
+proxy allows where it refuses tags and other refs, so the ID ledger is a branch → AC-510.1; a push carries the
+commit's `[skip ci]`, so a host's CI does not run for a claim → AC-509.4; a single-branch or shallow clone, as cloud
+sessions and CI often make, fetches no `prd-ids` by its configured refspecs, so the claim names its own → AC-510.1; the claim never falls back to the local
+branch when the remote cannot take it (FR-511) → AC-510.1
+Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-510.4 [integration], T-510.5 [integration], T-510.6 [integration], T-510.7 [integration], T-510.8 [integration], T-510.9 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-511
+
+### FR-511 Refuse a claim the shared ledger cannot take
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:953 @2b46ddd0
+Acceptance (EARS):
+- AC-511.1 If the repository has a remote, `git config branch.main.remote` names none and no remote is named
+  `origin`, the change command shall refuse the claim with
+  `no remote to claim on: set branch.main.remote or add the remote origin`.
+- AC-511.2 If git cannot read or write the chosen remote (a fetch, an `ls-remote` or a push exits other than 0
+  without reporting a status for `refs/heads/prd-ids`), the change command shall refuse with
+  `cannot reach the remote <remote>: <the last non-empty line of git's stderr, stripped>; retry when it is reachable`.
+- AC-511.3 If the remote rejects the push for any reason other than AC-510.2's (a hook, a protected branch, a
+  permission), the change command shall refuse at once, never trying again, with
+  `the remote <remote> refused the claim: <reason>`, `<reason>` being the text that `git push --porcelain` gives in
+  parentheses for the ref, followed, when the claim's commit carried `prd-toolkit <prd-toolkit@invalid>`, by
+  `; if the host requires a known committer, set PRD_IDS_IDENTITY=repository`.
+- AC-511.4 If the fifth push of AC-510.2, or the fifth try of AC-510.3, loses the race too, the change command
+  shall refuse with `5 claims in a row lost the race to another claim; retry`.
+- AC-511.5 When the change command refuses a claim (FR-509, FR-510 or this block), it shall write no file of the
+  working tree, leave the local branch `prd-ids` where it was, and add no line of the run to the ID ledger, so that no
+  ID of the refused run is ever claimed.
+Errors: -
+Edge cases: a remote that is unreachable is never replaced by the local branch: a number claimed there would not be
+seen by another machine → AC-511.2; a ref a protected branch or a host's push rule refuses reaches the user with
+the host's reason → AC-511.3; another session's claims that won the races stay on the ID ledger → AC-511.5;
+`prd_error.py new` passes the reason on (AC-343.10)
+Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-511.4 [integration], T-511.5 [integration], T-511.6 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-510
+
+### FR-512 Seed the ID ledger file of a PRD folder
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1189 @32b17128
+Acceptance (EARS):
+- AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
+  included), the change command shall write that file in the claim's commit as the seed lines followed by the
+  claim's lines, and make that commit with no parent when the branch does not exist.
+- AC-512.2 The change command shall write one seed line, `<ID> <YYYY-MM-DD> seed` with today's local date, for each
+  sequence of AC-509.2 that holds a number, `<ID>` the highest ID of that sequence (for FR and NFR, the one with the
+  highest number, of its own kind), in this order: UJ, FR and NFR, the AC sequences by block number, the T sequences
+  by block number, E, S, P, A, CS.
+- AC-512.3 The change command shall take a seed's highest numbers as AC-509.3 finds them in the PRD folder of each
+  branch of the remote, after fetching every branch (`refs/heads/*`) by a refspec it gives on the git command line,
+  never by the remote's configured fetch refspecs, or of each local branch where there is no remote, the branch
+  `prd-ids` left out, and in the working tree, so that a number used on a branch that is not merged is never
+  claimed again.
+Errors: -
+Edge cases: a second PRD folder of the repository gets its own file on the same branch, seeded in its first claim
+→ AC-512.1; numbers are read the way the allocators read them, so an example ID in prose (the template's
+`### E-001 <title>` hint) is no number of the sequence → AC-512.3; a sequence with no number gets no seed line →
+AC-512.2
+Tests: T-512.1 [integration], T-512.2 [integration], T-512.3 [integration], T-512.4 [integration], T-512.5 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-510
+
+### FR-514 Record a change on a format-2 PRD under a change number
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:832 @cd0c30f0
+Flow: 1. run AC-260.5's and AC-260.8's checks → 2. keep the pending row's change number, or claim one on the ID
+      ledger → 3. write the row, its Version cell its level in parentheses → 4. leave the frontmatter `version:` as it is
+Acceptance (EARS):
+- AC-514.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run on a format-2 PRD
+  and no check of AC-260.5, AC-260.8 or AC-514.5 refuses it, the change command shall write into `prd.md` the §14
+  row `| (<level>) | <CH-nnn> | <YYYY-MM-DD> | <text, stripped>; pending | <IDs> |` after the table's last row, its
+  IDs cell as AC-260.2 and AC-260.9 fill it, the §11 rows as AC-260.3 rewrites them and the frontmatter `updated:`
+  as today's local date; leave the frontmatter `version:` line as it is; stage nothing; print `<CH-nnn>` and that
+  row on two stdout lines and exit 0; with `--json`, the one line
+  `{"interface": 1, "kind": "change.record", "version": "(<level>)", "change": <CH-nnn>, "row": <row>}`.
+- AC-514.2 When the last §14 row's Change cell ends `; pending` and its Change no. cell holds a change number
+  `CH-nnn`, the change command shall replace that row, whatever its Version cell, and keep that change number,
+  claiming none; otherwise it shall claim one change number before it writes any file.
+- AC-514.3 The change command shall claim a change number as `ids claim` claims an ID (AC-509.2, AC-509.4, AC-509.5
+  and FR-510 to FR-512), in a sequence CH of its own: written `CH-` and at least three digits, the working tree's
+  highest number being the highest `CH-nnn` of §14's Change no. cells, and its seed line, when a seed holds one,
+  following CS's (AC-512.2). If the claim refuses (FR-511), the change command shall refuse `record` with the
+  claim's reason and write no file.
+- AC-514.4 Where the PRD is format 2, the change command shall read a §14 row's Version, Change and IDs cells from the
+  columns that the table's header row names `Version`, `Change` and `IDs`, wherever it reads them: the changelog's
+  IDs cells that `ids next` and `ids claim` count (AC-256.1 to AC-256.4, AC-509.3) and the last row that `approve`
+  checks (AC-262.4 to AC-262.6).
+- AC-514.5 If, on a format-2 PRD, the header row of §14's table has no cell `Change no.`, the change command shall
+  refuse `record` with `§14 of a format-2 PRD has no Change no. column` and write no file.
+Errors: -
+Edge cases: the frontmatter version stays main's until `land` writes it (FR-515), so two branches never write one
+version → AC-514.1; a second `record` at another level keeps the row's change number and rewrites its Version cell
+→ AC-514.2; a change number that no row keeps (a change given up before approval) leaves a gap → AC-514.3; `ids
+claim` and `ids next` take no kind `CH` (AC-509.6), so only `record` claims a change number → AC-514.3; on a
+format-1 PRD, `record` is FR-260's → AC-260.1
+Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-514.4 [integration], T-514.5 [integration], T-514.6 [integration], T-514.7 [integration], T-514.8 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
+
+### FR-515 Land a change: merge main and write its version
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1617 @97cedb9d
+Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
+      → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
+      and the managed blocks, and the Deployed rows and live statuses that name an own row's change number → 6. commit
+Acceptance (EARS):
+- AC-515.1 When `prd change land <prd_dir>` is run on a format-2 PRD and no check of AC-515.7 refuses it, the change
+  command shall take as main, where the repository has a remote, `refs/remotes/<remote>/main` after fetching the
+  branch `main` of the remote AC-510.1 picks by the refspec `+refs/heads/main:refs/remotes/<remote>/main` given on
+  the git command line, never by the remote's configured fetch refspecs; and, where the repository has no remote,
+  the local branch `main`.
+- AC-515.2 The change command shall take as the branch's own rows each §14 body row of `HEAD`'s `prd.md` whose
+  Change no. cell names a change number that no §14 row of main's `prd.md` names; when there is none, it shall
+  print the one stdout line `land: nothing to land`, merge nothing, write nothing and exit 0.
+- AC-515.3 When main is not an ancestor of `HEAD`, the change command shall merge main into `HEAD` without
+  committing (`git merge --no-commit --no-ff`), and shall resolve each conflict hunk of `prd.md` whose lines, on
+  both sides, are all frontmatter `version:` or `updated:` lines or §14 body rows, and each conflict hunk of a
+  managed block file of AC-515.4 that lies inside the block `prd_block.py` manages, by writing those parts as
+  AC-515.4 says.
+- AC-515.4 The change command shall write `prd.md`'s §14 body as main's rows, in main's order and as main holds them
+  (each given the Change no. cell `-` second when main's table has no such column), followed by the branch's own rows
+  in `HEAD`'s order; give each own row the Version cell of main's frontmatter `version:` for the first and of the
+  own row before it for each later one, bumped by the row's level (`major` X+1.0.0, `minor` X.Y+1.0, `patch`
+  X.Y.Z+1), the level being the one its Version cell names in parentheses or, for a row whose Version cell names a
+  version, the level by which that version rises from the version of the row before it in `HEAD`'s §14; write the
+  frontmatter `version:` as the last own row's version and `updated:` as today's local date; and write, in each
+  managed block file of AC-104.1 that exists (the repository root's `CLAUDE.md` where git does not ignore it, the
+  PRD folder's `README.md`, and the parent folder's `README.md` when that parent is named `prd`), its managed block
+  as `prd_block.py` renders it for the folder, creating none of them.
+- AC-515.5 The change command shall then stage `prd.md` and those managed block files and commit, as the merge's commit when
+  a merge is in progress, with the message `docs(prd): land <changes> as <version>`, `<changes>` the own rows' change numbers joined by
+  `, ` and `<version>` the last own row's version, an empty line and the trailer `Refs: none (no behaviour change)`; print one stdout line
+  `landed <CH-nnn> as <version>` per own row, in order; and exit 0; with `--json`, the one line
+  `{"interface": 1, "kind": "change.land", "landed": [{"change": <CH-nnn>, "version": <version>}, …], "commit": <the full SHA, or null when it committed nothing>}`.
+- AC-515.6 If the merge conflicts in any other hunk or file, the change command shall leave the merge in progress as
+  git left it, write no file, and refuse with
+  `the merge of <main> conflicts in <the conflicted paths from the repository root, in git's order, joined by ", ">; finish the merge, commit it and run land again`,
+  `<main>` being `<remote>/main` or `main`.
+- AC-515.7 The change command shall refuse, writing nothing and in this order: a PRD whose format is not 2
+  (`land needs a format-2 PRD; <PRD folder name> is format <n>`, `<n>` as AC-509.7 gives it); a merge in progress
+  (`a merge is in progress; finish it and commit it first`); a tracked path that
+  `git status --porcelain --untracked-files=no` lists (`the working tree has uncommitted changes; commit or set them aside first`);
+  a repository whose remotes AC-510.1 picks none of
+  (`no remote to land from: set branch.main.remote or add the remote origin`); a fetch that fails
+  (`cannot reach the remote <remote>: <the last non-empty line of git's stderr, stripped>; retry when it is reachable`);
+  a main that is missing or holds no `prd.md` at the PRD folder's path
+  (`<main> has no <the PRD folder from the repository root>/prd.md`); and a body row of `HEAD`'s §14 that no row of
+  main's §14 equals cell for cell (main's given AC-515.4's `-`) and whose Change no. cell names no change number
+  (`§14 row <n> is not main's and names no change number`, `<n>` its position among the body rows, from 1).
+- AC-515.8 When the writes of AC-515.4 leave `prd.md` and the managed block files as they were and no merge is in progress, the
+  change command shall commit nothing, print AC-515.5's lines and exit 0.
+- AC-515.9 When the change command writes the own rows' versions (AC-515.4), it shall also write, in the PRD
+  folder's `operations.md`, the PRD version cell of each `## Deployed` row that names an own row's change number
+  as that row's version, leaving every other cell and line as it was; stage `operations.md` with `prd.md` for
+  AC-515.5's commit; and count `operations.md` with `prd.md` and the managed block files in AC-515.8's comparison.
+- AC-515.10 When the change command writes the own rows' versions (AC-515.4), it shall also write, in the PRD
+  folder's `nfr.md` and each file `features/*.md` that exists, each line `Status: live (since <CH-nnn>)` whose
+  `<CH-nnn>` is an own row's change number as `Status: live (since <that row's version>)`, and, in `prd.md`'s §11
+  table, the Since cell of each row whose Status cell is `live` and whose Since cell is an own row's change number
+  as that row's version, leaving every other cell and line as it was; stage each of those files it writes with
+  `prd.md` for AC-515.5's commit; and count them with `prd.md`, `operations.md` and the managed block files in
+  AC-515.8's comparison.
+Errors: -
+Edge cases: the refusals of AC-515.7 up to the remote come before the fetch, the rest after it, and AC-515.2's
+`nothing to land` after them all → AC-515.7, AC-515.2; two branches landed from one base append different rows
+after the same line, so whichever merges second conflicts in §14, and `land` run again gives it the next version →
+AC-515.3, AC-515.4; a row landed before main moved takes back its level from the versions → AC-515.4; landing
+writes only what the digest leaves out (AC-257.2), so it never makes an approval stale → AC-515.4; a pending row
+lands as any other → AC-515.2; the commit runs the repository's hooks and never passes `--no-verify` → AC-515.5; the
+trailer is `Refs: none`, since `Refs:` takes no change number (AC-091.6) and the subject names it → AC-515.5; a
+person who finishes a refused merge commits it and runs `land` again, which then finds main an ancestor of `HEAD`
+→ AC-515.6, AC-515.3; a second `land` with main unchanged rewrites nothing → AC-515.8; a deploy made before
+landing wrote the change number in its Deployed row (AC-401.5, AC-420.3), and landing writes the version there →
+AC-515.9; a Deployed row that names another change's number is left as it is → AC-515.9; an `operations.md` that
+conflicts in the merge is AC-515.6's refusal → AC-515.6; each managed block names the PRD's version, so a land that
+writes a version leaves none of them stale for `prd hooks check` (AC-111.1) → AC-515.4; two branches landed from
+one base both rewrite each managed block, so whichever merges second conflicts inside it too, and `land` run again
+resolves it → AC-515.3; a managed block file that does not exist stays absent, as it is before the land →
+AC-515.4; a requirement an adoption confirms on a branch is written `live (since <CH-nnn>)` before its change
+lands (AC-305.10), and landing writes the version there and in its §11 row, as for a Deployed row → AC-515.10; a
+`live (since <CH-nnn>)` that names another change's number, and a `removed (since <CH-nnn>)` or
+`(removed in <CH-nnn>)`, which keep the change number (AC-305.7), are left as they are → AC-515.10
+Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration], T-515.14 [integration], T-515.15 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
+
+### FR-516 Check a range of a format-2 PRD before it merges
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1720 @cd0c30f0
+Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
+      finding of AC-516.2 to AC-516.6
+Acceptance (EARS):
+- AC-516.1 When `prd change check <prd_dir> <base>..<head>` is run and no check of AC-516.7 or AC-516.8 refuses it,
+  the change command shall read the PRD folder at the commits `<base>` and `<head>` name, never the working tree,
+  and print one stdout line per finding, `<file>:<line>: <rule>: <message>`, `<file>` relative to the PRD folder and
+  `<line>` a line of `<head>`'s file, ordered as AC-516.2 to AC-516.6 list the rules and, within a rule, by file and
+  line; then exit 1, or, with no finding, print nothing and exit 0; with `--json`, the one line
+  `{"interface": 1, "kind": "change.check", "findings": [{"file", "line", "rule", "message"}, …]}`.
+- AC-516.2 When `<base>`'s §14 body rows (each given the Change no. cell `-` second when `<base>`'s table has no such
+  column) are not, cell for cell and in order, the first body rows of `<head>`'s §14, the change command shall
+  report `history` at the first `<head>` row that differs, or at the last line of `<head>`'s §14 table when it holds
+  fewer rows, with `§14 row <n> differs from <base>'s; landed rows are never edited or reordered`, `<n>` its
+  position among the body rows from 1 and `<base>` as the range gives it.
+- AC-516.3 The change command shall, for each body row of `<head>`'s §14 after the first as many as `<base>`'s §14 holds (the range's rows)
+  whose Version cell is a version, report `version-order` at the row when that version
+  is not the one before it bumped by exactly one level (AC-515.4's bumps), the one before it being the version of
+  the last range row above it whose Version cell is a version or, when there is none, `<base>`'s frontmatter
+  `version:`, with `§14 row <n>: <version> does not follow <the one before it>; each change rises one level`.
+- AC-516.4 The change command shall, for each range row whose Version cell is `(patch)`, `(minor)` or `(major)`,
+  report `unlanded` at the row with `§14 row <n> (<its change number>) has not landed; run prd change land`.
+- AC-516.5 The change command shall, for each line of a file of the PRD folder at `<head>`, other than the frontmatter and the §14 table of
+  `prd.md`, that names `(since X.Y.Z)`, `(removed in X.Y.Z)` or `PRD X.Y.Z` with an X.Y.Z above `<base>`'s frontmatter
+  `version:` (compared number by number), report `version-ahead` at the line, once per
+  such version, with `names PRD version <X.Y.Z>, above <base>'s <its version>; name the change number until it lands`.
+- AC-516.6 The change command shall, for each definition of the PRD folder at `<head>` that AC-513.1 would report `id-claimed` at, with the ID
+  ledger AC-516.7 reads in place of the ref AC-513.1 names, report `id-unclaimed` at that
+  definition with AC-513.1's message.
+- AC-516.7 The change command shall, before it reports any finding, read the ID ledger, where the repository has a
+  remote, from the remote AC-510.1 picks, fetching its `refs/heads/prd-ids` by a refspec it gives on the git command
+  line, and, where the repository has no remote, from the local branch `prd-ids`; and it shall fail closed,
+  refusing, with no finding printed, a repository whose remotes AC-510.1 picks none of
+  (`no remote to check against: set branch.main.remote or add the remote origin`), a fetch that fails, a remote
+  with no `prd-ids` included
+  (`cannot fetch the ID ledger from <remote>: <the last non-empty line of git's stderr, stripped>; check fails closed`),
+  and an ID ledger with no file `<PRD folder name>.ids`, a repository with no branch `prd-ids` included
+  (`the ID ledger holds no <PRD folder name>.ids; check fails closed`).
+- AC-516.8 The change command shall check, before AC-516.7, that the range is two refs joined by `..`, each naming a
+  commit that holds `prd.md` at the PRD folder's path, and otherwise print the one stderr line
+  `check: <range> does not name two commits that hold <the PRD folder from the repository root>/prd.md` and exit 2;
+  and then that `<head>`'s `prd.md` is format 2, and otherwise refuse with
+  `check needs a format-2 PRD; <PRD folder name> is format <n> at <head>`, `<n>` as AC-509.7 gives it.
+Errors: -
+Edge cases: the generated CI runs it on every pull or merge request of a format-2 PRD (AC-114.4), and its
+`unlanded` finding keeps a change from merging before it lands → AC-516.4; lint never fetches, so its
+`id-claimed` finding is a `warn` (FR-513), and this finding makes it fail where the ledger is fetched → AC-516.6; a fork
+cannot claim on the upstream's ID ledger, so it fails every fork pull request that adds an ID, a known limit →
+AC-516.6; a block's `Status: live (since X.Y.Z)` is written on main after a deploy, so a branch names main's version
+there or one below it, and a block a branch makes live before its change lands names the change number,
+`live (since <CH-nnn>)`, which landing writes as the version (AC-515.10) → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
+AC-516.2
+Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-510; FR-511; FR-513
+
+### FR-517 Move a format-1 PRD to format 2
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1819 @cd0c30f0
+Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2` and
+      the Change no. column → 4. record the move as a patch under the first change number (FR-514)
+Acceptance (EARS):
+- AC-517.1 When `prd change migrate <prd_dir>` is run on a format-1 PRD and no check of AC-517.3 refuses it, the
+  change command shall write the frontmatter line `format: 2` in place of a `format: 1` line or, where there is
+  none, directly after the `version:` line; write §14's header row as `| Version | Change no. | Date | Change | IDs |`
+  and its separator row as `|---|---|---|---|---|`; give every §14 body row the cell `-` second; then record the move
+  as `prd change record <prd_dir> --base HEAD --bump patch --change 'format: 2 (prd-toolkit <release>)'` records on a
+  format-2 PRD (FR-514), `<release>` being the `version` of the toolkit's `.claude-plugin/plugin.json` when it runs
+  from the plugin, or the line of `.prd-toolkit/VERSION` when it runs from a vendored copy; print what `record`
+  prints; and stage and commit nothing.
+- AC-517.2 The change command shall, before it writes, print on stderr, for each branch other than main whose PRD
+  folder differs from main's, in the order of their names,
+  `migrate: <branch> changes <the PRD folder from the repository root>; land it before the first format-2 change`,
+  and go on; the branches being, where the repository has a remote, those of the remote AC-510.1 picks, fetched by
+  the refspec `refs/heads/*` as AC-512.3 fetches them, with main its `main`, and, where it has none, the local
+  branches, with main the branch `main`; `prd-ids`, the ID ledger, is left out either way, and where there is no
+  main branch the change command shall print no such line.
+- AC-517.3 The change command shall refuse, in this order and writing nothing: a PRD that is already format 2
+  (`<PRD folder name> is already format 2`); a PRD of any other format but 1
+  (`migrate moves a format-1 PRD; <PRD folder name> is format <n>`); a path of the PRD folder that
+  `git status --porcelain --untracked-files=all` lists (AC-261.2's refusal); a §14 with no table
+  (`§14 has no changelog table`); a §14 whose header row is not `| Version | Date | Change | IDs |`
+  (`§14's header is not | Version | Date | Change | IDs |`); and a fetch of AC-517.2 that fails
+  (`cannot reach the remote <remote>: <the last non-empty line of git's stderr, stripped>; retry when it is reachable`).
+  Where AC-510.1 picks no remote, it warns of no branch, and the claim refuses (AC-511.1) as AC-517.4 says.
+- AC-517.4 If the record refuses after the edits (a refused claim, AC-514.3), the change command shall put back every
+  file it edited byte for byte and refuse with the record's reason.
+Errors: -
+Edge cases: the claim of the first change number seeds the ID ledger when it holds no file for the folder
+(AC-512.1) → AC-517.1; the move is a patch, approved as any change and merged through `land`, so the first change
+after it takes the new path end to end → AC-517.1; its IDs cell is `-`, since the move names no requirement →
+AC-517.1; a branch the stderr line names still carries an old-style pending version, which it can renumber only while
+main is format 1, so it lands first → AC-517.2; the stderr line never blocks → AC-517.2
+Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-517.4 [integration], T-517.5 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-512; FR-514
+
+### FR-561 Note a renumbered block in the changelog row
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:811 @e548c244
+Flow: 1. run AC-260.5's and AC-260.8's checks → 2. check each `--renumbered <old>=<new>` pair → 3. write the row
+      as FR-260 or FR-514 writes it, its IDs cell ending in one `renumbered <old> -> <new>` per pair
+Acceptance (EARS):
+- AC-561.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is given one or more
+  `--renumbered <old>=<new>` arguments and no check of AC-260.5, AC-260.8, AC-514.5 or AC-561.2 refuses it, the
+  change command shall write the §14 row as AC-260.1 writes it on a format-1 PRD and AC-514.1 on a format-2 PRD,
+  its IDs cell being the IDs AC-260.2 and AC-260.9 give followed by `, renumbered <old> -> <new>` for each
+  distinct pair, ordered by the number of `<new>`, and print that row as those ACs print it.
+- AC-561.2 If a pair's `<old>` names no FR or NFR block of the base's PRD, the change command shall refuse
+  `record` with `renumbered <old>: no block at the base`; else if its `<new>` names no block that a bump item
+  of FR-259 names as a new block, with `renumbered <new>: not a block this change adds`; each writing no file,
+  claiming no change number and exiting 1, the pairs checked in the order given.
+- AC-561.3 If a `--renumbered` value is not `<old>=<new>` with `<old>` and `<new>` two different IDs, each
+  `FR-nnn` or `NFR-nnn`, the change command shall print on stderr
+  `record: --renumbered <value> is not <old>=<new> with two different FR or NFR IDs` and exit 2, writing no
+  file.
+Errors: -
+Edge cases: the old ID stays in use when another block holds it (the collision the renumbering mends), so the
+check reads only that the base defines it → AC-561.2; a pair given twice is written once → AC-561.1; a second
+`record` replaces the pending row (AC-260.4, AC-260.10, AC-514.2) and writes only the pairs that run gives →
+AC-561.1; a UJ has no T-ids, so no test cites it and a renumbered UJ needs no note → AC-561.3; the note names
+blocks, never T-ids: a renumbered block's T-ids keep their suffix (`T-060.3` becomes `T-072.3`) → AC-561.1
+Tests: T-561.1 [integration], T-561.2 [integration], T-561.3 [integration], T-561.4 [integration], T-561.5 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-260; FR-514
+
+### FR-562 Keep a README on the ID ledger
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1051 @0f35e4e3
+Flow: 1. read the ledger README template → 2. make the claim's commit (AC-509.4) with `README.md` beside the `.ids`
+      files holding the template → 3. publish it (FR-510)
+Acceptance (EARS):
+- AC-562.1 When the change command makes a claim's commit (AC-509.4), a seed's commit (AC-512.1) included, it shall
+  give the commit's tree, at its root beside the `.ids` files, the file `README.md` holding the ledger README
+  template byte for byte, whether the tip's tree holds no `README.md` or one with any other content.
+- AC-562.2 The change command shall read the ledger README template from `templates/ledger-readme.md` in the folder
+  that holds the running `prd_change.py`, as a vendored copy holds it (`.prd-toolkit/templates/ledger-readme.md`),
+  or, where that folder holds none, from `templates/ledger-readme.md` in that folder's parent, as the plugin holds
+  it (`prd-toolkit/templates/ledger-readme.md`); and where neither file exists, it shall leave `README.md` as the
+  tip's tree holds it, absent included, and claim as AC-509.4 says.
+- AC-562.3 The change command shall take the numbers a line of the ID ledger names (AC-509.2) from the
+  `<PRD folder name>.ids` files alone, so that no text of the ledger's `README.md` changes an ID a claim gives.
+- AC-562.4 The ledger README template, `prd-toolkit/templates/ledger-readme.md`, shall hold the texts
+  `cannot reach the remote`, `refused the claim`, `PRD_IDS_IDENTITY=repository`,
+  `5 claims in a row lost the race to another claim; retry`, `are unrelated ledgers; join them by hand` and
+  `no remote to claim on`; the commands `prd change ids claim`, `prd error new`, `prd change record`,
+  `prd links changeset` and `prd change land`; and the text `[skip ci]`; and no date, that is no text of four
+  digits, a hyphen, two digits, a hyphen and two digits.
+Errors: -
+Edge cases: a person who finds the branch `prd-ids` on a git host reads what it is, why it is never merged, rebased,
+force-pushed, deleted or edited, and how IDs are claimed, from the README the host shows → AC-562.1; a toolkit release
+that changes the template reaches a repository at its next claim, with no extra commit or command → AC-562.1; a
+README edited by hand is replaced at the next claim, and the template says so → AC-562.1; a README that already
+holds the template keeps its blob, so the claim's commit changes only the `.ids` file → AC-562.1; a local-only ledger
+(AC-510.3) gets the README the same way → AC-562.1; the template names no project, branch or person, since the
+ledger is public and never rewritten, so its blob is the same in every repository → AC-562.4; an ID written in the
+README (an example) is never counted → AC-562.3; lint's unclaimed-ID rule (FR-513) and `check` (FR-516) read the
+`.ids` file of their own PRD folder by name, so the README changes no finding of theirs → AC-562.3
+Tests: T-562.1 [integration], T-562.2 [integration], T-562.3 [integration], T-562.4 [integration], T-562.5 [integration], T-562.6 [integration], T-562.7 [integration], T-562.8 [integration], T-562.9 [unit]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-509; FR-510; FR-512

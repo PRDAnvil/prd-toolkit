@@ -85,10 +85,6 @@ def test_an_unreachable_consumer_is_printed_first(scratch):
     st = scratch
     r = st.run("python DEPLOY run ORD")
     lines = r.stdout_lines
-    # symptom, checked on the last run before any assertion:
-    # the first stdout line starts `run: `, and no stdout line contains `consumer dash`
-    if lines and lines[0].startswith("run: ") and not any("consumer dash" in line for line in lines):
-        raise KnownFailure("E-135: the first stdout line starts `run: ` and no stdout line contains `consumer dash`")
     assert r.exit == 3, r.stdout
     assert lines and lines[0].startswith("consumer dash: unreachable ("), r.stdout
 

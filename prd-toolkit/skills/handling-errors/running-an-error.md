@@ -483,6 +483,7 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --commit <sha> --red-run <test id> --level <level>; echo "prd-error-exit=$?"
    <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --ci-run <url> --version <X.Y.Z>; echo "prd-error-exit=$?"
    <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --trace --commit <sha> --version <X.Y.Z>; echo "prd-error-exit=$?"
+   <scripts>/prd error resolve docs/prd/<slug> <E-nnn> --test-correction --t <T-id> --version <X.Y.Z> --commit <sha>; echo "prd-error-exit=$?"
    ```
 
    The first is a fix (code bug, spec gap, invalid requirement, standard): the regression T-id,
@@ -530,9 +531,19 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    `Resolution: trace, PRD <X.Y.Z>, fixed in <sha>`; a refusal writes nothing, and the entry stays
    `confirmed`: report each `refused:` line, and never resolve again with another commit or version
    to make it hold. Then commit `errors.md` and run `prd error check`, as below.
+   The seventh is a test correction, for an `invalid requirement` entry whose fix commit changes
+   only tests (a test case corrected to match its own unchanged AC, and the test rewritten to it):
+   the T-id, that commit, and the PRD `version:` it was made under. It refuses a commit that
+   changes a path under no test root, then replays before it writes: each test file that cites the
+   T-id must pass on `<sha>`, with no run on `<sha>^`, since a commit that changes only tests runs
+   the same test on both. It writes
+   `Resolution: <T-id> [<level>], PRD <X.Y.Z>, test corrected in <sha>`; a refusal writes
+   nothing, and the entry stays `confirmed`: report each `refused:` line, and never resolve again
+   with another T-id, commit or version to make it hold. Then commit `errors.md` and run
+   `prd error check`, as below.
 
-   **The replay.** After a `resolve` that names a T-id (`--t`), and before `errors.md` is
-   committed, its own call:
+   **The replay.** After a `resolve` that names a T-id (`--t`) and no `--test-correction`, and
+   before `errors.md` is committed, its own call:
 
    ```bash
    <scripts>/prd error replay docs/prd/<slug> <E-nnn>; echo "prd-error-exit=$?"
@@ -556,7 +567,7 @@ and paste the first line wherever `<start>` appears: its first SHA when it holds
    resolve again with another T-id, version or commit to make it hold. Exit 2 is a mistyped
    command: fix it and run it again. One that still exits 2 is a tool error: put the ledger back
    the same way, report its message, and the entry stays `confirmed`. A red run needs no replay
-   here, nor a trace fix: its `resolve` made one.
+   here, nor a trace fix or a test correction: its `resolve` made one.
 
    Then commit `errors.md` alone, each its own call:
 
