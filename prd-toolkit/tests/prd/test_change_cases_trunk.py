@@ -110,10 +110,14 @@ def test_claim_refusal_names_the_remote_setting_of_the_trunk(case):
 
 @given(G0, GF, F2, FT("dev"), FD("dev"), FB, LO,
        git_in_tmp("in <tmp>: git push -q <tmp2>/origin.git main dev",
-                  ["push", "-q", "<tmp2>/origin.git", "main", "dev"]))
+                  ["push", "-q", "<tmp2>/origin.git", "main", "dev"]),
+       git_in_tmp("in <tmp>: git update-ref -d refs/remotes/origin/main",
+                  ["update-ref", "-d", "refs/remotes/origin/main"]))
 def test_land_merges_and_numbers_from_the_trunk_dev(case):
     """@prd T-515.16"""
     c = case
+    # The setup's last step deleted the tracking ref a push to origin's path may have written, so the third
+    # effect below shows that no landing fetched main.
     r1 = run_case(c, LAND)
     exit_is(r1, 0)
     stderr_is(r1, "")
