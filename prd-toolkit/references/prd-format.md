@@ -326,6 +326,9 @@ optional outside `as-built`.
 - On a format-2 PRD a removed AC is marked `(removed in CH-nnn)` and a removed requirement's
   status is `Status: removed (since CH-nnn)`, `CH-nnn` the change number of the PRD change that
   removed it, in place of `X.Y.Z`.
+- On a format-2 PRD a requirement made live before its change lands, such as one an adoption
+  confirms, has the status `Status: live (since CH-nnn)` and the §11 Since cell `CH-nnn`, `CH-nnn`
+  the change number of that change. `prd change land` writes the landed version in their place.
 - `Errors:` is a comma-separated list of catalogue codes, then an optional parenthetical.
   Use `Errors: -` for none.
 - `Tests:` lists `T-nnn.n [level]` items, then `(test-cases/<area>.yaml)`. Blocks in `nfr.md`

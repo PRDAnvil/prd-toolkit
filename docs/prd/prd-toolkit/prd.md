@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 43.1.1
+version: 44.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-21
@@ -648,47 +648,47 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
-| FR-520 | The gates command's own arguments | live | features/gates.md | CH-004 |
-| FR-521 | An approval gate | live | features/gates.md | CH-004 |
-| FR-522 | Approval gates of every worktree | live | features/gates.md | CH-004 |
-| FR-523 | An error-class gate | live | features/gates.md | CH-004 |
-| FR-524 | A deploy-step gate | live | features/gates.md | CH-004 |
-| FR-525 | A run log that cannot be read | live | features/gates.md | CH-004 |
-| FR-526 | An adoption gate | live | features/gates.md | CH-004 |
-| FR-527 | A sign-off gate | live | features/gates.md | CH-004 |
-| FR-528 | The order of the gates | live | features/gates.md | CH-004 |
-| FR-529 | What answer refuses | live | features/gates.md | CH-004 |
-| FR-530 | Approve a change | live | features/gates.md | CH-004 |
-| FR-531 | Send a change back | live | features/gates.md | CH-004 |
-| FR-532 | Confirm or correct an error's class | live | features/gates.md | CH-004 |
-| FR-533 | Reply to a deploy run's human step | live | features/gates.md | CH-004 |
-| FR-534 | Answer an adoption area | live | features/gates.md | CH-004 |
-| FR-535 | Sign off an acceptance case | live | features/gates.md | CH-004 |
-| FR-536 | A commit that fails | live | features/gates.md | CH-004 |
-| FR-537 | What answer prints | live | features/gates.md | CH-004 |
-| FR-538 | The answer log | live | features/gates.md | CH-004 |
+| FR-520 | The gates command's own arguments | live | features/gates.md | 43.1.0 |
+| FR-521 | An approval gate | live | features/gates.md | 43.1.0 |
+| FR-522 | Approval gates of every worktree | live | features/gates.md | 43.1.0 |
+| FR-523 | An error-class gate | live | features/gates.md | 43.1.0 |
+| FR-524 | A deploy-step gate | live | features/gates.md | 43.1.0 |
+| FR-525 | A run log that cannot be read | live | features/gates.md | 43.1.0 |
+| FR-526 | An adoption gate | live | features/gates.md | 43.1.0 |
+| FR-527 | A sign-off gate | live | features/gates.md | 43.1.0 |
+| FR-528 | The order of the gates | live | features/gates.md | 43.1.0 |
+| FR-529 | What answer refuses | live | features/gates.md | 43.1.0 |
+| FR-530 | Approve a change | live | features/gates.md | 43.1.0 |
+| FR-531 | Send a change back | live | features/gates.md | 43.1.0 |
+| FR-532 | Confirm or correct an error's class | live | features/gates.md | 43.1.0 |
+| FR-533 | Reply to a deploy run's human step | live | features/gates.md | 43.1.0 |
+| FR-534 | Answer an adoption area | live | features/gates.md | 43.1.0 |
+| FR-535 | Sign off an acceptance case | live | features/gates.md | 43.1.0 |
+| FR-536 | A commit that fails | live | features/gates.md | 43.1.0 |
+| FR-537 | What answer prints | live | features/gates.md | 43.1.0 |
+| FR-538 | The answer log | live | features/gates.md | 43.1.0 |
 | FR-539 | Wait for one gate's answer | verified | features/gates.md |  |
-| FR-540 | A session waiting on a gate | live | features/gates.md | CH-004 |
-| FR-541 | Start the decision inbox | live | features/gates.md | CH-004 |
-| FR-542 | Stop the decision inbox | live | features/gates.md | CH-004 |
-| FR-543 | One live inbox per PRD | live | features/gates.md | CH-004 |
+| FR-540 | A session waiting on a gate | live | features/gates.md | 43.1.0 |
+| FR-541 | Start the decision inbox | live | features/gates.md | 43.1.0 |
+| FR-542 | Stop the decision inbox | live | features/gates.md | 43.1.0 |
+| FR-543 | One live inbox per PRD | live | features/gates.md | 43.1.0 |
 | FR-544 | serve --gate and the standby | approved | features/gates.md |  |
-| FR-545 | When the inbox cannot start | live | features/gates.md | CH-004 |
-| FR-546 | The inbox's listing | live | features/gates.md | CH-004 |
-| FR-547 | What a card holds by kind | live | features/gates.md | CH-004 |
-| FR-548 | Answer a gate in the inbox | live | features/gates.md | CH-004 |
-| FR-549 | The inbox's request checks | live | features/gates.md | CH-004 |
-| FR-550 | The inbox's adoption routes | live | features/gates.md | CH-004 |
-| FR-551 | The token and the request rules | live | features/gates.md | CH-004 |
-| FR-552 | The served page | live | features/gates.md | CH-004 |
-| FR-553 | The items of an area | live | features/gates.md | CH-004 |
-| FR-554 | Print what is still open | live | features/gates.md | CH-004 |
-| FR-555 | Start the answers file | live | features/gates.md | CH-004 |
-| FR-556 | Answer one item outside the form | live | features/gates.md | CH-004 |
-| FR-557 | Mark an area done | live | features/gates.md | CH-004 |
-| FR-558 | What counts as open | live | features/gates.md | CH-004 |
-| FR-559 | The confirm form | live | features/gates.md | CH-004 |
-| FR-560 | The confirm command's errors | live | features/gates.md | CH-004 |
+| FR-545 | When the inbox cannot start | live | features/gates.md | 43.1.0 |
+| FR-546 | The inbox's listing | live | features/gates.md | 43.1.0 |
+| FR-547 | What a card holds by kind | live | features/gates.md | 43.1.0 |
+| FR-548 | Answer a gate in the inbox | live | features/gates.md | 43.1.0 |
+| FR-549 | The inbox's request checks | live | features/gates.md | 43.1.0 |
+| FR-550 | The inbox's adoption routes | live | features/gates.md | 43.1.0 |
+| FR-551 | The token and the request rules | live | features/gates.md | 43.1.0 |
+| FR-552 | The served page | live | features/gates.md | 43.1.0 |
+| FR-553 | The items of an area | live | features/gates.md | 43.1.0 |
+| FR-554 | Print what is still open | live | features/gates.md | 43.1.0 |
+| FR-555 | Start the answers file | live | features/gates.md | 43.1.0 |
+| FR-556 | Answer one item outside the form | live | features/gates.md | 43.1.0 |
+| FR-557 | Mark an area done | live | features/gates.md | 43.1.0 |
+| FR-558 | What counts as open | live | features/gates.md | 43.1.0 |
+| FR-559 | The confirm form | live | features/gates.md | 43.1.0 |
+| FR-560 | The confirm command's errors | live | features/gates.md | 43.1.0 |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
 
@@ -831,4 +831,5 @@ None.
 | 43.0.1 | CH-008 | 2026-12-20 | test case corrected for E-211: T-335.1 runs 4 to 6 expect the reason AC-333.5 gives, missed by CH-007; dry run T-335.1, 0 open questions | FR-335, T-335.1 |
 | 43.1.0 | CH-004 | 2026-12-19 | gates area adopted: the pending human decisions, their answers, the decision inbox and the confirm form (FR-520 to FR-560); contracts/cli.yaml gains the rest of prd_gates and prd_confirm, testing.md the gates waits, adoption.md the templates in the Boundary; E-207 and E-208 recorded; suite T-520.1 to T-560.2 pass (95), T-539.4 known-failing E-207; dry run T-520.3, T-533.1, T-546.2, T-551.3, T-557.3, T-560.1, 0 open questions | FR-062, FR-066, FR-067, FR-071, FR-254, FR-520, FR-521, FR-522, FR-523, FR-524, FR-525, FR-526, FR-527, FR-528, FR-529, FR-530, FR-531, FR-532, FR-533, FR-534, FR-535, FR-536, FR-537, FR-538, FR-539, FR-540, FR-541, FR-542, FR-543, FR-544, FR-545, FR-546, FR-547, FR-548, FR-549, FR-550, FR-551, FR-552, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, AC-520.1, AC-520.2, AC-520.3, AC-520.4, AC-521.1, AC-521.2, AC-521.3, AC-522.1, AC-523.1, AC-524.1, AC-524.2, AC-525.1, AC-525.2, AC-526.1, AC-526.2, AC-526.3, AC-527.1, AC-527.2, AC-528.1, AC-529.1, AC-529.2, AC-529.3, AC-529.4, AC-529.5, AC-530.1, AC-530.2, AC-531.1, AC-532.1, AC-533.1, AC-534.1, AC-534.2, AC-534.3, AC-535.1, AC-535.2, AC-536.1, AC-537.1, AC-537.2, AC-538.1, AC-539.1, AC-539.2, AC-539.3, AC-539.4, AC-540.1, AC-540.2, AC-541.1, AC-541.2, AC-541.3, AC-542.1, AC-543.1, AC-543.2, AC-544.1, AC-544.2, AC-544.3, AC-544.4, AC-544.5, AC-545.1, AC-545.2, AC-545.3, AC-546.1, AC-546.2, AC-547.1, AC-547.2, AC-548.1, AC-548.2, AC-548.3, AC-549.1, AC-550.1, AC-550.2, AC-550.3, AC-551.1, AC-551.2, AC-551.3, AC-551.4, AC-552.1, AC-553.1, AC-553.2, AC-554.1, AC-555.1, AC-555.2, AC-555.3, AC-556.1, AC-556.2, AC-557.1, AC-557.2, AC-557.3, AC-558.1, AC-559.1, AC-559.2, AC-559.3, AC-560.1, T-520.1, T-520.2, T-520.3, T-520.4, T-521.1, T-521.2, T-521.3, T-522.1, T-523.1, T-524.1, T-524.2, T-525.1, T-525.2, T-526.1, T-526.2, T-526.3, T-527.1, T-527.2, T-528.1, T-529.1, T-529.2, T-529.3, T-529.4, T-529.5, T-530.1, T-530.2, T-531.1, T-532.1, T-532.2, T-533.1, T-534.1, T-534.2, T-534.3, T-535.1, T-535.2, T-536.1, T-537.1, T-537.2, T-538.1, T-539.1, T-539.2, T-539.3, T-539.4, T-540.1, T-540.2, T-541.1, T-541.2, T-541.3, T-542.1, T-542.2, T-543.1, T-543.2, T-544.1, T-544.2, T-544.3, T-544.4, T-544.5, T-545.1, T-545.2, T-545.3, T-546.1, T-546.2, T-547.1, T-547.2, T-548.1, T-548.2, T-548.3, T-549.1, T-550.1, T-550.2, T-550.3, T-551.1, T-551.2, T-551.3, T-551.4, T-552.1, T-552.2, T-553.1, T-553.2, T-553.3, T-554.1, T-555.1, T-555.2, T-555.3, T-556.1, T-556.2, T-557.1, T-557.2, T-557.3, T-558.1, T-558.2, T-559.1, T-559.2, T-559.3, T-560.1, T-560.2 |
 | 43.1.1 | CH-009 | 2026-12-21 | regression test for E-210; dry run T-315.1, T-315.2, T-341.4, T-342.2, 0 open questions | FR-315, FR-341, FR-342, T-315.1, T-315.2, T-341.4, T-342.2 |
-| (major) | CH-011 | 2026-12-21 | prd error check no longer judges a merge commit against a parent for an entry the merge takes from another parent when that parent left the entry as their merge base holds it, so a branch that confirms, reopens and confirms an entry again is clean across its merge (E-212, GitHub issue 197); dry run T-349.5, T-349.10, T-349.11, T-349.12, T-349.13, 0 open questions, 0 dismissed by quote (an earlier dry run over the same T-ids: 4 gaps fixed) | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-349.5, T-349.5, T-349.10, T-349.11, T-349.12, T-349.13 |
+| 43.2.0 | CH-010 | 2026-12-21 | land writes the landed version in each live (since CH-nnn) Status line and section 11 Since cell of its own changes, and prd-format.md names that form; the gates blocks CH-004 left unversioned now read 43.1.0 (E-209); dry run T-515.15, T-305.10, 0 open questions, 0 dismissed by quote | FR-305, FR-515, FR-516, FR-520, FR-521, FR-522, FR-523, FR-524, FR-525, FR-526, FR-527, FR-528, FR-529, FR-530, FR-531, FR-532, FR-533, FR-534, FR-535, FR-536, FR-537, FR-538, FR-540, FR-541, FR-542, FR-543, FR-545, FR-546, FR-547, FR-548, FR-549, FR-550, FR-551, FR-552, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, AC-305.10, AC-515.10, T-305.10, T-515.15 |
+| 44.0.0 | CH-011 | 2026-12-21 | prd error check no longer judges a merge commit against a parent for an entry the merge takes from another parent when that parent left the entry as their merge base holds it, so a branch that confirms, reopens and confirms an entry again is clean across its merge (E-212, GitHub issue 197); dry run T-349.5, T-349.10, T-349.11, T-349.12, T-349.13, 0 open questions, 0 dismissed by quote (an earlier dry run over the same T-ids: 4 gaps fixed) | FR-063, FR-064, FR-065, FR-075, FR-076, FR-077, FR-078, FR-079, FR-080, FR-081, FR-251, FR-252, FR-253, FR-322, FR-343, FR-344, FR-345, FR-346, FR-347, FR-348, FR-349, FR-350, FR-351, FR-352, FR-508, FR-509, FR-511, FR-518, AC-349.5, T-349.5, T-349.10, T-349.11, T-349.12, T-349.13 |

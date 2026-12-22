@@ -1,4 +1,4 @@
-"""prd-grammar: prd-format.md names the format-2 change-number forms (test-cases/prd-grammar.yaml, AC-305.6 to AC-305.9)."""
+"""prd-grammar: prd-format.md names the format-2 change-number forms (test-cases/prd-grammar.yaml, AC-305.6 to AC-305.10)."""
 
 from __future__ import annotations
 
@@ -39,4 +39,16 @@ def test_prd_format_names_change_number_deployed_row_version():
         "`CH-nnn`",
         "`prd change land`",
         "a production run waits until the change lands",
+    ])
+
+
+def test_prd_format_names_live_since_change_number():
+    """@prd T-305.10"""
+    text = REF("prd-format.md")
+    holds_flat(text, [
+        "format-2",
+        "`Status: live (since CH-nnn)`",
+        "Since cell",
+        "`prd change land`",
+        "landed version",
     ])
