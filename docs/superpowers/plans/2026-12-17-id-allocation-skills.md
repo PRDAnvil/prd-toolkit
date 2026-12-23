@@ -16,6 +16,13 @@ and the same cases run GREEN. The new phrases are pinned in one unit test file.
 **Spec:** `docs/superpowers/specs/2026-12-12-id-allocation-design.md` §9 (the skills), §5.3 to §5.5, §7; the PRD
 blocks FR-509 to FR-519, AC-263.7, AC-400.3, AC-401.5, AC-411.3, AC-450.7, AC-453.5, AC-358.6, AC-359.5.
 
+**Update, 2026-12-22 (CH-014, issue #198):** a format-2 PRD now names its trunk, the branch its changes merge
+into, as `trunk:` in `prd.md`'s frontmatter, `main` with none (FR-510, FR-515, FR-516, FR-517). Where this plan
+says main for that branch, or `branch.main.remote`, read the PRD's trunk and `branch.<trunk>.remote`. The skills
+say so since that change: changing-prds' **A format-2 PRD**, its Red Flags and Common Rationalizations,
+`reviewing-a-change.md`'s base, and building-from-prds' close. The eval fixtures below keep `main`: their PRDs
+name no trunk.
+
 ## Global Constraints
 
 - Name no private organisation or person in any file, commit or eval (the repository is public).

@@ -966,16 +966,18 @@ def _git_text(cwd: Path, *args: str) -> str:
     return run.stdout if run.returncode == 0 else ""
 
 
-def _diff_base(root: Path, verdict: dict | None = None) -> str | None:
+def _diff_base(root: Path, verdict: dict | None = None, trunk: str = "main") -> str | None:
     """The base the approval card diffs against, as review mode reads it: the verdict's `base` when it is a commit of
-    this repository (any commit-ish), else the branch's upstream, else `main` when it is a commit, else None (HEAD)."""
+    this repository (any commit-ish), else the branch's upstream, else the PRD's trunk when a commit has that name,
+    else None (HEAD) (AC-547.1)."""
     base = (verdict or {}).get("base")
     if isinstance(base, str) and base and _git_text(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").strip():
         return base
     upstream = _git_text(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}").strip()
     if upstream:
         return upstream
-    return "main" if _git_text(root, "rev-parse", "--verify", "--quiet", "main^{commit}").strip() else None
+    named = isinstance(trunk, str) and trunk and _git_text(root, "rev-parse", "--verify", "--quiet", f"{trunk}^{{commit}}").strip()
+    return trunk if named else None
 
 
 def _version_at(root: Path, rev: str, rel: str) -> str | None:
@@ -988,7 +990,9 @@ def _version_at(root: Path, rev: str, rel: str) -> str | None:
 def _approval_card(prd: Prd, root: Path, rel: str) -> dict:
     verdict = json.loads((Path(prd.root) / REVIEW_FILE).read_text(encoding="utf-8"))
     out = {k: verdict.get(k) for k in ("restate", "touches", "bump", "impact", "dry_run")}
-    base = _diff_base(root, verdict)
+    # AC-547.1: the trunk the working tree's prd.md names, or `main` where it has no `trunk` key, whatever the format
+    trunk = prd.frontmatter["trunk"] if "trunk" in prd.frontmatter else "main"
+    base = _diff_base(root, verdict, trunk)
     diff = _git_text(root, "diff", "--no-color", "--no-ext-diff", base or "HEAD", "--", rel)
     raw = diff.encode("utf-8")
     out["diff_truncated"] = len(raw) > DIFF_MAX

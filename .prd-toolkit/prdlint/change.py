@@ -1051,6 +1051,7 @@ LEDGER_REF = "refs/heads/" + LEDGER_BRANCH
 LEDGER_README = "README.md"  # beside the .ids files, the ledger README template's text (AC-562.1)
 LEDGER_README_TEMPLATE = "templates/ledger-readme.md"
 CLAIM_TRIES = 5
+DEFAULT_TRUNK = "main"  # the trunk of a PRD whose frontmatter has no `trunk` key
 _CLAIM_KIND = re.compile(r"^(?:(UJ|FR|NFR)|(AC|T)-(\d+)|(S|P|A|CS|E))$")
 _LEDGER_ID = re.compile(r"(UJ|FR|NFR|E|S|P|A|CS|CH)-(\d+)|(AC|T)-(\d+)\.(\d+)")
 _WIDTH = {"UJ": 2, "FR": 3, "NFR": 3, "E": 3, "CS": 3, "CH": 3, "S": 2, "P": 2, "A": 2}
@@ -1215,17 +1216,24 @@ def _unreachable(remote: str, stderr: str) -> ChangeError:
     return ChangeError(f"cannot reach the remote {remote}: {last}; retry when it is reachable")
 
 
-def _claim_remote(repo: Path) -> str | None:
-    """The remote a claim goes to (AC-510.1), or None when the repository has no remote (AC-510.3)."""
+def trunk_of(frontmatter: dict) -> str:
+    """A PRD's trunk, the branch its changes merge into: the `trunk` value of its prd.md frontmatter, or `main` where
+    the frontmatter has no `trunk` key (AC-510.1)."""
+    return frontmatter["trunk"] if "trunk" in frontmatter else DEFAULT_TRUNK
+
+
+def _claim_remote(repo: Path, trunk: str = DEFAULT_TRUNK) -> str | None:
+    """The remote a claim goes to, the one `branch.<trunk>.remote` names, else `origin` (AC-510.1), or None when the
+    repository has no remote (AC-510.3)."""
     remotes = _git(repo, "remote").stdout.split()
     if not remotes:
         return None
-    named = _git(repo, "config", "branch.main.remote").stdout.strip()
+    named = _git(repo, "config", f"branch.{trunk}.remote").stdout.strip()
     if named:
         return named
     if "origin" in remotes:
         return "origin"
-    raise ChangeError("no remote to claim on: set branch.main.remote or add the remote origin")
+    raise ChangeError(f"no remote to claim on: set branch.{trunk}.remote or add the remote origin")
 
 
 def _rev(repo: Path, ref: str) -> str | None:
@@ -1370,7 +1378,7 @@ def _claim(repo_root: Path, prd: model.Prd, keys: list[tuple], today: str) -> li
     name = f"{prd_root.name}.ids"
     tree = tree_numbers(prd)
     env, neutral = _identity(repo)
-    remote = _claim_remote(repo)
+    remote = _claim_remote(repo, trunk_of(prd.frontmatter))
     readme = _ledger_readme(repo)
     for _ in range(CLAIM_TRIES):
         if remote is not None:
@@ -1432,12 +1440,20 @@ def _rise(before: tuple[int, int, int], after: tuple[int, int, int]) -> str:
     return "patch"
 
 
-def _pick_remote(repo: Path, refusal: str) -> str | None:
-    """The remote AC-510.1 picks, None where the repository has none, and `refusal` where it picks none of them."""
+def _pick_remote(repo: Path, trunk: str, need: str) -> str | None:
+    """The remote AC-510.1 picks for `trunk`, None where the repository has none, and the refusal
+    `no remote to <need>: …` where it picks none of them."""
     try:
-        return _claim_remote(repo)
+        return _claim_remote(repo, trunk)
     except ChangeError:
-        raise ChangeError(refusal) from None
+        raise ChangeError(f"no remote to {need}: set branch.{trunk}.remote or add the remote origin") from None
+
+
+def _no_trunk(trunk: str, remote: str | None) -> ChangeError:
+    """The refusal of a trunk that `--trunk` or the frontmatter names and that is missing (AC-515.7, AC-517.7)."""
+    if remote is None:
+        return ChangeError(f"the trunk {trunk} is not a local branch; create it or name another trunk")
+    return ChangeError(f"the trunk {trunk} is not a branch of {remote}; push it or name another trunk")
 
 
 def _last_line(stderr: str) -> str:
@@ -1598,24 +1614,26 @@ class Landed:
     commit: str | None
 
 
-def _fetch_main(repo: Path, remote: str | None) -> tuple[str | None, str]:
-    """(main's commit, or None when there is no main; the name the refusals give it) (AC-515.1)."""
+def _fetch_trunk(repo: Path, remote: str | None, trunk: str) -> tuple[str | None, str]:
+    """(the trunk's commit, or None when there is no such branch; the name the refusals give it, `<remote>/<trunk>`
+    or, with no remote, `<trunk>`) (AC-515.1)."""
+    branch = f"refs/heads/{trunk}"
     if remote is None:
-        return _rev(repo, "refs/heads/main"), "main"
-    listed = _git(repo, "ls-remote", remote, "refs/heads/main")
+        return _rev(repo, branch), trunk
+    listed = _git(repo, "ls-remote", remote, branch)
     if listed.returncode != 0:
         raise _unreachable(remote, listed.stderr)
-    if not any(ln.split("\t")[-1] == "refs/heads/main" for ln in listed.stdout.splitlines()):
-        return None, f"{remote}/main"
+    if not any(ln.split("\t")[-1] == branch for ln in listed.stdout.splitlines()):
+        return None, f"{remote}/{trunk}"
     # the refspec is given here and --refmap= drops the configured ones (AC-515.1)
-    f = _git(repo, "fetch", "--no-tags", "--quiet", "--refmap=", remote, f"+refs/heads/main:refs/remotes/{remote}/main")
+    f = _git(repo, "fetch", "--no-tags", "--quiet", "--refmap=", remote, f"+{branch}:refs/remotes/{remote}/{trunk}")
     if f.returncode != 0:
         raise _unreachable(remote, f.stderr)
-    return _rev(repo, f"refs/remotes/{remote}/main"), f"{remote}/main"
+    return _rev(repo, f"refs/remotes/{remote}/{trunk}"), f"{remote}/{trunk}"
 
 
 def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
-    """Merge main into HEAD and give each of the branch's own §14 rows its version (FR-515); None when there is
+    """Merge the trunk into HEAD and give each of the branch's own §14 rows its version (FR-515); None when there is
     nothing to land."""
     repo, prd_root = Path(repo_root).resolve(), Path(prd_root).resolve()
     prd = model.load(prd_root)
@@ -1628,32 +1646,35 @@ def land(repo_root: Path, prd_root: Path, today: str) -> Landed | None:
     status = _git(repo, "status", "--porcelain", "--untracked-files=no")
     if status.returncode != 0 or status.stdout.strip():
         raise ChangeError("the working tree has uncommitted changes; commit or set them aside first")
-    remote = _pick_remote(repo, "no remote to land from: set branch.main.remote or add the remote origin")
-    main_sha, main_name = _fetch_main(repo, remote)
-    main_text = _show(repo, main_sha, md_rel) if main_sha else None
-    if main_text is None:
-        raise ChangeError(f"{main_name} has no {rel}/prd.md")
+    trunk = trunk_of(prd.frontmatter)  # the working tree's prd.md names it (AC-515.1)
+    remote = _pick_remote(repo, trunk, "land from")
+    trunk_sha, trunk_ref = _fetch_trunk(repo, remote, trunk)
+    if trunk_sha is None and "trunk" in prd.frontmatter:  # AC-515.7: a trunk the frontmatter names and that is missing
+        raise _no_trunk(trunk, remote)
+    trunk_text = _show(repo, trunk_sha, md_rel) if trunk_sha else None
+    if trunk_text is None:
+        raise ChangeError(f"{trunk_ref} has no {rel}/prd.md")
     head_text = _show(repo, "HEAD", md_rel)
     if head_text is None:
         raise RuntimeError(f"HEAD has no {md_rel}")
-    head, main = _Log.of(head_text), _Log.of(main_text)
-    main_rows = [main.cells(r) for r in main.rows]
-    main_numbers = {n for r in main.rows if (n := main.number(r))}
+    head, theirs = _Log.of(head_text), _Log.of(trunk_text)
+    trunk_rows = [theirs.cells(r) for r in theirs.rows]
+    trunk_numbers = {n for r in theirs.rows if (n := theirs.number(r))}
     for n, r in enumerate(head.rows, 1):
-        if list(r.cells) not in main_rows and head.number(r) is None:
-            raise ChangeError(f"§14 row {n} is not main's and names no change number")
-    own = [(n, r) for n, r in enumerate(head.rows, 1) if head.number(r) not in main_numbers | {None}]
+        if list(r.cells) not in trunk_rows and head.number(r) is None:
+            raise ChangeError(f"§14 row {n} is not {trunk}'s and names no change number")
+    own = [(n, r) for n, r in enumerate(head.rows, 1) if head.number(r) not in trunk_numbers | {None}]
     if not own:
         return None
-    if _git(repo, "merge-base", "--is-ancestor", main_sha, "HEAD").returncode != 0:
-        _merge_main(repo, main_sha, main_name, prd_root)
-    # AC-515.4: the versions, from main's frontmatter version, each own row raised by its level
-    prev = _version(main.fm.get("version"))
+    if _git(repo, "merge-base", "--is-ancestor", trunk_sha, "HEAD").returncode != 0:
+        _merge_trunk(repo, trunk_sha, trunk_ref, prd_root)
+    # AC-515.4: the versions, from the trunk's frontmatter version, each own row raised by its level
+    prev = _version(theirs.fm.get("version"))
     if prev is None:
-        raise RuntimeError(f"{main_name}'s {md_rel} has no frontmatter version")
+        raise RuntimeError(f"{trunk_ref}'s {md_rel} has no frontmatter version")
     vcol = head.cols["Version"]
     landed: list[tuple[str, str]] = []
-    new_rows = [ln if main.has_change_no() else _insert_second_cell(ln) for ln in (main_text.split("\n")[r.line - 1] for r in main.rows)]
+    new_rows = [ln if theirs.has_change_no() else _insert_second_cell(ln) for ln in (trunk_text.split("\n")[r.line - 1] for r in theirs.rows)]
     head_lines = head_text.split("\n")
     for n, r in own:
         cell = cell_at(r.cells, vcol).strip()
@@ -1803,11 +1824,11 @@ def _block_files(repo: Path, prd_root: Path) -> list[tuple[Path, str, object]]:
     return out
 
 
-def _merge_main(repo: Path, main_sha: str, main_name: str, prd_root: Path) -> None:
-    """Merge main into HEAD without committing; resolve the conflicts landing expects, refuse any other (AC-515.3,
-    AC-515.6)."""
+def _merge_trunk(repo: Path, trunk_sha: str, trunk_ref: str, prd_root: Path) -> None:
+    """Merge the trunk into HEAD without committing; resolve the conflicts landing expects, refuse any other
+    (AC-515.3, AC-515.6)."""
     md_rel = (prd_root / "prd.md").relative_to(repo).as_posix()
-    merged = _git(repo, "merge", "--no-commit", "--no-ff", main_sha)
+    merged = _git(repo, "merge", "--no-commit", "--no-ff", trunk_sha)
     if _rev(repo, "MERGE_HEAD") is None:
         raise RuntimeError(f"git merge failed: {_last_line(merged.stderr or merged.stdout)}")
     listed = _plumb(repo, "diff", "--name-only", "-z", "--diff-filter=U").split("\0")
@@ -1819,7 +1840,7 @@ def _merge_main(repo: Path, main_sha: str, main_name: str, prd_root: Path) -> No
         segs = _segments(path.read_bytes().decode("utf-8", errors="replace")) if (p == md_rel or p in block_rels) and path.is_file() else None
         ok = segs is not None and (_prd_hunks_ok(segs) if p == md_rel else _block_hunks_ok(segs))
         if not ok:
-            raise ChangeError(f"the merge of {main_name} conflicts in {', '.join(conflicted)}; finish the merge, commit it and run land again")
+            raise ChangeError(f"the merge of {trunk_ref} conflicts in {', '.join(conflicted)}; finish the merge, commit it and run land again")
         parts[p] = segs
     for p, segs in parts.items():
         (repo / p).write_bytes(_resolved(segs).encode("utf-8"))
@@ -1837,10 +1858,10 @@ _AHEAD = re.compile(r"\(since (\d+\.\d+\.\d+)\)|\(removed in (\d+\.\d+\.\d+)\)|(
 CHECK_RULES = ("history", "version-order", "unlanded", "version-ahead", "id-unclaimed")
 
 
-def _check_ledger(repo: Path, folder: str) -> str:
-    """The ID ledger's `<folder>.ids`, fetched from the remote AC-510.1 picks, else the local `prd-ids`; fails closed
-    (AC-516.7)."""
-    remote = _pick_remote(repo, "no remote to check against: set branch.main.remote or add the remote origin")
+def _check_ledger(repo: Path, folder: str, trunk: str) -> str:
+    """The ID ledger's `<folder>.ids`, fetched from the remote AC-510.1 picks for `trunk`, else the local `prd-ids`;
+    fails closed (AC-516.7)."""
+    remote = _pick_remote(repo, trunk, "check against")
     name = f"{folder}.ids"
     if remote is not None:
         f = _git(repo, "fetch", "--no-tags", "--quiet", "--refmap=", remote, LEDGER_REF)
@@ -1882,10 +1903,11 @@ def check(repo_root: Path, prd_root: Path, span: str) -> list[CheckFinding]:
         raise UsageError(f"check: {span} does not name two commits that hold {rel}/prd.md")
     (base_ref, head_ref), (base_sha, head_sha) = parts, shas
     base_text, head_text = _show(repo, base_sha, md_rel), _show(repo, head_sha, md_rel)
-    fmt = frontmatter(head_text)[0].get("format") or "1"
+    head_fm = frontmatter(head_text)[0]
+    fmt = head_fm.get("format") or "1"
     if fmt != "2":
         raise ChangeError(f"check needs a format-2 PRD; {prd_root.name} is format {fmt} at {head_ref}")
-    ledger = _check_ledger(repo, prd_root.name)
+    ledger = _check_ledger(repo, prd_root.name, trunk_of(head_fm))  # the trunk <head>'s prd.md names (AC-516.7)
     base, head = _Log.of(base_text), _Log.of(head_text)
     found: dict[str, list[CheckFinding]] = {r: [] for r in CHECK_RULES}
     # AC-516.2: landed rows are never edited or reordered
@@ -1938,11 +1960,12 @@ def _release() -> str:
     return str(json.loads((scripts.parent / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"])
 
 
-def _changing_branches(repo: Path, rel: str) -> list[str]:
-    """The branches other than main whose PRD folder differs from main's, by name (AC-517.2); none where AC-510.1
-    picks no remote, or there is no main."""
+def _changing_branches(repo: Path, rel: str, trunk: str, named: bool) -> list[str]:
+    """The branches other than the trunk whose PRD folder differs from the trunk's, by name (AC-517.2); none where
+    AC-510.1 picks no remote, or where nothing names the trunk (`named`) and there is no main. A trunk that is named
+    and missing is refused (AC-517.7)."""
     try:
-        remote = _claim_remote(repo)
+        remote = _claim_remote(repo, trunk)
     except ChangeError:
         return []
     if remote is not None:
@@ -1955,24 +1978,29 @@ def _changing_branches(repo: Path, rel: str) -> list[str]:
         prefix = "refs/heads/"
         skip = {LEDGER_REF}
     refs = [r for r in _plumb(repo, "for-each-ref", "--format=%(refname)", prefix).splitlines() if r and r not in skip]
-    main = prefix + "main"
-    if main not in refs:
+    base = prefix + trunk
+    if base not in refs:
+        if named:
+            raise _no_trunk(trunk, remote)
         return []
 
     def tree(ref: str) -> str:
         r = _git(repo, "rev-parse", "-q", "--verify", f"{ref}:{rel}")
         return r.stdout.strip() if r.returncode == 0 else ""
 
-    want = tree(main)
-    return sorted(r[len(prefix):] for r in refs if r != main and tree(r) != want)
+    want = tree(base)
+    return sorted(r[len(prefix):] for r in refs if r != base and tree(r) != want)
 
 
-def migrate(repo_root: Path, prd_root: Path, today: str, release: str | None = None) -> Recorded:
-    """Move a format-1 PRD to format 2: `format: 2`, the §14 Change no. column, and the move recorded as a patch under
-    the first change number (FR-517); nothing is staged or committed."""
+def migrate(repo_root: Path, prd_root: Path, today: str, release: str | None = None, trunk: str | None = None) -> Recorded:
+    """Move a format-1 PRD to format 2: `format: 2`, the §14 Change no. column, given `trunk` (`--trunk`) the
+    frontmatter line `trunk: <branch>`, and the move recorded as a patch under the first change number (FR-517);
+    nothing is staged or committed."""
     import sys
 
     repo, prd_root = Path(repo_root).resolve(), Path(prd_root).resolve()
+    if trunk is not None and (trunk == LEDGER_BRANCH or _git(repo, "check-ref-format", "--branch", trunk).returncode != 0):
+        raise UsageError(f"migrate: --trunk {trunk} is not a branch a PRD can name as its trunk")  # AC-517.6
     prd = model.load(prd_root)
     name, n = prd_root.name, prd_format(prd)
     if n == "2":
@@ -1993,7 +2021,9 @@ def migrate(repo_root: Path, prd_root: Path, today: str, release: str | None = N
         raise ChangeError("§14 has no changelog table")
     if [h.strip() for h in log.header] != ["Version", "Date", "Change", "IDs"]:
         raise ChangeError("§14's header is not | Version | Date | Change | IDs |")
-    for branch in _changing_branches(repo, rel):  # AC-517.2: warned of before any write, never blocking
+    # AC-517.2: the trunk is the branch --trunk names, else the PRD's; warned of before any write, never blocking
+    the_trunk = trunk if trunk is not None else trunk_of(prd.frontmatter)
+    for branch in _changing_branches(repo, rel, the_trunk, trunk is not None or "trunk" in prd.frontmatter):
         print(f"migrate: {branch} changes {rel}; land it before the first format-2 change", file=sys.stderr)
     lines = text.split("\n")
     for r in log.rows:
@@ -2008,6 +2038,13 @@ def migrate(repo_root: Path, prd_root: Path, today: str, release: str | None = N
         after = next((i for i in range(1, end) if lines[i].startswith("version:")), None)
         if after is not None:
             lines.insert(after + 1, "format: 2")
+            at, end = after + 1, end + 1
+    if trunk is not None:  # AC-517.5: in place of the frontmatter's trunk: line, else directly after format: 2
+        held = [i for i in range(1, end) if lines[i].startswith("trunk:")]
+        if held:
+            lines[held[-1]] = f"trunk: {trunk}"
+        elif at is not None:
+            lines.insert(at + 1, f"trunk: {trunk}")
     try:
         path.write_bytes(eol.join(lines).encode("utf-8"))
         return record(repo, prd_root, "HEAD", "patch", f"format: 2 (prd-toolkit {release or _release()})", today)

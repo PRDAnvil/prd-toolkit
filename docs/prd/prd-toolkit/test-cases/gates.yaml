@@ -1000,6 +1000,24 @@ T-547.2:
     errors: []
     leaks: none
 
+T-547.3:
+  ac: AC-547.1
+  level: integration
+  target: "cli:prd_gates"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input: {setup: [IC0, "run `git branch dev` in <tmp>/main", "in PRD/prd.md the line `version: 1.0.0` becomes the two lines `version: 1.1.0` and `trunk: dev`", "git add -A and git commit -q -m trunk in <tmp>/main", "run `git switch -q -c feat` in <tmp>/main", "GV(PRD, 'dry run T-001.1, 0 open questions')"], call: "INBOX(PRD); C = the first card of the first group of REQ(GET, /gates); the return is card_at, the keys of C the case lists (no other key of C is compared, and diff never), and diff_holds_line, whether C.diff holds the line `+trunk: dev`", cwd: "<tmp>/main", note: "the verdict GV writes has no base, and the branch feat has no upstream; the PRD names the trunk dev, the local branch at the commit IC0 made, where prd.md's version is 1.0.0 and it has no trunk line; main and feat are one commit ahead, at 1.1.0 with the trunk line"}
+  expect:
+    output:
+      return:
+        card_at: {id: "approval:feat", version: {from: "1.0.0", to: "1.1.0"}}
+        diff_holds_line: true
+    effects: []
+    errors: []
+    leaks: none
+
 T-548.1:
   ac: AC-548.1
   level: integration

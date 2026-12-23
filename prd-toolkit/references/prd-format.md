@@ -75,6 +75,7 @@ sql-dialect: postgres
 | `sql-dialect` | a sqlglot dialect; required when `contracts/schema.sql` exists |
 | `language` | optional; a BCP 47 primary language subtag, `^[a-z]{2,3}$`; default `en` |
 | `format` | optional; a whole number from 1, `^[1-9][0-9]*$`; the version of this grammar the folder is written to; default `1` |
+| `trunk` | optional; the name of the branch the PRD's changes merge into; default `main` |
 
 `language` is the language of the PRD's prose: requirement text and ACs, the glossary, test-case
 `steps:`, `rubric:` items and published summaries. Field labels (`Status:`, `Acceptance (EARS):`),
@@ -89,6 +90,12 @@ as format 1, so a short PRD is never mistaken for an old one. A malformed value 
 folder: lint reports it as its only finding and exits 1, because an older toolkit cannot tell a fault
 from grammar it does not know. Update prd-toolkit, then run `prd hooks install` to refresh
 `.prd-toolkit/`.
+
+`trunk` names the PRD's trunk: the trunk is the branch a PRD's changes merge into.
+A PRD with no `trunk` key has the trunk `main`.
+`prd change land` merges the trunk, and
+`prd change migrate --trunk <branch>` writes the key.
+The format-2 PRDs of one repository name one trunk.
 
 ## prd.md sections
 
@@ -142,7 +149,7 @@ A format-2 PRD's §14 header row is `| Version | Change no. | Date | Change | ID
 On such a PRD, `prd change record` writes a new row's Version cell as `(patch)`, `(minor)` or `(major)`,
 the level of the bump, and its Change no. cell as the `CH-nnn` it claims on the ID ledger, as
 `prd change ids claim` claims an ID; the `version` key stays as it is.
-`prd change land` writes the version: it merges main and puts each of the branch's own rows'
+`prd change land` writes the version: it merges the trunk and puts each of the branch's own rows'
 version in place of its level. `prd change check` checks a range `<base>..<head>` of a format-2
 PRD before it merges, and `prd change migrate` moves a format-1 PRD to format 2: `format: 2`, the
 Change no. column, and the move recorded as a patch under the first change number.

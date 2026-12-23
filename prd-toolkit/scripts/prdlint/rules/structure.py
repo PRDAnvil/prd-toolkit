@@ -1,10 +1,13 @@
 """Structure rules: frontmatter, sections, placeholders, vague words, markers, assumptions, glossary."""
 import re
+import subprocess
 from collections.abc import Iterator
+from pathlib import Path
 
 from .. import languages
 from ..deps import require
 from ..findings import Finding
+from ..markdown import frontmatter as _read_frontmatter
 from ..markdown import mask_quoted, strip_code, tables
 from ..model import ADOPTION_FILE, ADOPTION_STATES, BRIEFS_DIR, UNMIGRATED, UPSTREAM_DIR, Prd
 from ..registry import rule
@@ -129,7 +132,60 @@ def _exists(prd: Prd, path: str) -> bool:
     return p.is_file()
 
 
-@rule("frontmatter", description="Checks prd.md's frontmatter keys: prd a lowercase slug equal to the folder name, version X.Y.Z, status Draft, In review or Approved, a non-empty owner, updated YYYY-MM-DD, an optional language of two or three lowercase letters, an optional format, a whole number from 1 no newer than the format this toolkit reads, and a valid sql-dialect when contracts/schema.sql exists. Correct the key the message names.")
+TRUNK = "main"  # the trunk of a PRD whose frontmatter has no `trunk` key (AC-565.3)
+LEDGER_BRANCH = "prd-ids"  # the ID ledger's branch, which no change merges into (AC-565.2)
+
+
+def _git_refuses_branch(name: str) -> bool:
+    """True when `git check-ref-format --branch <name>` exits with a status other than 0 (AC-565.1).
+
+    Where git cannot be run the name is not checked. The command reads no repository and reaches no remote."""
+    try:
+        return subprocess.run(["git", "check-ref-format", "--branch", name], capture_output=True, timeout=10).returncode != 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _format_2_trunk(folder: Path) -> str | None:
+    """The trunk of the format-2 PRD a folder holds, or None for a folder with no `prd.md` or one that is not format 2.
+
+    Read from disk, with no git command (AC-565.3, AC-565.4)."""
+    try:
+        if not folder.is_dir() or "prd.md" not in {p.name for p in folder.iterdir()} or not (folder / "prd.md").is_file():
+            return None
+        fm, _ = _read_frontmatter((folder / "prd.md").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return None
+    if fm.get("format") != "2":
+        return None
+    return fm["trunk"] if "trunk" in fm else TRUNK
+
+
+def _trunk_findings(prd: Prd) -> Iterator[Finding]:
+    """The frontmatter findings about the trunk a PRD names (FR-565)."""
+    fm = prd.frontmatter
+    line = _fm_line(prd, "trunk")  # the `trunk:` line, or line 1 when the frontmatter has no `trunk` key
+    if "trunk" in fm:
+        if _git_refuses_branch(fm["trunk"]):
+            yield Finding("prd.md", line, "frontmatter", f"'trunk: {fm['trunk']}' must be a git branch name")
+        if fm["trunk"] == LEDGER_BRANCH:
+            yield Finding("prd.md", line, "frontmatter",
+                          f"'trunk: {LEDGER_BRANCH}' names the ID ledger's branch, which no change merges into")
+    if fm.get("format") != "2":
+        return
+    trunk = fm["trunk"] if "trunk" in fm else TRUNK
+    try:
+        folders = sorted((p for p in prd.root.parent.iterdir() if p.name != prd.root.name), key=lambda p: p.name)
+    except OSError:
+        return
+    for folder in folders:
+        other = _format_2_trunk(folder)
+        if other is not None and other != trunk:
+            yield Finding("prd.md", line, "frontmatter",
+                          f"trunk '{trunk}' differs from {folder.name}'s '{other}'; the PRDs of one repository share one trunk")
+
+
+@rule("frontmatter",description="Checks prd.md's frontmatter keys: prd a lowercase slug equal to the folder name, version X.Y.Z, status Draft, In review or Approved, a non-empty owner, updated YYYY-MM-DD, an optional language of two or three lowercase letters, an optional format, a whole number from 1 no newer than the format this toolkit reads, and a valid sql-dialect when contracts/schema.sql exists. Correct the key the message names.")
 def frontmatter(prd: Prd):
     fm = prd.frontmatter
     f = lambda key, msg: Finding("prd.md", _fm_line(prd, key), "frontmatter", msg)  # noqa: E731
@@ -152,6 +208,7 @@ def frontmatter(prd: Prd):
     newer = newer_format(prd)
     if newer is not None:
         yield newer
+    yield from _trunk_findings(prd)
     if (prd.root / "contracts/schema.sql").is_file():
         dialect = fm.get("sql-dialect")
         if not dialect:

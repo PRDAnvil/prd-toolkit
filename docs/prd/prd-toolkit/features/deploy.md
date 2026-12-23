@@ -168,7 +168,7 @@ Acceptance (EARS):
   row in file order, in place of the frontmatter version.
 Errors: -
 Edge cases: two runs started in the same second → AC-401.2; before a format-2 change lands its frontmatter
-`version:` is still main's, so the run names the change number, and FR-423's and FR-424's checks of the header's
+`version:` is still the trunk's, so the run names the change number, and FR-423's and FR-424's checks of the header's
 version then expect it in the close's Deployed rows → AC-401.5; a format-2 PRD with no unlanded row names its
 frontmatter version → AC-401.5
 Tests: T-401.1 [integration], T-401.2 [integration], T-401.3 [integration], T-401.4 [integration], T-401.5 [integration], T-401.6 [integration], T-401.7 [integration]  (test-cases/deploy.yaml)

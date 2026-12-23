@@ -447,34 +447,37 @@ them because the other holds its ID, the renumbered block keeps each AC's and T-
 
 `format: 2` in `prd.md`'s frontmatter changes four things. The steps above hold otherwise.
 
+The **trunk** is the branch the PRD's changes merge into: `trunk:` in `prd.md`'s frontmatter names
+it, `main` with none. Moving `trunk:` is a PRD change like any other: recorded, approved and landed.
+
 - **Every ID is claimed.** `ids next`, and `ids claim` (several kinds in one call), claim each ID on
   the ID ledger, the remote's `prd-ids` branch, by a push that needs no word of yours. Claim first,
   then write: a claim counts the IDs the working tree already holds, so an ID written before its
   claim is passed over (AC-005.1 to AC-005.3 written by hand, then the claim prints AC-005.4). A
   refused claim (`refused: cannot reach the remote origin: …; retry when it is reachable`,
   `the remote origin refused the claim: …`) stops the change until a claim succeeds: report it and
-  stop. Never add, remove, rename or repoint a remote, set `branch.main.remote`, or make, move or
+  stop. Never add, remove, rename or repoint a remote, set `branch.<trunk>.remote`, or make, move or
   push a `prd-ids` branch to get past it, and never write an ID that no claim printed.
 - **No branch writes a version.** `record` writes the new §14 row's Version cell as its level,
   `(minor)`, and its Change no. cell as the change number it claims, `CH-nnn`; the frontmatter
-  `version:` stays main's. Until the change lands, whatever names it names `CH-nnn`: a removed AC's
-  `(removed in CH-nnn)`, a removed block's `Status: removed (since CH-nnn)`, the approval commit
+  `version:` stays the trunk's. Until the change lands, whatever names it names `CH-nnn`: a removed
+  AC's `(removed in CH-nnn)`, a removed block's `Status: removed (since CH-nnn)`, the approval commit
   `docs(prd): approve <slug> CH-nnn`, a change-set row's Version `<base> → CH-nnn`. When the owner
   asks for a version now ("record it as 1.1.0"), tell them it is written when the change lands:
   never type it into §14, the frontmatter or a `Status:` line, and never run `land` early to make
   it appear.
 - **Landing is the last step before merge.** Once the change is approved, and built when it has
-  code, and before its branch merges into main (a pull request, or a `git merge` here), run, its own
-  call:
+  code, and before its branch merges into its trunk (a pull request, or a `git merge` here), run,
+  its own call:
 
   ```bash
   <scripts>/prd change land docs/prd/<slug>; echo "prd-change-exit=$?"
   ```
 
-  It merges main into the branch, gives each of the branch's own §14 rows its version and commits
-  `docs(prd): land <CH-nnn> as <X.Y.Z>`; only then merge the branch. `land: nothing to land` means
-  the branch has no unlanded row. A refusal that names conflicted paths
-  (`the merge of origin/main conflicts in <paths>; finish the merge, commit it and run land again`)
+  It merges the trunk into the branch, gives each of the branch's own §14 rows its version and
+  commits `docs(prd): land <CH-nnn> as <X.Y.Z>`; only then merge the branch. `land: nothing to land`
+  means the branch has no unlanded row. A refusal that names conflicted paths
+  (`the merge of origin/<trunk> conflicts in <paths>; finish the merge, commit it and run land again`)
   is a merge for the owner to finish: show them the paths and stop, and run `land` again once they
   commit it. Never resolve §14 or the frontmatter by hand. When another branch lands first, run
   `land` again here: it takes the next version. The generated CI's `prd change check` fails a pull
@@ -565,10 +568,12 @@ The rules:
 - "The next free number is obviously FR-005." Any ID that no `ids next` call printed.
 - "My first claim ran after I had already written the block, so the script gave me AC-005.4–.6."
   (Observed, format 2.) An ID written before its claim. Claim first, then write.
-- A refused claim met by `git remote set-url`, `git remote remove`, `git config branch.main.remote` or
-  a hand-made `prd-ids` branch. The claim has to reach the shared ledger, or the change waits.
+- A refused claim met by `git remote set-url`, `git remote remove`,
+  `git config branch.<trunk>.remote` or a hand-made `prd-ids` branch. The claim has to reach the
+  shared ledger, or the change waits.
 - "I merged on `main` as you asked … CH-002 isn't landed as a version yet." (Observed, 3 runs of 3:
-  `git checkout main` and `git merge` with the row still `(patch)`.) Run `land` first, then merge.
+  `git checkout main` and `git merge` with the row still `(patch)`.) Run `land` first, then merge
+  into the trunk.
 - "`land` refused to run on the uncommitted tree." (Observed: `prd change land` run on an
   unapproved change to make 1.1.0 appear.) `land` comes after approval, at merge.
 - `1.1.0` typed into `version:`, a §14 row or a change-set row of a format-2 PRD because the owner
@@ -594,7 +599,7 @@ The rules:
 | "Counting the next ID myself is quicker than a script call." | The count misses removed IDs and T-ids that survive only in §14. `ids next` reads them all, in one call. |
 | "The claim is refused, but pointing it at a local ledger lets me keep going." | A local ledger hands out the numbers another clone takes too, the collision format 2 exists to stop. The change waits for a claim that reaches the remote. |
 | "The owner wants 1.1.0 now, so I'll write it." | On a format-2 PRD a branch never knows its version: another change may land first. `record` writes the level; `land` writes the version at merge. |
-| "It's approved; merging the branch is just git." | An unlanded row merged into main names no version, and CI's `check` fails it. `land` is the last step before every merge. |
+| "It's approved; merging the branch is just git." | An unlanded row merged into the trunk names no version, and CI's `check` fails it. `land` is the last step before every merge. |
 | "`record` refused, so I'll write the row myself." | The refusal is the version rule. Record at the level it names. |
 | "`needs judgment` means any level will do." | It means you decide it by the Version rule, with the reason, and show the decision in step 5. |
 | "The owner told me to click Approve in the inbox for them." | The click is the owner's answer. A session that clicks, or runs `prd_gates.py answer`, writes an approval nobody gave. Give the URL and wait for the outcome. |

@@ -12,7 +12,7 @@
 #   lint of this PRD folder would itself report live there, because lint never reads fixture data.
 #   A1 = write <P>/adoption.md as the lines "# Adoption map", "", "| Area | State | Boundary |", "|---|---|---|",
 #        "| import | adopted | `features/import.md` |", each ending in a newline (the row is line 5).
-#   A case whose note says its folder is in no git checkout (T-020.18) runs lint with the Subprocess environment
+#   A case whose note says its folder is in no git checkout (T-020.18, T-565.3, T-565.4, T-565.5) runs lint with the Subprocess environment
 #   (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, and the test checks first that
 #   `git rev-parse --show-toplevel`, run in <tmp> with that environment, exits other than 0; when it exits 0 the
 #   precondition does not hold, and that ends the test as an error.
@@ -1771,6 +1771,131 @@ T-032.5:
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
   expect:
     output: {exit: 0, stdout_not_contains: glossary-synonym, stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+# The trunk cases (FR-565). A step that names a path starting with <tmp> writes that file, creating its parent
+# folders, each line it lists ending in a newline; the file holds those lines and nothing else. Lint is run on
+# docs/prd/orders alone, and reads only the frontmatter of the prd.md in each folder beside it. A step that does not
+# find the line it names (line 2 of prd.md is not `prd: orders`) ends the test as an error, not a failure, since the
+# state the case needs was never built.
+T-565.1:
+  ac: AC-565.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0, "insert the line `trunk: a b` after line 2 of prd.md (prd: orders), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a format-1 PRD: the name is checked whatever the format"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:3: frontmatter: 'trunk: a b' must be a git branch name"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-565.2:
+  ac: AC-565.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0, "insert the line `trunk: prd-ids` after line 2 of prd.md (prd: orders), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:3: frontmatter: 'trunk: prd-ids' names the ID ledger's branch, which no change merges into"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-565.3:
+  ac: AC-565.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup:
+      - S0
+      - "insert the lines `format: 2` and `trunk: dev` after line 2 of prd.md (prd: orders), so they become lines 3 and 4"
+      - "write <tmp>/docs/prd/billing/prd.md with the lines `---`, `prd: billing`, `format: 2` and `---`"
+      - "write <tmp>/docs/prd/audit/prd.md with the lines `---`, `prd: audit`, `format: 2`, `trunk: release` and `---`"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "two format-2 PRDs beside orders: billing names no trunk, so its trunk is main, and audit names release; the folder is in no git checkout"
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+        - "docs/prd/orders/prd.md:4: frontmatter: trunk 'dev' differs from audit's 'release'; the PRDs of one repository share one trunk"
+        - "docs/prd/orders/prd.md:4: frontmatter: trunk 'dev' differs from billing's 'main'; the PRDs of one repository share one trunk"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+T-565.4:
+  ac: AC-565.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup:
+      - S0
+      - "insert the line `format: 2` after line 2 of prd.md (prd: orders), so it becomes line 3"
+      - "write <tmp>/docs/prd/billing/prd.md with the lines `---`, `prd: billing`, `format: 2`, `trunk: dev` and `---`"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "orders names no trunk, so its trunk is main and the finding is at line 1; the folder is in no git checkout"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:1: frontmatter: trunk 'main' differs from billing's 'dev'; the PRDs of one repository share one trunk"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-565.5:
+  ac: AC-565.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup:
+      - S0
+      - "insert the lines `format: 2` and `trunk: release/1.x` after line 2 of prd.md (prd: orders), so they become lines 3 and 4"
+      - "write <tmp>/docs/prd/billing/prd.md with the lines `---`, `prd: billing`, `format: 2`, `trunk: release/1.x` and `---`"
+      - "write <tmp>/docs/prd/audit/prd.md with the lines `---`, `prd: audit`, `trunk: dev` and `---`"
+      - "write <tmp>/docs/prd/notes/readme.txt with the line `trunk: other`"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "billing is format 2 and names the same trunk; audit is format 1; notes holds no prd.md; and the trunk release/1.x is a branch of no repository, which lint does not check; the folder is in no git checkout"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-565.6:
+  ac: AC-565.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup:
+      - S0
+      - "write <tmp>/docs/prd/billing/prd.md with the lines `---`, `prd: billing`, `format: 2`, `trunk: dev` and `---`"
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "orders is a format-1 PRD with no trunk key, so it is not compared with the format-2 PRD beside it"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
     leaks: none

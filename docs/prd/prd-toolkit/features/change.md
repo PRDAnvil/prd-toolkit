@@ -5,9 +5,41 @@
 The change bookkeeping of a PRD, `prd_change.py` (`prd change` through the launcher): the next free IDs, the
 folder digest a review verdict carries, the proposed version bump, the record of a change in §14 and §11, a
 pack version move, and the approval commit; and, for a format-2 PRD, the IDs claimed on the ID ledger (FR-509 to
-FR-512) and the README kept beside them (FR-562), the change number a record claims (FR-514), landing a change on main's version (FR-515), the check of a
+FR-512) and the README kept beside them (FR-562), the change number a record claims (FR-514), landing a change on the trunk's version (FR-515), the check of a
 range before it merges (FR-516) and the move of a format-1 PRD to format 2 (FR-517). `ids next S|P` and the unknown-kind refusal are FR-054 (practices), and `pack --lift` is FR-060
 (pack-authoring).
+
+**The trunk** (FR-510, FR-511, FR-515, FR-516, FR-517). A PRD's trunk is the branch its changes merge into
+(prd.md section 3): the `trunk` value of `prd.md`'s frontmatter, or `main` where the frontmatter has no `trunk`
+key. The change command reads it from the working tree's `prd.md`; `check` reads it from `<head>`'s; and
+`migrate --trunk <branch>` takes the branch it is given. The trunk decides the remote a claim, a landing and a
+check use (`branch.<trunk>.remote`, AC-510.1), the branch `land` merges and numbers from (AC-515.1) and the branch
+`migrate` compares the others with (AC-517.2). A PRD with no `trunk` key does what it did before the key existed.
+Moving `trunk:` on a format-2 PRD is a PRD change like any other: recorded, approved and landed. Lint checks the
+name, and that the format-2 PRDs of one repository share one trunk (FR-565); it never checks that the trunk
+exists. `land` (AC-515.7) and `migrate` (AC-517.7), which reach the remote, refuse a trunk the PRD names and the
+remote lacks. The change that adds the trunk also edits the files that name the trunk to people and agents.
+This area's build makes these edits:
+
+- `references/prd-format.md` (area `prd-grammar`): `prd change land` merges the trunk. The `trunk` key's table
+  row and its statements are AC-305.11's, and the prd-grammar build writes them.
+- `references/help/commands.yaml` (area `help`): `--trunk` among `change`'s arguments, the `migrate_trunk_usage`
+  output and the refusals that name the trunk.
+- `templates/ledger-readme.md`: the ledger shares no history with the trunk, and the `no remote to claim on` row
+  says to set `branch.<trunk>.remote`, `branch.main.remote` for a PRD that names no trunk (AC-562.4's texts stay).
+
+The skills lie in areas that are not adopted, and an edit to one follows `superpowers:writing-skills` (prd.md
+section 6), whose scenarios run with subagents. So the session that runs the build makes these edits beside it,
+under that skill, and the builder makes none of them:
+
+- `skills/changing-prds/SKILL.md`: **A format-2 PRD** says the trunk where it said main (`land` merges the
+  trunk, and runs before the branch merges into its trunk; a refused claim is never met by setting
+  `branch.<trunk>.remote`), and adds that `trunk:` in `prd.md`'s frontmatter names the trunk, `main` with none,
+  and that moving `trunk:` is a PRD change like any other; its Red Flags and Common Rationalizations name the
+  trunk likewise.
+- `skills/changing-prds/reviewing-a-change.md`: where the branch has no upstream, the base is the PRD's trunk.
+- `skills/building-from-prds/SKILL.md` and `skills/building-from-prds/running-a-build.md`: an unlanded row
+  reaches the trunk, where they said main.
 
 **A renumbered block** (FR-561). When two branches of one PRD give one ID to two blocks, the change that
 renumbers one of them runs `record` with `--renumbered <old>=<new>`, and its §14 row's IDs cell ends
@@ -420,13 +452,14 @@ Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512; FR-562
 
 ### FR-510 Publish a claim on the remote's ledger or the local one
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1118 @2b46ddd0
+Source: prd-toolkit/scripts/prdlint/change.py:1251 @10a905cd
 Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
       → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
       moved → 6. on a lost race, read the tip again and number again, up to five times
 Acceptance (EARS):
 - AC-510.1 Where the repository has a remote, the change command shall claim on the remote that
-  `git config branch.main.remote` names or, when that names none, on the remote `origin`: it shall fetch that
+  `git config branch.<trunk>.remote` names, `<trunk>` being the PRD's trunk (the `trunk` value of the working tree's
+  `prd.md` frontmatter, or `main` where it has no `trunk` key), or, when that names none, on the remote `origin`: it shall fetch that
   remote's `refs/heads/prd-ids` by a refspec it gives on the git command line, never by the remote's configured
   fetch refspecs, make the claim's commit (AC-509.4) on the fetched tip, push the commit to that remote's
   `refs/heads/prd-ids` without force, and, once the push succeeds, set `refs/remotes/<remote>/prd-ids` to it,
@@ -451,17 +484,20 @@ before the first claim on the remote → AC-510.4; a cloud session claims by pus
 proxy allows where it refuses tags and other refs, so the ID ledger is a branch → AC-510.1; a push carries the
 commit's `[skip ci]`, so a host's CI does not run for a claim → AC-509.4; a single-branch or shallow clone, as cloud
 sessions and CI often make, fetches no `prd-ids` by its configured refspecs, so the claim names its own → AC-510.1; the claim never falls back to the local
-branch when the remote cannot take it (FR-511) → AC-510.1
-Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-510.4 [integration], T-510.5 [integration], T-510.6 [integration], T-510.7 [integration], T-510.8 [integration], T-510.9 [integration]  (test-cases/change.yaml)
+branch when the remote cannot take it (FR-511) → AC-510.1; a PRD that names `trunk: dev` claims on the remote
+`branch.dev.remote` names, and one that names no trunk on the remote `branch.main.remote` names, as before the
+key existed → AC-510.1; `prd error new` and `prd links changeset new` claim through this same choice → AC-510.1
+Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-510.4 [integration], T-510.5 [integration], T-510.6 [integration], T-510.7 [integration], T-510.8 [integration], T-510.9 [integration], T-510.10 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-509; FR-511
 
 ### FR-511 Refuse a claim the shared ledger cannot take
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:953 @2b46ddd0
+Source: prd-toolkit/scripts/prdlint/change.py:1065 @10a905cd
 Acceptance (EARS):
-- AC-511.1 If the repository has a remote, `git config branch.main.remote` names none and no remote is named
+- AC-511.1 If the repository has a remote, `git config branch.<trunk>.remote` names none and no remote is named
   `origin`, the change command shall refuse the claim with
-  `no remote to claim on: set branch.main.remote or add the remote origin`.
+  `no remote to claim on: set branch.<trunk>.remote or add the remote origin`, `<trunk>` the PRD's trunk as
+  AC-510.1 takes it (`branch.main.remote` for a PRD that names no trunk).
 - AC-511.2 If git cannot read or write the chosen remote (a fetch, an `ls-remote` or a push exits other than 0
   without reporting a status for `refs/heads/prd-ids`), the change command shall refuse with
   `cannot reach the remote <remote>: <the last non-empty line of git's stderr, stripped>; retry when it is reachable`.
@@ -480,7 +516,7 @@ Edge cases: a remote that is unreachable is never replaced by the local branch: 
 seen by another machine → AC-511.2; a ref a protected branch or a host's push rule refuses reaches the user with
 the host's reason → AC-511.3; another session's claims that won the races stay on the ID ledger → AC-511.5;
 `prd_error.py new` passes the reason on (AC-343.10)
-Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-511.4 [integration], T-511.5 [integration], T-511.6 [integration]  (test-cases/change.yaml)
+Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-511.4 [integration], T-511.5 [integration], T-511.6 [integration], T-511.7 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-512 Seed the ID ledger file of a PRD folder
@@ -509,7 +545,7 @@ Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-514 Record a change on a format-2 PRD under a change number
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:832 @cd0c30f0
+Source: prd-toolkit/scripts/prdlint/change.py:873 @18d98eff
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. keep the pending row's change number, or claim one on the ID
       ledger → 3. write the row, its Version cell its level in parentheses → 4. leave the frontmatter `version:` as it is
 Acceptance (EARS):
@@ -535,7 +571,7 @@ Acceptance (EARS):
 - AC-514.5 If, on a format-2 PRD, the header row of §14's table has no cell `Change no.`, the change command shall
   refuse `record` with `§14 of a format-2 PRD has no Change no. column` and write no file.
 Errors: -
-Edge cases: the frontmatter version stays main's until `land` writes it (FR-515), so two branches never write one
+Edge cases: the frontmatter version stays the trunk's until `land` writes it (FR-515), so two branches never write one
 version → AC-514.1; a second `record` at another level keeps the row's change number and rewrites its Version cell
 → AC-514.2; a change number that no row keeps (a change given up before approval) leaves a gap → AC-514.3; `ids
 claim` and `ids next` take no kind `CH` (AC-509.6), so only `record` claims a change number → AC-514.3; on a
@@ -543,29 +579,30 @@ format-1 PRD, `record` is FR-260's → AC-260.1
 Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-514.4 [integration], T-514.5 [integration], T-514.6 [integration], T-514.7 [integration], T-514.8 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
-### FR-515 Land a change: merge main and write its version
+### FR-515 Land a change: merge the trunk and write its version
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1617 @97cedb9d
-Flow: 1. refuse what cannot land → 2. fetch main → 3. find the branch's own §14 rows; with none, say so and stop
-      → 4. merge main, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
+Source: prd-toolkit/scripts/prdlint/change.py:1635 @10a905cd
+Flow: 1. refuse what cannot land → 2. fetch the trunk → 3. find the branch's own §14 rows; with none, say so and stop
+      → 4. merge the trunk, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
       and the managed blocks, and the Deployed rows and live statuses that name an own row's change number → 6. commit
 Acceptance (EARS):
 - AC-515.1 When `prd change land <prd_dir>` is run on a format-2 PRD and no check of AC-515.7 refuses it, the change
-  command shall take as main, where the repository has a remote, `refs/remotes/<remote>/main` after fetching the
-  branch `main` of the remote AC-510.1 picks by the refspec `+refs/heads/main:refs/remotes/<remote>/main` given on
-  the git command line, never by the remote's configured fetch refspecs; and, where the repository has no remote,
-  the local branch `main`.
+  command shall take as the trunk, `<trunk>` being the PRD's trunk as AC-510.1 takes it (`main` for a PRD that names
+  none), where the repository has a remote, `refs/remotes/<remote>/<trunk>` after fetching the branch `<trunk>` of
+  the remote AC-510.1 picks by the refspec `+refs/heads/<trunk>:refs/remotes/<remote>/<trunk>` given on the git
+  command line, never by the remote's configured fetch refspecs; and, where the repository has no remote, the local
+  branch `<trunk>`.
 - AC-515.2 The change command shall take as the branch's own rows each §14 body row of `HEAD`'s `prd.md` whose
-  Change no. cell names a change number that no §14 row of main's `prd.md` names; when there is none, it shall
+  Change no. cell names a change number that no §14 row of the trunk's `prd.md` names; when there is none, it shall
   print the one stdout line `land: nothing to land`, merge nothing, write nothing and exit 0.
-- AC-515.3 When main is not an ancestor of `HEAD`, the change command shall merge main into `HEAD` without
+- AC-515.3 When the trunk is not an ancestor of `HEAD`, the change command shall merge the trunk into `HEAD` without
   committing (`git merge --no-commit --no-ff`), and shall resolve each conflict hunk of `prd.md` whose lines, on
   both sides, are all frontmatter `version:` or `updated:` lines or §14 body rows, and each conflict hunk of a
   managed block file of AC-515.4 that lies inside the block `prd_block.py` manages, by writing those parts as
   AC-515.4 says.
-- AC-515.4 The change command shall write `prd.md`'s §14 body as main's rows, in main's order and as main holds them
-  (each given the Change no. cell `-` second when main's table has no such column), followed by the branch's own rows
-  in `HEAD`'s order; give each own row the Version cell of main's frontmatter `version:` for the first and of the
+- AC-515.4 The change command shall write `prd.md`'s §14 body as the trunk's rows, in the trunk's order and as the trunk holds them
+  (each given the Change no. cell `-` second when the trunk's table has no such column), followed by the branch's own rows
+  in `HEAD`'s order; give each own row the Version cell of the trunk's frontmatter `version:` for the first and of the
   own row before it for each later one, bumped by the row's level (`major` X+1.0.0, `minor` X.Y+1.0, `patch`
   X.Y.Z+1), the level being the one its Version cell names in parentheses or, for a row whose Version cell names a
   version, the level by which that version rises from the version of the row before it in `HEAD`'s §14; write the
@@ -580,19 +617,24 @@ Acceptance (EARS):
   `{"interface": 1, "kind": "change.land", "landed": [{"change": <CH-nnn>, "version": <version>}, …], "commit": <the full SHA, or null when it committed nothing>}`.
 - AC-515.6 If the merge conflicts in any other hunk or file, the change command shall leave the merge in progress as
   git left it, write no file, and refuse with
-  `the merge of <main> conflicts in <the conflicted paths from the repository root, in git's order, joined by ", ">; finish the merge, commit it and run land again`,
-  `<main>` being `<remote>/main` or `main`.
+  `the merge of <trunk ref> conflicts in <the conflicted paths from the repository root, in git's order, joined by ", ">; finish the merge, commit it and run land again`,
+  `<trunk ref>` being `<remote>/<trunk>` or, where the repository has no remote, `<trunk>`.
 - AC-515.7 The change command shall refuse, writing nothing and in this order: a PRD whose format is not 2
   (`land needs a format-2 PRD; <PRD folder name> is format <n>`, `<n>` as AC-509.7 gives it); a merge in progress
   (`a merge is in progress; finish it and commit it first`); a tracked path that
   `git status --porcelain --untracked-files=no` lists (`the working tree has uncommitted changes; commit or set them aside first`);
   a repository whose remotes AC-510.1 picks none of
-  (`no remote to land from: set branch.main.remote or add the remote origin`); a fetch that fails
+  (`no remote to land from: set branch.<trunk>.remote or add the remote origin`); a fetch that fails
   (`cannot reach the remote <remote>: <the last non-empty line of git's stderr, stripped>; retry when it is reachable`);
-  a main that is missing or holds no `prd.md` at the PRD folder's path
-  (`<main> has no <the PRD folder from the repository root>/prd.md`); and a body row of `HEAD`'s §14 that no row of
-  main's §14 equals cell for cell (main's given AC-515.4's `-`) and whose Change no. cell names no change number
-  (`§14 row <n> is not main's and names no change number`, `<n>` its position among the body rows, from 1).
+  a trunk that the frontmatter names with a `trunk` key and that is missing (where the repository has a remote,
+  `the trunk <trunk> is not a branch of <remote>; push it or name another trunk`; where it has none,
+  `the trunk <trunk> is not a local branch; create it or name another trunk`); a trunk that holds no `prd.md` at the
+  PRD folder's path, or a `main` that no `trunk` key names and that is missing
+  (`<trunk ref> has no <the PRD folder from the repository root>/prd.md`, `<trunk ref>` as AC-515.6 gives it); and a
+  body row of `HEAD`'s §14 that no row of the trunk's §14 equals cell for cell (the trunk's given AC-515.4's `-`) and
+  whose Change no. cell names no change number
+  (`§14 row <n> is not <trunk>'s and names no change number`, `<n>` its position among the body rows, from 1, and
+  `<trunk>` the trunk's branch name, so `main's` for a PRD that names no trunk).
 - AC-515.8 When the writes of AC-515.4 leave `prd.md` and the managed block files as they were and no merge is in progress, the
   change command shall commit nothing, print AC-515.5's lines and exit 0.
 - AC-515.9 When the change command writes the own rows' versions (AC-515.4), it shall also write, in the PRD
@@ -610,12 +652,12 @@ Errors: -
 Edge cases: the refusals of AC-515.7 up to the remote come before the fetch, the rest after it, and AC-515.2's
 `nothing to land` after them all → AC-515.7, AC-515.2; two branches landed from one base append different rows
 after the same line, so whichever merges second conflicts in §14, and `land` run again gives it the next version →
-AC-515.3, AC-515.4; a row landed before main moved takes back its level from the versions → AC-515.4; landing
+AC-515.3, AC-515.4; a row landed before the trunk moved takes back its level from the versions → AC-515.4; landing
 writes only what the digest leaves out (AC-257.2), so it never makes an approval stale → AC-515.4; a pending row
 lands as any other → AC-515.2; the commit runs the repository's hooks and never passes `--no-verify` → AC-515.5; the
 trailer is `Refs: none`, since `Refs:` takes no change number (AC-091.6) and the subject names it → AC-515.5; a
-person who finishes a refused merge commits it and runs `land` again, which then finds main an ancestor of `HEAD`
-→ AC-515.6, AC-515.3; a second `land` with main unchanged rewrites nothing → AC-515.8; a deploy made before
+person who finishes a refused merge commits it and runs `land` again, which then finds the trunk an ancestor of `HEAD`
+→ AC-515.6, AC-515.3; a second `land` with the trunk unchanged rewrites nothing → AC-515.8; a deploy made before
 landing wrote the change number in its Deployed row (AC-401.5, AC-420.3), and landing writes the version there →
 AC-515.9; a Deployed row that names another change's number is left as it is → AC-515.9; an `operations.md` that
 conflicts in the merge is AC-515.6's refusal → AC-515.6; each managed block names the PRD's version, so a land that
@@ -625,13 +667,18 @@ resolves it → AC-515.3; a managed block file that does not exist stays absent,
 AC-515.4; a requirement an adoption confirms on a branch is written `live (since <CH-nnn>)` before its change
 lands (AC-305.10), and landing writes the version there and in its §11 row, as for a Deployed row → AC-515.10; a
 `live (since <CH-nnn>)` that names another change's number, and a `removed (since <CH-nnn>)` or
-`(removed in <CH-nnn>)`, which keep the change number (AC-305.7), are left as they are → AC-515.10
-Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration], T-515.14 [integration], T-515.15 [integration]  (test-cases/change.yaml)
+`(removed in <CH-nnn>)`, which keep the change number (AC-305.7), are left as they are → AC-515.10; a
+repository that integrates on `dev` and releases on `main` names `trunk: dev`, so `land` merges and numbers from
+`dev`, never from the release branch, and two branches merged into `dev` before a release take consecutive
+versions → AC-515.1, AC-515.4; the branch that moves `trunk:` lands against the trunk it names, since `land` reads
+the working tree's `prd.md` → AC-515.1; a missing `main` that no `trunk` key names keeps the refusal it had before
+the key existed → AC-515.7
+Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-515.4 [integration], T-515.5 [integration], T-515.6 [integration], T-515.7 [integration], T-515.8 [integration], T-515.9 [integration], T-515.10 [integration], T-515.11 [integration], T-515.12 [integration], T-515.13 [integration], T-515.14 [integration], T-515.15 [integration], T-515.16 [integration], T-515.17 [integration], T-515.18 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1720 @cd0c30f0
+Source: prd-toolkit/scripts/prdlint/change.py:1892 @10a905cd
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
 Acceptance (EARS):
@@ -661,10 +708,11 @@ Acceptance (EARS):
   ledger AC-516.7 reads in place of the ref AC-513.1 names, report `id-unclaimed` at that
   definition with AC-513.1's message.
 - AC-516.7 The change command shall, before it reports any finding, read the ID ledger, where the repository has a
-  remote, from the remote AC-510.1 picks, fetching its `refs/heads/prd-ids` by a refspec it gives on the git command
+  remote, from the remote AC-510.1 picks for the trunk that `<head>`'s `prd.md` names (`main` where its frontmatter
+  has no `trunk` key), fetching its `refs/heads/prd-ids` by a refspec it gives on the git command
   line, and, where the repository has no remote, from the local branch `prd-ids`; and it shall fail closed,
   refusing, with no finding printed, a repository whose remotes AC-510.1 picks none of
-  (`no remote to check against: set branch.main.remote or add the remote origin`), a fetch that fails, a remote
+  (`no remote to check against: set branch.<trunk>.remote or add the remote origin`, `<trunk>` that trunk), a fetch that fails, a remote
   with no `prd-ids` included
   (`cannot fetch the ID ledger from <remote>: <the last non-empty line of git's stderr, stripped>; check fails closed`),
   and an ID ledger with no file `<PRD folder name>.ids`, a repository with no branch `prd-ids` included
@@ -679,18 +727,19 @@ Edge cases: the generated CI runs it on every pull or merge request of a format-
 `unlanded` finding keeps a change from merging before it lands → AC-516.4; lint never fetches, so its
 `id-claimed` finding is a `warn` (FR-513), and this finding makes it fail where the ledger is fetched → AC-516.6; a fork
 cannot claim on the upstream's ID ledger, so it fails every fork pull request that adds an ID, a known limit →
-AC-516.6; a block's `Status: live (since X.Y.Z)` is written on main after a deploy, so a branch names main's version
+AC-516.6; a block's `Status: live (since X.Y.Z)` is written on the trunk after a deploy, so a branch names the trunk's version
 there or one below it, and a block a branch makes live before its change lands names the change number,
 `live (since <CH-nnn>)`, which landing writes as the version (AC-515.10) → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
 AC-516.2
-Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration]  (test-cases/change.yaml)
+Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1819 @cd0c30f0
-Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2` and
-      the Change no. column → 4. record the move as a patch under the first change number (FR-514)
+Source: prd-toolkit/scripts/prdlint/change.py:1995 @fab59cd3
+Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2`, the
+      Change no. column and, given `--trunk`, the `trunk:` line → 4. record the move as a patch under the first change
+      number (FR-514)
 Acceptance (EARS):
 - AC-517.1 When `prd change migrate <prd_dir>` is run on a format-1 PRD and no check of AC-517.3 refuses it, the
   change command shall write the frontmatter line `format: 2` in place of a `format: 1` line or, where there is
@@ -700,13 +749,15 @@ Acceptance (EARS):
   format-2 PRD (FR-514), `<release>` being the `version` of the toolkit's `.claude-plugin/plugin.json` when it runs
   from the plugin, or the line of `.prd-toolkit/VERSION` when it runs from a vendored copy; print what `record`
   prints; and stage and commit nothing.
-- AC-517.2 The change command shall, before it writes, print on stderr, for each branch other than main whose PRD
-  folder differs from main's, in the order of their names,
+- AC-517.2 The change command shall, before it writes, print on stderr, for each branch other than the trunk whose PRD
+  folder differs from the trunk's, in the order of their names,
   `migrate: <branch> changes <the PRD folder from the repository root>; land it before the first format-2 change`,
   and go on; the branches being, where the repository has a remote, those of the remote AC-510.1 picks, fetched by
-  the refspec `refs/heads/*` as AC-512.3 fetches them, with main its `main`, and, where it has none, the local
-  branches, with main the branch `main`; `prd-ids`, the ID ledger, is left out either way, and where there is no
-  main branch the change command shall print no such line.
+  the refspec `refs/heads/*` as AC-512.3 fetches them, with the trunk its branch of that name, and, where it has none,
+  the local branches, with the trunk the local branch of that name; the trunk being the branch `--trunk` names or,
+  without `--trunk`, the PRD's trunk as AC-510.1 takes it; `prd-ids`, the ID ledger, is left out either way, and
+  where neither `--trunk` nor a `trunk` key names the trunk and there is no branch `main`, the change command shall
+  print no such line.
 - AC-517.3 The change command shall refuse, in this order and writing nothing: a PRD that is already format 2
   (`<PRD folder name> is already format 2`); a PRD of any other format but 1
   (`migrate moves a format-1 PRD; <PRD folder name> is format <n>`); a path of the PRD folder that
@@ -717,13 +768,36 @@ Acceptance (EARS):
   Where AC-510.1 picks no remote, it warns of no branch, and the claim refuses (AC-511.1) as AC-517.4 says.
 - AC-517.4 If the record refuses after the edits (a refused claim, AC-514.3), the change command shall put back every
   file it edited byte for byte and refuse with the record's reason.
+- AC-517.5 When `prd change migrate <prd_dir> --trunk <branch>` is run on a format-1 PRD and no check of AC-517.3,
+  AC-517.6 or AC-517.7 refuses it, the change command shall do what AC-517.1 says and also write the frontmatter
+  line `trunk: <branch>` in place of the frontmatter's `trunk:` line or, where there is none, directly after the
+  `format: 2` line, before it records the move; without `--trunk` it shall write no `trunk:` line and leave one
+  the frontmatter holds as it is.
+- AC-517.6 If the value of `--trunk` is `prd-ids`, or one for which `git check-ref-format --branch <value>` exits
+  with a status other than 0, the change command shall print the one stderr line
+  `migrate: --trunk <value> is not a branch a PRD can name as its trunk` and exit 2, before any check of AC-517.3
+  and writing no file.
+- AC-517.7 If `--trunk` or the frontmatter's `trunk` key names the trunk and that branch is missing, the change
+  command shall refuse after the checks of AC-517.3, printing no line of AC-517.2 and writing nothing: where the
+  repository has a remote, when the remote AC-510.1 picks for that trunk has no branch of that name, with
+  `the trunk <trunk> is not a branch of <remote>; push it or name another trunk`; and where it has none, when
+  there is no local branch of that name, with `the trunk <trunk> is not a local branch; create it or name another trunk`.
 Errors: -
 Edge cases: the claim of the first change number seeds the ID ledger when it holds no file for the folder
 (AC-512.1) → AC-517.1; the move is a patch, approved as any change and merged through `land`, so the first change
 after it takes the new path end to end → AC-517.1; its IDs cell is `-`, since the move names no requirement →
 AC-517.1; a branch the stderr line names still carries an old-style pending version, which it can renumber only while
-main is format 1, so it lands first → AC-517.2; the stderr line never blocks → AC-517.2
-Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-517.4 [integration], T-517.5 [integration]  (test-cases/change.yaml)
+the trunk is format 1, so it lands first → AC-517.2; the stderr line never blocks → AC-517.2; a repository with no
+`main` moves to format 2 in one step with `--trunk <branch>`, and lands against that branch → AC-517.5; `--trunk`
+sets the key only at migration: `migrate` refuses a format-2 PRD (AC-517.3), and moving `trunk:` there is a PRD
+change like any other → AC-517.5; `--trunk main` writes `trunk: main` → AC-517.5; a format-1 PRD that already holds
+a `trunk:` line keeps it without `--trunk`, and it is then the trunk of AC-517.2 and AC-517.7 → AC-517.5; the
+claim of the first change number goes to the remote of the trunk the edited `prd.md` names (AC-510.1) → AC-517.5;
+a PRD that names no trunk, in a repository with no `main`, moves as it did before the key existed, with no stderr
+line, and cannot land until its `prd.md` names its trunk (AC-515.7) → AC-517.2; `HEAD`, `a b` and `main..x` are
+refused by git as branch names → AC-517.6; where the remotes are none AC-510.1 picks, no trunk is looked for and
+the claim refuses (AC-517.3) → AC-517.7
+Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-517.4 [integration], T-517.5 [integration], T-517.6 [integration], T-517.7 [integration], T-517.8 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-512; FR-514
 
 ### FR-561 Note a renumbered block in the changelog row
