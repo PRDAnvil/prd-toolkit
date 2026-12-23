@@ -321,9 +321,9 @@ Traces: cli:prd_tester_guard
 
 ### FR-335 Allow a Levels harness command, with the arguments added after it checked
 Status: verified
-Source: prd-toolkit/scripts/prd_tester_guard.py:441 @9226db97
-  prd-toolkit/scripts/prd_tester_guard.py:118 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:512 @9226db97
+Source: prd-toolkit/scripts/prd_tester_guard.py:478 @e777b8fc
+  prd-toolkit/scripts/prd_tester_guard.py:153 @e85fecc4
+  prd-toolkit/scripts/prd_tester_guard.py:549 @e777b8fc
 Acceptance (EARS):
 - AC-335.1 The guard shall take its harness commands from the `testing.md` of each PRD folder that yields at least one
   test root. In the level-2 section titled `Levels` (in any case), from the first table, it takes the first backticked
@@ -333,11 +333,11 @@ Acceptance (EARS):
   the words after them, in order, and allow the segment when every one passes. These pass: a plain flag; the value of
   a text option (contracts/cli.yaml, `prd_tester_guard.harness_options.text`); `-p no:<name>`; `auto` or a whole
   number as a count option's value; an `-o` or `--override-ini` value `key=value` whose key holds none of `dir`,
-  `path` and `file`; and a path word (AC-335.5) that, less any `::` and what follows it, lies in a write root.
-  A word that starts with one `-` is a cluster of one-letter options: the first of them that takes a value takes the
-  rest of the word, or the next word when nothing follows it. An attached value that starts with `=` is also checked
-  without the `=`. `--<name>=<value>` gives the option its value, and a long option that takes a value with no `=`
-  takes the next word.
+  `path` and `file`; a path word (AC-335.5) that, less any `::` and what follows it, lies in a write root; and a path
+  word that AC-335.7 lets pass. A word that starts with one `-` is a cluster of one-letter options: the first of them
+  that takes a value takes the rest of the word, or the next word when nothing follows it. An attached value that
+  starts with `=` is also checked without the `=`. `--<name>=<value>` gives the option its value, and a long option
+  that takes a value with no `=` takes the next word.
 - AC-335.3 If a word after a harness command holds an unquoted `*`, `?`, `[`, `^` or `#`, the guard shall refuse with
   run and the reason `unquoted glob in <word>`, naming the first such word, before any other check.
 - AC-335.4 If a word after a harness command is one of the following, the guard shall refuse with run and the reason
@@ -349,9 +349,9 @@ Acceptance (EARS):
   - an option that takes a value with nothing after it.
   `<option>` is the option alone for the first five and for a missing value; `<option> <value>` for `-p` and a count
   option (`-p xdist`, `-n many`, `--numprocesses many`); and `<option> addopts` for `addopts`.
-- AC-335.5 If a path word does not lie in a write root, the guard shall refuse with write and the reason
-  `<word> is not under a test root`, where `<word>` is the word as written, its `::` part included. A path word is one
-  of these:
+- AC-335.5 If a path word does not lie in a write root and AC-335.7 does not let it pass, the guard shall refuse with
+  write and the reason `<word> is not under a test root`, where `<word>` is the word as written, its `::` part
+  included. A path word is one of these:
   - a word that does not start with `-`, or the word `-`;
   - a word that starts with `-`, holds a space, and whose option part (before any `=` for `--`, its first two
     characters otherwise) names no option of the tables;
@@ -362,14 +362,26 @@ Acceptance (EARS):
 - AC-335.6 Where a harness command's first word is `uv` and it holds `--directory <d>` or `--directory=<d>`, the guard
   shall resolve that command's path words from `<d>`, itself resolved from the `cwd`. For any other harness command it
   resolves them from the `cwd`.
+- AC-335.7 Where a harness command's level has the argument form `name`, as AC-353.1 reads the Levels table, the
+  guard shall let a path word after that command pass when the word does not start with `-`, holds no `/` and no
+  `::`, and is the name of a file below a test root whose path, with symbolic links resolved, is a regular file in a
+  test root. A file's name is the one AC-353.2 gives it: the last part of its path, without the last `.` of that part
+  and the text after it when that `.` is not the part's first character. A word after the command of a level whose
+  argument form is `path` never passes by this rule.
 Errors: -
 Edge cases: a word that only starts like a harness command (`pytest tests/unit_other`) is no harness command →
   AC-335.1; a quoted glob (`-k 'not slow*'`) passes → AC-335.2, AC-335.3; the first word that fails decides →
   AC-335.2 to AC-335.5; a path in the scratchpad passes though the reason names only a test root → AC-335.5;
   `prd-toolkit/tests/...`, named from the root under `uv run --directory prd-toolkit`, is refused → AC-335.6; a word of
-  digits set apart by a space before a redirection is a path word → AC-333.6, AC-335.5
-Tests: T-335.1 [integration], T-335.2 [integration], T-335.3 [integration], T-335.4 [integration], T-335.5 [integration], T-335.6 [integration], T-335.7 [integration]  (test-cases/tester-guard.yaml)
-Traces: cli:prd_tester_guard
+  digits set apart by a space before a redirection is a path word → AC-333.6, AC-335.5; on a level whose argument form
+  is `name`, the tester runs one test by the name the replay gives its file (AC-353.2), as `test_orders` for
+  `tests/test_orders.py`, and the same word after a `path` level's command is refused (E-183) → AC-335.5, AC-335.7; a
+  name no file in a test root has, the name of a file outside the test roots, and the name of a symbolic link in a test
+  root to a file outside them are refused → AC-335.7; a word that names one test of a class (`Class/test`) holds a `/`
+  and is checked as a path → AC-335.5, AC-335.7; a name word is given to the harness as written, so a `name` level's
+  harness reads it as a name, not a path → AC-335.7
+Tests: T-335.1 [integration], T-335.2 [integration], T-335.3 [integration], T-335.4 [integration], T-335.5 [integration], T-335.6 [integration], T-335.7 [integration], T-335.8 [integration]  (test-cases/tester-guard.yaml)
+Traces: cli:prd_tester_guard; FR-353; E-183
 
 ### FR-336 Allow a checked grep on readable files
 Status: verified

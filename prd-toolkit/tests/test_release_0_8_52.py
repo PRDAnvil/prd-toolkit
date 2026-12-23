@@ -1,5 +1,5 @@
-"""Pins for the 0.8.52 release, a format-2 PRD names its trunk (FR-510, FR-511, FR-513, FR-515, FR-516, FR-517,
-FR-547, FR-565, FR-305; #198): the version and the changelog entry."""
+"""Pins for the 0.8.52 release, the tester guard lets prd-tester run one test by name on a level whose One test
+argument is name (FR-335; E-183): the version and the changelog entry."""
 import json
 from pathlib import Path
 
@@ -37,22 +37,11 @@ def test_the_plugin_holds_what_it_held():
 
 def test_changelog_entry():
     e = entry("0.8.52", "0.8.51")
-    for needle in ("(FR-510, FR-511, FR-513, FR-515, FR-516, FR-517, FR-547, FR-565, FR-305; #198)",
-                   "a format-2 PRD names its trunk", "`trunk: <branch>`", "beside `format:`",
-                   "A PRD with no `trunk:` line has the trunk `main` and behaves as before",
-                   "`branch.<trunk>.remote`", "else `origin`",
-                   "`no remote to claim on: set branch.<trunk>.remote or add the remote origin`",
-                   "`prd change land` merges `<remote>/<trunk>`", "consecutive versions",
-                   "`prd change check`", "`id-claimed`", "`prd change migrate --trunk <branch>`",
-                   "`migrate: --trunk <branch> is not a branch a PRD can name as its trunk`",
-                   "`the trunk <branch> is not a branch of <remote>; push it or name another trunk`",
-                   "`the trunk <branch> is not a local branch; create it or name another trunk`",
-                   "`'trunk: <value>' must be a git branch name`",
-                   "`'trunk: prd-ids' names the ID ledger's branch, which no change merges into`",
-                   "`trunk '<a>' differs from <folder>'s '<b>'; the PRDs of one repository share one trunk`",
-                   "Lint reads no remote for this", "approval card", "a PRD change like any other",
-                   "45.1.2", "49", "**Upgrade:**", "from the 0.8.52 plugin", "commit `.prd-toolkit/`",
-                   "`prdlint/change.py`", "`prdlint/rules/structure.py`", "A PRD needs no change"):
+    for needle in ("(FR-335; E-183)", "One test argument", "`name`", "is not under a test root`",
+                   "`prd error replay`", "holds no `/` and no `::`", "a regular file in a test root",
+                   "symbolic links resolved", "refused as before", "46.0.0", "49", "**Upgrade:**",
+                   "the plugin's own hook", "from the 0.8.52 plugin", "commit `.prd-toolkit/`",
+                   "only its `VERSION` changes", "A PRD needs no change."):
         assert needle in e, needle
     assert "/Users/" not in e and "/private/" not in e and "docs/superpowers" not in e and "~/" not in e
     assert "AIT-" not in e and "Acuantia" not in e and "Looker" not in e and "Incise" not in e
