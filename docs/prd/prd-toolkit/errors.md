@@ -3041,6 +3041,7 @@ Recurrence of: -
 ### E-214 T-544.4 failed once in a full integration run: the standby ended 4.88 seconds after the answer's run ended, where the case expects at least 5
 Detected: 2026-12-22, failing test T-544.4
 Classification: invalid requirement
+Confirmed: 2026-12-22, "confirm E-214 as invalid requirement"
 Touches: FR-544
 Evidence: Step 7 full run of the lint-ids build (FR-513) at ac5acc86, 2026-12-22:
   uv run --directory prd-toolkit pytest -q -n auto tests/prd
