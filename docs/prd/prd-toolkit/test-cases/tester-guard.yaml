@@ -1676,6 +1676,41 @@ T-335.7:
     effects: []
     errors: []
     leaks: none
+T-335.8:
+  ac: AC-335.7
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GS, GL, GN]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration test_orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration -q test_orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit test_orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration test_missing"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration app"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration filelink"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration test_orders/test_x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration test_orders::test_x"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration test_orders.py"}}}
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: test_orders is not under a test root)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: test_missing is not under a test root)\n"}
+      run_5: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: app is not under a test root)\n"}
+      run_6: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: filelink is not under a test root)\n"}
+      run_7: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: test_orders/test_x is not under a test root)\n"}
+      run_8: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: test_orders::test_x is not under a test root)\n"}
+      run_9: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: test_orders.py is not under a test root)\n"}
+    effects: []
+    errors: []
+    leaks: none
 T-336.1:
   ac: AC-336.1
   level: integration

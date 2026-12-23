@@ -96,6 +96,24 @@ def _symlink(link: Path, target: Path) -> None:
     os.symlink(target, link)
 
 
+def _edit_lines(path: Path, edits: list[tuple[str, str, str | None]]) -> None:
+    """Edit whole lines: each (old, new, next_new) finds the one line equal to `old`, writes `new` in its place and,
+    when `next_new` is not None, writes `next_new` in place of the line after it. A line found other than once is a
+    step that cannot be done."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    for old, new, next_new in edits:
+        at = [i for i, line in enumerate(lines) if line == old]
+        if len(at) != 1:
+            raise SetupError(f"{path}: expected one line {old!r}, found {len(at)}")
+        i = at[0]
+        lines[i] = new
+        if next_new is not None:
+            if i + 1 >= len(lines):
+                raise SetupError(f"{path}: no line after {old!r}")
+            lines[i + 1] = next_new
+    path.write_bytes("\n".join(lines).encode("utf-8"))
+
+
 @dataclass
 class Guard:
     tid: str
@@ -238,6 +256,18 @@ class Guard:
         elif step == "GTL":
             (tp / "linked" / self.sid).mkdir(parents=True, exist_ok=True)
             _symlink(tp / "linked" / self.sid / "tasks", self.sessions / self.sid / "tasks")
+        elif step == "GN":
+            _edit_lines(self.testing_md, [
+                ("| Level | Harness command | Environment | Gate |",
+                 "| Level | Harness command | Environment | Gate | One test argument |",
+                 "|---|---|---|---|---|"),
+                ("| unit | `pytest tests/unit` | local | build |",
+                 "| unit | `pytest tests/unit` | local | build | path |", None),
+                ("| integration | `pytest tests/integration` | local | build |",
+                 "| integration | `pytest tests/integration` | local | build | name |", None),
+                ("| judged | `pytest tests/judged` | local | build |",
+                 "| judged | `pytest tests/judged` | local | build | path |", None),
+            ])
         else:
             raise SetupError(f"unknown setup step {step!r}")
 

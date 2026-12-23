@@ -45,6 +45,12 @@ def test_t335_7_uv_directory(guard):
     guard.check()
 
 
+@case("T-335.8")
+def test_t335_8_name_level_takes_a_file_name(guard):
+    """@prd T-335.8"""
+    guard.check()
+
+
 @case("T-336.1")
 def test_t336_1_grep_allowed(guard):
     """@prd T-336.1"""

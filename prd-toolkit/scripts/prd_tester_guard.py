@@ -115,18 +115,27 @@ def _cells(line: str) -> list[str]:
     return cells
 
 
-def parse_harness_commands(text: str) -> list[list[str]]:
-    """Token lists of the backticked Harness command cells of the Levels table."""
+def _cell_word(cell: str) -> str:
+    """A header or cell with the white space around it and its backticks removed, in lowercase (AC-353.1)."""
+    return cell.strip().strip("`").strip().lower()
+
+
+def parse_harness_levels(text: str) -> list[tuple[list[str], str]]:
+    """(token list, argument form) for each backticked Harness command cell of the Levels table. The form is the
+    level's One test argument cell when that is `name` or `path`, else `path`, as AC-353.1 reads the table."""
     body = _section(text, "levels") or []
-    cmds: list[list[str]] = []
-    in_table = False
+    levels: list[tuple[list[str], str]] = []
+    in_table, arg_col = False, -1
     for line in body:
         if not line.lstrip().startswith("|"):
             if in_table:
                 break
             continue
-        in_table = True
         cells = _cells(line)
+        if not in_table:
+            # FR-335 (AC-335.7): the optional One test argument column, found by its header name
+            arg_col = next((n for n, h in enumerate(cells) if _cell_word(h) == "one test argument"), -1)
+        in_table = True
         if len(cells) < 2:
             continue
         m = _BACKTICKED.search(cells[1])
@@ -136,8 +145,21 @@ def parse_harness_commands(text: str) -> list[list[str]]:
             except ValueError:
                 continue
             if toks:
-                cmds.append(toks)
-    return cmds
+                form = _cell_word(cells[arg_col]) if 0 <= arg_col < len(cells) else ""
+                levels.append((toks, "name" if form == "name" else "path"))
+    return levels
+
+
+def parse_harness_commands(text: str) -> list[list[str]]:
+    """Token lists of the backticked Harness command cells of the Levels table."""
+    return [toks for toks, _form in parse_harness_levels(text)]
+
+
+def file_name(part: str) -> str:
+    """A file's name (AC-353.2): the last part of its path without the last `.` and the text after it, when that `.`
+    is not the part's first character."""
+    dot = part.rfind(".")
+    return part[:dot] if dot > 0 else part
 
 
 # ---- roots ----
@@ -154,7 +176,7 @@ class Context:
         self.top = self._toplevel()
         self.prd_roots: list[Path] = []
         self.test_roots: list[Path] = []
-        self.harness: list[list[str]] = []
+        self.harness: list[tuple[list[str], str]] = []  # (command words, its level's argument form)
         self.scratch: Path | None = None
         self.problems: list[str] = []
         self._load_prds()
@@ -221,7 +243,7 @@ class Context:
                     self.test_roots.append(p)
                     valid = True
             if valid:
-                self.harness += parse_harness_commands(text)
+                self.harness += parse_harness_levels(text)
 
     @property
     def degraded(self) -> bool:
@@ -266,6 +288,21 @@ class Context:
     def can_write(self, raw: str, base: Path | None = None) -> bool:
         """`raw` resolved from `base` (default: cwd) is inside a write root."""
         return self.inside(raw, self.write_roots(), base)
+
+    def names_test_file(self, word: str) -> bool:
+        """AC-335.7: `word` does not start with `-`, holds no `/` and no `::`, and is the name (AC-353.2) of a file
+        below a test root whose path, its symbolic links resolved, is a regular file in a test root."""
+        if not word or word.startswith("-") or "/" in word or "::" in word:
+            return False
+        for root in self.test_roots:
+            for folder, _dirs, files in os.walk(root):
+                for f in files:
+                    if file_name(f) != word:
+                        continue
+                    p = Path(folder, f).resolve()
+                    if p.is_file() and any(p.is_relative_to(r) for r in self.test_roots):
+                        return True
+        return False
 
     def deny(self, verb: str, reason: str | None = None) -> Block:
         roots = self.read_roots() if verb == "read" else self.write_roots()
@@ -438,9 +475,9 @@ def _check_segment(ctx: Context, masked: list[str], hint: str) -> None:
         i += 1
     if args and args[0] in SHELLS:
         raise ctx.deny("run", f"{args[0]} is not an allowed command{hint}")
-    for h in ctx.harness:
+    for h, form in ctx.harness:
         if args[: len(h)] == h:
-            denied = _check_harness_args(ctx, margs[len(h):], _harness_base(ctx, h))
+            denied = _check_harness_args(ctx, margs[len(h):], _harness_base(ctx, h), form == "name")
             if denied:
                 raise Block(denied)
             return
@@ -509,15 +546,18 @@ def _harness_base(ctx: Context, harness: list[str]) -> Path:
     return ctx.cwd
 
 
-def _check_harness_args(ctx: Context, rest: list[str], base: Path) -> str | None:
+def _check_harness_args(ctx: Context, rest: list[str], base: Path, by_name: bool = False) -> str | None:
     """The deny message for the first argument after a harness command that is refused, or None when every one passes.
     `rest` holds the arguments as lexed, an unquoted glob character still masked; a path is resolved from `base` and
-    must lie under a scratch or test root."""
+    must lie under a scratch or test root. `by_name` (a level whose argument form is `name`) also lets a path word
+    pass that names a test file (AC-335.7)."""
     def refused(option: str) -> str:
         return str(ctx.deny("run", f"{option} is refused after a harness command"))
 
     def path(v: str) -> str | None:
         if ctx.can_write(v.split("::", 1)[0], base):
+            return None
+        if by_name and ctx.names_test_file(v):
             return None
         return str(ctx.deny("write", f"{v} is not under a test root"))
 
