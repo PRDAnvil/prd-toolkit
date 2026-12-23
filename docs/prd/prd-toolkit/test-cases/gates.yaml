@@ -894,8 +894,8 @@ T-544.4:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0, "INBOX(PRD), serving"], command: "python GATES serve PRD --no-open --gate error-class:E-001, started in the background; once its stderr holds the already-serving line (up to 30 s), the test runs `python GATES answer PRD error-class:E-001 --reply Yes.` and waits up to 30 s for the standby to end", cwd: "<tmp>/main"}
-  expect: {output: {exit: 1, stderr_last_line: "prd_gates: error-class:E-001 is not pending", relations: ["the standby ends at least 5 seconds after the answer's run ends"]}, effects: [], errors: [], leaks: none}
+  input: {setup: [IC0, "INBOX(PRD), serving"], command: "python GATES serve PRD --no-open --gate error-class:E-001, started in the background; once its stderr holds the already-serving line (up to 30 s), the test runs `python GATES answer PRD error-class:E-001 --reply Yes.` with <tmp>/main as its working directory, which must exit 0, and waits up to 30 s, counted from the end of that run, for the standby to end", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stderr_last_line: "prd_gates: error-class:E-001 is not pending", relations: ["the standby ends at least 5 seconds after the answer's run starts"]}, effects: [], errors: [], leaks: none}
 
 T-544.5:
   ac: AC-544.5
@@ -905,8 +905,8 @@ T-544.5:
   identity: none
   preconditions: [status-next/base, status-next/files]
   refs: ["testing.md#Setup steps"]
-  input: {setup: [IC0, "INBOX(PRD), serving"], command: "python GATES serve PRD --no-open --gate error-class:E-001, started in the background; once its stderr holds the already-serving line (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 8 seconds, moves it back, runs `python GATES answer PRD error-class:E-001 --reply Yes.` and waits up to 30 s for the standby to end", cwd: "<tmp>/main"}
-  expect: {output: {exit: 1, stderr_last_line: "prd_gates: error-class:E-001 is not pending", relations: ["the standby was still running when prd.md was moved back", "the standby ends at least 5 seconds after the answer's run ends"]}, effects: [], errors: [], leaks: none}
+  input: {setup: [IC0, "INBOX(PRD), serving"], command: "python GATES serve PRD --no-open --gate error-class:E-001, started in the background; once its stderr holds the already-serving line (up to 30 s), the test moves PRD/prd.md to <tmp>/prd.md.aside, waits 8 seconds, moves it back, runs `python GATES answer PRD error-class:E-001 --reply Yes.` with <tmp>/main as its working directory, which must exit 0, and waits up to 30 s, counted from the end of that run, for the standby to end", cwd: "<tmp>/main"}
+  expect: {output: {exit: 1, stderr_last_line: "prd_gates: error-class:E-001 is not pending", relations: ["the standby was still running just after the test moved prd.md back", "the standby ends at least 5 seconds after the answer's run starts"]}, effects: [], errors: [], leaks: none}
 
 T-545.1:
   ac: AC-545.1

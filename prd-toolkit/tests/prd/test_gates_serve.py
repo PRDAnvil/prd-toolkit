@@ -107,7 +107,7 @@ def test_stale_lock(case):
 @given("IC0")
 def test_gate_not_pending(case):
     """@prd T-544.1"""
-    r = case.run("python GATES serve PRD --no-open --gate error-class:E-999", timeout=60)
+    r = case.run("python GATES serve PRD --no-open --gate error-class:E-999", timeout=30)
     assert r.exit == 1, r.err
     assert r.stdout == b""
     assert r.stderr == b"prd_gates: error-class:E-999 is not pending\n"
@@ -118,8 +118,7 @@ def test_gate_not_pending(case):
 def test_standby_idles(case):
     """@prd T-544.2"""
     served = case.INBOX()
-    r = case.run("python GATES serve PRD --no-open --gate error-class:E-001 --idle-minutes 0.05",
-                 timeout=SERVE_TIMEOUT)
+    r = case.run("python GATES serve PRD --no-open --gate error-class:E-001 --idle-minutes 0.05", timeout=30)
     assert r.exit == 3, r.err
     assert r.stdout == b""
     first = r.err.splitlines()[0] if r.err else ""
@@ -131,6 +130,19 @@ def _already(served) -> str:
     return f"prd_gates: an inbox is already serving at http://127.0.0.1:{served.port}/?token={served.token}"
 
 
+ANSWER = "python GATES answer PRD error-class:E-001 --reply Yes."
+NOT_PENDING = "prd_gates: error-class:E-001 is not pending"
+
+
+def _answer(case) -> float:
+    """Run ANSWER in <tmp>/main, which must exit 0; return the monotonic clock read just before the run's process
+    starts (testing.md, the gates paragraph: the start a relation of T-544.4 or T-544.5 counts from)."""
+    started_at = time.monotonic()
+    answer = case.run(ANSWER, cwd=case.main, timeout=30)
+    assert answer.exit == 0, f"{ANSWER!r} exited {answer.exit}, not 0; stdout {answer.out!r}, stderr {answer.err!r}"
+    return started_at
+
+
 @given("IC0")
 def test_standby_takes_over(case):
     """@prd T-544.3"""
@@ -139,7 +151,7 @@ def test_standby_takes_over(case):
     bg = case.start("python GATES serve PRD --no-open --gate error-class:E-001 --idle-minutes 0.2")
     bg.wait_line("stderr", lambda line: line.startswith(_already(served)), 30, "already serving")
     served.stop()
-    first = bg.wait_line("stdout", lambda line: line.startswith("url="), 60, "url= after the takeover")
+    first = bg.wait_line("stdout", lambda line: line.startswith("url="), 30, "url= after the takeover")
     conn_status, conn_body = served.req("GET", "/ping", token=token)
     r = bg.wait_end(60)
     assert r.exit == 3, r.err
@@ -154,13 +166,12 @@ def test_standby_gate_answered(case):
     served = case.INBOX()
     bg = case.start("python GATES serve PRD --no-open --gate error-class:E-001")
     bg.wait_line("stderr", lambda line: line.startswith(_already(served)), 30, "already serving")
-    answer = case.run("python GATES answer PRD error-class:E-001 --reply Yes.")
-    answered_at = time.monotonic()
-    assert answer.exit == 0, answer.err
+    answer_started_at = _answer(case)
     r = bg.wait_end(30)
     assert r.exit == 1, r.err
-    assert r.err.splitlines()[-1] == "prd_gates: error-class:E-001 is not pending", r.err
-    assert bg.ended_at - answered_at >= 5, bg.ended_at - answered_at
+    assert r.err.splitlines()[-1] == NOT_PENDING, r.err
+    # relations: the standby ends at least 5 seconds after the answer's run starts
+    assert bg.ended_at - answer_started_at >= 5, bg.ended_at - answer_started_at
 
 
 @given("IC0")
@@ -169,19 +180,21 @@ def test_standby_unreadable_folder(case):
     served = case.INBOX()
     bg = case.start("python GATES serve PRD --no-open --gate error-class:E-001")
     bg.wait_line("stderr", lambda line: line.startswith(_already(served)), 30, "already serving")
-    aside = case.tmp / "prd.md.aside"
-    os.replace(case.PRD / "prd.md", aside)
+    prd_md, aside = case.PRD / "prd.md", case.tmp / "prd.md.aside"
+    assert prd_md.is_file(), f"cannot move {prd_md} aside: it is missing"
+    os.replace(prd_md, aside)
     time.sleep(8)
-    os.replace(aside, case.PRD / "prd.md")
+    assert aside.is_file(), f"cannot move {aside} back: it is missing"
+    os.replace(aside, prd_md)
     still_running = bg.running()
-    answer = case.run("python GATES answer PRD error-class:E-001 --reply Yes.")
-    answered_at = time.monotonic()
-    assert answer.exit == 0, answer.err
+    answer_started_at = _answer(case)
     r = bg.wait_end(30)
+    # relations: the standby was still running just after the test moved prd.md back
     assert still_running, "the standby had ended before prd.md was moved back"
     assert r.exit == 1, r.err
-    assert r.err.splitlines()[-1] == "prd_gates: error-class:E-001 is not pending", r.err
-    assert bg.ended_at - answered_at >= 5, bg.ended_at - answered_at
+    assert r.err.splitlines()[-1] == NOT_PENDING, r.err
+    # relations: the standby ends at least 5 seconds after the answer's run starts
+    assert bg.ended_at - answer_started_at >= 5, bg.ended_at - answer_started_at
 
 
 @given("IC0")
