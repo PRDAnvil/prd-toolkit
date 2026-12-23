@@ -259,7 +259,7 @@ Tests: T-543.1 [integration], T-543.2 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_gates
 
 ### FR-544 serve --gate and the standby
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_gates.py:168 @cb33d856
 Acceptance (EARS):
 - AC-544.1 If `serve --gate <id>` names a gate the folder's listing does not hold, the gates command shall print `prd_gates: <id> is not pending` on stderr and exit 1.

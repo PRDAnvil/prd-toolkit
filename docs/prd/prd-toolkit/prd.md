@@ -673,7 +673,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-541 | Start the decision inbox | live | features/gates.md | 43.1.0 |
 | FR-542 | Stop the decision inbox | live | features/gates.md | 43.1.0 |
 | FR-543 | One live inbox per PRD | live | features/gates.md | 43.1.0 |
-| FR-544 | serve --gate and the standby | approved | features/gates.md |  |
+| FR-544 | serve --gate and the standby | verified | features/gates.md |  |
 | FR-545 | When the inbox cannot start | live | features/gates.md | 43.1.0 |
 | FR-546 | The inbox's listing | live | features/gates.md | 43.1.0 |
 | FR-547 | What a card holds by kind | verified | features/gates.md |  |
