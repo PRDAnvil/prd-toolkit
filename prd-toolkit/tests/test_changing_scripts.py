@@ -286,3 +286,31 @@ def test_the_change_set_deletes_any_stale_verdict():
     s = step(5)
     assert "delete any stale `.prd-review.json`" in s
     assert "delete `.prd-review.json`" not in s
+
+
+def test_a_revised_block_goes_back_to_approved():
+    """E-193 (AC-259.11, AC-260.11, AC-262.12, AC-516.9): the skill says what revises a block, that it goes to
+    approved whatever the owner asks, how to answer bump's revised-status line, and record's refusal."""
+    s = flat(SKILL.read_text(encoding="utf-8"))
+    step2 = s[s.index("2. **Edit the PRD.**"):s.index("3. **Bump the version**")]
+    for needle in ("**A revised block**", "the text of one of its ACs", "adds or removes an AC",
+                   "adds, changes or removes a test case under it", "a contract item that cites it",
+                   "goes to `approved`", "even when the owner asks", "`bump`, `record`, `approve` and `check`",
+                   "An `as-built` block is outside the rule"):
+        assert needle in step2, needle
+    step3 = s[s.index("3. **Bump the version**"):s.index("4. **Lint and dry run.**")]
+    for needle in ("`revised-status <ID> <file>:<line> revised and still <status>; set its Status: to approved`",
+                   "set that block's `Status:` to `approved` and run `bump` again",
+                   "`refused: revised and still built, verified or live: <ID> (<status>)[, …]; set each Status: to approved`"):
+        assert needle in step3, needle
+    flags = s[s.index("## Red Flags - STOP"):s.index("## Common Rationalizations")]
+    assert "the tool follows the `$ref`, so FR-002 was still flagged" in flags
+    assert "you told me to leave FR-002's Status alone" in flags
+    table = s[s.index("## Common Rationalizations"):s.index("## Related skills")]
+    assert "\"The owner said to keep its status, so I stop and ask.\"" in table
+
+
+def test_the_review_blocks_a_revised_block():
+    r = flat(REVIEW.read_text(encoding="utf-8"))
+    assert "a `revised-status` line is a blocker, `revised-status: <ID> is still <status>`" in r
+    assert "`revised-status: <ID> is still <status>`, `the PRD changed during the review`" in r

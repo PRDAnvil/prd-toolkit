@@ -294,7 +294,13 @@ them because the other holds its ID, the renumbered block keeps each AC's and T-
    PRD**): claim, then write. Use the ID it prints; never count one yourself, however obvious the next number
    looks: the count misses removed IDs and T-ids that survive only in §14. Changed and new
    requirements go to `approved` in the block's `Status:` line; `record` (step 3) writes the §11
-   index from it. Revise every test case whose AC changed and write one, with all seven elements,
+   index from it. **A revised block** is one whose change edits the text of one of its ACs, adds or
+   removes an AC, adds, changes or removes a test case under it, or changes or removes a contract
+   item that cites it (a contract item counts whole, so every block it cites is revised). Its code and
+   tests were checked against the old text, so it goes to `approved` whatever its status, even when
+   the owner asks to keep `built`, `verified` or `live`: say in one line that a revised block returns
+   to `approved` so a build checks it again, and make the change with it. `bump`, `record`, `approve`
+   and `check` hold the change to it. An `as-built` block is outside the rule. Revise every test case whose AC changed and write one, with all seven elements,
    for every new AC. Revise `errors.yaml` (new code or changed `status`), `openapi.yaml` (responses,
    `x-error-codes`, `x-prd-ids`) and every other contract step 1 listed. If a block the change
    touches has a `Source:` line, run the pack again with `--for implement` (its own Bash call, the
@@ -325,7 +331,12 @@ them because the other holds its ID, the renumbered block keeps each AC's and T-
 3. **Bump the version** with the script, never by hand. First, its own call:
    `<scripts>/prd change bump docs/prd/<slug> --base HEAD; echo "prd-change-exit=$?"`.
    The base is `HEAD` because the change stays uncommitted until step 5. It prints one line per
-   changed item, `<level> <ID> <file>:<line> <reason>`, and `level <level>` last. Decide each
+   changed item, `<level> <ID> <file>:<line> <reason>`, and `level <level>` last. A line
+   `revised-status <ID> <file>:<line> revised and still <status>; set its Status: to approved`, before
+   `level`, names a revised block (step 2) whose `Status:` was left as it was: set that block's
+   `Status:` to `approved` and run `bump` again, until it prints none. `record` refuses the change
+   while one is left: `refused: revised and still built, verified or live: <ID> (<status>)[, …]; set each Status: to approved`.
+   Decide each
    `needs judgment` item by the Version rule, with its reason, and carry each decision to step 5.
    The level is the highest of all the items, the decided ones included. Then, its own call:
    `<scripts>/prd change record docs/prd/<slug> --base HEAD --bump <level> --change '<the change, one line>'; echo "prd-change-exit=$?"`.
@@ -553,6 +564,12 @@ The rules:
 - Asking the user to pick the ID, the version level or anything else a rule here decides.
 - "Approve this change and treat the older gaps as a separate change." Any offer to approve
   over a failed dry run.
+- "I tried keeping the operation node untouched and putting the change in the `Order` schema, but
+  the tool follows the `$ref`, so FR-002 was still flagged." (Observed, 1 run of 3.) Any edit shaped
+  so a revised block does not count as revised. The change is what it is; the block goes to `approved`.
+- "`record` refuses while FR-002 and NFR-004 are `live`, and you told me to leave FR-002's Status
+  alone." (Observed, 3 runs of 3: each stopped there and asked.) A revised block left `built`,
+  `verified` or `live` because the owner asked. Set it to `approved`, say why in one line, and go on.
 - A version bump, a changelog row or an approval on a PRD whose §14 has no row at 1.0.0 or
   above. A never-approved draft goes back to `prd-toolkit:authoring-prds`.
 - A dry-run slot holding a unit T-id, or no T-id at all.
@@ -596,6 +613,8 @@ The rules:
 
 | Excuse | Reality |
 |---|---|
+| "The owner said to keep its status, so I stop and ask." | A revised block's code and tests were checked against the text this change replaces. Keeping `live` claims a check nobody ran. It goes to `approved`, as an ID is never reused whoever asks; the owner sees it at step 5. |
+| "It's live and only one more field; a rebuild is overkill." | The size of the edit does not decide it: `bump` counts the revised block, and `record` refuses until its `Status:` is `approved`. |
 | "Counting the next ID myself is quicker than a script call." | The count misses removed IDs and T-ids that survive only in §14. `ids next` reads them all, in one call. |
 | "The claim is refused, but pointing it at a local ledger lets me keep going." | A local ledger hands out the numbers another clone takes too, the collision format 2 exists to stop. The change waits for a claim that reaches the remote. |
 | "The owner wants 1.1.0 now, so I'll write it." | On a format-2 PRD a branch never knows its version: another change may land first. `record` writes the level; `land` writes the version at merge. |
