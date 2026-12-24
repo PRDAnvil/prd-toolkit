@@ -86,9 +86,32 @@ found after the renumbering's build closed, is committed `Refs: none (no behavio
 and is never resolved with `resolve --trace`: the tests it removes cite live T-ids and pass, so trace passes
 before and after it and there is no failure for a replay to prove.
 
+**A revised block** (FR-259, FR-260, FR-262, FR-516). A change that revises a block (the text of one of its ACs, a
+new or removed AC, a new, changed or removed test case under it, or a changed or removed contract item that cites
+it) sends the block back to `approved`, so that a build takes it to `built` and `verified` again. AC-259.11 is the
+one definition: `bump` reports a revised block still `built`, `verified` or `live`, `record` (AC-260.11) and
+`approve` (AC-262.12) refuse it, and `check` (AC-516.9) reports it over a range. None of them writes `approved`:
+the agent edits the `Status:` line and runs the command again. A contract item counts whole, so a change to the
+`prd_change` item of `contracts/cli.yaml` sends every block it cites back. An `as-built` block is outside the rule.
+This area's build makes this edit:
+
+- `references/help/commands.yaml` (area `help`): bump's `revised-status` line and `revised` list, the refusals of
+  `record` and `approve`, and `check`'s `revised-status` rule.
+
+The session that runs the build makes these edits beside it, under `superpowers:writing-skills`, and the builder
+makes none of them:
+
+- `skills/changing-prds/SKILL.md`: step 2 says, in plain words, what AC-259.11 counts as revising a block, that a
+  revised block goes to `approved`, and that `bump`, `record`, `approve` and `check` hold the change to it; step 3
+  says a `revised-status` line from `bump` is answered by setting that block's `Status:` to `approved` and running
+  `bump` again, and names `record`'s refusal; the Red Flags and Common Rationalizations name a revised block left
+  `built`, `verified` or `live`.
+- `skills/changing-prds/reviewing-a-change.md`: a `revised-status` line from `bump` is a blocker,
+  `revised-status: <ID> is still <status>`.
+
 ### FR-255 The change command's exit codes and usage errors
 Status: verified
-Source: prd-toolkit/scripts/prd_change.py:189 @64c70454
+Source: prd-toolkit/scripts/prd_change.py:196 @ec2b79e1
 Acceptance (EARS):
 - AC-255.1 If `prd_change.py` is run with no subcommand, or as `prd_change.py ids` with no `next`, the
   change command shall print its usage on stderr, print nothing on stdout and exit 2.
@@ -112,7 +135,7 @@ Traces: cli:prd_change
 
 ### FR-256 The next free requirement, AC and T-id
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:81 @07928044
+Source: prd-toolkit/scripts/prdlint/change.py:106 @b1c6f30e
 Acceptance (EARS):
 - AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run on a format-1 PRD, the change command shall print
   one stdout line, the kind asked, `-`, and one more than the highest number of any FR or NFR found in
@@ -139,8 +162,8 @@ Tests: T-256.1 [integration], T-256.2 [integration], T-256.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-257 The digest of a PRD folder
-Status: live (since 10.2.0)
-Source: prd-toolkit/scripts/prdlint/change.py:117 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:163 @b1c6f30e
 Acceptance (EARS):
 - AC-257.1 When `prd change digest <prd_dir>` is run, the change command shall print one stdout line of
   64 lowercase hexadecimal digits, the SHA-256 over the folder's files in sorted order of their paths
@@ -161,8 +184,8 @@ Tests: T-257.1 [integration], T-257.2 [integration], T-257.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-258 The proposed version bump and its output
-Status: live (since 10.2.0)
-Source: prd-toolkit/scripts/prdlint/change.py:550 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:637 @ec2b79e1
 Acceptance (EARS):
 - AC-258.1 When `prd change bump <prd_dir> --base <ref>` is run, the change command shall compare the
   PRD folder at the commit `<ref>` names with the working tree, print one stdout line per changed item,
@@ -184,8 +207,8 @@ Tests: T-258.1 [integration], T-258.2 [integration], T-258.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-259 How the bump classifies each changed item
-Status: live (since 10.2.0)
-Source: prd-toolkit/scripts/prdlint/change.py:136 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:182 @b1c6f30e
 Acceptance (EARS):
 - AC-259.1 When a block is new, the change command shall report the block, at its heading line, and
   each of its ACs, at the AC's line, `minor` with the reason `a new block or AC`; when an AC is new in a
@@ -233,14 +256,24 @@ Acceptance (EARS):
   stays (ID its T-id).
 - AC-259.10 When the body of §3 changes, the change command shall report one `patch` item with the ID
   `glossary`, at `prd.md`, with the reason of a wording-only AC (AC-259.3).
+- AC-259.11 When a block that is in the base and in the working tree has the status `built`, `verified` or `live`
+  in the working tree (`live (since X.Y.Z)` included), and the change command reports for it an AC whose text
+  changed (AC-259.3's `needs judgment` item), a new AC (AC-259.1), a removed AC (AC-259.2), a new, changed or
+  removed test case under it (AC-259.4, AC-259.5, AC-259.9), or a changed or removed contract item (AC-259.4) that
+  cites it as AC-260.2 reads the item, the change command shall print, after the items and before the `level`
+  line, one line `revised-status <ID> <file>:<line> revised and still <status>; set its Status: to approved` for
+  each such block, a revised block, at its `Status:` line in the working tree, `<status>` the first word of that
+  line's value, ordered by file and line; with `--json`, the document shall also hold `revised`, a list of
+  `{"id", "file", "line", "status"}` in that order, empty when there is none; and the level and the exit shall be
+  what the items alone give.
 Errors: -
-Edge cases: an open entry whose `Touches:` names the requirement makes a new case `patch` even without `known-failing:`, as intended (the owner's answer to Q-54) → AC-259.5; a test case with no `ac:` is read as testing `AC-<nnn>.0` of its T-id's requirement → AC-259.4, AC-259.5; a test case of a new or removed block gets its own item with AC-259.1's or AC-259.2's level and reason, never AC-259.4's or AC-259.5's → AC-259.1, AC-259.2
-Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-259.4 [integration], T-259.5 [integration], T-259.6 [integration], T-259.7 [integration], T-259.8 [integration], T-259.9 [integration], T-259.10 [integration], T-259.11 [integration]  (test-cases/change.yaml)
+Edge cases: an open entry whose `Touches:` names the requirement makes a new case `patch` even without `known-failing:`, as intended (the owner's answer to Q-54) → AC-259.5; a test case with no `ac:` is read as testing `AC-<nnn>.0` of its T-id's requirement → AC-259.4, AC-259.5; a test case of a new or removed block gets its own item with AC-259.1's or AC-259.2's level and reason, never AC-259.4's or AC-259.5's → AC-259.1, AC-259.2; an AC reworded only in case, punctuation or white space, a changed title, `Flow:` or `Edge cases:`, and a moved `Status:` line revise no block, and a block at `approved` or `as-built` is never a revised block (E-193) → AC-259.11; a regression patch's new test case revises its block, which returns to `approved` as the changing-prds skill already says → AC-259.11
+Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-259.4 [integration], T-259.5 [integration], T-259.6 [integration], T-259.7 [integration], T-259.8 [integration], T-259.9 [integration], T-259.10 [integration], T-259.11 [integration], T-259.12 [integration], T-259.13 [integration], T-259.14 [integration], T-259.15 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES
 
 ### FR-260 Record a change in the version, §14 and §11
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:811 @64c70454
+Source: prd-toolkit/scripts/prdlint/change.py:902 @ec2b79e1
 Acceptance (EARS):
 - AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run on a
   format-1 PRD and no check of AC-260.5 refuses it, the change command shall write into `prd.md` the frontmatter
@@ -280,14 +313,18 @@ Acceptance (EARS):
   the item's `FR-nnn` and `NFR-nnn` tokens.
 - AC-260.10 When the last §14 row's Change cell ends `; pending`, the change command shall replace that
   row whatever its version, so that a second `record` at another level leaves one row ending `; pending`.
+- AC-260.11 If the bump at `--base` reports a revised block (AC-259.11), the change command shall refuse, after the
+  checks of AC-260.5 and before it claims a change number (FR-514) or writes anything, with
+  `revised and still built, verified or live: <ID> (<status>)[, <ID> (<status>)…]; set each Status: to approved`,
+  the blocks and their `<status>` as AC-259.11 orders and gives them, and exit 1.
 Errors: -
-Edge cases: a missing base is FR-258's usage error, prefixed `bump:` (the owner's answer to Q-53) → AC-258.3; a rerun at the same version is AC-260.4's, at another version AC-260.10's → AC-260.4, AC-260.10; a base `prd.md` with no frontmatter version prints `record: the base prd.md has no frontmatter version` and exits 2 → AC-260.1; a working frontmatter with no `version:` or `updated:` line is refused `prd.md frontmatter has no <key>:` → AC-260.8
-Tests: T-260.1 [integration], T-260.2 [integration], T-260.3 [integration], T-260.4 [integration], T-260.5 [integration], T-260.6 [integration], T-260.7 [integration], T-260.8 [integration], T-260.9 [integration], T-260.10 [integration], T-260.11 [integration]  (test-cases/change.yaml)
+Edge cases: a missing base is FR-258's usage error, prefixed `bump:` (the owner's answer to Q-53) → AC-258.3; a rerun at the same version is AC-260.4's, at another version AC-260.10's → AC-260.4, AC-260.10; a base `prd.md` with no frontmatter version prints `record: the base prd.md has no frontmatter version` and exits 2 → AC-260.1; a working frontmatter with no `version:` or `updated:` line is refused `prd.md frontmatter has no <key>:` → AC-260.8; a refused record on a format-2 PRD leaves the ID ledger as it was, so no change number is spent on it (E-193) → AC-260.11
+Tests: T-260.1 [integration], T-260.2 [integration], T-260.3 [integration], T-260.4 [integration], T-260.5 [integration], T-260.6 [integration], T-260.7 [integration], T-260.8 [integration], T-260.9 [integration], T-260.10 [integration], T-260.11 [integration], T-260.12 [integration], T-260.13 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
 ### FR-261 Move a PRD to a new version of its pack
-Status: live (since 10.2.0)
-Source: prd-toolkit/scripts/prdlint/change.py:780 @169036a
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:970 @ec2b79e1
 Acceptance (EARS):
 - AC-261.1 When `prd change pack <prd_dir> <name> <X.Y.Z>` is run without `--lift` and no check of
   AC-261.2 refuses it, the change command shall replace, in each §1 `Pack:` line and features
@@ -312,7 +349,7 @@ Traces: cli:prd_change
 
 ### FR-262 The checks before an approval
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change_approve.py:73 @cd94f736
+Source: prd-toolkit/scripts/prdlint/change_approve.py:79 @b1c6f30e
 Acceptance (EARS):
 - AC-262.1 If `--reply` is empty or white space, the change command shall refuse
   `prd change approve` with `the owner's reply is empty`; if `--dry-run`, stripped, is empty or
@@ -338,8 +375,8 @@ Acceptance (EARS):
   is anything other than `HEAD`'s `CLAUDE.md` with the managed block `prd_block.py` renders for the
   working PRD, the change command shall refuse with
   `CLAUDE.md has uncommitted changes; commit or set them aside first`.
-- AC-262.8 The change command shall run the checks of AC-262.1 to AC-262.7 and AC-262.11 in that order before it
-  writes anything, so that a refusal (exit 1) leaves every file, the verdict included, as it was.
+- AC-262.8 The change command shall run the checks of AC-262.1 to AC-262.7, AC-262.11 and AC-262.12 in that order
+  before it writes anything, so that a refusal (exit 1) leaves every file, the verdict included, as it was.
 - AC-262.9 The change command shall read a dry-run record that starts `no dry run` in any letter case
   (`No dry run (unit only)`) as AC-262.4's record with no dry run.
 - AC-262.10 If the verdict's `blockers` is a string, the change command shall refuse with
@@ -348,14 +385,19 @@ Acceptance (EARS):
   `.gitlab/prd-toolkit.yml` at the repository root) as changed, staged or not, and does not ignore it,
   the change command shall refuse with `<file> has uncommitted changes; commit or set them aside first`,
   `<file>` that path, the GitHub file first.
+- AC-262.12 If the verdict holds a `base` that is not a string naming a commit, the change command shall refuse with
+  `the review's base <base> names no commit; review it again`, `<base>` the string, or the value as JSON writes it
+  when it is not a string; and if the bump of FR-259 that compares the PRD folder with the commit the verdict's
+  `base` names, or with `HEAD` when the verdict has no `base`, reports a revised block (AC-259.11), with
+  AC-260.11's message.
 Errors: -
-Edge cases: a CLAUDE.md that git ignores is neither checked nor staged → AC-262.7, AC-263.3; a deleted CLAUDE.md counts as an uncommitted change → AC-262.7; a CI file that does not exist is not changed → AC-262.11
-Tests: T-262.1 [integration], T-262.2 [integration], T-262.3 [integration], T-262.4 [integration], T-262.5 [integration], T-262.6 [integration], T-262.7 [integration], T-262.8 [integration], T-262.9 [integration], T-262.10 [integration], T-262.11 [integration], T-262.12 [integration], T-262.13 [integration]  (test-cases/change.yaml)
+Edge cases: a CLAUDE.md that git ignores is neither checked nor staged → AC-262.7, AC-263.3; a deleted CLAUDE.md counts as an uncommitted change → AC-262.7; a CI file that does not exist is not changed → AC-262.11; the changing-prds skill writes the verdict's `base` as the commit its `bump --base HEAD` read, so an approval of a change committed before `approve` still compares it with the commit before the change (E-193) → AC-262.12; a block revised after `record` ran is refused here → AC-262.12
+Tests: T-262.1 [integration], T-262.2 [integration], T-262.3 [integration], T-262.4 [integration], T-262.5 [integration], T-262.6 [integration], T-262.7 [integration], T-262.8 [integration], T-262.9 [integration], T-262.10 [integration], T-262.11 [integration], T-262.12 [integration], T-262.13 [integration], T-262.14 [integration], T-262.15 [integration], T-262.16 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
 ### FR-263 The approval commit
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change_approve.py:245 @65f444d3
+Source: prd-toolkit/scripts/prdlint/change_approve.py:258 @ec2b79e1
 Acceptance (EARS):
 - AC-263.1 When `prd change approve <prd_dir> --reply <reply> --dry-run <record>` passes every check of
   FR-262, the change command shall replace the last §14 row's trailing `; pending` with
@@ -399,7 +441,7 @@ Traces: cli:prd_change
 
 ### FR-509 Claim IDs on the ID ledger
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1061 @32b17128
+Source: prd-toolkit/scripts/prdlint/change.py:1122 @ec2b79e1
 Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
       working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
 Acceptance (EARS):
@@ -452,7 +494,7 @@ Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512; FR-562
 
 ### FR-510 Publish a claim on the remote's ledger or the local one
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1251 @10a905cd
+Source: prd-toolkit/scripts/prdlint/change.py:1311 @ec2b79e1
 Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
       → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
       moved → 6. on a lost race, read the tip again and number again, up to five times
@@ -492,7 +534,7 @@ Traces: cli:prd_change; FR-509; FR-511
 
 ### FR-511 Refuse a claim the shared ledger cannot take
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1065 @10a905cd
+Source: prd-toolkit/scripts/prdlint/change.py:1125 @ec2b79e1
 Acceptance (EARS):
 - AC-511.1 If the repository has a remote, `git config branch.<trunk>.remote` names none and no remote is named
   `origin`, the change command shall refuse the claim with
@@ -521,7 +563,7 @@ Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-512 Seed the ID ledger file of a PRD folder
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1189 @32b17128
+Source: prd-toolkit/scripts/prdlint/change.py:1250 @ec2b79e1
 Acceptance (EARS):
 - AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
   included), the change command shall write that file in the claim's commit as the seed lines followed by the
@@ -545,7 +587,7 @@ Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-514 Record a change on a format-2 PRD under a change number
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:873 @18d98eff
+Source: prd-toolkit/scripts/prdlint/change.py:933 @ec2b79e1
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. keep the pending row's change number, or claim one on the ID
       ledger → 3. write the row, its Version cell its level in parentheses → 4. leave the frontmatter `version:` as it is
 Acceptance (EARS):
@@ -581,7 +623,7 @@ Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge the trunk and write its version
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1635 @10a905cd
+Source: prd-toolkit/scripts/prdlint/change.py:1695 @ec2b79e1
 Flow: 1. refuse what cannot land → 2. fetch the trunk → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge the trunk, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
       and the managed blocks, and the Deployed rows and live statuses that name an own row's change number → 6. commit
@@ -678,14 +720,14 @@ Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1892 @10a905cd
+Source: prd-toolkit/scripts/prdlint/change.py:1952 @ec2b79e1
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
 Acceptance (EARS):
 - AC-516.1 When `prd change check <prd_dir> <base>..<head>` is run and no check of AC-516.7 or AC-516.8 refuses it,
   the change command shall read the PRD folder at the commits `<base>` and `<head>` name, never the working tree,
   and print one stdout line per finding, `<file>:<line>: <rule>: <message>`, `<file>` relative to the PRD folder and
-  `<line>` a line of `<head>`'s file, ordered as AC-516.2 to AC-516.6 list the rules and, within a rule, by file and
+  `<line>` a line of `<head>`'s file, ordered as AC-516.2 to AC-516.6 and AC-516.9 list the rules and, within a rule, by file and
   line; then exit 1, or, with no finding, print nothing and exit 0; with `--json`, the one line
   `{"interface": 1, "kind": "change.check", "findings": [{"file", "line", "rule", "message"}, …]}`.
 - AC-516.2 When `<base>`'s §14 body rows (each given the Change no. cell `-` second when `<base>`'s table has no such
@@ -722,6 +764,11 @@ Acceptance (EARS):
   `check: <range> does not name two commits that hold <the PRD folder from the repository root>/prd.md` and exit 2;
   and then that `<head>`'s `prd.md` is format 2, and otherwise refuse with
   `check needs a format-2 PRD; <PRD folder name> is format <n> at <head>`, `<n>` as AC-509.7 gives it.
+- AC-516.9 The change command shall, for each block AC-259.11 would report as a revised block with the PRD folder at
+  `<base>` as the base and the folder at `<head>` as the working tree, report `revised-status` at the block's
+  `Status:` line in `<head>` with `<ID> is revised and still <status>; set its Status: to approved`, `<status>` as
+  AC-259.11 gives it, unless the block's `Status:` line reads `approved` in the PRD folder at a commit that
+  `git rev-list <base>..<head>` lists.
 Errors: -
 Edge cases: the generated CI runs it on every pull or merge request of a format-2 PRD (AC-114.4), and its
 `unlanded` finding keeps a change from merging before it lands → AC-516.4; lint never fetches, so its
@@ -730,13 +777,16 @@ cannot claim on the upstream's ID ledger, so it fails every fork pull request th
 AC-516.6; a block's `Status: live (since X.Y.Z)` is written on the trunk after a deploy, so a branch names the trunk's version
 there or one below it, and a block a branch makes live before its change lands names the change number,
 `live (since <CH-nnn>)`, which landing writes as the version (AC-515.10) → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
-AC-516.2
-Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration]  (test-cases/change.yaml)
+AC-516.2; a branch that approves a change and then builds it reads `approved` at the approval commit, so the
+blocks its own build took back to `verified` are no finding (E-193) → AC-516.9; a block that read `approved` in the
+range and was revised again after it was built is not reported here, a known limit, and `record` and `approve`
+refuse that later change → AC-516.9
+Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration], T-516.11 [integration], T-516.12 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1995 @fab59cd3
+Source: prd-toolkit/scripts/prdlint/change.py:2085 @ec2b79e1
 Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2`, the
       Change no. column and, given `--trunk`, the `trunk:` line → 4. record the move as a patch under the first change
       number (FR-514)
@@ -802,7 +852,7 @@ Traces: cli:prd_change; FR-512; FR-514
 
 ### FR-561 Note a renumbered block in the changelog row
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:811 @e548c244
+Source: prd-toolkit/scripts/prdlint/change.py:869 @ec2b79e1
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. check each `--renumbered <old>=<new>` pair → 3. write the row
       as FR-260 or FR-514 writes it, its IDs cell ending in one `renumbered <old> -> <new>` per pair
 Acceptance (EARS):
@@ -830,7 +880,7 @@ Traces: cli:prd_change; FR-260; FR-514
 
 ### FR-562 Keep a README on the ID ledger
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1051 @0f35e4e3
+Source: prd-toolkit/scripts/prdlint/change.py:1111 @ec2b79e1
 Flow: 1. read the ledger README template → 2. make the claim's commit (AC-509.4) with `README.md` beside the `.ids`
       files holding the template → 3. publish it (FR-510)
 Acceptance (EARS):

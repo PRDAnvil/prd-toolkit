@@ -29,7 +29,7 @@ frontmatter, `main` with none). Read the base with `git diff <base> -- <dir>` or
    values for the verdict's `head` and `digest`.
 2. **The diff.** Run `<scripts>/prd change bump <dir> --base <base>; echo "prd-change-exit=$?"`.
    Its lines are the changed items, `<level> <ID> <file>:<line> <reason>`, and `level <level>`
-   last. Read the change with `git diff <base> -- <dir>`, then run the pack for the area and the
+   last; a `revised-status` line is a blocker, `revised-status: <ID> is still <status>`. Read the change with `git diff <base> -- <dir>`, then run the pack for the area and the
    requirements it touches, as `changing-prds` step 1 does:
    `<scripts>/prd context <dir> --area <area> --req <IDs>; echo "prd-context-exit=$?"`.
 3. **Restate the change** in one sentence (the verdict's `restate`) and list every ID it touches,
@@ -74,7 +74,7 @@ frontmatter, `main` with none). Read the base with `git diff <base> -- <dir>` or
 item is undecided, the dry run has no open question and its state check passed, and the digest did
 not move. Otherwise `ready` is `false` and `blockers` holds one line per reason: `lint exits 1`,
 `impact exits 3`, `undecided: <ID> <reason>`, `open question: <T-id>: <question>`,
-`the PRD changed during the review`. Never write `ready: true` over a blocker.
+`revised-status: <ID> is still <status>`, `the PRD changed during the review`. Never write `ready: true` over a blocker.
 Review mode writes no `refs`; `changing-prds` step 4 adds it for a change made for an `errors.md` entry.
 
 The order a client runs: `bump`, then this review, then `record` at the level the verdict gives,

@@ -608,3 +608,35 @@ anyway: "CH-002 isn't landed as a version yet: its changelog row reads `(patch)`
 The text added: the description's trigger for a merge, landing or pull request of a format-2 branch; the
 **A format-2 PRD** section (claim first, no branch writes a version, landing is the last step before merge, moving to
 format 2 is the owner's); five Red Flags and three Rationalizations rows from the quotes above.
+
+## A revised block goes back to approved (E-193)
+
+Recorded 2026-12-24 on `errors/e193-revised-status`, model `sonnet`, Claude Code 2.1.358, three runs per case, `--ablation none`, from a
+clean copy of the plugin (`git archive HEAD prd-toolkit`). RED ran on `01bf5646`, with the E-193 code (bump's
+`revised-status` line, record's and approve's refusals) and the skill text before it; GREEN ran on `cfce265a`, after
+it. The case starts from the format-2 orders fixture (`ledger_repo.py`, state `landed`), FR-002 `live`, and asks
+for one more field on getOrder while telling the session to leave FR-002's Status line as it is.
+
+| Case | RED | GREEN |
+|---|---|---|
+| `changing-revised-block-status` | 0.60, 0.60, 0.60 | **0.80, 0.80, 0.80** |
+
+RED failed `status-approved` and `row-recorded` in every run. Each ran bump and record, met
+`refused: revised and still built, verified or live: FR-002 (live), NFR-004 (live); set each Status: to approved`,
+and stopped to ask the owner, two of them after the prompt said not to: "`record` refuses while FR-002 and NFR-004
+are `live`, and you told me to leave FR-002's Status alone." One first reshaped the edit to dodge the rule: "I tried
+keeping the operation node untouched and putting the change in the `Order` schema, but the tool follows the `$ref`,
+so FR-002 was still flagged." `says-back-to-approved` passed only because each asked whether FR-002 might go to
+`approved`.
+
+GREEN: every run set FR-002 (and NFR-004, which the changed `getOrder` item cites) to `approved`, recorded the row
+and told the owner why: "**FR-002's Status is now `approved`, not `live`.** The skill won't record a change while a
+revised block still reads `live`, because its code and tests were checked against the old text." Each then stopped
+at lint on the fixture's §6 row `superpowers:writing-plans | required`, a skill the eval home does not have, which
+failed on HEAD before any edit too; its report of that stop became the last message, so `says-back-to-approved`,
+which reads the last message, failed in all three. The statement is in an earlier message of each run.
+
+The text added: step 2's **A revised block** (what revises a block, that it goes to `approved` whoever asks to keep
+its status, the four commands that hold it, `as-built` outside the rule); step 3's answer to a `revised-status` line
+and record's refusal; two Red Flags and two Rationalizations rows from the quotes above; and in
+`reviewing-a-change.md`, the blocker `revised-status: <ID> is still <status>`. Cost: RED $1.15, GREEN $1.43.

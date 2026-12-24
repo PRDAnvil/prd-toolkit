@@ -1229,6 +1229,112 @@ def LT(ledger: list[str]):
     return step
 
 
+# -- the revised-block steps (the header of test-cases/change.yaml, AC-259.11, AC-260.11, AC-262.12, AC-516.9) --
+
+VA = line_becomes(
+    "features/import.md", 20,
+    "- AC-003.1 When an imported row has a new order key, the importer shall store the row.",
+    "- AC-003.1 When an imported row has a new order key, the importer shall store the row and print its key.",
+    name="VA")
+VB = line_becomes(
+    "features/import.md", 27,
+    "- AC-004.1 When an import ends, the importer shall print the number of rows it stored.",
+    "- AC-004.1 When an import ends, the importer shall print the number of rows it stored and skipped.",
+    name="VB")
+# VC: T-002.2, laid out line for line as the fixture's T-002.1, with input {rows: ["K-5"]}.
+VC = append(
+    "test-cases/import.yaml", "",
+    "T-002.2:",
+    "  ac: AC-002.1",
+    "  level: integration",
+    "  target: code:importer.import_file",
+    "  environment: local",
+    "  identity: none",
+    "  preconditions: []",
+    '  input: {rows: ["K-5"]}',
+    "  expect:",
+    "    output: {stored: 1, skipped: 1}",
+    "    effects: []",
+    "    errors: []",
+    "    leaks: none",
+    name="VC")
+VD = insert_after(
+    "features/import.md", 27,
+    "- AC-004.2 When an import ends, the importer shall print the number of rows it skipped.",
+    name="VD")
+VE = line_becomes(
+    "features/import.md", 13,
+    "- AC-002.1 When an imported row's order key already exists, the importer shall skip the row.",
+    "- AC-002.1 (removed in 1.1.0) When an imported row's order key already exists, the importer shall skip the row.",
+    name="VE")
+
+
+@named("VF")
+def VF(c: Case) -> None:
+    """Delete from test-cases/reports.yaml the case T-006.1: its `T-006.1:` line, every line after it up to the
+    next empty line, and that empty line."""
+    path = c.path("test-cases/reports.yaml")
+    lines = _read(path)
+    hits = [i for i, line in enumerate(lines) if line == "T-006.1:"]
+    if len(hits) != 1:
+        raise StepError(f"VF: test-cases/reports.yaml holds {len(hits)} lines `T-006.1:`, not 1")
+    start = hits[0]
+    end = next((j for j in range(start + 1, len(lines)) if lines[j] == ""), None)
+    if end is None:
+        raise StepError("VF: no empty line follows `T-006.1:` in test-cases/reports.yaml")
+    del lines[start:end + 1]
+    _write_lines(path, lines)
+
+
+VG = line_becomes("contracts/errors.yaml", 5, "  message: The import file has no header line.",
+                  "  message: The import file has no header line (FR-003).", name="VG")
+VW = text_in_line("features/import.md", 20, "has a new order key, the importer", "has a new order key the importer",
+                  name="VW")
+VT = line_becomes("features/import.md", 24, "### FR-004 Count the imported rows", "### FR-004 Count each imported row",
+                  name="VT")
+_VS_AC = line_becomes(
+    "features/reports.md", 13,
+    "- AC-006.1 When it prints a monthly report, the report command shall end it with the month's total.",
+    "- AC-006.1 When it prints a monthly report, the report command shall end it with the month's total and its "
+    "order count.",
+    name="VS (line 13)")
+_VS_STATUS = line_becomes("features/reports.md", 11, "Status: live (since 1.0.0)", "Status: approved",
+                          name="VS (line 11)")
+
+
+@named("VS")
+def VS(c: Case) -> None:
+    _VS_AC(c)
+    _VS_STATUS(c)
+
+
+def VP(base: str):
+    """VP(<base>): as GV, with the key "base": "<base>" after "blockers". A base written `<NAME>` is the full SHA
+    the step NAME noted (`<G0>`); any other base is written as given."""
+    name = f"VP({base})"
+
+    @named(name)
+    def step(c: Case) -> None:
+        value = base
+        if base.startswith("<") and base.endswith(">"):
+            key = base[1:-1]
+            if key not in c.shas:
+                raise StepError(f"{name}: no SHA noted for {key}")
+            value = c.shas[key]
+        r = c.run("python CHANGE digest docs/prd/orders")
+        if r.exit != 0 or len(r.lines) != 1:
+            raise StepError(f"{name}: digest did not print one line\n{r}")
+        write_text(c.path(".prd-review.json"),
+                   '{"digest": %s, "ready": true, "blockers": [], "base": %s}\n'
+                   % (json.dumps(r.lines[0]), json.dumps(value)))
+    return step
+
+
+def V18(a: str, b: str):
+    """V18(<a>, <b>): features/import.md line 18 `Status: <a>` becomes `Status: <b>`."""
+    return line_becomes("features/import.md", 18, f"Status: {a}", f"Status: {b}", name=f"V18({a}, {b})")
+
+
 # -- the landing cases' assertions --
 
 _SEPARATOR_ROW = re.compile(r"^\|(?:-+\|)+$")

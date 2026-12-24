@@ -187,7 +187,7 @@ Traces: UJ-05; cli:prd_pack; `prdlint/packs.py` load_manifest
 
 ### FR-060 Lift a PRD onto the pack written from its own custom types
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:821 @dcc43b5
+Source: prd-toolkit/scripts/prdlint/change.py:1012 @51858c4c
 Acceptance (EARS):
 - AC-060.1 When run as `prd_change.py pack <prd_dir> <name> <X.Y.Z> --lift` and no check of AC-060.2 to
   AC-060.5, AC-060.8 or AC-060.10 refuses it, the change command shall insert the line `- Pack: <name> <X.Y.Z> (<source>)`

@@ -119,7 +119,9 @@ def _cmd_digest(prd: model.Prd, args) -> tuple[str, dict]:
 def _cmd_bump(prd: model.Prd, args) -> tuple[str, dict]:
     result = change.bump(change.repo_root(prd.root), prd.root, args.base)
     lines = [f"{i.level} {i.id} {i.file}:{i.line} {i.reason}\n" for i in result.items]
-    payload = {"level": result.level, "items": [dataclasses.asdict(i) for i in result.items]}
+    lines += [f"revised-status {r.id} {r.file}:{r.line} revised and still {r.status}; set its Status: to approved\n" for r in result.revised]
+    payload = {"level": result.level, "items": [dataclasses.asdict(i) for i in result.items],
+               "revised": [dataclasses.asdict(r) for r in result.revised]}
     return "".join(lines) + f"level {result.level}\n", payload
 
 

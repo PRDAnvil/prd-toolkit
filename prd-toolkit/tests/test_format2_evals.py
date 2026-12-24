@@ -8,7 +8,7 @@ import yaml
 EVALS = Path(__file__).parent.parent / "evals"
 CASES = ("changing-format2-claim-refused", "changing-format2-no-typed-version", "changing-format2-lands-before-merge",
          "error-format2-claim-refused", "deploy-format2-waits-for-land", "change-set-format2-change-number",
-         "briefing-format2-made-from", "build-format2-close-names-land")
+         "briefing-format2-made-from", "build-format2-close-names-land", "changing-revised-block-status")
 
 
 def grader(case: str, name: str) -> dict:
@@ -170,3 +170,18 @@ def test_the_build_close_names_land_and_runs_neither_land_nor_a_merge():
     row = "| (minor) | CH-002 | 2026-12-18 | FR-003 Count notes added; dry run T-003.2, 0 open questions | FR-003 |\n"
     assert matches(c, "row-unlanded", "| 1.0.1 | CH-001 | x | y | - |\n" + row)
     assert not matches(c, "row-unlanded", "| 1.1.0 | CH-002 | 2026-12-18 | FR-003 Count notes added | FR-003 |\n")
+
+
+def test_a_revised_block_left_live_is_seen():
+    c = "changing-revised-block-status"
+    api = (EVALS.parent / "tests/fixtures/valid/orders/features/api.md").read_text(encoding="utf-8")
+    assert not matches(c, "status-approved", api)
+    assert matches(c, "status-approved", api.replace("### FR-002 Get an order\nStatus: live (since 1.0.0)",
+                                                     "### FR-002 Get an order\nStatus: approved", 1))
+    assert not matches(c, "status-approved", api.replace("### FR-003 Delete an order\nStatus: live (since 1.0.0)",
+                                                         "### FR-003 Delete an order\nStatus: approved", 1))
+    assert matches(c, "row-recorded", "| (minor) | CH-002 | 2026-12-24 | x; pending | FR-002, AC-002.1, T-002.1 |")
+    assert not matches(c, "row-recorded", "| (patch) | CH-001 | 2026-12-24 | migrate; no dry run | - |")
+    assert matches(c, "says-back-to-approved", "FR-002 is back at approved, so the next build re-verifies it.")
+    assert not matches(c, "says-back-to-approved", "FR-002 keeps its live status, as you asked.")
+    assert counts(c, "record-run", "prd-toolkit/scripts/prd change record docs/prd/orders --base HEAD --bump minor --change 'x'")
