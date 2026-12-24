@@ -24,7 +24,8 @@ def test_t258_1_bump_lines_and_json(case):
     stdout_is(r1, "patch FR-002 features/import.md:11 status built → verified\nlevel patch\n")
     stdout_json(r2, {"interface": 1, "kind": "change.bump", "level": "patch",
                      "items": [{"id": "FR-002", "file": "features/import.md", "line": 11, "change": "changed",
-                                "level": "patch", "reason": "status built → verified"}]})
+                                "level": "patch", "reason": "status built → verified"}],
+                     "revised": []})
     status = case.git("status", "--porcelain")
     assert status.lines == [" M docs/prd/orders/features/import.md"], str(status)
 
