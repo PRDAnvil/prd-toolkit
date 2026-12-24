@@ -2799,7 +2799,8 @@ Recurrence of: -
 
 ### E-201 test_shim_runs_launcher_without_exec_bit failed once in the full unit run and passed when run alone
 Detected: 2026-12-16, build prd-grammar FR-305
-Classification: code bug
+Classification: invalid requirement
+Confirmed: 2026-12-24, "yes, confirm all four as you recommend"
 Touches: NFR-019
 Evidence: build prd-grammar FR-305, step 7 full run at c20dc929 (the round changed only prd-toolkit/references/prd-format.md):
   command: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd
