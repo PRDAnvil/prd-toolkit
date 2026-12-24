@@ -45,6 +45,36 @@
 #   GZ  append the line `# old` to <tmp>/.github/workflows/prd-toolkit.yml; then GC
 #   R   the approval-ready state: G0, GQ, GA, GR, GV
 #   DRY = 'dry run T-008.1, 0 open questions, 0 dismissed by quote'
+#   The revised-block steps (AC-259.11, AC-260.11, AC-262.12, AC-516.9). <G0> is the full SHA of the commit G0 made,
+#   what `git rev-parse HEAD` prints right after G0, less its newline.
+#   VA  features/import.md line 20 `- AC-003.1 When an imported row has a new order key, the importer shall store the row.`
+#       becomes `- AC-003.1 When an imported row has a new order key, the importer shall store the row and print its key.`
+#       (FR-003, `Status: verified` at line 18: an AC whose text changed)
+#   VB  features/import.md line 27 `- AC-004.1 When an import ends, the importer shall print the number of rows it stored.`
+#       becomes `- AC-004.1 When an import ends, the importer shall print the number of rows it stored and skipped.`
+#       (FR-004, `Status: live (since 1.0.0)` at line 25: an AC whose text changed)
+#   VC  append to test-cases/import.yaml an empty line and the case T-002.2, as T-002.1 with input {rows: ["K-5"]}
+#       (FR-002, `Status: built` at line 11: a new test case under an unchanged AC)
+#   VD  features/import.md: insert after line 27 the line
+#       `- AC-004.2 When an import ends, the importer shall print the number of rows it skipped.` (FR-004: a new AC)
+#   VE  features/import.md line 13 `- AC-002.1 When an imported row's order key already exists, the importer shall skip the row.`
+#       becomes `- AC-002.1 (removed in 1.1.0) When an imported row's order key already exists, the importer shall skip the row.`
+#       (FR-002: a removed AC)
+#   VF  delete from test-cases/reports.yaml the case T-006.1: its `T-006.1:` line, every line after it up to the next
+#       empty line, and that empty line (FR-006, `Status: live (since 1.0.0)` at features/reports.md line 11: a
+#       removed test case whose requirement stays)
+#   VG  contracts/errors.yaml line 5 `  message: The import file has no header line.` becomes
+#       `  message: The import file has no header line (FR-003).` (a changed contract item that cites FR-003)
+#   VW  features/import.md line 20: "has a new order key, the importer" becomes "has a new order key the importer"
+#       (FR-003: an AC reworded in punctuation only)
+#   VT  features/import.md line 24 `### FR-004 Count the imported rows` becomes `### FR-004 Count each imported row`
+#       (FR-004: a changed title)
+#   VS  features/reports.md line 13 `- AC-006.1 When it prints a monthly report, the report command shall end it with the month's total.`
+#       becomes `- AC-006.1 When it prints a monthly report, the report command shall end it with the month's total and its order count.`,
+#       and features/reports.md line 11 `Status: live (since 1.0.0)` becomes `Status: approved` (FR-006: revised and
+#       moved to approved)
+#   VP(<base>)  as GV, with the key "base": "<base>" after "blockers"; always the last step that edits the folder
+#   V18(<a>, <b>)  features/import.md line 18 `Status: <a>` becomes `Status: <b>`
 #   GF  in prd.md, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`, so the folder is a
 #       format-2 PRD; then GC; then in <tmp>: git switch -q -c feat/ids. A case that uses GF names no step that edits
 #       prd.md by its line number.
@@ -773,6 +803,107 @@ T-259.11:
     errors: []
     leaks: none
 
+T-259.12:
+  ac: AC-259.11
+  known-failing: E-193
+  symptom: "exit 0, stderr is empty, a stdout line starts with `needs judgment AC-003.1 `, the last stdout line is `level needs judgment`, and no stdout line contains `FR-003`"
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, VA]
+    runs:
+      - python CHANGE bump docs/prd/orders --base HEAD
+      - python CHANGE bump docs/prd/orders --base HEAD --json
+    note: "a verified block's AC reworded, its Status: line left as it was (E-193)"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout: "needs judgment AC-003.1 features/import.md:20 an AC whose text changed (not equal after lowercasing, removing punctuation and collapsing whitespace)\nrevised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved\nlevel needs judgment\n"
+      run_2: {exit: 0, stderr: ""}
+    relations:
+      - "run_2's stdout is one JSON line whose `revised` is [{\"id\": \"FR-003\", \"file\": \"features/import.md\", \"line\": 18, \"status\": \"verified\"}] and whose `level` is `needs judgment`"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.13:
+  ac: AC-259.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, VC, VD]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "a built block gains a test case and a live block gains an AC, neither Status: line moved"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_contains_line: "revised-status FR-002 features/import.md:11 revised and still built; set its Status: to approved"
+    relations:
+      - "stdout holds exactly two lines that start `revised-status `, in this order: `revised-status FR-002 features/import.md:11 revised and still built; set its Status: to approved` and `revised-status FR-004 features/import.md:25 revised and still live; set its Status: to approved`"
+      - "both come after every item line and before the last line, which starts `level `"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.14:
+  ac: AC-259.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, VW, VT, VS]
+    runs:
+      - python CHANGE bump docs/prd/orders --base HEAD
+      - python CHANGE bump docs/prd/orders --base HEAD --json
+    note: "a verified block's AC reworded in punctuation only, a live block retitled, and a live block revised and moved to approved: no revised block"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: ""}
+      run_2: {exit: 0, stderr: ""}
+    relations:
+      - "run_1's stdout holds no line that starts `revised-status`"
+      - "run_2's stdout is one JSON line whose `revised` is []"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.15:
+  ac: AC-259.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, VE, VF, VG]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "a removed AC of a built block, a removed test case of a live block, and a changed contract item citing a verified block"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout_contains_line: "revised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved"
+    relations:
+      - "stdout holds exactly three lines that start `revised-status `, in this order: `revised-status FR-002 features/import.md:11 revised and still built; set its Status: to approved`, `revised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved` and `revised-status FR-006 features/reports.md:11 revised and still live; set its Status: to approved`"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
 T-260.1:
   ac: AC-260.1
   level: integration
@@ -989,6 +1120,44 @@ T-260.11:
     effects:
       - "prd.md holds the text `; pending` once"
       - "prd.md's §14 last row is `| 2.0.0 | <today> | second; pending | FR-001, AC-001.1 |`, and no row of §14 has the version 1.1.0"
+    errors: []
+    leaks: none
+
+T-260.12:
+  ac: AC-260.11
+  known-failing: E-193
+  symptom: "exit 0, the last §14 body row's Change cell of prd.md ends `; pending`, line 18 of features/import.md is `Status: verified`, and line 25 of features/import.md is `Status: live (since 1.0.0)`"
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, VA, VB]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Print the key and the skipped rows'
+    note: "two revised blocks left verified and live (E-193)"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: revised and still built, verified or live: FR-003 (verified), FR-004 (live); set each Status: to approved\n"}
+    effects: ["prd.md unchanged", "every file under docs/prd/orders is as VA and VB left it"]
+    errors: []
+    leaks: none
+
+T-260.13:
+  ac: AC-260.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, VA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Print the key'
+    note: "a format-2 PRD: the refusal comes before the claim of a change number"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: revised and still built, verified or live: FR-003 (verified); set each Status: to approved\n"}
+    effects: ["prd.md unchanged", "refs/heads/prd-ids points at the commit it pointed at after FI", "no line of `git show prd-ids:orders.ids` holds a word, split on white space, equal to `CH-001`"]
     errors: []
     leaks: none
 
@@ -1312,6 +1481,61 @@ T-262.13:
     command: python CHANGE approve docs/prd/orders --reply approved --dry-run DRY
   expect:
     output: {exit: 1, stdout: "", stderr: "refused: .github/workflows/prd-toolkit.yml has uncommitted changes; commit or set them aside first\n"}
+    effects: ["every file under <tmp> is unchanged"]
+    errors: []
+    leaks: none
+
+T-262.14:
+  ac: AC-262.12
+  known-failing: E-193
+  symptom: "exit 0, HEAD is not `<G0>`, and line 18 of HEAD's features/import.md is `Status: verified`"
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GQ, GA, GR, VA, GV]
+    command: python CHANGE approve docs/prd/orders --reply approved --dry-run DRY
+    note: "FR-003 revised after record ran, its Status: left verified; the verdict has no base, so HEAD is the base (E-193)"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: revised and still built, verified or live: FR-003 (verified); set each Status: to approved\n"}
+    effects: ["every file under <tmp> is unchanged", "git log prints the one commit G0 made"]
+    errors: []
+    leaks: none
+
+T-262.15:
+  ac: AC-262.12
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GQ, GA, GR, VA, GC, "VP(<G0>)"]
+    command: python CHANGE approve docs/prd/orders --reply approved --dry-run DRY
+    note: "the change is committed before approve; the verdict's base is the commit before it"
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: revised and still built, verified or live: FR-003 (verified); set each Status: to approved\n"}
+    effects: ["every file under <tmp> is unchanged", "git log prints the two commits G0 and GC made"]
+    errors: []
+    leaks: none
+
+T-262.16:
+  ac: AC-262.12
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GQ, GA, GR, "VP(nope)"]
+    command: python CHANGE approve docs/prd/orders --reply approved --dry-run DRY
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: the review's base nope names no commit; review it again\n"}
     effects: ["every file under <tmp> is unchanged"]
     errors: []
     leaks: none
@@ -3168,6 +3392,44 @@ T-516.10:
     note: "feat/ids' prd.md names the trunk dev, and main's names none; branch.main.remote names backup, but branch.dev.remote names no remote and no remote is named origin; <tmp2>/backup.git does not exist and is never reached"
   expect:
     output: {exit: 1, stdout: "", stderr: "refused: no remote to check against: set branch.dev.remote or add the remote origin\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.11:
+  ac: AC-516.9
+  known-failing: E-193
+  symptom: "exit 0, stderr is empty, and no stdout line contains `FR-003`"
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, VA, GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "feat/ids revises a verified block's AC and never moves its Status: line (E-193)"
+  expect:
+    output: {exit: 1, stderr: "", stdout: "features/import.md:18: revised-status: FR-003 is revised and still verified; set its Status: to approved\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.12:
+  ac: AC-516.9
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, VA, "V18(verified, approved)", GC, "V18(approved, verified)", GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "the block read approved at a commit of the range, as after an approval and its build"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
     effects: ["no file changes"]
     errors: []
     leaks: none

@@ -4,7 +4,7 @@ format: 2
 version: 46.1.3
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -200,7 +200,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-051 | Print the record as one JSON document | verified | features/practices.md |  |
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
-| FR-054 | The next source and practice ID | verified | features/practices.md |  |
+| FR-054 | The next source and practice ID | approved | features/practices.md |  |
 | FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
 | FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
@@ -208,7 +208,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-057 | Compare two PRDs, as text | verified | features/pack-authoring.md |  |
 | FR-058 | The comparison as JSON, and its refusals | verified | features/pack-authoring.md |  |
 | FR-059 | Check a written pack against both PRDs | verified | features/pack-authoring.md |  |
-| FR-060 | Lift a PRD onto the pack written from its own custom types | verified | features/pack-authoring.md |  |
+| FR-060 | Lift a PRD onto the pack written from its own custom types | approved | features/pack-authoring.md |  |
 | FR-061 | The launcher and a vendored copy answer the same | verified | features/pack-authoring.md |  |
 | FR-062 | A gate's areas | verified | features/card-context.md |  |
 | FR-063 | The URL: line of an error entry | verified | features/card-context.md |  |
@@ -404,15 +404,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-252 | Check a reopen | verified | features/error-reopen.md |  |
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
-| FR-255 | The change command's exit codes and usage errors | verified | features/change.md |  |
-| FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
-| FR-257 | The digest of a PRD folder | live | features/change.md | 10.2.0 |
-| FR-258 | The proposed version bump and its output | live | features/change.md | 10.2.0 |
-| FR-259 | How the bump classifies each changed item | live | features/change.md | 10.2.0 |
-| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
-| FR-261 | Move a PRD to a new version of its pack | live | features/change.md | 10.2.0 |
-| FR-262 | The checks before an approval | verified | features/change.md |  |
-| FR-263 | The approval commit | verified | features/change.md |  |
+| FR-255 | The change command's exit codes and usage errors | approved | features/change.md |  |
+| FR-256 | The next free requirement, AC and T-id | approved | features/change.md |  |
+| FR-257 | The digest of a PRD folder | approved | features/change.md |  |
+| FR-258 | The proposed version bump and its output | approved | features/change.md |  |
+| FR-259 | How the bump classifies each changed item | approved | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
+| FR-261 | Move a PRD to a new version of its pack | approved | features/change.md |  |
+| FR-262 | The checks before an approval | approved | features/change.md |  |
+| FR-263 | The approval commit | approved | features/change.md |  |
 | FR-264 | A standards row says how its command takes files | verified | features/standards-run.md |  |
 | FR-265 | Print the technical view | verified | features/trd.md |  |
 | FR-266 | Map the areas and the requirements to the code | verified | features/trd.md |  |
@@ -638,15 +638,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
-| FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
-| FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
-| FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
-| FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
+| FR-509 | Claim IDs on the ID ledger | approved | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
-| FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
-| FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
-| FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
+| FR-514 | Record a change on a format-2 PRD under a change number | approved | features/change.md |  |
+| FR-515 | Land a change: merge the trunk and write its version | approved | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | approved | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-520 | The gates command's own arguments | live | features/gates.md | 43.1.0 |
@@ -690,8 +690,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-558 | What counts as open | live | features/gates.md | 43.1.0 |
 | FR-559 | The confirm form | live | features/gates.md | 43.1.0 |
 | FR-560 | The confirm command's errors | live | features/gates.md | 43.1.0 |
-| FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
-| FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
+| FR-561 | Note a renumbered block in the changelog row | approved | features/change.md |  |
+| FR-562 | Keep a README on the ID ledger | approved | features/change.md |  |
 | FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
 
 ## 12. Assumptions index
@@ -841,3 +841,4 @@ None.
 | 46.1.1 | CH-015 | 2026-12-22 | the change area note on the trunk says which edits its build makes (prd-format.md, the help commands catalogue, the ledger README template), that the prd-grammar build writes the trunk key row, and that the skill edits are made beside the build under superpowers:writing-skills, not by the builder; no dry run (wording only) | - |
 | 46.1.2 | CH-016 | 2026-12-22 | T-515.16 setup deletes the remote-tracking ref of main after its push, which may write it, so its effect that no landing fetched main can hold; no expected value changes; dry run T-515.16, 0 open questions, 0 dismissed by quote | FR-515, T-515.16 |
 | 46.1.3 | CH-017 | 2026-12-23 | test case corrected for E-214: T-544.4 and T-544.5 count the standby's 5 seconds from the start of the answer's run, and state that run's working directory, its exit and where the 30-second wait starts; T-544.5 says when the test reads that the standby still runs; testing.md states the clock readings, that a thing a command's trailing words ask for and the test cannot do fails it, that INBOX and FORM run with the case's cwd as a call does, and that T-544.4 names no fixed wait; dry run T-544.4, T-544.5, 0 open questions, 0 dismissed by quote | FR-544, T-544.4, T-544.5 |
+| (major) | CH-018 | 2026-12-24 | a revised block (an AC text, a new or removed AC, a new, changed or removed test case under it, or a changed or removed contract item citing it) goes back to approved, and the tools hold a change to it: bump prints revised-status for one left built, verified or live (AC-259.11), record (AC-260.11) and approve (AC-262.12, against the verdict base, else HEAD) refuse it, and check reports it over a range unless it read approved at a commit there (AC-516.9); every block the prd_change contract item cites returns to approved; testing.md says how a change case reads its symptom; major because record and approve refuse what they accepted and check fails ranges it passed (E-193); dry run T-259.12, T-259.13, T-259.14, T-259.15, T-260.12, T-260.13, T-262.14, T-262.15, T-262.16, T-516.11, T-516.12, 0 open questions, 0 dismissed by quote (an earlier round's 7 gaps fixed) | FR-054, FR-060, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-561, FR-562, AC-259.11, AC-260.11, AC-262.8, AC-262.12, AC-516.1, AC-516.9, T-259.12, T-259.13, T-259.14, T-259.15, T-260.12, T-260.13, T-262.14, T-262.15, T-262.16, T-516.11, T-516.12 |
