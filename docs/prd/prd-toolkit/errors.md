@@ -3070,6 +3070,7 @@ Recurrence of: -
 ### E-215 T-451.4 errored once in the full integration run, a copy of its scratch upstream repository racing git maintenance.lock; run alone it passed
 Detected: 2026-12-22, scripts/ci-local.sh test-integration, branch errors/e183-propose at 424cee58
 Classification: spec gap
+Confirmed: 2026-12-24, "yes, confirm all four as you recommend"
 Touches: FR-451
 Evidence: scripts/ci-local.sh on branch errors/e183-propose at 424cee58 (macOS), job test-integration:
   `uv run --directory prd-toolkit pytest -q -n auto tests/prd` printed `2547 passed, 1 error in 441.59s`.
