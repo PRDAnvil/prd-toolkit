@@ -404,15 +404,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-252 | Check a reopen | verified | features/error-reopen.md |  |
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
-| FR-255 | The change command's exit codes and usage errors | approved | features/change.md |  |
-| FR-256 | The next free requirement, AC and T-id | approved | features/change.md |  |
-| FR-257 | The digest of a PRD folder | approved | features/change.md |  |
-| FR-258 | The proposed version bump and its output | approved | features/change.md |  |
-| FR-259 | How the bump classifies each changed item | approved | features/change.md |  |
-| FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
-| FR-261 | Move a PRD to a new version of its pack | approved | features/change.md |  |
-| FR-262 | The checks before an approval | approved | features/change.md |  |
-| FR-263 | The approval commit | approved | features/change.md |  |
+| FR-255 | The change command's exit codes and usage errors | verified | features/change.md |  |
+| FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
+| FR-257 | The digest of a PRD folder | verified | features/change.md |  |
+| FR-258 | The proposed version bump and its output | verified | features/change.md |  |
+| FR-259 | How the bump classifies each changed item | verified | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
+| FR-261 | Move a PRD to a new version of its pack | verified | features/change.md |  |
+| FR-262 | The checks before an approval | verified | features/change.md |  |
+| FR-263 | The approval commit | verified | features/change.md |  |
 | FR-264 | A standards row says how its command takes files | verified | features/standards-run.md |  |
 | FR-265 | Print the technical view | verified | features/trd.md |  |
 | FR-266 | Map the areas and the requirements to the code | verified | features/trd.md |  |
@@ -638,15 +638,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
-| FR-509 | Claim IDs on the ID ledger | approved | features/change.md |  |
-| FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
-| FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
-| FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
+| FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
-| FR-514 | Record a change on a format-2 PRD under a change number | approved | features/change.md |  |
-| FR-515 | Land a change: merge the trunk and write its version | approved | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
-| FR-517 | Move a format-1 PRD to format 2 | approved | features/change.md |  |
+| FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
+| FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-520 | The gates command's own arguments | live | features/gates.md | 43.1.0 |
@@ -690,8 +690,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-558 | What counts as open | live | features/gates.md | 43.1.0 |
 | FR-559 | The confirm form | live | features/gates.md | 43.1.0 |
 | FR-560 | The confirm command's errors | live | features/gates.md | 43.1.0 |
-| FR-561 | Note a renumbered block in the changelog row | approved | features/change.md |  |
-| FR-562 | Keep a README on the ID ledger | approved | features/change.md |  |
+| FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
+| FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
 | FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
 
 ## 12. Assumptions index
