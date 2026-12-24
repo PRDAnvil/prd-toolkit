@@ -2663,7 +2663,8 @@ Recurrence of: -
 
 ### E-194 the full unit run of the FR-020 build failed test_launcher_publish_without_its_file, a test that cites no T-id; run alone it passed
 Detected: 2026-12-13, build lint-structure FR-020
-Classification: code bug
+Classification: invalid requirement
+Confirmed: 2026-12-24, "yes, confirm all four as you recommend"
 Touches: NFR-019
 Evidence: Step 7 unit run, uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd, at f029f462:
   tests/test_launcher.py:114: AssertionError
