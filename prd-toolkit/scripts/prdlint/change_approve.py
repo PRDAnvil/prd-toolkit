@@ -105,7 +105,20 @@ def _checked(repo_root: Path, prd_root: Path, reply: str, dry_run: str):
     for rel in _ci_files():
         if not _ignored(repo_root, rel) and _git(repo_root, "status", "--porcelain", "--", rel).stdout.strip():
             _fail(f"{rel} has uncommitted changes; commit or set them aside first")
+    revised = change.bump(repo_root, prd_root, _review_base(repo_root, data)).revised
+    if revised:
+        _fail(change.revised_refusal(revised))
     return last, cols
+
+
+def _review_base(repo_root: Path, data: dict) -> str:
+    """The commit the verdict's `base` names, or `HEAD` when it has none; refused when `base` names no commit (AC-262.12)."""
+    if "base" not in data:
+        return "HEAD"
+    base = data["base"]
+    if not isinstance(base, str) or _git(repo_root, "rev-parse", "-q", "--verify", "--end-of-options", f"{base}^{{commit}}").returncode != 0:
+        _fail(f"the review's base {base if isinstance(base, str) else json.dumps(base)} names no commit; review it again")
+    return base
 
 
 def _ci_files() -> list[str]:

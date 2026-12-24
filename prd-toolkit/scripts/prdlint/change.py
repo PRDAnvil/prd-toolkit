@@ -213,9 +213,28 @@ class BumpItem:
 
 
 @dataclass
+class Revised:
+    """A revised block still `built`, `verified` or `live` (AC-259.11), at its `Status:` line in the working tree."""
+    id: str
+    file: str
+    line: int
+    status: str
+
+
+REVISED_STATUSES = ("built", "verified", "live")
+
+
+@dataclass
 class Bump:
     level: str
     items: list[BumpItem] = field(default_factory=list)
+    revised: list[Revised] = field(default_factory=list)
+
+
+def revised_refusal(revised: list[Revised]) -> str:
+    """The refusal of `record` (AC-260.11) and `approve` (AC-262.12) for revised blocks, in AC-259.11's order."""
+    listed = ", ".join(f"{r.id} ({r.status})" for r in revised)
+    return f"revised and still built, verified or live: {listed}; set each Status: to approved"
 
 
 def _rule(index: int, detail: str = "") -> tuple[str, str]:
@@ -394,6 +413,7 @@ class _Diff:
     old: model.Prd
     new: model.Prd
     items: list[BumpItem] = field(default_factory=list)
+    touched: set[str] = field(default_factory=set)  # the blocks an item revises (AC-259.11)
 
     def __post_init__(self):
         self.moves = _pack_moves(self.old, self.new)
@@ -408,6 +428,12 @@ class _Diff:
     def add(self, index: int, id_: str, file: str, line: int, change: str, detail: str | None = None) -> None:
         reason, level = _rule(index, file if detail is None else detail)
         self.items.append(BumpItem(id_, file, line or 1, change, level, reason))
+
+    def revise(self, block: str | None) -> None:
+        """Note that an item revises `block`: an AC's text, a new or removed AC, a test case under it or a contract
+        item citing it (AC-259.11)."""
+        if block:
+            self.touched.add(block)
 
     def covered(self, ac_id: str) -> bool:
         """Is this AC inside a block that was added or removed, so the block's own item speaks for it?"""
@@ -480,6 +506,8 @@ def _diff_blocks(d: _Diff) -> None:
             d.add(_PROSE if name in _PROSE_FIELDS else _OTHER_FILE, b.id, b.file, b.line, "changed")
         for a in b.acs:
             st = d.ac_state.get(a.id)
+            if st in ("new", "changed", "removed"):
+                d.revise(b.id)
             if st == "new":
                 d.add(_NEW, a.id, b.file, a.line, "added")
             elif st == "changed":
@@ -491,6 +519,7 @@ def _diff_blocks(d: _Diff) -> None:
         kept = {x.id for x in b.acs}
         for a in before.acs:
             if not a.removed and a.id not in kept:
+                d.revise(b.id)
                 d.add(_GONE, a.id, before.file, a.line, "removed")
 
 
@@ -519,6 +548,8 @@ def _diff_cases(d: _Diff) -> None:
             continue
         st = d.ac_state.get(ac, "unchanged")
         before = old_cases.get(tc.id)
+        if before is None or _case_json(tc) != _case_json(before):
+            d.revise(d.block_of_ac.get(_block_id_of_ac(ac)))
         if before is None:
             if st == "new":
                 d.add(_NEW_TEST, tc.id, tc.file, tc.line, "added")
@@ -532,6 +563,7 @@ def _diff_cases(d: _Diff) -> None:
         if tid in new_ids:
             continue
         if not d.covered(_owner_ac(tc)):
+            d.revise(d.block_of_ac.get(_block_id_of_ac(_owner_ac(tc))))
             d.add(_OTHER_FILE, tid, tc.file, tc.line, "removed")
         elif d.block_of_ac.get(_block_id_of_ac(_owner_ac(tc))) in d.gone:
             d.add(_GONE, tid, tc.file, tc.line, "removed")
@@ -545,11 +577,20 @@ def _diff_contracts(d: _Diff, was: dict[str, dict[str, str]], was_lines: dict[st
         old_items, new_items = was.get(file, {}), now.get(file, {})
         for name in sorted(set(old_items) | set(new_items)):
             if name not in new_items:
+                _revise_cited(d, _contract_ids(d.old, file, name, was, d.new))  # read at the base (AC-260.2)
                 d.add(_GONE_ITEM, name, file, was_lines[file][name], "removed")
             elif name not in old_items:
                 d.add(_OTHER_FILE, name, file, now_lines[file][name], "added")
             elif old_items[name] != new_items[name]:
+                _revise_cited(d, _contract_ids(d.new, file, name, now, d.old))  # read at the working tree (AC-260.2)
                 d.add(_CHANGED_UNDER_SAME, name, file, now_lines[file][name], "changed")
+
+
+def _revise_cited(d: _Diff, cited: list[str]) -> None:
+    """A changed or removed contract item revises each FR and NFR block it cites, as AC-260.2 reads it (AC-259.11)."""
+    for id_ in cited:
+        if not id_.startswith("UJ-"):
+            d.revise(id_)
 
 
 def _preamble(text: str) -> str:
@@ -602,20 +643,37 @@ def bump(repo_root: Path, prd_root: Path, base: str) -> Bump:
         raise UsageError(f"bump: {prd_root} is not inside {repo_root}") from None
     new = model.load(prd_root)
     with tempfile.TemporaryDirectory(prefix="prd-bump-") as tmp:
-        old = _load_base(repo_root, rel, base, Path(tmp))
-        old_files = _files(old.root)
-        old_contracts = contract_items(old)
-        old_lines = _contract_lines(old, old_contracts)
-        old_md = _normalized_prd_md(old, _BASE_FM_DROP)
+        d = _compare(_load_base(repo_root, rel, base, Path(tmp)), new)
+    return Bump(_combine(d.items), d.items, _revised(d))
+
+
+def _compare(old: model.Prd, new: model.Prd) -> _Diff:
+    """Every item of the diff from `old` to `new`, both folders still on disk (a removed contract item is read at `old`)."""
+    old_contracts = contract_items(old)
     d = _Diff(old, new)
     for _, now in d.moves:
         d.add(_PACK_VERSION, now.name, now.file, now.line, "changed")
     _diff_blocks(d)
     _diff_cases(d)
-    _diff_contracts(d, old_contracts, old_lines)
-    _diff_prd_md(d, old_md)
-    _diff_files(d, old_files, _files(new.root))
-    return Bump(_combine(d.items), d.items)
+    _diff_contracts(d, old_contracts, _contract_lines(old, old_contracts))
+    _diff_prd_md(d, _normalized_prd_md(old, _BASE_FM_DROP))
+    _diff_files(d, _files(old.root), _files(new.root))
+    return d
+
+
+def _revised(d: _Diff) -> list[Revised]:
+    """Each block an item revises that is in both PRDs and whose `Status:` line in `new` starts `built`, `verified` or
+    `live`, at that line, ordered by file and line (AC-259.11)."""
+    out: list[Revised] = []
+    for id_ in d.touched:
+        b = d.new_blocks.get(id_)
+        if b is None or id_ not in d.old_blocks:
+            continue
+        at = next(((n, t) for n, t in b.lines if t.startswith("Status:")), None)
+        words = at[1].removeprefix("Status:").split() if at else []
+        if words and words[0] in REVISED_STATUSES:
+            out.append(Revised(id_, b.file, at[0], words[0]))
+    return sorted(out, key=lambda r: (r.file, r.line))
 
 
 def _combine(items: list[BumpItem]) -> str:
@@ -853,6 +911,8 @@ def record(repo_root: Path, prd_root: Path, base: str, level: str, text: str, to
         raise ChangeError("the change text must be one non-empty line without |")
     result = bump(repo_root, prd_root, base)
     _decided(result, level)
+    if result.revised:  # AC-260.11: after AC-260.5's checks, before any claim or write
+        raise ChangeError(revised_refusal(result.revised))
     rel = prd_root.relative_to(repo_root).as_posix()
     with tempfile.TemporaryDirectory(prefix="prd-record-") as tmp:
         old = _load_base(repo_root, rel, base, Path(tmp))
@@ -1855,7 +1915,7 @@ class CheckFinding:
 
 
 _AHEAD = re.compile(r"\(since (\d+\.\d+\.\d+)\)|\(removed in (\d+\.\d+\.\d+)\)|(?<![\w-])PRD (\d+\.\d+\.\d+)(?![\d.]*\d)")
-CHECK_RULES = ("history", "version-order", "unlanded", "version-ahead", "id-unclaimed")
+CHECK_RULES = ("history", "version-order", "unlanded", "version-ahead", "id-unclaimed", "revised-status")
 
 
 def _check_ledger(repo: Path, folder: str, trunk: str) -> str:
@@ -1949,7 +2009,37 @@ def check(repo_root: Path, prd_root: Path, span: str) -> list[CheckFinding]:
                                                                        f"names PRD version {v}, above {base_ref}'s {base_version}; name the change number until it lands"))
         for f, n, message in unclaimed(head_prd, ledger):  # AC-516.6
             found["id-unclaimed"].append(CheckFinding(f, n, "id-unclaimed", message))
+        with tempfile.TemporaryDirectory(prefix="prd-check-base-") as base_tmp:  # AC-516.9
+            revised = _revised(_compare(_load_base(repo, rel, base_sha, Path(base_tmp)), head_prd))
+        approved = _approved_in_range(repo, rel, base_sha, head_sha, {r.id for r in revised}) if revised else set()
+        for r in revised:
+            if r.id not in approved:
+                found["revised-status"].append(CheckFinding(r.file, r.line, "revised-status",
+                                                            f"{r.id} is revised and still {r.status}; set its Status: to approved"))
     return [x for r in CHECK_RULES for x in sorted(found[r], key=lambda c: (c.file, c.line))]
+
+
+def _approved_in_range(repo: Path, rel: str, base_sha: str, head_sha: str, ids: set[str]) -> set[str]:
+    """The IDs among `ids` whose block's `Status:` line reads `approved` in the PRD folder at a commit that
+    `git rev-list <base>..<head>` lists (AC-516.9); each blob of a features file or nfr.md is read once."""
+    prefix = "" if rel == "." else rel + "/"
+    block_file = re.compile(re.escape(prefix) + r"(?:features/[^/]+\.md|nfr\.md)")
+    found: set[str] = set()
+    seen: set[str] = set()
+    for sha in _plumb(repo, "rev-list", f"{base_sha}..{head_sha}").split():
+        for entry in filter(None, _git(repo, "ls-tree", "-r", "-z", sha, "--", rel).stdout.split("\0")):
+            meta, _, path = entry.partition("\t")
+            oid = meta.split()[-1]
+            if not block_file.fullmatch(path) or oid in seen:
+                continue
+            seen.add(oid)
+            text = _git(repo, "cat-file", "blob", oid).stdout.replace("\r\n", "\n")
+            for b in model._blocks_in(path[len(prefix):], text):
+                if b.id in ids and (b.status or "").split()[:1] == ["approved"]:
+                    found.add(b.id)
+        if found >= ids:
+            break
+    return found
 
 
 def _release() -> str:

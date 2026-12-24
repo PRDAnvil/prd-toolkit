@@ -463,13 +463,13 @@ commands:
       json_error: *json_error
       no_block: No requirement block has that number. Check the ID.
       digest: The PRD folder's fingerprint, 64 hex digits.
-      bump_item: One changed item, the level it needs, its ID, where it is and why. The last line is the level of the whole change.
-      bump_json: The bump for a program.
+      bump_item: One changed item, the level it needs, its ID, where it is and why. After the items, one `revised-status` line for each block the change revised (an AC's text, a new or removed AC, a test case under it, or a contract item citing it) whose Status is still built, verified or live; set that Status to approved and run bump again. The last line is the level of the whole change.
+      bump_json: The bump for a program, with `revised`, the revised blocks still built, verified or live, empty when there is none.
       bump_no_base: The base ref has no copy of the PRD folder, so there is nothing to compare with. Pass the ref the change started from.
       bump_no_repo: The PRD folder is not in a git repository.
       record_lines: The new version, then the changelog row written, its dry-run record still pending.
       record_json: The record for a program.
-      record_refusals: Why record refused. A needs-judgment level is not yet decided, the change text is empty or holds `|`, the level is lower than the diff needs, or prd.md lacks its changelog table or a frontmatter key. A renumbered block's old ID names no block at the base, or its new ID is not a block this change adds.
+      record_refusals: Why record refused. A needs-judgment level is not yet decided, the change text is empty or holds `|`, the level is lower than the diff needs, or prd.md lacks its changelog table or a frontmatter key. A renumbered block's old ID names no block at the base, or its new ID is not a block this change adds. A block the change revised is still built, verified or live; set each Status to approved.
       record_no_version: The base prd.md has no version in its frontmatter.
       record_renumbered_usage: A --renumbered value is not `<old>=<new>` with two different FR or NFR IDs. The exit is 2.
       record_format2_lines: On a format-2 PRD, the change number record claimed (CH-nnn), then the changelog row written, its level in brackets where the version goes and its dry-run record still pending. The frontmatter version is left as it is.
@@ -479,7 +479,7 @@ commands:
       land_json: The landing for a program, each change with its version, and the commit land made, or null when it made none.
       land_commit: "The commit land makes, `docs(prd): land <changes> as <version>`, citing `Refs: none (no behaviour change)`. During a merge of the trunk it is the merge's commit."
       land_refusals: Why land refused. The PRD is not format 2, a merge is in progress, the working tree has uncommitted changes, there is no remote for the trunk or it cannot be reached, the trunk prd.md names is not a branch, the trunk has no prd.md for the PRD, a changelog row is not the trunk's and names no change number, or the merge of the trunk conflicts. The trunk is the branch prd.md's frontmatter names as `trunk:`, or main when it names none. With several remotes and none named origin, set `branch.<trunk>.remote`. Fix the one named and run land again.
-      check_finding: One finding of check, its file, line, rule and message. The rule is history, version-order, unlanded, version-ahead or id-unclaimed.
+      check_finding: One finding of check, its file, line, rule and message. The rule is history, version-order, unlanded, version-ahead, id-unclaimed or revised-status, a block the range revised that is still built, verified or live and read approved at no commit of the range.
       check_json: The findings of check for a program.
       check_refusals: Why check refused. There is no remote for the trunk the head's prd.md names (set `branch.<trunk>.remote`, or add a remote named origin), the ID ledger cannot be fetched or holds no file for the PRD, or the PRD is not format 2 at the head. Check fails closed when it cannot read the ledger.
       check_usage: The range does not name two commits that hold the PRD's prd.md. The exit is 2.
@@ -489,7 +489,7 @@ commands:
       pack_refusals: Why the pack move refused. The version is not X.Y.Z, no line names the pack, the lines disagree, the PRD already names that version, the PRD folder has uncommitted changes, or the pack cannot be found.
       approve_line: The approval commit, with the PRD, its new version and the commit.
       approve_json: The approval commit for a program.
-      approve_refusals: Why approve refused. The reply is empty, the dry-run record is missing or pending, there is no review or it is not ready, the PRD changed after its review, lint fails, a non-unit test change has no dry run, it is a first approval, record has not run, or a file it must commit has other changes. Fix the one named and run approve again.
+      approve_refusals: Why approve refused. The reply is empty, the dry-run record is missing or pending, there is no review or it is not ready, the PRD changed after its review, lint fails, a non-unit test change has no dry run, it is a first approval, record has not run, a file it must commit has other changes, the review's base names no commit, or a block the change revised is still built, verified or live. Fix the one named and run approve again.
       approve_refs_usage: --refs must be one line.
       approve_commit: The approval commit's message, the PRD and version, the owner's reply, the dry-run record and the Refs line.
       claimed_ids: The IDs `ids claim` took on the ID ledger, one per line, in the order of the kinds you named.

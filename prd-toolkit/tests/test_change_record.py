@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -44,10 +45,21 @@ T-002.3:
 
 
 def new_ac_with_test(prd):
-    """A lint-clean new AC with its case, cited on FR-002's Tests line."""
+    """A lint-clean new AC with its case, cited on FR-002's Tests line; FR-002, revised, goes back to approved."""
     new_ac(prd)
     append(prd / "test-cases/api.yaml", CASE)
     edit(prd, "features/api.md", "T-002.2 [integration]", "T-002.2 [integration], T-002.3 [integration]")
+    to_approved(prd, "FR-002")
+
+
+def to_approved(prd, *ids, rel="features/api.md"):
+    """Set each revised block's Status: to approved, as record and approve now require of a revised block."""
+    p = prd / rel
+    text = p.read_text(encoding="utf-8")
+    for id_ in ids:
+        text, n = re.subn(rf"^(### {id_} .*\n)Status: .*$", r"\1Status: approved", text, count=1, flags=re.M)
+        assert n == 1, id_
+    p.write_text(text, encoding="utf-8")
 
 
 @pytest.fixture
@@ -89,6 +101,7 @@ def test_judgment_accepts_any_level_at_or_above_the_other_items(repo):
     prd = repo / PRD
     new_ac(prd)
     expect_change(prd)  # a minor item and a judgment item
+    to_approved(prd, "FR-002")
     with pytest.raises(change.ChangeError, match="the diff needs minor, not patch"):
         rec(repo, "patch")
     assert rec(repo, "major").version == "2.0.0"
@@ -96,6 +109,7 @@ def test_judgment_accepts_any_level_at_or_above_the_other_items(repo):
 
 def test_judgment_with_only_judgment_items_floors_at_patch(repo):
     expect_change(repo / PRD)
+    to_approved(repo / PRD, "FR-002")
     assert rec(repo, "patch").version == "1.0.1"
 
 
@@ -199,6 +213,7 @@ def test_change_text_may_not_break_the_table(repo):
 
 def test_removed_test_case_id_is_listed(repo):
     drop_case(repo / PRD)
+    to_approved(repo / PRD, "FR-002")
     r = rec(repo, "patch")
     assert r.row.endswith("| FR-002, T-002.2 |")
 
@@ -207,8 +222,7 @@ def test_removed_test_case_id_is_listed(repo):
 
 def test_a_revised_block_set_to_approved_is_approved_in_section_11(repo):
     prd = repo / PRD
-    new_ac_with_test(prd)
-    edit(prd, "features/api.md", "### FR-002 Get an order\nStatus: verified (since 1.0.0)", "### FR-002 Get an order\nStatus: approved")
+    new_ac_with_test(prd)  # it sets FR-002 to approved
     before = change.digest(prd)
     rec(repo)
     md = prd_md(repo)
@@ -235,6 +249,7 @@ def test_ids_cell_names_the_parent_of_each_ac_and_t_id_once(repo):
     append(prd / "test-cases/api.yaml", NEW_TEST.replace("T-002.3", "T-003.3").replace("AC-002.1", "AC-003.1"))
     items = change.bump(repo, prd, "HEAD").items
     assert {i.id for i in items} == {"AC-002.3", "T-003.3"}
+    to_approved(prd, "FR-002", "FR-003")
     r = rec(repo, "minor")
     assert r.row.split("|")[4].strip() == "FR-002, FR-003, AC-002.3, T-003.3"
 
@@ -313,6 +328,7 @@ def ids_cell(r):
 def test_contract_only_change_lists_the_cited_requirement(repo):
     prd = repo / PRD
     edit(prd, "contracts/errors.yaml", "The file is zero bytes or has only a header line.", "The file is zero bytes or has only a header line (FR-001).")
+    to_approved(prd, "FR-001", rel="features/import.md")
     r = rec(repo, "patch")
     assert ids_cell(r) == "FR-001"
 
@@ -320,6 +336,7 @@ def test_contract_only_change_lists_the_cited_requirement(repo):
 def test_openapi_operation_change_lists_its_x_prd_ids(repo):
     prd = repo / PRD
     edit(prd, "contracts/openapi.yaml", "x-prd-ids: [FR-002, AC-002.1, AC-002.2, NFR-004]", "x-prd-ids: [FR-002, AC-002.1]")
+    to_approved(prd, "FR-002")
     r = rec(repo, "patch")
     assert ids_cell(r) == "FR-002"
 
@@ -335,6 +352,7 @@ def test_removed_contract_item_reads_its_citations_at_the_base(repo):
     a = text.index("IMPORT_EMPTY:")
     b = text.index("ORDER_NOT_FOUND:")
     p.write_text(text[:a] + text[b:])
+    to_approved(prd, "FR-001", rel="features/import.md")
     r = rec(repo, "major")
     assert ids_cell(r) == "FR-001"
 

@@ -237,9 +237,11 @@ def test_text_output_one_line_per_item(repo):
     code, out, err = call("bump", str(prd), "--base", "HEAD")
     assert code == 0 and err == ""
     lines = out.splitlines()
-    assert lines[-1] == "level needs judgment" and len(lines) == 3
+    assert lines[-1] == "level needs judgment" and len(lines) == 4
     assert re.fullmatch(r"minor AC-002\.3 features/api\.md:\d+ a new block or AC", lines[0])
     assert re.fullmatch(r"needs judgment T-002\.1 test-cases/api\.yaml:\d+ a changed test case or contract item under an unchanged AC", lines[1])
+    # FR-002 is revised and still verified: one revised-status line after the items, before the level
+    assert lines[2] == "revised-status FR-002 features/api.md:10 revised and still verified; set its Status: to approved"
 
 
 def test_json_document_shape(repo):
