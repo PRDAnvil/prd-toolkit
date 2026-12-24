@@ -805,8 +805,6 @@ T-259.11:
 
 T-259.12:
   ac: AC-259.11
-  known-failing: E-193
-  symptom: "exit 0, stderr is empty, a stdout line starts with `needs judgment AC-003.1 `, the last stdout line is `level needs judgment`, and no stdout line contains `FR-003`"
   level: integration
   target: cli:prd_change
   environment: local
@@ -1125,8 +1123,6 @@ T-260.11:
 
 T-260.12:
   ac: AC-260.11
-  known-failing: E-193
-  symptom: "exit 0, the last §14 body row's Change cell of prd.md ends `; pending`, line 18 of features/import.md is `Status: verified`, and line 25 of features/import.md is `Status: live (since 1.0.0)`"
   level: integration
   target: cli:prd_change
   environment: local
@@ -1487,8 +1483,6 @@ T-262.13:
 
 T-262.14:
   ac: AC-262.12
-  known-failing: E-193
-  symptom: "exit 0, HEAD is not `<G0>`, and line 18 of HEAD's features/import.md is `Status: verified`"
   level: integration
   target: cli:prd_change
   environment: local
@@ -3398,8 +3392,6 @@ T-516.10:
 
 T-516.11:
   ac: AC-516.9
-  known-failing: E-193
-  symptom: "exit 0, stderr is empty, and no stdout line contains `FR-003`"
   level: integration
   target: cli:prd_change
   environment: local
