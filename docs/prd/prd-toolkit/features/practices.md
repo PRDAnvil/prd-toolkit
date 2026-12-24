@@ -200,7 +200,7 @@ Tests: T-053.1 [integration], T-053.2 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_practices; fixture repo/vendored
 
 ### FR-054 The next source and practice ID
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:112 @b1c6f30e
 Acceptance (EARS):
 - AC-054.1 When `prd change ids next <prd_dir> S` is run on a format-1 PRD, the change command shall print the next free
