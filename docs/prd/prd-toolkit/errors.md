@@ -3066,7 +3066,7 @@ Recurrence of: -
 
 ### E-215 T-451.4 errored once in the full integration run, a copy of its scratch upstream repository racing git maintenance.lock; run alone it passed
 Detected: 2026-12-22, scripts/ci-local.sh test-integration, branch errors/e183-propose at 424cee58
-Classification: unclassified
+Classification: spec gap
 Touches: FR-451
 Evidence: scripts/ci-local.sh on branch errors/e183-propose at 424cee58 (macOS), job test-integration:
   `uv run --directory prd-toolkit pytest -q -n auto tests/prd` printed `2547 passed, 1 error in 441.59s`.
@@ -3076,6 +3076,7 @@ Evidence: scripts/ci-local.sh on branch errors/e183-propose at 424cee58 (macOS),
   "[Errno 2] No such file or directory: '<tmp>/up/.git/objects/maintenance.lock'")]
   The file vanished during the copy: git's background maintenance held the lock and released it.
   Run alone once, `uv run --directory prd-toolkit pytest -q tests/prd/test_links_changeset_new.py`: 16 passed in 10.11s.
-Diagnosis: -
+Explanation: In a scratch copy of the repository I ran the test setup steps that build the small upstream repository, then committed to it and copied it, over and over. With git as the tests use it today, 27 of 222 copies failed, the first with the same missing maintenance.lock error as in this entry. With automatic maintenance turned off in that repository, none of 228 copies failed. Each commit makes git start a background maintenance run, whose lock file can disappear while the folder is being copied. The PRD describes this test setup in detail and says nothing about background maintenance. So this is a spec gap: the PRD is silent about what its own test setup must turn off. It is not a code bug, because no toolkit code ran before the error, and not an environment fault, because any machine with a current git can hit it. Fixing it means the test setup states that automatic maintenance is off in the scratch repositories.
+Diagnosis: Reproduced by a probe in a scratch clone at e8879910 (git 2.98.0, macOS), using the links fixture steps of `tests/prd/links_support.py`: LU, then repeated `commit` in UP followed by `shutil.copytree(up, up2, symlinks=True)`, the call in the setup of T-451.4, for 40 seconds. Expected: every copy succeeds. Printed as the tests run today: `222 commit+copytree rounds: lock present right after the commit 219, copytree failed 27`, first failure `/up/.git/objects/maintenance.lock` with `[Errno 2] No such file or directory`, as in the Evidence. Printed with `git config maintenance.auto false` in UP: `228 commit+copytree rounds: lock present right after the commit 0, copytree failed 0`. A git trace of one commit shows it starts `git maintenance run --auto --quiet --detach`; with the setting off it starts none. Root cause: the commit returns while the detached run still holds `.git/objects/maintenance.lock`, copytree lists the file and then cannot open it. Searched and silent: the links and tester-paths paragraphs of testing.md (Setup steps, step TP0), testing.md Harness (Clean state, Subprocess environment) and the header of test-cases/links.yaml, which set GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1 and name no maintenance setting. The behaviour FR-451 states is not in question: the error came in setup, before the command ran.
 Resolution: -
 Recurrence of: -
