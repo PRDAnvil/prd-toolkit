@@ -1,21 +1,17 @@
-"""The revised-block cases of test-cases/change.yaml that carry `known-failing: E-193` (AC-259.11, AC-260.11,
-AC-262.12, AC-516.9).
+"""The revised-block cases of test-cases/change.yaml (AC-259.11, AC-260.11, AC-262.12, AC-516.9).
 
-Each case's `symptom:` is checked on each run, in run order, right after that run and before its own assertions
-and the case's `effects` (testing.md, the change paragraph); when it holds, the test raises KnownFailure, the one
-exception its strict xfail marker accepts. Any other failure is not the known one.
+The four tests that were strict expected failures on E-193 are un-marked (the --fixes build's write round); the
+symptom check each still runs right after its run makes a recurrence of E-193 fail the test, with the symptom
+named in the message.
 """
 from __future__ import annotations
 
-import pytest
-
 from change_support import (
-    GA, GC, GF, GQ, GR, GV, F2, FI, G0, VA, VB, KnownFailure, ORDERS_REL, Case, Result, changelog_body, diff,
-    exit_is, given, git_out, head_sha, one_json_line, run_case, snapshot, stderr_is, stdout_is,
+    GA, GC, GF, GQ, GR, GV, F2, FI, G0, VA, VB, VC, VD, VE, VF, VG, VS, VT, VW, KnownFailure, ORDERS_REL, Case,
+    Result, V18, VP, changelog_body, diff, exit_is, given, git_out, head_sha, no_file_changes, one_json_line,
+    run_case, snapshot, stderr_is, stdout_contains_line, stdout_is,
 )
 from change_support import case  # noqa: F401  (the fixture that builds each case's `setup:`)
-
-E193 = pytest.mark.xfail(strict=True, raises=KnownFailure, reason="E-193")
 
 
 # -- symptom clauses (testing.md, the change paragraph) --
@@ -78,10 +74,9 @@ def _known(holds: bool, what: str) -> None:
 
 # -- the cases --
 
-@E193
 @given(G0, VA)
 def test_bump_reports_revised_block_still_verified(case):
-    """@prd T-259.12 known-failing E-193"""
+    """@prd T-259.12"""
     before = snapshot(case.tmp)
 
     r1 = run_case(case, "python CHANGE bump docs/prd/orders --base HEAD")
@@ -112,10 +107,9 @@ def test_bump_reports_revised_block_still_verified(case):
     assert changed == [], f"files changed: {changed}"
 
 
-@E193
 @given(G0, VA, VB)
 def test_record_refuses_revised_blocks_still_verified_and_live(case):
-    """@prd T-260.12 known-failing E-193"""
+    """@prd T-260.12"""
     orders_before = snapshot(case.orders, skip_git=False)
 
     r = run_case(case, "python CHANGE record docs/prd/orders --base HEAD --bump minor "
@@ -137,10 +131,9 @@ def test_record_refuses_revised_blocks_still_verified_and_live(case):
     assert changed == [], f"files under docs/prd/orders changed: {changed}"
 
 
-@E193
 @given(G0, GQ, GA, GR, VA, GV)
 def test_approve_refuses_revised_block_with_head_as_base(case):
-    """@prd T-262.14 known-failing E-193"""
+    """@prd T-262.14"""
     g0 = case.shas["G0"]
     before = snapshot(case.tmp)
 
@@ -160,10 +153,9 @@ def test_approve_refuses_revised_block_with_head_as_base(case):
     assert log.exit == 0 and log.stdout.splitlines() == [g0], f"git log\n{log}\nexpected only {g0}"
 
 
-@E193
 @given(G0, GF, F2, FI, VA, GC)
 def test_check_reports_revised_block_in_range(case):
-    """@prd T-516.11 known-failing E-193"""
+    """@prd T-516.11"""
     before = snapshot(case.tmp)
 
     r = run_case(case, "python CHANGE check docs/prd/orders main..feat/ids")
@@ -176,3 +168,141 @@ def test_check_reports_revised_block_in_range(case):
 
     changed = diff(before, snapshot(case.tmp))
     assert changed == [], f"files changed: {changed}"
+
+
+# -- the revised-block cases with no known failure --
+
+REVISED_FR002 = "revised-status FR-002 features/import.md:11 revised and still built; set its Status: to approved"
+REVISED_FR003 = "revised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved"
+REVISED_FR004 = "revised-status FR-004 features/import.md:25 revised and still live; set its Status: to approved"
+REVISED_FR006 = "revised-status FR-006 features/reports.md:11 revised and still live; set its Status: to approved"
+REFUSED_FR003 = "refused: revised and still built, verified or live: FR-003 (verified); set each Status: to approved\n"
+APPROVE = "python CHANGE approve docs/prd/orders --reply approved --dry-run DRY"
+
+
+def _revised_lines(r: Result) -> list[str]:
+    """The stdout lines that start `revised-status `, in order."""
+    return [line for line in r.lines if line.startswith("revised-status ")]
+
+
+@given(G0, VC, VD)
+def test_bump_reports_built_and_live_blocks_revised(case):
+    """@prd T-259.13"""
+    before = snapshot(case.tmp)
+
+    r = run_case(case, "python CHANGE bump docs/prd/orders --base HEAD")
+
+    exit_is(r, 0)
+    stderr_is(r, "")
+    stdout_contains_line(r, REVISED_FR002)
+    assert _revised_lines(r) == [REVISED_FR002, REVISED_FR004], str(r)
+    # Both come after every item line and before the last line, which starts `level `.
+    lines = r.lines
+    assert lines and lines[-1].startswith("level "), str(r)
+    at = [i for i, line in enumerate(lines) if line.startswith("revised-status ")]
+    items = [i for i in range(len(lines) - 1) if i not in at]
+    assert all(i < min(at) for i in items) and max(at) < len(lines) - 1, str(r)
+
+    no_file_changes(before, case)
+
+
+@given(G0, VW, VT, VS)
+def test_bump_reports_no_revised_block_for_wording_title_or_approved(case):
+    """@prd T-259.14"""
+    before = snapshot(case.tmp)
+
+    r1 = run_case(case, "python CHANGE bump docs/prd/orders --base HEAD")
+    r2 = run_case(case, "python CHANGE bump docs/prd/orders --base HEAD --json")
+
+    exit_is(r1, 0)
+    stderr_is(r1, "")
+    exit_is(r2, 0)
+    stderr_is(r2, "")
+    assert not any(line.startswith("revised-status") for line in r1.lines), str(r1)
+    doc = one_json_line(r2)
+    assert "revised" in doc and doc["revised"] == [], str(r2)
+
+    no_file_changes(before, case)
+
+
+@given(G0, VE, VF, VG)
+def test_bump_reports_removed_ac_removed_case_and_changed_contract_item(case):
+    """@prd T-259.15"""
+    before = snapshot(case.tmp)
+
+    r = run_case(case, "python CHANGE bump docs/prd/orders --base HEAD")
+
+    exit_is(r, 0)
+    stderr_is(r, "")
+    stdout_contains_line(r, REVISED_FR003)
+    assert _revised_lines(r) == [REVISED_FR002, REVISED_FR003, REVISED_FR006], str(r)
+
+    no_file_changes(before, case)
+
+
+@given(G0, GF, F2, FI, VA)
+def test_record_refuses_before_claiming_a_change_number(case):
+    """@prd T-260.13"""
+    prd_before = (case.orders / "prd.md").read_bytes()
+    ids_before = git_out(case, "rev-parse", "--verify", "refs/heads/prd-ids")
+    assert ids_before.exit == 0, f"refs/heads/prd-ids after FI\n{ids_before}"
+
+    r = run_case(case, "python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Print the key'")
+
+    exit_is(r, 1)
+    stdout_is(r, "")
+    stderr_is(r, REFUSED_FR003)
+
+    assert (case.orders / "prd.md").read_bytes() == prd_before, "prd.md changed"
+    ids_after = git_out(case, "rev-parse", "--verify", "refs/heads/prd-ids")
+    assert ids_after.exit == 0 and ids_after.stdout == ids_before.stdout, \
+        f"refs/heads/prd-ids moved\nbefore: {ids_before.stdout!r}\nafter:\n{ids_after}"
+    ledger = git_out(case, "show", "--no-color", "prd-ids:orders.ids")
+    assert ledger.exit == 0, f"git show prd-ids:orders.ids\n{ledger}"
+    claimed = [line for line in ledger.stdout.splitlines() if "CH-001" in line.split()]
+    assert claimed == [], f"the ID ledger holds CH-001: {claimed}"
+
+
+@given(G0, GQ, GA, GR, VA, GC, VP("<G0>"))
+def test_approve_refuses_revised_block_against_the_verdict_base(case):
+    """@prd T-262.15"""
+    g0, gc = case.shas["G0"], case.shas["GC"]
+    before = snapshot(case.tmp)
+
+    r = run_case(case, APPROVE)
+
+    exit_is(r, 1)
+    stdout_is(r, "")
+    stderr_is(r, REFUSED_FR003)
+
+    no_file_changes(before, case)
+    log = git_out(case, "log", "--format=%H")
+    assert log.exit == 0 and log.stdout.splitlines() == [gc, g0], f"git log\n{log}\nexpected {gc} then {g0}"
+
+
+@given(G0, GQ, GA, GR, VP("nope"))
+def test_approve_refuses_a_base_that_names_no_commit(case):
+    """@prd T-262.16"""
+    before = snapshot(case.tmp)
+
+    r = run_case(case, APPROVE)
+
+    exit_is(r, 1)
+    stdout_is(r, "")
+    stderr_is(r, "refused: the review's base nope names no commit; review it again\n")
+
+    no_file_changes(before, case)
+
+
+@given(G0, GF, F2, FI, VA, V18("verified", "approved"), GC, V18("approved", "verified"), GC)
+def test_check_passes_a_block_that_read_approved_in_the_range(case):
+    """@prd T-516.12"""
+    before = snapshot(case.tmp)
+
+    r = run_case(case, "python CHANGE check docs/prd/orders main..feat/ids")
+
+    exit_is(r, 0)
+    stdout_is(r, "")
+    stderr_is(r, "")
+
+    no_file_changes(before, case)
