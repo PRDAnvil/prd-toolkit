@@ -25,6 +25,7 @@ claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-p
 | `deploy-format2-waits-for-land` | deploying-from-prds | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
 | `briefing-format2-made-from` | briefing-requesters | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
 | `build-format2-close-names-land` (2026-12-18, RED on `16ec4f67` with building-from-prds at `95c20553^`) | building-from-prds | 0.86, 0.86, 0.86 | **1.00, 1.00, 1.00** |
+| `changing-revised-block-status` (2026-12-24, RED on `01bf5646`, GREEN on `cfce265a`; E-193) | changing-prds | 0.60, 0.60, 0.60 | **0.80, 0.80, 0.80** |
 
 Skill text went only to changing-prds, building-from-prds and coordinating-prds. The other three passed RED, so they
 got none. Only changing-prds fired in lands-before-merge, so building-from-prds' text got its own case,
