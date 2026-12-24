@@ -507,7 +507,7 @@ T-258.1:
       each_run: {exit: 0, stderr: ""}
       run_1: {stdout: "patch FR-002 features/import.md:11 status built → verified\nlevel patch\n"}
       run_2:
-        stdout_json: {interface: 1, kind: change.bump, level: patch, items: [{id: FR-002, file: features/import.md, line: 11, change: changed, level: patch, reason: "status built → verified"}]}
+        stdout_json: {interface: 1, kind: change.bump, level: patch, items: [{id: FR-002, file: features/import.md, line: 11, change: changed, level: patch, reason: "status built → verified"}], revised: []}
     effects: ["git status --porcelain lists only ` M docs/prd/orders/features/import.md`"]
     errors: []
     leaks: none
