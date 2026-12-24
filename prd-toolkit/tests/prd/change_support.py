@@ -1229,6 +1229,20 @@ def LT(ledger: list[str]):
     return step
 
 
+# -- the revised-block steps (the header of test-cases/change.yaml, AC-259.11, AC-260.11, AC-262.12, AC-516.9) --
+
+VA = line_becomes(
+    "features/import.md", 20,
+    "- AC-003.1 When an imported row has a new order key, the importer shall store the row.",
+    "- AC-003.1 When an imported row has a new order key, the importer shall store the row and print its key.",
+    name="VA")
+VB = line_becomes(
+    "features/import.md", 27,
+    "- AC-004.1 When an import ends, the importer shall print the number of rows it stored.",
+    "- AC-004.1 When an import ends, the importer shall print the number of rows it stored and skipped.",
+    name="VB")
+
+
 # -- the landing cases' assertions --
 
 _SEPARATOR_ROW = re.compile(r"^\|(?:-+\|)+$")
