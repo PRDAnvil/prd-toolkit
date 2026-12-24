@@ -2779,6 +2779,7 @@ Recurrence of: -
 ### E-200 T-019.2 failed once in the full integration run (its inner T-019.1 run exited 1) and passed when run alone
 Detected: 2026-12-16, build briefs FR-354, FR-358, FR-359
 Classification: spec gap
+Confirmed: 2026-12-24, "yes, confirm all four as you recommend"
 Touches: NFR-019
 Evidence: build briefs FR-354, FR-358, FR-359, step 7 full run at 347032ca:
   command: uv run --directory prd-toolkit pytest -q -n auto tests/prd
