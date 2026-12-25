@@ -3083,6 +3083,7 @@ Recurrence of: -
 ### E-216 prd change check reports version-ahead for an upstream PRD version named in a closed change-set record
 Detected: 2026-12-24, user report (/prd-toolkit:prd-error), issue #210
 Classification: invalid requirement
+Confirmed: 2026-12-24, "Yes"
 Touches: FR-516
 URL: https://github.com/PRDAnvil/prd-toolkit/issues/210
 Evidence: prd-toolkit 0.8.54, issue #210. A PRD at 6.0.0, just moved to format 2, with a closed change set whose log says
