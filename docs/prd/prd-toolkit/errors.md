@@ -3079,3 +3079,20 @@ Evidence: scripts/ci-local.sh on branch errors/e183-propose at 424cee58 (macOS),
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-217 test_sigint_exits_3 failed once in the full unit run: Ctrl-C right after the form printed its address exited 2, not 3
+Detected: 2026-12-24, failing test tests/test_confirm_cli.py::test_sigint_exits_3, scripts/ci-local.sh on f66838a4
+Classification: unclassified
+Touches: FR-559
+Evidence: ci-local.sh on f66838a4, job test-unit (pytest -n auto): 1 failed, 4291 passed, 1 skipped in 630.19s
+  FAILED tests/test_confirm_cli.py::test_sigint_exits_3
+      p = serve(procs, prd, "--idle-minutes", "10")  # long: only the signal may end it
+      assert URL.match(first_line(p))
+      p.send_signal(signal.SIGINT)
+  >   assert p.wait(WAIT) == 3
+  E   AssertionError: assert 2 == 3
+  E    +  where 2 = wait(180)
+  tests/test_confirm_cli.py:186: AssertionError
+Diagnosis: -
+Resolution: -
+Recurrence of: -
