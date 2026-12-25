@@ -52,6 +52,10 @@ def assemble(page: Path, include_dir: Path | None = None) -> str:
     return "".join(out)
 
 
+class _Idle(Exception):
+    """`idle_seconds` passed with no authorized request."""
+
+
 class Handler(BaseHTTPRequestHandler):
     """Checks the token on every request, answers `GET /ping`, then calls `route`. Subclasses implement `route`."""
     protocol_version = "HTTP/1.0"
@@ -164,6 +168,10 @@ class Server(ThreadingHTTPServer):
     def touch(self) -> None:
         self.last = time.monotonic()
 
+    def service_actions(self) -> None:  # `serve_forever` calls it once a turn, in the thread that serves
+        if time.monotonic() - self.last > self.idle_seconds:
+            raise _Idle
+
     def finish(self) -> None:
         """End the run with exit 0 once the caller has replied."""
         self.end = "done"
@@ -179,26 +187,15 @@ def make_server(handler: type[Handler], port: int = 0, idle_minutes: float = 120
 
 
 def run(server: Server) -> int:
-    """Serve until `finish()` (0), Ctrl-C, SIGTERM (as KeyboardInterrupt) or the idle timeout (3)."""
-    stop = threading.Event()
-
-    def watch() -> None:
-        while not stop.wait(0.05):
-            if time.monotonic() - server.last > server.idle_seconds:
-                server.end = "idle"
-                server.shutdown()
-                return
-
+    """Serve until `finish()` (0), Ctrl-C, SIGTERM (as KeyboardInterrupt) or the idle timeout (3).
+    It starts no thread of its own: a KeyboardInterrupt inside `Thread.start` can come out as a RuntimeError (E-217)."""
     server.last = time.monotonic()
-    watcher = threading.Thread(target=watch, daemon=True)
-    watcher.start()
     try:
         server.serve_forever(poll_interval=0.05)
+    except _Idle:
+        server.end = "idle"
     except KeyboardInterrupt:
         server.end = "interrupted"
-    finally:
-        stop.set()
-        watcher.join(5)
     return 0 if server.end == "done" else 3
 
 

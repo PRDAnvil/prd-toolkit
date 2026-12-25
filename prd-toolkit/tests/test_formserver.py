@@ -1,8 +1,11 @@
 """formserver: the token, body cap, CSP, run loop and page assembly shared by the confirm form and the inbox."""
+import dis
+import itertools
 import json
 import os
 import signal
 import stat
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -109,6 +112,72 @@ def test_sigterm_from_a_thread_returns_3():
         signal.signal(signal.SIGTERM, old)
         timer.join()
         server.server_close()
+
+
+def run_interrupted(n):
+    """Run a new server with KeyboardInterrupt raised once, at the n-th point where the interpreter can deliver a
+    signal: after a call, at a function's start, on a backward jump. The interrupt also comes when the serve loop's
+    second turn ends before that. Returns what the run gave (its value, or the exception), where, and if it was the end."""
+    server, _ = formserver.make_server(H, state=State())
+    points = turns = 0
+    where, ended = None, False
+
+    def interrupt(frame, end):
+        nonlocal where, ended
+        sys.settrace(None)
+        where, ended = f"{frame.f_code.co_qualname}:{frame.f_lineno}", end
+        raise KeyboardInterrupt
+
+    def on_call(frame, event, arg):
+        nonlocal turns
+        if frame.f_code.co_name == "service_actions":  # serve_forever calls it as each turn ends
+            turns += 1
+            if turns == 2:
+                interrupt(frame, True)
+        frame.f_trace_opcodes, frame.f_trace_lines = True, False
+        names = {i.offset: i.opname for i in dis.get_instructions(frame.f_code)}
+        before = "RESUME"
+
+        def on_event(frame, event, arg):
+            nonlocal points, before
+            if event == "exception":  # a call that raised delivers no signal
+                before = ""
+            elif event == "opcode":
+                after, before = before, names[frame.f_lasti]
+                if before != "RESUME" and (after == "RESUME" or after.startswith("CALL") or
+                                           "JUMP_BACKWARD" in after and "NO_INTERRUPT" not in after):
+                    points += 1
+                    if points == n:
+                        interrupt(frame, False)
+            return on_event
+
+        return on_event
+
+    tracer = sys.gettrace()
+    sys.settrace(on_call)
+    try:
+        got = formserver.run(server)
+    except BaseException as e:  # noqa: BLE001 - the test judges it
+        got = e
+    finally:
+        sys.settrace(tracer)
+        server.server_close()
+    return got, where, ended
+
+
+def test_an_interrupt_at_any_point_of_the_start_ends_the_run_as_stopped():
+    """@prd T-542.3"""
+    wrong, places = [], []
+    for n in itertools.count(1):
+        got, where, ended = run_interrupted(n)
+        places.append(where)
+        if got != 3 and type(got) is not KeyboardInterrupt:  # the CLIs end a KeyboardInterrupt with exit 3
+            wrong.append((n, where, repr(got)))
+        if ended:
+            break
+    assert wrong == []
+    for function in ("run", "BaseServer.serve_forever"):  # the points did cover the start and the loop
+        assert any(p.startswith(f"{function}:") for p in places), function
 
 
 def test_finish_returns_0():
