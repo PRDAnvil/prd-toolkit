@@ -61,7 +61,7 @@ def test_serve_json(case):
 @given("IC0")
 def test_idle_stop(case):
     """@prd T-542.1"""
-    r = case.run("python GATES serve PRD --no-open --idle-minutes 0.05", timeout=SERVE_TIMEOUT)
+    r = case.run("python GATES serve PRD --no-open --idle-minutes 0.05", timeout=30)  # testing.md, Waits
     assert r.exit == 3, r.err
     assert not case.LOCK.exists()
 
