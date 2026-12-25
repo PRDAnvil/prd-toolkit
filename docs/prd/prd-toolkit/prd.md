@@ -645,7 +645,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
