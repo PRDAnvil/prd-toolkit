@@ -679,21 +679,21 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-547 | What a card holds by kind | verified | features/gates.md |  |
 | FR-548 | Answer a gate in the inbox | live | features/gates.md | 43.1.0 |
 | FR-549 | The inbox's request checks | live | features/gates.md | 43.1.0 |
-| FR-550 | The inbox's adoption routes | approved | features/gates.md |  |
+| FR-550 | The inbox's adoption routes | verified | features/gates.md |  |
 | FR-551 | The token and the request rules | live | features/gates.md | 43.1.0 |
 | FR-552 | The served page | live | features/gates.md | 43.1.0 |
-| FR-553 | The items of an area | approved | features/gates.md |  |
-| FR-554 | Print what is still open | approved | features/gates.md |  |
-| FR-555 | Start the answers file | approved | features/gates.md |  |
-| FR-556 | Answer one item outside the form | approved | features/gates.md |  |
-| FR-557 | Mark an area done | approved | features/gates.md |  |
-| FR-558 | What counts as open | approved | features/gates.md |  |
-| FR-559 | The confirm form | approved | features/gates.md |  |
-| FR-560 | The confirm command's errors | approved | features/gates.md |  |
+| FR-553 | The items of an area | verified | features/gates.md |  |
+| FR-554 | Print what is still open | verified | features/gates.md |  |
+| FR-555 | Start the answers file | verified | features/gates.md |  |
+| FR-556 | Answer one item outside the form | verified | features/gates.md |  |
+| FR-557 | Mark an area done | verified | features/gates.md |  |
+| FR-558 | What counts as open | verified | features/gates.md |  |
+| FR-559 | The confirm form | verified | features/gates.md |  |
+| FR-560 | The confirm command's errors | verified | features/gates.md |  |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
 | FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
-| FR-566 | Recommendations for the items of an area | approved | features/gates.md |  |
+| FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 
 ## 12. Assumptions index
 

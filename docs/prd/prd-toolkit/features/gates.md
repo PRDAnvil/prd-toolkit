@@ -326,7 +326,7 @@ Tests: T-549.1 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_gates
 
 ### FR-550 The inbox's adoption routes
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/gates.py:1153 @e8879910
 Acceptance (EARS):
 - AC-550.1 When `GET /adoption/<area>/items?wt=<worktree>` is sent for an area of `adoption.md` with an answers file in that worktree, the inbox shall answer 200 with `{"area", "items", "answers", "open", "changed"}`, each item with its `summary`; and `POST /adoption/<area>/answer` and `/undo` shall answer as the confirm form's routes do (AC-559.2), against that worktree's answers file.
@@ -359,7 +359,7 @@ Tests: T-552.1 [integration], T-552.2 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_gates; cli:prd_confirm
 
 ### FR-553 The items of an area
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/confirm.py:244 @cb33d856
 Acceptance (EARS):
 - AC-553.1 The confirm command shall give an area these items, in this order: a `requirement` per `as-built` block of `features/<area>.md`; a `bug` per open `errors.md` entry whose `Touches:` names one of the area's blocks or whose `Detected:` names the area as a whole word; a `question` per section 13 bullet that names one of the area's IDs, its ID the bullet's `Q-nn` or else `Q-<the bullet's position, two digits>`; and a `marker` per `[NEEDS CLARIFICATION: …]` marker in a contract YAML value under a key the area names (a backticked span or an underscore or camelCase word on a `Traces:` line, or its test cases' targets), its ID `<file under contracts/>:<key path from the named key>`.
@@ -369,7 +369,7 @@ Tests: T-553.1 [integration], T-553.2 [integration], T-553.3 [integration]  (tes
 Traces: cli:prd_confirm
 
 ### FR-554 Print what is still open
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_confirm.py:30 @cb33d856
 Acceptance (EARS):
 - AC-554.1 When `prd_confirm.py status <prd_dir> --area <area>` is run, the confirm command shall print `<answered>/<total>` and then one line `open <id>` per open item, in item order, and exit 0.
@@ -378,8 +378,8 @@ Tests: T-554.1 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_confirm
 
 ### FR-555 Start the answers file
-Status: approved
-Source: prd-toolkit/scripts/prdlint/confirm.py:470 @cb33d856
+Status: verified
+Source: prd-toolkit/scripts/prdlint/confirm.py:520 @a8f3ae90
 Acceptance (EARS):
 - AC-555.1 When `prd_confirm.py open <prd_dir> --area <area> [--summaries F]` is run and no answers file exists, the confirm command shall write `<repository root>/.prd-confirm-<area>.json` as `{"prd", "area", "commit" (HEAD's full SHA, as `git rev-parse HEAD` prints it), "summaries", "answers": {}}`, add the line `/.prd-confirm-*.json` to `<git common dir>/info/exclude` once, print the file's path and exit 0.
 - AC-555.2 If the answers file exists, the confirm command shall print `refused: .prd-confirm-<area>.json exists; answer, run status, or move it aside` on stderr, leave the file as it was and exit 1.
@@ -389,8 +389,8 @@ Tests: T-555.1 [integration], T-555.2 [integration], T-555.3 [integration]  (tes
 Traces: cli:prd_confirm
 
 ### FR-556 Answer one item outside the form
-Status: approved
-Source: prd-toolkit/scripts/prdlint/confirm.py:438 @cb33d856
+Status: verified
+Source: prd-toolkit/scripts/prdlint/confirm.py:488 @a8f3ae90
 Acceptance (EARS):
 - AC-556.1 When `prd_confirm.py answer <prd_dir> <area> <id> --decision <d> --reply <r>` is run with a decision the item's kind allows (requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer), the confirm command shall store under `answers.<id>` `{"decision", "text" (the correction, else the reply, stripped), "reply" (verbatim), "fingerprint", "where", "served", "at"}`, set the file's `prd` and `area`, and its `commit` (HEAD's full SHA) when the file holds none, keep every other key of the file but `done`, which it removes, print `answered <id>` and exit 0.
 - AC-556.2 If the reply is empty, the confirm command shall refuse with `the reply is empty`; an empty `--correction` with `--correction is empty`; an unknown item with `unknown item '<id>'`; an unknown decision with `unknown decision '<d>'`; a decision the kind does not allow with `decision <d> is not allowed for a <kind>`; a bug confirmed in `errors.md` with `<id> is confirmed in errors.md; change it through /prd-toolkit:prd-error`; each as `refused: <why>` on stderr, exit 1.
@@ -399,8 +399,8 @@ Tests: T-556.1 [integration], T-556.2 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_confirm
 
 ### FR-557 Mark an area done
-Status: approved
-Source: prd-toolkit/scripts/prdlint/confirm.py:453 @cb33d856
+Status: verified
+Source: prd-toolkit/scripts/prdlint/confirm.py:503 @a8f3ae90
 Acceptance (EARS):
 - AC-557.1 When `prd_confirm.py done <prd_dir> <area>` is run and no item is open, the confirm command shall write `"done": true` into the answers file, keeping its other keys, print `done <area>` and exit 0.
 - AC-557.2 If an item is open, the confirm command shall print `refused: <n> item(s) still open: <ids joined by ", ">`, leave the file as it was and exit 1.
@@ -410,8 +410,8 @@ Tests: T-557.1 [integration], T-557.2 [integration], T-557.3 [integration]  (tes
 Traces: cli:prd_confirm
 
 ### FR-558 What counts as open
-Status: approved
-Source: prd-toolkit/scripts/prdlint/confirm.py:330 @cb33d856
+Status: verified
+Source: prd-toolkit/scripts/prdlint/confirm.py:380 @a8f3ae90
 Acceptance (EARS):
 - AC-558.1 The confirm command shall count an item open when the answers file holds no answer for it, or one whose fingerprint (the SHA-256 of the item's served text) differs from the item's now; and a bug whose `errors.md` entry is `confirmed` answered, with or without an answers file.
 Errors: -
@@ -419,7 +419,7 @@ Tests: T-558.1 [integration], T-558.2 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_confirm
 
 ### FR-559 The confirm form
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_confirm.py:55 @cb33d856
 Acceptance (EARS):
 - AC-559.1 When `prd_confirm.py serve <prd_dir> --area <area>` starts, the confirm command shall add the exclude line of AC-555.1, bind 127.0.0.1, print `url=http://127.0.0.1:<port>/?token=<64 hex digits>` and serve the form; and when `--idle-minutes` pass with no request, it shall print `prd_confirm: stopped after <N> minutes with no page open; <a> of <t> answered, kept in .prd-confirm-<area>.json; serve again to go on` on stderr and exit 3.
@@ -431,8 +431,8 @@ Tests: T-559.1 [integration], T-559.2 [integration], T-559.3 [integration]  (tes
 Traces: cli:prd_confirm
 
 ### FR-560 The confirm command's errors
-Status: approved
-Source: prd-toolkit/scripts/prd_confirm.py:118 @cb33d856
+Status: verified
+Source: prd-toolkit/scripts/prd_confirm.py:120 @a8f3ae90
 Acceptance (EARS):
 - AC-560.1 If no subcommand is given, the confirm command shall print its usage on stderr and exit 2; if `prd_dir` holds no `prd.md`, an answers file is not valid JSON on `status` or `serve`, or the area's items are refused on `status` or `serve`, it shall print `prd_confirm: <why>` on stderr and exit 2.
 Errors: -
@@ -440,7 +440,8 @@ Tests: T-560.1 [integration], T-560.2 [integration]  (test-cases/gates.yaml)
 Traces: cli:prd_confirm
 
 ### FR-566 Recommendations for the items of an area
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/confirm.py:292 @ff63b8c9
 Flow: 1. the session that opens an area for confirmation writes its recommendations as JSON → 2. `prd confirm open --recommendations` checks them and keeps them in the answers file → 3. each item of the form and of the inbox carries its own → 4. the owner fills the answer in from it with one button, edits it and saves it, as any answer
 Acceptance (EARS):
 - AC-566.1 When `prd_confirm.py open <prd_dir> --area <area> --recommendations F` is run, with or without `--summaries`, and no answers file exists, the confirm command shall do what AC-555.1 states and write in the answers file, between `summaries` and `answers`, the key `recommendations`: for each item ID of F, in F's order, `{"decision", "text", "reason", "fingerprint"}`, `text` and `reason` with the white space around them removed, `decision` null when F gives none, `text` null when F gives none or a blank one, and `fingerprint` the item's (AC-558.1).
