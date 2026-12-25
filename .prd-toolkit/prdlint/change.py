@@ -1997,6 +1997,8 @@ def check(repo_root: Path, prd_root: Path, span: str) -> list[CheckFinding]:
         head_prd = _load_base(repo, rel, head_sha, Path(tmp))
         if base_v is not None:  # AC-516.5
             for f, data in sorted(_files(head_prd.root).items()):
+                if model._linked_dir(head_prd.root, head_prd.root / f):  # other PRDs' versions (E-216)
+                    continue
                 text = data.decode("utf-8", errors="replace").replace("\r\n", "\n")
                 skip = _outside_log(text) if f == "prd.md" else set()
                 for n, line in enumerate(text.split("\n"), 1):
