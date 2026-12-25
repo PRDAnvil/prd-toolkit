@@ -3079,3 +3079,19 @@ Evidence: scripts/ci-local.sh on branch errors/e183-propose at 424cee58 (macOS),
 Diagnosis: -
 Resolution: -
 Recurrence of: -
+
+### E-216 prd change check reports version-ahead for an upstream PRD version named in a closed change-set record
+Detected: 2026-12-24, user report (/prd-toolkit:prd-error), issue #210
+Classification: unclassified
+Touches: FR-516
+URL: https://github.com/PRDAnvil/prd-toolkit/issues/210
+Evidence: prd-toolkit 0.8.54, issue #210. A PRD at 6.0.0, just moved to format 2, with a closed change set whose log says
+  "(E-099, PRD 15.0.0)" and "verified at 19762df (PRD 16.1.1)" about its upstream:
+  prd change check docs/prd/prdanvil-com origin/main..HEAD
+  changes/CS-001.md:23: version-ahead: names PRD version 15.0.0, above origin/main's 6.0.0; name the change number until it lands
+  changes/CS-001.md:30: version-ahead: names PRD version 16.1.1, above origin/main's 6.0.0; name the change number until it lands
+  exit=1
+  The range did not touch changes/CS-001.md.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
