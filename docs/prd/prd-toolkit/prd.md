@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 47.0.1
+version: 48.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-24
@@ -843,4 +843,4 @@ None.
 | 46.1.3 | CH-017 | 2026-12-23 | test case corrected for E-214: T-544.4 and T-544.5 count the standby's 5 seconds from the start of the answer's run, and state that run's working directory, its exit and where the 30-second wait starts; T-544.5 says when the test reads that the standby still runs; testing.md states the clock readings, that a thing a command's trailing words ask for and the test cannot do fails it, that INBOX and FORM run with the case's cwd as a call does, and that T-544.4 names no fixed wait; dry run T-544.4, T-544.5, 0 open questions, 0 dismissed by quote | FR-544, T-544.4, T-544.5 |
 | 47.0.0 | CH-018 | 2026-12-24 | a revised block (an AC text, a new or removed AC, a new, changed or removed test case under it, or a changed or removed contract item citing it) goes back to approved, and the tools hold a change to it: bump prints revised-status for one left built, verified or live (AC-259.11), record (AC-260.11) and approve (AC-262.12, against the verdict base, else HEAD) refuse it, and check reports it over a range unless it read approved at a commit there (AC-516.9); every block the prd_change contract item cites returns to approved; testing.md says how a change case reads its symptom; major because record and approve refuse what they accepted and check fails ranges it passed (E-193); dry run T-259.12, T-259.13, T-259.14, T-259.15, T-260.12, T-260.13, T-262.14, T-262.15, T-262.16, T-516.11, T-516.12, 0 open questions, 0 dismissed by quote (an earlier round's 7 gaps fixed) | FR-054, FR-060, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-509, FR-510, FR-511, FR-512, FR-514, FR-515, FR-516, FR-517, FR-561, FR-562, AC-259.11, AC-260.11, AC-262.8, AC-262.12, AC-516.1, AC-516.9, T-259.12, T-259.13, T-259.14, T-259.15, T-260.12, T-260.13, T-262.14, T-262.15, T-262.16, T-516.11, T-516.12 |
 | 47.0.1 | CH-019 | 2026-12-24 | T-258.1 corrected to expect the revised list AC-259.11 adds to bump --json (E-193); dry run T-258.1, 0 open questions | FR-258, T-258.1 |
-| (major) | CH-021 | 2026-12-24 | check reads no version-ahead in changes/ or contracts/upstream/ of a PRD with links.md, since those files name other PRDs' versions; with no links.md both are read as before; major because check passes ranges it failed (E-216); dry run T-516.13, T-516.14, 0 open questions, 0 dismissed by quote | FR-516, AC-516.5, T-516.13, T-516.14 |
+| 48.0.0 | CH-021 | 2026-12-24 | check reads no version-ahead in changes/ or contracts/upstream/ of a PRD with links.md, since those files name other PRDs' versions; with no links.md both are read as before; major because check passes ranges it failed (E-216); dry run T-516.13, T-516.14, 0 open questions, 0 dismissed by quote | FR-516, AC-516.5, T-516.13, T-516.14 |
