@@ -289,6 +289,56 @@ def load_summaries(path: Path, items: list[Item], area: str) -> dict[str, str]:
     return check_summaries(data, items, area, f"summaries {path}")
 
 
+RECOMMENDATION_KEYS = {"reason", "decision", "text"}
+REASON_MAX = 600
+
+
+def check_recommendations(data: Any, items: list[Item], area: str, source: str = "recommendations") -> dict[str, dict]:
+    """What the session would answer for each item, as the answers file keeps it; Refused at the first entry the
+    form would not take as an answer, or when an open error or question has none."""
+    if not isinstance(data, dict):
+        raise Refused(f"{source} must be a JSON object mapping item ID to recommendation")
+    by_id = {i.id: i for i in items}
+    out: dict[str, dict] = {}
+    for key, rec in data.items():
+        if key not in by_id:
+            raise Refused(f"recommendation for {key} names no item of {area}")
+        item = by_id[key]
+        if not isinstance(rec, dict) or set(rec) - RECOMMENDATION_KEYS or not all(isinstance(v, str) for v in rec.values()):
+            raise Refused(f"recommendation for {key} must be an object of text: reason, and optionally decision and text")
+        decision, text, reason = rec.get("decision"), rec.get("text", "").strip(), rec.get("reason", "").strip()
+        if not reason:
+            raise Refused(f"recommendation for {key} has no reason")
+        if len(reason) > REASON_MAX:
+            raise Refused(f"recommendation for {key}: the reason is over {REASON_MAX} characters")
+        if decision is None:
+            if text:
+                raise Refused(f"recommendation for {key} has text and no decision")
+        elif decision == "confirm":
+            raise Refused(f"recommendation for {key} is confirm; recommend only what should not be confirmed")
+        elif decision == "intended" and item.kind == "bug" and text:
+            raise Refused(f"recommendation for {key}: intended on a bug takes no text")
+        else:
+            try:
+                validate_answer(item, decision, text, None)
+            except Refused as e:
+                raise Refused(f"recommendation for {key}: {e}") from e
+        out[key] = {"decision": decision, "text": text or None, "reason": reason, "fingerprint": item.fingerprint}
+    missing = [i.id for i in items if i.id not in out and (i.kind == "question" or i.kind == "bug" and i.confirmed is None)]
+    if missing:
+        raise Refused(f"no recommendation for {', '.join(missing)}; "
+                      "give each open error and question one, or a reason with no decision")
+    return out
+
+
+def load_recommendations(path: str, items: list[Item], area: str) -> dict[str, dict]:
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Refused(f"cannot read recommendations {path}: {e}") from e
+    return check_recommendations(data, items, area, f"recommendations {path}")
+
+
 # --- the answers file and the local server -------------------------------------------------------------------
 
 REQUIRES_TEXT = {"correct", "bug", "ask", "answer"}  # `correct` is also satisfied by a non-empty `acs`
@@ -467,8 +517,10 @@ def mark_done(prd: Prd, area: str, items: list[Item], repo_root: Path) -> dict:
         return data
 
 
-def open_file(prd: Prd, area: str, items: list[Item], summaries: dict, repo_root: Path) -> Path:
-    """Start the answers file: summaries and no answers. Never replaces a file that exists."""
+def open_file(prd: Prd, area: str, items: list[Item], summaries: dict, repo_root: Path,
+              recommendations: dict[str, dict] | None = None) -> Path:
+    """Start the answers file: summaries, the checked recommendations when given, and no answers.
+    Never replaces a file that exists."""
     root = Path(repo_root)
     if not items:
         raise Refused(f"area {area} has no item to confirm")
@@ -478,8 +530,10 @@ def open_file(prd: Prd, area: str, items: list[Item], summaries: dict, repo_root
     with _locked(root):
         if path.exists():
             raise Refused(f"{path.name} exists; answer, run status, or move it aside")
-        save_answers(path, {"prd": prd.frontmatter.get("prd", ""), "area": area, "commit": _head(root),
-                            "summaries": summaries, "answers": {}})
+        data = {"prd": prd.frontmatter.get("prd", ""), "area": area, "commit": _head(root), "summaries": summaries}
+        if recommendations is not None:
+            data["recommendations"] = recommendations
+        save_answers(path, {**data, "answers": {}})
     return path
 
 
@@ -497,6 +551,14 @@ def saved_summaries(items: list[Item], area: str, repo_root: Path) -> dict[str, 
         return check_summaries(saved, items, area, f"summaries in {path.name}")
     except Refused as e:
         raise Refused(f"the summaries saved in the answers file {path.name} are not valid: {e}; fix or remove them") from e
+
+
+def _recommendation(saved: Any, item: Item) -> dict | None:
+    """The item's recommendation as the answers file keeps it; None when it has none, or one written for other text."""
+    rec = saved.get(item.id) if isinstance(saved, dict) else None
+    if not isinstance(rec, dict) or rec.get("fingerprint") != item.fingerprint:
+        return None
+    return {k: rec.get(k) for k in ("decision", "text", "reason")}
 
 
 class AdoptionRoutes:
@@ -527,7 +589,8 @@ class AdoptionRoutes:
         with _WRITE_LOCK:
             data = load_answers(self.path)
         saved = data.get("answers", {}) if isinstance(data.get("answers"), dict) else {}
-        shown = [{**asdict(i), "summary": self.summaries.get(i.id)} for i in self.item_list]
+        shown = [{**asdict(i), "summary": self.summaries.get(i.id),
+                  "recommendation": _recommendation(data.get("recommendations"), i)} for i in self.item_list]
         changed = [i.id for i in self.item_list if isinstance(saved.get(i.id), dict)
                    and saved[i.id].get("fingerprint") != i.fingerprint]
         return {"area": self.area, "items": shown, "answers": saved, "open": open_ids(self.item_list, data),

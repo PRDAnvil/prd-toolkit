@@ -47,6 +47,7 @@ h1 { font-size: 1.15rem; margin: 0 0 10px; overflow-wrap: anywhere; }
 .rid { font-variant-numeric: tabular-nums; }
 .s.open { color: var(--muted); }
 .s.changed { color: var(--warn); font-weight: 700; }
+.rmark { flex: none; color: var(--accent); }
 .finish { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
 .card {
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 28px 32px;
@@ -58,6 +59,8 @@ h1 { font-size: 1.15rem; margin: 0 0 10px; overflow-wrap: anywhere; }
 .title:focus { outline: none; }
 .related { margin: -6px 0 14px; color: var(--warn); font-weight: 600; overflow-wrap: anywhere; }
 .summary { margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; background: var(--accent-soft); overflow-wrap: anywhere; }
+.rec { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 8px; }
+.rec .said { margin: 0 0 6px; }
 .acs { margin: 0 0 16px; padding-left: 1.2em; }
 .acs li { margin: 6px 0; overflow-wrap: anywhere; }
 .acid { font-weight: 600; overflow-wrap: anywhere; }
@@ -78,7 +81,7 @@ h3 { font-size: 1rem; margin: 0 0 10px; }
 }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-.btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.btn[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 kbd {
   font: 0.72rem ui-monospace, Menlo, Consolas, monospace; margin-left: 8px; padding: 1px 5px;
@@ -197,7 +200,7 @@ const actionFor = (kind, decision) => (ACTIONS[kind] || []).find((a) => a.decisi
 const deciding = (id) => isOpen(id) || S.changing.has(id);
 
 function draft(id) {
-  if (!S.drafts.has(id)) S.drafts.set(id, { decision: null, text: '', acs: new Map(), editAcs: false, error: '' });
+  if (!S.drafts.has(id)) S.drafts.set(id, { decision: null, marked: null, text: '', acs: new Map(), editAcs: false, error: '' });
   return S.drafts.get(id);
 }
 
@@ -328,6 +331,7 @@ function change(it) {
   const d = draft(it.id);
   const act = a && actionFor(it.kind, a.decision);
   d.decision = act && act.prompt ? act.decision : null;
+  d.marked = null;
   d.text = (a && a.text) || '';
   d.acs = new Map(Object.entries((a && a.acs) || {}));
   d.editAcs = d.acs.size > 0;
@@ -357,6 +361,7 @@ function editedAcs(it, d) {
 function pick(it, a) {
   const d = draft(it.id);
   d.error = '';
+  d.marked = null;
   if (a.prompt) {
     d.decision = a.decision;
     render();
@@ -371,6 +376,28 @@ function pick(it, a) {
     return;
   }
   save(it, a.decision, a.note ? d.text : '', null);
+}
+
+// A recommendation is the session's words for the owner to take, edit or ignore: taking it fills the answer in and sends nothing.
+function useRecommendation(it, act) {
+  const d = draft(it.id);
+  d.text = it.recommendation.text || '';
+  d.error = '';
+  d.decision = act.prompt ? act.decision : null;
+  d.marked = act.prompt ? null : act.decision;
+  render();
+  focusId(act.prompt ? 'answer-text' : `act-${act.decision}`);
+}
+
+function useLabel(it, d) {
+  const words = d.text.trim();
+  return words && words !== (it.recommendation.text || '') ? 'Replace my words with this' : 'Use this';
+}
+
+function setWords(it, d, words) {
+  d.text = words;
+  const use = document.getElementById('use-recommendation');
+  if (use) use.textContent = useLabel(it, d);
 }
 
 function submitBox(it) {
@@ -481,7 +508,9 @@ function listView() {
         type: 'button', class: 'row', title: `${it.id} ${it.title} (${st.label})`,
         'aria-current': i === S.cur ? 'true' : 'false', events: { click: () => go(i) },
       }, h('span', { class: `s ${st.cls}`, 'aria-hidden': 'true', text: st.icon }),
-      h('span', { class: 't' }, h('span', { class: 'rid', text: it.id }), it.kind === 'marker' ? '' : ` ${it.title}`)));
+      h('span', { class: 't' }, h('span', { class: 'rid', text: it.id }), it.kind === 'marker' ? '' : ` ${it.title}`),
+      it.kind === 'requirement' && recommendedAction(it)
+        ? h('span', { class: 'rmark', role: 'img', 'aria-label': recommendedHeading(it), text: '★' }) : null));
     })));
   }
   out.push(h('div', { class: 'finish' },
@@ -526,6 +555,7 @@ function cardView() {
       h('summary', {}, 'Show the code', it.excerpts.length > 1 ? ` (${it.excerpts.length} places)` : ''),
       it.excerpts.map((x) => h('pre', { class: 'code', text: x }))));
   }
+  if (it.recommendation) out.push(recommendationView(it, d));
   if (confirmedBy(it) !== null) {
     out.push(h('section', { class: 'confirmed' }, h('h3', { text: 'Your answer' }),
       h('div', { class: 'saved' }, h('div', { class: 'decision', text: '✓ Confirmed' }), h('p', { class: 'said', text: it.confirmed })),
@@ -549,6 +579,27 @@ function cardView() {
     nextI >= 0 && nextI !== S.cur ? h('button', { type: 'button', class: 'btn', events: { click: () => go(nextI) } }, 'Next open item') : null,
     h('button', { type: 'button', class: 'btn', disabled: S.cur === S.order.length - 1, events: { click: () => go(S.cur + 1) } }, 'Next →')));
   return out;
+}
+
+function recommendedAction(it) {
+  const rec = it.recommendation;
+  return (rec && rec.decision && actionFor(it.kind, rec.decision)) || null;
+}
+
+function recommendedHeading(it) {
+  const act = recommendedAction(it);
+  return act ? `Recommended: ${act.label.replace('…', '')}` : 'No recommendation';
+}
+
+function recommendationView(it, d) {
+  const rec = it.recommendation;
+  const act = recommendedAction(it);
+  return h('section', { class: 'rec' }, h('h3', { text: recommendedHeading(it) }),
+    rec.text ? h('p', { class: 'said', text: rec.text }) : null,
+    h('p', { class: 'said', text: `Why: ${rec.reason}` }),
+    act && deciding(it.id) ? h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'btn', id: 'use-recommendation', disabled: S.busy,
+        events: { click: () => useRecommendation(it, act) } }, useLabel(it, d))) : null);
 }
 
 function savedView(it, a) {
@@ -578,15 +629,15 @@ function decideView(it, d) {
   if (changing) out.append(h('h3', { text: 'Change your answer' }));
   if (acts.some((a) => a.note)) {
     out.append(h('label', { class: 'prompt', for: 'note', text: NOTE_PROMPT[it.kind] }),
-      textarea('note', d.text, (v) => { d.text = v; }, it.kind === 'marker' ? 2 : 3, undefined,
+      textarea('note', d.text, (v) => setWords(it, d, v), it.kind === 'marker' ? 2 : 3, undefined,
         (acts.find((a) => a.placeholder) || {}).placeholder));
     if (NOTE_HINT[it.kind]) out.append(h('p', { class: 'hint', text: NOTE_HINT[it.kind] }));
   }
   const row = h('div', { class: 'actions' });
   for (const a of acts) {
     row.append(h('button', {
-      type: 'button', class: a.primary ? 'btn primary' : 'btn', disabled: S.busy,
-      'aria-pressed': a.prompt ? (d.decision === a.decision ? 'true' : 'false') : null,
+      type: 'button', class: a.primary ? 'btn primary' : 'btn', id: `act-${a.decision}`, disabled: S.busy,
+      'aria-pressed': a.prompt ? (d.decision === a.decision ? 'true' : 'false') : (d.marked === a.decision ? 'true' : null),
       events: { click: () => pick(it, a) },
     }, `${a.icon} ${a.label}`, a.key ? h('kbd', { text: a.key.toUpperCase() }) : null));
   }
@@ -600,7 +651,7 @@ function decideView(it, d) {
 function boxView(it, d, a) {
   const box = h('div', { class: 'box' },
     h('label', { class: 'prompt', for: 'answer-text', text: a.prompt }),
-    textarea('answer-text', d.text, (v) => { d.text = v; }, 4));
+    textarea('answer-text', d.text, (v) => setWords(it, d, v), 4));
   if (a.hint) box.append(h('p', { class: 'hint', text: a.hint }));
   if (a.criteria && it.acs.length) {
     if (!d.editAcs) {

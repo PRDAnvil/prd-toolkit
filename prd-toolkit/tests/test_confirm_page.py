@@ -367,3 +367,178 @@ def test_panel_awaits_before_done_only_when_it_is_a_function():
     js = scripts()
     assert 'if (HOST && typeof HOST.beforeDone === "function") await HOST.beforeDone();' in js
     assert "if (HOST) await HOST.beforeDone()" not in js
+
+
+# ---- recommendations (FR-566) ----
+
+REC_RUN = r"""
+const vm = require('node:vm');
+const fs = require('node:fs');
+const js = fs.readFileSync(process.argv[2], 'utf8');
+let focused = null;
+class El {
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.on = {}; this.style = {}; this.own = ''; this.value = ''; this.className = ''; this.classList = { toggle() {} }; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  addEventListener(ev, fn) { this.on[ev] = fn; }
+  append(...k) { this.kids.push(...k); }
+  replaceChildren(...k) { this.own = ''; this.kids = k; }
+  set textContent(v) { this.kids = []; this.own = String(v); }
+  get textContent() { return this.own + this.kids.map((k) => k.textContent).join(''); }
+  focus() { focused = this; } blur() {} scrollIntoView() {} remove() {} querySelector() { return null; }
+  all() { return [this, ...this.kids.flatMap((k) => k.all())]; }
+}
+const text = (t) => Object.assign(new El('#text'), { own: t });
+const fixed = { shell: new El('div'), list: new El('aside'), card: new El('main'), end: new El('div') };
+const nodes = () => [...fixed.list.all(), ...fixed.card.all()];
+const listing = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+const sent = [];
+const ctx = {
+  console, URLSearchParams, setInterval: () => 0, location: { search: '?token=abc' }, window: { matchMedia: () => ({ matches: false }) },
+  document: { title: '', createElement: (t) => new El(t), createTextNode: text, addEventListener() {},
+              getElementById: (id) => fixed[id] || nodes().find((n) => n.attrs.id === id) || null },
+  fetch: async (path, opts) => { sent.push(`${opts.method} ${path}`); return { status: 200, json: async () => listing }; },
+};
+vm.createContext(ctx);
+vm.runInContext(js + '\n;globalThis.__go = go; globalThis.__change = () => change(cur());', ctx);
+
+const buttons = (label) => fixed.card.all().filter((n) => n.tag === 'button' && n.textContent.includes(label));
+const press = (label) => {
+  const found = buttons(label);
+  if (found.length !== 1) throw new Error(`${found.length} buttons read ${label}`);
+  found[0].on.click();
+};
+const box = () => fixed.card.all().find((n) => n.tag === 'textarea') || null;
+const type = (words) => { const b = box(); b.value = words; b.on.input({ target: b }); };
+const look = () => {
+  const rec = fixed.card.all().find((n) => n.tag === 'section' && n.className === 'rec');
+  const order = fixed.card.all();
+  const controls = order.find((n) => n.className === 'actions' && !(rec && rec.all().includes(n)));
+  const b = box();
+  return {
+    section: rec ? rec.kids.filter((k) => k.tag !== 'div').map((k) => k.textContent) : null,
+    markup: rec ? rec.all().filter((n) => n.tag === 'b').length : 0,
+    above: rec && controls ? order.indexOf(rec) < order.indexOf(controls) : null,
+    use: rec ? rec.all().filter((n) => n.tag === 'button').map((n) => n.textContent) : [],
+    box: b ? b.value : null,
+    prompt: b ? order.find((n) => n.tag === 'label' && n.attrs.for === b.attrs.id).textContent : null,
+    pressed: order.filter((n) => n.attrs['aria-pressed'] === 'true').map((n) => n.textContent),
+    focus: focused && order.includes(focused) ? focused.attrs.id || focused.textContent : null,
+    focusText: focused && order.includes(focused) ? focused.textContent : null,
+  };
+};
+setTimeout(() => {
+  const out = { rows: fixed.list.all().filter((n) => n.className === 'row').map((r) => r.all().some((n) => n.className === 'rmark')) };
+  sent.length = 0;
+  const steps = { look, press, type, box, go: (i) => ctx.__go(i), change: () => ctx.__change() };
+  out.result = new Function('s', process.argv[4])(steps);
+  setTimeout(() => { out.sent = sent; console.log(JSON.stringify(out)); }, 20);
+}, 50);
+"""
+
+
+def rec_item(iid: str, kind: str, recommendation: dict | None) -> dict:
+    return {"id": iid, "kind": kind, "title": f"{iid} title", "text": f"{iid} title", "acs": [], "excerpts": [], "where": "w",
+            "related": [], "confirmed": None, "summary": None, "recommendation": recommendation}
+
+
+CORRECT = {"decision": "correct", "text": "<b>One</b> invoice per day.", "reason": "Two were sent."}
+FIX = {"decision": "fix", "text": "Skip cancelled orders.", "reason": "FR-012 does."}
+SILENT = {"decision": None, "text": None, "reason": "The log does not say."}
+REC_ITEMS = [rec_item("FR-001", "requirement", CORRECT), rec_item("FR-002", "requirement", None),
+             rec_item("E-001", "bug", SILENT), rec_item("Q-01", "question", FIX)]  # in the panel's own order
+
+
+def run_recommendations(tmp_path, steps: str, items: list[dict] = REC_ITEMS, answers: dict | None = None) -> dict:
+    """The panel's script over `items`, driven by `steps`; no step may send a request."""
+    answers = answers or {}
+    listing = {"area": "notes", "items": items, "answers": answers, "changed": [],
+               "open": [i["id"] for i in items if i["id"] not in answers]}
+    src, js, data = tmp_path / "run.js", tmp_path / "form.js", tmp_path / "items.json"
+    src.write_text(REC_RUN, encoding="utf-8")
+    js.write_text(scripts(), encoding="utf-8")
+    data.write_text(json.dumps(listing), encoding="utf-8")
+    run = subprocess.run(["node", str(src), str(js), str(data), steps], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert out["sent"] == []
+    return out
+
+
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+
+@needs_node
+def test_a_recommended_correction_is_shown_as_text_and_opens_its_box(tmp_path):
+    """@prd T-566.6"""
+    out = run_recommendations(tmp_path, "const a = s.look(); s.press('Use this'); return [a, s.look()];")
+    before, after = out["result"]
+    assert before["section"] == ["Recommended: Correct", "<b>One</b> invoice per day.", "Why: Two were sent."]
+    assert before["markup"] == 0 and before["above"] is True
+    assert before["use"] == ["Use this"] and before["box"] is None
+    assert after["box"] == "<b>One</b> invoice per day." and after["prompt"] == "What should it do instead?"
+    assert after["focus"] == "answer-text" and after["use"] == ["Use this"]
+    assert len(after["pressed"]) == 1 and "Correct…" in after["pressed"][0]
+
+
+@needs_node
+def test_a_recommended_fix_fills_the_note_and_marks_its_button(tmp_path):
+    """@prd T-566.6"""
+    out = run_recommendations(tmp_path, "s.go(3); const a = s.look(); s.press('Use this'); return [a, s.look()];")
+    before, after = out["result"]
+    assert before["section"] == ["Recommended: Change it", "Skip cancelled orders.", "Why: FR-012 does."]
+    assert before["use"] == ["Use this"] and before["box"] == "" and before["pressed"] == []
+    assert after["box"] == "Skip cancelled orders."
+    assert len(after["pressed"]) == 1 and "Change it…" in after["pressed"][0]
+    assert "Change it…" in after["focusText"]
+
+
+@needs_node
+def test_a_reason_alone_has_no_button_and_no_recommendation_has_no_section(tmp_path):
+    """@prd T-566.6"""
+    out = run_recommendations(tmp_path, "s.go(2); const a = s.look(); s.go(1); return [a, s.look()];")
+    silent, none = out["result"]
+    assert silent["section"] == ["No recommendation", "Why: The log does not say."]
+    assert silent["use"] == [] and none["section"] is None
+
+
+@needs_node
+def test_the_button_says_when_it_replaces_the_owners_words(tmp_path):
+    """@prd T-566.6"""
+    steps = ("s.press('Correct…'); s.type('my own'); const a = s.look(); s.press('Replace my words with this'); const b = s.look();"
+             "s.go(3); s.type('my own'); const c = s.look(); s.type(''); const d = s.look(); s.type('my own');"
+             "s.press('Replace my words with this'); return [a, b, c, d, s.look()];")
+    a, b, c, d, e = run_recommendations(tmp_path, steps)["result"]
+    assert a["box"] == "my own" and a["use"] == ["Replace my words with this"]
+    assert b["box"] == "<b>One</b> invoice per day." and b["use"] == ["Use this"]
+    assert c["use"] == ["Replace my words with this"] and d["use"] == ["Use this"]
+    assert e["box"] == "Skip cancelled orders." and e["use"] == ["Use this"]
+
+
+@needs_node
+def test_the_list_marks_only_requirements_with_a_recommended_decision(tmp_path):
+    """@prd T-566.6"""
+    items = [*REC_ITEMS, rec_item("FR-003", "requirement", SILENT)]
+    # the panel lists requirements first: FR-001, FR-002, FR-003, E-001, Q-01
+    assert run_recommendations(tmp_path, "return null;", items)["rows"] == [True, False, False, False, False]
+
+
+@needs_node
+def test_an_answered_item_offers_the_button_only_after_change(tmp_path):
+    """@prd T-566.6"""
+    answers = {"FR-001": {"decision": "confirm"}}
+    out = run_recommendations(tmp_path, "s.go(0); const a = s.look(); s.change(); return [a, s.look()];", answers=answers)
+    before, after = out["result"]
+    assert before["section"][0] == "Recommended: Correct" and before["use"] == [] and before["above"] is True
+    assert after["use"] == ["Use this"]
+
+
+@needs_node
+def test_a_decision_with_no_box_of_its_own_closes_the_open_one(tmp_path):
+    """@prd T-566.6"""
+    items = [rec_item("E-001", "bug", {"decision": "intended", "text": None, "reason": "The owner asked for it."})]
+    steps = "s.press('Real bug'); const a = s.look(); s.press('Use this'); return [a, s.look()];"
+    before, after = run_recommendations(tmp_path, steps, items)["result"]
+    assert before["section"] == ["Recommended: Intended — keep it", "Why: The owner asked for it."]
+    assert before["box"] == "" and after["box"] is None
+    assert len(after["pressed"]) == 1 and "Intended — keep it" in after["pressed"][0]
+    assert "Intended — keep it" in after["focusText"]
