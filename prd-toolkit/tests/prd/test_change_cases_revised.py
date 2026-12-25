@@ -1,8 +1,8 @@
 """The revised-block cases of test-cases/change.yaml (AC-259.11, AC-260.11, AC-262.12, AC-516.9).
 
-The four tests that were strict expected failures on E-193 are un-marked (the --fixes build's write round); the
-symptom check each still runs right after its run makes a recurrence of E-193 fail the test, with the symptom
-named in the message.
+The tests of T-259.12, T-260.12 and T-262.14 were strict expected failures on E-193 and are un-marked (the --fixes
+build's write round); the symptom check each still runs right after its run makes a recurrence of E-193 fail the
+test, with the symptom named in the message.
 """
 from __future__ import annotations
 
@@ -159,15 +159,13 @@ def test_check_reports_revised_block_in_range(case):
     before = snapshot(case.tmp)
 
     r = run_case(case, "python CHANGE check docs/prd/orders main..feat/ids")
-    _known(r.exit == 0 and r.err == b"" and _no_line_contains(r, "FR-003"), f"E-193 symptom\n{r}")
 
     exit_is(r, 1)
     stderr_is(r, "")
     stdout_is(r, "features/import.md:18: revised-status: FR-003 is revised and still verified; set its Status: to "
                  "approved\n")
 
-    changed = diff(before, snapshot(case.tmp))
-    assert changed == [], f"files changed: {changed}"
+    no_file_changes(before, case)
 
 
 # -- the revised-block cases with no known failure --

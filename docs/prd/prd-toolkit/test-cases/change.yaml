@@ -3426,6 +3426,65 @@ T-516.12:
     errors: []
     leaks: none
 
+T-516.13:
+  ac: AC-516.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - FB
+      - FL
+      - "write links.md as the lines `# Links`, ``, `## Upstreams`, ``, `| Upstream | Location | Version | Commit | Needs |`, `|---|---|---|---|---|` and `| greet | `../greet` | | | verified |`"
+      - "write changes/CS-001.md as the lines `# CS-001 Two repositories`, ``, `## Log`, `` and `- 2026-12-01 greet landed (PRD 2.0.0)`"
+      - "write contracts/upstream/greet/notes.yaml as the one line `old_flag: gone (removed in 3.0.0)`"
+      - "features/import.md line 25 `Status: live (since 1.0.0)` becomes `Status: live (since 1.1.0)`"
+      - GC
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "a linked PRD: its change-set record and its upstream snapshot name greet's versions, and only this PRD's own block is reported (E-216)"
+  expect:
+    output: {exit: 1, stderr: "", stdout: "features/import.md:25: version-ahead: names PRD version 1.1.0, above main's 1.0.0; name the change number until it lands\n"}
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.14:
+  ac: AC-516.5
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+      - G0
+      - GF
+      - F2
+      - FB
+      - FL
+      - "write changes/CS-001.md as the lines `# CS-001 Two repositories`, ``, `## Log`, `` and `- 2026-12-01 greet landed (PRD 2.0.0)`"
+      - "write contracts/upstream/greet/notes.yaml as the one line `old_flag: gone (removed in 3.0.0)`"
+      - GC
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "no links.md, so changes/ and contracts/upstream/ are read as any other folder"
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_exact_lines:
+        - "changes/CS-001.md:5: version-ahead: names PRD version 2.0.0, above main's 1.0.0; name the change number until it lands"
+        - "contracts/upstream/greet/notes.yaml:1: version-ahead: names PRD version 3.0.0, above main's 1.0.0; name the change number until it lands"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
 T-517.1:
   ac: AC-517.1
   level: integration

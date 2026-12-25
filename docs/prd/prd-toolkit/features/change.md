@@ -743,7 +743,7 @@ Acceptance (EARS):
 - AC-516.4 The change command shall, for each range row whose Version cell is `(patch)`, `(minor)` or `(major)`,
   report `unlanded` at the row with `§14 row <n> (<its change number>) has not landed; run prd change land`.
 - AC-516.5 The change command shall, for each line of a file of the PRD folder at `<head>`, other than the frontmatter and the §14 table of
-  `prd.md`, that names `(since X.Y.Z)`, `(removed in X.Y.Z)` or `PRD X.Y.Z` with an X.Y.Z above `<base>`'s frontmatter
+  `prd.md` and, where that folder holds a `links.md`, the files under its `changes/` and `contracts/upstream/`, that names `(since X.Y.Z)`, `(removed in X.Y.Z)` or `PRD X.Y.Z` with an X.Y.Z above `<base>`'s frontmatter
   `version:` (compared number by number), report `version-ahead` at the line, once per
   such version, with `names PRD version <X.Y.Z>, above <base>'s <its version>; name the change number until it lands`.
 - AC-516.6 The change command shall, for each definition of the PRD folder at `<head>` that AC-513.1 would report `id-claimed` at, with the ID
@@ -776,12 +776,14 @@ Edge cases: the generated CI runs it on every pull or merge request of a format-
 cannot claim on the upstream's ID ledger, so it fails every fork pull request that adds an ID, a known limit →
 AC-516.6; a block's `Status: live (since X.Y.Z)` is written on the trunk after a deploy, so a branch names the trunk's version
 there or one below it, and a block a branch makes live before its change lands names the change number,
-`live (since <CH-nnn>)`, which landing writes as the version (AC-515.10) → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
+`live (since <CH-nnn>)`, which landing writes as the version (AC-515.10) → AC-516.5; a change-set record's log and an
+upstream's snapshot name other PRDs' versions, which say nothing of this PRD's, so where the PRD has links.md no line of either
+is reported, even one that names a version of this PRD, and where it has none both are read as any other file (E-216) → AC-516.5; a base that is format 1 is the migrating change's own, whose rows take `-` →
 AC-516.2; a branch that approves a change and then builds it reads `approved` at the approval commit, so the
 blocks its own build took back to `verified` are no finding (E-193) → AC-516.9; a block that read `approved` in the
 range and was revised again after it was built is not reported here, a known limit, and `record` and `approve`
 refuse that later change → AC-516.9
-Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration], T-516.11 [integration], T-516.12 [integration]  (test-cases/change.yaml)
+Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration], T-516.11 [integration], T-516.12 [integration], T-516.13 [integration], T-516.14 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2
