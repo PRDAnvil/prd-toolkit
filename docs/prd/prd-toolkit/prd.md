@@ -671,7 +671,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-539 | Wait for one gate's answer | verified | features/gates.md |  |
 | FR-540 | A session waiting on a gate | live | features/gates.md | 43.1.0 |
 | FR-541 | Start the decision inbox | live | features/gates.md | 43.1.0 |
-| FR-542 | Stop the decision inbox | approved | features/gates.md |  |
+| FR-542 | Stop the decision inbox | verified | features/gates.md |  |
 | FR-543 | One live inbox per PRD | live | features/gates.md | 43.1.0 |
 | FR-544 | serve --gate and the standby | verified | features/gates.md |  |
 | FR-545 | When the inbox cannot start | live | features/gates.md | 43.1.0 |
