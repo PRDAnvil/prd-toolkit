@@ -3120,6 +3120,7 @@ Recurrence of: -
 ### E-218 Ctrl-C or SIGTERM is lost when it lands as the inbox or the confirm form starts the thread of a request: the page goes on serving
 Detected: 2026-12-25, the --fixes E-217 build, a probe by the builder on caba98cf and da7ad222
 Classification: code bug
+Confirmed: 2026-12-25, "Confirm the class (form)"
 Touches: FR-542, FR-559
 Evidence: A probe raised KeyboardInterrupt once while the inbox server started the thread of a request:
     interrupt raised
