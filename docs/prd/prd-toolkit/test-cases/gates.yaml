@@ -858,6 +858,23 @@ T-542.3:
     errors: []
     leaks: none
 
+T-542.4:
+  ac: AC-542.1
+  level: unit
+  target: "code:scripts/prdlint/formserver.py"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    call: "on the main thread, with handlers for SIGINT and SIGTERM that raise KeyboardInterrupt, as those of prd gates and prd confirm do, formserver.run(server) for a server that formserver.make_server binds to a free port with idle_minutes 120, while one client's connection waits to be served; for SIGINT and for SIGTERM, once for each point at which the interpreter can deliver a signal (after a call, at a function's start, on a backward jump) from the moment the serve loop takes that connection to the end of that turn of the loop, a new server each time; at that one point the process gets the real signal, once"
+    note: "regression test for E-218: a signal that lands while a request is handed to its thread; an exception raised there can be replaced or discarded on its way out, so the test sends a signal and does not raise KeyboardInterrupt itself; the decision inbox and the confirm form share this run"
+  expect:
+    output:
+      return: "at every point, for both signals, run ends no later than the end of the serve loop's next turn, with no second signal and no other request: it returns 3 or lets KeyboardInterrupt out, which prd gates and prd confirm end with exit 3; a run that is still serving after that turn fails the case, and the test stops it"
+    effects: []
+    errors: []
+    leaks: none
+
 T-543.1:
   ac: AC-543.1
   level: integration
