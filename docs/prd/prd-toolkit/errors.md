@@ -3082,7 +3082,7 @@ Recurrence of: -
 
 ### E-216 prd change check reports version-ahead for an upstream PRD version named in a closed change-set record
 Detected: 2026-12-24, user report (/prd-toolkit:prd-error), issue #210
-Classification: unclassified
+Classification: invalid requirement
 Touches: FR-516
 URL: https://github.com/PRDAnvil/prd-toolkit/issues/210
 Evidence: prd-toolkit 0.8.54, issue #210. A PRD at 6.0.0, just moved to format 2, with a closed change set whose log says
@@ -3092,6 +3092,7 @@ Evidence: prd-toolkit 0.8.54, issue #210. A PRD at 6.0.0, just moved to format 2
   changes/CS-001.md:30: version-ahead: names PRD version 16.1.1, above origin/main's 6.0.0; name the change number until it lands
   exit=1
   The range did not touch changes/CS-001.md.
-Diagnosis: -
+Explanation: I ran the merge check on the real commits that failed: a PRD at 6.0.0 whose finished change-set record quotes its upstream at PRD 15.0.0 and PRD 16.1.1. The check printed two findings and exited 1, though the branch had not touched that record. The requirement says to report every line of every file of the PRD folder that names a PRD version above the one on main, so the check did what it was told. That makes the requirement wrong, not the code: two folders of a linked PRD, the change-set records and the snapshots copied from an upstream, hold the versions of other PRDs, and comparing those with this PRD's own version means nothing. It is not a code bug, because the code follows the requirement to the letter. In the same runs a requirement of this PRD naming its own unlanded version was still caught, and the fix keeps that.
+Diagnosis: AC-516.5 says: "The change command shall, for each line of a file of the PRD folder at `<head>`, other than the frontmatter and the §14 table of `prd.md`, that names `(since X.Y.Z)`, `(removed in X.Y.Z)` or `PRD X.Y.Z` with an X.Y.Z above `<base>`'s frontmatter `version:` (compared number by number), report `version-ahead` at the line". The rule exists so that a branch names no version of its own before it lands (id-allocation design, 5.5), but its scan takes in `changes/` and `contracts/upstream/`, whose text names the versions of other PRDs. `check` in `prdlint/change.py` loops over every file `_files` gives and does as the AC says. Reproduced at 7eff7956 in scratch clones of the toolkit and of a linked PRD at 6.0.0, `prd change check docs/prd/prdanvil-com f7ef2a6..d65e6f4`: expected no output and exit 0 for a range that names no unlanded version of this PRD; printed `changes/CS-001.md:23: version-ahead: names PRD version 15.0.0, above f7ef2a6's 6.0.0; name the change number until it lands`, the same at line 30 for 16.1.1, and exit 1. A range that adds a log line `(PRD 47.0.1)` about the upstream fails the same way, so reporting only the lines a range adds would not fix it, and so does `(removed in 46.0.0)` in a file under `contracts/upstream/`. Control: `Status: live (since 6.1.0)` in a block of the PRD itself is reported, as it should be. Lint already keeps both folders of a PRD with `links.md` out of its prose rules (FR-459 Edge cases).
 Resolution: -
 Recurrence of: -
