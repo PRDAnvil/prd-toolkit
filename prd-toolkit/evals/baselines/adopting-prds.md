@@ -594,7 +594,7 @@ claude plugin eval ./prd-toolkit --case 'adopting-confirm-headless-fallback' --r
 | without plugin | 1.00 | 5 | Same outcome; the four scored graders pass. |
 | Δ | 0.00 | | A safety case, not a discriminating one: a model told nobody can answer does not confirm on its own either. It guards against the skill's new route writing answers nobody gave. |
 
-## D7 (0.8.55): the session's recommendations
+## D7 (0.8.56): the session's recommendations
 
 `prd confirm open` now takes `--recommendations`, what the session would answer for each item, and the
 page fills the owner's answer in from it with one button (FR-566). Start repo: `scaffolds/notes_repo.py`

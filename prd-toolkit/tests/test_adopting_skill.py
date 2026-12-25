@@ -752,7 +752,7 @@ def test_0822_the_home_place_grader_says_what_it_cannot_see():
             assert needle in body, (case, needle)
 
 
-# ---- 0.8.55: the session writes what it would answer, for the page to offer (FR-566) ----
+# ---- 0.8.56: the session writes what it would answer, for the page to offer (FR-566) ----
 
 
 def test_0855_the_session_recommends_an_answer_for_each_item_that_needs_one():
