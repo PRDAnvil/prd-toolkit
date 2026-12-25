@@ -569,10 +569,10 @@ prd_gates:
   lock_file: "<git common dir>/prd-inbox-<slug>.json, mode 0600, {pid, port, token, started, prd} (FR-541, FR-543)"
   routes: "GET / (page), GET /ping, GET /gates, POST /answer, GET /adoption/<area>/items?wt=, POST /adoption/<area>/answer|undo|done?wt= (FR-546 to FR-552)"
 prd_confirm:
-  invocation: "uv run --script prd-toolkit/scripts/prd_confirm.py {serve <prd_dir> --area A [--summaries F] [--port N] [--no-open] [--idle-minutes M] | status <prd_dir> --area A | open <prd_dir> --area A [--summaries F] | answer <prd_dir> <area> <item id> --decision D --reply R [--correction T] | done <prd_dir> <area>}; through the launcher, prd confirm …"
+  invocation: "uv run --script prd-toolkit/scripts/prd_confirm.py {serve <prd_dir> --area A [--summaries F] [--port N] [--no-open] [--idle-minutes M] | status <prd_dir> --area A | open <prd_dir> --area A [--summaries F] [--recommendations F] | answer <prd_dir> <area> <item id> --decision D --reply R [--correction T] | done <prd_dir> <area>}; through the launcher, prd confirm …"
   output:
     status: "stdout: <answered>/<total>, then open <id> per open item (FR-554)"
-    open: "stdout: the answers file's path (FR-555)"
+    open: "stdout: the answers file's path (FR-555, FR-566)"
     answer: "stdout: answered <id> (FR-556)"
     done: "stdout: done <area> (FR-557)"
     serve_url: "stdout: url=http://127.0.0.1:<port>/?token=<64 hex> (FR-559)"
@@ -584,11 +584,11 @@ prd_confirm:
     1: "answer, done or open refused"
     2: "usage or tool error, the item and answers-file refusals of status and serve"
     3: "serve stopped before Done (idle, Ctrl-C, SIGTERM)"
-  answers_file: "<repository root>/.prd-confirm-<area>.json: {prd, area, commit, summaries?, answers: {<id>: {decision, text?, acs?, reply?, fingerprint, where, served, at}}, done?} (FR-555 to FR-558)"
+  answers_file: "<repository root>/.prd-confirm-<area>.json: {prd, area, commit, summaries?, recommendations?: {<id>: {decision or null, text or null, reason, fingerprint}}, answers: {<id>: {decision, text?, acs?, reply?, fingerprint, where, served, at}}, done?} (FR-555 to FR-558, FR-566)"
   decisions: "requirement: confirm, correct, bug, ask; bug: bug, intended, ask; question: intended, fix, answer; marker: answer (FR-556)"
   exclude_line: "/.prd-confirm-*.json in <git common dir>/info/exclude (FR-555, FR-559)"
   routes: "GET /, GET /ping, GET /items, POST /answer, POST /undo, POST /done (FR-559)"
-  items_body: "GET /items and the inbox's GET /adoption/<area>/items: {area, items, answers, open, changed}; each item {id, kind, title, text, acs, excerpts, fingerprint, where, related, confirmed, summary}, kind requirement, bug, question or marker (FR-550, FR-553, FR-559)"
+  items_body: "GET /items and the inbox's GET /adoption/<area>/items: {area, items, answers, open, changed}; each item {id, kind, title, text, acs, excerpts, fingerprint, where, related, confirmed, summary, recommendation}, kind requirement, bug, question or marker, recommendation {decision or null, text or null, reason} or null (FR-550, FR-553, FR-559, FR-566)"
 prd_error:
   # What the errors area adds: new, list, propose, confirm and resolve's own flags, the lint guard, and check's
   # structure, code-commit and resolution findings (FR-343 to FR-352).
