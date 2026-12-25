@@ -3083,6 +3083,7 @@ Recurrence of: -
 ### E-217 test_sigint_exits_3 failed once in the full unit run: Ctrl-C right after the form printed its address exited 2, not 3
 Detected: 2026-12-24, failing test tests/test_confirm_cli.py::test_sigint_exits_3, scripts/ci-local.sh on f66838a4
 Classification: code bug
+Confirmed: 2026-12-25, "Confirm the class (form)"
 Touches: FR-542, FR-559
 Evidence: ci-local.sh on f66838a4, job test-unit (pytest -n auto): 1 failed, 4291 passed, 1 skipped in 630.19s
   FAILED tests/test_confirm_cli.py::test_sigint_exits_3
