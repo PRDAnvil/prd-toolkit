@@ -3082,8 +3082,8 @@ Recurrence of: -
 
 ### E-217 test_sigint_exits_3 failed once in the full unit run: Ctrl-C right after the form printed its address exited 2, not 3
 Detected: 2026-12-24, failing test tests/test_confirm_cli.py::test_sigint_exits_3, scripts/ci-local.sh on f66838a4
-Classification: unclassified
-Touches: FR-559
+Classification: code bug
+Touches: FR-542, FR-559
 Evidence: ci-local.sh on f66838a4, job test-unit (pytest -n auto): 1 failed, 4291 passed, 1 skipped in 630.19s
   FAILED tests/test_confirm_cli.py::test_sigint_exits_3
       p = serve(procs, prd, "--idle-minutes", "10")  # long: only the signal may end it
@@ -3093,6 +3093,7 @@ Evidence: ci-local.sh on f66838a4, job test-unit (pytest -n auto): 1 failed, 429
   E   AssertionError: assert 2 == 3
   E    +  where 2 = wait(180)
   tests/test_confirm_cli.py:186: AssertionError
-Diagnosis: -
+Explanation: We started the confirm form and pressed Ctrl-C, by simulation, at each of the 99 moments between the form printing its address and it settling down to wait for requests. At 96 of them it exited 3; at 3 of them it printed `internal error: RuntimeError: release unlocked lock` and exited 2. The PRD says that on Ctrl-C the server stops serving and exits 3. It is a code bug because the PRD is right and says exactly what should happen, and the program does something else in that short moment; it is not an environment problem, because the same three moments fail every time, on any load. A busy machine only makes the moment longer. No answer is lost: only the exit code and the message are wrong. The decision inbox starts the same way and has the same fault.
+Diagnosis: AC-542.1 says: "on Ctrl-C or SIGTERM, the gates command shall stop serving and exit 3", and FR-559 (Edge cases) says of the form "SIGTERM or Ctrl-C is exit 3 → AC-542.1". `formserver.run` calls `watcher.start()` outside its `try`; `Thread.start` waits on a `threading.Condition`, and a `KeyboardInterrupt` that lands inside `Condition.wait` between the release of its lock and the matching re-acquire makes the `with` block release a lock it does not hold, so `RuntimeError: release unlocked lock` replaces the interrupt. `prd_confirm.main` returns 3 for `KeyboardInterrupt` but 2 for any other exception. Reproduced on Python 3.11 in a scratch clone of f66838a4 by a probe that raises the interrupt once at each point the interpreter can deliver a signal, from the `url=` line to the idle loop: expected `exit 3` at every point, printed `exits: {3: 96, 2: 3}` with `prd_confirm: internal error: RuntimeError: release unlocked lock` at the 3. The failed test run did not print the form's stderr, so that it met this same moment is an inference: it is the only path to exit 2 the probe found. `pytest -q tests/test_confirm_cli.py` run alone passed once, `22 passed`. The code is not changed on this branch.
 Resolution: -
 Recurrence of: -
