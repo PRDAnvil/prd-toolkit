@@ -410,11 +410,11 @@ commands:
     covers: [prd_confirm.invocation, prd_confirm.output, prd_confirm.exit_codes, prd_confirm.answers_file,
              prd_confirm.decisions, prd_confirm.exclude_line, prd_confirm.routes, prd_confirm.items_body]
     details:
-      answers_file: The answers file, `.prd-confirm-<area>.json` at the repository root. It holds the PRD, the area, the commit, the summaries when given, each item's answer with its decision, text, reply and when it was given, and whether the form is done.
+      answers_file: The answers file, `.prd-confirm-<area>.json` at the repository root. It holds the PRD, the area, the commit, the summaries and the recommendations when given, each item's answer with its decision, text, reply and when it was given, and whether the form is done.
       decisions: The answers each kind of item takes. A requirement is confirmed, corrected, called a bug or asked about; a bug is a bug, intended or asked about; a question is intended, to fix or answered; a marker is answered.
       exclude_line: The line `/.prd-confirm-*.json` in the repository's git exclude file, so git never offers to commit an answers file.
       routes: The addresses the form serves. The page itself, a ping, its items, an answer, an undo and done.
-      items_body: The items the form shows, for the area, with their answers, how many are open and which changed. Each item is a requirement, a bug, a question or a marker, with its ID, title, text, acceptance criteria, code excerpts, related items, where it came from and its summary.
+      items_body: The items the form shows, for the area, with their answers, how many are open and which changed. Each item is a requirement, a bug, a question or a marker, with its ID, title, text, acceptance criteria, code excerpts, related items, where it came from, its summary and, when the session gave one, what it recommends answering and why.
     outputs:
       status: How many items are answered out of how many, then one line per item still open.
       open: The path of the answers file.
