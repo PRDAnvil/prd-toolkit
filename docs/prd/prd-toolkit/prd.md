@@ -671,7 +671,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-539 | Wait for one gate's answer | verified | features/gates.md |  |
 | FR-540 | A session waiting on a gate | live | features/gates.md | 43.1.0 |
 | FR-541 | Start the decision inbox | live | features/gates.md | 43.1.0 |
-| FR-542 | Stop the decision inbox | live | features/gates.md | 43.1.0 |
+| FR-542 | Stop the decision inbox | approved | features/gates.md |  |
 | FR-543 | One live inbox per PRD | live | features/gates.md | 43.1.0 |
 | FR-544 | serve --gate and the standby | verified | features/gates.md |  |
 | FR-545 | When the inbox cannot start | live | features/gates.md | 43.1.0 |
@@ -846,3 +846,4 @@ None.
 | 47.0.1 | CH-019 | 2026-12-24 | T-258.1 corrected to expect the revised list AC-259.11 adds to bump --json (E-193); dry run T-258.1, 0 open questions | FR-258, T-258.1 |
 | 48.0.0 | CH-021 | 2026-12-24 | check reads no version-ahead in changes/ or contracts/upstream/ of a PRD with links.md, since those files name other PRDs' versions; with no links.md both are read as before; major because check passes ranges it failed (E-216); dry run T-516.13, T-516.14, 0 open questions, 0 dismissed by quote | FR-516, AC-516.5, T-516.13, T-516.14 |
 | 48.1.0 | CH-020 | 2026-12-24 | an adoption item carries the session recommendation and its reason, and a button that fills the answer in from it (issue 207): prd confirm open takes --recommendations, every open error and question needs one, and a requirement has one only when it should not be confirmed; dry run T-566.1, T-566.2, T-566.3, T-566.4, T-566.5, 0 open questions, 0 dismissed by quote | FR-550, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, FR-566, AC-566.1, AC-566.2, AC-566.3, AC-566.4, AC-566.5, T-566.1, T-566.2, T-566.3, T-566.4, T-566.5, T-566.6 |
+| (patch) | CH-022 | 2026-12-25 | regression test for E-217; no dry run (unit only) | FR-542, T-542.3 |
