@@ -3116,3 +3116,15 @@ Explanation: We started the confirm form and pressed Ctrl-C, by simulation, at e
 Diagnosis: AC-542.1 says: "on Ctrl-C or SIGTERM, the gates command shall stop serving and exit 3", and FR-559 (Edge cases) says of the form "SIGTERM or Ctrl-C is exit 3 → AC-542.1". `formserver.run` calls `watcher.start()` outside its `try`; `Thread.start` waits on a `threading.Condition`, and a `KeyboardInterrupt` that lands inside `Condition.wait` between the release of its lock and the matching re-acquire makes the `with` block release a lock it does not hold, so `RuntimeError: release unlocked lock` replaces the interrupt. `prd_confirm.main` returns 3 for `KeyboardInterrupt` but 2 for any other exception. Reproduced on Python 3.11 in a scratch clone of f66838a4 by a probe that raises the interrupt once at each point the interpreter can deliver a signal, from the `url=` line to the idle loop: expected `exit 3` at every point, printed `exits: {3: 96, 2: 3}` with `prd_confirm: internal error: RuntimeError: release unlocked lock` at the 3. The failed test run did not print the form's stderr, so that it met this same moment is an inference: it is the only path to exit 2 the probe found. `pytest -q tests/test_confirm_cli.py` run alone passed once, `22 passed`. The code is not changed on this branch.
 Resolution: T-542.3 [unit], PRD CH-022, fixed in da7ad2226554774d5a830c0a266f23e3431ce6a6
 Recurrence of: -
+
+### E-218 Ctrl-C or SIGTERM is lost when it lands as the inbox or the confirm form starts the thread of a request: the page goes on serving
+Detected: 2026-12-25, the --fixes E-217 build, a probe by the builder on caba98cf and da7ad222
+Classification: unclassified
+Touches: FR-542, FR-559
+Evidence: A probe raised KeyboardInterrupt once while the inbox server started the thread of a request:
+    interrupt raised
+    run -> 3 end: idle
+  The server did not stop on the interrupt; it stopped when its idle limit passed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
