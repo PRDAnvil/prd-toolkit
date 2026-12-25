@@ -42,6 +42,16 @@
 #   A setup that appends an entry to PRD/errors.md appends an empty line first, then the entry's lines.
 #   %NC% in a value stands for the text of key nc of fixture prd-grammar/texts (`[NEEDS` + ` CLARIFICATION`), which
 #   lint does not read there; a test replaces it by that text before it writes or compares.
+#   GR: GB, then append to PRD/errors.md the entry `### E-002 An invoice was written twice` / `Detected: 2026-11-06, a
+#     billing run` / `Classification: unclassified` / `Touches: FR-008` / `Resolution: -` / `Recurrence of: -`, and in
+#     PRD/prd.md the line `None.` under `## 13. Open questions` becomes `- Q-01 Who sets the due day of FR-008?`. The
+#     items of billing are then FR-008 (requirement), E-002 (bug) and Q-01 (question), in this order.
+#   RA = {"Q-01": {"decision": "answer", "text": " The finance lead sets it. ", "reason": " Finance owns due days. "},
+#     "FR-008": {"decision": "correct", "text": "Write one invoice per customer and day.", "reason": "Two orders on one
+#     day gave two invoices."}, "E-002": {"reason": "The log does not show which run wrote it."}}, a JSON object whose
+#     keys are in this order and whose line breaks here are single spaces.
+#   FP(<id>) is `item.fingerprint` of the item whose `item.id` is that id in the list
+#     prdlint.confirm.build_items(prdlint.model.load(PRD), "billing") returns, in the test process as FORM has it, at the point the case names it.
 #   Q1 = "Proposed class: code bug. Confirm it, or correct it to another class."
 
 T-520.1:
@@ -1558,3 +1568,161 @@ T-560.2:
   refs: ["testing.md#Setup steps"]
   input: {setup: [IC0, GB, "write the text `not json` to <tmp>/main/.prd-confirm-billing.json"], command: "python CONFIRM status PRD --area billing", cwd: "<tmp>/main"}
   expect: {output: {exit: 2, stdout: "", stderr: "prd_confirm: answers file MAIN/.prd-confirm-billing.json is not valid JSON; move it aside to start over\n"}, effects: [], errors: [], leaks: none}
+
+T-566.1:
+  ac: AC-566.1
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GR, "write RA to <tmp>/r.json", "write <tmp>/s.json as {\"FR-008\": \"FR-008 writes one invoice per shipped order.\"}"]
+    command: "python CONFIRM open PRD --area billing --summaries <tmp>/s.json --recommendations <tmp>/r.json"
+    cwd: "<tmp>/main"
+  expect:
+    output: {exit: 0, stdout: "MAIN/.prd-confirm-billing.json\n"}
+    effects:
+    - "the keys of MAIN/.prd-confirm-billing.json are, in order, prd, area, commit, summaries, recommendations, answers; summaries is {FR-008: \"FR-008 writes one invoice per shipped order.\"} and answers is {}"
+    - "its recommendations has the keys Q-01, FR-008, E-002, in this order, and is {Q-01: {decision: answer, text: \"The finance lead sets it.\", reason: \"Finance owns due days.\", fingerprint: FP(Q-01)}, FR-008: {decision: correct, text: \"Write one invoice per customer and day.\", reason: \"Two orders on one day gave two invoices.\", fingerprint: FP(FR-008)}, E-002: {decision: null, text: null, reason: \"The log does not show which run wrote it.\", fingerprint: FP(E-002)}}"
+    errors: []
+    leaks: none
+
+T-566.2:
+  ac: AC-566.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GR]
+    note: "run n is `python CONFIRM open PRD --area billing --recommendations <tmp>/<n>.json`, with <n>.json as below; R is the string \"Because.\""
+    runs:
+    - "1.json holds the text `[]`"
+    - "2.json {\"FR-099\": {\"reason\": R}}"
+    - "3.json {\"Q-01\": \"Ask finance.\"}"
+    - "4.json {\"Q-01\": {\"reason\": R, \"note\": \"x\"}}"
+    - "5.json {\"Q-01\": {\"decision\": null, \"reason\": R}}"
+    - "6.json {\"Q-01\": {\"decision\": \"answer\", \"text\": \"Finance.\"}}"
+    - "7.json {\"Q-01\": {\"reason\": <601 letters x>}}"
+    - "8.json {\"Q-01\": {\"text\": \"Finance.\", \"reason\": R}}"
+    - "9.json {\"FR-008\": {\"decision\": \"confirm\", \"reason\": R}}"
+    - "10.json {\"E-002\": {\"decision\": \"intended\", \"text\": \"Keep it.\", \"reason\": R}}"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: recommendations <tmp>/1.json must be a JSON object mapping item ID to recommendation\n"}
+      run_2: {exit: 1, stderr: "refused: recommendation for FR-099 names no item of billing\n"}
+      run_3: {exit: 1, stderr: "refused: recommendation for Q-01 must be an object of text: reason, and optionally decision and text\n"}
+      run_4: {exit: 1, stderr: "refused: recommendation for Q-01 must be an object of text: reason, and optionally decision and text\n"}
+      run_5: {exit: 1, stderr: "refused: recommendation for Q-01 must be an object of text: reason, and optionally decision and text\n"}
+      run_6: {exit: 1, stderr: "refused: recommendation for Q-01 has no reason\n"}
+      run_7: {exit: 1, stderr: "refused: recommendation for Q-01: the reason is over 600 characters\n"}
+      run_8: {exit: 1, stderr: "refused: recommendation for Q-01 has text and no decision\n"}
+      run_9: {exit: 1, stderr: "refused: recommendation for FR-008 is confirm; recommend only what should not be confirmed\n"}
+      run_10: {exit: 1, stderr: "refused: recommendation for E-002: intended on a bug takes no text\n"}
+    effects: ["<tmp>/main/.prd-confirm-billing.json does not exist"]
+    errors: []
+    leaks: none
+
+T-566.3:
+  ac: AC-566.2
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GR]
+    note: "run n is `python CONFIRM open PRD --area billing --recommendations <tmp>/<n>.json`, with <n>.json as below; R is the string \"Because.\"; each file has no text key"
+    runs:
+    - "1.json {\"Q-01\": {\"decision\": \"maybe\", \"reason\": R}}"
+    - "2.json {\"FR-008\": {\"decision\": \"intended\", \"reason\": R}}"
+    - "3.json {\"FR-008\": {\"decision\": \"correct\", \"reason\": R}}"
+    - "4.json {\"Q-01\": {\"decision\": \"fix\", \"reason\": R}}"
+    - "5.json {\"E-002\": {\"decision\": \"bug\", \"reason\": R}}"
+    - "6.json {\"E-002\": {\"decision\": \"bug\", \"reason\": R}}, after the line `Confirmed: 2026-11-07, \"yes\"` is inserted after E-002's `Classification:` line, which becomes `Classification: code bug`"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: recommendation for Q-01: unknown decision 'maybe'\n"}
+      run_2: {exit: 1, stderr: "refused: recommendation for FR-008: decision intended is not allowed for a requirement\n"}
+      run_3: {exit: 1, stderr: "refused: recommendation for FR-008: correct needs text or an edited AC\n"}
+      run_4: {exit: 1, stderr: "refused: recommendation for Q-01: a fix needs its words: what should it do instead?\n"}
+      run_5: {exit: 1, stderr: "refused: recommendation for E-002: bug needs text\n"}
+      run_6: {exit: 1, stderr: "refused: recommendation for E-002: E-002 is confirmed in errors.md; change it through /prd-toolkit:prd-error\n"}
+    effects: ["<tmp>/main/.prd-confirm-billing.json does not exist"]
+    errors: []
+    leaks: none
+
+T-566.4:
+  ac: AC-566.3
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GR]
+    note: "run n is `python CONFIRM open PRD --area billing --recommendations <tmp>/<n>.json`, with <n>.json as below"
+    runs:
+    - "1.json {}"
+    - "2.json {\"E-002\": {\"reason\": \"Because.\"}}"
+    - "3.json {\"Q-01\": {\"text\": \"  \", \"reason\": <a space, 600 letters x and a space>}}, after the line `Confirmed: 2026-11-07, \"yes\"` is inserted after E-002's `Classification:` line, which becomes `Classification: code bug`"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      run_1: {exit: 1, stderr: "refused: no recommendation for E-002, Q-01; give each open error and question one, or a reason with no decision\n"}
+      run_2: {exit: 1, stderr: "refused: no recommendation for Q-01; give each open error and question one, or a reason with no decision\n"}
+      run_3: {exit: 0, stdout: "MAIN/.prd-confirm-billing.json\n"}
+    effects: ["<tmp>/main/.prd-confirm-billing.json does not exist after run 1 and after run 2, and exists after run 3"]
+    errors: []
+    leaks: none
+
+T-566.5:
+  ac: AC-566.4
+  level: integration
+  target: "cli:prd_confirm"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, status-next/files]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [IC0, GR, "write RA to <tmp>/r.json", "run `python CONFIRM open PRD --area billing --recommendations <tmp>/r.json` in <tmp>/main"]
+    call: "REC(body) is the list of [id, recommendation] of the body's items, in order. INBOX(PRD); A = REC of REQ(GET, /adoption/billing/items?wt=MAIN)'s body; FORM(billing); B = REC of REQ(GET, /items)'s body; then the AC line of FR-008 in PRD/features/billing.md ends `two invoices.` in place of `one invoice.`; C = REC of the inbox's REQ(GET, /adoption/billing/items?wt=MAIN)'s body; the return is [A, B, C]"
+    cwd: "<tmp>/main"
+  expect:
+    output:
+      return:
+      - - ["FR-008", {decision: correct, text: "Write one invoice per customer and day.", reason: "Two orders on one day gave two invoices."}]
+        - ["E-002", {decision: null, text: null, reason: "The log does not show which run wrote it."}]
+        - ["Q-01", {decision: answer, text: "The finance lead sets it.", reason: "Finance owns due days."}]
+      - "the same list as the first"
+      - - ["FR-008", null]
+        - ["E-002", {decision: null, text: null, reason: "The log does not show which run wrote it."}]
+        - ["Q-01", {decision: answer, text: "The finance lead sets it.", reason: "Finance owns due days."}]
+    effects: []
+    errors: []
+    leaks: none
+
+T-566.6:
+  ac: AC-566.5
+  level: unit
+  target: "code:templates/confirm/panel.html"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    call: "under the node harness the panel's unit tests run its script with (tests/test_confirm_page.py), show in turn: a requirement with recommendation {decision: correct, text: \"<b>One</b> invoice per day.\", reason: \"Two were sent.\"}; a question with {decision: fix, text: \"Skip cancelled orders.\", reason: \"FR-012 does.\"}; an error with {decision: null, text: null, reason: \"The log does not say.\"}; and a requirement with null; press each `Use this`, once with an empty answer box and once with the words `my own` in it"
+    note: "the page is the builder's to test"
+  expect:
+    output:
+      return: "the first shows `Recommended: Correct`, the text `<b>One</b> invoice per day.` as text and `Why: Two were sent.`, and `Use this` opens the Correct box holding that text; the second shows `Recommended: Change it`, and `Use this` puts its text in the answer box and marks and focuses `Change it…`; the third shows `No recommendation` and `Why: The log does not say.` with no button; the fourth shows no section; with `my own` in the box the button reads `Replace my words with this`; no press sends a request; the item list marks the first requirement and not the fourth"
+    effects: []
+    errors: []
+    leaks: none

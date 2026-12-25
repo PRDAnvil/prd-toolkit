@@ -120,7 +120,8 @@ def test_each_outcome_is_continued_without_running_the_owner_script_again():
     assert "`deploying-from-prds` **The decision inbox**" in r and "`deploy-step:<run id>:<N>`" in r
     t = flat(ADOPTING.read_text(encoding="utf-8"))
     assert ("<scripts>/prd confirm open docs/prd/<slug> --area <area> --summaries "
-            ".prd-confirm-<area>-summaries.json; echo \"prd-confirm-exit=$?\"") in t
+            ".prd-confirm-<area>-summaries.json --recommendations .prd-confirm-<area>-recommendations.json; "
+            "echo \"prd-confirm-exit=$?\"") in t
     assert t.index("<scripts>/prd confirm open docs/prd/<slug>") < t.index("with the gate `adoption:<area>`")
 
 

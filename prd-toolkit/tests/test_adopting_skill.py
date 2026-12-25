@@ -252,7 +252,7 @@ def test_confirmation_falls_back_to_a_checklist_file_outside_the_prd_folder():
     confirm = " ".join(step(SKILL.read_text(encoding="utf-8"), 3).split())
     assert "`.prd-confirm-<area>.md` at the repository top" in confirm
     assert "never inside the PRD folder or a test root" in confirm  # its Source excerpts are code
-    assert "a `Decision:` line the user fills in" in confirm
+    assert "a blank `Decision:` line the user fills in" in confirm
     assert "A blank or unrecognised `Decision:` line is no answer" in confirm
     assert "Delete the checklist file once every item is answered" in confirm
 
@@ -282,7 +282,8 @@ def test_the_form_is_the_first_route_and_its_summaries_sit_outside_the_prd_and_t
 def test_the_form_is_opened_then_served_through_the_inbox_in_the_background_never_with_the_plugin_root_variable():
     f = form_part()  # 0.8.2: `prd_confirm.py open`, then the decision inbox's `wait` and `serve` (spec section 6, change 3)
     assert ("<scripts>/prd confirm open docs/prd/<slug> --area <area> "
-            "--summaries .prd-confirm-<area>-summaries.json") in f
+            "--summaries .prd-confirm-<area>-summaries.json "
+            "--recommendations .prd-confirm-<area>-recommendations.json") in f
     assert "prd_confirm.py serve" not in f and "with the gate `adoption:<area>`" in f
     assert "`run_in_background`" in f and "one command per Bash call" in f
     assert "first line of its output" in f and "`url=`" in f
@@ -325,9 +326,10 @@ def test_each_decision_maps_to_its_prd_change():
     assert "write each into the PRD as soon as you apply it" in f
 
 
-def test_both_files_are_deleted_once_every_answer_is_applied_and_neither_is_committed():
+def test_the_three_files_are_deleted_once_every_answer_is_applied_and_none_is_committed():
     f = form_part()
-    assert "delete `.prd-confirm-<area>.json` and `.prd-confirm-<area>-summaries.json`" in f
+    assert ("delete `.prd-confirm-<area>.json`, `.prd-confirm-<area>-summaries.json` and "
+            "`.prd-confirm-<area>-recommendations.json`; all three are never committed") in f
     assert "never committed" in f
 
 
@@ -409,8 +411,11 @@ def test_how_to_find_an_item_again_and_learn_its_id():
 def test_the_summaries_file_is_deleted_on_exit_two_and_on_a_fallback():
     f = form_part()
     two = f.split("exit `2`", 1)[1]
-    assert "Delete `.prd-confirm-<area>-summaries.json`, then fix what it names" in two
-    assert "delete `.prd-confirm-<area>-summaries.json` and take the fallbacks" in two
+    assert ("Delete `.prd-confirm-<area>-summaries.json` and `.prd-confirm-<area>-recommendations.json`, then fix "
+            "what it names, write both again") in two
+    assert "take the fallbacks" in two
+    assert ("Delete `.prd-confirm-<area>-summaries.json` and `.prd-confirm-<area>-recommendations.json` if you wrote "
+            "them") in two
 
 
 def test_fix_is_a_correction_and_every_question_answer_removes_its_bullet():
@@ -501,7 +506,7 @@ def test_0820_review_confirm_shows_notes_in_the_chat_never_in_a_file():
     confirm = step(SKILL.read_text(encoding="utf-8"), 3)
     assert "before the form, the questions or the checklist" in confirm
     assert "in one chat message" in confirm
-    assert "never in the summaries file or the checklist file" in confirm
+    assert "never in the summaries file, the recommendations file or the checklist file" in confirm
 
 
 def test_0820_review_a_conflict_is_one_question_never_a_bug():
@@ -745,3 +750,40 @@ def test_0822_the_home_place_grader_says_what_it_cannot_see():
             encoding="utf-8").split("---", 2)[2].split())
         for needle in ("a mention", "`$HOME` or `~`", "named `home`"):
             assert needle in body, (case, needle)
+
+
+# ---- 0.8.56: the session writes what it would answer, for the page to offer (FR-566) ----
+
+
+def test_0855_the_session_recommends_an_answer_for_each_item_that_needs_one():
+    f = form_part()
+    for row in ("| `Q-nn` | every one | `intended`, `fix` or `answer` |",
+                "| `E-nnn` | every one not yet `confirmed` in `errors.md` | `bug`, `intended` or `ask` |",
+                "| `FR-nnn` | only one that should not be confirmed as it stands | `correct`, `bug` or `ask` |"):
+        assert row in f, row
+    assert "`reason` is at most 600 characters" in f
+    assert "Recommend an answer to every item that reasoning can settle" in f
+    assert "`My judgement; nothing in the repository says.`" in f
+    assert "the entry is `reason` alone: what is missing and who would know" in f
+
+
+def test_0855_a_recommendation_is_no_answer_and_holds_no_memory_note():
+    f = form_part()
+    assert "A recommendation is not an answer: the item stays open until the owner saves one" in f
+    assert "never pass your own recommendation to `prd confirm answer`" in f
+    assert "No entry uses a memory note" in f
+    assert "never in the summaries file, the recommendations file or the checklist file" in confirm_step()
+
+
+def test_0855_the_fallbacks_show_the_recommendation_too():
+    c = confirm_step()
+    assert "Each shows the item's recommendation and its reason, by the same table and rules" in c
+    assert "a `Recommended:` line for each item the table gives an entry" in c
+    assert "a blank `Decision:` line the user fills in" in c
+
+
+def test_0855_the_checklist_takes_every_decision_a_recommendation_can_name():
+    c = " ".join(confirm_step().split())
+    assert "On a requirement: `confirm`, `correct: <behaviour>`, `bug: <intended behaviour>` or `ask: <who>`" in c
+    assert "On a §13 question: `intended`, `fix: <behaviour>` or `answer: <the answer>`" in c
+    assert "On an `E-nnn`: `bug: <intended behaviour>`, `intended` or `ask: <who>`" in c

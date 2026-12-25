@@ -2,7 +2,8 @@
 
 Everything here comes from docs/prd/prd-toolkit/testing.md (Harness, Setup steps, Waits, Fixtures) and the
 conventions at the top of test-cases/gates.yaml: the names GATES, CONFIRM, CHANGE, PRD, PRDW, MAIN, WT, LOG and
-LOCK; the steps IC0 (as the inbox-cards Setup steps table states it), GV, GS, GB and GB1; INBOX, FORM and REQ.
+LOCK; the steps IC0 (as the inbox-cards Setup steps table states it), GV, GS, GB, GB1 and GR; RA, FP, INBOX, FORM
+and REQ.
 
 Steps N0, NE2, NA1, NR3 and NR4 and the fixture repo/vendored are borrowed as testing.md's table Borrowed steps
 and helpers gives them; every other helper is defined here. A setup step that cannot be applied raises
@@ -46,6 +47,12 @@ ORDERS_REL = Path("docs") / "prd" / "orders"
 # test-cases/gates.yaml, conventions.
 Q1 = "Proposed class: code bug. Confirm it, or correct it to another class."
 DRY = "dry run T-001.1, 0 open questions"
+RA = {
+    "Q-01": {"decision": "answer", "text": " The finance lead sets it. ", "reason": " Finance owns due days. "},
+    "FR-008": {"decision": "correct", "text": "Write one invoice per customer and day.",
+               "reason": "Two orders on one day gave two invoices."},
+    "E-002": {"reason": "The log does not show which run wrote it."},
+}
 
 # testing.md, Harness (Subprocess environment) and the inbox-cards paragraph, whose IC0 the gates cases build on.
 _DROPPED_ENV = (
@@ -526,7 +533,28 @@ class Case:
         self.GB()
         write(self.answers_file, "{}\n")
 
+    E002 = [
+        "### E-002 An invoice was written twice", "Detected: 2026-11-06, a billing run",
+        "Classification: unclassified", "Touches: FR-008", "Resolution: -", "Recurrence of: -",
+    ]
+
+    def GR(self) -> None:
+        self.GB()
+        append_lines(self.PRD / "errors.md", ["", *self.E002])
+        replace_line_under(self.PRD / "prd.md", "## 13. Open questions", "None.",
+                           ["- Q-01 Who sets the due day of FR-008?"])
+
     # -- what a case reads --
+
+    def FP(self, item_id: str) -> str:
+        """FP(<id>): the fingerprint of billing's item of that id, as the PRD folder stands now."""
+        self.inprocess()
+        confirm = importlib.import_module("prdlint.confirm")
+        model = importlib.import_module("prdlint.model")
+        found = [item.fingerprint for item in confirm.build_items(model.load(self.PRD), "billing")
+                 if item.id == item_id]
+        assert len(found) == 1, f"billing has {len(found)} items {item_id}"
+        return found[0]
 
     def head(self, cwd: Path | None = None) -> str:
         r = git(cwd or self.main, "rev-parse", "HEAD")
@@ -575,7 +603,7 @@ class Case:
             bg.kill()
 
 
-STEP_NAMES = ("IC0", "NA1", "NR3", "NR4", "NR5", "GV", "GS", "GB", "GB1")
+STEP_NAMES = ("IC0", "NA1", "NR3", "NR4", "NR5", "GV", "GS", "GB", "GB1", "GR")
 
 
 @pytest.fixture

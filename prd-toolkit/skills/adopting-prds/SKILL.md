@@ -308,9 +308,9 @@ Show the user every `as-built` requirement of the area, one by one: its ID, its 
 Show each requirement with the digest entries that touch it, each with its note's name and date,
 beside its `Source:`. Do it before the form, the questions or the checklist, in one chat message:
 per requirement ID, each note's name, its date and what it claims in your own words. The notes go
-in that message only, never in the summaries file or the checklist file, which sit in the
-repository. A note confirms nothing: a requirement a note agrees with is still asked about, and an
-answer the note gives is still the user's to give.
+in that message only, never in the summaries file, the recommendations file or the checklist file,
+which sit in the repository. A note confirms nothing: a requirement a note agrees with is still
+asked about, and an answer the note gives is still the user's to give.
 
 A test case whose exact expected values came from a live read of a closed window (its `input`
 names the query and the date range) is shown with those values: the user confirms them like any
@@ -339,12 +339,44 @@ and is at most 400 characters. Run `prd_confirm.py status docs/prd/<slug> --area
 you write the summaries: its `open <ID>` lines are the exact item IDs. They are `FR-nnn` for a
 requirement, `E-nnn` for an entry, `Q-nn` for a §13 question of the area, and for a marker
 `<file under contracts/>:<key path from the named key>`, where `#n` is the n-th marker in one
-value and `~n` a last-resort collision suffix. Then open the area's answers file with them, one
-command per Bash call, written with the `<scripts>` path above, never `${CLAUDE_PLUGIN_ROOT}`:
-`<scripts>/prd confirm open docs/prd/<slug> --area <area> --summaries .prd-confirm-<area>-summaries.json; echo "prd-confirm-exit=$?"`.
-`prd-confirm-exit=0` wrote `.prd-confirm-<area>.json` with the summaries and no answers. `1` with
+value and `~n` a last-resort collision suffix.
+
+Beside it, write `.prd-confirm-<area>-recommendations.json`: what you would answer. The page shows
+each recommendation on its item, with a button that fills the owner's answer in from it. It is a JSON
+object mapping an item ID to `{"decision": …, "text": …, "reason": …}`, each value a string:
+
+| Item | Entry | `decision` |
+|---|---|---|
+| `Q-nn` | every one | `intended`, `fix` or `answer` |
+| `E-nnn` | every one not yet `confirmed` in `errors.md` | `bug`, `intended` or `ask` |
+| `FR-nnn` | only one that should not be confirmed as it stands | `correct`, `bug` or `ask` |
+| a marker | one whose value the repository shows | `answer` |
+
+- `text` is the answer itself, in the words that would go into the PRD, as the `decision` bullets
+  below define it. `intended` on an `E-nnn` has none.
+- `reason` is at most 600 characters: first what the answer rests on, then what it would change for
+  the people who use the system. It rests on what the repository shows, named by file or PRD section
+  (a goal in §2, the README, a comment, a test), or on your judgement, and then it says so: `My
+  judgement; nothing in the repository says.`
+- Recommend an answer to every item that reasoning can settle. When the answer is a fact or a policy
+  that a person has to supply (a price, a legal duty, a contract term, a launch date), the entry is
+  `reason` alone: what is missing and who would know.
+- An open `E-nnn` and a requirement it touches turn on one answer: recommend `bug` on the entry and
+  `correct` on the requirement, with the same behaviour in both, or `intended` on the entry and
+  nothing on the requirement. Each `reason` names the other item.
+- No entry uses a memory note. What a note says stays in the chat message, its claim as well as its
+  name.
+
+A recommendation is not an answer: the item stays open until the owner saves one, and you never pass
+your own recommendation to `prd confirm answer`.
+
+Then open the area's answers file with both files, one command per Bash call, written with the
+`<scripts>` path above, never `${CLAUDE_PLUGIN_ROOT}`:
+`<scripts>/prd confirm open docs/prd/<slug> --area <area> --summaries .prd-confirm-<area>-summaries.json --recommendations .prd-confirm-<area>-recommendations.json; echo "prd-confirm-exit=$?"`.
+`prd-confirm-exit=0` wrote `.prd-confirm-<area>.json` with both and no answers. `1` with
 `refused: .prd-confirm-<area>.json exists; …` means the area was opened before and its answers
-stay: go on. Any other refusal names what to fix: fix it, write the summaries again and open
+stay: go on. When that file has no `recommendations` key, the page shows none: give yours in the chat
+message, by ID. Any other refusal names what to fix: fix it in the file it names and open
 again. Then ask through **The decision inbox** below, with the gate `adoption:<area>`: `wait`
 first, then `serve`, each with the Bash tool's `run_in_background`. For `serve`, the `url=` line
 is the first line of its output: re-read the output until the `url=` line appears, give the owner
@@ -392,8 +424,9 @@ and never sleep. Then by `wait`'s exit code:
     and `intended` on a question each remove the §13 bullet. `answer` on a marker: the value
     replaces the marker.
 
-  When every answer is applied, delete `.prd-confirm-<area>.json` and
-  `.prd-confirm-<area>-summaries.json`; both are never committed.
+  When every answer is applied, delete `.prd-confirm-<area>.json`,
+  `.prd-confirm-<area>-summaries.json` and `.prd-confirm-<area>-recommendations.json`; all
+  three are never committed.
 - exit `1`: the gate changed with no Done. List again as **The decision inbox** says, run
   `prd_confirm.py status docs/prd/<slug> --area <area>`, say how many items are answered, and leave
   the area `extracted` until the owner presses Done.
@@ -404,18 +437,21 @@ The inbox can stop before `wait` returns:
   `wait`, as **The decision inbox** says. Run `prd_confirm.py status docs/prd/<slug> --area <area>`,
   say how many items are answered and that a new serve resumes them, and leave the area `extracted`.
 - `serve` exit `2`: a tool error, with `prd_gates: <why>` on stderr (`prd_confirm: <why>` from
-  `open`). Delete `.prd-confirm-<area>-summaries.json`, then fix what it names, write the summaries
-  again and serve again, or take a fallback.
+  `open`). Delete `.prd-confirm-<area>-summaries.json` and `.prd-confirm-<area>-recommendations.json`,
+  then fix what it names, write both again and serve again, or take a fallback.
 
 When the form cannot be served (a headless run, where nobody can open the URL, or the owner asks
-for another way), delete `.prd-confirm-<area>-summaries.json` and take the fallbacks:
-AskUserQuestion when the tool is available, otherwise the checklist file. A headless run stops
+for another way), take the fallbacks: AskUserQuestion when the tool is available, otherwise the
+checklist file. Each shows the item's recommendation and its reason, by the same table and rules.
+Delete `.prd-confirm-<area>-summaries.json` and `.prd-confirm-<area>-recommendations.json` if you
+wrote them. A headless run stops
 with the area `extracted`. A `.prd-confirm-<area>.json` that `open` wrote is deleted once every
 item is answered.
 
 **How to ask.** Never make the user type IDs and decisions into one prompt. When the
 AskUserQuestion tool is available, ask with the AskUserQuestion tool, at most four requirements
-per call, one question per requirement, its header the ID. Its preview is the whole block and its `Source:` excerpt, as the `implement` pack prints them, for that one requirement, because a confirmation covers only what the user was shown. Run it once per requirement, one command per Bash call:
+per call, one question per requirement, its header the ID. When you have a recommendation for the
+item, the question's text ends with it and its reason. Its preview is the whole block and its `Source:` excerpt, as the `implement` pack prints them, for that one requirement, because a confirmation covers only what the user was shown. Run it once per requirement, one command per Bash call:
 `<scripts>/prd context docs/prd/<slug> --area <area> --for implement --req <ID>; echo "prd-context-exit=$?"`.
 The `prd-context-exit=` value must be `0` or `1`; `1` marks STALE regions, which the preview shows as they are. Never pipe, filter or truncate the pack's output (no `| head`, no `| grep`): `prd-context-exit=` then reports the filter's status, not the pack's. The
 options:
@@ -435,8 +471,9 @@ question or the entry in the preview.
 **The checklist file.** When the AskUserQuestion tool is not available, or the user asks to work
 in an editor, write `.prd-confirm-<area>.md` at the repository top, never inside the PRD folder or a test root: its `Source:` excerpts are code, and the tester reads those folders. One
 section per item (each requirement, each §13 question of the area, each `E-nnn`): its ID, the
-whole block and its `Source:` excerpt, as the `--for implement --req <ID>` pack prints them (the whole question for a §13 question or `E-nnn`), and a `Decision:` line the user fills in with
-`confirm`, `correct: <behaviour>`, `bug: <intended behaviour>` or `ask: <who>`. When the user
+whole block and its `Source:` excerpt, as the `--for implement --req <ID>` pack prints them (the whole question for a §13 question or `E-nnn`), a `Recommended:` line for each item the table gives an entry, with your recommendation and its reason (`none` and the reason when you have no answer), and a blank `Decision:` line the user fills in. On a requirement: `confirm`, `correct: <behaviour>`, `bug: <intended behaviour>` or `ask: <who>`.
+On a §13 question: `intended`, `fix: <behaviour>` or `answer: <the answer>`. On an `E-nnn`:
+`bug: <intended behaviour>`, `intended` or `ask: <who>`. The file's first lines say so. When the user
 says the file is done, read it and apply each decision as above. A blank or unrecognised `Decision:` line is no answer: list those IDs and ask again. Delete the checklist file once every item is answered; it is never committed. A
 headless run writes the file, says where it is, and stops with the area `extracted`.
 

@@ -108,7 +108,9 @@ def _write_command(prd, args) -> int:
         else:
             items = confirm.build_items(prd, args.area)
             summaries = confirm.load_summaries(Path(args.summaries), items, args.area) if args.summaries else {}
-            print(confirm.open_file(prd, args.area, items, summaries, root))
+            recommendations = (confirm.load_recommendations(args.recommendations, items, args.area)
+                               if args.recommendations is not None else None)
+            print(confirm.open_file(prd, args.area, items, summaries, root, recommendations))
     except confirm.Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1
@@ -134,6 +136,8 @@ def main(argv: list[str]) -> int:
     an.add_argument("--reply", required=True, help="the owner's words, kept verbatim (write --reply=TEXT when it starts with a dash)")
     an.add_argument("--correction", help="the corrected text; the answer's text is this, else the reply")
     op.add_argument("--summaries", metavar="FILE", help="JSON mapping item ID to a one or two sentence summary")
+    op.add_argument("--recommendations", metavar="FILE",
+                    help="JSON mapping item ID to what to answer: a reason, and optionally a decision and its text")
     sv.add_argument("--summaries", metavar="FILE", help="JSON mapping item ID to a one or two sentence summary")
     sv.add_argument("--port", type=int, help="bind this port (default: a free one)")
     sv.add_argument("--no-open", action="store_true", help="do not open the browser")
