@@ -88,6 +88,15 @@ proof commit is, it adds that the move also passes over a commit that changes, b
 only `CLAUDE.md`, the PRD folder's parent `README.md` and the generated CI files; what the edit does is
 stated here.
 
+A fix that changes tests only, such as one in a setup file the tests share, is no longer put on the commit
+before it (E-219). The replay replaces the test roots, whole, on both trees, so such a fix was on both, the
+two trees ran alike and no replay could prove it. The run on `<sha>^` now keeps each file that fix changed
+as `<sha>^` holds it, except a file that cites the T-id, which comes from the proof commit as before. A fix
+that changes any path under no test root is replayed as before. The same build edits
+`references/prd-format.md` (area `prd-grammar`): where it says how the trees are made, it adds that, for a
+fix commit that changes only paths under the test roots, the tree of `<sha>^` keeps each file that commit
+changes, and that does not cite the T-id, as `<sha>^` holds it; what the edit does is stated here.
+
 A fifth form, the **trace fix**, closes an entry that a removal round fixed (E-111): a `code bug` whose
 fault is tests that cite T-ids the PRD removed, so trace's `test-cites-live` fails, fixed by a commit that
 deletes those tests (`skills/building-from-prds/running-a-build.md`, **A removal round**). Such a fix leaves
@@ -215,6 +224,9 @@ Words used below.
   of them the entry's T-id, and with every other path as the commit under test holds it. A test of
   another T-id that only a later commit added, such as one that calls code only a later builder round
   wrote, is so left out of an earlier tree (E-186).
+- The **shared test files** of a fix, for an entry whose Resolution line is a fix with a T-id: when the
+  commit `<sha>` names is test-only, the paths it changes, less each whose file in the proof commit's tree
+  cites the T-id; when that commit is not test-only, there are none (E-219).
 - The **marked commit** of an entry whose Resolution line is a fix with a T-id is the first commit that
   `git rev-list --topo-order <sha>^` prints whose tree holds, in a file under a test root, a line that
   tags the T-id known-failing on one of the entry's numbers; when no commit does, the entry has none. Its
@@ -299,12 +311,12 @@ Tests: T-075.1 [integration], T-075.2 [integration], T-075.3 [integration], T-07
 Traces: UJ-07; cli:prd_lint; cli:prd_help; testing.md Levels
 
 ### FR-076 Replay an entry resolved with a T-id
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/errorreplay.py:215 @6d323eb9
 Flow: 1. read the entry from `errors.md` in the working tree → 2. find its resolving commit, then its
       proof commit and the files under the test roots there that cite its T-id, or its earlier T-id when
       the T-id was renumbered after the fix → 3. run each file on the
-      tree of `<sha>^` with the roots of the proof commit → 4. run each file on the tree of `<sha>` with
+      tree of `<sha>^` with the roots of the proof commit, less a fix made in shared test files → 4. run each file on the tree of `<sha>` with
       those roots → 5. when a commit before the fix tags the T-id known-failing, run each tagged file on
       the tree of `<sha>^` with the roots of that commit → 6. print what the runs show
 Acceptance (EARS):
@@ -315,7 +327,7 @@ Acceptance (EARS):
   cited file, in the sorted order of their paths, with the argument AC-353.2 gives the file (its path from
   the repository root, unless the level's argument form is `name`) as its one argument, on the tree of
   `<sha>^` and then on the tree of `<sha>`, each in a clone of that tree with the roots of the proof
-  commit.
+  commit, except the shared test files on `<sha>^`, which AC-076.9 gives.
 - AC-076.2 When at least one cited file fails on `<sha>^`, every cited file passes on `<sha>` and every
   known-failing run passes, the error command shall print the one stdout line
   `<E-id>: <T-id> fails on <sha>^ and passes on <sha>` and exit 0.
@@ -344,6 +356,10 @@ Acceptance (EARS):
   approval files, keeps the T-id's test case and the T-id un-marked, and takes no other entry's tag away,
   the error command shall pass over it as PRD-only, so that a test-only commit after it can be the proof
   commit.
+- AC-076.9 When the fix has shared test files, the error command shall make each run of a cited file on
+  `<sha>^` in a clone that holds each of them as the tree of `<sha>^` holds it, and that holds none that
+  the tree of `<sha>^` does not hold, and shall make the runs on `<sha>` with the roots of the proof commit
+  unchanged.
 Errors: -
 Edge cases: a regression T-id renumbered after its fix, whose test was tagged known-failing on the entry
 under its earlier number before the fix, is replayed as its tests stood under that number, before the
@@ -406,8 +422,18 @@ marked commit, as for a test never tagged known-failing before `<sha>` or a unit
 the builder writes failing with no marker, the red run is told by its exit alone → AC-076.2; a harness
 that starts in a fresh clone and fails there for want of what only the repository's own checkout holds
 fails on `<sha>` too, so the proof never holds → AC-076.3; a One test program that the operating system
-cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14
-Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration], T-076.22 [integration], T-076.23 [integration], T-076.24 [integration], T-076.25 [integration]  (test-cases/error-replay.yaml)
+cannot start in a fresh clone is no fail: the run cannot start, a finding of its own → AC-078.14; a fix
+that changes only a setup file the tests share is absent from the run on `<sha>^`, whether it changed, added
+or deleted that file, so the T-id's test fails there (E-219) → AC-076.9; a later test-only commit that
+changes a shared test file again leaves it as `<sha>^` holds it in the run on `<sha>^` → AC-076.9; a fix
+commit that changes a shared setup file and also a path under no test root, such as code, has no shared test
+files, so the setup file on `<sha>^` is the proof commit's and only the other paths can turn the test
+green → AC-076.1; a test-only fix commit that changes a file that cites the T-id leaves that file out of its
+shared test files, so the same test runs on both trees and a fix made in that file alone is not proven: an
+`invalid requirement` fixed so is resolved as a test correction (FR-508) → AC-076.3; a cited file that needs
+what only the fix added to a shared test file fails on `<sha>^` for want of it, as a test of a new function
+fails on code that lacks it, and that counts as a fail → AC-076.2
+Tests: T-076.1 [integration], T-076.2 [integration], T-076.3 [integration], T-076.4 [integration], T-076.5 [integration], T-076.6 [integration], T-076.7 [integration], T-076.8 [integration], T-076.9 [integration], T-076.10 [integration], T-076.11 [integration], T-076.12 [integration], T-076.13 [integration], T-076.14 [integration], T-076.15 [integration], T-076.16 [integration], T-076.17 [integration], T-076.18 [integration], T-076.19 [integration], T-076.20 [integration], T-076.21 [integration], T-076.22 [integration], T-076.23 [integration], T-076.24 [integration], T-076.25 [integration], T-076.26 [integration], T-076.27 [integration], T-076.28 [integration], T-076.29 [integration], T-076.30 [integration]  (test-cases/error-replay.yaml)
 Traces: UJ-07; cli:prd_error
 
 ### FR-077 Replay an entry resolved with a red run

@@ -317,6 +317,15 @@ The error-replay cases (`test-cases/error-replay.yaml`) build their state with s
 | RR2 | write `files.calc_round2` to `src/calc.py`; commit `round 2`: builder round 2, which adds `calc.notice` and leaves the total as round 1 fixed it (E-186) |
 | RR2F | RR2, then tag `fix`: builder round 2 named as the fix commit (E-187) |
 | RK | run `git tag start`: the base of a check range |
+| RHB | write `files.support_bug` to `tests/support.py`; commit `support`: a setup file the tests share, which cites no T-id, with a bug in it (E-219) |
+| RHF | write `files.support_fix` to `tests/support.py`; commit `fix`; tag `fix`: a fix in the shared setup file, a commit that changes tests only (E-219) |
+| RHC | RHF, with the line `y = 2` appended to `src/importer.py` before its commit: a fix in the shared setup file whose commit also changes a path under no test root (E-219) |
+| RHT | write `files.test_support` to `tests/test_total.py`; commit `test`; tag `test`: T-006.1's test, which reads the shared setup file (E-219) |
+| RHN | write `files.settings` to `tests/settings.py`; commit `fix`; tag `fix`: a fix that adds a shared setup file, a commit that changes tests only (E-219) |
+| RHO | write `files.settings` to `tests/settings.py`; commit `settings`: a shared setup file, which cites no T-id (E-219) |
+| RHD | delete `tests/settings.py`; commit `fix`; tag `fix`: a fix that deletes a shared setup file, a commit that changes tests only (E-219) |
+| RHP | write `files.test_present` to `tests/test_total.py`; commit `test`; tag `test`: T-006.1's test, which passes only where the tree holds `tests/settings.py` (E-219) |
+| RHG | write `files.test_absent` to `tests/test_total.py`; commit `test`; tag `test`: T-006.1's test, which passes only where the tree does not hold `tests/settings.py` (E-219) |
 | RFM | in `docs/prd/orders/prd.md`, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 2`; commit `format 2`: a format-2 PRD (FR-509), whose Resolution lines may name a change number (FR-518) |
 | RE | write `files.ledger` to `docs/prd/orders/errors.md`, its word `RESOLUTION` replaced by the case's `resolution`, in which each `<name>` of a tag is replaced as above and `<many>` as step RMANY gives it; commit `resolve` |
 | REU | RE, with no commit: the Resolution line is in the working tree only |

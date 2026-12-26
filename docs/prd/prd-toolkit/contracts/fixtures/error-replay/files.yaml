@@ -522,6 +522,46 @@ test_notice: |
 
   sys.exit(0 if calc.notice("x") == "unsupported x" else 1)
 
+# tests/support.py, a setup file the tests share, which cites no T-id: its values leave out the 3 (E-219).
+support_bug: |
+  VALUES = [1, 2]
+
+# The same setup file fixed (E-219).
+support_fix: |
+  VALUES = [1, 2, 3]
+
+# A test that cites T-006.1 and reads tests/support.py, from the folder that holds the test: it exits 0 when
+# the values there add up to 6 (support_fix), and 1 when they do not (support_bug); it reads no code (E-219).
+test_support: |
+  # @prd T-006.1
+  import sys
+
+  import support
+
+  sys.exit(0 if sum(support.VALUES) == 6 else 1)
+
+# tests/settings.py, a setup file the tests share, which cites no T-id (E-219).
+settings: |
+  READY = True
+
+# A test that cites T-006.1 and exits 0 when the folder that holds it holds settings.py, and 1 when it does
+# not (E-219).
+test_present: |
+  # @prd T-006.1
+  import sys
+  from pathlib import Path
+
+  sys.exit(0 if (Path(__file__).parent / "settings.py").is_file() else 1)
+
+# A test that cites T-006.1 and exits 0 when the folder that holds it holds no settings.py, and 1 when it does
+# (E-219).
+test_absent: |
+  # @prd T-006.1
+  import sys
+  from pathlib import Path
+
+  sys.exit(1 if (Path(__file__).parent / "settings.py").is_file() else 0)
+
 # docs/prd/orders/errors.md after a merge renumbered the entry: E-001 is now another entry, and the entry of
 # ledger_open, with the same title, is E-002; the steps put the case's Resolution line in place of the word
 # RESOLUTION (E-132).

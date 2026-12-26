@@ -4,7 +4,7 @@ format: 2
 version: 48.1.2
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -225,7 +225,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
-| FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
+| FR-076 | Replay an entry resolved with a T-id | approved | features/error-replay.md |  |
 | FR-077 | Replay an entry resolved with a red run | verified | features/error-replay.md |  |
 | FR-078 | What the replay prints and how it exits | verified | features/error-replay.md |  |
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
@@ -850,3 +850,4 @@ None.
 | 48.1.1 | CH-022 | 2026-12-25 | regression test for E-217; no dry run (unit only) | FR-542, T-542.3 |
 | 48.1.2 | CH-023 | 2026-12-25 | regression test for E-218; no dry run (unit only) | FR-542, T-542.4 |
 | (minor) | CH-024 | 2026-12-25 | a commit a test makes starts no background git maintenance: the test session turns maintenance.auto off for every test, so copying a scratch repository no longer races its lock file (E-215); dry run T-567.1, 0 open questions, 0 dismissed by quote | NFR-567, AC-567.1, T-567.1 |
+| (major) | CH-025 | 2026-12-26 | invalid requirement E-219 (error-replay): for a fix commit that changes only paths under the test roots, the run on the commit before the fix keeps each file that commit changed, and that does not cite the T-id, as it was there, so a fix in a setup file the tests share is absent from it and can be proven; a fix commit that also changes any other path is replayed as before; dry run T-076.26, T-076.27, T-076.28, T-076.29, T-076.30, 0 open questions, 0 dismissed by quote | FR-076, AC-076.1, AC-076.9, T-076.26, T-076.27, T-076.28, T-076.29, T-076.30 |
