@@ -162,7 +162,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-016 | Report a Levels Timeout that is not a whole number of seconds | verified | features/lint-cli.md |  |
 | FR-017 | Report an Environments Branch that git refuses | verified | features/lint-cli.md |  |
 | FR-018 | Check a runbook Check's matches pattern | verified | features/lint-cli.md |  |
-| NFR-019 | A test run leaves no cached uv environments behind and rides out a short index fault | approved | nfr.md |  |
+| NFR-019 | A test run leaves no cached uv environments behind and rides out a short index fault | verified | nfr.md |  |
 | FR-020 | Check the prd.md frontmatter | verified | features/lint-structure.md |  |
 | FR-021 | Report a PRD language with no table | verified | features/lint-structure.md |  |
 | FR-022 | Require prd.md's fourteen sections in order | verified | features/lint-structure.md |  |

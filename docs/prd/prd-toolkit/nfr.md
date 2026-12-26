@@ -3,8 +3,8 @@
 # Non-functional requirements
 
 ### NFR-019 A test run leaves no cached uv environments behind and rides out a short index fault
-Status: approved
-Source: prd-toolkit/tests/conftest.py:16 @06798b00
+Status: verified
+Source: prd-toolkit/tests/conftest.py:17 @a8916cc1
 Flow: 1. the test session starts, points `UV_CACHE_DIR` at its test cache and sets how often uv retries
       a failed download → 2. tests run uv scripts and git hooks, whose environments land in the test
       cache, or in a cache of the test's own → 3. the session ends and deletes the test cache's
