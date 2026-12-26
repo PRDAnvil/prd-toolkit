@@ -55,3 +55,28 @@ T-019.2:
       - "<tmp>/user-cache/environments-v2 does not exist, or holds no entry"
     errors: []
     leaks: none
+T-567.1:
+  ac: AC-567.1
+  level: integration
+  target: code:prd-toolkit/tests/conftest.py
+  environment: local
+  identity: none
+  preconditions: []
+  refs: [testing.md#Harness]
+  input:
+    setup:
+      - "every command of the test runs with the Subprocess environment (testing.md Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, plus GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1; the test sets no other git setting, so what turns maintenance off is the session's own"
+      - git init -q <tmp>/repo
+      - write <tmp>/repo/notes.txt holding the line "hello", and git add it in <tmp>/repo
+    env:
+      GIT_TRACE: <tmp>/trace.txt
+    cwd: <tmp>/repo
+    command: 'git -c user.name=Test -c user.email=test@example.invalid commit -q -m "add notes"'
+    notes: "GIT_TRACE is set for this command only and names a file as an absolute path, so git appends one line there for each command it starts, the detached maintenance run included; git starts that run before the commit returns, so its line is in the file by then"
+  expect:
+    output: {exit: 0}
+    effects:
+      - "<tmp>/trace.txt holds at least one line that contains `git commit`, which shows that the trace was written"
+      - "<tmp>/trace.txt holds no line that contains `git maintenance`, and none that contains `git gc`"
+    errors: []
+    leaks: none
