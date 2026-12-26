@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 49.0.0
+version: 50.0.0
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-26
@@ -851,4 +851,4 @@ None.
 | 48.1.2 | CH-023 | 2026-12-25 | regression test for E-218; no dry run (unit only) | FR-542, T-542.4 |
 | 48.2.0 | CH-024 | 2026-12-25 | a commit a test makes starts no background git maintenance: the test session turns maintenance.auto off for every test, so copying a scratch repository no longer races its lock file (E-215); dry run T-567.1, 0 open questions, 0 dismissed by quote | NFR-567, AC-567.1, T-567.1 |
 | 49.0.0 | CH-025 | 2026-12-26 | invalid requirement E-219 (error-replay): for a fix commit that changes only paths under the test roots, the run on the commit before the fix keeps each file that commit changed, and that does not cite the T-id, as it was there, so a fix in a setup file the tests share is absent from it and can be proven; a fix commit that also changes any other path is replayed as before; dry run T-076.26, T-076.27, T-076.28, T-076.29, T-076.30, 0 open questions, 0 dismissed by quote | FR-076, AC-076.1, AC-076.9, T-076.26, T-076.27, T-076.28, T-076.29, T-076.30 |
-| (major) | CH-026 | 2026-12-26 | a short package index fault no longer fails a test: the test session has uv retry a failed download up to 8 times (E-200), and AC-019.1 lets a test give a uv command a cache of its own under the pytest base temporary folder (E-194, E-201); testing.md counts fifteen error-replay fixture texts, not twelve; dry run T-019.3, 0 open questions, 0 dismissed by quote | NFR-019, AC-019.1, AC-019.3, T-019.3 |
+| 50.0.0 | CH-026 | 2026-12-26 | a short package index fault no longer fails a test: the test session has uv retry a failed download up to 8 times (E-200), and AC-019.1 lets a test give a uv command a cache of its own under the pytest base temporary folder (E-194, E-201); testing.md counts fifteen error-replay fixture texts, not twelve; dry run T-019.3, 0 open questions, 0 dismissed by quote | NFR-019, AC-019.1, AC-019.3, T-019.3 |
