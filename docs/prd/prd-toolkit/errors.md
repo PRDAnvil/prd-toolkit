@@ -3138,3 +3138,21 @@ Explanation: We started the server behind the decision inbox and the confirm for
 Diagnosis: AC-542.1 says: "on Ctrl-C or SIGTERM, the gates command shall stop serving and exit 3", and FR-559 (Edge cases) says of the form "SIGTERM or Ctrl-C is exit 3 → AC-542.1". For each request the main thread runs `socketserver.ThreadingMixIn.process_request`, which calls `Thread.start`; that waits on a `threading.Condition`. A `KeyboardInterrupt` that lands inside `Condition.wait`, between the release of its lock and the matching re-acquire, makes the `with` block release a lock it does not hold, so `RuntimeError: release unlocked lock` replaces the interrupt. `socketserver.BaseServer._handle_request_noblock` catches every `Exception` of a request and passes it to `handle_error`, so the loop goes on and the signal is gone. Reproduced in scratch clones by a probe that raises the interrupt once at that point, with `idle_minutes` at 4 seconds: `python probe_lost.py`, expected `run` to end at once with `end: interrupted`, printed `a request 1.5 s later: 403` and `run ended after 4.1 s: 3, end: idle` on caba98cf (release 0.8.56, Python 3.11), and the same with `4.0 s` on 7afd4670 (the fix of E-217, Python 3.11 and 3.14). The interrupt was raised by a trace function, not by a real signal, and no real run is known to have met it. T-542.3 does not cover it: its server gets no request. The code is not changed.
 Resolution: T-542.4 [unit], PRD CH-023, fixed in 6373ed1df91dd3862d85902a99865922402c9e0e
 Recurrence of: -
+
+### E-219 prd error replay cannot prove a fix that lives in a test support file: the proof commit test roots, swapped in whole, put the fix on the commit before it, so the regression test passes there
+Detected: 2026-12-26, prd error replay of E-215 on branch errors/e215-git-maintenance
+Classification: unclassified
+Touches: FR-076
+Evidence: E-215's --fixes build on branch errors/e215-git-maintenance, prd-toolkit 0.8.58. The fix, 76edbc84, changes only prd-toolkit/tests/conftest.py, a file under a test root that cites no T-id.
+  prd error resolve docs/prd/prd-toolkit E-215 --t T-567.1 --version CH-024 --commit 76edbc84f714724be29fb4e5d082fbfcb54440bd printed: E-215 resolved spec gap
+  prd error replay docs/prd/prd-toolkit E-215 printed:
+  E-215: T-567.1 passes on 76edbc84f714724be29fb4e5d082fbfcb54440bd^; 76edbc84f714724be29fb4e5d082fbfcb54440bd did not turn it green
+  prd-error-exit=1
+  By hand, in a clone of 78b0892f (76edbc84^) with only test_nfr_git_maintenance.py of 88404d8b added:
+    uv run --project prd-toolkit pytest -q -n 2 prd-toolkit/tests/prd/test_nfr_git_maintenance.py printed: 1 failed in 0.36s
+    AssertionError: ... 'run-command.c:673 trace: run_command: git maintenance run --auto --quiet --detach'
+  The same clone with conftest.py of 76edbc84 added too: 1 passed in 0.22s
+  errors.md restored with git restore; E-215 stays confirmed.
+Diagnosis: -
+Resolution: -
+Recurrence of: -
