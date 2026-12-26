@@ -239,8 +239,8 @@ Edge cases: `--json` after `serve` (`prd_gates.py serve <prd_dir> --json`) is a 
 Traces: cli:prd_gates
 
 ### FR-542 Stop the decision inbox
-Status: approved
-Source: prd-toolkit/scripts/prdlint/formserver.py:189 @c76a4568
+Status: verified
+Source: prd-toolkit/scripts/prdlint/formserver.py:193 @c7a01c83
 Acceptance (EARS):
 - AC-542.1 When `--idle-minutes` (default 120) pass with no authorized request, or on Ctrl-C or SIGTERM, the gates command shall stop serving and exit 3.
 Errors: -
