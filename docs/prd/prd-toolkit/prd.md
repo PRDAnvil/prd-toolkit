@@ -1,7 +1,7 @@
 ---
 prd: prd-toolkit
 format: 2
-version: 48.1.1
+version: 48.1.2
 status: Approved
 owner: Ivan Histand
 updated: 2026-12-25
@@ -847,4 +847,4 @@ None.
 | 48.0.0 | CH-021 | 2026-12-24 | check reads no version-ahead in changes/ or contracts/upstream/ of a PRD with links.md, since those files name other PRDs' versions; with no links.md both are read as before; major because check passes ranges it failed (E-216); dry run T-516.13, T-516.14, 0 open questions, 0 dismissed by quote | FR-516, AC-516.5, T-516.13, T-516.14 |
 | 48.1.0 | CH-020 | 2026-12-24 | an adoption item carries the session recommendation and its reason, and a button that fills the answer in from it (issue 207): prd confirm open takes --recommendations, every open error and question needs one, and a requirement has one only when it should not be confirmed; dry run T-566.1, T-566.2, T-566.3, T-566.4, T-566.5, 0 open questions, 0 dismissed by quote | FR-550, FR-553, FR-554, FR-555, FR-556, FR-557, FR-558, FR-559, FR-560, FR-566, AC-566.1, AC-566.2, AC-566.3, AC-566.4, AC-566.5, T-566.1, T-566.2, T-566.3, T-566.4, T-566.5, T-566.6 |
 | 48.1.1 | CH-022 | 2026-12-25 | regression test for E-217; no dry run (unit only) | FR-542, T-542.3 |
-| (patch) | CH-023 | 2026-12-25 | regression test for E-218; no dry run (unit only) | FR-542, T-542.4 |
+| 48.1.2 | CH-023 | 2026-12-25 | regression test for E-218; no dry run (unit only) | FR-542, T-542.4 |
