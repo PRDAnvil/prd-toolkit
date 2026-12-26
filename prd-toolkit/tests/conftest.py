@@ -1,5 +1,5 @@
-"""Shared pytest helpers: a copy of the valid fixture PRD and a one-edit mutator, the session's uv test cache, and git's
-automatic maintenance turned off for the session."""
+"""Shared pytest helpers: a copy of the valid fixture PRD and a one-edit mutator, the session's uv test cache and
+download retries, and git's automatic maintenance turned off for the session."""
 import os
 import shutil
 from collections.abc import Callable
@@ -11,11 +11,17 @@ import pytest
 FIXTURE = Path(__file__).parent / "fixtures/valid/orders"
 PLUGINS_FILE = Path(__file__).parent / "fixtures/installed_plugins.json"
 
-# -- the session's uv test cache: every uv command a test starts uses it, and its environments go at the end --
+# -- the session's uv test cache: every uv command a test starts uses it, unless the test gives the command a cache of
+# its own under pytest's base temp, and its environments go at the end --
 
 DEFAULT_UV_TEST_CACHE = Path(__file__).resolve().parent.parent / ".uv-test-cache"
 _UV_TEST_CACHE = pytest.StashKey[Path]()
 _WORKER_KEY = "prd_test_uv_cache"
+
+# -- how often uv retries a failed download (NFR-019): its own default, 3, is spent in about 10 seconds, so a short
+# fault of the package index would fail a test --
+
+_UV_HTTP_RETRIES = "8"
 
 # -- git's automatic maintenance, off for every git command a test starts (NFR-567): a commit's detached
 # maintenance run holds a lock file that can vanish while a test copies the repository --
@@ -36,6 +42,7 @@ def pytest_configure(config):
     else:
         cache = _uv_test_cache(Path(config.invocation_params.dir))
     os.environ["UV_CACHE_DIR"] = str(cache)
+    os.environ["UV_HTTP_RETRIES"] = _UV_HTTP_RETRIES
     config.stash[_UV_TEST_CACHE] = cache
     os.environ.update(_GIT_MAINTENANCE_OFF)
 
