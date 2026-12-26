@@ -1,6 +1,7 @@
 """formserver: the token, body cap, CSP, run loop and page assembly shared by the confirm form and the inbox."""
 import dis
 import functools
+import gc
 import itertools
 import json
 import os
@@ -125,7 +126,11 @@ def opnames(code):
 def watch(started, step, raised):
     """Call `started(frame)` as each function of this thread starts, `step(frame, offset)` before each instruction and
     `raised(frame)` at each exception, from the next call on. Returns what stops it. From Python 3.12 on, `sys.settrace`
-    misses the instructions of a function's first call, so there `sys.monitoring` watches."""
+    misses the instructions of a function's first call, so there `sys.monitoring` watches. No garbage collection runs
+    during the watch: its weakref callbacks would add points that differ from run to run, and on Python 3.11, where one
+    can run as the interpreter is about to call the trace function, stopping the watch in it frees that function, and
+    the interpreter crashes."""
+    gc.disable()
     if sys.version_info >= (3, 12):
         mon, tool, thread = sys.monitoring, 3, threading.get_ident()
 
@@ -139,6 +144,7 @@ def watch(started, step, raised):
             if mon.get_tool(tool):
                 mon.set_events(tool, 0)
                 mon.free_tool_id(tool)
+            gc.enable()
 
         ev = mon.events
         mon.use_tool_id(tool, "test_formserver")
@@ -162,9 +168,13 @@ def watch(started, step, raised):
             step(frame, frame.f_lasti)
         return on_event
 
+    def stop():
+        sys.settrace(tracer)
+        gc.enable()
+
     tracer = sys.gettrace()
     sys.settrace(on_call)
-    return lambda: sys.settrace(tracer)
+    return stop
 
 
 def watch_points(started, point):
