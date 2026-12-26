@@ -25,7 +25,8 @@ Tests: T-019.1 [integration], T-019.2 [integration]  (test-cases/nfr.yaml)
 Traces: E-008; testing.md Harness, Clean state
 
 ### NFR-567 A test's commit starts no background git maintenance
-Status: approved
+Status: verified
+Source: prd-toolkit/tests/conftest.py:23 @76edbc84
 Flow: 1. the test session starts and turns git's `maintenance.auto` off in the environment every
       test inherits → 2. a test commits to a scratch repository → 3. the commit returns with no
       maintenance run behind it, so the test can copy the repository at once

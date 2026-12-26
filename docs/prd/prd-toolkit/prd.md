@@ -694,7 +694,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
 | FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
-| NFR-567 | A test's commit starts no background git maintenance | approved | nfr.md |  |
+| NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 
 ## 12. Assumptions index
 
