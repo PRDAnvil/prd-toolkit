@@ -3142,6 +3142,7 @@ Recurrence of: -
 ### E-219 prd error replay cannot prove a fix that lives in a test support file: the proof commit test roots, swapped in whole, put the fix on the commit before it, so the regression test passes there
 Detected: 2026-12-26, prd error replay of E-215 on branch errors/e215-git-maintenance
 Classification: invalid requirement
+Confirmed: 2026-12-26, "Confirm the class (form)"
 Touches: FR-076
 Evidence: E-215's --fixes build on branch errors/e215-git-maintenance, prd-toolkit 0.8.58. The fix, 76edbc84, changes only prd-toolkit/tests/conftest.py, a file under a test root that cites no T-id.
   prd error resolve docs/prd/prd-toolkit E-215 --t T-567.1 --version CH-024 --commit 76edbc84f714724be29fb4e5d082fbfcb54440bd printed: E-215 resolved spec gap
