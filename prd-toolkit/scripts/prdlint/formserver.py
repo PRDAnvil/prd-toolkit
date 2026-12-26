@@ -4,6 +4,7 @@ import json
 import os
 import re
 import secrets
+import signal
 import subprocess
 import tempfile
 import threading
@@ -163,12 +164,15 @@ class Server(ThreadingHTTPServer):
         self.idle_seconds = idle_minutes * 60
         self.last = time.monotonic()
         self.end: str | None = None
+        self.interrupted = False  # a signal `run` kept for the end of the turn
         super().__init__(address, handler)
 
     def touch(self) -> None:
         self.last = time.monotonic()
 
     def service_actions(self) -> None:  # `serve_forever` calls it once a turn, in the thread that serves
+        if self.interrupted:
+            raise KeyboardInterrupt
         if time.monotonic() - self.last > self.idle_seconds:
             raise _Idle
 
@@ -188,13 +192,33 @@ def make_server(handler: type[Handler], port: int = 0, idle_minutes: float = 120
 
 def run(server: Server) -> int:
     """Serve until `finish()` (0), Ctrl-C, SIGTERM (as KeyboardInterrupt) or the idle timeout (3).
-    It starts no thread of its own: a KeyboardInterrupt inside `Thread.start` can come out as a RuntimeError (E-217)."""
+    It starts no thread of its own: a KeyboardInterrupt inside `Thread.start` can come out as a RuntimeError (E-217).
+    The serve loop does start one for each request, and drops that error (E-218): so while it serves, a handler's
+    KeyboardInterrupt is kept, and `service_actions` raises it as the turn ends."""
+    previous = {}
+
+    def keep(signum, frame) -> None:
+        try:
+            previous[signum](signum, frame)
+        except KeyboardInterrupt:
+            server.interrupted = True
+
     server.last = time.monotonic()
+    if threading.current_thread() is threading.main_thread():  # only there can a handler be set, and does one run
+        handlers = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+        previous = {s: h for s, h in handlers.items() if callable(h)}  # not one that is ignored or the system's own
     try:
+        for s in previous:
+            signal.signal(s, keep)
         server.serve_forever(poll_interval=0.05)
     except _Idle:
         server.end = "idle"
     except KeyboardInterrupt:
+        server.end = "interrupted"
+    finally:
+        for s, handler in previous.items():
+            signal.signal(s, handler)
+    if server.interrupted:  # it came as the loop ended for another reason
         server.end = "interrupted"
     return 0 if server.end == "done" else 3
 

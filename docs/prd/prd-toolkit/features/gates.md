@@ -240,11 +240,11 @@ Traces: cli:prd_gates
 
 ### FR-542 Stop the decision inbox
 Status: verified
-Source: prd-toolkit/scripts/prdlint/formserver.py:189 @c76a4568
+Source: prd-toolkit/scripts/prdlint/formserver.py:193 @c7a01c83
 Acceptance (EARS):
 - AC-542.1 When `--idle-minutes` (default 120) pass with no authorized request, or on Ctrl-C or SIGTERM, the gates command shall stop serving and exit 3.
 Errors: -
-Tests: T-542.1 [integration], T-542.2 [integration], T-542.3 [unit]  (test-cases/gates.yaml)
+Tests: T-542.1 [integration], T-542.2 [integration], T-542.3 [unit], T-542.4 [unit]  (test-cases/gates.yaml)
 Traces: cli:prd_gates
 
 ### FR-543 One live inbox per PRD

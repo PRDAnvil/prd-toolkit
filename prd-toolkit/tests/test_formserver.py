@@ -1,10 +1,13 @@
 """formserver: the token, body cap, CSP, run loop and page assembly shared by the confirm form and the inbox."""
 import dis
 import functools
+import gc
 import itertools
 import json
 import os
 import signal
+import socket
+import socketserver
 import stat
 import sys
 import threading
@@ -123,7 +126,11 @@ def opnames(code):
 def watch(started, step, raised):
     """Call `started(frame)` as each function of this thread starts, `step(frame, offset)` before each instruction and
     `raised(frame)` at each exception, from the next call on. Returns what stops it. From Python 3.12 on, `sys.settrace`
-    misses the instructions of a function's first call, so there `sys.monitoring` watches."""
+    misses the instructions of a function's first call, so there `sys.monitoring` watches. No garbage collection runs
+    during the watch: its weakref callbacks would add points that differ from run to run, and on Python 3.11, where one
+    can run as the interpreter is about to call the trace function, stopping the watch in it frees that function, and
+    the interpreter crashes."""
+    gc.disable()
     if sys.version_info >= (3, 12):
         mon, tool, thread = sys.monitoring, 3, threading.get_ident()
 
@@ -137,6 +144,7 @@ def watch(started, step, raised):
             if mon.get_tool(tool):
                 mon.set_events(tool, 0)
                 mon.free_tool_id(tool)
+            gc.enable()
 
         ev = mon.events
         mon.use_tool_id(tool, "test_formserver")
@@ -160,19 +168,47 @@ def watch(started, step, raised):
             step(frame, frame.f_lasti)
         return on_event
 
+    def stop():
+        sys.settrace(tracer)
+        gc.enable()
+
     tracer = sys.gettrace()
     sys.settrace(on_call)
-    return lambda: sys.settrace(tracer)
+    return stop
+
+
+def watch_points(started, point):
+    """`watch`, calling `started(frame)` as each function starts and `point(frame)` at each point where the interpreter
+    can deliver a signal: after a call, at a function's start, on a backward jump. Returns what stops it."""
+    last = {}  # each frame's last instruction
+
+    def start(frame):
+        started(frame)
+        last[frame] = "RESUME"
+
+    def raised(frame):  # a call that raised delivers no signal
+        last[frame] = ""
+
+    def step(frame, offset):
+        if frame not in last:  # it started before the watch, or has not reached its RESUME
+            return
+        after, now = last[frame], opnames(frame.f_code)[offset]
+        last[frame] = now
+        if now != "RESUME" and (after == "RESUME" or
+                                after.startswith("CALL") and not after.startswith("CALL_INTRINSIC") or
+                                "JUMP_BACKWARD" in after and "NO_INTERRUPT" not in after):
+            point(frame)
+
+    return watch(start, step, raised)
 
 
 def run_interrupted(n):
     """Run a new server with KeyboardInterrupt raised once, at the n-th point where the interpreter can deliver a
-    signal: after a call, at a function's start, on a backward jump. The interrupt also comes when the serve loop's
-    second turn ends before that. Returns what the run gave (its value, or the exception), where, and if it was the end."""
+    signal. The interrupt also comes when the serve loop's second turn ends before that. Returns what the run gave
+    (its value, or the exception), where, and if it was the end."""
     server, _ = formserver.make_server(H, state=State())
     points = turns = 0
     where, ended = None, False
-    last = {}  # each frame's last instruction
 
     def interrupt(frame, end):
         nonlocal where, ended
@@ -186,25 +222,14 @@ def run_interrupted(n):
             turns += 1
             if turns == 2:
                 interrupt(frame, True)
-        last[frame] = "RESUME"
 
-    def raised(frame):  # a call that raised delivers no signal
-        last[frame] = ""
-
-    def step(frame, offset):
+    def point(frame):
         nonlocal points
-        if frame not in last:  # it started before the watch, or has not reached its RESUME
-            return
-        after, now = last[frame], opnames(frame.f_code)[offset]
-        last[frame] = now
-        if now != "RESUME" and (after == "RESUME" or
-                                after.startswith("CALL") and not after.startswith("CALL_INTRINSIC") or
-                                "JUMP_BACKWARD" in after and "NO_INTERRUPT" not in after):
-            points += 1
-            if points == n:
-                interrupt(frame, False)
+        points += 1
+        if points == n:
+            interrupt(frame, False)
 
-    stop = watch(started, step, raised)
+    stop = watch_points(started, point)
     try:
         got = formserver.run(server)
     except BaseException as e:  # noqa: BLE001 - the test judges it
@@ -227,6 +252,84 @@ def test_an_interrupt_at_any_point_of_the_start_ends_the_run_as_stopped():
             break
     assert wrong == []
     for function in ("run", "BaseServer.serve_forever"):  # the points did cover the start and the loop
+        assert any(p.startswith(f"{function}:") for p in places), function
+
+
+class Cut(BaseException):
+    """The test ends a run that would go on serving."""
+
+
+def run_signalled(monkeypatch, signum, n):
+    """Run a new server while one connection waits, and send this process `signum` once, at the n-th point where the
+    interpreter can deliver it, from the moment the serve loop takes the connection to the end of that turn. A run is
+    cut when that turn ends with no signal sent, or when it still serves after the turn that follows the signal's.
+    Returns what the run gave (its value, or the exception) and where the signal came, None when that turn ended first."""
+    server, _ = formserver.make_server(H, idle_minutes=120, state=State())
+    points = turns = signalled = 0
+    taken, where = False, None
+
+    class Selector(socketserver._ServerSelector):
+        def select(self, timeout=None):  # serve_forever calls it as each turn starts
+            nonlocal turns
+            turns += 1
+            if where and turns > signalled + 1:
+                raise Cut
+            return super().select(timeout)
+
+    def started(frame):
+        nonlocal taken
+        if frame.f_code.co_name == "_handle_request_noblock":
+            taken = True
+        elif frame.f_code.co_name == "select" and taken:
+            stop()
+            raise Cut
+
+    def point(frame):
+        nonlocal points, signalled, where
+        points += taken
+        if taken and points == n:
+            stop()
+            where, signalled = f"{frame.f_code.co_qualname}:{frame.f_lineno}", turns
+            signal.raise_signal(signum)  # to this thread: os.kill may pick another, which delivers it later
+
+    with monkeypatch.context() as patch, socket.create_connection(server.server_address) as client:
+        patch.setattr(socketserver, "_ServerSelector", Selector)
+        client.sendall(b"GET /ping HTTP/1.0\r\n\r\n")
+        stop = watch_points(started, point)
+        try:
+            got = formserver.run(server)
+        except BaseException as e:  # noqa: BLE001 - the test judges it
+            got = e
+        finally:
+            stop()
+            server.server_close()
+    return got, where
+
+
+@pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
+def test_a_signal_at_any_point_of_taking_a_request_ends_the_run(monkeypatch, signum):
+    """@prd T-542.4"""
+    def stop(*_):
+        raise KeyboardInterrupt  # what the handlers of prd gates and prd confirm do
+
+    wrong, places = [], []
+    old, interval = {s: signal.signal(s, stop) for s in (signal.SIGINT, signal.SIGTERM)}, sys.getswitchinterval()
+    sys.setswitchinterval(10)  # a request's thread runs only when this one waits, so each run has the same points
+    try:
+        for n in itertools.count(1):
+            got, where = run_signalled(monkeypatch, signum, n)
+            if where is None:
+                break
+            places.append(where)
+            if got != 3 and type(got) is not KeyboardInterrupt:  # the CLIs end a KeyboardInterrupt with exit 3
+                wrong.append((n, where, repr(got)))
+    finally:
+        sys.setswitchinterval(interval)
+        for s, handler in old.items():
+            signal.signal(s, handler)
+    assert wrong == []
+    for function in ("BaseServer._handle_request_noblock", "Thread.start", "Condition.wait",  # the hand-over
+                     "Server.service_actions", "BaseServer.serve_forever"):  # and the end of the turn
         assert any(p.startswith(f"{function}:") for p in places), function
 
 
