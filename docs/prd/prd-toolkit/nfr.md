@@ -24,6 +24,23 @@ Edge cases: a run split across pytest-xdist workers is one session: the environm
 Tests: T-019.1 [integration], T-019.2 [integration]  (test-cases/nfr.yaml)
 Traces: E-008; testing.md Harness, Clean state
 
+### NFR-567 A test's commit starts no background git maintenance
+Status: verified
+Source: prd-toolkit/tests/conftest.py:23 @76edbc84
+Flow: 1. the test session starts and turns git's `maintenance.auto` off in the environment every
+      test inherits → 2. a test commits to a scratch repository → 3. the commit returns with no
+      maintenance run behind it, so the test can copy the repository at once
+Acceptance (EARS):
+- AC-567.1 While a pytest session over `prd-toolkit/tests/` runs, 0% of the git commits that tests make
+  with the test process's environment shall start a `git maintenance` or `git gc` command.
+Errors: -
+Edge cases: a push to another local repository can still start maintenance in that repository, because
+  git does not pass the setting on to it, so a test never copies a repository that one was pushed to;
+  a test that gives a command `GIT_CONFIG_COUNT` settings of its own replaces the session's for that
+  command
+Tests: T-567.1 [integration]  (test-cases/nfr.yaml)
+Traces: E-215; testing.md Harness, Clean state
+
 ## Observability
 
 Not applicable: CLI scripts with no service; output goes to stdout and stderr, and there are no logs or metrics.

@@ -1,4 +1,5 @@
-"""Shared pytest helpers: a copy of the valid fixture PRD and a one-edit mutator, and the session's uv test cache."""
+"""Shared pytest helpers: a copy of the valid fixture PRD and a one-edit mutator, the session's uv test cache, and git's
+automatic maintenance turned off for the session."""
 import os
 import shutil
 from collections.abc import Callable
@@ -16,6 +17,11 @@ DEFAULT_UV_TEST_CACHE = Path(__file__).resolve().parent.parent / ".uv-test-cache
 _UV_TEST_CACHE = pytest.StashKey[Path]()
 _WORKER_KEY = "prd_test_uv_cache"
 
+# -- git's automatic maintenance, off for every git command a test starts (NFR-567): a commit's detached
+# maintenance run holds a lock file that can vanish while a test copies the repository --
+
+_GIT_MAINTENANCE_OFF = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "maintenance.auto", "GIT_CONFIG_VALUE_0": "false"}
+
 
 def _uv_test_cache(start: Path) -> Path:
     """The folder PRD_TEST_UV_CACHE names (a relative one resolved against `start`), or the default when unset or empty."""
@@ -31,6 +37,7 @@ def pytest_configure(config):
         cache = _uv_test_cache(Path(config.invocation_params.dir))
     os.environ["UV_CACHE_DIR"] = str(cache)
     config.stash[_UV_TEST_CACHE] = cache
+    os.environ.update(_GIT_MAINTENANCE_OFF)
 
 
 @pytest.hookimpl(optionalhook=True)

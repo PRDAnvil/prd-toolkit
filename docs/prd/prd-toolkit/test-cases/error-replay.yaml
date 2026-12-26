@@ -982,6 +982,165 @@ T-076.24:
     errors: []
     leaks: none
 
+T-076.26:
+  ac: AC-076.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RHB, RHF, RHT, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    - python ERROR replay docs/prd/orders E-001 --json
+    note: "E-219: <fix> changes only tests/support.py, a setup file under the test root that cites no T-id, so it is test-only and tests/support.py is its shared test file. The proof commit is the commit test, whose roots hold the fixed setup file. The clone of <fix>^ keeps tests/support.py as <fix>^ holds it, with the bug, so the test fails there; the clone of <fix> holds the proof commit's, fixed, and it passes"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+      run_2:
+        exit: 0
+        stdout_json_at:
+          outcome: holds
+          runs.0.commit: "FULL(fix^)"
+          runs.0.when: before
+          runs.0.argument: "tests/test_total.py"
+          runs.0.exit: 1
+          runs.1.commit: "FULL(fix)"
+          runs.1.when: after
+          runs.1.argument: "tests/test_total.py"
+          runs.1.exit: 0
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1, and for run_2"
+    errors: []
+    leaks: none
+
+T-076.27:
+  ac: AC-076.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RHN, RHP, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-219: <fix> only adds tests/settings.py, which <fix>^ does not hold and the proof commit, the commit test, does. The clone of <fix>^ holds no tests/settings.py, so the test fails there and passes on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.28:
+  ac: AC-076.9
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RHO, RHD, RHG, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-219: <fix> only deletes tests/settings.py, which <fix>^ holds and the proof commit, the commit test, does not. The clone of <fix>^ holds tests/settings.py, so the test fails there and passes on <fix>"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: "E-001: T-006.1 fails on <fix>^ and passes on <fix>\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.29:
+  ac: AC-076.1
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RHB, RHC, RHT, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <fix>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-219: <fix> changes tests/support.py and also src/importer.py, which lies under no test root, so it is not test-only and has no shared test files: both clones hold the proof commit's tests/support.py, fixed, and the test, which reads no code, passes on both"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 passes on <fix>^; <fix> did not turn it green\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
+T-076.30:
+  ac: AC-076.3
+  level: integration
+  target: "cli:prd_error"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - error-replay/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup: [R0, RF, RUW, RTC, RE]
+    resolution: "T-006.1 [integration], PRD 1.0.0, fixed in <corr>"
+    cwd: "<tmp>/repo"
+    runs:
+    - python ERROR replay docs/prd/orders E-001
+    note: "E-219: <corr> is test-only and changes only tests/test_total.py, which cites T-006.1 and is so no shared test file. The proof commit is <corr>, and its test, which expects the right total, runs on both trees, whose src/calc.py holds the fix, and passes on both; the test of <corr>^, which fails on every tree, is not the one run there"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout: "E-001: T-006.1 passes on <corr>^; <corr> did not turn it green\n"
+        stderr: ""
+    effects:
+    - "LEFT_AS_IT_WAS for run_1"
+    errors: []
+    leaks: none
+
 T-077.1:
   ac: AC-077.1
   level: integration

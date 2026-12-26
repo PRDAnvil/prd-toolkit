@@ -954,7 +954,10 @@ without tagging it known-failing on the entry, up to the resolving commit, the f
 `errors.md` holds the entry's Resolution line, else `HEAD`), each tree's test roots replaced by the
 proof commit's, less each file there that cites only other T-ids and that the tree under test does
 not hold, so a test of code only a later builder round wrote does not stop a harness that builds
-every test file before it runs one. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
+every test file before it runs one. When the fix commit changes only paths under the test roots, the
+tree of `<sha>^` keeps each file that commit changes, and that does not cite the T-id, as `<sha>^`
+holds it (one it does not hold is absent), so a fix in a setup file the tests share is not on the
+commit before it. A later commit that cites the entry in its `Refs:` line and changes the T-id's test
 case, other than its `known-failing` and `symptom` lines (a patch that corrected the test case after
 the fix), moves the proof commit to the first commit after the last such one that changes a test file
 citing the T-id, un-marked (its tests cite the T-id without tagging it known-failing on the entry), so
