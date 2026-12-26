@@ -841,6 +841,23 @@ T-542.2:
   input: {setup: [IC0], command: "python GATES serve PRD --no-open, started in the background; once its url= line is on stdout (waited for up to 30 s), the test sends it SIGTERM and waits up to 30 s for it to end", cwd: "<tmp>/main"}
   expect: {output: {exit: 3}, effects: ["LOCK does not exist"], errors: [], leaks: none}
 
+T-542.3:
+  ac: AC-542.1
+  level: unit
+  target: "code:scripts/prdlint/formserver.py"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    call: "on the main thread, formserver.run(server) for a server that formserver.make_server binds to a free port, once for each point at which the interpreter can deliver a signal (after a call, at a function's start, on a backward jump) from the start of run to the second turn of its serve loop, a new server each time; at that one point KeyboardInterrupt is raised, as Ctrl-C and SIGTERM raise it"
+    note: "regression test for E-217: Ctrl-C while the run starts, not only once it serves; the decision inbox and the confirm form share this run"
+  expect:
+    output:
+      return: "at every point run returns 3 or lets that KeyboardInterrupt out, which prd gates and prd confirm end with exit 3; at no point does it raise another exception"
+    effects: []
+    errors: []
+    leaks: none
+
 T-543.1:
   ac: AC-543.1
   level: integration

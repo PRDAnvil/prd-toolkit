@@ -1,8 +1,12 @@
 """formserver: the token, body cap, CSP, run loop and page assembly shared by the confirm form and the inbox."""
+import dis
+import functools
+import itertools
 import json
 import os
 import signal
 import stat
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -109,6 +113,121 @@ def test_sigterm_from_a_thread_returns_3():
         signal.signal(signal.SIGTERM, old)
         timer.join()
         server.server_close()
+
+
+@functools.cache
+def opnames(code):
+    return {i.offset: i.opname for i in dis.get_instructions(code)}
+
+
+def watch(started, step, raised):
+    """Call `started(frame)` as each function of this thread starts, `step(frame, offset)` before each instruction and
+    `raised(frame)` at each exception, from the next call on. Returns what stops it. From Python 3.12 on, `sys.settrace`
+    misses the instructions of a function's first call, so there `sys.monitoring` watches."""
+    if sys.version_info >= (3, 12):
+        mon, tool, thread = sys.monitoring, 3, threading.get_ident()
+
+        def on(event, act):
+            def callback(code, offset, *_):  # the watched frame is the callback's caller
+                if threading.get_ident() == thread:
+                    act(sys._getframe(1), offset)
+            mon.register_callback(tool, event, callback)
+
+        def stop():
+            if mon.get_tool(tool):
+                mon.set_events(tool, 0)
+                mon.free_tool_id(tool)
+
+        ev = mon.events
+        mon.use_tool_id(tool, "test_formserver")
+        for event in (ev.PY_START, ev.PY_RESUME):
+            on(event, lambda frame, offset: started(frame))
+        for event in (ev.RAISE, ev.RERAISE):
+            on(event, lambda frame, offset: raised(frame))
+        on(ev.INSTRUCTION, step)
+        mon.set_events(tool, ev.PY_START | ev.PY_RESUME | ev.RAISE | ev.RERAISE | ev.INSTRUCTION)
+        return stop
+
+    def on_call(frame, event, arg):
+        started(frame)
+        frame.f_trace_opcodes, frame.f_trace_lines = True, False
+        return on_event
+
+    def on_event(frame, event, arg):
+        if event == "exception":
+            raised(frame)
+        elif event == "opcode":
+            step(frame, frame.f_lasti)
+        return on_event
+
+    tracer = sys.gettrace()
+    sys.settrace(on_call)
+    return lambda: sys.settrace(tracer)
+
+
+def run_interrupted(n):
+    """Run a new server with KeyboardInterrupt raised once, at the n-th point where the interpreter can deliver a
+    signal: after a call, at a function's start, on a backward jump. The interrupt also comes when the serve loop's
+    second turn ends before that. Returns what the run gave (its value, or the exception), where, and if it was the end."""
+    server, _ = formserver.make_server(H, state=State())
+    points = turns = 0
+    where, ended = None, False
+    last = {}  # each frame's last instruction
+
+    def interrupt(frame, end):
+        nonlocal where, ended
+        stop()
+        where, ended = f"{frame.f_code.co_qualname}:{frame.f_lineno}", end
+        raise KeyboardInterrupt
+
+    def started(frame):
+        nonlocal turns
+        if frame.f_code.co_name == "service_actions":  # serve_forever calls it as each turn ends
+            turns += 1
+            if turns == 2:
+                interrupt(frame, True)
+        last[frame] = "RESUME"
+
+    def raised(frame):  # a call that raised delivers no signal
+        last[frame] = ""
+
+    def step(frame, offset):
+        nonlocal points
+        if frame not in last:  # it started before the watch, or has not reached its RESUME
+            return
+        after, now = last[frame], opnames(frame.f_code)[offset]
+        last[frame] = now
+        if now != "RESUME" and (after == "RESUME" or
+                                after.startswith("CALL") and not after.startswith("CALL_INTRINSIC") or
+                                "JUMP_BACKWARD" in after and "NO_INTERRUPT" not in after):
+            points += 1
+            if points == n:
+                interrupt(frame, False)
+
+    stop = watch(started, step, raised)
+    try:
+        got = formserver.run(server)
+    except BaseException as e:  # noqa: BLE001 - the test judges it
+        got = e
+    finally:
+        stop()
+        server.server_close()
+    return got, where, ended
+
+
+def test_an_interrupt_at_any_point_of_the_start_ends_the_run_as_stopped():
+    """@prd T-542.3"""
+    wrong, places = [], []
+    for n in itertools.count(1):
+        got, where, ended = run_interrupted(n)
+        places.append(where)
+        if got != 3 and type(got) is not KeyboardInterrupt:  # the CLIs end a KeyboardInterrupt with exit 3
+            wrong.append((n, where, repr(got)))
+        if ended:
+            break
+    assert wrong == []
+    for function in ("run", "BaseServer.serve_forever"):  # the points did cover the start and the loop
+        assert any(p.startswith(f"{function}:") for p in places), function
 
 
 def test_finish_returns_0():
