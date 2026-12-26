@@ -55,6 +55,34 @@ T-019.2:
       - "<tmp>/user-cache/environments-v2 does not exist, or holds no entry"
     errors: []
     leaks: none
+T-019.3:
+  ac: AC-019.3
+  level: integration
+  target: code:prd-toolkit/tests/conftest.py
+  environment: local
+  identity: none
+  preconditions: []
+  refs: [testing.md#Harness]
+  input:
+    setup:
+      - "start INDEX, an HTTP server of the test's own on 127.0.0.1 and a free port `<port>`, in the test process, stopped when the test ends; it records the method and path of every request, sends a Content-Length with every answer, answers a HEAD as it answers a GET but with no body, and answers: `/simple/probe-pkg/` with status 503 and an empty body for its first 4 requests, then status 200, Content-Type text/html and the body `<a href=\"/files/probe_pkg-1.0-py3-none-any.whl\">probe_pkg-1.0-py3-none-any.whl</a>`; `/files/probe_pkg-1.0-py3-none-any.whl` with status 200, Content-Type application/octet-stream and WHEEL; any other path with status 404 and an empty body"
+      - "WHEEL is a zip archive the test builds (Python's zipfile) with four members: `probe_pkg.py`, the line `NAME = \"probe\"`; `probe_pkg-1.0.dist-info/METADATA`, the lines `Metadata-Version: 2.1`, `Name: probe-pkg` and `Version: 1.0`; `probe_pkg-1.0.dist-info/WHEEL`, the lines `Wheel-Version: 1.0`, `Generator: test`, `Root-Is-Purelib: true` and `Tag: py3-none-any`; and `probe_pkg-1.0.dist-info/RECORD`, one line `<member>,,` for each of the four members, itself included; every line ends in a newline"
+      - make the empty folder <tmp>/cache
+      - "the command runs with the Subprocess environment (testing.md Harness) minus every variable whose name starts with UV_ except UV_HTTP_RETRIES, and minus HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY in upper and lower case, plus the env below; the test never sets UV_HTTP_RETRIES, so the value uv reads is the session's own"
+    env:
+      UV_CACHE_DIR: <tmp>/cache
+      UV_NO_CONFIG: "1"
+    cwd: <tmp>
+    command: "uv pip install --quiet --python <python> --target <tmp>/target --default-index http://127.0.0.1:<port>/simple probe-pkg"
+    notes: "<python> is the test's own interpreter (testing.md Harness, Lifecycle). uv's own default is 3 retries, so without the session's setting the command makes 4 requests for the index page, all answered 503, and fails; with it the fifth is answered. uv waits longer before each retry, so the command takes about 10 to 30 seconds; the test gives it 120 seconds. Showing all 8 retries would take over a minute, so the count is read from the environment instead"
+  expect:
+    output: {exit: 0}
+    effects:
+      - "UV_HTTP_RETRIES in the test process's environment is `8`"
+      - "INDEX recorded exactly 5 requests for `/simple/probe-pkg/`"
+      - "<tmp>/target/probe_pkg.py exists and holds the line `NAME = \"probe\"`"
+    errors: []
+    leaks: none
 T-567.1:
   ac: AC-567.1
   level: integration
