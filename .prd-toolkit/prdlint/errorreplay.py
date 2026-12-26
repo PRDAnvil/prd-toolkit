@@ -532,11 +532,25 @@ def _remove(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
+def _paths(repo_root: Path, rev: str) -> set[str]:
+    """Every path `rev`'s tree holds, from the repository root."""
+    listing = _git(repo_root, "ls-tree", "-r", "-z", "--full-tree", "--name-only", rev).stdout
+    return set(filter(None, listing.decode("utf-8", "surrogateescape").split("\0")))
+
+
+def _shared_test_files(repo_root: Path, commit: str, roots: list[str], cited: list[str]) -> list[str]:
+    """AC-076.9 (E-219): the shared test files of a fix: when `commit`, the fix, changes only paths under a test root,
+    those paths less the cited files, which the proof commit gives; none when it changes any other path."""
+    changed = changed_paths(repo_root, commit)
+    if not all(_under(p, roots) for p in changed):
+        return []
+    return [p for p in changed if p not in cited]
+
+
 def _left_out(repo_root: Path, under: str, other: str, roots: list[str], tid: str) -> list[str]:
     """AC-076.1 (E-186): each file of `other`'s test roots that the tree of `under`, the commit under test, does not
     hold and whose text cites one or more T-ids, none of them `tid`, sorted by path."""
-    listing = _git(repo_root, "ls-tree", "-r", "-z", "--full-tree", "--name-only", under).stdout
-    held = set(listing.decode("utf-8", "surrogateescape").split("\0"))
+    held = _paths(repo_root, under)
     files = {p: b for p, b in _root_blobs(repo_root, other, roots).items() if p not in held}
     texts = _blobs(repo_root, list(files.values()))
     out = []
@@ -547,9 +561,10 @@ def _left_out(repo_root: Path, under: str, other: str, roots: list[str], tid: st
     return sorted(out)
 
 
-def _replace_roots(wt: Path, proof: str, roots: list[str], left_out: list[str] | tuple[str, ...] = ()) -> None:
+def _replace_roots(wt: Path, proof: str, roots: list[str], left_out: list[str] | tuple[str, ...] = (),
+                   kept: list[str] | tuple[str, ...] = ()) -> None:
     """The clone's tree with the roots of `proof` (AC-076.1): every test root replaced, whole, by that root of `proof`'s
-    tree, less each file of `left_out` (E-186)."""
+    tree, less each file of `left_out` (E-186), and with each file of `kept` as the clone's commit holds it (E-219)."""
     for root in roots:
         _git(wt, "rm", "-r", "-q", "--ignore-unmatch", "--", root)
         p = wt / root
@@ -562,6 +577,9 @@ def _replace_roots(wt: Path, proof: str, roots: list[str], left_out: list[str] |
     if left_out:
         _git(wt, "rm", "-q", "-f", "--ignore-unmatch", "--pathspec-from-file=-", "--pathspec-file-nul",
              stdin="".join(p + "\0" for p in left_out).encode("utf-8", "surrogateescape"))
+    if kept:
+        _git(wt, "checkout", "HEAD", "--pathspec-from-file=-", "--pathspec-file-nul",
+             stdin="".join(p + "\0" for p in kept).encode("utf-8", "surrogateescape"))
 
 
 def _kill(proc: subprocess.Popen) -> None:
@@ -610,12 +628,15 @@ def _quiet_cleanup(fn) -> None:
 
 def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str], arguments: list[str],
           timeout: int, proof: str | None, roots: list[str], form: str = "path", marked: str | None = None,
-          marked_files: list[str] | tuple[str, ...] = (), before: bool = True, tid: str | None = None) -> None:
+          marked_files: list[str] | tuple[str, ...] = (), before: bool = True, tid: str | None = None,
+          shared: list[str] | tuple[str, ...] = ()) -> None:
     """Every run on <sha>^, then every run on <sha>, then every known-failing run, each in its own clone; then the
     findings (AC-078.8). Each run of a cited file takes the argument its level's form gives it (AC-353.2); a finding
     names the file by its path. A known-failing run (AC-076.6) runs a marked file on <sha>^ with the marked commit's
     roots. With `before` False, a test correction's, none on <sha>^ (AC-508.8). `tid`, the T-id the cited files cite
-    (the earlier T-id, AC-076.7), keeps them in each tree (E-186); the findings name the subject."""
+    (the earlier T-id, AC-076.7), keeps them in each tree (E-186); the findings name the subject. The runs of
+    the cited files on <sha>^ hold each file of `shared`, the fix's shared test files, as <sha>^ does, and none that it
+    does not hold (AC-076.9)."""
     tid = rep.subject if tid is None else tid
     parent = _parent(repo_root, commit)
     groups = ([("before", parent, proof, arguments)] if before else []) + [("after", commit, proof, arguments)]
@@ -626,12 +647,17 @@ def _runs(repo_root: Path, rep: Replay, sha: str, commit: str, command: list[str
     try:
         for when, rev, source, items in groups:
             left_out = _left_out(repo_root, rev, source, roots, tid) if source is not None else []
+            kept = []
+            if when == "before" and shared:
+                held, given = _paths(repo_root, rev), _paths(repo_root, source)
+                kept = [p for p in shared if p in held]
+                left_out = sorted({*left_out, *(p for p in shared if p in given and p not in held)})
             for item in items:
                 arg = file_name(item) if form == "name" else item
                 wt = trees.add(rev)
                 try:
                     if source is not None:
-                        _replace_roots(wt, source, roots, left_out)
+                        _replace_roots(wt, source, roots, left_out, kept)
                     code, seconds, timed_out, cannot_start = _execute(command + [arg], wt, timeout)
                 finally:
                     _quiet_cleanup(lambda: trees.drop(wt))
@@ -755,7 +781,7 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
         _correction(prd, repo_root, rep, commit, command, level, timeout)
         return rep
     proof, roots, arguments, form = None, [], [subject], "path"  # a red run passes its test id as given
-    marked, marked_files, tid = None, [], subject
+    marked, marked_files, tid, shared = None, [], subject, []
     if fix:
         roots = replay_roots(prd)
         resolving = _resolving_commit(prd, repo_root, eid, line)
@@ -771,10 +797,11 @@ def _replay_line(prd: Prd, repo_root: Path, eid: str, line: str, timeout: int | 
             tid = earlier
         proof = _proof_commit(prd, repo_root, path, resolving, roots, tid, numbers)
         arguments = _cited_files(repo_root, proof, roots, tid)
+        shared = _shared_test_files(repo_root, commit, roots, arguments)  # AC-076.9 (E-219)
         form = argument_form(prd, level)  # FR-353
         marked, marked_files = _marked(repo_root, _parent(repo_root, commit), roots, tid, numbers)  # E-187
     _runs(repo_root, rep, sha, commit, command, arguments, _timeout(prd, level, timeout), proof, roots, form,
-          marked, marked_files, tid=tid)
+          marked, marked_files, tid=tid, shared=shared)
     return rep
 
 
