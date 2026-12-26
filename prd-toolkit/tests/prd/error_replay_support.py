@@ -750,6 +750,53 @@ class Case:
         _write(root / "tests/test_total.py", files("test_marked"))
         self._correction(root, "correct test")
 
+    # the shared-setup-file cases (T-076.26 to T-076.29, E-219): a fix in a file under tests/ that cites no T-id
+
+    def _step_RHB(self, root: Path, resolution) -> None:
+        """tests/support.py, a setup file the tests share, with a bug in it."""
+        _write(root / "tests/support.py", files("support_bug"))
+        self._commit(root, "support")
+
+    def _step_RHF(self, root: Path, resolution) -> None:
+        """The fix in tests/support.py: a commit that changes tests only."""
+        _write(root / "tests/support.py", files("support_fix"))
+        self._commit(root, "fix")
+        self._tag(root, "fix")
+
+    def _step_RHC(self, root: Path, resolution) -> None:
+        """RHF, with a line appended to src/importer.py, a path under no test root, before its commit."""
+        _append_line(root / "src/importer.py", "y = 2")
+        self._step_RHF(root, resolution)
+
+    def _step_RHT(self, root: Path, resolution) -> None:
+        """T-006.1's test, which reads tests/support.py."""
+        self._test_step(root, "test_support", ("tests/test_total.py",))
+
+    def _step_RHN(self, root: Path, resolution) -> None:
+        """A fix that adds tests/settings.py: a commit that changes tests only."""
+        _write(root / "tests/settings.py", files("settings"))
+        self._commit(root, "fix")
+        self._tag(root, "fix")
+
+    def _step_RHO(self, root: Path, resolution) -> None:
+        """tests/settings.py, a setup file the tests share."""
+        _write(root / "tests/settings.py", files("settings"))
+        self._commit(root, "settings")
+
+    def _step_RHD(self, root: Path, resolution) -> None:
+        """A fix that deletes tests/settings.py: a commit that changes tests only."""
+        _unlink(root / "tests/settings.py")
+        self._commit(root, "fix")
+        self._tag(root, "fix")
+
+    def _step_RHP(self, root: Path, resolution) -> None:
+        """T-006.1's test, which passes only where the tree holds tests/settings.py."""
+        self._test_step(root, "test_present", ("tests/test_total.py",))
+
+    def _step_RHG(self, root: Path, resolution) -> None:
+        """T-006.1's test, which passes only where the tree does not hold tests/settings.py."""
+        self._test_step(root, "test_absent", ("tests/test_total.py",))
+
     def _step_RK(self, root: Path, resolution) -> None:
         self._tag(root, "start")
 
