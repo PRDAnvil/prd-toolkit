@@ -22,7 +22,8 @@ def test_index(tmp_path):
         "placeholder  error", "platform-word  warn", "practices  error", "production-gate  error",
         "registries  error",
         "runbook-env  error", "runbook-steps  error", "runbook-tests  error", "schema-refs  error",
-        "sections  error", "snapshot-cited  error", "sufficiency  error", "test-cases-consistent  error",
+        "sections  error", "snapshot-cited  error", "stacks  error", "sufficiency  error",
+        "test-cases-consistent  error",
         "test-level  error", "test-refs  error", "upstream-refs  error", "vague-word  error",
     ]
 

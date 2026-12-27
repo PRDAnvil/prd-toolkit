@@ -22,7 +22,7 @@ from prd_grammar_support import (
 def test_prd_format_headings():
     """@prd T-305.1"""
     lines_in_order(REF("prd-format.md"), [
-        "## Folder", "## Tasks", "## prd.md frontmatter", "## prd.md sections", "## Target profiles",
+        "## Folder", "## Tasks", "## prd.md frontmatter", "## prd.md sections", "## Target profiles", "## Stacks",
         "## Language tables", "## Lint output", "## Requirement blocks", "## Test cases", "## Judged cases",
         "## links.md", "## practices.md", "## briefs/", "## testing.md", "## operations.md", "## errors.md",
         "## Contract YAML shapes", "## Not parsed",

@@ -3,7 +3,7 @@
 Everything here comes from docs/prd/prd-toolkit/testing.md (Harness, Fixtures, Setup steps, Borrowed steps and
 helpers) and the conventions at the top of test-cases/card-context.yaml:
 
-- the card-context Setup steps (C1, CE, CK, CS, CB, CA1, CA2, CL1, CT2, CT3, CT5), defined here;
+- the card-context Setup steps (C1, CE, CK, CS, CB, CA1, CA2, CL1, CT2, CT3, CT5, CT6, CT7), defined here;
 - the borrowed status-next steps (N0, NE1, NE2, NR3, NR4, NA1), imported from status_next_support.py with the
   calls the table Borrowed steps and helpers gives;
 - the Subprocess environment of a card-context run, which drops PRD_PLUGINS_FILE and the git variables as well;
@@ -310,10 +310,18 @@ def CT5(tmp: Path) -> None:
                      "Target: output language en, pack service 1.0.0 (prd-toolkit)")
 
 
+def CT6(tmp: Path) -> None:
+    _set_target_line(orders(tmp) / "features/reports.md", "Target: output language en, stack go")
+
+
+def CT7(tmp: Path) -> None:
+    _set_target_line(orders(tmp) / "features/reports.md", "Target: stack Go")
+
+
 STEPS = {
     "N0": N0, "NE1": NE1, "NE2": NE2, "NR3": NR3, "NR4": NR4, "NA1": NA1,
     "C1": C1, "CE": CE, "CK": CK, "CS": CS, "CB": CB, "CA1": CA1, "CA2": CA2, "CL1": CL1,
-    "CT2": CT2, "CT3": CT3, "CT5": CT5,
+    "CT2": CT2, "CT3": CT3, "CT5": CT5, "CT6": CT6, "CT7": CT7,
 }
 
 FULL_STATE = ("N0", "C1", "CE", "CK", "CS", "NR3", "NA1", "CB", "CA1")

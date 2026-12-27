@@ -221,12 +221,24 @@ def format_three_outside_git(no_git_checkout, monkeypatch):
     if edit.line(2) != "prd: orders":
         raise RuntimeError(f"setup: line 2 of prd.md is {edit.line(2)!r}, not 'prd: orders'")
     edit.insert_before(3, "format: 3")
+    after = edit.text().split("\n")
+    if after[1] != "prd: orders" or after[2] != "format: 3":
+        raise RuntimeError(f"setup: lines 2 and 3 of prd.md are {after[1:3]!r} after the step")
     return o
 
 
-def test_format_three_lints_clean_outside_git(format_three_outside_git):
+def test_format_three_outside_git_gets_no_format_finding(format_three_outside_git):
     """@prd T-020.19"""
-    check(format_three_outside_git.run(drop=GIT_ENV), exit=0, stdout_exact="", stderr="")
+    # No format finding, as for format 2 (T-020.18): the one line is the stacks rule's, for a
+    # format-3 folder with no stacks/ folder (AC-569.2).
+    check(
+        format_three_outside_git.run(drop=GIT_ENV),
+        exit=1,
+        exact_lines=[
+            f"{P}:3: stacks: format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack"
+        ],
+        stderr="",
+    )
 
 
 def test_language_without_table(tmp_path, monkeypatch):
