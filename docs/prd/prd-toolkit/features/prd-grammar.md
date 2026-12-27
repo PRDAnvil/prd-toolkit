@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -215,7 +215,7 @@ Acceptance (EARS):
   parsed.
 - AC-305.2 The file prd-format.md shall hold consecutive table rows for the frontmatter keys `prd`, `version`,
   `status`, `owner`, `updated`, `sql-dialect`, `language` and `format`, in that order, and shall state
-  `this toolkit reads formats 1 and 2`.
+  `this toolkit reads formats 1, 2 and 3`.
 - AC-305.3 The section `briefs/` of prd-format.md shall state the location `briefs/<scope>.md`; the front matter
   keys `brief`, `title`, `requester`, `state`, `made-from`, `rev`, `output` and `figures`; the seven section headings
   that AC-354.6 names (features/briefs.md) and `## Answers`, in order; the marker forms `<!-- ids: … -->`,

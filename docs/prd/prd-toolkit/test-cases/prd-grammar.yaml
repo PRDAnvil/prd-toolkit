@@ -496,7 +496,7 @@ T-305.2:
   expect:
     output:
       prefix_block: ['| `prd` |', '| `version` |', '| `status` |', '| `owner` |', '| `updated` |', '| `sql-dialect` |', '| `language` |', '| `format` |']
-      holds_flat: [this toolkit reads formats 1 and 2]
+      holds_flat: ["this toolkit reads formats 1, 2 and 3"]
     effects: []
     errors: []
     leaks: none
