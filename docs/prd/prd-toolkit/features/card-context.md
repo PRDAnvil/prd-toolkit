@@ -97,7 +97,7 @@ Tests: T-064.1 [integration], T-064.2 [integration], T-064.3 [integration], T-06
 Traces: UJ-06; cli:prd_error; `prdlint/errors.py` new
 
 ### FR-065 The url part of a Target: line
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prdlint/model.py:266 @f0738c63
 Acceptance (EARS):
 - AC-065.1 Where a features file's `Target:` line holds one to four parts separated by commas, in
