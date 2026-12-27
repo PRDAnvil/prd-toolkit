@@ -36,7 +36,7 @@ def test_prd_format_frontmatter_keys():
         "| `prd` |", "| `version` |", "| `status` |", "| `owner` |", "| `updated` |", "| `sql-dialect` |",
         "| `language` |", "| `format` |",
     ])
-    holds_flat(text, ["this toolkit reads formats 1 and 2"])
+    holds_flat(text, ["this toolkit reads formats 1, 2 and 3"])
 
 
 def test_prd_format_briefs_section():
