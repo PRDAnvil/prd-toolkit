@@ -10,7 +10,7 @@ docs/prd/prd-toolkit/test-cases/lint-structure.yaml:
 - The lint command runs as `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`
   with the test's own interpreter, cwd <tmp>, and the runner's environment minus
   PYTHONIOENCODING, PYTHONPATH, PYTHONHOME, PRD_LINT_CI, PRD_HELP_DIR and PRD_IDS_IDENTITY.
-- A case whose folder is in no git checkout (T-020.18) runs lint with that environment minus
+- A case whose folder is in no git checkout (T-020.18, T-020.19) runs lint with that environment minus
   GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR as well, and first checks that
   `git rev-parse --show-toplevel`, run in <tmp> with it, exits other than 0.
 """
