@@ -35,7 +35,7 @@ HARNESS_SLOTS = ["Lifecycle", "Environment switch", "Database access", "Tools on
                  "Browser identity", "Assertions", "Waits", "Effects", "Leaks", "Acceptance"]
 STATUSES = ("Draft", "In review", "Approved")
 FORMAT = 1  # the version of the PRD grammar a folder with no `format` key is read as
-NEWEST_FORMAT = 2  # the newest version of the PRD grammar this toolkit reads (AC-020.8)
+NEWEST_FORMAT = 3  # the newest version of the PRD grammar this toolkit reads (AC-020.8)
 
 
 def prose(prd: Prd) -> Iterator[tuple[str, int, str]]:
@@ -117,7 +117,7 @@ def newer_format(prd: Prd) -> Finding | None:
     if value is None or not re.fullmatch(r"[1-9][0-9]*", value) or int(value) <= NEWEST_FORMAT:
         return None
     return Finding("prd.md", _fm_line(prd, "format"), "frontmatter",
-                   f"'format: {value}' is newer than this toolkit, which reads formats 1 and 2; "
+                   f"'format: {value}' is newer than this toolkit, which reads formats 1, 2 and 3; "
                    "update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/")
 
 
