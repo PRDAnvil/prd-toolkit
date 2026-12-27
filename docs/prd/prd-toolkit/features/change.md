@@ -440,7 +440,7 @@ Tests: T-263.1 [integration], T-263.2 [integration], T-263.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-509 Claim IDs on the ID ledger
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1122 @ec2b79e1
 Flow: 1. check every kind → 2. read the ID ledger's tip (FR-510) → 3. number each ID one above the ID ledger and the
       working tree → 4. append one line per ID in one commit on that tip → 5. publish it (FR-510) → 6. print the IDs
@@ -787,7 +787,7 @@ Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-51
 Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:2087 @ac764ab4
 Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2`, the
       Change no. column and, given `--trunk`, the `trunk:` line → 4. record the move as a patch under the first change
@@ -916,7 +916,8 @@ Tests: T-562.1 [integration], T-562.2 [integration], T-562.3 [integration], T-56
 Traces: cli:prd_change; FR-509; FR-510; FR-512
 
 ### FR-568 Read a format-3 PRD as a format-2 PRD
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/model.py:297 @1c4b3fdf
 Flow: 1. a command reads `format` from prd.md's frontmatter → 2. `3` is read as `2` wherever a requirement names a
       format-2 PRD → 3. a message that prints the format prints `3`
 Acceptance (EARS):

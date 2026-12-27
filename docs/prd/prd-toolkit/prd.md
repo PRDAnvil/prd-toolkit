@@ -639,7 +639,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
 | FR-507 | Report a language table that cannot be used | approved | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
-| FR-509 | Claim IDs on the ID ledger | approved | features/change.md |  |
+| FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
 | FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
 | FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
@@ -647,7 +647,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-514 | Record a change on a format-2 PRD under a change number | approved | features/change.md |  |
 | FR-515 | Land a change: merge the trunk and write its version | approved | features/change.md |  |
 | FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
-| FR-517 | Move a format-1 PRD to format 2 | approved | features/change.md |  |
+| FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
 | FR-520 | The gates command's own arguments | live | features/gates.md | 43.1.0 |
@@ -696,7 +696,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-565 | Check the trunk a PRD names | approved | features/lint-structure.md |  |
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
-| FR-568 | Read a format-3 PRD as a format-2 PRD | approved | features/change.md |  |
+| FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
 
 ## 12. Assumptions index
 
