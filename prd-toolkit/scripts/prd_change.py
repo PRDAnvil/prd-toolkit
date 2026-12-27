@@ -97,7 +97,7 @@ def _claim(prd: model.Prd, kinds: list[str]) -> list[str]:
 
 
 def _cmd_ids_next(prd: model.Prd, args) -> tuple[str, dict]:
-    change.check_next_format(prd)  # AC-509.7: formats 1 and 2 only
+    change.check_next_format(prd)  # AC-509.7: formats 1, 2 and 3 only
     if change.format_2(prd):  # AC-509.8: on a format-2 PRD the next ID is claimed
         value = _claim(prd, [args.kind])[0]
         print(CLAIM_NEXT_WARNING, file=sys.stderr)

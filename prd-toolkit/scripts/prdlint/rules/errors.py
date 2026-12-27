@@ -6,7 +6,7 @@ import re
 from .. import errorreopen
 from ..cardcontext import ENTRY_URL, well_formed
 from ..findings import Finding
-from ..model import CLASSES, Prd
+from ..model import CLASSES, Prd, format_at_least_2
 from ..registry import rule
 
 MAX_EVIDENCE = 20
@@ -27,7 +27,7 @@ def _sequence(prd: Prd):
     entries = list(prd.errors_ledger.values())
     nums = [int(e.id[2:]) for e in entries]
     # AC-144.7: on a format-2 PRD a skipped number is never reported; the ID ledger may have given it to another branch
-    ledger = prd.frontmatter.get("format") == "2"
+    ledger = format_at_least_2(prd.frontmatter)
     prev = None  # the entry just before this one
     top = 0  # the highest number so far
     for i, e in enumerate(entries):

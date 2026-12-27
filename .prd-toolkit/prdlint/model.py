@@ -294,6 +294,13 @@ class Prd:
     profile_problems: list[tuple[str, int, str]] = field(default_factory=list)  # (file, line, message)
 
 
+def format_at_least_2(frontmatter: dict) -> bool:
+    """Is a prd.md frontmatter that of a format-2 PRD: `format: 2`, or `format: 3`, which is read as 2 (AC-568.1)?
+
+    The one place that asks; every command asks it here, or a function that does."""
+    return frontmatter.get("format") in ("2", "3")
+
+
 _HEADING = re.compile(r"^#{1,3}\s")
 _BLOCK = re.compile(r"^### ((?:UJ-\d+)|(?:FR-\d+)|(?:NFR-\d+))\s+(.*?)\s*$")
 _STATUS = re.compile(r"^Status:\s*(.*?)\s*(?:\(since\s+([^)]*)\))?\s*$")
@@ -916,7 +923,7 @@ def load(prd_dir: Path) -> Prd:
 
     blocks: list[ReqBlock] = []
     for rel in [r for r in docs if re.fullmatch(r"features/[^/]+\.md", r)] + (["nfr.md"] if "nfr.md" in docs else []):
-        blocks += _blocks_in(rel, docs[rel], fm.get("format") == "2")
+        blocks += _blocks_in(rel, docs[rel], format_at_least_2(fm))
 
     def sec(num: int):
         return next((s for s in secs if s.number == num), None)

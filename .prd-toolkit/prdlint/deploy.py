@@ -25,7 +25,7 @@ except ImportError:  # Windows
 from . import registry, trace
 from .buildcheck import _resolve, _show
 from .markdown import frontmatter, sections
-from .model import Prd, Step, _errors_ledger, gate_of, load, production_envs
+from .model import Prd, Step, _errors_ledger, format_at_least_2, gate_of, load, production_envs
 from .trace import BadRange
 
 EXIT = {"done": 0, "refused": 1, "usage": 2, "human": 3, "failed": 4}
@@ -118,7 +118,7 @@ def unlanded_rows(text: str) -> list[tuple[int, str]]:
     from .change import CHANGE_NO, _LEVEL_CELL, _Log, cell_at  # lazy: change pulls in modules a plain deploy does not need
 
     log = _Log.of(text)
-    if log.fm.get("format") != "2":
+    if not format_at_least_2(log.fm):
         return []
     return [(n, cell_at(r.cells, log.cols[CHANGE_NO]).strip())
             for n, r in enumerate(log.rows, 1) if _LEVEL_CELL.fullmatch(cell_at(r.cells, log.cols["Version"]).strip())]

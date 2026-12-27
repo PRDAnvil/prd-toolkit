@@ -62,7 +62,7 @@ def _log_rows(prd_root: Path):
 
     text = (prd_root / "prd.md").read_text(encoding="utf-8")
     table = _table_of(text, 14)
-    cols = log_columns(table.header if table else [], frontmatter(text)[0].get("format") == "2")
+    cols = log_columns(table.header if table else [], model.format_at_least_2(frontmatter(text)[0]))
     return (table.rows if table else []), cols
 
 
@@ -269,7 +269,7 @@ def approve(repo_root: Path, prd_root: Path, reply: str, dry_run: str, refs: str
     old_files = {r: r.read_bytes() if r.exists() else None for r in [*readmes, *(repo_root / p for p in _ci_files())]}
     version = change.cell_at(last.cells, cols["Version"])
     number = None
-    if model.load(prd_root).frontmatter.get("format") == "2":  # the row's Version cell holds a level until it lands (AC-263.7)
+    if model.format_at_least_2(model.load(prd_root).frontmatter):  # the row's Version cell holds a level until it lands (AC-263.7)
         cell = change.cell_at(last.cells, cols[change.CHANGE_NO])
         number = change.change_number(cell) or cell.strip()
         version = number

@@ -9,7 +9,7 @@ from ..deps import require
 from ..findings import Finding
 from ..markdown import frontmatter as _read_frontmatter
 from ..markdown import mask_quoted, strip_code, tables
-from ..model import ADOPTION_FILE, ADOPTION_STATES, BRIEFS_DIR, UNMIGRATED, UPSTREAM_DIR, Prd
+from ..model import ADOPTION_FILE, ADOPTION_STATES, BRIEFS_DIR, UNMIGRATED, UPSTREAM_DIR, Prd, format_at_least_2
 from ..registry import rule
 
 SECTION_TITLES = [
@@ -156,7 +156,7 @@ def _format_2_trunk(folder: Path) -> str | None:
         fm, _ = _read_frontmatter((folder / "prd.md").read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return None
-    if fm.get("format") != "2":
+    if not format_at_least_2(fm):
         return None
     return fm["trunk"] if "trunk" in fm else TRUNK
 
@@ -171,7 +171,7 @@ def _trunk_findings(prd: Prd) -> Iterator[Finding]:
         if fm["trunk"] == LEDGER_BRANCH:
             yield Finding("prd.md", line, "frontmatter",
                           f"'trunk: {LEDGER_BRANCH}' names the ID ledger's branch, which no change merges into")
-    if fm.get("format") != "2":
+    if not format_at_least_2(fm):
         return
     trunk = fm["trunk"] if "trunk" in fm else TRUNK
     try:
