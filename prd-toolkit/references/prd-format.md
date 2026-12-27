@@ -84,9 +84,9 @@ vague words from its language table (see Language tables); a `language:` with no
 `language-table` violation (`language 'fr' has no table`).
 
 `format` records which version of this grammar the PRD was written to;
-this toolkit reads formats 1 and 2. A folder written before the key existed has none and is read
+this toolkit reads formats 1, 2 and 3. A folder written before the key existed has none and is read
 as format 1, so a short PRD is never mistaken for an old one. A malformed value is a `frontmatter` violation
-(`'format: 01' must be a whole number from 1`). A value above 2 means a newer toolkit wrote the
+(`'format: 01' must be a whole number from 1`). A value above 3 means a newer toolkit wrote the
 folder: lint reports it as its only finding and exits 1, because an older toolkit cannot tell a fault
 from grammar it does not know. Update prd-toolkit, then run `prd hooks install` to refresh
 `.prd-toolkit/`.
