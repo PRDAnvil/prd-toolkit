@@ -16,6 +16,7 @@ testing.md  operations.md  errors.md                           mandatory
 links.md                                                       optional: present when the PRD links to others
 changes/CS-nnn.md                                              optional: change-set records
 briefs/<scope>.md                                              optional: requester briefs
+stacks/<stack>.md                                              optional: one file per stack
 contracts/errors.yaml                                          mandatory
 contracts/openapi.yaml, schema.sql, events.md | asyncapi.yaml,
   permissions.yaml, config.yaml, data-classification.yaml,
@@ -210,12 +211,18 @@ Target: pack document 1.0.0 (prd-toolkit), output language en
 Target: output language pt-BR
 Target: output language en, url https://example.com/orders
 Target: url https://example.com/orders
+Target: stack go
+Target: pack document 1.0.0 (prd-toolkit), stack go, output language en, url https://example.com/guide
 ```
 
-The line holds one, two or three parts, comma-separated, each at most once and in this order:
-`pack <name> <X.Y.Z> (<source>)`, `output language <code>` and `url <address>`. An omitted pack or
-output language inherits §1. At most one `Target:` line per file. Blocks in `nfr.md` take §1's
-profile. The area's test cases (`test-cases/<area>.yaml`) belong to its profile.
+The line holds one to four parts, comma-separated, each at most once and in this order:
+`pack <name> <X.Y.Z> (<source>)`, `stack <stack>`, `output language <code>` and `url <address>`. An
+omitted pack or output language inherits §1. At most one `Target:` line per file. Blocks in `nfr.md`
+take §1's profile. The area's test cases (`test-cases/<area>.yaml`) belong to its profile.
+
+The `stack` part names the area's main stack (see Stacks): `<stack>` is a stack name,
+`^[a-z][a-z0-9-]*$`, and a part whose name is not one is none of the four forms. An area with no
+`stack` part takes the project's main stack, §1's `- Main stack:` line.
 
 The `url` part is the area's URL: where its output can be opened (a page, a dashboard). It is the
 line's last part, and its address runs to the end of the line, so it may hold a comma. The address
@@ -234,7 +241,7 @@ Lint rule `pack-resolves` reports each of these on the line that holds the fault
 |---|---|
 | `Pack: must be <name> <X.Y.Z> (<source>)` | a malformed `Pack:` line |
 | `Output language: must be a BCP 47 tag such as es or pt-BR` | a malformed `Output language:` line |
-| `Target: must be one or more of pack <name> <X.Y.Z> (<source>), output language <code> and url <address>, comma-separated, in that order` | a `Target:` line that names no part, names a part twice or out of order, or holds a part that is none of the three |
+| `Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order` | a `Target:` line that names no part, names a part twice or out of order, or holds a part that is none of the four |
 | `Target: url must start with http:// or https:// and hold no white space` | a `url` part whose address is not well formed |
 | `Target: must come before the first requirement` | a `Target:` line after the file's first level-3 heading |
 | `Target: must come after the file's level-1 heading` | a `Target:` line above the level-1 heading |
@@ -265,6 +272,125 @@ like a custom type's name.
 
 Nothing is required. A PRD that adds `language:`, a `Pack:` line, an `Output language:` line or a
 `Target:` line takes a patch bump with the §14 row `format: target profiles (prd-toolkit 0.8)`.
+
+## Stacks
+
+A stack is one language an area can be built in, with its tools: a stack name, `^[a-z][a-z0-9-]*$`,
+and a stack file, `stacks/<stack>.md`. A PRD may configure more than one, and the scripts know the name
+of no language. A PRD that has a `stacks/` folder is format 3: its frontmatter holds `format: 3`, and
+every rule for a format-2 PRD applies to it. A PRD has a stacks folder when `stacks/` holds one or more
+entries whose name does not start with `.`; each such entry must be a stack file, a regular file named
+`<stack>.md`. Lint checks all of this section with the rule `stacks`.
+
+### The main stack
+
+One bullet line in `## 1. Metadata & stack` names the project's main stack:
+
+```
+- Main stack: python
+```
+
+- `- Main stack: <stack>` is the first line of section 1 that starts `- Main stack:`. A PRD that has a
+  stacks folder needs the line, a PRD without the folder holds none, and no PRD holds two.
+- An area's main stack is the `stack <stack>` part of its `Target:` line (see Target profiles), else the
+  project's main stack. Blocks in `nfr.md` take the project's main stack. An area's `Status:` lines
+  speak of its main stack.
+- Every stack named on the Main stack line or on a `Target:` line has its stack file.
+
+### The stack file
+
+```
+# Stack: go
+
+## Profile
+
+- Language: Go 1.27 or later
+- Tools: `go` 1.27 or later
+- Unit tests: `go test ./...` in `go`
+
+## Deliverables
+
+| Deliverable | Step | Output | Runs on |
+|---|---|---|---|
+| binary-linux-amd64 | `GOOS=linux GOARCH=amd64 go build -o dist/orders ./cmd/orders` | `go/dist/orders` | Linux on Intel |
+
+## Areas
+
+| Area | Boundary |
+|---|---|
+| import | `go/cmd/orders/**`, `go/internal/**` |
+
+## Built
+
+| ID | Status | Digest | Commit |
+|---|---|---|---|
+| FR-001 | verified | 9c1e04a77b2f | 4b57c73b |
+```
+
+The file's first level-1 heading is `# Stack: <stack>`, `<stack>` the file's own name. Its sections are
+`## Profile`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only
+`## Profile` is required, and any other level-2 heading is a finding. A section runs from its level-2
+heading to the line before the next one. A line inside a fenced code block is no heading, list or table
+line. A stack file is a Markdown file of the PRD folder, so the prose rules check it as any other.
+
+- **Profile.** Each line that starts with `- ` is `- <Key>: <text>`: the key starts with a capital letter
+  of `A` to `Z` and holds no `:`, the text is not empty, and a key appears once. `- Language: <text>` is
+  required. The keys are
+  `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries`;
+  lint accepts any other key of that form. A line that does not start with `- ` is prose.
+- **Deliverables.** One row per deliverable, a thing the stack's build yields and a release ships, under
+  the header `| Deliverable | Step | Output | Runs on |`. Deliverable is a name of a stack name's form,
+  once in the table. Step is one backticked command, or `none`. Output is one backticked path or glob.
+  Runs on is prose and is not checked. A file with no `## Deliverables` section has one deliverable,
+  `code`, with no step.
+- **Areas.** One row per area the stack is a second language for, under the header `| Area | Boundary |`.
+  Area is `nfr` or an area of the PRD (`features/<area>.md`), once in the table. An area whose main stack
+  is this stack has no row: its code is under its `adoption.md` Boundary. Boundary is one or more
+  backticked globs, comma-separated. None may overlap a glob of the area's `adoption.md` Boundary: two
+  globs overlap when the fixed prefix of one starts with the fixed prefix of the other, a glob's fixed
+  prefix being its text before its first `*`, `?` or `[`.
+- **Built.** One row per requirement the stack has built, under the header
+  `| ID | Status | Digest | Commit |`. ID is a UJ, FR or NFR of an area the Areas table lists, once in
+  the table. Status is `built`, `verified` or `live`; a requirement of a listed area with no row is
+  `approved` in the stack. Digest is 12 hexadecimal digits (`0` to `9`, `a` to `f`). Commit is not
+  checked, and neither is the row of a removed requirement.
+
+A section's table starts at its first line that starts with `|`, the header line; a delimiter line may
+follow, and each line that follows directly and starts with `|` is a row. A cell is the text between two
+`|` characters, and `\|` is a `|` inside a cell, as in a command that pipes. A row with fewer cells than
+the header has empty cells in their place.
+
+### `stacks` messages
+
+Lint rule `stacks` reports each of these on the line that holds the fault; a file of `stacks/` that is not
+a stack file is reported at line 0:
+
+- on `prd.md`: `stacks/ needs format: 3 in the frontmatter`,
+  `format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack`,
+  `stacks/ needs a '- Main stack: <stack>' line in section 1`, `Main stack: needs a stacks/ folder`,
+  `Main stack: must be a stack name: a lowercase letter, then lowercase letters, digits or hyphens` and
+  `Main stack: repeated (first at line <n>); one Main stack: line per PRD`
+- on `prd.md` or a features file, at the line that names the stack: `stack <stack> has no file stacks/<stack>.md`
+- on an entry of `stacks/`:
+  `'<name>' is not a stack file; a stack file is stacks/<stack>.md, <stack> a lowercase letter, then lowercase letters, digits or hyphens`
+- on a stack file's heading, sections and Profile: `heading must be '# Stack: <stack>'`,
+  `unexpected section '## <title>'`, `Profile needs a '- Language: <text>' line`,
+  `Profile line must be '- <Key>: <text>'` and `Profile: <Key>: repeated (first at line <n>)`
+- on its Deliverables table: `Deliverables header must be '| Deliverable | Step | Output | Runs on |'`,
+  `deliverable '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens`,
+  `deliverable '<name>' appears twice`,
+  `deliverable <name>: Step must be one backticked command or none; got '<cell>'` and
+  `deliverable <name>: Output must be one backticked path or glob; got '<cell>'`
+- on its Areas table: `Areas header must be '| Area | Boundary |'`,
+  `area '<cell>' is not an area of this PRD`,
+  `area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row`,
+  `area '<area>' appears twice`,
+  `area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>'` and
+  `area <area>: Boundary '<glob>' overlaps its adoption.md Boundary '<its glob>'`
+- on its Built table: `Built header must be '| ID | Status | Digest | Commit |'`,
+  `'<cell>' is not a requirement of an area this stack lists`, `<ID> appears twice`,
+  `<ID>: Status '<cell>' is not one of built, verified, live` and
+  `<ID>: Digest '<cell>' must be 12 hexadecimal digits`
 
 ## Language tables
 

@@ -221,6 +221,36 @@ sections:
 snapshot-cited:
   why: "A snapshot holds only the upstream items this PRD cites. An item nothing cites is noise, and an Upstreams row nothing cites claims a dependency that does not exist, so its checks and change warnings mean nothing."
 
+stacks:
+  why: "Each stack file says how one language of the PRD is built, which areas it is a second language for and what it has built. A stack named with no file, or a file out of form, leaves a build in that stack with nothing to read."
+  notes:
+    - message: "stacks/ needs format: 3 in the frontmatter"
+      fix: "Set `format: 3` in prd.md's frontmatter. A PRD that has a `stacks/` folder is format 3."
+    - message: "format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack"
+      fix: "Add a file `stacks/<stack>.md` for each stack and a `- Main stack: <stack>` line in section 1 of prd.md, or write `format: 2` when the PRD has no stacks."
+    - message: "stacks/ needs a '- Main stack: <stack>' line in section 1"
+      fix: "Add the line to section 1 of prd.md, naming the stack the areas are built in. An area built in another stack names it on its `Target:` line, as `stack <stack>`."
+    - message: "Main stack: needs a stacks/ folder"
+      fix: "Add `stacks/<stack>.md` for the stack the line names and set `format: 3`, or delete the line."
+    - message: "stack <stack> has no file stacks/<stack>.md"
+      fix: "Add the stack file, with the heading `# Stack: <stack>` and a `## Profile` section, or correct the name on the line."
+    - message: "'<name>' is not a stack file; a stack file is stacks/<stack>.md, <stack> a lowercase letter, then lowercase letters, digits or hyphens"
+      fix: "Rename the file to its stack's name in lowercase with `.md`, such as `stacks/go.md`, or move it out of `stacks/`. A folder in `stacks/` is not read."
+    - message: "unexpected section '## <title>'"
+      fix: "A stack file holds `## Profile`, `## Deliverables`, `## Areas` and `## Built`, each at most once. Rename or remove the section, or move its lines under one of the four."
+    - message: "Profile needs a '- Language: <text>' line"
+      fix: "Add a `## Profile` section with a `- Language: <text>` line, such as `- Language: Go 1.27 or later`."
+    - message: "deliverable <name>: Step must be one backticked command or none; got '<cell>'"
+      fix: "Put the whole command in one pair of backticks, with a `|` inside it written `\\|`, or write `none` for a deliverable no command makes."
+    - message: "area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row"
+      fix: "Delete the row. The Areas table lists the areas this stack is a second language for; an area whose main stack this is has its code under its adoption.md Boundary."
+    - message: "area <area>: Boundary '<glob>' overlaps its adoption.md Boundary '<its glob>'"
+      fix: "Give this stack's code a folder outside the area's adoption.md Boundary, and name that folder in the row."
+    - message: "'<cell>' is not a requirement of an area this stack lists"
+      fix: "A Built row names a UJ, FR or NFR of an area in the file's Areas table. Add that area's row to the Areas table, correct the ID, or delete the row."
+    - message: "<ID>: Digest '<cell>' must be 12 hexadecimal digits"
+      fix: "Write the digest as 12 characters, each a digit or a lowercase letter of `a` to `f`."
+
 sufficiency:
   why: "The tester writes each test from its case alone, without the code. A case missing one of its elements leaves the tester to guess."
   notes:

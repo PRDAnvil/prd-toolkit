@@ -264,6 +264,7 @@ class Target:
     pack: PackRef | None  # None: inherits section 1
     output_language: str | None  # None: inherits section 1
     url: str | None = None  # FR-065: the address of the line's url part; None without one
+    stack: str | None = None  # FR-570: the stack of the line's stack part, the area's main stack; None without one
 
 
 @dataclass
@@ -292,6 +293,8 @@ class Prd:
     output_language: tuple[str, int] | None = None  # section 1's `- Output language:` (code, line)
     targets: dict[str, Target] = field(default_factory=dict)  # area -> its well-formed `Target:` line
     profile_problems: list[tuple[str, int, str]] = field(default_factory=list)  # (file, line, message)
+    # FR-569: each line of section 1 that starts `- Main stack:`, as (line, its text); the first is the Main stack line
+    main_stack_lines: list[tuple[int, str]] = field(default_factory=list)
 
 
 def format_at_least_2(frontmatter: dict) -> bool:
@@ -776,8 +779,10 @@ _TARGET_LINE = re.compile(r"^Target:(.*)$")
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
 PACK_GRAMMAR = "Pack: must be <name> <X.Y.Z> (<source>)"
 OUTPUT_GRAMMAR = "Output language: must be a BCP 47 tag such as es or pt-BR"
-TARGET_GRAMMAR = ("Target: must be one or more of pack <name> <X.Y.Z> (<source>), output language <code> and url <address>, "
-                  "comma-separated, in that order")
+TARGET_GRAMMAR = ("Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and "
+                  "url <address>, comma-separated, in that order")
+STACK_NAME = re.compile(r"[a-z][a-z0-9-]*")  # a stack name: a lowercase letter, then lowercase letters, digits or hyphens
+MAIN_STACK = "- Main stack:"  # section 1's line that names the project's main stack (FR-569)
 TARGET_PLACE = "Target: must come before the first requirement"
 TARGET_ABOVE = "Target: must come after the file's level-1 heading"
 
@@ -819,8 +824,18 @@ def _section_1_profile(s1: Section | None, problems: list) -> tuple[PackRef | No
     return pack, output
 
 
-def _target_value(value: str, rel: str, n: int) -> tuple[PackRef | None, str | None, str | None] | str:
-    """The pack, output-language and url parts of a `Target:` value (FR-065), or the message of a malformed one.
+def _main_stack_lines(s1: Section | None) -> list[tuple[int, str]]:
+    """Each line of section 1 that starts `- Main stack:`, in order, as (line, the text after the colon with the white
+    space around it removed) (FR-569). A line inside a fenced code block is no list line, so it is not one."""
+    if not s1:
+        return []
+    shown = strip_code("\n".join(t for _, t in s1.body)).split("\n")
+    return [(n, orig[len(MAIN_STACK):].strip()) for (n, orig), st in zip(s1.body, shown) if st.startswith(MAIN_STACK)]
+
+
+def _target_value(value: str, rel: str, n: int) -> tuple[PackRef | None, str | None, str | None, str | None] | str:
+    """The pack, output-language, url and stack parts of a `Target:` value (FR-065, FR-570), in the order of the
+    `Target` fields, or the message of a malformed one.
 
     The url part is the line's last part: its address runs to the end of the line, so it may hold a comma."""
     pieces = value.split(",")
@@ -830,6 +845,7 @@ def _target_value(value: str, rel: str, n: int) -> tuple[PackRef | None, str | N
             head, address = pieces[:i], ",".join(pieces[i:]).strip()[4:].strip()
             break
     pack: PackRef | None = None
+    stack: str | None = None
     lang: str | None = None
     last = -1  # the position, in AC-065.1's order, of the part before
     for piece in head:
@@ -838,13 +854,15 @@ def _target_value(value: str, rel: str, n: int) -> tuple[PackRef | None, str | N
             pack, last = _pack_ref(part[5:], rel, n), 0
             if pack is None:
                 return TARGET_GRAMMAR
-        elif part.startswith("output language ") and last < 1 and _LANG_TAG.fullmatch(part[16:].strip()):
-            lang, last = part[16:].strip(), 1
+        elif part.startswith("stack ") and last < 1 and STACK_NAME.fullmatch(part[6:].strip()):
+            stack, last = part[6:].strip(), 1
+        elif part.startswith("output language ") and last < 2 and _LANG_TAG.fullmatch(part[16:].strip()):
+            lang, last = part[16:].strip(), 2
         else:
             return TARGET_GRAMMAR
     if address is None:
-        return pack, lang, None
-    return (pack, lang, address) if well_formed(address) else TARGET_URL
+        return pack, lang, None, stack
+    return (pack, lang, address, stack) if well_formed(address) else TARGET_URL
 
 
 def _targets(docs: dict[str, str], problems: list) -> dict[str, Target]:
@@ -1028,7 +1046,8 @@ def load(prd_dir: Path) -> Prd:
                adoption=_adoption(docs), operations=_operations(docs.get("operations.md", "")), errors_ledger=_errors_ledger(docs.get("errors.md", "")),
                links=_links(docs[LINKS_FILE]) if LINKS_FILE in docs else None, snapshots=snapshots, change_sets=_change_sets(prd_dir),
                adoption_unmigrated=ADOPTION_FILE not in docs and bool(s8 and tables(s8.body)),
-               pack_ref=pack_ref, output_language=output_language, targets=targets, profile_problems=problems)
+               pack_ref=pack_ref, output_language=output_language, targets=targets, profile_problems=problems,
+               main_stack_lines=_main_stack_lines(s1))
 
 
 def gate_of(prd: Prd, level: str) -> str | None:

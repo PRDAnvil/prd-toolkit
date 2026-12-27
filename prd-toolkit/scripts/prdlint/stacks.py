@@ -1,0 +1,350 @@
+"""Stacks: the languages a PRD configures for its areas, one file `stacks/<stack>.md` each (FR-569 to FR-574).
+
+A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
+main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Deliverables, Areas
+and Built tables, with the findings the lint rule `stacks` reports for them."""
+import os
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .findings import Finding
+from .markdown import strip_code
+from .model import STACK_NAME, Prd
+
+RULE = "stacks"
+DIR = "stacks"
+NAME_FORM = "a lowercase letter, then lowercase letters, digits or hyphens"
+SECTIONS = ("Profile", "Deliverables", "Areas", "Built")
+DELIVERABLES_HEADER = ["Deliverable", "Step", "Output", "Runs on"]
+AREAS_HEADER = ["Area", "Boundary"]
+BUILT_HEADER = ["ID", "Status", "Digest", "Commit"]
+BUILT_STATUSES = ("built", "verified", "live")
+LANGUAGE_NEEDED = "Profile needs a '- Language: <text>' line"
+
+_FILE = re.compile(r"([a-z][a-z0-9-]*)\.md")
+_HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+_PROFILE_LINE = re.compile(r"^- ([A-Z][^:]*): (.*)$")  # AC-571.6: `- <Key>: <text>`
+_CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backticks on one line
+_GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
+_DIGEST = re.compile(r"[0-9a-f]{12}")
+_WILDCARD = re.compile(r"[*?\[]")
+
+
+@dataclass
+class Deliverable:
+    name: str
+    step: str | None  # the command of the Step cell; None for `none`, and for the deliverable `code` of AC-572.6
+    output: str | None = None  # the path or glob of the Output cell
+    runs_on: str | None = None  # the Runs on cell, prose
+
+
+@dataclass
+class BuiltRow:
+    status: str
+    digest: str
+    commit: str
+
+
+@dataclass
+class Stack:
+    name: str
+    file: str  # the stack file, relative to the PRD folder
+    profile: dict[str, str] = field(default_factory=dict)  # key -> text
+    deliverables: dict[str, Deliverable] = field(default_factory=dict)  # name -> deliverable
+    areas: dict[str, list[str]] = field(default_factory=dict)  # listed area -> its Boundary globs
+    built: dict[str, BuiltRow] = field(default_factory=dict)  # requirement ID -> its Built row
+
+
+def is_name(text: str) -> bool:
+    """Is the text a stack name?"""
+    return bool(STACK_NAME.fullmatch(text))
+
+
+def entries(prd: Prd) -> list[str]:
+    """The names of the entries directly in `stacks/`, as the folder lists them, sorted, without those that start
+    with `.` (AC-571.2); none when the PRD folder holds no folder `stacks/`."""
+    try:
+        return sorted(n for n in os.listdir(Path(prd.root) / DIR) if not n.startswith("."))
+    except OSError:
+        return []
+
+
+def has_folder(prd: Prd) -> bool:
+    """Does the PRD have a stacks folder: a folder `stacks/` that holds one or more entries not starting with `.`?"""
+    return bool(entries(prd))
+
+
+def stack_of(prd: Prd, entry: str) -> str | None:
+    """The stack name of an entry of `stacks/` that is a stack file, a regular file named `<stack>.md`; else None."""
+    m = _FILE.fullmatch(entry)
+    return m.group(1) if m and (Path(prd.root) / DIR / entry).is_file() else None
+
+
+def configured(prd: Prd) -> list[str]:
+    """The stacks the PRD configures: the stack name of each stack file, sorted."""
+    return sorted(s for s in (stack_of(prd, e) for e in entries(prd)) if s is not None)
+
+
+def project_main(prd: Prd) -> str | None:
+    """The project's main stack: the text of the Main stack line when it is a stack name, else None (AC-569.5)."""
+    lines = prd.main_stack_lines
+    return lines[0][1] if lines and is_name(lines[0][1]) else None
+
+
+def main_stack(prd: Prd, area: str) -> str | None:
+    """An area's main stack: the stack part of its `Target:` line, else the project's main stack (AC-570.1).
+
+    The area `nfr`, an area with no stack part, with no `Target:` line or with a malformed one takes the project's."""
+    target = prd.targets.get(area) if area != "nfr" else None
+    return target.stack if target is not None and target.stack else project_main(prd)
+
+
+def cells(line: str) -> list[str]:
+    """The cells of a table line: the texts between its `|` characters, the white space around each removed. `\\|` is
+    a `|` inside a cell and never a separator."""
+    parts: list[str] = []
+    cur: list[str] = []
+    i = 0
+    while i < len(line):
+        if line[i] == "\\" and line[i + 1:i + 2] == "|":
+            cur.append("|")
+            i += 2
+            continue
+        if line[i] == "|":
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(line[i])
+        i += 1
+    return [p.strip() for p in parts[1:]]  # the text before the first `|` and after the last is between no two
+
+
+def fixed_prefix(glob: str) -> str:
+    """A glob's text before its first `*`, `?` or `[`, and the whole glob when it holds none (AC-573.6)."""
+    return _WILDCARD.split(glob, maxsplit=1)[0]
+
+
+def overlap(a: str, b: str) -> bool:
+    """Do two globs overlap: does the fixed prefix of one start with the fixed prefix of the other?"""
+    pa, pb = fixed_prefix(a), fixed_prefix(b)
+    return pa.startswith(pb) or pb.startswith(pa)
+
+
+@dataclass
+class _Line:
+    n: int
+    text: str  # the line as written
+    shown: str  # the line with code blanked: all spaces inside a fenced code block, so no heading, list or table line
+
+
+@dataclass
+class _Section:
+    title: str
+    line: int
+    body: list[_Line] = field(default_factory=list)
+
+
+@dataclass
+class _Table:
+    line: int
+    header: list[str]
+    rows: list[tuple[int, list[str]]]  # (line, cells): as many cells as the header has
+
+
+def _table(section: _Section) -> _Table | None:
+    """The section's table: its first line that starts with `|` is the header, the delimiter line after it is
+    skipped, and each line that follows directly and starts with `|` is a row."""
+    body = section.body
+    head = next((i for i, ln in enumerate(body) if ln.shown.startswith("|")), None)
+    if head is None:
+        return None
+    header = cells(body[head].text)
+    at = head + 1
+    if at < len(body) and body[at].shown.startswith("|") and all(set(c) <= {"-", ":"} for c in cells(body[at].text)):
+        at += 1  # the delimiter line: each of its cells holds only `-`, `:` and white space
+    rows = []
+    while at < len(body) and body[at].shown.startswith("|"):
+        rows.append((body[at].n, (cells(body[at].text) + [""] * len(header))[:len(header)]))
+        at += 1
+    return _Table(body[head].n, header, rows)
+
+
+def _span(cell: str) -> str | None:
+    """The text of a cell that is exactly one code span, with nothing before or after it; else None."""
+    m = _CODE_SPAN.fullmatch(cell)
+    return m.group(1) if m else None
+
+
+class _Reader:
+    """One stack file, read into a Stack, with its findings."""
+
+    def __init__(self, prd: Prd, name: str, rel: str, text: str):
+        self.prd = prd
+        self.stack = Stack(name, rel)
+        self.rel = rel
+        self.findings: list[Finding] = []
+        self.lines = [_Line(n, orig, shown) for n, (orig, shown)
+                      in enumerate(zip(text.split("\n"), strip_code(text).split("\n")), 1)]
+
+    def report(self, line: int, message: str) -> None:
+        self.findings.append(Finding(self.rel, line, RULE, message))
+
+    def read(self) -> tuple[Stack, list[Finding]]:
+        self._heading()
+        found = self._sections()
+        self._profile(found.get("Profile"))
+        if "Deliverables" in found:
+            self._deliverables(found["Deliverables"])
+        else:
+            self.stack.deliverables["code"] = Deliverable("code", None)  # AC-572.6
+        if "Areas" in found:
+            self._areas(found["Areas"])
+        if "Built" in found:
+            self._built(found["Built"])
+        return self.stack, self.findings
+
+    def _heading(self) -> None:
+        """AC-571.3: the first level-1 heading line is `# Stack: <stack>`."""
+        for ln in self.lines:
+            m = _HEADING.match(ln.text) if _HEADING.match(ln.shown) else None
+            if m and len(m.group(1)) == 1:
+                if m.group(2) != f"Stack: {self.stack.name}":
+                    self.report(ln.n, f"heading must be '# Stack: {self.stack.name}'")
+                return
+        self.report(1, f"heading must be '# Stack: {self.stack.name}'")
+
+    def _sections(self) -> dict[str, _Section]:
+        """The file's sections by title, each from a level-2 heading line to the line before the next one; a title
+        that is none of the four, or one of them a second time, is reported and read as none of them (AC-571.4)."""
+        every: list[_Section] = []
+        for ln in self.lines:
+            m = _HEADING.match(ln.text) if _HEADING.match(ln.shown) else None
+            if m and len(m.group(1)) == 2:
+                every.append(_Section(m.group(2), ln.n))
+            elif every:
+                every[-1].body.append(ln)
+        found: dict[str, _Section] = {}
+        for section in every:
+            if section.title in SECTIONS and section.title not in found:
+                found[section.title] = section
+            else:
+                self.report(section.line, f"unexpected section '## {section.title}'")
+        return found
+
+    def _profile(self, section: _Section | None) -> None:
+        if section is None:
+            self.report(1, LANGUAGE_NEEDED)  # AC-571.5
+            return
+        first: dict[str, int] = {}
+        listed = [ln for ln in section.body if ln.shown.startswith("- ")]
+        if not any(ln.text.startswith("- Language:") for ln in listed):
+            self.report(section.line, LANGUAGE_NEEDED)  # AC-571.5
+        for ln in listed:
+            m = _PROFILE_LINE.match(ln.text)
+            if not m or not m.group(2).strip():
+                self.report(ln.n, "Profile line must be '- <Key>: <text>'")  # AC-571.6
+            elif m.group(1) in first:
+                self.report(ln.n, f"Profile: {m.group(1)}: repeated (first at line {first[m.group(1)]})")  # AC-571.7
+            else:
+                first[m.group(1)] = ln.n
+                self.stack.profile[m.group(1)] = m.group(2).strip()
+
+    def _rows(self, section: _Section, title: str, header: list[str]) -> list[tuple[int, list[str]]]:
+        """The rows of the section's table; none, with the header finding, when it holds no table or its header is
+        another (AC-572.1, AC-573.1, AC-574.1)."""
+        table = _table(section)
+        if table is None or table.header != header:
+            self.report(table.line if table else section.line, f"{title} header must be '| {' | '.join(header)} |'")
+            return []
+        return table.rows
+
+    def _deliverables(self, section: _Section) -> None:
+        seen: set[str] = set()
+        for n, (name, step_cell, output_cell, runs_on) in self._rows(section, "Deliverables", DELIVERABLES_HEADER):
+            twice = name in seen
+            seen.add(name)
+            if not is_name(name):
+                self.report(n, f"deliverable '{name}' is not a name: {NAME_FORM}")  # AC-572.2
+                continue
+            if twice:
+                self.report(n, f"deliverable '{name}' appears twice")  # AC-572.3
+                continue
+            step = None if step_cell == "none" else _span(step_cell)
+            output = _span(output_cell)
+            if step_cell != "none" and step is None:  # AC-572.4
+                self.report(n, f"deliverable {name}: Step must be one backticked command or none; got '{step_cell}'")
+            if output is None:  # AC-572.5
+                self.report(n, f"deliverable {name}: Output must be one backticked path or glob; got '{output_cell}'")
+            if output is not None and (step_cell == "none" or step is not None):
+                self.stack.deliverables[name] = Deliverable(name, step, output, runs_on)  # AC-572.6
+
+    def _areas(self, section: _Section) -> None:
+        prd, stack = self.prd, self.stack
+        adopted = {}
+        for row in prd.adoption or []:
+            adopted.setdefault(row.area, row.boundary)
+        seen: set[str] = set()
+        for n, (area, boundary) in self._rows(section, "Areas", AREAS_HEADER):
+            twice = area in seen
+            seen.add(area)
+            if area != "nfr" and ("/" in area or f"features/{area}.md" not in prd.docs):
+                self.report(n, f"area '{area}' is not an area of this PRD")  # AC-573.2
+                continue
+            if twice:
+                self.report(n, f"area '{area}' appears twice")  # AC-573.4
+                continue
+            if main_stack(prd, area) == stack.name:  # AC-573.3
+                self.report(n, f"area '{area}' has {stack.name} as its main stack; its Boundary is its adoption.md row")
+                continue
+            globs = _CODE_SPAN.findall(boundary) if _GLOBS.fullmatch(boundary) else []
+            stack.areas[area] = globs  # a listed area
+            if not globs:  # AC-573.5
+                self.report(n, f"area {area}: Boundary must be one or more backticked globs, comma-separated; got '{boundary}'")
+            for glob in globs:  # AC-573.6
+                its = next((g for g in adopted.get(area, []) if overlap(glob, g)), None)
+                if its is not None:
+                    self.report(n, f"area {area}: Boundary '{glob}' overlaps its adoption.md Boundary '{its}'")
+
+    def _built(self, section: _Section) -> None:
+        listed: dict[str, list] = {}  # requirement ID -> its blocks in the areas this stack lists
+        for block in self.prd.blocks:
+            area = "nfr" if block.file == "nfr.md" else Path(block.file).stem
+            if area in self.stack.areas:
+                listed.setdefault(block.id, []).append(block)
+        seen: set[str] = set()
+        for n, (ident, status, digest, commit) in self._rows(section, "Built", BUILT_HEADER):
+            twice = ident in seen
+            seen.add(ident)
+            if ident not in listed:
+                self.report(n, f"'{ident}' is not a requirement of an area this stack lists")  # AC-574.2
+                continue
+            if any(block.status == "removed" for block in listed[ident]):
+                continue  # AC-574.6: a removed requirement's row is not checked
+            if twice:
+                self.report(n, f"{ident} appears twice")  # AC-574.3
+                continue
+            fine = True
+            if status not in BUILT_STATUSES:  # AC-574.4
+                fine = False
+                self.report(n, f"{ident}: Status '{status}' is not one of built, verified, live")
+            if not _DIGEST.fullmatch(digest):  # AC-574.5
+                fine = False
+                self.report(n, f"{ident}: Digest '{digest}' must be 12 hexadecimal digits")
+            if fine:
+                self.stack.built[ident] = BuiltRow(status, digest, commit)
+
+
+def load(prd: Prd) -> tuple[dict[str, Stack], list[Finding]]:
+    """The stacks the PRD configures, by name, and the findings of FR-571 to FR-574 for them."""
+    found: dict[str, Stack] = {}
+    findings: list[Finding] = []
+    for entry in entries(prd):
+        name = stack_of(prd, entry)
+        if name is None:
+            continue
+        rel = f"{DIR}/{entry}"
+        text = prd.docs[rel] if rel in prd.docs else (Path(prd.root) / rel).read_text(encoding="utf-8")
+        found[name], problems = _Reader(prd, name, rel, text).read()
+        findings += problems
+    return found, findings
