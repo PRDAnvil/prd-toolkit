@@ -41,7 +41,8 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/rules/stacks.py:12 @f3d99c04
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
   report `stacks` at the frontmatter's `format:` line, or at line 1 of `prd.md` when the frontmatter holds no
@@ -71,7 +72,8 @@ Tests: T-569.1 [integration], T-569.2 [integration], T-569.3 [integration], T-56
 Traces: cli:prd_lint; FR-020; FR-568; `prdlint/model.py`
 
 ### FR-570 An area's main stack, and a stack that has no file
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/stacks.py:89 @f3d99c04
 Acceptance (EARS):
 - AC-570.1 Where a features file's `Target:` line holds the part `stack <stack>`, `<stack>` a stack name, in the
   place AC-065.1 gives it, the PRD loader shall take that stack as the main stack of the file's area; an area whose
@@ -87,7 +89,8 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/stacks.py:64 @f3d99c04
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
   command shall report `stacks` at `stacks/<name>`, line 0, with
@@ -117,7 +120,8 @@ Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-57
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/stacks.py:262 @f3d99c04
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
   `| Deliverable | Step | Output | Runs on |`, or holds no table, the lint command shall report `stacks` at the
@@ -146,7 +150,8 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/stacks.py:282 @f3d99c04
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
   no table, the lint command shall report `stacks` at the header line, or at the section's heading line when it
@@ -174,7 +179,8 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024
 
 ### FR-574 A stack file's Built table
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/stacks.py:309 @f3d99c04
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
   `| ID | Status | Digest | Commit |`, or holds no table, the lint command shall report `stacks` at the header

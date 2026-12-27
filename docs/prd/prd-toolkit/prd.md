@@ -151,7 +151,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | UJ-01 | An engineer lints a PRD folder and fixes what it reports | live | features/lint-cli.md | 1.0.0 |
 | FR-001 | Lint a PRD folder and print its findings | approved | features/lint-cli.md |  |
 | FR-002 | Name each finding's file from the working directory | approved | features/lint-cli.md |  |
-| FR-003 | List the rules | approved | features/lint-cli.md |  |
+| FR-003 | List the rules | built | features/lint-cli.md |  |
 | FR-004 | Reject a bad command line | approved | features/lint-cli.md |  |
 | FR-005 | Refuse a folder without prd.md | verified | features/lint-cli.md |  |
 | FR-006 | Report an internal error without a traceback | verified | features/lint-cli.md |  |
@@ -168,7 +168,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-017 | Report an Environments Branch that git refuses | verified | features/lint-cli.md |  |
 | FR-018 | Check a runbook Check's matches pattern | verified | features/lint-cli.md |  |
 | NFR-019 | A test run leaves no cached uv environments behind and rides out a short index fault | verified | nfr.md |  |
-| FR-020 | Check the prd.md frontmatter | approved | features/lint-structure.md |  |
+| FR-020 | Check the prd.md frontmatter | built | features/lint-structure.md |  |
 | FR-021 | Report a PRD language with no table | approved | features/lint-structure.md |  |
 | FR-022 | Require prd.md's fourteen sections in order | approved | features/lint-structure.md |  |
 | FR-023 | Require the mandatory files and account for the optional ones | approved | features/lint-structure.md |  |
@@ -182,11 +182,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | approved | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | approved | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | approved | features/help.md |  |
+| FR-033 | Print the index | built | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | built | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -218,7 +218,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-062 | A gate's areas | verified | features/card-context.md |  |
 | FR-063 | The URL: line of an error entry | verified | features/card-context.md |  |
 | FR-064 | Write an entry's URL with prd error | verified | features/card-context.md |  |
-| FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
+| FR-065 | The url part of a Target: line | built | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
@@ -426,7 +426,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-269 | The plugin manifest names the plugin, its license and its skills and commands folders | live | features/release.md | 13.1.0 |
 | FR-270 | The release version agrees in both manifests, the plugin README and the plugin changelog | verified | features/release.md |  |
 | FR-271 | One description in both manifests names every command of the plugin | verified | features/release.md |  |
-| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | approved | features/release.md |  |
+| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | built | features/release.md |  |
 | FR-273 | The READMEs install and update the plugin by the manifests' names and describe its commands as they are | verified | features/release.md |  |
 | FR-274 | The root README's prd shell function picks the vendored launcher or the newest installed plugin's | verified | features/release.md |  |
 | FR-275 | The plugin ships the MIT license and a notice of the projects it adapts | live | features/release.md | 13.1.0 |
@@ -459,7 +459,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | built | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -701,12 +701,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
-| FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
-| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
-| FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
-| FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
-| FR-574 | A stack file's Built table | approved | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | built | features/stacks.md |  |
+| FR-570 | An area's main stack, and a stack that has no file | built | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | built | features/stacks.md |  |
+| FR-572 | A stack file's Deliverables table | built | features/stacks.md |  |
+| FR-573 | A stack file's Areas table | built | features/stacks.md |  |
+| FR-574 | A stack file's Built table | built | features/stacks.md |  |
 
 ## 12. Assumptions index
 
