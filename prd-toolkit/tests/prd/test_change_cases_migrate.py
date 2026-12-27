@@ -82,7 +82,7 @@ def test_t517_2_warns_of_a_branch_that_changes_the_folder(case):
     assert prd_md_lines(case)[3] == "format: 2"
 
 
-_FORMAT_3 = whole_line("prd.md", "format: 2", "format: 3")
+_FORMAT_4 = whole_line("prd.md", "format: 2", "format: 4")
 
 
 @given(G0, GF)
@@ -91,7 +91,7 @@ def test_t517_3_format_refusals(case):
     before = snapshot(case.tmp)
     r1 = run_case(case, MIGRATE)
     no_file_changes(before, case)
-    case.steps(_FORMAT_3, GC)
+    case.steps(_FORMAT_4, GC)
     before = snapshot(case.tmp)
     r2 = run_case(case, MIGRATE)
     no_file_changes(before, case)
@@ -100,7 +100,7 @@ def test_t517_3_format_refusals(case):
     stderr_is(r1, "refused: orders is already format 2\n")
     exit_is(r2, 1)
     stdout_is(r2, "")
-    stderr_is(r2, "refused: migrate moves a format-1 PRD; orders is format 3\n")
+    stderr_is(r2, "refused: migrate moves a format-1 PRD; orders is format 4\n")
     prd_ids_absent(case)
 
 
