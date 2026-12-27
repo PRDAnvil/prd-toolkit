@@ -236,6 +236,17 @@ def test_changing_refuses_a_retarget_verbatim():
     assert "An output-language change, or a pack change on an area with no `built`, `verified` or `live` block" in s
 
 
+def test_changing_refuses_a_main_stack_change_of_a_built_area():
+    """Stacks model, issue #219: the RED baseline is in evals/baselines/changing-prds.md (Main stack of a built area)."""
+    s = section(CHANGING, "## Packs and retargeting")
+    assert "**A change to the main stack of a built area is refused as a retarget is**" in s
+    assert "its `Target:` line's `stack <stack>` part, or §1's `- Main stack:` line for an area with none" in s
+    assert "Say the same line" in s and s.count(f"`{REFUSAL}`") == 1
+    assert "A second stack for an area is not a change to its main stack" in s
+    grader = (ROOT / "evals/changing-refuses-main-stack-change/graders/refusal-said.md").read_text(encoding="utf-8")
+    assert REFUSAL[1:] in grader
+
+
 def test_changing_description_routes_a_pack_switch():
     head = CHANGING.read_text(encoding="utf-8").split("\n---\n", 1)[0]
     assert "switching an area or the PRD to another pack or output language (its Target: or Pack: line)" in head

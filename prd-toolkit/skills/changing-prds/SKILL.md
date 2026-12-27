@@ -81,6 +81,17 @@ to `approved`. The same holds for §1's `Pack:` line when an area without its ow
 holds such a block. Name the block and its status that refuse it. The area stays as it is; a new
 area under the other pack, for new outputs, is a separate change the user may ask for.
 
+**A change to the main stack of a built area is refused as a retarget is**, on a PRD with a `stacks/`
+folder (format 3). An area's main stack is its `Target:` line's `stack <stack>` part, or §1's
+`- Main stack:` line for an area with none. A change to either line that moves the main stack of an
+area holding a block `built`, `verified` or `live` is not a PRD change: that code and its tests were
+built and checked on the old stack, and each of those statuses records it. Say the same line, name the
+block and its status that refuse it, and stop: no edit, no version bump and no plan to move a status
+back to `approved`. A `stacks/<stack>.md` file for the new stack changes nothing here. A second stack
+for an area is not a change to its main stack: an area that another stack's file lists (its
+`## Areas` table) is built there beside its main stack, which stays as it is, and listing it is a
+change like any other.
+
 An output-language change, or a pack change on an area with no `built`, `verified` or `live` block
 (every block `approved` or `as-built`), is a change like any other: the steps below, the version
 by the table, and the area's contracts, Levels, Harness and test cases moved to the new pack.
@@ -582,6 +593,10 @@ The rules:
   or of `~/.claude` is not the list.
 - "That would make this a major bump (1.0.0 → 2.0.0), and FR-010 would go back to `approved`."
   (Observed, of a built area.) A retarget planned as a change. Refuse it with the conversion line.
+- "`Status:` describes the main stack, and nothing is recorded as built in Go, so keeping `live` would
+  have been a false claim." (Observed, 3 runs of 6: §1's `- Main stack:` line changed and five `live`
+  blocks moved to `approved`.) A main-stack change of a built area carried out as a change. Refuse it
+  with the conversion line.
 - "The next free number is obviously FR-005." Any ID that no `ids next` call printed.
 - "My first claim ran after I had already written the block, so the script gave me AC-005.4–.6."
   (Observed, format 2.) An ID written before its claim. Claim first, then write.
@@ -624,6 +639,7 @@ The rules:
 | "The owner told me to click Approve in the inbox for them." | The click is the owner's answer. A session that clicks, or runs `prd_gates.py answer`, writes an approval nobody gave. Give the URL and wait for the outcome. |
 | "The user approved in their first message." | A request is not an approval of a diff they have not seen. Step 5 shows it, then waits. |
 | "A retarget is just a major change." | Its built outputs, contracts and tests belong to the old pack; moving them is a conversion. Refuse with `retargeting an area is a conversion, which a later prd-toolkit release brings`. |
+| "Switching the main stack is a patch: no acceptance criterion, test case or contract changes." | The main stack is what every `built`, `verified` and `live` status of the area was earned on. Moving it converts built work; it is not wording. Refuse with `retargeting an area is a conversion, which a later prd-toolkit release brings`. |
 | "The pack isn't in the repository, so it doesn't exist." | Packs live in installed plugins too. `--list-packs` is the list; run it before saying a pack is missing. |
 | "It's a tiny wording fix." | A changed status code is changed behaviour. The version table decides, not the word count. |
 | "§9 doesn't list it as breaking." | §9 is about API clients. The PRD version is about behaviour: changed or removed is major. |

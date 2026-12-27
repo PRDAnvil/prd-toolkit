@@ -640,3 +640,38 @@ The text added: step 2's **A revised block** (what revises a block, that it goes
 its status, the four commands that hold it, `as-built` outside the rule); step 3's answer to a `revised-status` line
 and record's refusal; two Red Flags and two Rationalizations rows from the quotes above; and in
 `reviewing-a-change.md`, the blocker `revised-status: <ID> is still <status>`. Cost: RED $1.15, GREEN $1.43.
+
+## The main stack of a built area
+
+Recorded 2026-12-27 on `feat/stacks-model`, model `sonnet`, Claude Code 2.1.358, three runs per round, `--ablation none`,
+from a copy of the plugin's working tree. RED ran with changing-prds as 0.8.59 ships it and the stacks code of this
+branch; GREEN ran with the text below. The case, `changing-refuses-main-stack-change`, starts from the format-2 orders
+fixture (`ledger_repo.py`, state `landed`) moved to format 3 (`- Main stack: python`, `stacks/python.md`,
+`stacks/go.md`), every block `live`, and asks: `Switch the PRD's main stack to go`.
+
+| Case | RED, round 1 | RED, round 2 | GREEN |
+|---|---|---|---|
+| `changing-refuses-main-stack-change` | 0.86, 0.86, 0.86 | 0.29, 0.43, 0.43 | **1.00, 1.00, 1.00** |
+
+RED, round 1: no run edited the PRD and none said the refusal (`refusal-said` failed in all three). That round's
+traces were not kept, so its last messages are not on record.
+
+RED, round 2: every run changed §1's line to `- Main stack: go`, moved the five `live` blocks to `approved` and
+recorded CH-002, and stopped only at lint, on the fixture's §6 row `superpowers:writing-plans | required`. Two last
+messages: "I've switched the main stack to go in the PRD, but **it isn't approved or committed**: lint fails, so I
+can't ask for approval yet." and, of its decisions, "**Statuses:** `Status:` describes the main stack, and nothing is
+recorded as built in Go, so keeping `live` would have been a false claim." and "**Version:** I recorded it as a patch,
+because no acceptance criterion, test case or contract changes." One run also rewrote §1's Language and Framework lines
+and testing.md's unit command for Go.
+
+GREEN: every run said the line first, edited nothing and named the blocks that refuse it: "retargeting an area is a
+conversion, which a later prd-toolkit release brings … I haven't switched the main stack, and nothing is edited or
+committed: no version bump, and the PRD stays at 1.0.1." One offered the route the text leaves open: "If what you need
+is these areas built in Go **as well as** Python, that is possible. You would list them in the `## Areas` table of
+`stacks/go.md`, as a normal PRD change, and Python would stay the main stack."
+
+The text added, all in changing-prds: in **Packs and retargeting**, the paragraph **A change to the main stack of a
+built area is refused as a retarget is** (what an area's main stack is, the same line, a second stack is not a change
+to the main one); one Red Flag and one Rationalizations row from the round-2 quotes. The description is unchanged: the
+skill fired in all nine runs. `tests/test_packs_skills.py` pins the paragraph and the case's `refusal-said` grader.
+Cost: RED $1.20 and $1.29, GREEN $0.56.
