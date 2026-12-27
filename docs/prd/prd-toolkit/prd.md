@@ -73,6 +73,10 @@ Out of scope: the target projects' own code.
 | vendored copy | the scripts copied into a target repository's `.prd-toolkit/` by `prd_hooks.py install` | none |
 | format-2 PRD | a PRD folder whose `prd.md` frontmatter holds `format: 2` or `format: 3`; a requirement that says a PRD is format 2 means a format-2 PRD; a folder with no `format` key or `format: 1` is a format-1 PRD | none |
 | format-3 PRD | a format-2 PRD whose frontmatter holds `format: 3`; every requirement that names a format-2 PRD applies to it (FR-568) | none |
+| stack | one language an area can be built in, with its tools; a name (a lowercase letter, then lowercase letters, digits or hyphens) and a stack file | none |
+| stack file | `stacks/<stack>.md` in a PRD folder: a stack's Profile, and its Deliverables, Areas and Built tables (FR-571 to FR-574) | none |
+| main stack | the stack an area's `Status:` lines speak of: the stack part of its `Target:` line, else section 1's `- Main stack:` line (FR-570) | none |
+| deliverable | one thing a stack's build yields and a release ships, a row of a stack file's Deliverables table (FR-572) | none |
 | ID ledger | the file `<PRD folder name>.ids` on the git branch `prd-ids`: one line per ID claimed for a format-2 PRD, which every new ID of that PRD comes from | ID counter |
 | trunk | the branch a PRD's changes merge into: the `trunk` value of its `prd.md` frontmatter, or `main` where the frontmatter has no `trunk` key | none |
 
@@ -164,7 +168,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-017 | Report an Environments Branch that git refuses | verified | features/lint-cli.md |  |
 | FR-018 | Check a runbook Check's matches pattern | verified | features/lint-cli.md |  |
 | NFR-019 | A test run leaves no cached uv environments behind and rides out a short index fault | verified | nfr.md |  |
-| FR-020 | Check the prd.md frontmatter | verified | features/lint-structure.md |  |
+| FR-020 | Check the prd.md frontmatter | approved | features/lint-structure.md |  |
 | FR-021 | Report a PRD language with no table | approved | features/lint-structure.md |  |
 | FR-022 | Require prd.md's fourteen sections in order | approved | features/lint-structure.md |  |
 | FR-023 | Require the mandatory files and account for the optional ones | approved | features/lint-structure.md |  |
@@ -178,11 +182,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | approved | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | approved | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | verified | features/help.md |  |
-| FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
-| FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-033 | Print the index | approved | features/help.md |  |
+| FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
+| FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -422,7 +426,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-269 | The plugin manifest names the plugin, its license and its skills and commands folders | live | features/release.md | 13.1.0 |
 | FR-270 | The release version agrees in both manifests, the plugin README and the plugin changelog | verified | features/release.md |  |
 | FR-271 | One description in both manifests names every command of the plugin | verified | features/release.md |  |
-| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | verified | features/release.md |  |
+| FR-272 | The rule count the manifests and READMEs name is the number of registered lint rules | approved | features/release.md |  |
 | FR-273 | The READMEs install and update the plugin by the manifests' names and describe its commands as they are | verified | features/release.md |  |
 | FR-274 | The root README's prd shell function picks the vendored launcher or the newest installed plugin's | verified | features/release.md |  |
 | FR-275 | The plugin ships the MIT license and a notice of the projects it adapts | live | features/release.md | 13.1.0 |
@@ -455,7 +459,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -697,6 +701,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
+| FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
+| FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
+| FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
+| FR-574 | A stack file's Built table | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -855,3 +865,4 @@ None.
 | 49.0.0 | CH-025 | 2026-12-26 | invalid requirement E-219 (error-replay): for a fix commit that changes only paths under the test roots, the run on the commit before the fix keeps each file that commit changed, and that does not cite the T-id, as it was there, so a fix in a setup file the tests share is absent from it and can be proven; a fix commit that also changes any other path is replayed as before; dry run T-076.26, T-076.27, T-076.28, T-076.29, T-076.30, 0 open questions, 0 dismissed by quote | FR-076, AC-076.1, AC-076.9, T-076.26, T-076.27, T-076.28, T-076.29, T-076.30 |
 | 50.0.0 | CH-026 | 2026-12-26 | a short package index fault no longer fails a test: the test session has uv retry a failed download up to 8 times (E-200), and AC-019.1 lets a test give a uv command a cache of its own under the pytest base temporary folder (E-194, E-201); testing.md counts fifteen error-replay fixture texts, not twelve; dry run T-019.3, 0 open questions, 0 dismissed by quote | NFR-019, AC-019.1, AC-019.3, T-019.3 |
 | (major) | CH-027 | 2026-12-27 | format 3 is read as format 2 (#219): a format-2 PRD is one whose frontmatter holds format 2 or 3 (FR-568); lint reports a format above 3 as newer, and ids next reads formats 1, 2 and 3; dry run T-020.16, T-020.19, T-305.2, T-509.12, T-517.3, T-568.1, T-568.2, T-568.3, T-568.4, T-568.5, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-054, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-509, FR-510, FR-511, FR-512, FR-513, FR-514, FR-515, FR-516, FR-517, FR-561, FR-562, FR-565, FR-568, AC-020.8, AC-020.9, AC-305.2, AC-509.7, AC-568.1, AC-568.2, T-020.16, T-020.19, T-305.2, T-509.12, T-517.3, T-568.1, T-568.2, T-568.3, T-568.4, T-568.5, T-568.6 |
+| (major) | CH-028 | 2026-12-27 | stack files are read and checked (issue #219, task 2 of the stacks model): a new area stacks with the lint rule stacks, the 50th, for the files of the stacks folder, the Main stack line of section 1 and format 3; a Target: line takes a stack part, so its grammar message names four parts; the help catalogue, the format reference and the rule counts follow; dry run T-569.1, T-569.2, T-569.3, T-569.4, T-569.5, T-569.6, T-569.7, T-569.8, T-569.9, T-570.2, T-570.3, T-570.4, T-570.5, T-571.1, T-571.2, T-571.3, T-571.4, T-571.5, T-571.6, T-571.7, T-571.8, T-571.9, T-571.10, T-571.11, T-571.12, T-572.1, T-572.2, T-572.3, T-572.4, T-572.5, T-572.6, T-572.7, T-573.1, T-573.2, T-573.3, T-573.4, T-573.5, T-573.6, T-573.7, T-573.8, T-574.1, T-574.2, T-574.3, T-574.4, T-574.5, T-574.6, T-574.7, T-574.8, T-065.3, T-065.4, T-065.5, T-020.19, T-003.1, T-033.1, T-037.6, T-272.1, T-305.1, T-305.12, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-037, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-272, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, AC-037.6, AC-065.1, AC-065.3, AC-272.1, AC-305.1, AC-305.12, AC-569.1, AC-569.2, AC-569.3, AC-569.4, AC-569.5, AC-569.6, AC-569.7, AC-570.1, AC-570.2, AC-571.1, AC-571.2, AC-571.3, AC-571.4, AC-571.5, AC-571.6, AC-571.7, AC-572.1, AC-572.2, AC-572.3, AC-572.4, AC-572.5, AC-572.6, AC-573.1, AC-573.2, AC-573.3, AC-573.4, AC-573.5, AC-573.6, AC-574.1, AC-574.2, AC-574.3, AC-574.4, AC-574.5, AC-574.6, T-003.1, T-020.19, T-033.1, T-037.6, T-065.3, T-065.4, T-065.5, T-272.1, T-305.1, T-305.12, T-569.1, T-569.2, T-569.3, T-569.4, T-569.5, T-569.6, T-569.7, T-569.8, T-569.9, T-570.1, T-570.2, T-570.3, T-570.4, T-570.5, T-571.1, T-571.2, T-571.3, T-571.4, T-571.5, T-571.6, T-571.7, T-571.8, T-571.9, T-571.10, T-571.11, T-571.12, T-572.1, T-572.2, T-572.3, T-572.4, T-572.5, T-572.6, T-572.7, T-572.8, T-573.1, T-573.2, T-573.3, T-573.4, T-573.5, T-573.6, T-573.7, T-573.8, T-574.1, T-574.2, T-574.3, T-574.4, T-574.5, T-574.6, T-574.7, T-574.8 |

@@ -51,6 +51,7 @@ Version 50.0.0 · Approved · Owner: Ivan Histand · Updated 2026-12-27
 | publish | adopted | [features/publish.md](features/publish.md) |
 | release | adopted | [features/release.md](features/release.md) |
 | site-docs | adopted | [features/site-docs.md](features/site-docs.md) |
+| stacks | adopted | [features/stacks.md](features/stacks.md) |
 | standards-run | adopted | [features/standards-run.md](features/standards-run.md) |
 | status-next | adopted | [features/status-next.md](features/status-next.md) |
 | status | adopted | [features/status.md](features/status.md) |

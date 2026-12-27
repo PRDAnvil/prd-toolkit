@@ -334,9 +334,9 @@ T-020.19:
     setup: [S0, "insert the line `format: 3` after line 2 of prd.md (prd: orders), so it becomes line 3"]
     cwd: <tmp>
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
-    note: "a format-3 PRD in no git checkout: no format finding, as for format 2 (T-020.18)"
+    note: "a format-3 PRD in no git checkout: no format finding, as for format 2 (T-020.18); the one line is the stacks rule's, for a format-3 folder with no stacks/ folder (AC-569.2)"
   expect:
-    output: {exit: 0, stdout: "", stderr: ""}
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:3: stacks: format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack"], stderr: ""}
     effects: []
     errors: []
     leaks: none

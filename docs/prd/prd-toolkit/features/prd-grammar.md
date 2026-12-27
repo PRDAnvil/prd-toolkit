@@ -206,11 +206,11 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
-  Tasks, prd.md frontmatter, prd.md sections, Target profiles, Language tables, Lint output, Requirement blocks, Test
+  Tasks, prd.md frontmatter, prd.md sections, Target profiles, Stacks, Language tables, Lint output, Requirement blocks, Test
   cases, Judged cases, links.md, practices.md, briefs/, testing.md, operations.md, errors.md, Contract YAML shapes, Not
   parsed.
 - AC-305.2 The file prd-format.md shall hold consecutive table rows for the frontmatter keys `prd`, `version`,
@@ -250,10 +250,18 @@ Acceptance (EARS):
   `format`, and shall state that the trunk is the branch a PRD's changes merge into, that a PRD with no `trunk` key
   has the trunk `main`, that `prd change land` merges the trunk (FR-515), that `prd change migrate --trunk <branch>`
   writes the key (FR-517), and that the format-2 PRDs of one repository name one trunk (FR-565).
+- AC-305.12 The file prd-format.md shall hold, with white space normalized, these texts, which give the grammar
+  of a stack file (FR-569 to FR-574) in a section `Stacks` and the stack part of a `Target:` line (FR-570) in the
+  section `Target profiles`: ``A PRD that has a `stacks/` folder is format 3``,
+  `stacks/<stack>.md optional: one file per stack` (a line of the Folder list), `# Stack: <stack>`,
+  `- Main stack: <stack>`, `## Profile`, `## Deliverables`, `## Areas`, `## Built`,
+  `| Deliverable | Step | Output | Runs on |`, `| Area | Boundary |`, `| ID | Status | Digest | Commit |`,
+  `` `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries` ``, ``the rule `stacks` ``,
+  `` `stack <stack>` `` and the message of AC-065.3.
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration]  (test-cases/prd-grammar.yaml)
-Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

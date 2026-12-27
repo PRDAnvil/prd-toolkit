@@ -547,7 +547,67 @@ T-065.3:
     output:
       exit: 1
       stderr: ""
-      stdout_contains_line: "docs/prd/orders/features/reports.md:3: pack-resolves: Target: must be one or more of pack <name> <X.Y.Z> (<source>), output language <code> and url <address>, comma-separated, in that order"
+      stdout_contains_line: "docs/prd/orders/features/reports.md:3: pack-resolves: Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order"
+    effects: []
+    errors: []
+    leaks: none
+
+T-065.4:
+  ac: AC-065.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  - card-context/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - N0
+    - C1
+    - CT6
+    cwd: "<tmp>"
+    command: python LINT docs/prd/orders
+    note: "CT6 writes `Target: output language en, stack go`, the stack part after the output-language part; the line is malformed, so it names no stack and the rule stacks reports nothing"
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_contains_line: "docs/prd/orders/features/reports.md:3: pack-resolves: Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order"
+      stdout_not_contains: ": stacks: "
+    effects: []
+    errors: []
+    leaks: none
+
+T-065.5:
+  ac: AC-065.3
+  level: integration
+  target: "cli:prd_lint"
+  environment: local
+  identity: none
+  preconditions:
+  - status-next/base
+  - status-next/files
+  - card-context/files
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - N0
+    - C1
+    - CT7
+    cwd: "<tmp>"
+    command: python LINT docs/prd/orders
+    note: "CT7 writes `Target: stack Go`; Go is no stack name, so the part is none of the four forms"
+  expect:
+    output:
+      exit: 1
+      stderr: ""
+      stdout_contains_line: "docs/prd/orders/features/reports.md:3: pack-resolves: Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order"
+      stdout_not_contains: ": stacks: "
     effects: []
     errors: []
     leaks: none
