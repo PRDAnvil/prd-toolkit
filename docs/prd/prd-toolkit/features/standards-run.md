@@ -17,7 +17,7 @@ the command the matching files, as FR-068 says; `none` runs it once with no file
 checks a whole tree or one target; `changed` gives it only the matching files the branch changed.
 
 ### FR-068 A standards row is never run on the vendored copy
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/standardsrun.py:5 @ae307f1
 Acceptance (EARS):
 - AC-068.1 When the pre-commit hook (`prd_git_hook.py pre-commit <prd_dir>`) runs an enforced section 5

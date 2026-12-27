@@ -16,6 +16,16 @@
 #   PY = write stacks/python.md with texts.python. GO = write stacks/go.md with texts.go. GM = write stacks/go.md with
 #        texts.go_main.
 #   ST = S0, F3, MS, PY, GO, in that order. With ST alone the folder lints clean (T-569.9).
+#   BN = replace line 25 of stacks/go.md, the Built row of FR-001, with texts.l_built_now, whose Digest cell is the
+#        digest of FR-001 as S0 wrote it (FR-575). BL = the same with texts.l_built_live, the same row with the
+#        Status `live`. BM = the same with texts.l_built_missing, whose Digest cell is the digest of FR-001 once its
+#        Tests: line also names T-001.9. Without one of them the row holds `9c1e04a77b2f`, which is no digest of
+#        FR-001, so FR-001 is behind in go.
+#   AD = write stacks/ada.md with texts.ada.
+#   STATUS = <repo>/prd-toolkit/scripts/prd_status.py. Line 4 of features/import.md is `Status: live (since 1.0.0)`,
+#        line 8 the first line of AC-001.1 and line 16 the Tests: line of FR-001; line 29 of
+#        test-cases/import.yaml is `    output: {status: ok, inserted: 1, skipped: 1}`, under T-001.2. A step that
+#        deletes a line removes that line and its newline.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
 #   file written "with the one line X" holds X and a newline, one written "as the lines …" holds each of them and a
 #   newline, and one written "with texts.<key>" holds that string, which ends in a newline already. A step that writes
@@ -25,12 +35,15 @@
 #   never built: the line it replaces, or inserts a line after, is missing; a line does not hold what the step or this
 #   header says it holds (line 14 of prd.md for MS); or a line the step says its text becomes ("so it becomes line 14",
 #   "so `## Notes` is line 27") is not that line once the step is done.
-#   Every integration case of this file runs lint as lint-structure's T-020.18 does, its folder in no git checkout: with
+#   Every integration case of this file runs its command, lint or the status command, as lint-structure's T-020.18
+#   runs lint, its folder in no git checkout: with
 #   the Subprocess environment (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, the test
 #   checking first that `git rev-parse --show-toplevel`, run in <tmp> with that environment, exits other than 0; when it
 #   exits 0 the precondition does not hold, and that ends the test as an error. So the ID ledger rule (FR-513) has no
 #   ledger to read on a format-2 or format-3 folder.
-#   stdout_lines_any_order_exact and stdout_not_contains are the Harness's (Assertions).
+#   stdout_lines_any_order_exact, stdout_not_contains, stdout_json, stdout_json_at, stdout_json_keys_at, relations,
+#   pack_part_titles and pack_part_lines are the Harness's (Assertions). A case with `runs:` runs each command on its
+#   own, in order, in the one folder its setup built.
 #   A case's `note:` says what its state holds or why its expectation is what it is, for the reader; it asserts nothing.
 T-569.1:
   ac: AC-569.1
@@ -856,6 +869,396 @@ T-574.8:
     note: "other rules report the removed block's test cases, so the exit code and the other lines are not asserted"
   expect:
     output: {stdout_not_contains: ": stacks: ", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-575.1:
+  ac: AC-575.1
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\") and stacks.digest(prd, \"UJ-01\"); then, after line 4 of features/import.md becomes `Status: verified` and the two lines `Source: src/orders/importer.py:12 @4b57c73b` and `  src/orders/rows.py:3 @4b57c73b` are put directly after it, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+  expect:
+    output:
+      returns: "`2f0f47ea780c`, `9ffd424dcfd0` and `2f0f47ea780c`, in that order: UJ-01 has no Tests: line, so its text is its block's part alone, and a Status: or Source: line is no part of a digest"
+    effects: []
+    errors: []
+    leaks: none
+T-575.2:
+  ac: AC-575.2
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which line 16 of features/import.md becomes `Tests: T-001.10 [integration], T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.9 [integration]  (test-cases/import.yaml)` and the two lines `T-001.10:` and `  ac: AC-001.2` are appended to test-cases/import.yaml"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\"); then, after test-cases/import.yaml is deleted, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+  expect:
+    output:
+      returns: "`970172ddc31c` and then `366efb3913b0`: the parts follow T-001.1, T-001.2, T-001.3, T-001.4, T-001.9 and T-001.10 in that order, the part of T-001.9 is empty, and with no file every T-id's part is empty; neither call raises"
+    effects: []
+    errors: []
+    leaks: none
+T-575.3:
+  ac: AC-575.3
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which features/import.md and test-cases/import.yaml are each written again as bytes: the text S0 wrote, with `\\r\\n` in place of each `\\n`, with a space and a tab put directly before the `\\r\\n` of each line that is not empty, and with the three bytes `\\r\\n\\r` appended"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\")"
+  expect:
+    output:
+      returns: "`2f0f47ea780c`, the digest of FR-001 in the folder as S0 wrote it"
+    effects: []
+    errors: []
+    leaks: none
+T-576.1:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "the row's Digest is the digest of FR-001, so its Status cell, `verified`, is the status"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.2:
+  ac: AC-576.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "replace line 8 of features/import.md with `- AC-001.1 When an imported row has a fresh order_key, the importer shall insert the row`"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "one word of an acceptance criterion changed after the row was written"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.3:
+  ac: AC-576.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "replace line 29 of test-cases/import.yaml with `    output: {status: ok, inserted: 1, skipped: 2}`"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "the expectation of T-001.2, a test case the Tests: line of FR-001 names, changed"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.4:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "replace line 4 of features/import.md with the three lines `Status: verified`, `Source: src/orders/importer.py:12 @4b57c73b` and `  src/orders/rows.py:3 @4b57c73b` (the third starts with two spaces), in that order"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "the Status: line changed and a Source: line of two lines was added; the digest reads neither"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.5:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "write features/import.md again as bytes: its text as S0 wrote it, with `\\r\\n` in place of each `\\n`, and with two spaces and a tab put directly before the `\\r\\n` of line 8"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "line endings and the white space at the end of a line are not part of the digest (AC-575.3)"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.6:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BM, "replace line 16 of features/import.md with `Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.9 [integration]  (test-cases/import.yaml)`"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "test-cases/import.yaml holds no T-001.9, so its part of the digest is empty (AC-575.2); the status command prints no traceback"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.7:
+  ac: AC-576.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "delete line 25 of stacks/go.md, the Built row of FR-001"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "FR-001 has no Built row in go: it is approved there and not behind"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.8:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "replace line 4 of features/import.md with `Status: removed (since 1.0.0)`"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "a removed block is counted nowhere"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.9:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BL]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 1, verified 0, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-577.1:
+  ac: AC-577.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "python lists no area, so it has no line"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_titles: ["## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built", "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI", "## Deployed", "## Matrix", "## Stacks"], pack_part_lines: {"Stacks": ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-577.2:
+  ac: AC-577.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, F3, MS, PY, GM]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "neither stack file has an Areas table"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_titles: ["## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built", "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI", "## Deployed", "## Matrix", "## Stacks"], pack_part_lines: {"Stacks": ["## Stacks", "", "None."]}}
+    effects: []
+    errors: []
+    leaks: none
+T-577.3:
+  ac: AC-577.3
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "no stacks folder: the report ends with the Matrix part"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_titles: ["## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built", "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI", "## Deployed", "## Matrix"]}
+    effects: []
+    errors: []
+    leaks: none
+T-577.4:
+  ac: AC-577.3
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0]
+    cwd: <tmp>
+    command: python STATUS --json docs/prd/orders
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items"]}, relations: ["no entry of `items` has the `part` `Stacks`"]}
+    effects: []
+    errors: []
+    leaks: none
+T-577.5:
+  ac: AC-577.4
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    command: python STATUS --json docs/prd/orders
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items", "stacks"], "stacks": ["go"], "stacks.go": ["import"], "stacks.go.import": ["live", "verified", "built", "approved", "behind"]}, stdout_json_at: {"stacks": {"go": {"import": {"live": 0, "verified": 1, "built": 0, "approved": 0, "behind": []}}}}, relations: ["the last entry of `items` has exactly the keys `part`, `id` and `text`, in that order, with the values `Stacks`, `go/import` and `go import: live 0, verified 1, built 0, approved 0, behind 0`", "the entry of `items` before the last has the `part` `Matrix`, and no other entry has the `part` `Stacks`"]}
+    effects: []
+    errors: []
+    leaks: none
+T-577.6:
+  ac: AC-577.5
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    command: python STATUS --json --stack go docs/prd/orders
+    note: "GO's Built row holds a digest that is not FR-001's, so FR-001 is behind in go"
+  expect:
+    output: {exit: 0, stderr: "", stdout_json: {"interface": 1, "kind": "status", "prd": "orders", "version": "1.0.0", "items": [{"part": "Stacks", "id": "go/import", "text": "go import: live 0, verified 0, built 0, approved 1, behind 1"}], "stacks": {"go": {"import": {"live": 0, "verified": 0, "built": 0, "approved": 1, "behind": ["FR-001"]}}}}, stdout_json_first_keys: ["interface", "kind", "prd", "version", "items", "stacks"]}
+    effects: []
+    errors: []
+    leaks: none
+T-577.7:
+  ac: AC-577.5
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - python STATUS --stack python docs/prd/orders
+      - python STATUS --json --stack python docs/prd/orders
+    note: "python is a stack of the PRD whose file lists no area"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {stdout_exact_lines: ["## Stacks", "", "None."]}
+      run_2:
+        stdout_json: {"interface": 1, "kind": "status", "prd": "orders", "version": "1.0.0", "items": [{"part": "Stacks", "id": null, "text": "None."}], "stacks": {}}
+    effects: []
+    errors: []
+    leaks: none
+T-577.8:
+  ac: AC-577.6
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    command: python STATUS --stack rust docs/prd/orders
+    note: "the PRD configures go and python"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_status: stack 'rust' is not a stack of this PRD\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-577.9:
+  ac: AC-577.6
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    command: python STATUS --json --stack rust docs/prd/orders
+  expect:
+    output: {exit: 2, stdout_json: {"interface": 1, "kind": "status", "error": "stack 'rust' is not a stack of this PRD"}, stderr: "prd_status: stack 'rust' is not a stack of this PRD\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-577.10:
+  ac: AC-577.6
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "a PRD with no stacks folder configures no stack"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_status: stack 'go' is not a stack of this PRD\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-577.11:
+  ac: AC-577.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, AD]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "the stack files in the order of their names, ada before go; ada's areas in the order of its rows, import before api; api holds UJ-01, FR-002 and FR-003, none with a Built row in ada"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Stacks": ["## Stacks", "", "ada import: live 0, verified 0, built 0, approved 1, behind 0", "ada api: live 0, verified 0, built 0, approved 3, behind 0", "go import: live 0, verified 1, built 0, approved 0, behind 0"]}}
     effects: []
     errors: []
     leaks: none

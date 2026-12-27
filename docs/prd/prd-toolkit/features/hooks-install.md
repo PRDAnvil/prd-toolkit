@@ -315,7 +315,7 @@ Tests: T-110.1 [integration], T-110.2 [integration], T-110.3 [integration]  (tes
 Traces: cli:prd_hooks
 
 ### FR-111 Check reports stale managed blocks and CI files
-Status: live (since 9.2.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:370 @07f77b1
   prd-toolkit/scripts/prd_hooks.py:51 @07f77b1
 Acceptance (EARS):

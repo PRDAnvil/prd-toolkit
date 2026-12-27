@@ -9,8 +9,9 @@ and the lint rule that checks them (`prd-toolkit/scripts/prdlint/rules/stacks.py
 `stacks`, with the severity `error` and a description (FR-038). The same build makes the edit this area needs in the
 PRD loader (`prdlint/model.py`, lint-cli), which reads section 1's `- Main stack:` line and the stack part of a
 `Target:` line; what that edit does is stated here and in FR-065. A PRD that has stacks is a format-3 PRD (FR-568).
-The scripts know the name of no language: a stack is a name and a file. What a stack's status is, when it is behind,
-and what the status and context commands show of it are stated with those commands.
+The scripts know the name of no language: a stack is a name and a file. A requirement's digest, its status in a stack
+and the Stacks part of the status report are stated here too (FR-575 to FR-577); what the context command shows of a
+stack is stated with that command.
 
 Words used below.
 
@@ -201,3 +202,78 @@ Errors: -
 Edge cases: a block's area is the features file that holds its heading, and `nfr` for a block of `nfr.md` → AC-574.2; a row for a requirement that moved to an area the file does not list, or for an ID the PRD does not define, is reported, never a crash → AC-574.2; a file with no Areas table has no listed area, so each of its Built rows is reported → AC-574.2; a requirement of a listed area with no row is `approved` in the stack, which is no finding; a Digest that no longer matches the requirement's text is no finding: it is how a stack that is behind reads; a PRD change that removes a requirement need not edit a stack file → AC-574.6
 Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-574.4 [integration], T-574.5 [integration], T-574.6 [integration], T-574.7 [integration], T-574.8 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-571; FR-573
+
+### FR-575 A requirement's digest
+Status: approved
+Acceptance (EARS):
+- AC-575.1 The digest of a requirement block shall be the first 12 hexadecimal digits, in lower case, of the SHA-256
+  of a text encoded as UTF-8. The text is the block's part and then one part for each T-id of the block, the T-ids in
+  ascending order of their first number and then of their second, with a line feed, `---` and a line feed (`\n---\n`)
+  between each two parts. The block's part is the lines of the block's file from the block's heading line through the
+  line before the next line that starts `# `, `## ` or `### `, or through the file's last line, without each line that
+  starts `Status:` or `Source:` and without the lines that follow such a line directly and start with two or more
+  spaces.
+- AC-575.2 The T-ids of a block shall be each text `T-<digits>.<digits>` in the block's line that starts `Tests:` and
+  in the lines that follow it directly and start with two or more spaces, each T-id once. A T-id's part is the lines of
+  the file `test-cases/<area>.yaml`, `<area>` the block's area, from the first line that starts with the T-id and a
+  colon (`T-001.2:`) through the line before the next line whose first character is neither a space, a tab nor `#`,
+  or through the file's last line. A T-id for which the file holds no such line has the empty part, and so has every
+  T-id of a block when the folder holds no such file.
+- AC-575.3 The digest shall read each `\r\n` and each other `\r` of the block's file and of the test-case file as
+  `\n` before the lines of AC-575.1 and AC-575.2 are taken. In each part, the spaces and tabs at the end of each line shall
+  be removed, and then the empty lines at the part's end, so that a part that is not empty ends in exactly one `\n`;
+  the empty part stays empty.
+Errors: -
+Edge cases: a block with no `Tests:` line has no T-id, so its text is its part alone → AC-575.1; `T-001.10` follows `T-001.9`, since the numbers are compared, not the text → AC-575.1; an empty line has no first character, so an empty line or a `#` line between two cases belongs to the earlier case's part → AC-575.2; a block of `nfr.md` reads `test-cases/nfr.yaml` → AC-575.2; a `Tests:` line that names a case the file lacks gives a digest, never an error → AC-575.2; the digest reads the files of the working tree; a change to a contract file alone changes no digest; the library gives the digest as `stacks.digest(prd, <ID>)`, a string of 12 characters
+Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit]  (test-cases/stacks.yaml)
+Traces: FR-574
+
+### FR-576 A requirement's status in a stack
+Status: approved
+Acceptance (EARS):
+- AC-576.1 The status of a UJ, FR or NFR block of a listed area of a stack file, in that file's stack, shall be
+  `removed` when the text of the block's `Status:` line starts `removed`; else the Status cell of the block's Built
+  row, when that row's Digest cell is the block's digest (FR-575); else `approved`. The block's Built row is the row
+  of the file's Built table whose ID cell is the block's ID and that gives no finding of FR-574.
+- AC-576.2 The block of AC-576.1 shall be behind in that stack when its status there is not `removed`, it has a Built
+  row in that stack's file and that row's Digest cell is not the block's digest. A block that is behind is `approved` in that
+  stack, and a block with no Built row is `approved` there and not behind.
+Errors: -
+Edge cases: a Built row says `built`, `verified` or `live`, so a status in a stack is one of those three, `approved` or `removed` → AC-576.1; the block's own `Status:` line, other than `removed`, does not enter its status in a stack that lists its area: that line states its status in the area's main stack (FR-570) → AC-576.1; a row that FR-574 reports is not the block's Built row, so the block reads `approved` and is not behind → AC-576.1; a stale Digest is no lint finding (FR-574); the status and the context commands show a status in a stack, and nothing writes one here
+Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-576.4 [integration], T-576.5 [integration], T-576.6 [integration], T-576.7 [integration], T-576.8 [integration], T-576.9 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_status; FR-573; FR-574; FR-575
+
+### FR-577 The Stacks part of the status report
+Status: approved
+Acceptance (EARS):
+- AC-577.1 When the PRD has a stacks folder and `--stack` is not given, the status command shall print, after the
+  Matrix part and one empty line, the part `Stacks`: the line `## Stacks`, one empty line, and one line for each
+  listed area of each stack file, the stack files in the order of their stack names as text and a file's listed areas
+  in the order of their rows: `<stack> <area>: live <l>, verified <v>, built <b>, approved <a>, behind <n>`. `<l>`,
+  `<v>`, `<b>` and `<a>` are the numbers of the area's UJ, FR and NFR blocks whose status in that stack (FR-576) is
+  `live`, `verified`, `built` and `approved`, and `<n>` is the number of them that are behind there. The part's last
+  line ends stdout.
+- AC-577.2 If no stack file of the PRD has a listed area, the Stacks part shall hold the one line `None.`.
+- AC-577.3 If the PRD has no stacks folder and `--stack` is not given, the status command shall print no Stacks part
+  and, with `--json`, no item whose `part` is `Stacks` and no `stacks` key.
+- AC-577.4 When run with `--json` on a PRD that has a stacks folder, the status command shall put after the Matrix
+  items one item for each line of the Stacks part, in the part's order, with exactly the keys `part`, `id` and `text`:
+  `part` is `Stacks`, `text` is the line, and `id` is `<stack>/<area>`, or null for the line `None.`. It shall give
+  the document, after `items`, the key `stacks`: an object with one key for each stack that has a line, in the part's
+  order, whose value is an object with one key for each of that stack's listed areas, in the part's order, whose
+  value is an object with the keys `live`, `verified`, `built`, `approved` and `behind`, in that order. The first
+  four are the line's numbers, and `behind` is the list of the IDs of the area's blocks that are behind in that
+  stack, in the order of their headings in the area's file. With no line but `None.`, `stacks` is `{}`.
+- AC-577.5 When run with `--stack <stack>`, `<stack>` a stack the PRD configures, the status command shall print the
+  line `## Stacks`, one empty line and that stack's lines of the Stacks part, or the line `None.` when its file has no
+  listed area, shall print no other part, the Next part included, and shall exit 0. With `--json`, the document shall
+  keep its keys `interface`, `kind`, `prd` and `version`, its `items` shall hold only those lines' items, and its
+  `stacks` only that stack's key, or no key when its file has no listed area.
+- AC-577.6 If `--stack` names a value that is not a stack the PRD configures, the status command shall print the one
+  stderr line `prd_status: stack '<value>' is not a stack of this PRD`, print nothing on stdout and exit 2. With
+  `--json`, its stdout shall be the one line
+  `{"interface": 1, "kind": "status", "error": "stack '<value>' is not a stack of this PRD"}`.
+Errors: -
+Edge cases: the thirteen parts before it keep their order and their lines (FR-223, AC-040.2) → AC-577.1; a stack whose file has no listed area, the project's main stack as a rule, has no line → AC-577.1; a block whose status in the stack is `removed` is in no count → AC-577.1; an area that two stack files list has a line under each → AC-577.1; a PRD with no stacks folder configures no stack, so every `--stack` value is refused there → AC-577.6; the refusals of FR-222 come before this one, and `--interface` prints `1` whatever `--stack` holds (AC-222.1) → AC-577.6; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-577.4; the Variants part and what it shows belong to a later requirement
+Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-577.4 [integration], T-577.5 [integration], T-577.6 [integration], T-577.7 [integration], T-577.8 [integration], T-577.9 [integration], T-577.10 [integration], T-577.11 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_status; FR-223; FR-041; FR-576

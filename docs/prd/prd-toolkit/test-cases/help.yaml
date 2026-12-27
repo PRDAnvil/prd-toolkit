@@ -841,6 +841,28 @@ T-037.6:
     errors: []
     leaks: none
 
+T-037.7:
+  ac: AC-037.7
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `commands` list holds exactly one entry whose `command` is `status`, and the `usage` of that entry holds the text `[--stack <stack>]`"
+        - "the `arguments` object of that entry has the key `--stack <stack>`, whose value is a string of one or more characters"
+        - "the `outputs` object of that entry has each of the keys stacks_part, stacks_line, json_stacks and unknown_stack, each with a value that is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

@@ -166,11 +166,12 @@ prd_brief:
     1: "a finding in check or render, or render refused (FR-358, FR-362)"
     2: "a usage error, not a brief file, a scope, renderer or collect error, or an internal error (FR-368)"
 prd_status:
-  invocation: "uv run --script prd-toolkit/scripts/prd_status.py [--json] [--interface] [prd_dir]; through the launcher, prd status"
+  invocation: "uv run --script prd-toolkit/scripts/prd_status.py [--json] [--interface] [--stack <stack>] [prd_dir]; through the launcher, prd status"
   arguments:
     "prd_dir": "the PRD folder; required unless --interface is given (FR-222)"
     "--json": "print one JSON document instead of the text report; --json=1 is the same, any other --json=N is refused (FR-222, FR-041)"
     "--interface": "print the interface number 1; the folder is not read and a --json=N is not checked (FR-222)"
+    "--stack <stack>": "print only the Stacks part, and of it only the lines of that stack; a value that is not a stack the PRD configures is refused (FR-577)"
     "-h, --help": "print the help to stdout"
   encoding: "stdout and stderr are UTF-8 whatever the locale when run as a script (FR-040)"
   next_text_line: "stdout, text: <n>. <text>, one line per Next item after the line ## Next and one empty line, <n> counting from 1 (FR-040)"
@@ -211,17 +212,21 @@ prd_status:
     ci_line: "the stale lines of prd_hooks.py check --ci (AC-111.1, AC-111.2, AC-068.5), or <folder> is not inside a git checkout (FR-232)"
     deployed_line: "<env>: <version> at <commit>, <date> | <env>: run <run id> stopped (unfinished|failed|human) at step <N> (FR-233)"
     matrix_line: "<ID>: <T-id> <level> <gate or -> cited|missing; ... | <ID>: no tests (FR-234)"
+    stacks_part: "stdout, text, a PRD with a stacks folder: after the Matrix part, the line ## Stacks, one empty line and one stacks_line for each listed area of each stack file, or None.; with --stack, the only part printed (FR-577)"
+    stacks_line: "<stack> <area>: live <l>, verified <v>, built <b>, approved <a>, behind <n> (FR-577, FR-576)"
     json_item: "stdout, --json: each item after the Next items is {part, id, text}, id as FR-223 gives it (FR-223, FR-041)"
+    json_stacks: "stdout, --json, a PRD with a stacks folder: after items, the key stacks, {<stack>: {<area>: {live, verified, built, approved, behind}}}, behind the list of the IDs that are behind; the items of the Stacks part have the id <stack>/<area> (FR-577)"
     json_error: 'stdout, --json on exit 2: one line, {"interface": 1, "kind": "status", "error": <message>} (FR-222, FR-040)'
     interface: "stdout, --interface: 1 (FR-222)"
-    usage: "stderr: usage: prd_status.py [-h] [--json] [--interface] [prd_dir] (FR-222)"
+    usage: "stderr: usage: prd_status.py [-h] [--json] [--interface] [--stack STACK] [prd_dir] (FR-222)"
     unsupported_interface: "stderr, --json=N with N other than 1 and no --interface: prd_status: unsupported interface <N>; this toolkit speaks 1 (FR-222)"
     not_a_prd: "stderr: prd_status: <resolved folder>: no prd.md (FR-222)"
+    unknown_stack: "stderr: prd_status: stack '<value>' is not a stack of this PRD (FR-577)"
     unmigrated: "stderr: prd_status: <folder>/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\" (FR-222)"
     internal_error: "stderr: prd_status: internal error: <exception type>: <message> (FR-040)"
   exit_codes:
     0: "the report, --interface or --help"
-    2: "usage error, an unsupported --json=N without --interface, a folder without prd.md, an unmigrated 0.2 PRD, or an internal error"
+    2: "usage error, an unsupported --json=N without --interface, a folder without prd.md, an unmigrated 0.2 PRD, a --stack value that is not a stack of the PRD, or an internal error"
 prd_block:
   invocation: "uv run --script prd-toolkit/scripts/prd_block.py [--claude-md CLAUDE_MD] [--check] prd_dir; the vendored .prd-toolkit/prd_block.py takes the same arguments"
   arguments:

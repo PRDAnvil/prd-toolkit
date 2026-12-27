@@ -186,18 +186,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
-| FR-040 | The Next part comes first in the text report | verified | features/status-next.md |  |
-| FR-041 | The Next items in the JSON document | verified | features/status-next.md |  |
-| FR-042 | The order of the items, each listed once | verified | features/status-next.md |  |
-| FR-043 | Broken: what must be fixed before anything else is trusted | verified | features/status-next.md |  |
+| FR-040 | The Next part comes first in the text report | approved | features/status-next.md |  |
+| FR-041 | The Next items in the JSON document | approved | features/status-next.md |  |
+| FR-042 | The order of the items, each listed once | approved | features/status-next.md |  |
+| FR-043 | Broken: what must be fixed before anything else is trusted | approved | features/status-next.md |  |
 | FR-044 | Waiting on you: the decisions only the owner can make | verified | features/status-next.md |  |
-| FR-045 | Work: furthest along first | verified | features/status-next.md |  |
+| FR-045 | Work: furthest along first | approved | features/status-next.md |  |
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
-| FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
+| FR-047 | A sentence ends with one full stop | approved | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
 | FR-048 | Read the sources and practices of practices.md | verified | features/practices.md |  |
 | FR-049 | The lint rule practices | verified | features/practices.md |  |
@@ -221,7 +221,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-065 | The url part of a Target: line | verified | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
-| FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
+| FR-068 | A standards row is never run on the vendored copy | approved | features/standards-run.md |  |
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
@@ -265,7 +265,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-108 | Check compares the vendored copy with the plugin | verified | features/hooks-install.md |  |
 | FR-109 | Check reports a stale hook | live | features/hooks-install.md | 9.2.0 |
 | FR-110 | Check reports a stale vendored pack | live | features/hooks-install.md | 9.2.0 |
-| FR-111 | Check reports stale managed blocks and CI files | live | features/hooks-install.md | 9.2.0 |
+| FR-111 | Check reports stale managed blocks and CI files | approved | features/hooks-install.md |  |
 | FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
 | FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
 | FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
@@ -376,19 +376,19 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-219 | The Harness defaults and Rubric conventions parts | live | features/context.md | 9.8.0 |
 | FR-220 | The parts' order and the text pack | live | features/context.md | 9.8.0 |
 | FR-221 | The JSON context document | live | features/context.md | 9.8.0 |
-| FR-222 | The status command's arguments and refusals | live | features/status.md | 9.9.0 |
-| FR-223 | The thirteen parts and their layout | live | features/status.md | 9.9.0 |
-| FR-224 | The Header part | live | features/status.md | 9.9.0 |
-| FR-225 | The Requirements part | live | features/status.md | 9.9.0 |
-| FR-226 | The Areas part | live | features/status.md | 9.9.0 |
-| FR-227 | The Adoption map part | live | features/status.md | 9.9.0 |
-| FR-228 | The Not built and Not verified parts | live | features/status.md | 9.9.0 |
-| FR-229 | The Open errors part | live | features/status.md | 9.9.0 |
-| FR-230 | The Upstreams and Consumers parts | live | features/status.md | 9.9.0 |
-| FR-231 | The Change sets part | live | features/status.md | 9.9.0 |
-| FR-232 | The CI part | live | features/status.md | 9.9.0 |
-| FR-233 | The Deployed part | verified | features/status.md |  |
-| FR-234 | The Matrix part | live | features/status.md | 9.9.0 |
+| FR-222 | The status command's arguments and refusals | approved | features/status.md |  |
+| FR-223 | The thirteen parts and their layout | approved | features/status.md |  |
+| FR-224 | The Header part | approved | features/status.md |  |
+| FR-225 | The Requirements part | approved | features/status.md |  |
+| FR-226 | The Areas part | approved | features/status.md |  |
+| FR-227 | The Adoption map part | approved | features/status.md |  |
+| FR-228 | The Not built and Not verified parts | approved | features/status.md |  |
+| FR-229 | The Open errors part | approved | features/status.md |  |
+| FR-230 | The Upstreams and Consumers parts | approved | features/status.md |  |
+| FR-231 | The Change sets part | approved | features/status.md |  |
+| FR-232 | The CI part | approved | features/status.md |  |
+| FR-233 | The Deployed part | approved | features/status.md |  |
+| FR-234 | The Matrix part | approved | features/status.md |  |
 | FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
 | FR-237 | Where each block goes in its file | verified | features/status.md |  |
@@ -707,6 +707,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
 | FR-574 | A stack file's Built table | verified | features/stacks.md |  |
+| FR-575 | A requirement's digest | approved | features/stacks.md |  |
+| FR-576 | A requirement's status in a stack | approved | features/stacks.md |  |
+| FR-577 | The Stacks part of the status report | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -867,3 +870,4 @@ None.
 | (major) | CH-027 | 2026-12-27 | format 3 is read as format 2 (#219): a format-2 PRD is one whose frontmatter holds format 2 or 3 (FR-568); lint reports a format above 3 as newer, and ids next reads formats 1, 2 and 3; dry run T-020.16, T-020.19, T-305.2, T-509.12, T-517.3, T-568.1, T-568.2, T-568.3, T-568.4, T-568.5, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-054, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-255, FR-256, FR-257, FR-258, FR-259, FR-260, FR-261, FR-262, FR-263, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-509, FR-510, FR-511, FR-512, FR-513, FR-514, FR-515, FR-516, FR-517, FR-561, FR-562, FR-565, FR-568, AC-020.8, AC-020.9, AC-305.2, AC-509.7, AC-568.1, AC-568.2, T-020.16, T-020.19, T-305.2, T-509.12, T-517.3, T-568.1, T-568.2, T-568.3, T-568.4, T-568.5, T-568.6 |
 | (major) | CH-028 | 2026-12-27 | stack files are read and checked (issue #219, task 2 of the stacks model): a new area stacks with the lint rule stacks, the 50th, for the files of the stacks folder, the Main stack line of section 1 and format 3; a Target: line takes a stack part, so its grammar message names four parts; the help catalogue, the format reference and the rule counts follow; dry run T-569.1, T-569.2, T-569.3, T-569.4, T-569.5, T-569.6, T-569.7, T-569.8, T-569.9, T-570.2, T-570.3, T-570.4, T-570.5, T-571.1, T-571.2, T-571.3, T-571.4, T-571.5, T-571.6, T-571.7, T-571.8, T-571.9, T-571.10, T-571.11, T-571.12, T-572.1, T-572.2, T-572.3, T-572.4, T-572.5, T-572.6, T-572.7, T-573.1, T-573.2, T-573.3, T-573.4, T-573.5, T-573.6, T-573.7, T-573.8, T-574.1, T-574.2, T-574.3, T-574.4, T-574.5, T-574.6, T-574.7, T-574.8, T-065.3, T-065.4, T-065.5, T-020.19, T-003.1, T-033.1, T-037.6, T-272.1, T-305.1, T-305.12, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-037, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-272, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, AC-037.6, AC-065.1, AC-065.3, AC-272.1, AC-305.1, AC-305.12, AC-569.1, AC-569.2, AC-569.3, AC-569.4, AC-569.5, AC-569.6, AC-569.7, AC-570.1, AC-570.2, AC-571.1, AC-571.2, AC-571.3, AC-571.4, AC-571.5, AC-571.6, AC-571.7, AC-572.1, AC-572.2, AC-572.3, AC-572.4, AC-572.5, AC-572.6, AC-573.1, AC-573.2, AC-573.3, AC-573.4, AC-573.5, AC-573.6, AC-574.1, AC-574.2, AC-574.3, AC-574.4, AC-574.5, AC-574.6, T-003.1, T-020.19, T-033.1, T-037.6, T-065.3, T-065.4, T-065.5, T-272.1, T-305.1, T-305.12, T-569.1, T-569.2, T-569.3, T-569.4, T-569.5, T-569.6, T-569.7, T-569.8, T-569.9, T-570.1, T-570.2, T-570.3, T-570.4, T-570.5, T-571.1, T-571.2, T-571.3, T-571.4, T-571.5, T-571.6, T-571.7, T-571.8, T-571.9, T-571.10, T-571.11, T-571.12, T-572.1, T-572.2, T-572.3, T-572.4, T-572.5, T-572.6, T-572.7, T-572.8, T-573.1, T-573.2, T-573.3, T-573.4, T-573.5, T-573.6, T-573.7, T-573.8, T-574.1, T-574.2, T-574.3, T-574.4, T-574.5, T-574.6, T-574.7, T-574.8 |
 | (patch) | CH-029 | 2026-12-27 | the contract states the stacks messages so that they read as their acceptance criteria give them (issue #219, found by the build of CH-028): in the stacks entry of prd_lint, the first location no longer holds a colon, and the Main stack line message takes its own location; no dry run (wording only) | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574 |
+| (major) | CH-030 | 2026-12-27 | a stack has a status (issue #219, task 3 of the stacks model): a requirement gets a digest of its block and its test cases (FR-575); a requirement of an area a stack lists has a status in that stack, approved when the stack never built it or built an older text, which is behind (FR-576); prd status prints a Stacks part with the counts per stack and area, puts the same in its JSON document under the key stacks, and takes --stack to print one stack alone (FR-577); the usage line of the status command names --stack, which is the major part (AC-222.2); the shipped help catalogue describes the new argument and outputs (AC-037.7); dry run T-576.1 to T-576.9, T-577.1 to T-577.11, T-037.7, T-222.2, 0 open questions, 0 dismissed by quote | FR-037, FR-040, FR-041, FR-042, FR-043, FR-045, FR-047, FR-068, FR-111, FR-222, FR-223, FR-224, FR-225, FR-226, FR-227, FR-228, FR-229, FR-230, FR-231, FR-232, FR-233, FR-234, FR-575, FR-576, FR-577, AC-037.7, AC-222.2, AC-575.1, AC-575.2, AC-575.3, AC-576.1, AC-576.2, AC-577.1, AC-577.2, AC-577.3, AC-577.4, AC-577.5, AC-577.6, T-037.7, T-222.2, T-575.1, T-575.2, T-575.3, T-576.1, T-576.2, T-576.3, T-576.4, T-576.5, T-576.6, T-576.7, T-576.8, T-576.9, T-577.1, T-577.2, T-577.3, T-577.4, T-577.5, T-577.6, T-577.7, T-577.8, T-577.9, T-577.10, T-577.11 |
