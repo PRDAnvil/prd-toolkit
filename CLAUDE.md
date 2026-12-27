@@ -24,6 +24,22 @@ useless apart.
 Claude Code loads plugin skills only as `skills/<name>/SKILL.md`; a flat `skills/<name>.md` is
 ignored.
 
+## What may change
+
+The toolkit is under a feature freeze. A change needs one of three reasons:
+
+1. **An adopting project hit an error.** One that blocks its work goes first.
+2. **The toolkit found an error in itself** during work already allowed. Don't go looking for more:
+   adopt no new areas of the toolkit, and start no reviews to find errors.
+3. **The owner approved a feature that real work asked for.** The approval is on the feature's GitHub
+   issue before the build starts.
+
+Anything else waits. Say so, and don't build it. If you can't name the reason, ask the owner.
+
+**Releases go out in batches, at most one a week.** Before you release, check the date of the last
+one. A fix ships on its own only when an adopting project is stuck without it. Each changelog entry
+names its reason.
+
 ## Tests
 
 ```bash
