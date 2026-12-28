@@ -126,14 +126,6 @@ def test_two_good_rows_lint_clean(stacks_case):
 
 
 @given(S0, VA)
-def test_with_no_stacks_folder_each_row_is_reported(stacks_case):
+def test_with_no_stacks_folder_the_section_is_prose(stacks_case):
     """@prd T-578.9"""
-    check(
-        stacks_case.run(),
-        exit=1,
-        any_order_exact=[
-            f"{FILE}:53: stacks: variant python: stack 'python' has no file stacks/python.md",
-            f"{FILE}:54: stacks: variant go: stack 'go' has no file stacks/go.md",
-        ],
-        stderr="",
-    )
+    check(stacks_case.run(), exit=0, stdout="", stderr="")

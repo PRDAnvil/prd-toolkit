@@ -4,6 +4,7 @@ from stacks_support import (  # noqa: F401  (stacks_case is a fixture)
     S0,
     ST,
     VA,
+    append,
     check,
     given,
     json_doc,
@@ -18,7 +19,7 @@ from stacks_support import (  # noqa: F401  (stacks_case is a fixture)
 
 REPORT = "python STATUS docs/prd/orders"
 REPORT_JSON = "python STATUS --json docs/prd/orders"
-# The report's titles up to the Matrix part, as T-580.1, T-580.3 and T-580.4 list them.
+# The report's titles up to the Matrix part, as T-580.1, T-580.3, T-580.4 and T-580.8 list them.
 TITLES = [
     "## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built",
     "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI",
@@ -58,12 +59,25 @@ def test_the_blocking_ids_come_in_the_matrix_order(stacks_case):
     ]
 
 
-@given(S0, VA)
+@given(
+    ST,
+    BN,
+    append(
+        "operations.md",
+        "",
+        "## Variants",
+        "",
+        "| Variant | Stack | Deliverables | Needs |",
+        "|---|---|---|---|",
+        "| ada | ada | code | none |",
+        so=("| ada | ada | code | none |", 53),
+    ),
+)
 def test_a_section_that_gives_no_variant_prints_none(stacks_case):
     """@prd T-580.3"""
     r = stacks_case.status(REPORT)
     check(r, exit=0, stderr="")
-    assert part_titles(r) == [*TITLES, "## Variants"]
+    assert part_titles(r) == [*TITLES, "## Stacks", "## Variants"]
     assert part_lines(r, "Variants") == ["## Variants", "", "None."]
 
 
@@ -153,3 +167,18 @@ def test_with_stack_the_report_holds_no_variants(stacks_case):
     }
     got = json_doc(run_2)
     assert json_equal(got, want), f"stdout is {got!r}, not {want!r}"
+
+
+@given(S0, VA)
+def test_with_no_stacks_folder_the_report_holds_no_stacks_and_no_variants(stacks_case):
+    """@prd T-580.8"""
+    run_1 = stacks_case.status(REPORT)
+    run_2 = stacks_case.status(REPORT_JSON)
+    check(run_1, exit=0, stderr="")
+    check(run_2, exit=0, stderr="")
+
+    assert part_titles(run_1) == TITLES
+
+    doc = json_doc(run_2)
+    assert keys_at(doc, "") == ["interface", "kind", "prd", "version", "items"]
+    assert [item for item in doc["items"] if item["part"] == "Variants"] == []
