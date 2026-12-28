@@ -701,6 +701,21 @@ T-305.16:
     effects: []
     errors: []
     leaks: none
+T-305.17:
+  ac: AC-305.17
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['Trace reads citations under the test roots of `testing.md` and of every stack file', "a unit case is cited under that stack's own test roots, and a case of any other level under any root", "The commit rule covers a stack file's Boundary for an adopted area", "A tracked file inside both a stack's Boundary for an area and the area's own is a trace finding"]
+      lacks_flat: ['overlaps its adoption.md Boundary']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

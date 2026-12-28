@@ -8,7 +8,8 @@
 #   GIT_COMMON_DIR, plus the case's own env.
 #   TRACE = <repo>/prd-toolkit/scripts/prd_trace.py      HOOK = <repo>/prd-toolkit/scripts/prd_git_hook.py
 #   A test file under prd-toolkit/tests/ builds each "@prd T-…" text below from parts (testing.md Layout).
-#   The steps a case names in its setup (N0E, TB, TU, TC9, TS, TL, TD, TA, TE, TEC, TK, TX, TM, TR, TV, SH) are
+#   The steps a case names in its setup (N0E, TB, TU, TC9, TS, TL, TD, TA, TE, TEC, TK, TX, TM, TR, TV, SH, and the
+#   stack steps KS, KB, KL, KG, KC and KA, which write the texts of fixture trace/texts) are
 #   testing.md's (Setup steps: the status-next step N0E and the trace steps); a step written `TS:x` takes the
 #   text after its colon as x.
 
@@ -44,6 +45,42 @@ T-082.2:
     command: python TRACE docs/prd/orders
   expect:
     output: {exit: 1, stdout: "tests/test_orders.py:2: test-cites-live: cites T-001.1, which belongs to removed requirement FR-001\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-082.3:
+  ac: AC-082.3
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KC:py", "append the line `# @prd T-001.2` to <tmp>/tests/test_orders.py (it becomes line 3)", "write <tmp>/go/import_test.go with the two lines `package orders` and `// @prd T-001.2`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 1, stdout: "go/import_test.go:2: test-cites-live: cites T-001.2, which does not apply to stack go\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-082.4:
+  ac: AC-082.3
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KC:go", "KB:l_built_go2", "append the line `# @prd T-001.2` to <tmp>/tests/test_orders.py (it becomes line 3)"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
     leaks: none
@@ -196,6 +233,60 @@ T-083.7:
     errors: []
     leaks: none
 
+T-083.8:
+  ac: AC-083.6
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "write <tmp>/go/import_test.go with the two lines `package orders` and `// @prd T-009.1`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 1, stdout: "go/import_test.go:2: test-cites-live: cites T-009.1, which does not exist in the PRD\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-083.9:
+  ac: AC-083.6
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-083.10:
+  ac: AC-083.7
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/trace.py"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    folder: "the scratch repository of T-084.9 (steps N0E, KS, KL, KB:l_built_unit and KG): <tmp>/tests/test_orders.py cites T-001.1 on its line 2, and <tmp>/go/import_test.go cites it on its line 2"
+    call: "with prd the model the trace command loads for <tmp>/docs/prd/orders: trace.citations_in(prd, <tmp>, stack) for stack each of python, go and rust"
+  expect:
+    output:
+      returns: "a mapping with the one key T-001.1, whose value is the list of the one pair (`tests/test_orders.py`, 2); a mapping with the one key T-001.1, whose value is the list of the one pair (`go/import_test.go`, 2); and an empty mapping, since the PRD configures no stack rust"
+    effects: []
+    errors: []
+    leaks: none
+
 T-084.1:
   ac: AC-084.1
   level: integration
@@ -329,6 +420,147 @@ T-084.7:
     errors: []
     leaks: none
 
+T-084.8:
+  ac: AC-084.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL, "KB:l_built_unit"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/features/import.md:8: status-current: FR-001 is verified in stack go but T-001.1 has no citing test"
+      - "docs/prd/orders/features/import.md:8: t-implemented: T-001.1 (FR-001) is cited by no test under the test roots of stack go; add `@prd T-001.1` to the test that proves it there"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-084.9:
+  ac: AC-084.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL, "KB:l_built_unit", KG]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-084.10:
+  ac: AC-084.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "write <tmp>/go/main.go with the line `package main`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-084.11:
+  ac: AC-084.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-084.12:
+  ac: AC-084.7
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL, "KB:l_built_unit", TU, KG]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/features/import.md:8: status-current: FR-001 is verified but T-001.1 has no citing test"
+      - "docs/prd/orders/features/import.md:8: t-implemented: T-001.1 (FR-001) is cited by no test; add `@prd T-001.1` to the test that proves it"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-084.13:
+  ac: AC-084.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "TS:approved", TU]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/features/import.md:8: status-current: FR-001 is verified in stack go but T-001.1 has no citing test"
+      - "docs/prd/orders/features/import.md:8: t-implemented: T-001.1 (FR-001), which stack go has built, is cited by no test; add `@prd T-001.1` to the test that proves it"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-084.14:
+  ac: AC-084.6
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KC:go"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
 T-085.1:
   ac: AC-085.1
   level: integration
@@ -408,6 +640,29 @@ T-085.4:
     command: python TRACE docs/prd/orders
   expect:
     output: {exit: 1, stdout_not_contains: "status-current", stdout_count_of_line: {line: "docs/prd/orders/features/import.md:8: t-implemented: T-001.1 (FR-001) is cited by no test; add `@prd T-001.1` to the test that proves it", count: 1}, stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-085.5:
+  ac: AC-085.5
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL, "KB:l_built_unit_built"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/features/import.md:8: status-current: FR-001 is built in stack go but T-001.1 has no citing test"
+      - "docs/prd/orders/features/import.md:8: t-implemented: T-001.1 (FR-001) is cited by no test under the test roots of stack go; add `@prd T-001.1` to the test that proves it there"
+      stderr: ""
     effects: []
     errors: []
     leaks: none
@@ -932,6 +1187,42 @@ T-090.9:
 # FR-091 to FR-093: the commit-msg hook on a staged src/app.py (new project: inside the Boundary, outside the PRD folder).
 # ACCEPTED is the line "prd-toolkit: accepted forms: Refs: FR-001, E-002 | Refs: none (no behaviour change)".
 
+T-090.10:
+  ac: AC-090.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", KS, TB, "write <tmp>/go/cmd/hello/main.go with the line `package main`; in <tmp> run git add -A and git commit -q -m hello; <sha8> as in T-090.1"]
+    cwd: "<tmp>"
+    command: "python TRACE docs/prd/orders --range HEAD~1..HEAD"
+  expect:
+    output: {exit: 1, stdout: "docs/prd/orders/prd.md:1: commit-refs: commit <sha8> touches go/cmd/hello/main.go inside the Boundary: no `Refs:` trailer (`Refs: FR-001`, or `Refs: none (no behaviour change)`)\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-090.11:
+  ac: AC-090.8
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", TB, "write <tmp>/go/cmd/hello/main.go with the line `package main`; in <tmp> run git add -A and git commit -q -m hello", KS, "in <tmp> run git add -A and git commit -q -m stacks -m \"Refs: none (no behaviour change)\""]
+    cwd: "<tmp>"
+    command: "python TRACE docs/prd/orders --range HEAD~2..HEAD"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
 T-091.1:
   ac: AC-091.1
   level: integration
@@ -1343,6 +1634,24 @@ T-093.14:
 # The glob cell and the Linter command cell hold the backticks shown; the cells -, code and D hold none (D is the
 # bare word, such as enforced).
 
+T-093.15:
+  ac: AC-093.7
+  level: integration
+  target: "cli:prd_git_hook"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", KS, TB, "write <tmp>/go/cmd/hello/main.go with the line `package main`, then in <tmp> run git add go/cmd/hello/main.go", "TM:the line `add hello`"]
+    cwd: "<tmp>"
+    command: python HOOK commit-msg docs/prd/orders msg.txt
+  expect:
+    output: {exit: 1, stdout: "", stderr: "prd-toolkit: no `Refs:` trailer (`Refs: FR-001`, or `Refs: none (no behaviour change)`)\nprd-toolkit: accepted forms: Refs: FR-001, E-002 | Refs: none (no behaviour change)\n"}
+    effects: []
+    errors: []
+    leaks: none
+
 T-094.1:
   ac: AC-094.1
   level: integration
@@ -1631,6 +1940,96 @@ T-096.7:
   input: {files: ["<repo>/prd-toolkit/templates/hooks/commit-msg", "<repo>/prd-toolkit/templates/hooks/pre-commit"], note: "the test reads line 2 of each file"}
   expect:
     output: {each_file_line_2: "# prd-toolkit hook: written by prd_hooks.py install; removed by prd_hooks.py uninstall"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-587.1:
+  ac: AC-587.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", KS, "KA:`src/**`", TX]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 1, stdout: "docs/prd/orders/stacks/go.md:20: stack-boundary: area import: src/app.py is inside this Boundary and the Boundary of the area's adoption.md row\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-587.2:
+  ac: AC-587.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", KS, "KA:`src/**`", TX, "write <tmp>/src/zed.py and <tmp>/src/lib/util.py, each with the line `x = 1`, then in <tmp> run git add src"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 1, stdout: "docs/prd/orders/stacks/go.md:20: stack-boundary: area import: src/app.py is inside this Boundary and the Boundary of the area's adoption.md row (and 2 more)\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-587.3:
+  ac: AC-587.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", "in adoption.md line 5 becomes `| import | adopted | `src/*.py` |`", KS, "KA:`src/*.go`", TX, "write <tmp>/src/main.go with the line `package main`, then in <tmp> run git add src/main.go"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-587.4:
+  ac: AC-587.2
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KA:`**`", "write <tmp>/go/main.go with the line `package main`, then in <tmp> run git add -A"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-587.5:
+  ac: AC-587.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "TA:adopted", KS, "KA:`src/**`", "write <tmp>/src/app.py with the line `x = 1`, and run no git add"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
     leaks: none

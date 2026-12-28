@@ -724,38 +724,6 @@ T-573.5:
     effects: []
     errors: []
     leaks: none
-T-573.6:
-  ac: AC-573.6
-  level: integration
-  target: cli:prd_lint
-  environment: local
-  identity: none
-  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
-  input:
-    setup: [ST, "replace line 84 of prd.md with `See adoption.md.`, and write adoption.md as the lines `# Adoption map`, an empty line, `| Area | State | Boundary |`, `|---|---|---|` and texts.a_overlap"]
-    cwd: <tmp>
-    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
-  expect:
-    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:19: stacks: area import: Boundary 'go/cmd/orders/**' overlaps its adoption.md Boundary 'go/**'", "docs/prd/orders/stacks/go.md:19: stacks: area import: Boundary 'go/internal/**' overlaps its adoption.md Boundary 'go/**'"], stderr: ""}
-    effects: []
-    errors: []
-    leaks: none
-T-573.7:
-  ac: AC-573.6
-  level: integration
-  target: cli:prd_lint
-  environment: local
-  identity: none
-  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
-  input:
-    setup: [ST, "replace line 84 of prd.md with `See adoption.md.`, and write adoption.md as the lines `# Adoption map`, an empty line, `| Area | State | Boundary |`, `|---|---|---|` and texts.a_apart"]
-    cwd: <tmp>
-    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
-  expect:
-    output: {exit: 0, stdout: "", stderr: ""}
-    effects: []
-    errors: []
-    leaks: none
 T-573.8:
   ac: AC-573.2
   level: integration
@@ -768,6 +736,22 @@ T-573.8:
     cwd: <tmp>
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
     note: "nfr is an area though the folder holds no features/nfr.md, and NFR-004 is a block of nfr.md"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-573.9:
+  ac: AC-573.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "replace line 84 of prd.md with `See adoption.md.`, and write adoption.md as the lines `# Adoption map`, an empty line, `| Area | State | Boundary |`, `|---|---|---|` and texts.a_overlap"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
   expect:
     output: {exit: 0, stdout: "", stderr: ""}
     effects: []

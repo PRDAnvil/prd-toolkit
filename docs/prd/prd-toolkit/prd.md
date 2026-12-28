@@ -69,7 +69,7 @@ Out of scope: the target projects' own code.
 | requirement block | a `### UJ-nn`, `### FR-nnn` or `### NFR-nnn` heading and its field lines | story |
 | finding | one line a check prints: `<file>:<line>: <rule>: <message>` | warning |
 | rule | a named lint or trace check that produces findings | none |
-| Boundary | the paths where the commit rule applies: the globs of the `adopted` rows | none |
+| Boundary | the paths where the commit rule applies: the globs of the `adopted` rows, and of a stack file's Areas rows for those areas | none |
 | vendored copy | the scripts copied into a target repository's `.prd-toolkit/` by `prd_hooks.py install` | none |
 | format-2 PRD | a PRD folder whose `prd.md` frontmatter holds `format: 2` or `format: 3`; a requirement that says a PRD is format 2 means a format-2 PRD; a folder with no `format` key or `format: 1` is a format-1 PRD | none |
 | format-3 PRD | a format-2 PRD whose frontmatter holds `format: 3`; every requirement that names a format-2 PRD applies to it (FR-568) | none |
@@ -239,18 +239,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
 | FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
-| FR-082 | Report a test that cites a T-id no live requirement owns | live | features/trace.md | 9.1.0 |
-| FR-083 | Read citations under the test roots | live | features/trace.md | 9.1.0 |
-| FR-084 | Report a T-id that no test cites | live | features/trace.md | 9.1.0 |
-| FR-085 | Report a status that claims a test nothing cites | live | features/trace.md | 9.1.0 |
+| FR-082 | Report a test that cites a T-id no live requirement owns | approved | features/trace.md |  |
+| FR-083 | Read citations under the test roots | approved | features/trace.md |  |
+| FR-084 | Report a T-id that no test cites | approved | features/trace.md |  |
+| FR-085 | Report a status that claims a test nothing cites | approved | features/trace.md |  |
 | FR-086 | Report known-failing cases and tags that disagree | live | features/trace.md | 9.1.0 |
-| FR-087 | Print the trace findings and exit by them | live | features/trace.md | 9.1.0 |
-| FR-088 | Print the trace result as a JSON document | live | features/trace.md | 9.1.0 |
-| FR-089 | Refuse a trace it cannot run | live | features/trace.md | 9.1.0 |
-| FR-090 | Check each commit of a range against the commit rule | verified | features/trace.md |  |
+| FR-087 | Print the trace findings and exit by them | approved | features/trace.md |  |
+| FR-088 | Print the trace result as a JSON document | approved | features/trace.md |  |
+| FR-089 | Refuse a trace it cannot run | approved | features/trace.md |  |
+| FR-090 | Check each commit of a range against the commit rule | approved | features/trace.md |  |
 | FR-091 | Judge a commit message's Refs: trailers | live | features/trace.md | 9.1.0 |
 | FR-092 | Judge a commit message's Change-set: trailers | live | features/trace.md | 9.1.0 |
-| FR-093 | The commit-msg hook refuses a message the commit rule rejects | live | features/trace.md | 9.1.0 |
+| FR-093 | The commit-msg hook refuses a message the commit rule rejects | approved | features/trace.md |  |
 | FR-094 | The pre-commit hook runs each enforced standards row | live | features/trace.md | 9.1.0 |
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
@@ -462,7 +462,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -704,9 +704,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | verified | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
 | FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
-| FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
 | FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
 | FR-574 | A stack file's Built table | approved | features/stacks.md |  |
@@ -717,11 +717,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
 | FR-581 | The context pack for a stack | verified | features/stacks.md |  |
-| FR-582 | A stack file's Levels table | verified | features/stacks.md |  |
-| FR-583 | The Profile lines a build in a stack reads | verified | features/stacks.md |  |
+| FR-582 | A stack file's Levels table | approved | features/stacks.md |  |
+| FR-583 | The Profile lines a build in a stack reads | approved | features/stacks.md |  |
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
-| FR-585 | The stacks key of a test case | verified | features/stacks.md |  |
-| FR-586 | A stack's levels and the test cases that apply to it | verified | features/stacks.md |  |
+| FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
+| FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
+| FR-587 | Report a tracked file inside a stack's Boundary and its area's | approved | features/trace.md |  |
 
 ## 12. Assumptions index
 
@@ -890,3 +891,4 @@ None.
 | 55.0.1 | CH-035 | 2026-12-28 | T-580.6 corrected to match AC-580.4 as CH-034 left it (#219): the case now runs on a PRD that has a stacks folder and no variant, and expects the variants key after the stacks key; the FR-580 edge-case line says the same; dry run T-580.6, 0 open questions, 0 dismissed by quote | FR-580, T-580.6 |
 | (major) | CH-036 | 2026-12-28 | a stack file names its own test commands in a Levels table and the Profile lines a build reads, and a test case may belong to some stacks only (stacks: key); lint checks both (#219); dry run T-571.8, T-582.1 to T-582.11, T-583.1 to T-583.11, T-585.1 to T-585.6, T-586.1 to T-586.4, T-305.12, T-305.15, T-037.10, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-037, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-578, FR-582, FR-583, FR-584, FR-585, FR-586, AC-037.10, AC-305.12, AC-305.15, AC-569.7, AC-571.4, AC-582.1, AC-582.2, AC-582.3, AC-582.4, AC-582.5, AC-582.6, AC-582.7, AC-582.8, AC-583.1, AC-583.2, AC-583.3, AC-583.4, AC-583.5, AC-583.6, AC-583.7, AC-583.8, AC-583.9, AC-584.1, AC-584.2, AC-584.3, AC-584.4, AC-585.1, AC-585.2, AC-585.3, AC-585.4, AC-585.5, AC-586.1, AC-586.2, T-037.10, T-305.12, T-305.15, T-571.8, T-582.1, T-582.2, T-582.3, T-582.4, T-582.5, T-582.6, T-582.7, T-582.8, T-582.9, T-582.10, T-582.11, T-582.12, T-583.1, T-583.2, T-583.3, T-583.4, T-583.5, T-583.6, T-583.7, T-583.8, T-583.9, T-583.10, T-583.11, T-583.12, T-584.1, T-584.2, T-584.3, T-584.4, T-585.1, T-585.2, T-585.3, T-585.4, T-585.5, T-585.6, T-585.7, T-586.1, T-586.2, T-586.3, T-586.4 |
 | (major) | CH-037 | 2026-12-28 | a requirement has a digest in each stack, which leaves out the test cases whose stacks: key does not name that stack, so a case added or changed for one stack leaves the others where they are; a test case that applies to its area's main stack neither before nor after a change is a patch and revises no block; stacks.digest takes the stack (#219); dry run T-576.10 to T-576.16, T-259.16 to T-259.21, T-260.14, T-516.15, T-305.16, 0 open questions, 0 dismissed by quote | FR-259, FR-260, FR-305, FR-516, FR-575, FR-576, AC-259.11, AC-259.12, AC-305.16, AC-575.4, AC-575.5, AC-575.6, AC-576.1, AC-576.2, T-259.16, T-259.17, T-259.18, T-259.19, T-259.20, T-259.21, T-260.14, T-305.16, T-516.15, T-575.1, T-575.2, T-575.3, T-575.4, T-575.5, T-575.6, T-575.7, T-575.8, T-575.9, T-576.10, T-576.11, T-576.12, T-576.13, T-576.14, T-576.15, T-576.16 |
+| (major) | CH-038 | 2026-12-28 | trace and the commit rule over a second stack (issue #219, piece 2): trace reads the test roots of the stack files, asks each stack that has built a requirement for its citations (a unit case under that stack own roots, any other case under any root), reports a citation under a stack own root of a case that does not apply to it, puts a stack file Areas rows for adopted areas under the commit rule in the range check and the commit-msg hook, and gains the finding stack-boundary for a tracked file inside both a stack Boundary and its area own (FR-587); the lint finding for overlapping Boundary globs is removed (AC-573.6); prd-format.md states it (AC-305.17); dry run T-082.3, T-082.4, T-083.8, T-083.9, T-084.8 to T-084.14, T-085.5, T-090.10, T-090.11, T-093.15, T-587.1 to T-587.5, T-573.9, T-305.17, 0 open questions, 0 dismissed by quote; T-083.10 unit, not sampled | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-082, FR-083, FR-084, FR-085, FR-087, FR-088, FR-089, FR-090, FR-093, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-578, FR-582, FR-583, FR-585, FR-586, FR-587, AC-082.3, AC-083.1, AC-083.6, AC-083.7, AC-084.6, AC-084.7, AC-084.8, AC-085.5, AC-090.8, AC-093.7, AC-305.17, AC-573.6, AC-587.1, AC-587.2, T-082.3, T-082.4, T-083.8, T-083.9, T-083.10, T-084.8, T-084.9, T-084.10, T-084.11, T-084.12, T-084.13, T-084.14, T-085.5, T-090.10, T-090.11, T-093.15, T-305.17, T-573.6, T-573.7, T-573.9, T-587.1, T-587.2, T-587.3, T-587.4, T-587.5 |

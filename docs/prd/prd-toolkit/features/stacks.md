@@ -57,7 +57,7 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -106,7 +106,7 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:98 @f50b6a65
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
@@ -185,16 +185,16 @@ Acceptance (EARS):
 - AC-573.5 If the Boundary cell of a row is not one or more code spans, separated by a comma and any white space,
   with nothing else in the cell, the lint command shall report `stacks` at that row with
   `area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>'`.
-- AC-573.6 If a glob of a row's Boundary cell overlaps a glob of the Boundary cell of the same area's row in
+- AC-573.6 (removed in CH-038) If a glob of a row's Boundary cell overlaps a glob of the Boundary cell of the same area's row in
   `adoption.md`, the lint command shall report `stacks` at the stack file's row, once for each of the row's globs
   that overlaps one, with `area <area>: Boundary '<glob>' overlaps its adoption.md Boundary '<its glob>'`,
   `<its glob>` the first glob of the `adoption.md` cell, in the cell's order, that it overlaps. Two globs overlap
   when the fixed prefix of one starts with the fixed prefix of the other, a glob's fixed prefix being its text
   before its first `*`, `?` or `[`, and the whole glob when it holds none.
 Errors: -
-Edge cases: the checks of a row run in the order AC-573.2, AC-573.4, AC-573.3, AC-573.5, AC-573.6, and the first of the first three that reports ends the row → AC-573.2; an area that has no row in `adoption.md`, the area `nfr`, and a PRD with no `adoption.md` have no Boundary to overlap → AC-573.6; `go/**` and `go/cmd/**` overlap, `go/cmd/**` and `src/orders/**` do not, and `src/go` and `src/gopher/**` do, since the rule compares the prefixes as text → AC-573.6; an area whose main stack is the file's stack has its code under its `adoption.md` Boundary, so it has no row here → AC-573.3; the commit rule, the hooks and trace do not read a stack file's Boundary cells
-Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-573.4 [integration], T-573.5 [integration], T-573.6 [integration], T-573.7 [integration], T-573.8 [integration]  (test-cases/stacks.yaml)
-Traces: cli:prd_lint; FR-570; FR-571; FR-024
+Edge cases: the checks of a row run in the order AC-573.2, AC-573.4, AC-573.3, AC-573.5, and the first of the first three that reports ends the row → AC-573.2; an area whose main stack is the file's stack has its code under its `adoption.md` Boundary, so it has no row here → AC-573.3; lint compares no Boundary cell with `adoption.md`: a tracked file inside both a row's Boundary and its area's own is trace's finding (FR-587), and the commit rule covers a row's globs for an adopted area (AC-090.8) → AC-573.5
+Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-573.4 [integration], T-573.5 [integration], T-573.8 [integration], T-573.9 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_lint; FR-570; FR-571; FR-024; FR-587
 
 ### FR-574 A stack file's Built table
 Status: approved
@@ -451,7 +451,7 @@ Tests: T-581.1 [integration], T-581.2 [integration], T-581.3 [integration], T-58
 Traces: cli:prd_context; FR-204; FR-205; FR-208; FR-215; FR-221; FR-570; FR-573; FR-576
 
 ### FR-582 A stack file's Levels table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:383 @ec75a9dd
 Acceptance (EARS):
 - AC-582.1 If the stack file of the project's main stack holds a `## Levels` section, the lint command shall report
@@ -490,7 +490,7 @@ Tests: T-582.1 [integration], T-582.2 [integration], T-582.3 [integration], T-58
 Traces: cli:prd_lint; FR-571; FR-075; FR-016; FR-570
 
 ### FR-583 The Profile lines a build in a stack reads
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:340 @ec75a9dd
 Acceptance (EARS):
 - AC-583.1 If the text of a stack file's `Build` line is not one simple command in backticks, the lint command
@@ -557,7 +557,7 @@ Tests: T-584.1 [unit], T-584.2 [unit], T-584.3 [unit], T-584.4 [unit]  (test-cas
 Traces: FR-570; FR-573; FR-582; FR-583; `prdlint/stacks.py`
 
 ### FR-585 The stacks key of a test case
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:579 @ec75a9dd
 Acceptance (EARS):
 - AC-585.1 If a test case holds the key `stacks` and the PRD has no stacks folder, the lint command shall report
@@ -580,7 +580,7 @@ Tests: T-585.1 [integration], T-585.2 [integration], T-585.3 [integration], T-58
 Traces: cli:prd_lint; FR-584; FR-569; FR-011
 
 ### FR-586 A stack's levels and the test cases that apply to it
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:620 @ec75a9dd
 Acceptance (EARS):
 - AC-586.1 If a test case applies to a stack that has levels, its `level` is `unit` or a level whose Gate in

@@ -1,0 +1,84 @@
+# Fixture trace/texts: what the trace cases write into the scratch repository of fixture status-next/empty to give
+# it a second stack (test-cases/trace.yaml, steps KS, KB, KC and KA of testing.md). They live here because lint
+# never reads fixture data, so no rule reads them as part of this PRD folder.
+# python: the file of the project's main stack. go: a stack with the test root `go/`, the levels unit and
+# integration, the area import under the Boundary `go/**`, and a Built row that reads FR-001 `verified` with the
+# digest (FR-575) of FR-001 in go as fixture status-next/empty writes it.
+# l_built_unit and l_built_unit_built: that row with the digest of FR-001 in go once step KL has made T-001.1 a
+# unit case, as `verified` and as `built`. l_built_go2: the row with the digest in go once step KC:go has added
+# the case T-001.2 for go alone. An edit to FR-001 or its test case in fixture status-next/empty, or to a text
+# below that enters a digest, changes those digests; they are worked out with stacks.digest.
+# l_tests_go and case_go: the Tests: line of FR-001 with T-001.2 [integration], and that case, whose third line
+# is `  stacks: [go]`. l_tests_py and case_py: the same with T-001.2 [unit] and `  stacks: [python]`; go leaves
+# that case out, so the digest of FR-001 in go stays the one the go text holds.
+python: |
+  # Stack: python
+
+  ## Profile
+
+  - Language: Python 3.12
+  - Subject: the importer `importer.import_file`
+go: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Subject: the command `go/bin/orders`
+  - Test roots: `go/`
+
+  ## Levels
+
+  | Level | Harness command |
+  |---|---|
+  | unit | `go test -C go ./...` |
+  | integration | `pytest tests/integration --stack go` |
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | import | `go/**` |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 1aa52525ed0b | 4b57c73b |
+l_built_unit: '| FR-001 | verified | 4a4a4b54a453 | 4b57c73b |'
+l_built_unit_built: '| FR-001 | built | 4a4a4b54a453 | 4b57c73b |'
+l_built_go2: '| FR-001 | verified | 3e85bda0cb83 | 4b57c73b |'
+l_tests_go: 'Tests: T-001.1 [integration], T-001.2 [integration]  (test-cases/import.yaml)'
+case_go: |2
+
+  T-001.2:
+    ac: AC-001.1
+    stacks: [go]
+    level: integration
+    target: code:importer.import_file
+    environment: local
+    identity: none
+    preconditions: []
+    input: {content: ""}
+    expect:
+      output: {exit: 2}
+      effects: []
+      errors: [IMPORT_NO_HEADER]
+      leaks: none
+l_tests_py: 'Tests: T-001.1 [integration], T-001.2 [unit]  (test-cases/import.yaml)'
+case_py: |2
+
+  T-001.2:
+    ac: AC-001.1
+    stacks: [python]
+    level: unit
+    target: code:importer.import_file
+    environment: local
+    identity: none
+    preconditions: []
+    input: {content: ""}
+    expect:
+      output: {exit: 2}
+      effects: []
+      errors: [IMPORT_NO_HEADER]
+      leaks: none
