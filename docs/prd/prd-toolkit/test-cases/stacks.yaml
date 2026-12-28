@@ -21,6 +21,15 @@
 #        Status `live`. BM = the same with texts.l_built_missing, whose Digest cell is the digest of FR-001 once its
 #        Tests: line also names T-001.9. Without one of them the row holds `9c1e04a77b2f`, which is no digest of
 #        FR-001, so FR-001 is behind in go.
+#   PS = write stacks/python.md with texts.python_subject. GL = write stacks/go.md with texts.go_levels.
+#   SL = S0, F3, MS, PS, GL, in that order. With SL alone the folder lints clean (T-583.10). In a case whose setup
+#        holds SL or GL, "line N of stacks/go.md" is line N of texts.go_levels, as GL wrote it: line 3 is `## Profile`,
+#        lines 5 to 10 its six `- ` lines (Language, Tools, Subject, Build, Test roots, Runner setup), line 12
+#        `## Levels`, line 14 the header line, line 15 the delimiter line, lines 16 and 17 the rows of unit and
+#        integration, line 19 `## Areas` and line 23 the row of the area import. "Line N of stacks/python.md" is line
+#        N of the text PS or PY wrote: line 3 is `## Profile`. Line 2 of test-cases/import.yaml is the `ac:` line of
+#        T-001.1, line 3 its `level:` line, line 20 the `ac:` line of T-001.2, line 21 its `level:` line and line 37
+#        the `ac:` line of T-001.3; line 2 of test-cases/api.yaml is the `ac:` line of T-002.1.
 #   AD = write stacks/ada.md with texts.ada. BB = the same step as BN with texts.l_built_built, the row of BN with the
 #        Status `built`.
 #   VA = append to operations.md, which S0 wrote with 47 lines, these seven lines, in this order, so they are its
@@ -419,7 +428,7 @@ T-571.8:
     setup: [ST, "append to stacks/go.md an empty line, `## Profile`, an empty line and `- Language: Go`, so the second `## Profile` is line 27"]
     cwd: <tmp>
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
-    note: "the second Profile section is read as none of the four, so its Language line repeats no key"
+    note: "the second Profile section is read as none of the five, so its Language line repeats no key"
   expect:
     output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:27: stacks: unexpected section '## Profile'"], stderr: ""}
     effects: []
@@ -2377,6 +2386,653 @@ T-581.27:
   expect:
     output:
       returns: "the first call returns the pack's items, of which the Requirements item of FR-001 holds the line `Status: verified` and none the line `Status: live (since 1.0.0)`; the second and the third return equal lists, whose Requirements item of FR-001 holds the line `Status: live (since 1.0.0)`; the fourth raises ContextError with the message `--stack needs --area`"
+    effects: []
+    errors: []
+    leaks: none
+T-582.1:
+  ac: AC-582.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "append to stacks/python.md an empty line, `## Levels`, an empty line, `| Level | Harness command |`, `|---|---|` and texts.l_py_unit, so `## Levels` is line 8"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "no row of the section is read, so python gets no level and AC-583.8 asks it for no Test roots line"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/python.md:8: stacks: Levels: python is the project's main stack; its levels are testing.md's"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.2:
+  ac: AC-582.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 14 of stacks/go.md with `| Name | Harness command |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "no row is read, so go has no levels: AC-583.6, AC-583.8 and FR-586 report nothing"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:14: stacks: Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.3:
+  ac: AC-582.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "delete lines 14 to 17 of stacks/go.md (the header line, the delimiter line and the two rows), so `## Levels` at line 12 is followed by two empty lines and then `## Areas`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a section with no table is reported at its heading line"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:12: stacks: Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.4:
+  ac: AC-582.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "insert the line texts.l_lv_perf after line 17 of stacks/go.md, so it becomes line 18"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:18: stacks: level 'performance' is not a level of testing.md"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.5:
+  ac: AC-582.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "insert the line texts.l_lv_unit2 after line 17 of stacks/go.md, so it becomes line 18"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:18: stacks: level 'unit' appears twice"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.6:
+  ac: AC-582.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 16 of stacks/go.md with texts.l_lv_env"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the first word holds a `=`; unit is still a level of go, so T-001.3 is not reported by AC-586.1"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:16: stacks: level unit: Harness command must be one simple command in backticks; got '`GOFLAGS=-count=1 go test -C go ./...`'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.7:
+  ac: AC-582.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 17 of stacks/go.md with texts.l_lv_and"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:17: stacks: level integration: Harness command must be one simple command in backticks; got '`go vet -C go ./... && pytest tests/integration --stack go`'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.8:
+  ac: AC-582.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 16 of stacks/go.md with `| unit | go test -C go ./... |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a command with no backticks"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:16: stacks: level unit: Harness command must be one simple command in backticks; got 'go test -C go ./...'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.9:
+  ac: AC-582.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 14 of stacks/go.md with `| Level | Harness command | Timeout |`", "replace line 15 of stacks/go.md with `|---|---|---|`", "replace line 16 of stacks/go.md with texts.l_lv_t_ok", "replace line 17 of stacks/go.md with texts.l_lv_t_bad"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the Timeout cell of unit, `120`, gives no finding"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:17: stacks: level integration: Timeout '2m' is not a whole number of seconds of at least 1"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.10:
+  ac: AC-582.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 14 of stacks/go.md with `| Level | Harness command | Timeout |`", "replace line 15 of stacks/go.md with `|---|---|---|`", "replace line 16 of stacks/go.md with texts.l_lv_t_ok", "replace line 17 of stacks/go.md with texts.l_lv_t_empty"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the header with the Timeout column, one cell a whole number and one empty"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.11:
+  ac: AC-582.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 17 of stacks/go.md with texts.l_lv_same"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "line 8 of testing.md gives integration the command `pytest tests/integration`"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:17: stacks: level integration: Harness command is testing.md's own, so it would test the build of python"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-582.12:
+  ac: AC-582.8
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), and then the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
+    call: "with prd the model the lint command loads for the folder: stacks.load(prd)[0] for each of the two folders, and the `levels` of its stacks go and python"
+  expect:
+    output:
+      returns: "in the first folder go's levels are a mapping whose keys are `unit` and `integration`, in that order: unit has the command `go test -C go ./...`, no timeout (None) and the line 16, and integration has the command `pytest tests/integration --stack go`, no timeout and the line 17; python's levels are None. In the second folder the levels of go and of python are both None"
+    effects: []
+    errors: []
+    leaks: none
+T-583.1:
+  ac: AC-583.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 8 of stacks/go.md with texts.l_build_two"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:8: stacks: Profile: Build: must be one simple command in backticks; got '`go generate -C go ./...` and `go build -C go -o bin/orders ./cmd/orders`'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.2:
+  ac: AC-583.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 8 of stacks/go.md with `- Build: go build -C go ./cmd/orders`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:8: stacks: Profile: Build: must be one simple command in backticks; got 'go build -C go ./cmd/orders'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.3:
+  ac: AC-583.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 9 of stacks/go.md with `- Test roots: go`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the line is there, so AC-583.8 reports nothing"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:9: stacks: Profile: Test roots: must be one or more backticked directories, comma-separated; got 'go'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.4:
+  ac: AC-583.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 9 of stacks/go.md with texts.l_roots_out"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:9: stacks: Profile: Test roots: '.' is not a directory inside the repository", "docs/prd/orders/stacks/go.md:9: stacks: Profile: Test roots: '/opt/go' is not a directory inside the repository", "docs/prd/orders/stacks/go.md:9: stacks: Profile: Test roots: 'go/../lib' is not a directory inside the repository"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.5:
+  ac: AC-583.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 9 of stacks/go.md with texts.l_roots_overlap"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "testing.md names the one test root `tests/`; `gotests/` shares no part with it and is not reported"
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:9: stacks: Profile: Test roots: 'tests/' overlaps testing.md's test root 'tests/'", "docs/prd/orders/stacks/go.md:9: stacks: Profile: Test roots: './tests/unit/go/' overlaps testing.md's test root 'tests/'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.6:
+  ac: AC-583.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 10 of stacks/go.md with `- Runner setup: go version`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:10: stacks: Profile: Runner setup: must be one or more backticked commands, comma-separated; got 'go version'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.7:
+  ac: AC-583.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "delete line 7 of stacks/go.md (the Subject line)"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "go has the level integration; line 3 is its `## Profile` heading"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:3: stacks: Profile needs a '- Subject: <text>' line: shared tests run against this stack's build"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.8:
+  ac: AC-583.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, F3, MS, PY, GL]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "texts.python holds no Subject line, and go has the level integration"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/python.md:3: stacks: Profile needs a '- Subject: <text>' line: shared tests run against this stack's build"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.9:
+  ac: AC-583.8
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "delete line 9 of stacks/go.md (the Test roots line)"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:3: stacks: Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.10:
+  ac: AC-583.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the stacks folder of this file's SL: every Profile line a build reads, and a Levels table with unit and integration; T-001.4, at the deploy-gate level acceptance, is not reported by AC-586.1"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.11:
+  ac: AC-583.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with `- Tools: go 1.27 or later`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a Tools line with no code span names no program and is no finding"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.12:
+  ac: AC-583.9
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels)"
+    call: "with prd the model the lint command loads for the folder: stacks.load(prd)[0], and the `tools`, `subject`, `build`, `test_roots` and `runner_setup` of its stacks go and python"
+  expect:
+    output:
+      returns: "go: tools is the list `go`, `gofmt`; subject is ``the command `go/bin/orders` ``; build is `go build -C go -o bin/orders ./cmd/orders`; test_roots is the list of the one entry `go/`; runner_setup is the list of the one command `go version`. python: tools is an empty list; subject is ``the import job `import_orders`, and the API at the Base URL of the environment``; build is None; test_roots is None; runner_setup is an empty list"
+    effects: []
+    errors: []
+    leaks: none
+T-584.1:
+  ac: AC-584.1
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), and then fixture lint-cli/orders as it is"
+    call: "with prd the model the lint command loads for the folder: in the first folder stacks.builds(prd, stack, area) for the pairs (python, import), (go, import), (python, api), (go, api), (python, nfr), (go, nfr), (rust, import) and (go, billing); in the second folder for the pairs (python, import) and (go, import)"
+  expect:
+    output:
+      returns: "True, True, True, False, True, False, False and False, in that order; then False and False: a PRD with no stacks folder has no stack that builds an area. No call raises"
+    effects: []
+    errors: []
+    leaks: none
+T-584.2:
+  ac: AC-584.2
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), to which stacks/ada.md is written with texts.ada; and then fixture lint-cli/orders as it is"
+    call: "with prd the model the lint command loads for the folder: in the first folder stacks.builders(prd, area) for area each of import, api and nfr; in the second folder stacks.builders(prd, \"import\")"
+  expect:
+    output:
+      returns: "the lists `python`, `ada`, `go`; `python`, `ada`; and `python`, in that order: the main stack first and then the stacks that list the area, by name; then an empty list"
+    effects: []
+    errors: []
+    leaks: none
+T-584.3:
+  ac: AC-584.3
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels)"
+    call: "with prd the model the lint command loads for the folder: stacks.commands(prd, stack) for stack each of python, go and rust; then the same call for go after line 16 of stacks/go.md is replaced with texts.l_lv_env and the model is loaded again"
+  expect:
+    output:
+      returns: "for python a mapping whose keys are, in this order, unit, integration, component, system, e2e, acceptance and smoke, in which unit has `pytest tests/unit` and acceptance has `python3 tools/acceptance_report.py`; for go the mapping of unit to `go test -C go ./...` and integration to `pytest tests/integration --stack go`, in that order; for rust an empty mapping; then for go the mapping of integration to `pytest tests/integration --stack go` alone, since the unit row's command is None"
+    effects: []
+    errors: []
+    leaks: none
+T-584.4:
+  ac: AC-584.4
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), and then the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
+    call: "with prd the model the lint command loads for the folder: in the first folder stacks.roots(prd, stack) for stack each of python, go and rust; in the second folder for go"
+  expect:
+    output:
+      returns: "the list of the one entry `tests/`; the list of the one entry `go/`; an empty list; and then an empty list, since texts.go holds no Test roots line"
+    effects: []
+    errors: []
+    leaks: none
+T-585.1:
+  ac: AC-585.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, "insert the line `  stacks: [python]` after line 2 of test-cases/import.yaml (the `ac:` line of T-001.1), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a PRD with no format key and no stacks folder"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/test-cases/import.yaml:3: stacks: T-001.1: stacks: needs a stacks/ folder"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-585.2:
+  ac: AC-585.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "insert the line `  stacks: []` after line 2 of test-cases/import.yaml (the `ac:` line of T-001.1), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/test-cases/import.yaml:3: stacks: T-001.1: stacks: must be a list of one or more stack names"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-585.3:
+  ac: AC-585.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "insert the line `  stacks: go` after line 2 of test-cases/import.yaml (the `ac:` line of T-001.1), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a string is no list"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/test-cases/import.yaml:3: stacks: T-001.1: stacks: must be a list of one or more stack names"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-585.4:
+  ac: AC-585.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "insert the line `  stacks: [rust, go]` after line 2 of test-cases/import.yaml (the `ac:` line of T-001.1), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "go builds the area import, so it is not reported"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/test-cases/import.yaml:3: stacks: T-001.1: stacks: rust is not a stack of this PRD"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-585.5:
+  ac: AC-585.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "insert the line `  stacks: [go]` after line 2 of test-cases/api.yaml (the `ac:` line of T-002.1), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "texts.go lists the area import alone, and python is the main stack of api"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/test-cases/api.yaml:3: stacks: T-002.1: stacks: go does not build the area api"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-585.6:
+  ac: AC-585.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "insert the line `  stacks: [go, python]` after line 2 of test-cases/import.yaml (the `ac:` line of T-001.1), so it becomes line 3", "insert the line `  stacks: [python]` after line 20 of test-cases/import.yaml (the `ac:` line of T-001.2), so that after the step before it is line 22"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "each name builds the area import; go has no levels, so FR-586 reports nothing"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-585.7:
+  ac: AC-585.5
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), in which the line `  stacks: [python]` is put directly after line 2 of test-cases/import.yaml and the line `  stacks: go` directly after the `ac:` line of T-001.2"
+    call: "with prd the model the lint command loads for the folder: with one, two, three and api the test cases T-001.1, T-001.2, T-001.3 and T-002.1 of prd.test_cases: stacks.applies(prd, case, stack) for the pairs (one, python), (one, go), (two, python), (two, go), (three, python), (three, go), (api, python), (api, go) and (three, rust)"
+  expect:
+    output:
+      returns: "True, False, True, True, True, True, True, False and False, in that order: a value that is no list is read as no key, go does not build the area api, and rust is no stack of the PRD. No call raises"
+    effects: []
+    errors: []
+    leaks: none
+T-586.1:
+  ac: AC-586.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "delete line 17 of stacks/go.md (the integration row)"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "lines 3 and 21 of test-cases/import.yaml are the `level:` lines of T-001.1 and T-001.2; go keeps the level unit alone, so AC-583.6 asks for no Subject line; T-001.4, at the deploy-gate level acceptance, is not reported"
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/test-cases/import.yaml:3: stacks: T-001.1: level integration has no row in the Levels of stack go", "docs/prd/orders/test-cases/import.yaml:21: stacks: T-001.2: level integration has no row in the Levels of stack go"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-586.2:
+  ac: AC-586.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "delete line 17 of stacks/go.md (the integration row)", "insert the line `  stacks: [python]` after line 2 of test-cases/import.yaml (the `ac:` line of T-001.1), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "T-001.1 no longer applies to go; the inserted line makes the `level:` line of T-001.2 line 22; AC-001.1 is still named by T-001.4, which applies to go"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/test-cases/import.yaml:22: stacks: T-001.2: level integration has no row in the Levels of stack go"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-586.3:
+  ac: AC-586.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "insert the line `  stacks: [python]` after line 37 of test-cases/import.yaml (the `ac:` line of T-001.3), so it becomes line 38"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "T-001.3 is the one case of AC-001.3; line 12 of features/import.md is the first line of AC-001.3"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/features/import.md:12: stacks: AC-001.3: no test case applies to stack go"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-586.4:
+  ac: AC-586.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "insert the line `  stacks: [python]` after line 37 of test-cases/import.yaml (the `ac:` line of T-001.3), so it becomes line 38"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "texts.go holds no Levels section, so go has no levels and neither finding of FR-586 is reported"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
     effects: []
     errors: []
     leaks: none

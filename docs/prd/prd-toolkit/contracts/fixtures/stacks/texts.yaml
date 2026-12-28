@@ -7,6 +7,9 @@
 # l_built_built hold the digest (FR-575) of FR-001 as fixture lint-cli/orders writes it, and l_built_missing its digest once the
 # Tests: line of FR-001 also names T-001.9. An edit to FR-001 or its test cases in that fixture changes them:
 # the generator of test-cases/stacks.yaml works them out again.
+# python_subject: python with a Subject line. go_levels: a stack with a Levels table and every Profile line a build
+# reads (FR-582, FR-583), listing the area import and holding no Built table. The l_lv_, l_py_, l_build_ and l_roots_
+# keys are single lines a case puts into a stack file written with one of those two.
 l_bad_name: '| Binary Linux | none | `go/dist/orders` | Linux on Intel |'
 l_twice: '| binary-linux-amd64 | none | `go/dist/orders2` | Linux on Intel |'
 l_step_bare: '| binary-linux-amd64 | go build ./cmd/orders | `go/dist/orders` | Linux on Intel |'
@@ -88,3 +91,46 @@ ada: |
   |---|---|
   | import | `ada/import/**` |
   | api | `ada/api/**` |
+l_py_unit: '| unit | `pytest tests/unit` |'
+l_lv_perf: '| performance | `pytest tests/perf --stack go` |'
+l_lv_unit2: '| unit | `go test -C go ./internal/...` |'
+l_lv_env: '| unit | `GOFLAGS=-count=1 go test -C go ./...` |'
+l_lv_and: '| integration | `go vet -C go ./... && pytest tests/integration --stack go` |'
+l_lv_t_ok: '| unit | `go test -C go ./...` | 120 |'
+l_lv_t_bad: '| integration | `pytest tests/integration --stack go` | 2m |'
+l_lv_t_empty: '| integration | `pytest tests/integration --stack go` | |'
+l_lv_same: '| integration | `pytest tests/integration` |'
+l_build_two: '- Build: `go generate -C go ./...` and `go build -C go -o bin/orders ./cmd/orders`'
+l_roots_out: '- Test roots: `.`, `/opt/go`, `go/../lib`'
+l_roots_overlap: '- Test roots: `tests/`, `./tests/unit/go/`, `gotests/`'
+python_subject: |
+  # Stack: python
+
+  ## Profile
+
+  - Language: Python 3.12
+  - Subject: the import job `import_orders`, and the API at the Base URL of the environment
+go_levels: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Tools: `go` 1.27 or later, `gofmt`
+  - Subject: the command `go/bin/orders`
+  - Build: `go build -C go -o bin/orders ./cmd/orders`
+  - Test roots: `go/`
+  - Runner setup: `go version`
+
+  ## Levels
+
+  | Level | Harness command |
+  |---|---|
+  | unit | `go test -C go ./...` |
+  | integration | `pytest tests/integration --stack go` |
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | import | `go/cmd/orders/**`, `go/internal/**` |

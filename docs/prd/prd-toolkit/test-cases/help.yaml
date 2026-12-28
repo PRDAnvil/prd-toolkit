@@ -905,6 +905,27 @@ T-037.9:
     errors: []
     leaks: none
 
+T-037.10:
+  ac: AC-037.10
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `entries` list holds an entry with each of the keys table.stack_levels and case.stacks"
+        - "each of those two entries has a `checked_by` list that holds `stacks`"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

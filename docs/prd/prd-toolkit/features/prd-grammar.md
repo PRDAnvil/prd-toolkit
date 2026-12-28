@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @ef6ef52
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -256,7 +256,7 @@ Acceptance (EARS):
   `stacks/<stack>.md optional: one file per stack` (a line of the Folder list), `# Stack: <stack>`,
   `- Main stack: <stack>`, `## Profile`, `## Deliverables`, `## Areas`, `## Built`,
   `| Deliverable | Step | Output | Runs on |`, `| Area | Boundary |`, `| ID | Status | Digest | Commit |`,
-  `` `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries` ``, ``the rule `stacks` ``,
+  `` `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries` ``, ``the rule `stacks` ``,
   `` `stack <stack>` `` and the message of AC-065.3.
 - AC-305.13 The file prd-format.md shall hold, with white space normalized, these texts, which give the Variants
   table of `operations.md` (FR-578, FR-579) in the section `operations.md` and a requirement's digest and status
@@ -267,10 +267,16 @@ Acceptance (EARS):
 - AC-305.14 The file prd-format.md shall hold in the section `operations.md`, with white space normalized, the text
   `A PRD that has no stacks folder has no variant, and its Variants section is prose`, which says where the Variants
   table is read (AC-578.6, AC-578.7).
+- AC-305.15 The file prd-format.md shall hold, with white space normalized, these texts, which give a stack file's
+  Levels table (FR-582) and what builds an area (FR-584) in the section `Stacks`, and the `stacks:` key of a test
+  case (FR-585) in the section `Test cases`: `## Levels`, `| Level | Harness command |`,
+  `A stack builds an area when it is the area's main stack or its Areas table lists the area`,
+  ``The file of the project's main stack has no `## Levels` section: its levels are those of `testing.md` `` and
+  `` `stacks:` (optional) lists the stacks the case applies to ``.
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration], T-305.13 [integration], T-305.14 [integration]  (test-cases/prd-grammar.yaml)
-Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-575; FR-576; FR-578; FR-579; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration], T-305.13 [integration], T-305.14 [integration], T-305.15 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-575; FR-576; FR-578; FR-579; FR-582; FR-584; FR-585; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

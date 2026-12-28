@@ -12,7 +12,10 @@ PRD loader (`prdlint/model.py`, lint-cli), which reads section 1's `- Main stack
 The scripts know the name of no language: a stack is a name and a file. A requirement's digest, its status in a stack
 and the Stacks part of the status report are stated here too (FR-575 to FR-577), and so are the variants a PRD offers,
 what blocks one and the Variants part of the status report (FR-578 to FR-580); and so is the context pack for a
-stack (FR-581).
+stack (FR-581). What a build in a stack reads is stated here as well: the Levels table that names a stack's
+test commands (FR-582), the Profile lines a build reads (FR-583), which stacks build an area and with which
+commands and test roots (FR-584), the `stacks:` key that makes a test case one stack's (FR-585), and what the
+test cases must cover for a stack that has levels (FR-586).
 
 Words used below.
 
@@ -38,12 +41,23 @@ Words used below.
 - A **code span** is the text between two backticks on one line.
 - A **listed area** of a stack file is an area that a row of its Areas table names, when that row gives no finding
   of AC-573.2, AC-573.3 or AC-573.4.
+- A stack **builds** an area when it is the area's main stack or the area is a listed area of its file.
+- A cell, or the text of a Profile line, is **one simple command in backticks** by error-replay's definition for a
+  One test cell, read for that cell or that text; its **words** are the words that definition splits it into.
+- A stack **has levels** when the library gives it one or more levels (AC-582.8), and it **has a level** when
+  those levels hold it.
+- A Profile section's **`<Key>` line** is its first line of the form of AC-571.6 with that key, and the line's
+  **text** is its `<text>`. An **entry** of a `Test roots` line is the text of one of its code spans, and the
+  entry's **path** is that text with every leading `./` and every trailing `/` removed; a path's **parts** are its
+  texts between `/` characters. One path is **inside** another when it starts with the other followed by `/`.
+- A **test root of `testing.md`** is error-replay's test root, and its path is taken as an entry's is.
+- A test case **applies** to a stack when `stacks.applies` answers `True` for them (AC-585.5).
 
 A finding below names its file as every lint finding does (FR-002), and its line is a line of that file; line 0
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -64,17 +78,18 @@ Acceptance (EARS):
   command shall report `stacks` at each such line with
   `Main stack: repeated (first at line <n>); one Main stack: line per PRD`, `<n>` the line of the Main stack line,
   and shall read nothing else from it.
-- AC-569.7 The lint command shall report a `stacks` finding only where FR-569 to FR-574 and FR-578 state one: a PRD
-  that has no stacks folder, whose `format` is not `3`, that holds no Main stack line and whose `Target:` lines hold
-  no stack part gets none, whatever its `operations.md` holds (AC-578.7), and neither does a format-3 PRD
-  whose section 1, stack files and Variants table give none of those findings.
+- AC-569.7 The lint command shall report a `stacks` finding only where FR-569 to FR-574, FR-578, FR-582, FR-583,
+  FR-585 and FR-586 state one: a PRD that has no stacks folder, whose `format` is not `3`, that holds no Main stack
+  line, whose `Target:` lines hold no stack part and whose test cases hold no `stacks` key gets none, whatever its
+  `operations.md` holds (AC-578.7), and neither does a format-3 PRD whose section 1, stack files, Variants table
+  and test cases give none of those findings.
 Errors: -
 Edge cases: a `format` newer than this toolkit reads gives the one `frontmatter` finding and no other (FR-020), so no `stacks` finding → AC-569.1; a format-3 PRD with no stacks folder and no Main stack line gets the finding of AC-569.2 alone, and one that also holds a Main stack line gets that of AC-569.4 beside it → AC-569.2, AC-569.4; the Main stack line is read in section 1 only, so the same text in another section is prose → AC-569.3; a `stacks/` folder that holds only entries whose name starts with `.`, such as `.DS_Store`, is no stacks folder → AC-571.2; a Main stack line that names a stack with no stack file is AC-570.2's
 Tests: T-569.1 [integration], T-569.2 [integration], T-569.3 [integration], T-569.4 [integration], T-569.5 [integration], T-569.6 [integration], T-569.7 [integration], T-569.8 [integration], T-569.9 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-020; FR-568; `prdlint/model.py`
 
 ### FR-570 An area's main stack, and a stack that has no file
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:99 @1cda3a5f
 Acceptance (EARS):
 - AC-570.1 Where a features file's `Target:` line holds the part `stack <stack>`, `<stack>` a stack name, in the
@@ -91,7 +106,7 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:74 @1cda3a5f
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
@@ -103,9 +118,10 @@ Acceptance (EARS):
 - AC-571.3 If the first level-1 heading line of a stack file is not `# Stack: <stack>`, `<stack>` the file's stack
   name, the lint command shall report `stacks` at that heading line, or at line 1 of the file when it holds no
   level-1 heading line, with `heading must be '# Stack: <stack>'`, the file's stack name in place of `<stack>`.
-- AC-571.4 If a stack file holds a level-2 heading line other than `## Profile`, `## Deliverables`, `## Areas` and
-  `## Built`, or holds one of those four a second time, the lint command shall report `stacks` at that heading line
-  with `unexpected section '## <title>'`, and shall read the section under it as none of the four.
+- AC-571.4 If a stack file holds a level-2 heading line other than `## Profile`, `## Levels`, `## Deliverables`,
+  `## Areas` and `## Built`, or holds one of those five a second time, the lint command shall report `stacks` at
+  that heading line with `unexpected section '## <title>'`, and shall read the section under it as none of the
+  five.
 - AC-571.5 If a stack file holds no `## Profile` section, the lint command shall report `stacks` at line 1 of the
   file with `Profile needs a '- Language: <text>' line`; and if its Profile section holds no line that starts
   `- Language:`, the lint command shall report `stacks` at the `## Profile` heading line with the same message.
@@ -117,12 +133,12 @@ Acceptance (EARS):
   lint command shall report `stacks` at the later line with `Profile: <Key>: repeated (first at line <n>)`, `<n>`
   the line of the first one.
 Errors: -
-Edge cases: `stacks/README.md` and `stacks/Go.md` are entries that are not stack files, and so is a folder in `stacks/`, whose contents the rule does not read → AC-571.1; the rule takes an entry's name as the folder lists it, so on a file system that ignores case `Go.md` is still no stack file, and a stack `go` then has no file → AC-571.1; a stack file is a Markdown file of the PRD folder, so the loader reads it and the prose rules check it as they check any other (FR-026); the four sections may come in any order, and `## Deliverables`, `## Areas` and `## Built` may each be absent → AC-571.4; the Profile keys the format reference names are `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries`, and the rule checks the form of every key and the presence of `Language` only: any other key of that form is accepted, and what a key's text means is read by the commands that build in a stack → AC-571.6; a line of the Profile section that does not start with `- ` is prose and is not checked → AC-571.6; a line `- Language:` with no text gives the finding of AC-571.6 and not that of AC-571.5 → AC-571.5
+Edge cases: `stacks/README.md` and `stacks/Go.md` are entries that are not stack files, and so is a folder in `stacks/`, whose contents the rule does not read → AC-571.1; the rule takes an entry's name as the folder lists it, so on a file system that ignores case `Go.md` is still no stack file, and a stack `go` then has no file → AC-571.1; a stack file is a Markdown file of the PRD folder, so the loader reads it and the prose rules check it as they check any other (FR-026); the five sections may come in any order, and `## Levels`, `## Deliverables`, `## Areas` and `## Built` may each be absent → AC-571.4; the Profile keys the format reference names are `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`, and this requirement checks the form of every key and the presence of `Language` only, while FR-583 states what is checked in five of them: any other key of that form is accepted, and what a key's text means is read by the commands that build in a stack → AC-571.6; a line of the Profile section that does not start with `- ` is prose and is not checked → AC-571.6; a line `- Language:` with no text gives the finding of AC-571.6 and not that of AC-571.5 → AC-571.5
 Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-571.4 [integration], T-571.5 [integration], T-571.6 [integration], T-571.7 [integration], T-571.8 [integration], T-571.9 [integration], T-571.10 [integration], T-571.11 [integration], T-571.12 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:283 @1cda3a5f
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
@@ -152,7 +168,7 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:303 @1cda3a5f
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
@@ -181,7 +197,7 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024
 
 ### FR-574 A stack file's Built table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:330 @1cda3a5f
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
@@ -285,7 +301,7 @@ Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-57
 Traces: cli:prd_status; FR-223; FR-041; FR-576
 
 ### FR-578 The Variants table of operations.md
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:516 @98ac373b
 Acceptance (EARS):
 - AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
@@ -414,3 +430,144 @@ Errors: -
 Edge cases: a block of `features/<area>.md` has that area, and a block of `nfr.md` the area `nfr` → AC-581.3; a stack file that lists an area whose main stack it is gets a lint finding (AC-573.3), and the context command, which does not lint, takes the stack as that area's main stack → AC-581.1; an area whose `Target:` line names `stack go` has the line `Stack: go (main)` → AC-581.1; a stack file with no Profile section gets a lint finding (AC-571.5) and no item here, and a Profile line that AC-571.6 reports is printed as written → AC-581.2; a block that is behind reads `Status: approved (behind)`, and a block with no Built row `Status: approved` → AC-581.3; a block that `--req` or a `Traces:` line pulls in from an area the stack does not list keeps its `Status:` line, which states its status in its own area's main stack (FR-570), and still loses its `Source:` lines, since they cite another stack's code → AC-581.3, AC-581.4; the Practices, Levels, Harness defaults and Rubric conventions parts of the implement pack are printed as without `--stack` → AC-581.4; `--for implement` needs a git work tree with `--stack` too (AC-201.5) → AC-581.4; a pack with no Code part holds no stale item (FR-217) → AC-581.4; a PRD with no stacks folder configures no stack, so every `--stack` value is refused there → AC-581.8; the checks run in the order AC-201.7, AC-201.3, AC-201.1, AC-201.2, AC-581.7, AC-201.4, AC-581.8, AC-581.9, AC-201.5, AC-201.6 → AC-581.7; with `--json` each of the three refusals prints the error document of AC-202.1 → AC-581.8; `--interface` prints `1` whatever `--stack` holds (AC-200.1); `interface` stays 1, since a key and an item are added and none is removed or renamed → AC-581.6
 Tests: T-581.1 [integration], T-581.2 [integration], T-581.3 [integration], T-581.4 [integration], T-581.5 [integration], T-581.6 [integration], T-581.7 [integration], T-581.8 [integration], T-581.9 [integration], T-581.10 [integration], T-581.11 [integration], T-581.12 [integration], T-581.13 [integration], T-581.14 [integration], T-581.15 [integration], T-581.16 [integration], T-581.17 [integration], T-581.18 [integration], T-581.19 [integration], T-581.20 [integration], T-581.21 [integration], T-581.22 [integration], T-581.23 [integration], T-581.24 [integration], T-581.25 [integration], T-581.26 [integration], T-581.27 [unit]  (test-cases/stacks.yaml)
 Traces: cli:prd_context; FR-204; FR-205; FR-208; FR-215; FR-221; FR-570; FR-573; FR-576
+
+### FR-582 A stack file's Levels table
+Status: approved
+Acceptance (EARS):
+- AC-582.1 If the stack file of the project's main stack holds a `## Levels` section, the lint command shall report
+  `stacks` at that heading line with `Levels: <stack> is the project's main stack; its levels are testing.md's`,
+  the stack's name in place of `<stack>`, and shall read no row of that section.
+- AC-582.2 If the `## Levels` section of any other stack file holds a table whose header is neither
+  `| Level | Harness command |` nor `| Level | Harness command | Timeout |`, or holds no table, the lint command
+  shall report `stacks` at the header line, or at the section's heading line when it holds no table, with
+  `Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |'`, and shall
+  read no row of that section.
+- AC-582.3 If the Level cell of a row is not the name of a level of the Levels table of `testing.md`, the lint
+  command shall report `stacks` at that row with `level '<cell>' is not a level of testing.md`, and shall give the
+  row no other finding.
+- AC-582.4 If the Level cell of a row equals that of an earlier row of the table, the lint command shall report
+  `stacks` at the later row with `level '<level>' appears twice`, and shall give the row no other finding.
+- AC-582.5 If the Harness command cell of a row is not one simple command in backticks, the lint command shall
+  report `stacks` at that row with
+  `level <level>: Harness command must be one simple command in backticks; got '<cell>'`.
+- AC-582.6 Where the header holds the Timeout column, if the Timeout cell of a row, with its white space removed,
+  is not empty and is not a whole number of at least 1 written in digits alone, the lint command shall report
+  `stacks` at that row with `level <level>: Timeout '<cell>' is not a whole number of seconds of at least 1`.
+- AC-582.7 If the level of a row is not `unit`, its Harness command cell is one simple command in backticks, and
+  that command's words equal, in number and in order, the words of the Harness command that `testing.md` gives
+  the same level, the lint command shall report `stacks` at that row with
+  `level <level>: Harness command is testing.md's own, so it would test the build of <main>`, the project's main
+  stack in place of `<main>`.
+- AC-582.8 The library shall give each stack its levels: `None` when its file holds no `## Levels` section, an
+  empty mapping when the section gives the finding of AC-582.1 or AC-582.2, and else a mapping, in the table's
+  order, from the level of each row that gives no finding of AC-582.3 or AC-582.4 to that row's command (the text
+  between the backticks, or `None` when the row gives the finding of AC-582.5), its timeout (the whole number of
+  its Timeout cell, or `None` when the table has no such column, the cell is empty or the row gives the finding of
+  AC-582.6) and its line.
+Errors: -
+Edge cases: the Levels table has no Environment and no Gate column: a level's Environment and Gate are those of its `testing.md` row, so neither is written twice → AC-582.3; it has no One test column, since error replay reads `testing.md` alone; the checks of a row run in the order AC-582.3, AC-582.4, AC-582.5, AC-582.6, AC-582.7, and either of the first two that reports ends the row → AC-582.3; a row whose command gives the finding of AC-582.5 is still a level of the stack, so no test case is reported for a missing row because of it (AC-586.1) → AC-582.8; a `unit` row may hold the command `testing.md` holds, since a stack's unit tests are its own → AC-582.7; a command that holds a `|` is no simple command, whatever its cell escapes → AC-582.5; a level `testing.md` gives no Harness command is compared with nothing → AC-582.7; a stack other than the project's main stack whose file holds no `## Levels` section gets no finding for that: it cannot be built until it has one, which the build command says, so a PRD written before this section existed lints as it did → AC-582.8; a section whose table has a header and no row gives the stack no level, which is no finding → AC-582.8
+Tests: T-582.1 [integration], T-582.2 [integration], T-582.3 [integration], T-582.4 [integration], T-582.5 [integration], T-582.6 [integration], T-582.7 [integration], T-582.8 [integration], T-582.9 [integration], T-582.10 [integration], T-582.11 [integration], T-582.12 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_lint; FR-571; FR-075; FR-016; FR-570
+
+### FR-583 The Profile lines a build in a stack reads
+Status: approved
+Acceptance (EARS):
+- AC-583.1 If the text of a stack file's `Build` line is not one simple command in backticks, the lint command
+  shall report `stacks` at that line with `Profile: Build: must be one simple command in backticks; got '<text>'`.
+- AC-583.2 If the text of a stack file's `Test roots` line is not one or more code spans, separated by a comma and
+  any white space, with nothing else in it, the lint command shall report `stacks` at that line with
+  `Profile: Test roots: must be one or more backticked directories, comma-separated; got '<text>'`, and shall
+  read no entry of that line.
+- AC-583.3 If the path of an entry of a `Test roots` line is empty or `.`, starts with `/`, or holds the part
+  `..`, the lint command shall report `stacks` at that line with
+  `Profile: Test roots: '<entry>' is not a directory inside the repository`, and shall give the entry no other
+  finding.
+- AC-583.4 If the path of an entry of a `Test roots` line equals the path of a test root of `testing.md`, is
+  inside it or holds it, the lint command shall report `stacks` at that line with
+  `Profile: Test roots: '<entry>' overlaps testing.md's test root '<root>'`, `<root>` the first test root of
+  `testing.md`, in its order and as it is written there, that the entry overlaps.
+- AC-583.5 If the text of a stack file's `Runner setup` line is not one or more code spans, separated by a comma
+  and any white space, with nothing else in it, the lint command shall report `stacks` at that line with
+  `Profile: Runner setup: must be one or more backticked commands, comma-separated; got '<text>'`.
+- AC-583.6 If a stack has a level other than `unit` and the Profile section of its file holds no `Subject` line,
+  the lint command shall report `stacks` at that file's `## Profile` heading line with
+  `Profile needs a '- Subject: <text>' line: shared tests run against this stack's build`.
+- AC-583.7 If any stack has a level other than `unit` and the Profile section of the file of the project's main
+  stack holds no `Subject` line, the lint command shall report `stacks` once at that file's `## Profile` heading
+  line with the message of AC-583.6.
+- AC-583.8 If a stack has the level `unit` and the Profile section of its file holds no `Test roots` line, the
+  lint command shall report `stacks` at that file's `## Profile` heading line with
+  `Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place`.
+- AC-583.9 The library shall give each stack its tools (the first word of each code span of its `Tools` line's
+  text, in the line's order, words being split at white space; an empty list with no such line or no code span),
+  its subject (the text of its `Subject` line, or `None`), its build command (the text between the backticks of a
+  `Build` line that gives no finding, or `None`), its test roots (`None` with no `Test roots` line or one that
+  gives the finding of AC-583.2, and else its entries that give no finding of AC-583.3, as they are written and
+  in the line's order) and its runner setup (the texts of the code spans of a `Runner setup` line that gives no
+  finding, in order; an empty list otherwise); and the lint command shall report no `stacks` finding for a
+  `Tools` line, whatever its text holds.
+Errors: -
+Edge cases: a `Build` line may be in any stack file, the project's main stack's included: it makes that stack's local build, such as a compile, and a stack with nothing to build has none → AC-583.1; `- Build: go build ./cmd/orders`, with no backticks, and a line with two code spans are both reported → AC-583.1; an entry's path keeps its case and is compared part by part, so `go` and `gopher` do not overlap, and `tests/go` is inside `tests/` → AC-583.4; a PRD whose `testing.md` names no test root has none to overlap → AC-583.4; an entry reported by AC-583.3 is not compared → AC-583.3; `- Tools: go 1.27 or later`, with no code span, names no program and is no finding, so a stack file written before these lines had a meaning lints as it did → AC-583.9; a `- Subject:` line with no text is no line of the Profile (AC-571.6), so it is reported there and, when the stack has such a level, here too → AC-583.6; a file with no `## Profile` section gets the finding of AC-571.5 and none of AC-583.6 to AC-583.8; the project's main stack has no levels of its own (AC-582.1), so AC-583.6 and AC-583.8 never name its file, and AC-583.7 is what asks it for a `Subject` line → AC-583.7; a stack whose only level is `unit` runs no shared test, so neither file needs a `Subject` line for it → AC-583.6; what a `Subject` line says is prose for the tester and the builder, and no script reads its meaning; the Profile keys the format reference names are `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`, and a standard for a stack's code is a row of section 5 whose glob matches that code
+Tests: T-583.1 [integration], T-583.2 [integration], T-583.3 [integration], T-583.4 [integration], T-583.5 [integration], T-583.6 [integration], T-583.7 [integration], T-583.8 [integration], T-583.9 [integration], T-583.10 [integration], T-583.11 [integration], T-583.12 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_lint; FR-571; FR-582; FR-075
+
+### FR-584 The stacks that build an area, and a stack's commands and test roots
+Status: approved
+Acceptance (EARS):
+- AC-584.1 The library shall answer `stacks.builds(prd, stack, area)` with `True` when the stack is the area's main
+  stack or the stack's file lists the area, and with `False` otherwise, a stack the PRD does not configure and a
+  PRD with no stacks folder included.
+- AC-584.2 The library shall answer `stacks.builders(prd, area)` with the list of the stacks that build the area:
+  the area's main stack first, when it has one, and then the stacks whose file lists the area, in the order of
+  their names; an empty list for a PRD with no stacks folder.
+- AC-584.3 The library shall answer `stacks.commands(prd, stack)` with a mapping from level to Harness command, in
+  table order: for the project's main stack, each level of the Levels table of `testing.md` that has a Harness
+  command, with the text of the first code span of its Harness command cell; for any other stack the PRD
+  configures, each of its levels (AC-582.8) whose command is not `None`, with that command; and an empty mapping
+  for a stack with no levels and for a stack the PRD does not configure.
+- AC-584.4 The library shall answer `stacks.roots(prd, stack)` with a list of directories: for the project's main
+  stack, the test roots of `testing.md`, as written and in its order; for any other stack the PRD configures, its
+  test roots (AC-583.9), an empty list when it has `None`; and an empty list for a stack the PRD does not
+  configure.
+Errors: -
+Edge cases: an area whose main stack is not the project's main stack, such as one born in a second stack, is tested with that stack's own levels and not with `testing.md`'s → AC-584.3; the area `nfr` stands for the blocks of `nfr.md`, as everywhere in this area → AC-584.1; a main stack the PRD names and does not configure is still first in the list, and lint reports it (AC-570.2) → AC-584.2; none of the four raises for a name that is no stack name or no area
+Tests: T-584.1 [unit], T-584.2 [unit], T-584.3 [unit], T-584.4 [unit]  (test-cases/stacks.yaml)
+Traces: FR-570; FR-573; FR-582; FR-583; `prdlint/stacks.py`
+
+### FR-585 The stacks key of a test case
+Status: approved
+Acceptance (EARS):
+- AC-585.1 If a test case holds the key `stacks` and the PRD has no stacks folder, the lint command shall report
+  `stacks` at the key's line in the test-cases file with `<T-id>: stacks: needs a stacks/ folder`, and shall give
+  the key no other finding.
+- AC-585.2 If the value of a test case's `stacks` key is not a list of one or more strings, each a stack name in
+  form, the lint command shall report `stacks` at the key's line with
+  `<T-id>: stacks: must be a list of one or more stack names`, and shall give the key no other finding.
+- AC-585.3 If a name in a test case's `stacks` list is not a stack the PRD configures, the lint command shall
+  report `stacks` at the key's line with `<T-id>: stacks: <name> is not a stack of this PRD`.
+- AC-585.4 If a name in a test case's `stacks` list is a stack the PRD configures that does not build the case's
+  area, the lint command shall report `stacks` at the key's line with
+  `<T-id>: stacks: <name> does not build the area <area>`.
+- AC-585.5 The library shall answer `stacks.applies(prd, case, stack)` with `True` when the stack builds the case's
+  area and either the case holds no `stacks` key or its value is a list that holds the stack's name, and with
+  `False` otherwise; a `stacks` value that is no list is read as if the case held no such key.
+Errors: -
+Edge cases: a case's area is the name of its test-cases file without `.yaml`, so the cases of `test-cases/nfr.yaml` have the area `nfr` → AC-585.4; a case with no `stacks` key applies to every stack that builds its area, unit cases included, which is every case of a PRD written before the key existed → AC-585.5; a name written twice in the list counts once and is no finding → AC-585.3; AC-585.3 and AC-585.4 report each faulty name of a list, in the list's order → AC-585.3; a case whose value is not a mapping is the loader's to report (FR-011), and this rule checks nothing in it; in a PRD with no stacks folder no stack builds an area, so every call returns `False` there, and no command asks → AC-585.5; a case that names only stacks other than its area's main stack is how a difference between two builds is written: a case without the key states what matters to both, and one case per stack pins that stack's wording
+Tests: T-585.1 [integration], T-585.2 [integration], T-585.3 [integration], T-585.4 [integration], T-585.5 [integration], T-585.6 [integration], T-585.7 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_lint; FR-584; FR-569; FR-011
+
+### FR-586 A stack's levels and the test cases that apply to it
+Status: approved
+Acceptance (EARS):
+- AC-586.1 If a test case applies to a stack that has levels, its `level` is `unit` or a level whose Gate in
+  `testing.md` is `build`, and the stack's levels do not hold that level, the lint command shall report `stacks`
+  at the case's `level:` line in the test-cases file with
+  `<T-id>: level <level> has no row in the Levels of stack <stack>`.
+- AC-586.2 If an acceptance criterion that AC-149.1 requires a test case for, in an area that a stack with levels
+  builds, is named by the `ac:` of one or more test cases and none of them applies to that stack, the lint command
+  shall report `stacks` at the criterion's line in the block's file with
+  `<AC-id>: no test case applies to stack <stack>`.
+Errors: -
+Edge cases: a case at a deploy-gate level is not reported: release and deploy of a second stack are not built yet → AC-586.1; a case whose `level` is no level of `testing.md` is `test-level`'s to report, and gets no finding here → AC-586.1; the way out of AC-586.1 is a row for that level in the stack's Levels table, or a `stacks:` key that leaves the stack out of the case → AC-586.1; a criterion that no case names at all is `ac-has-test`'s alone (AC-149.1) → AC-586.2; a stack with no levels gets neither finding, so a PRD whose second stack has no Levels section lints as it did → AC-586.2; each stack with levels is checked on its own, in the order of the stacks' names, so one case or one criterion may be reported once for each → AC-586.1; the project's main stack has no levels of its own (AC-582.1): a case that applies to it at a level `testing.md` lacks is `test-level`'s
+Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-586.4 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
