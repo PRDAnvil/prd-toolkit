@@ -186,7 +186,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -206,7 +206,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
 | FR-054 | The next source and practice ID | approved | features/practices.md |  |
-| FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
+| FR-055 | The Practices part of the implement context pack | approved | features/practices.md |  |
 | FR-056 | A pack's sources | approved | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
@@ -225,7 +225,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
-| FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
+| FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
@@ -353,29 +353,29 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
 | FR-197 | Stop a command that runs past 120 seconds | verified | features/build-check.md |  |
 | FR-198 | Stop when the report or SOURCES file cannot be read | live | features/build-check.md | 9.7.0 |
-| FR-199 | The context command refuses a bad command line | live | features/context.md | 9.8.0 |
-| FR-200 | The context command's interface number | live | features/context.md | 9.8.0 |
-| FR-201 | Requests the context command refuses | live | features/context.md | 9.8.0 |
-| FR-202 | The JSON error document of the context command | live | features/context.md | 9.8.0 |
-| FR-203 | The repository pack | live | features/context.md | 9.8.0 |
-| FR-204 | The Header part of an area pack | live | features/context.md | 9.8.0 |
-| FR-205 | The Stack part | live | features/context.md | 9.8.0 |
-| FR-206 | Which blocks an area pack selects | live | features/context.md | 9.8.0 |
-| FR-207 | An errors.md entry in --req | live | features/context.md | 9.8.0 |
-| FR-208 | The Requirements part | verified | features/context.md |  |
+| FR-199 | The context command refuses a bad command line | approved | features/context.md |  |
+| FR-200 | The context command's interface number | approved | features/context.md |  |
+| FR-201 | Requests the context command refuses | approved | features/context.md |  |
+| FR-202 | The JSON error document of the context command | approved | features/context.md |  |
+| FR-203 | The repository pack | approved | features/context.md |  |
+| FR-204 | The Header part of an area pack | approved | features/context.md |  |
+| FR-205 | The Stack part | approved | features/context.md |  |
+| FR-206 | Which blocks an area pack selects | approved | features/context.md |  |
+| FR-207 | An errors.md entry in --req | approved | features/context.md |  |
+| FR-208 | The Requirements part | approved | features/context.md |  |
 | FR-209 | The Glossary part | verified | features/context.md |  |
-| FR-210 | The Cited part | live | features/context.md | 9.8.0 |
-| FR-211 | The Upstream contracts part | live | features/context.md | 9.8.0 |
-| FR-212 | The Known defects part | live | features/context.md | 9.8.0 |
-| FR-213 | The Open questions part | live | features/context.md | 9.8.0 |
+| FR-210 | The Cited part | approved | features/context.md |  |
+| FR-211 | The Upstream contracts part | approved | features/context.md |  |
+| FR-212 | The Known defects part | approved | features/context.md |  |
+| FR-213 | The Open questions part | approved | features/context.md |  |
 | FR-214 | The History part | live | features/context.md | 9.8.0 |
-| FR-215 | The Code part of the implement pack | live | features/context.md | 9.8.0 |
-| FR-216 | How a cited source line stands | live | features/context.md | 9.8.0 |
-| FR-217 | The exit code counts the blocks asked for | live | features/context.md | 9.8.0 |
+| FR-215 | The Code part of the implement pack | approved | features/context.md |  |
+| FR-216 | How a cited source line stands | approved | features/context.md |  |
+| FR-217 | The exit code counts the blocks asked for | approved | features/context.md |  |
 | FR-218 | The Levels part of the implement pack | live | features/context.md | 9.8.0 |
-| FR-219 | The Harness defaults and Rubric conventions parts | live | features/context.md | 9.8.0 |
-| FR-220 | The parts' order and the text pack | live | features/context.md | 9.8.0 |
-| FR-221 | The JSON context document | live | features/context.md | 9.8.0 |
+| FR-219 | The Harness defaults and Rubric conventions parts | approved | features/context.md |  |
+| FR-220 | The parts' order and the text pack | approved | features/context.md |  |
+| FR-221 | The JSON context document | approved | features/context.md |  |
 | FR-222 | The status command's arguments and refusals | approved | features/status.md |  |
 | FR-223 | The thirteen parts and their layout | approved | features/status.md |  |
 | FR-224 | The Header part | approved | features/status.md |  |
@@ -713,6 +713,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-578 | The Variants table of operations.md | verified | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
+| FR-581 | The context pack for a stack | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -875,3 +876,4 @@ None.
 | (patch) | CH-029 | 2026-12-27 | the contract states the stacks messages so that they read as their acceptance criteria give them (issue #219, found by the build of CH-028): in the stacks entry of prd_lint, the first location no longer holds a colon, and the Main stack line message takes its own location; no dry run (wording only) | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574 |
 | (major) | CH-030 | 2026-12-27 | a stack has a status (issue #219, task 3 of the stacks model): a requirement gets a digest of its block and its test cases (FR-575); a requirement of an area a stack lists has a status in that stack, approved when the stack never built it or built an older text, which is behind (FR-576); prd status prints a Stacks part with the counts per stack and area, puts the same in its JSON document under the key stacks, and takes --stack to print one stack alone (FR-577); the usage line of the status command names --stack, which is the major part (AC-222.2); the shipped help catalogue describes the new argument and outputs (AC-037.7); dry run T-576.1 to T-576.9, T-577.1 to T-577.11, T-037.7, T-222.2, 0 open questions, 0 dismissed by quote | FR-037, FR-040, FR-041, FR-042, FR-043, FR-045, FR-047, FR-068, FR-111, FR-222, FR-223, FR-224, FR-225, FR-226, FR-227, FR-228, FR-229, FR-230, FR-231, FR-232, FR-233, FR-234, FR-575, FR-576, FR-577, AC-037.7, AC-222.2, AC-575.1, AC-575.2, AC-575.3, AC-576.1, AC-576.2, AC-577.1, AC-577.2, AC-577.3, AC-577.4, AC-577.5, AC-577.6, T-037.7, T-222.2, T-575.1, T-575.2, T-575.3, T-576.1, T-576.2, T-576.3, T-576.4, T-576.5, T-576.6, T-576.7, T-576.8, T-576.9, T-577.1, T-577.2, T-577.3, T-577.4, T-577.5, T-577.6, T-577.7, T-577.8, T-577.9, T-577.10, T-577.11 |
 | (minor) | CH-031 | 2026-12-27 | operations.md may hold a Variants table; a variant is releasable when no requirement blocks it, and prd status prints a Variants part (#219); dry run T-578.1 to T-578.9, T-579.1 to T-579.8, T-580.1 to T-580.7, T-305.13, T-037.8, T-569.8, T-569.9, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-037, FR-040, FR-041, FR-042, FR-043, FR-045, FR-047, FR-056, FR-065, FR-068, FR-111, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-222, FR-223, FR-224, FR-225, FR-226, FR-227, FR-228, FR-229, FR-230, FR-231, FR-232, FR-233, FR-234, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-576, FR-577, FR-578, FR-579, FR-580, AC-037.8, AC-305.13, AC-569.7, AC-577.1, AC-578.1, AC-578.2, AC-578.3, AC-578.4, AC-578.5, AC-578.6, AC-579.1, AC-579.2, AC-579.3, AC-579.4, AC-580.1, AC-580.2, AC-580.3, AC-580.4, AC-580.5, T-037.8, T-305.13, T-578.1, T-578.2, T-578.3, T-578.4, T-578.5, T-578.6, T-578.7, T-578.8, T-578.9, T-578.10, T-579.1, T-579.2, T-579.3, T-579.4, T-579.5, T-579.6, T-579.7, T-579.8, T-580.1, T-580.2, T-580.3, T-580.4, T-580.5, T-580.6, T-580.7 |
+| (minor) | CH-032 | 2026-12-27 | prd context takes --stack and prints the pack for that stack: a Stack line in the Header, the Profile of the stack file in the Stack part, each requirement with its status in that stack, and no Source lines and no Code part unless the stack is the main stack of the area (FR-581); three refusals; the JSON document gains the key stack; dry run T-581.1 to T-581.26, T-037.9, 0 open questions, 0 dismissed by quote | FR-037, FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-207, FR-208, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-581, AC-037.9, AC-204.1, AC-205.1, AC-208.1, AC-220.1, AC-221.1, AC-221.2, AC-581.1, AC-581.2, AC-581.3, AC-581.4, AC-581.5, AC-581.6, AC-581.7, AC-581.8, AC-581.9, AC-581.10, T-037.9, T-581.1, T-581.2, T-581.3, T-581.4, T-581.5, T-581.6, T-581.7, T-581.8, T-581.9, T-581.10, T-581.11, T-581.12, T-581.13, T-581.14, T-581.15, T-581.16, T-581.17, T-581.18, T-581.19, T-581.20, T-581.21, T-581.22, T-581.23, T-581.24, T-581.25, T-581.26, T-581.27 |

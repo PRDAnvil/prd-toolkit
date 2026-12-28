@@ -11,8 +11,8 @@ PRD loader (`prdlint/model.py`, lint-cli), which reads section 1's `- Main stack
 `Target:` line; what that edit does is stated here and in FR-065. A PRD that has stacks is a format-3 PRD (FR-568).
 The scripts know the name of no language: a stack is a name and a file. A requirement's digest, its status in a stack
 and the Stacks part of the status report are stated here too (FR-575 to FR-577), and so are the variants a PRD offers,
-what blocks one and the Variants part of the status report (FR-578 to FR-580); what the context command shows of a
-stack is stated with that command.
+what blocks one and the Variants part of the status report (FR-578 to FR-580); and so is the context pack for a
+stack (FR-581).
 
 Words used below.
 
@@ -360,3 +360,50 @@ Errors: -
 Edge cases: on a PRD with a stacks folder the part follows the Stacks part, and on one with none it follows the Matrix part → AC-580.1; a row of the table that lint reports is no variant, so a table whose every row is reported gives `None.` → AC-580.2; the `variants` key follows `stacks` when the document has that key, and `items` when it has not → AC-580.4; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-580.4; the Next part names no variant: what a blocked variant needs next is a build, which the Next part already lists for its main stack
 Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-580.4 [integration], T-580.5 [integration], T-580.6 [integration], T-580.7 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
+
+### FR-581 The context pack for a stack
+Status: approved
+Acceptance (EARS):
+- AC-581.1 When run with `--area <area>` and `--stack <stack>`, `<stack>` the area's main stack (FR-570) or a stack
+  whose file lists the area (FR-573), the context command shall print in the Header part, between the profile line
+  and the size line (AC-204.1), the line `Stack: <stack> (main)` when `<stack>` is the area's main stack, and the
+  line `Stack: <stack>` when it is not.
+- AC-581.2 When run as AC-581.1 says, the context command shall print as the last item of the Stack part, after the
+  items of AC-205.1, the line `### Profile (stacks/<stack>.md)` and then the lines of the stack file's first
+  `## Profile` section as written, from the line after its heading line up to the line before the next level-2
+  heading line, or to the file's end, trailing empty lines removed. It shall print no such item when the file holds
+  no `## Profile` section, and the item `None.` only when the part holds no other item.
+- AC-581.3 When run as AC-581.1 says with a `<stack>` that is not the area's main stack, the context command shall print, in
+  place of the `Status:` line of each selected block whose area the stack's file lists, the line `Status: <status>`,
+  `<status>` the block's status in that stack (FR-576), followed by ` (behind)` when the block is behind there
+  (AC-576.2). A block whose status there is `removed`, a block whose area the file does not list and a block with no
+  `Status:` line shall keep their lines as written.
+- AC-581.4 When run as AC-581.1 says with a `<stack>` that is not the area's main stack, the context command shall leave out
+  of every selected block's item its `Source:` line and that line's continuation lines, shall print no Code part,
+  with `--for implement` too, and shall exit 0.
+- AC-581.5 When run as AC-581.1 says with a `<stack>` that is the area's main stack, the context command shall print every
+  selected block as written and the Code part as without `--stack`, and shall exit as without `--stack`: but for the
+  line of AC-581.1, the item of AC-581.2 and the numbers of the size line, its stdout is that of the same command
+  without `--stack`.
+- AC-581.6 When run with `--stack` and `--json`, the context command shall give the document the key `stack`, its
+  value `<stack>`, directly after `area`. The entry of the item of AC-581.2 shall hold the title `Stack`, the id
+  null, the file `stacks/<stack>.md`, the line of the `## Profile` heading line, `stale` false, `counted` true and
+  `moved` null. The entries shall hold the text pack's items as AC-581.3 and AC-581.4 give them, so no entry has the
+  title `Code` when `<stack>` is not the area's main stack.
+- AC-581.7 If `--stack` is given without `--area`, the context command shall print the one stderr line
+  `prd_context: --stack needs --area`, print nothing on stdout and exit 2. It shall make this check directly after
+  the check of AC-201.2.
+- AC-581.8 If `--stack` names a value that is not a stack the PRD configures, the context command shall print the
+  one stderr line `prd_context: stack '<value>' is not a stack of this PRD`, print nothing on stdout and exit 2. It
+  shall make this check directly after the check of AC-201.4.
+- AC-581.9 If `--stack` names a stack the PRD configures that is not the main stack of the area `--area` names and
+  whose file does not list that area, the context command shall print the one stderr line
+  `prd_context: stack '<stack>' neither is the main stack of area '<area>' nor lists it`, print nothing on stdout
+  and exit 2. It shall make this check directly after the check of AC-581.8.
+- AC-581.10 When `--stack` is not given, the context command shall print the pack of a PRD that has a stacks folder
+  as it prints any other: no `Stack:` line in the Header part, no Profile item, every selected block's lines as
+  written and, with `--json`, no `stack` key.
+Errors: -
+Edge cases: a block of `features/<area>.md` has that area, and a block of `nfr.md` the area `nfr` → AC-581.3; a stack file that lists an area whose main stack it is gets a lint finding (AC-573.3), and the context command, which does not lint, takes the stack as that area's main stack → AC-581.1; an area whose `Target:` line names `stack go` has the line `Stack: go (main)` → AC-581.1; a stack file with no Profile section gets a lint finding (AC-571.5) and no item here, and a Profile line that AC-571.6 reports is printed as written → AC-581.2; a block that is behind reads `Status: approved (behind)`, and a block with no Built row `Status: approved` → AC-581.3; a block that `--req` or a `Traces:` line pulls in from an area the stack does not list keeps its `Status:` line, which states its status in its own area's main stack (FR-570), and still loses its `Source:` lines, since they cite another stack's code → AC-581.3, AC-581.4; the Practices, Levels, Harness defaults and Rubric conventions parts of the implement pack are printed as without `--stack` → AC-581.4; `--for implement` needs a git work tree with `--stack` too (AC-201.5) → AC-581.4; a pack with no Code part holds no stale item (FR-217) → AC-581.4; a PRD with no stacks folder configures no stack, so every `--stack` value is refused there → AC-581.8; the checks run in the order AC-201.7, AC-201.3, AC-201.1, AC-201.2, AC-581.7, AC-201.4, AC-581.8, AC-581.9, AC-201.5, AC-201.6 → AC-581.7; with `--json` each of the three refusals prints the error document of AC-202.1 → AC-581.8; `--interface` prints `1` whatever `--stack` holds (AC-200.1); `interface` stays 1, since a key and an item are added and none is removed or renamed → AC-581.6
+Tests: T-581.1 [integration], T-581.2 [integration], T-581.3 [integration], T-581.4 [integration], T-581.5 [integration], T-581.6 [integration], T-581.7 [integration], T-581.8 [integration], T-581.9 [integration], T-581.10 [integration], T-581.11 [integration], T-581.12 [integration], T-581.13 [integration], T-581.14 [integration], T-581.15 [integration], T-581.16 [integration], T-581.17 [integration], T-581.18 [integration], T-581.19 [integration], T-581.20 [integration], T-581.21 [integration], T-581.22 [integration], T-581.23 [integration], T-581.24 [integration], T-581.25 [integration], T-581.26 [integration], T-581.27 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_context; FR-204; FR-205; FR-208; FR-215; FR-221; FR-570; FR-573; FR-576

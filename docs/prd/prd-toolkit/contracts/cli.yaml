@@ -1018,15 +1018,16 @@ prd_launcher:
     2: "uv is not on PATH"
     other: "the exit code of the uv run line, which is the command's"
 prd_context:
-  invocation: "uv run --script prd-toolkit/scripts/prd_context.py [--area AREA] [--req ID[,ID...]] [--for {decide,implement}] [--context N] [--json] [--interface] [prd_dir]; through the launcher, prd context"
+  invocation: "uv run --script prd-toolkit/scripts/prd_context.py [--area AREA] [--req ID[,ID...]] [--stack STACK] [--for {decide,implement}] [--context N] [--json] [--interface] [prd_dir]; through the launcher, prd context"
   implement_parts: "Header, Stack, Glossary, Requirements, Code, Practices, Levels, Harness defaults, Rubric conventions, Cited, Upstream contracts, Known defects, Open questions, History; a part with nothing to hold is left out or holds None. as before; Practices only when the PRD folder holds practices.md, holding None. when no code practice matches, and with no practices.md the pack is unchanged (FR-055)"
   practices_item: "text: <id> (<source>): <practice>, one item per matching code practice; JSON: a parts entry {\"title\": \"Practices\", \"id\", \"file\": \"practices.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null} (FR-055)"
-  json_document: 'stdout, --json: one line, {"interface": 1, "kind": "context", "prd", "mode", "area", "ids", "parts": [<part entry>, …]}, the parts in the text pack''s order (FR-055)'
+  json_document: 'stdout, --json: one line, {"interface": 1, "kind": "context", "prd", "mode", "area", "ids", "parts": [<part entry>, …]}, the parts in the text pack''s order (FR-055); with --stack, "stack" directly after "area" (FR-581)'
   area_notes_part: "with --area, in either mode: the part Area notes, directly before Requirements, when the area's features file holds area notes (features/context-notes.md); text: ## Area notes, an empty line, the notes' lines, an empty line; JSON: a parts entry {\"title\": \"Area notes\", \"id\": null, \"file\": \"features/<area>.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null}; with no area notes the pack is as before (FR-072)"
   arguments:
     prd_dir: "the PRD folder; required unless --interface or --help is given (FR-199)"
     --area: "an area: an adoption.md row's area or features/<area>.md; omitted, the repository pack (FR-201, FR-203)"
     --req: "comma-separated UJ, FR, NFR or E IDs, upper-cased and stripped; needs --area (FR-201, FR-206, FR-207)"
+    --stack: "a stack the PRD configures: the area's main stack, or a stack whose file lists the area; the pack is then that stack's; needs --area (FR-581)"
     --for: "decide (the default) or implement; implement needs --area and a git work tree (FR-201, FR-220)"
     --context: "integer >= 0, default 20: code lines either side of a cited line (FR-199, FR-215)"
     --json: "print one JSON document; --json=1 is the same, any other --json=N is refused (FR-200, FR-221)"
@@ -1066,11 +1067,18 @@ prd_context:
     unknown_area: "stderr: prd_context: unknown area '<area>'; areas: <areas> | none (FR-201)"
     no_work_tree: "stderr: prd_context: --for implement needs the PRD inside a git work tree (FR-201)"
     unknown_ids: "stderr: prd_context: no requirement block defines <IDs>[; pass the requirement ID (<owners>), not <ID>]…[; errors.md has no entry <E-IDs>] (FR-201)"
+    header_stack_line: "with --stack, between the profile line and the size line of the Header part: Stack: <stack> (main) for the area's main stack, else Stack: <stack> (FR-581)"
+    stack_profile_item: "with --stack, the last item of the Stack part: ### Profile (stacks/<stack>.md), then the lines of the stack file's Profile section (FR-581)"
+    stack_status_line: "with --stack for a stack that is not the area's main stack, in place of the Status: line of a block whose area the stack lists: Status: <its status in the stack>, then (behind) when it is behind there; the Source: lines and the Code part are left out (FR-581)"
+    json_stack: 'stdout, --json with --stack: the key "stack" directly after "area"; the Profile item''s entry has the file stacks/<stack>.md and the line of its ## Profile heading (FR-581)'
+    stack_needs_area: "stderr: prd_context: --stack needs --area (FR-581)"
+    unknown_stack: "stderr: prd_context: stack '<value>' is not a stack of this PRD (FR-581)"
+    stack_not_for_area: "stderr: prd_context: stack '<stack>' neither is the main stack of area '<area>' nor lists it (FR-581)"
   encoding: "stdout and stderr are UTF-8 whatever the locale when run as a script"
   exit_codes:
-    0: "pack printed with no stale Code item of a counted block; --interface; --help (FR-217, FR-200, FR-199)"
+    0: "pack printed with no stale Code item of a counted block, a pack with no Code part included; --interface; --help (FR-217, FR-200, FR-199, FR-581)"
     1: "pack printed with a stale Code item of a counted block (FR-217)"
-    2: "usage or input error, nothing on stdout (with --json, the error document) (FR-199, FR-200, FR-201, FR-202)"
+    2: "usage or input error, nothing on stdout (with --json, the error document) (FR-199, FR-200, FR-201, FR-202, FR-581)"
 prd_trd:
   # The technical view (area trd): an output, never part of the PRD; nothing checks it (FR-265 to FR-267).
   invocation: "uv run --script prd-toolkit/scripts/prd_trd.py <prd_dir> [--out FILE]; through the launcher, prd trd"

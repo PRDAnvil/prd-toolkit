@@ -35,6 +35,12 @@
 #        line 8 the first line of AC-001.1 and line 16 the Tests: line of FR-001; line 29 of
 #        test-cases/import.yaml is `    output: {status: ok, inserted: 1, skipped: 1}`, under T-001.2. A step that
 #        deletes a line removes that line and its newline.
+#   CTX = <repo>/prd-toolkit/scripts/prd_context.py; a case whose target is cli:prd_context runs it. Line 3 of
+#        texts.go is `## Profile`, its lines 5 to 7 are the three `- ` lines of that section, and its line 9 is
+#        `## Deliverables`.
+#   GI = run `git init -q` in <tmp>, with the environment of a run, after every other step of the case. A case whose
+#        setup holds GI makes no check that <tmp> is outside a git checkout: its commands run in that work tree,
+#        which holds no commit.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
 #   file written "with the one line X" holds X and a newline, one written "as the lines …" holds each of them and a
 #   newline, and one written "with texts.<key>" holds that string, which ends in a newline already. A step that writes
@@ -44,8 +50,8 @@
 #   never built: the line it replaces, or inserts a line after, is missing; a line does not hold what the step or this
 #   header says it holds (line 14 of prd.md for MS); or a line the step says its text becomes ("so it becomes line 14",
 #   "so `## Notes` is line 27") is not that line once the step is done.
-#   Every integration case of this file runs its command, lint or the status command, as lint-structure's T-020.18
-#   runs lint, its folder in no git checkout: with
+#   Every integration case of this file runs its command, lint, the status command or the context command, as lint-structure's T-020.18
+#   runs lint, its folder in no git checkout unless its setup holds GI: with
 #   the Subprocess environment (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, the test
 #   checking first that `git rev-parse --show-toplevel`, run in <tmp> with that environment, exits other than 0; when it
 #   exits 0 the precondition does not hold, and that ends the test as an error. So the ID ledger rule (FR-513) has no
@@ -1701,6 +1707,606 @@ T-580.7:
       each_run: {exit: 0, stderr: ""}
       run_1: {stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"]}
       run_2: {stdout_json: {"interface": 1, "kind": "status", "prd": "orders", "version": "1.0.0", "items": [{"part": "Stacks", "id": "go/import", "text": "go import: live 0, verified 0, built 0, approved 1, behind 1"}], "stacks": {"go": {"import": {"live": 0, "verified": 0, "built": 0, "approved": 1, "behind": ["FR-001"]}}}}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.1:
+  ac: AC-581.1
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack python"
+      - "python CTX docs/prd/orders --area import"
+    note: "go lists import, so it is not its main stack; python is the main stack of every area"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Header part of run_1 is, after its lines `## Header` and ``, exactly five lines and then the part's one closing empty line, in this order: `PRD: docs/prd/orders version 1.0.0 mode decide`, a line starting `Area: import (`, a line starting `Target: `, `Stack: go`, and a line starting `pack `"
+        - "the Header part of run_2 is, after its lines `## Header` and ``, exactly five lines and then the part's one closing empty line, in this order: `PRD: docs/prd/orders version 1.0.0 mode decide`, a line starting `Area: import (`, a line starting `Target: `, `Stack: python (main)`, and a line starting `pack `"
+        - "the Header part of run_3 is, after its lines `## Header` and ``, exactly four lines and then the part's one closing empty line, in this order: `PRD: docs/prd/orders version 1.0.0 mode decide`, a line starting `Area: import (`, a line starting `Target: `, and a line starting `pack `"
+        - "no line of run_3's stdout starts `Stack: `"
+    effects: []
+    errors: []
+    leaks: none
+T-581.2:
+  ac: AC-581.1
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, F3, MS, PY, GM, "insert the line `Target: stack go` and then an empty line after line 2 of features/api.md, so the `Target:` line is line 3"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go"
+    note: "the Target: line of features/api.md names stack go, so go is the main stack of api; stacks/go.md, texts.go_main, lists no area"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Header part of run_1 is, after its lines `## Header` and ``, exactly five lines and then the part's one closing empty line, in this order: `PRD: docs/prd/orders version 1.0.0 mode decide`, a line starting `Area: api (`, a line starting `Target: `, `Stack: go (main)`, and a line starting `pack `"
+    effects: []
+    errors: []
+    leaks: none
+T-581.3:
+  ac: AC-581.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack python"
+    note: "the Profile item is the part's last item, after sections 1 and 4 of prd.md"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Stack part of run_1 ends with these six lines and then the part's one closing empty line: an empty line, `### Profile (stacks/go.md)`, an empty line, `- Language: Go 1.27 or later`, ``- Tools: `go` 1.27 or later`` and ``- Unit tests: `go test ./...` in `go```"
+        - "in the Stack part of run_1 exactly one line starts `### Profile`, and the line `### 4. Architecture` stands above it"
+        - "the Stack part of run_2 ends with these four lines and then the part's one closing empty line: an empty line, `### Profile (stacks/python.md)`, an empty line and `- Language: Python 3.12`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.4:
+  ac: AC-581.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "delete lines 3 to 8 of stacks/go.md (`## Profile`, the empty line after it, its three `- ` lines and the empty line after them), so `## Deliverables` is line 3"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "a stack file with no Profile section gives no item; lint reports the file (AC-571.5), and the context command does not lint"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "no line of run_1's stdout starts `### Profile`"
+        - "the Stack part of run_1 holds the line `### 4. Architecture`, and the Header part holds the line `Stack: go`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.5:
+  ac: AC-581.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "delete the lines of prd.md from `## 1. Metadata & stack` up to, not including, `## 2. Summary & goals`, and from `## 4. Architecture` up to, not including, `## 5. Standards registry`"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import"
+    note: "prd.md holds neither section 1 nor section 4, so the Profile item is the part's one item; the project has no main stack then, and go still lists import"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Stack": ["## Stack", "", "### Profile (stacks/go.md)", "", "- Language: Go 1.27 or later", "- Tools: `go` 1.27 or later", "- Unit tests: `go test ./...` in `go`", ""]}}
+      run_2: {pack_part_lines: {"Stack": ["## Stack", "", "None.", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.6:
+  ac: AC-581.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "delete lines 3 to 8 of stacks/go.md (`## Profile`, the empty line after it, its three `- ` lines and the empty line after them), so `## Deliverables` is line 3", "delete the lines of prd.md from `## 1. Metadata & stack` up to, not including, `## 2. Summary & goals`, and from `## 4. Architecture` up to, not including, `## 5. Standards registry`"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "no section 1, no section 4 and no Profile section: the part holds `None.`"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Stack": ["## Stack", "", "None.", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.7:
+  ac: AC-581.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack go --json"
+    note: "the Built row of FR-001 holds its digest and the Status verified, so FR-001 is verified in go, while its own Status: line says live (since 1.0.0)"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: verified", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+      relations:
+        - "in run_2's `parts`, the entry whose `id` is `FR-001` has a `text` whose first line is `### FR-001 Import an orders file` and whose second line is `Status: verified`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.8:
+  ac: AC-581.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "the Built row of FR-001 holds `9c1e04a77b2f`, which is not its digest: FR-001 is behind in go, and so approved there"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: approved (behind)", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.9:
+  ac: AC-581.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "delete line 25 of stacks/go.md, the Built row of FR-001"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "no Built row: approved in go and not behind"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: approved", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.10:
+  ac: AC-581.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BB]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "the Built row says built"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: built", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.11:
+  ac: AC-581.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "replace line 4 of features/import.md with `Status: removed (since 1.0.0)`"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "a block whose status in the stack is removed keeps its Status: line as written"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: removed (since 1.0.0)", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.12:
+  ac: AC-581.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `Source: src/orders/api.py:12 @4b57c73b` after line 10 of features/api.md, so it becomes line 11"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --req FR-001,FR-002 --stack go"
+    note: "go does not list the area api: FR-002 keeps its Status: line, which is its status in python, the main stack of api, and loses its Source: line all the same"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in the Requirements part of run_1, the line directly after `### FR-002 Get an order (area: api)` is `Status: live (since 1.0.0)`, and the line directly after that one starts `Flow: 1. Caller sends GET /orders/{id}`"
+        - "in the Requirements part of run_1, the line directly after `### FR-001 Import an orders file` is `Status: verified`"
+        - "no line of run_1's stdout starts `Source:`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.13:
+  ac: AC-581.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `Source: src/orders/importer.py:3 @4b57c73b` after line 4 of features/import.md, so it becomes line 5", "insert the line `  src/orders/cli.py:9 @4b57c73b` directly after the `Source:` line that the step before this one inserted, so it becomes line 6 of features/import.md"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack go --json"
+    note: "FR-001 has a Source: line and one continuation line; neither is in the pack of go, which is not the main stack of import"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: verified", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+      relations:
+        - "no entry of run_2's `parts` has a `text` that holds `src/orders/`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.14:
+  ac: AC-581.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `Source: src/importer.py:3 @4b57c73` after line 4 of features/import.md, so it becomes line 5", GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --for implement"
+      - "python CTX docs/prd/orders --area import --for implement"
+      - "python CTX docs/prd/orders --area import --stack go --for implement --json"
+    note: "the work tree holds no commit, so the cited commit is unknown and the Source: line is stale: without --stack the pack exits 1, and for go it has no Code part and exits 0"
+  expect:
+    output:
+      each_run: {stderr: ""}
+      run_1: {exit: 0}
+      run_2: {exit: 1}
+      run_3: {exit: 0}
+      relations:
+        - "run_2's pack_part_titles hold `## Code`, and run_1's pack_part_titles are run_2's without `## Code`, in the same order"
+        - "the Code part of run_2 holds the line `### src/importer.py:3 @4b57c73` and a line starting `STALE: `"
+        - "no line of run_1's stdout starts `Source:` or `STALE:`"
+        - "no entry of run_3's `parts` has the title `Code`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.15:
+  ac: AC-581.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `Source: src/orders/importer.py:3 @4b57c73b` after line 4 of features/import.md, so it becomes line 5", "insert the line `  src/orders/cli.py:9 @4b57c73b` directly after the `Source:` line that the step before this one inserted, so it becomes line 6 of features/import.md"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack python"
+      - "python CTX docs/prd/orders --area import"
+    note: "python is the main stack of import: the blocks are printed as written"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "removing from run_1's stdout the line `Stack: python (main)` and the four lines that end the items of its Stack part (an empty line, `### Profile (stacks/python.md)`, an empty line and `- Language: Python 3.12`), and putting run_2's line that starts `pack ` in place of its own, gives run_2's stdout, byte for byte"
+        - "the Requirements part of run_1 holds the lines `Status: live (since 1.0.0)`, `Source: src/orders/importer.py:3 @4b57c73b` and `  src/orders/cli.py:9 @4b57c73b`, in this order, directly after `### FR-001 Import an orders file`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.16:
+  ac: AC-581.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `Source: src/importer.py:3 @4b57c73` after line 4 of features/import.md, so it becomes line 5", GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack python --for implement"
+      - "python CTX docs/prd/orders --area import --for implement"
+    note: "for the main stack the Code part and the exit code are those of the pack without --stack"
+  expect:
+    output:
+      each_run: {exit: 1, stderr: ""}
+      relations:
+        - "the Code part of run_1 is, line for line, the Code part of run_2, and holds a line starting `STALE: `"
+        - "run_1's pack_part_titles are run_2's"
+    effects: []
+    errors: []
+    leaks: none
+T-581.17:
+  ac: AC-581.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --json"
+      - "python CTX docs/prd/orders --area import --json"
+      - "python CTX docs/prd/orders --area import --stack python --json"
+    note: "the key stack stands directly after area, and only with --stack"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {stdout_json_keys_at: {"": ["interface", "kind", "prd", "mode", "area", "stack", "ids", "parts"]}, stdout_json_at: {"area": "import", "stack": "go"}}
+      run_2: {stdout_json_keys_at: {"": ["interface", "kind", "prd", "mode", "area", "ids", "parts"]}}
+      run_3: {stdout_json_keys_at: {"": ["interface", "kind", "prd", "mode", "area", "stack", "ids", "parts"]}, stdout_json_at: {"area": "import", "stack": "python"}}
+    effects: []
+    errors: []
+    leaks: none
+T-581.18:
+  ac: AC-581.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --json"
+    note: "line 3 of stacks/go.md is its `## Profile` heading line"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the last entry of `parts` whose `title` is `Stack` has the `id` null, the `file` `stacks/go.md`, the `line` 3, `stale` false, `counted` true, `moved` null, and a `text` that is these five lines joined by newlines: `### Profile (stacks/go.md)`, an empty line, `- Language: Go 1.27 or later`, ``- Tools: `go` 1.27 or later`` and ``- Unit tests: `go test ./...` in `go```"
+    effects: []
+    errors: []
+    leaks: none
+T-581.19:
+  ac: AC-581.7
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --stack go"
+      - "python CTX docs/prd/orders --stack rust"
+    note: "the check comes before the stack is looked up, so a stack the PRD does not configure gets the same line"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "prd_context: --stack needs --area\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-581.20:
+  ac: AC-581.7
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --for implement --stack go"
+      - "python CTX docs/prd/orders --req FR-001 --stack go"
+      - "python CTX docs/prd/orders --req , --stack go"
+    note: "the checks of AC-201.3, AC-201.1 and AC-201.2 come before this one"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_context: --for implement needs --area\n"}
+      run_2: {stderr: "prd_context: --req needs --area\n"}
+      run_3: {stderr: "prd_context: --req names no ID\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-581.21:
+  ac: AC-581.8
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack rust"
+      - "python CTX docs/prd/orders --area import --stack Go"
+      - "python CTX docs/prd/orders --area nope --stack rust"
+    note: "the unknown area (AC-201.4) is reported before the stack is looked up"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_context: stack 'rust' is not a stack of this PRD\n"}
+      run_2: {stderr: "prd_context: stack 'Go' is not a stack of this PRD\n"}
+      relations:
+        - "run_3's stderr is one line that starts `prd_context: unknown area 'nope'; areas: `"
+    effects: []
+    errors: []
+    leaks: none
+T-581.22:
+  ac: AC-581.8
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack python"
+    note: "a PRD with no stacks folder configures no stack"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "prd_context: stack 'python' is not a stack of this PRD\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-581.23:
+  ac: AC-581.8
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack rust --json"
+      - "python CTX docs/prd/orders --stack go --json"
+      - "python CTX docs/prd/orders --area api --stack go --json"
+    note: "with --json each of the three refusals prints the error document of AC-202.1 and keeps its stderr line"
+  expect:
+    output:
+      each_run: {exit: 2}
+      run_1: {stdout: "{\"interface\": 1, \"kind\": \"context\", \"error\": \"stack 'rust' is not a stack of this PRD\"}\n", stderr: "prd_context: stack 'rust' is not a stack of this PRD\n"}
+      run_2: {stdout: "{\"interface\": 1, \"kind\": \"context\", \"error\": \"--stack needs --area\"}\n", stderr: "prd_context: --stack needs --area\n"}
+      run_3: {stdout: "{\"interface\": 1, \"kind\": \"context\", \"error\": \"stack 'go' neither is the main stack of area 'api' nor lists it\"}\n", stderr: "prd_context: stack 'go' neither is the main stack of area 'api' nor lists it\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-581.24:
+  ac: AC-581.9
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go"
+      - "python CTX docs/prd/orders --area api --stack go --for implement"
+      - "python CTX docs/prd/orders --area api --stack go --req FR-999"
+    note: "go lists import alone, and python is the main stack of api; the check comes before those of AC-201.5 (the folder is in no git checkout) and AC-201.6 (no block defines FR-999)"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: "", stderr: "prd_context: stack 'go' neither is the main stack of area 'api' nor lists it\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-581.25:
+  ac: AC-581.9
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, F3, MS, PY, GM, "insert the line `Target: stack go` and then an empty line after line 2 of features/api.md, so the `Target:` line is line 3"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack python"
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "go is the main stack of api, and stacks/python.md lists no area; stacks/go.md, texts.go_main, lists none either, and python is the main stack of import"
+  expect:
+    output:
+      each_run: {exit: 2, stdout: ""}
+      run_1: {stderr: "prd_context: stack 'python' neither is the main stack of area 'api' nor lists it\n"}
+      run_2: {stderr: "prd_context: stack 'go' neither is the main stack of area 'import' nor lists it\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-581.26:
+  ac: AC-581.10
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `Source: src/orders/importer.py:3 @4b57c73b` after line 4 of features/import.md, so it becomes line 5", "insert the line `  src/orders/cli.py:9 @4b57c73b` directly after the `Source:` line that the step before this one inserted, so it becomes line 6 of features/import.md"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import"
+      - "python CTX docs/prd/orders --area import --json"
+    note: "without --stack the pack of a PRD that has a stacks folder reads no stack file"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Requirements": ["## Requirements", "", "### FR-001 Import an orders file", "Status: live (since 1.0.0)", "Source: src/orders/importer.py:3 @4b57c73b", "  src/orders/cli.py:9 @4b57c73b", "Flow: 1. Importer reads a file \u2192 2. validates each row's postal code with the geocoder", "      \u2192 3. looks up orders.order_key \u2192 4a. new: inserts  4b. exists: skips and logs", "Acceptance (EARS):", "- AC-001.1 When an imported row has a new order_key, the importer shall insert the row", "  into `orders`.", "- AC-001.2 When an imported row's order_key already exists, the importer shall skip the row", "  and log `IMPORT_DUPLICATE` once for it.", "- AC-001.3 If the import file is empty, the importer shall finish with status `empty`,", "  log `IMPORT_EMPTY` and insert no rows.", "Errors: IMPORT_DUPLICATE, IMPORT_EMPTY (contracts/errors.yaml)", "Edge cases: the same key twice in one file \u2192 AC-001.2", "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)", "Traces: `orders.order_key` UNIQUE; fixtures orders/one_existing, customers/two_customers", ""]}}
+      run_2: {stdout_json_keys_at: {"": ["interface", "kind", "prd", "mode", "area", "ids", "parts"]}}
+      relations:
+        - "no line of run_1's stdout starts `Stack: ` or `### Profile`"
+        - "no entry of run_2's `parts` has the `file` `stacks/go.md` or `stacks/python.md`"
+    effects: []
+    errors: []
+    leaks: none
+T-581.27:
+  ac: AC-581.3
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/context.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), line 25 of whose stacks/go.md is replaced with texts.l_built_now"
+    call: "with prd the model the lint command loads for the folder: context.build_pack(prd, 'import', None, stack='go'); then context.build_pack(prd, 'import', None) and context.build_pack(prd, 'import', None, stack=None); then context.build_pack(prd, None, None, stack='go')"
+  expect:
+    output:
+      returns: "the first call returns the pack's items, of which the Requirements item of FR-001 holds the line `Status: verified` and none the line `Status: live (since 1.0.0)`; the second and the third return equal lists, whose Requirements item of FR-001 holds the line `Status: live (since 1.0.0)`; the fourth raises ContextError with the message `--stack needs --area`"
     effects: []
     errors: []
     leaks: none
