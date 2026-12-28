@@ -411,7 +411,9 @@ lint checks two things:
 
 The Digest cell holds the digest of the requirement as the stack built it: the first 12 hexadecimal
 digits of the SHA-256 of the block's text, without its `Status:` and `Source:` lines, and of its test
-cases. A requirement of a listed area has, in that stack, the Status of its Built row while the row's
+cases. A test case whose `stacks:` key does not name a stack is left out of the digest in that stack,
+so a case added for one stack leaves the others where they are.
+A requirement of a listed area has, in that stack, the Status of its Built row while the row's
 Digest is the requirement's digest now. One whose row holds another digest
 is behind in that stack and reads `approved` there, until the stack builds it again. One with no row
 reads `approved` and is not behind, and one whose `Status:` line says `removed` reads `removed`. A Digest
