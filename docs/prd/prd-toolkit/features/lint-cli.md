@@ -11,8 +11,8 @@ Flow: 1. run `prd_lint.py` on `docs/prd/<slug>`
 Traces: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006
 
 ### FR-001 Lint a PRD folder and print its findings
-Status: approved
-Source: prd-toolkit/scripts/prd_lint.py:116 @a197581
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:120 @f7e2ef42
 Flow: 1. load the folder (prdlint.model.load) → 2. run every registered rule (prdlint.registry.run)
       → 3. print the loader's and the rules' findings, sorted → 4. exit 1 when any is an error, else 0
 Acceptance (EARS):
@@ -34,7 +34,7 @@ Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [integration], T-00
 Traces: cli:prd_lint; `prdlint/registry.py` run (lines 25-36); `prdlint/findings.py` Finding
 
 ### FR-002 Name each finding's file from the working directory
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_lint.py:23 @1cde4cc
 Acceptance (EARS):
 - AC-002.1 When the PRD folder is below the working directory, the lint command shall print a
@@ -50,7 +50,7 @@ Tests: T-002.1 [integration], T-002.2 [integration], T-002.3 [integration]  (tes
 Traces: cli:prd_lint
 
 ### FR-003 List the rules
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_lint.py:68 @a0d5b28
 Acceptance (EARS):
 - AC-003.1 When run with `--list-rules`, the lint command shall print every registered rule as
@@ -62,7 +62,7 @@ Tests: T-003.1 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; `prdlint/registry.py` RULES
 
 ### FR-004 Reject a bad command line
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_lint.py:59 @a197581
 Acceptance (EARS):
 - AC-004.1 If none of a folder argument, `--list-rules`, `--list-packs` and `--interface` is given,
@@ -118,8 +118,8 @@ Tests: T-006.1 [integration], T-006.2 [integration], T-006.3 [integration], T-00
 Traces: cli:prd_lint; `prdlint/registry.py` RuleCrash
 
 ### FR-007 Sample T-ids for the dry run
-Status: approved
-Source: prd-toolkit/scripts/prd_lint.py:67 @735b620
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:100 @f7e2ef42
 Acceptance (EARS):
 - AC-007.1 When run with `--sample-tids N`, the lint command shall print min(N, M) distinct test
   cases chosen at random from the M loaded cases whose `level` value, as text with surrounding
@@ -137,8 +137,8 @@ Tests: T-007.1 [integration], T-007.2 [integration], T-007.3 [integration], T-00
 Traces: cli:prd_lint
 
 ### FR-008 Mark a CI run for the rules
-Status: approved
-Source: prd-toolkit/scripts/prd_lint.py:76 @1cde4cc
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:111 @f7e2ef42
 Acceptance (EARS):
 - AC-008.1 When run with `--ci`, the lint command shall set the environment variable `PRD_LINT_CI`
   to `1` before the rules run.
@@ -151,8 +151,8 @@ Tests: T-008.1 [integration], T-008.2 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; setting PRD_LINT_CI (contracts/config.yaml)
 
 ### FR-009 Write UTF-8 in any locale
-Status: approved
-Source: prd-toolkit/scripts/prd_lint.py:93 @1cde4cc
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:143 @f7e2ef42
 Acceptance (EARS):
 - AC-009.1 When prd_lint.py runs as a script, it shall write stdout and stderr as UTF-8 whatever the
   locale.
@@ -219,9 +219,9 @@ Tests: T-012.1 [integration], T-012.2 [integration], T-012.3 [integration]  (tes
 Traces: cli:prd_lint
 
 ### FR-013 List the packs
-Status: approved
-Source: prd-toolkit/scripts/prd_lint.py:60 @43c76bd
-  prd-toolkit/scripts/prdlint/packs.py:373 @43c76bd
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:74 @f7e2ef42
+  prd-toolkit/scripts/prdlint/packs.py:424 @f7e2ef42
 Acceptance (EARS):
 - AC-013.1 When the plugin's lint command (`prd-toolkit/scripts/prd_lint.py`) is run with
   `--list-packs`, it shall print every pack on the machine, one
@@ -247,7 +247,7 @@ Tests: T-013.1 [integration], T-013.2 [integration], T-013.3 [integration], T-01
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); `.prd-toolkit/pack-sources.json`
 
 ### FR-014 Print the lint result as a JSON document
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_lint.py:42 @a197581
 Acceptance (EARS):
 - AC-014.1 When prd_lint.py is run with `--json` on a PRD folder, the lint command shall print on
