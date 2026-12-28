@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from status_support import one_json_line, repo, rtmp, status, steps  # noqa: F401 (repo is a fixture)
 
-USAGE = "usage: prd_status.py [-h] [--json] [--interface] [prd_dir]"
+USAGE = "usage: prd_status.py [-h] [--json] [--interface] [--stack STACK] [prd_dir]"
 
 
 @steps("N0")

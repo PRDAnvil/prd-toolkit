@@ -14,7 +14,8 @@ stacks cases use, S0 included, and imports nothing from another area's support f
   writes, inserts, replaces or appends ends in a newline.
 - A setup step that cannot be done raises SetupError inside the `stacks_case` fixture, so the test
   ends as an error, not a failure.
-- Every run is `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders` with the test's own
+- Every run is `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`, or a status command
+  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, with the test's own
   interpreter, <tmp> as its working directory, an empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
@@ -22,7 +23,9 @@ stacks cases use, S0 included, and imports nothing from another area's support f
 """
 from __future__ import annotations
 
+import json
 import os
+import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -35,7 +38,8 @@ import yaml
 REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
-ORDERS = "docs/prd/orders"
+STATUS = REPO / "prd-toolkit" / "scripts" / "prd_status.py"
+ORDERS ="docs/prd/orders"
 
 # testing.md, Harness, Subprocess environment: the runner's environment minus these, and minus the
 # four git variables as well (the stacks paragraph).
@@ -159,8 +163,18 @@ class Case:
 
     def run(self) -> Result:
         """`python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`, in <tmp>."""
+        return self._run([sys.executable, str(LINT), ORDERS])
+
+    def status(self, command: str) -> Result:
+        """A case's `python STATUS …` command, in <tmp>, on the same terms as a lint run."""
+        words = shlex.split(command)
+        if words[:2] != ["python", "STATUS"]:
+            raise ValueError(f"not a status command: {command!r}")
+        return self._run([sys.executable, str(STATUS), *words[2:]])
+
+    def _run(self, argv: list[str]) -> Result:
         proc = subprocess.run(
-            [sys.executable, str(LINT), ORDERS],
+            argv,
             cwd=self.tmp,
             env=subprocess_env(),
             stdin=subprocess.DEVNULL,
@@ -207,6 +221,57 @@ def replace(rel: str, n: int, text):
         f = case.file(rel)
         f.rows[f.index(n)][1] = _text(text)
         f.save()
+
+    return step
+
+
+def _require_was(f: _File, n: int, was: str) -> None:
+    """The line the step edits holds what the step or the file's header says it holds."""
+    got = f.now()[f.index(n)]
+    if got != was:
+        raise SetupError(f"{f.rel}: line {n} is {got!r}, not {was!r}")
+
+
+def replace_with(rel: str, n: int, *lines, was: str):
+    """"replace line N of F with X" or "with the … lines X, Y, …": `was` is the text line N holds
+    before the step."""
+
+    def step(case: Case) -> None:
+        f = case.file(rel)
+        _require_was(f, n, was)
+        i = f.index(n)
+        new = [_text(line) for line in lines]
+        f.rows[i:i + 1] = [[n if k == 0 else None, line] for k, line in enumerate(new)]
+        f.save()
+
+    return step
+
+
+def delete(rel: str, n: int, *, was: str):
+    """"delete line N of F": the line, which holds `was`, and its newline."""
+
+    def step(case: Case) -> None:
+        f = case.file(rel)
+        _require_was(f, n, was)
+        del f.rows[f.index(n)]
+        f.save()
+
+    return step
+
+
+def crlf_with_trailing_space(rel: str, n: int, space: str):
+    """"write F again as bytes: its text as S0 wrote it, with \\r\\n in place of each \\n", and with
+    `space` put directly before the \\r\\n of line `n`. No other step of the case edits F."""
+
+    def step(case: Case) -> None:
+        path = case.root / rel
+        if not path.is_file():
+            raise SetupError(f"{rel} is missing")
+        lines = path.read_bytes().decode("utf-8").split("\n")
+        if len(lines) <= n or any("\r" in line for line in lines):
+            raise SetupError(f"{rel}: no line {n} that ends in a newline, or a \\r already in the file")
+        lines[n - 1] += space
+        case.write(rel, "\r\n".join(lines).encode("utf-8"))
 
     return step
 
@@ -288,6 +353,13 @@ GM = write_text("stacks/go.md", "go_main")
 # ST = S0, F3, MS, PY, GO, in that order; after F3 the Main stack line is line 16.
 ST = (S0, F3, MS(16), PY, GO)
 
+# BN, BL, BM: line 25 of stacks/go.md, the Built row of FR-001 as GO wrote it, replaced.
+GO_BUILT_ROW = "| FR-001 | verified | 9c1e04a77b2f | 4b57c73b |"
+BN = replace_with("stacks/go.md", 25, T("l_built_now"), was=GO_BUILT_ROW)
+BL = replace_with("stacks/go.md", 25, T("l_built_live"), was=GO_BUILT_ROW)
+BM = replace_with("stacks/go.md", 25, T("l_built_missing"), was=GO_BUILT_ROW)
+AD = write_text("stacks/ada.md", "ada")
+
 
 # -- the fixture that builds a case's state --------------------------------------------------------
 
@@ -363,3 +435,58 @@ def check(
             assert s not in r.stdout, f"stdout holds {s!r}" + _show(r)
     if stderr is not None:
         assert r.stderr_bytes == stderr.encode("utf-8"), f"stderr is not {stderr!r}" + _show(r)
+
+
+def part_titles(r: Result) -> list[str]:
+    """`pack_part_titles`: the stdout lines that start with `## `, in order."""
+    return [line for line in r.lines if line.startswith("## ")]
+
+
+def part_lines(r: Result, title: str) -> list[str]:
+    """`pack_part_lines`: the stdout lines from `## <title>`, which stdout holds exactly once, up to,
+    not including, the next line that starts with `## `, or to the end of stdout."""
+    head = f"## {title}"
+    lines = r.lines
+    assert lines.count(head) == 1, f"stdout holds {head!r} {lines.count(head)} times" + _show(r)
+    start = lines.index(head)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    return lines[start:end]
+
+
+def json_doc(r: Result) -> dict:
+    """The one-line requirement of the `stdout_json*` keys: the whole stdout is one line ending in a
+    newline, parsed as one JSON object."""
+    out = r.stdout_bytes.decode("utf-8")
+    assert out.endswith("\n") and "\n" not in out[:-1], "stdout is not one line ending in a newline" + _show(r)
+    doc = json.loads(out)
+    assert isinstance(doc, dict), "stdout is not a JSON object" + _show(r)
+    return doc
+
+
+def value_at(doc, path: str):
+    """The value at a path of object keys and list indexes joined by `.`; "" is the document."""
+    node = doc
+    for part in path.split(".") if path else []:
+        if isinstance(node, list):
+            node = node[int(part)]
+        else:
+            assert isinstance(node, dict) and part in node, f"{path!r}: no key {part!r} in {node!r}"
+            node = node[part]
+    return node
+
+
+def keys_at(doc, path: str) -> list[str]:
+    """`stdout_json_keys_at`: the keys of the object at `path`, in order."""
+    node = value_at(doc, path)
+    assert isinstance(node, dict), f"{path!r} is not an object: {node!r}"
+    return list(node)
+
+
+def json_equal(a, b) -> bool:
+    """Equality of two JSON values that keeps true and false apart from 1 and 0; the order of an
+    object's keys is not compared."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(json_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(json_equal(x, y) for x, y in zip(a, b))
+    return isinstance(a, bool) == isinstance(b, bool) and a == b
