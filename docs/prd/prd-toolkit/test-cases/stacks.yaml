@@ -1727,12 +1727,12 @@ T-580.6:
   identity: none
   preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
   input:
-    setup: [S0, VA]
+    setup: [ST, BN, "append to operations.md, which S0 wrote with 47 lines, these six lines, in this order, so they are its lines 48 to 53: an empty line, `## Variants`, an empty line, `| Variant | Stack | Deliverables | Needs |`, `|---|---|---|---|` and `| ada | ada | code | none |`"]
     cwd: <tmp>
     command: python STATUS --json docs/prd/orders
-    note: "no stacks folder: no `stacks` key, and `variants` follows `items`"
+    note: "the PRD has a stacks folder and no variant: lint reports the one row (AC-578.4), so `variants` is `{}`, and it follows `stacks`"
   expect:
-    output: {exit: 0, stderr: "", stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items", "variants"]}, stdout_json_at: {"variants": {}}, relations: ["the last entry of `items` has exactly the keys `part`, `id` and `text`, in that order, with the values `Variants`, null and `None.`", "exactly one entry of `items` has the `part` `Variants`"]}
+    output: {exit: 0, stderr: "", stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items", "stacks", "variants"]}, stdout_json_at: {"variants": {}}, relations: ["the last entry of `items` has exactly the keys `part`, `id` and `text`, in that order, with the values `Variants`, null and `None.`", "exactly one entry of `items` has the `part` `Variants`"]}
     effects: []
     errors: []
     leaks: none

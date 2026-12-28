@@ -338,7 +338,7 @@ Tests: T-579.1 [integration], T-579.2 [integration], T-579.3 [integration], T-57
 Traces: cli:prd_status; FR-570; FR-573; FR-576; FR-578
 
 ### FR-580 The Variants part of the status report
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prdlint/status.py:197 @0f904fc3
 Acceptance (EARS):
 - AC-580.1 When the PRD has a stacks folder, `operations.md` holds a `## Variants` section and `--stack` is not
@@ -363,7 +363,7 @@ Acceptance (EARS):
 - AC-580.5 When run with `--stack`, the status command shall print no Variants part and, with `--json`, no item
   whose `part` is `Variants` and no `variants` key.
 Errors: -
-Edge cases: the part follows the Stacks part, which every PRD with a stacks folder has (AC-577.1) → AC-580.1; a PRD with no stacks folder gets no Variants part, whatever its `operations.md` holds, so its report is what it was before stacks existed → AC-580.3; a row of the table that lint reports is no variant, so a table whose every row is reported gives `None.` → AC-580.2; the `variants` key follows `stacks` when the document has that key, and `items` when it has not → AC-580.4; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-580.4; the Next part names no variant: what a blocked variant needs next is a build, which the Next part already lists for its main stack
+Edge cases: the part follows the Stacks part, which every PRD with a stacks folder has (AC-577.1) → AC-580.1; a PRD with no stacks folder gets no Variants part, whatever its `operations.md` holds, so its report is what it was before stacks existed → AC-580.3; a row of the table that lint reports is no variant, so a table whose every row is reported gives `None.` → AC-580.2; the `variants` key follows the `stacks` key, which every document that has a `variants` key has (FR-577) → AC-580.4; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-580.4; the Next part names no variant: what a blocked variant needs next is a build, which the Next part already lists for its main stack
 Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-580.4 [integration], T-580.5 [integration], T-580.6 [integration], T-580.7 [integration], T-580.8 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
