@@ -221,7 +221,7 @@ Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-573
 
 ### FR-575 A requirement's digest
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:384 @98ac373b
 Acceptance (EARS):
 - AC-575.1 The digest of a requirement block shall be the first 12 hexadecimal digits, in lower case, of the SHA-256
@@ -243,25 +243,44 @@ Acceptance (EARS):
   `\n` before the lines of AC-575.1 and AC-575.2 are taken. In each part, the spaces and tabs at the end of each line shall
   be removed, and then the empty lines at the part's end, so that a part that is not empty ends in exactly one `\n`;
   the empty part stays empty.
+- AC-575.4 The digest of a requirement block in a stack shall be the digest of AC-575.1 to AC-575.3 made without
+  the T-ids the stack leaves out: no part is made for such a T-id, and its entry is taken off the block's part
+  (AC-575.5). A stack leaves out a T-id of the block when the test case with that T-id that lint reads from the
+  block's test-case file (AC-575.2) holds a `stacks` key whose value is a list that does not hold the stack's
+  name. A stack leaves out no other T-id: not one whose case holds no `stacks` key or a `stacks` value that is no
+  list, and not one for which lint reads no case from that file.
+- AC-575.5 The Tests field of a block is its line that starts `Tests:` with the lines that follow it directly and
+  start with two or more spaces, read as one text with a line feed between each two lines. The entry of a T-id in
+  the field shall run from the T-id through the character before the next comma of the field; where no comma
+  follows the T-id, through the character before the first run of spaces, tabs and line feeds after the T-id that
+  a `(` follows directly, or through the field's last character where there is no such run. The digest shall take
+  an entry off the field together with the comma that follows it and the spaces, tabs and line feeds directly
+  after that comma; an entry that no comma follows, together with the comma before it and the spaces, tabs and
+  line feeds between that comma and the entry, when nothing else stands between them; and it shall take off the
+  entries of the T-ids a stack leaves out one after another, in the field's order, before the lines of the block's
+  part are taken (AC-575.1).
+- AC-575.6 The library shall answer `stacks.digest(prd, <ID>, <stack>)` with the digest in that stack of the block
+  with that ID, a string of 12 characters, for any stack name, one the PRD does not configure included; and a call
+  that gives no stack shall raise `TypeError`.
 Errors: -
-Edge cases: a block with no `Tests:` line has no T-id, so its text is its part alone → AC-575.1; `T-001.10` follows `T-001.9`, since the numbers are compared, not the text → AC-575.1; an empty line has no first character, so an empty line or a `#` line between two cases belongs to the earlier case's part → AC-575.2; a block of `nfr.md` whose `Tests:` line names no file reads `test-cases/nfr.yaml` → AC-575.2; a test case in a file other than `test-cases/<area>.yaml` is in the digest when the `Tests:` line names that file, so a change to it puts a stack behind → AC-575.2; a line that starts `# ` inside a fenced code block of the block is no heading (as in a stack file), so the lines after it, the `Tests:` line included, stay in the block's part → AC-575.1; a line of spaces or tabs alone directly after a `Status:` or `Source:` line is no continuation line: it stays in the part, where it reads as an empty line (AC-575.3) → AC-575.1; a `Tests:` line that names a case the file lacks gives a digest, never an error → AC-575.2; the digest reads the files of the working tree; a change to a contract file alone changes no digest; the library gives the digest as `stacks.digest(prd, <ID>)`, a string of 12 characters
-Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit], T-575.4 [unit], T-575.5 [unit], T-575.6 [unit]  (test-cases/stacks.yaml)
-Traces: FR-574
+Edge cases: a block with no `Tests:` line has no T-id, so its text is its part alone → AC-575.1; `T-001.10` follows `T-001.9`, since the numbers are compared, not the text → AC-575.1; an empty line has no first character, so an empty line or a `#` line between two cases belongs to the earlier case's part → AC-575.2; a block of `nfr.md` whose `Tests:` line names no file reads `test-cases/nfr.yaml` → AC-575.2; a test case in a file other than `test-cases/<area>.yaml` is in the digest when the `Tests:` line names that file, so a change to it puts a stack behind → AC-575.2; a line that starts `# ` inside a fenced code block of the block is no heading (as in a stack file), so the lines after it, the `Tests:` line included, stay in the block's part → AC-575.1; a line of spaces or tabs alone directly after a `Status:` or `Source:` line is no continuation line: it stays in the part, where it reads as an empty line (AC-575.3) → AC-575.1; a `Tests:` line that names a case the file lacks gives a digest, never an error → AC-575.2; the digest reads the files of the working tree; a change to a contract file alone changes no digest; a requirement none of whose test cases holds a `stacks` key has, in every stack, the digest prd-toolkit 0.8.60 gave it, so a Built row written then stays valid → AC-575.4; the key alone decides: a stack need not build the block's area or the case's, so a case in another area's test-case file is left out for no stack while it holds no `stacks` key → AC-575.4; `stacks: [python]` put on a case that had no `stacks` key takes the case out of the digest in every other stack, which puts the block behind there (FR-576) → AC-575.4; an entry holds the T-id's level tag, as in `T-001.5 [integration]`, and `T-001.50` is another T-id than `T-001.5` → AC-575.5; a case added for another stack with its entry at the field's end, at its start, between two entries or on a new line of the field leaves this stack's digest as it was before the case was added → AC-575.5; an entry with no comma on either side is taken off alone, which leaves `Tests:` and the file name → AC-575.5
+Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit], T-575.4 [unit], T-575.5 [unit], T-575.6 [unit], T-575.7 [unit], T-575.8 [unit], T-575.9 [unit]  (test-cases/stacks.yaml)
+Traces: FR-574; FR-585
 
 ### FR-576 A requirement's status in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:458 @1cda3a5f
 Acceptance (EARS):
 - AC-576.1 The status of a UJ, FR or NFR block of a listed area of a stack file, in that file's stack, shall be
   `removed` when the text of the block's `Status:` line starts `removed`; else the Status cell of the block's Built
-  row, when that row's Digest cell is the block's digest (FR-575); else `approved`. The block's Built row is the row
+  row, when that row's Digest cell is the block's digest in that stack (AC-575.4); else `approved`. The block's Built row is the row
   of the file's Built table whose ID cell is the block's ID and that gives no finding of FR-574.
 - AC-576.2 The block of AC-576.1 shall be behind in that stack when its status there is not `removed`, it has a Built
-  row in that stack's file and that row's Digest cell is not the block's digest. A block that is behind is `approved` in that
+  row in that stack's file and that row's Digest cell is not the block's digest in that stack. A block that is behind is `approved` in that
   stack, and a block with no Built row is `approved` there and not behind.
 Errors: -
-Edge cases: a Built row says `built`, `verified` or `live`, so a status in a stack is one of those three, `approved` or `removed` → AC-576.1; the block's own `Status:` line, other than `removed`, does not enter its status in a stack that lists its area: that line states its status in the area's main stack (FR-570) → AC-576.1; a row that FR-574 reports is not the block's Built row, so the block reads `approved` and is not behind → AC-576.1; a stale Digest is no lint finding (FR-574); the status and the context commands show a status in a stack, and nothing writes one here
-Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-576.4 [integration], T-576.5 [integration], T-576.6 [integration], T-576.7 [integration], T-576.8 [integration], T-576.9 [integration]  (test-cases/stacks.yaml)
+Edge cases: a Built row says `built`, `verified` or `live`, so a status in a stack is one of those three, `approved` or `removed` → AC-576.1; the block's own `Status:` line, other than `removed`, does not enter its status in a stack that lists its area: that line states its status in the area's main stack (FR-570) → AC-576.1; a row that FR-574 reports is not the block's Built row, so the block reads `approved` and is not behind → AC-576.1; a stale Digest is no lint finding (FR-574); a test case added, changed or removed for another stack alone leaves a block's status in this stack as it is, and one added, changed or removed for this stack puts the block behind here → AC-576.2; the status and the context commands show a status in a stack, and nothing writes one here
+Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-576.4 [integration], T-576.5 [integration], T-576.6 [integration], T-576.7 [integration], T-576.8 [integration], T-576.9 [integration], T-576.10 [integration], T-576.11 [integration], T-576.12 [integration], T-576.13 [integration], T-576.14 [integration], T-576.15 [integration], T-576.16 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_status; FR-573; FR-574; FR-575
 
 ### FR-577 The Stacks part of the status report

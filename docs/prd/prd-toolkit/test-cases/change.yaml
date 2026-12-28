@@ -146,6 +146,23 @@
 #   LT  create <tmp2>/up.git; in <tmp>: git remote add upstream <tmp2>/up.git, git config branch.dev.remote upstream;
 #       then make a ledger commit of `orders.ids` holding <L>, message `upstream seed`, and push it with
 #       `git push -q <tmp2>/up.git <sha>:refs/heads/prd-ids`, so that no ref of <tmp> moves; its SHA is <LT>
+#   The stack steps (AC-259.11, AC-259.12). A case that uses one names fixture stacks/texts beside status-next/base;
+#   "the stack text <key>" is the string under <key> in contracts/fixtures/stacks/texts.yaml, read with yaml.safe_load,
+#   and never a key of change/texts, whose keys alone are written texts.<key> in this file.
+#   KS  after F2: in prd.md, the line `format: 2` becomes `format: 3`, and the line `- Language: Python 3.12` becomes
+#       the two lines `- Language: Python 3.12` and `- Main stack: python`; write stacks/python.md with the stack text python
+#       and stacks/go.md with the stack text go, each as UTF-8 with no newline translation; then GC; then in <tmp>:
+#       git branch -f main HEAD. The folder is then a format-3 PRD in which python is the main stack of every area and
+#       the stack go lists the area import. A case that uses KS names no step that edits prd.md by its line number.
+#   KG  append to test-cases/import.yaml, which N0 wrote with 55 lines, these 15 lines, so `T-003.2:` is line 57 and
+#       its `    output:` line is line 67: an empty line, `T-003.2:`, `  ac: AC-003.1`, `  stacks: [go]`,
+#       `  level: integration`, `  target: code:importer.import_file`, `  environment: local`, `  identity: none`,
+#       `  preconditions: []`, `  input: {rows: ["K-6"]}`, `  expect:`, `    output: {stored: 1, skipped: 0}`,
+#       `    effects: []`, `    errors: []` and `    leaks: none`; and features/import.md line 22
+#       `Tests: T-003.1 [integration]  (test-cases/import.yaml)` becomes
+#       `Tests: T-003.1 [integration], T-003.2 [integration]  (test-cases/import.yaml)` (FR-003, `Status: verified` at
+#       line 18: a new test case of the stack go alone)
+#   KP  KG with `  stacks: [python]` in place of `  stacks: [go]` (a new test case of the main stack alone)
 
 T-255.1:
   ac: AC-255.1
@@ -902,6 +919,138 @@ T-259.15:
     errors: []
     leaks: none
 
+T-259.16:
+  ac: AC-259.12
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, KS, KG]
+    runs:
+      - python CHANGE bump docs/prd/orders --base HEAD
+      - python CHANGE bump docs/prd/orders --base HEAD --json
+    note: "a verified block gains a test case of the stack go alone, its Status: line left as it was"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stderr: ""
+        stdout: "patch T-003.2 test-cases/import.yaml:57 a test case that applies to its area's main stack neither before nor after the change\nlevel patch\n"
+      run_2: {exit: 0, stderr: ""}
+    relations:
+      - "run_2's stdout is one JSON line whose `items` is [{\"id\": \"T-003.2\", \"file\": \"test-cases/import.yaml\", \"line\": 57, \"change\": \"added\", \"level\": \"patch\", \"reason\": \"a test case that applies to its area's main stack neither before nor after the change\"}], whose `revised` is [] and whose `level` is `patch`"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.17:
+  ac: AC-259.12
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, KS, KG, GC, "test-cases/import.yaml line 67 `    output: {stored: 1, skipped: 0}` becomes `    output: {stored: 2, skipped: 0}`"]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "the case of go alone is in the base, and its expectation changes: no revised-status line"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "patch T-003.2 test-cases/import.yaml:57 a test case that applies to its area's main stack neither before nor after the change\nlevel patch\n"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.18:
+  ac: AC-259.12
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, KS, KG, GC, "delete lines 56 to 70 of test-cases/import.yaml, the 15 lines KG appended, and features/import.md line 22 becomes `Tests: T-003.1 [integration]  (test-cases/import.yaml)` again"]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "the case of go alone is removed and FR-003 stays: the item is at the case's line in the base, and no block is revised"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "patch T-003.2 test-cases/import.yaml:57 a test case that applies to its area's main stack neither before nor after the change\nlevel patch\n"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.19:
+  ac: AC-259.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, KS, "test-cases/import.yaml: insert after line 30 `  ac: AC-003.1` the line `  stacks: [go]`"]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "T-003.1 applied to python in the base and is go's alone now, so it is no case of AC-259.12 and FR-003 is revised"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "needs judgment T-003.1 test-cases/import.yaml:29 a changed test case or contract item under an unchanged AC\nrevised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved\nlevel needs judgment\n"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.20:
+  ac: AC-259.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, KS, KP]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "the new case names python, the main stack of its area, so FR-003 is revised"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "needs judgment T-003.2 test-cases/import.yaml:57 any other new test case under an unchanged AC\nrevised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved\nlevel needs judgment\n"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-259.21:
+  ac: AC-259.12
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, KG]
+    command: python CHANGE bump docs/prd/orders --base HEAD
+    note: "the PRD has no `- Main stack:` line, so the area import has no main stack and the case applies: a PRD without stacks is read as before"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "needs judgment T-003.2 test-cases/import.yaml:57 any other new test case under an unchanged AC\nrevised-status FR-003 features/import.md:18 revised and still verified; set its Status: to approved\nlevel needs judgment\n"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
 T-260.1:
   ac: AC-260.1
   level: integration
@@ -1154,6 +1303,29 @@ T-260.13:
   expect:
     output: {exit: 1, stdout: "", stderr: "refused: revised and still built, verified or live: FR-003 (verified); set each Status: to approved\n"}
     effects: ["prd.md unchanged", "refs/heads/prd-ids points at the commit it pointed at after FI", "no line of `git show prd-ids:orders.ids` holds a word, split on white space, equal to `CH-001`"]
+    errors: []
+    leaks: none
+
+T-260.14:
+  ac: AC-260.11
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, KS, KG]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump patch --change 'a Go-only case'
+    note: "a test case of the stack go alone revises no block, so record does not refuse FR-003, which is still verified"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "CH-001\n| (patch) | CH-001 | <today> | a Go-only case; pending | FR-003, T-003.2 |\n"
+    effects:
+      - "features/import.md line 18 is still `Status: verified`"
+      - "prd.md's last line is `| (patch) | CH-001 | <today> | a Go-only case; pending | FR-003, T-003.2 |`"
     errors: []
     leaks: none
 
@@ -3481,6 +3653,24 @@ T-516.14:
       stdout_exact_lines:
         - "changes/CS-001.md:5: version-ahead: names PRD version 2.0.0, above main's 1.0.0; name the change number until it lands"
         - "contracts/upstream/greet/notes.yaml:1: version-ahead: names PRD version 3.0.0, above main's 1.0.0; name the change number until it lands"
+    effects: ["no file changes"]
+    errors: []
+    leaks: none
+
+T-516.15:
+  ac: AC-516.9
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base, change/texts, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, FI, KS, "run `python CHANGE ids claim docs/prd/orders texts.t_003`; end the test as an error when it exits other than 0 or its stdout is not `T-003.2` and a newline", KG, GC]
+    command: python CHANGE check docs/prd/orders main..feat/ids
+    note: "feat/ids adds a test case of the stack go alone to a verified block and never moves its Status: line"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
     effects: ["no file changes"]
     errors: []
     leaks: none

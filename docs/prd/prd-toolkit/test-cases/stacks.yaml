@@ -32,6 +32,15 @@
 #        the `ac:` line of T-001.3; line 2 of test-cases/api.yaml is the `ac:` line of T-002.1.
 #   AD = write stacks/ada.md with texts.ada. BB = the same step as BN with texts.l_built_built, the row of BN with the
 #        Status `built`.
+#   T5 = replace line 16 of features/import.md, the Tests: line of FR-001, with texts.l_tests_5: the same line with
+#        `, T-001.5 [integration]` directly after `T-001.4 [acceptance]`. CP = append texts.case_python to
+#        test-cases/import.yaml, which S0 wrote with 71 lines: an empty line and the 17 lines of the test case T-001.5, a
+#        case of AC-001.1 whose third line is `  stacks: [python]`, so `T-001.5:` is line 73, the `stacks:` line is line
+#        75 and `    output: {status: ok, inserted: 1, skipped: 0}` is line 85. CG = the same with texts.case_go, whose
+#        third line is `  stacks: [go]`. CR = the same with texts.case_rust, whose third line is `  stacks: [rust]`;
+#        rust is no stack the folder configures.
+#   BG = replace line 25 of stacks/go.md with texts.l_built_go5, whose Digest cell is the digest of FR-001 in go
+#        (AC-575.4) once T5 and CG are done.
 #   VA = append to operations.md, which S0 wrote with 47 lines, these seven lines, in this order, so they are its
 #        lines 48 to 54: an empty line, `## Variants`, an empty line, `| Variant | Stack | Deliverables | Needs |`,
 #        `|---|---|---|---|`, `| python | python | code | uv and Python 3.12 |` and
@@ -905,7 +914,7 @@ T-575.1:
   preconditions: [lint-cli/orders, stacks/texts]
   input:
     folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
-    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\") and stacks.digest(prd, \"UJ-01\"); then, after line 4 of features/import.md becomes `Status: verified` and the two lines `Source: src/orders/importer.py:12 @4b57c73b` and `  src/orders/rows.py:3 @4b57c73b` are put directly after it, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", \"go\") and stacks.digest(prd, \"UJ-01\", \"go\"); then, after line 4 of features/import.md becomes `Status: verified` and the two lines `Source: src/orders/importer.py:12 @4b57c73b` and `  src/orders/rows.py:3 @4b57c73b` are put directly after it, stacks.digest(prd, \"FR-001\", \"go\") again with the model loaded again"
   expect:
     output:
       returns: "`2f0f47ea780c`, `9ffd424dcfd0` and `2f0f47ea780c`, in that order: UJ-01 has no Tests: line, so its text is its block's part alone, and a Status: or Source: line is no part of a digest"
@@ -921,7 +930,7 @@ T-575.2:
   preconditions: [lint-cli/orders, stacks/texts]
   input:
     folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which line 16 of features/import.md becomes `Tests: T-001.10 [integration], T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.9 [integration]  (test-cases/import.yaml)` and the two lines `T-001.10:` and `  ac: AC-001.2` are appended to test-cases/import.yaml"
-    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\"); then, after test-cases/import.yaml is deleted, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", \"go\"); then, after test-cases/import.yaml is deleted, stacks.digest(prd, \"FR-001\", \"go\") again with the model loaded again"
   expect:
     output:
       returns: "`970172ddc31c` and then `366efb3913b0`: the parts follow T-001.1, T-001.2, T-001.3, T-001.4, T-001.9 and T-001.10 in that order, the part of T-001.9 is empty, and with no file every T-id's part is empty; neither call raises"
@@ -937,7 +946,7 @@ T-575.3:
   preconditions: [lint-cli/orders, stacks/texts]
   input:
     folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which features/import.md and test-cases/import.yaml are each written again as bytes: the text S0 wrote, with `\\r\\n` in place of each `\\n`, with a space and a tab put directly before the `\\r\\n` of each line that is not empty, and with the three bytes `\\r\\n\\r` appended"
-    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\")"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", \"go\")"
   expect:
     output:
       returns: "`2f0f47ea780c`, the digest of FR-001 in the folder as S0 wrote it"
@@ -953,7 +962,7 @@ T-575.4:
   preconditions: [lint-cli/orders, stacks/texts]
   input:
     folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which three lines are put directly after line 4 of features/import.md, in this order: a line of three backticks, the line `# import one file` and a line of three backticks"
-    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\"); then, after line 29 of test-cases/import.yaml becomes `    output: {status: ok, inserted: 2, skipped: 0}`, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", \"go\"); then, after line 29 of test-cases/import.yaml becomes `    output: {status: ok, inserted: 2, skipped: 0}`, stacks.digest(prd, \"FR-001\", \"go\") again with the model loaded again"
   expect:
     output:
       returns: "two strings of 12 hexadecimal digits that differ from each other, the first not `2f0f47ea780c`: the `# ` line is inside a fenced code block, so the block's part goes on to the block's end, the Tests: line after it still names T-001.2, and the changed line of that case changes the digest"
@@ -969,7 +978,7 @@ T-575.5:
   preconditions: [lint-cli/orders, stacks/texts]
   input:
     folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which test-cases/import.yaml is renamed test-cases/importer.yaml and line 16 of features/import.md, the Tests: line of FR-001, ends `(test-cases/importer.yaml)` where it ended `(test-cases/import.yaml)`"
-    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\"); then, after line 29 of test-cases/importer.yaml becomes `    output: {status: ok, inserted: 2, skipped: 0}`, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", \"go\"); then, after line 29 of test-cases/importer.yaml becomes `    output: {status: ok, inserted: 2, skipped: 0}`, stacks.digest(prd, \"FR-001\", \"go\") again with the model loaded again"
   expect:
     output:
       returns: "two strings of 12 hexadecimal digits that differ from each other: the test cases are read from the file the Tests: line names, so the changed line of T-001.2 changes the digest though the folder holds no test-cases/import.yaml"
@@ -985,10 +994,58 @@ T-575.6:
   preconditions: [lint-cli/orders, stacks/texts]
   input:
     folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), in which a line of three spaces is put directly after line 4 of features/import.md, the Status: line of FR-001"
-    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\"); then, after that line of three spaces becomes an empty line, stacks.digest(prd, \"FR-001\") again with the model loaded again"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", \"go\"); then, after that line of three spaces becomes an empty line, stacks.digest(prd, \"FR-001\", \"go\") again with the model loaded again"
   expect:
     output:
       returns: "the same string of 12 hexadecimal digits both times, and it is not `2f0f47ea780c`: a line of spaces alone is no continuation line of the Status: line, so it stays in the block's part, where it reads as the empty line does once the spaces at its end are removed (AC-575.3)"
+    effects: []
+    errors: []
+    leaks: none
+T-575.7:
+  ac: AC-575.4
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
+    call: "with prd the model the lint command loads for the folder: stacks.digest(prd, \"FR-001\", name) with name `go`, then `python`, then `rust`; then, after line 16 of features/import.md becomes texts.l_tests_5 and texts.case_python is appended to test-cases/import.yaml, the same three calls with the model loaded again; then, after line 75 of test-cases/import.yaml, `  stacks: [python]`, becomes `  stacks: [go]`, the same three calls with the model loaded again"
+  expect:
+    output:
+      returns: "`2f0f47ea780c` three times, the digest of T-575.1, since no case holds a `stacks` key; then `2f0f47ea780c` for go, `c97d7e4d46b4` for python and `2f0f47ea780c` for rust; then `6e76a33774c8` for go, `2f0f47ea780c` for python and `2f0f47ea780c` for rust: a stack that the list of T-001.5 does not name gets the digest the block had before the case was added"
+    effects: []
+    errors: []
+    leaks: none
+T-575.8:
+  ac: AC-575.5
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
+    call: "with prd the model the lint command loads for the folder: after texts.case_python is appended to test-cases/import.yaml and line 16 of features/import.md becomes the two lines `Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance],` and `  T-001.5 [integration]  (test-cases/import.yaml)`: stacks.digest(prd, \"FR-001\", \"go\") and stacks.digest(prd, \"FR-001\", \"python\"); then, after those two lines become the one line `Tests: T-001.5 [integration], T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)`, the same two calls with the model loaded again; then, in a second folder built as the first was, after the line `  stacks: [python]` is put directly after line 20 of test-cases/import.yaml, the `ac:` line of T-001.2: the same two calls"
+  expect:
+    output:
+      returns: "`2f0f47ea780c` and `ab2a356684a5`; then `2f0f47ea780c` and `440e5c7f05ad`; then `78b4c217f478` and `a0782643e4a7`: an entry on a line of its own leaves with the comma before it and that line's start, and a first entry with the comma and the space after it, so go has the digest of T-575.1 both times; in the second folder go's text is the block with the field `Tests: T-001.1 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)` and no part for T-001.2"
+    effects: []
+    errors: []
+    leaks: none
+T-575.9:
+  ac: AC-575.6
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go)"
+    call: "with prd the model the lint command loads for the folder: after line 16 of features/import.md becomes texts.l_tests_5 and texts.case_rust is appended to test-cases/import.yaml: stacks.digest(prd, \"FR-001\", name) with name `go`, then `python`, then `rust`, then `ada`; then, after line 75 of test-cases/import.yaml, `  stacks: [rust]`, becomes `  stacks: go`, the calls for `go` and `python` with the model loaded again; then stacks.digest(prd, \"FR-001\")"
+  expect:
+    output:
+      returns: "`2f0f47ea780c` for go and for python, `0a64f97e8632` for rust and `2f0f47ea780c` for ada, though the folder configures neither rust nor ada; then `2f23ff27102a` for go and for python, since a value that is no list leaves the case in; none of those calls raises; the call that gives no stack raises TypeError"
     effects: []
     errors: []
     leaks: none
@@ -1141,6 +1198,131 @@ T-576.9:
     command: python STATUS --stack go docs/prd/orders
   expect:
     output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 1, verified 0, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.10:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, T5, CP]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "a test case of python alone was added after the row was written: go leaves it out, so the row's Digest is still FR-001's digest in go"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.11:
+  ac: AC-576.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, T5, CG]
+    cwd: <tmp>
+    runs:
+      - python STATUS --stack go docs/prd/orders
+      - python STATUS --json --stack go docs/prd/orders
+    note: "a test case of go alone was added after the row was written"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"]}
+      run_2:
+        stdout_json: {"interface": 1, "kind": "status", "prd": "orders", "version": "1.0.0", "items": [{"part": "Stacks", "id": "go/import", "text": "go import: live 0, verified 0, built 0, approved 1, behind 1"}], "stacks": {"go": {"import": {"live": 0, "verified": 0, "built": 0, "approved": 1, "behind": ["FR-001"]}}}}
+    effects: []
+    errors: []
+    leaks: none
+T-576.12:
+  ac: AC-576.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, "insert the line `  stacks: [python]` after line 20 of test-cases/import.yaml (the `ac:` line of T-001.2), so it becomes line 21"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "a case go shared became python's alone: go leaves it out now, so FR-001's digest in go is no longer the row's"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.13:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, T5, CG, BG]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "the row's Digest is FR-001's digest in go, which covers go's own case T-001.5"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.14:
+  ac: AC-576.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, T5, CG, BG, "replace line 85 of test-cases/import.yaml with `    output: {status: ok, inserted: 1, skipped: 1}`"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "go's own case changed after the row was written"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.15:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, T5, CP, "replace line 85 of test-cases/import.yaml with `    output: {status: ok, inserted: 1, skipped: 1}`"]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "python's own case changed: it is no part of FR-001's digest in go"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-576.16:
+  ac: AC-576.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, T5, CR]
+    cwd: <tmp>
+    command: python STATUS --stack go docs/prd/orders
+    note: "the case names rust, which is no stack of the folder and builds no area: go leaves the case out, and the command prints no traceback"
+  expect:
+    output: {exit: 0, stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 1, built 0, approved 0, behind 0"], stderr: ""}
     effects: []
     errors: []
     leaks: none

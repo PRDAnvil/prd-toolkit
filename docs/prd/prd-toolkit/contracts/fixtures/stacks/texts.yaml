@@ -10,6 +10,10 @@
 # python_subject: python with a Subject line. go_levels: a stack with a Levels table and every Profile line a build
 # reads (FR-582, FR-583), listing the area import and holding no Built table. The l_lv_, l_py_, l_build_ and l_roots_
 # keys are single lines a case puts into a stack file written with one of those two.
+# l_tests_5: the Tests: line of FR-001 of fixture lint-cli/orders with T-001.5 as its last entry. case_python, case_go
+# and case_rust: an empty line and the test case T-001.5, a case of AC-001.1 whose stacks: key names python, go or
+# rust alone; a case appends one of them to test-cases/import.yaml. l_built_go5 holds the digest of FR-001 in go
+# (AC-575.4) once the Tests: line is l_tests_5 and the file holds case_go.
 l_bad_name: '| Binary Linux | none | `go/dist/orders` | Linux on Intel |'
 l_twice: '| binary-linux-amd64 | none | `go/dist/orders2` | Linux on Intel |'
 l_step_bare: '| binary-linux-amd64 | go build ./cmd/orders | `go/dist/orders` | Linux on Intel |'
@@ -134,3 +138,62 @@ go_levels: |
   | Area | Boundary |
   |---|---|
   | import | `go/cmd/orders/**`, `go/internal/**` |
+l_tests_5: 'Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.5 [integration]  (test-cases/import.yaml)'
+l_built_go5: '| FR-001 | verified | 6e76a33774c8 | 4b57c73b |'
+case_python: |
+
+  T-001.5:
+    ac: AC-001.1
+    stacks: [python]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3001, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3001"
+      errors: []
+      leaks: none
+case_go: |
+
+  T-001.5:
+    ac: AC-001.1
+    stacks: [go]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3001, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3001"
+      errors: []
+      leaks: none
+case_rust: |
+
+  T-001.5:
+    ac: AC-001.1
+    stacks: [rust]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3001, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3001"
+      errors: []
+      leaks: none

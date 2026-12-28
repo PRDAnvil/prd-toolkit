@@ -416,8 +416,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
 | FR-257 | The digest of a PRD folder | verified | features/change.md |  |
 | FR-258 | The proposed version bump and its output | verified | features/change.md |  |
-| FR-259 | How the bump classifies each changed item | verified | features/change.md |  |
-| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
+| FR-259 | How the bump classifies each changed item | approved | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
 | FR-261 | Move a PRD to a new version of its pack | verified | features/change.md |  |
 | FR-262 | The checks before an approval | verified | features/change.md |  |
 | FR-263 | The approval commit | verified | features/change.md |  |
@@ -462,7 +462,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -653,7 +653,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
@@ -710,8 +710,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
 | FR-574 | A stack file's Built table | approved | features/stacks.md |  |
-| FR-575 | A requirement's digest | verified | features/stacks.md |  |
-| FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
+| FR-575 | A requirement's digest | approved | features/stacks.md |  |
+| FR-576 | A requirement's status in a stack | approved | features/stacks.md |  |
 | FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
 | FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
@@ -889,3 +889,4 @@ None.
 | 55.0.0 | CH-034 | 2026-12-28 | review fixes for the stacks model (#219): the digest reads a block to its real end (a heading inside a fenced code block does not end it), reads the test cases from the file the Tests: line names and keeps a line of spaces after Status: or Source:; the Variants table is read only in a PRD that has a stacks folder, so a PRD without one gets no stacks finding and no Variants part; the status parts are cross-referenced from FR-223; the format reference says where the table is read; glossary: variant; dry run T-578.9, T-580.3, T-580.8, T-305.14, 0 open questions, 0 dismissed by quote | FR-223, FR-305, FR-569, FR-575, FR-578, FR-580, AC-223.1, AC-305.14, AC-569.7, AC-575.1, AC-575.2, AC-578.6, AC-578.7, AC-580.1, AC-580.2, AC-580.3, AC-580.4, T-305.14, T-575.4, T-575.5, T-575.6, T-578.9, T-580.3, T-580.8 |
 | 55.0.1 | CH-035 | 2026-12-28 | T-580.6 corrected to match AC-580.4 as CH-034 left it (#219): the case now runs on a PRD that has a stacks folder and no variant, and expects the variants key after the stacks key; the FR-580 edge-case line says the same; dry run T-580.6, 0 open questions, 0 dismissed by quote | FR-580, T-580.6 |
 | (major) | CH-036 | 2026-12-28 | a stack file names its own test commands in a Levels table and the Profile lines a build reads, and a test case may belong to some stacks only (stacks: key); lint checks both (#219); dry run T-571.8, T-582.1 to T-582.11, T-583.1 to T-583.11, T-585.1 to T-585.6, T-586.1 to T-586.4, T-305.12, T-305.15, T-037.10, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-037, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-578, FR-582, FR-583, FR-584, FR-585, FR-586, AC-037.10, AC-305.12, AC-305.15, AC-569.7, AC-571.4, AC-582.1, AC-582.2, AC-582.3, AC-582.4, AC-582.5, AC-582.6, AC-582.7, AC-582.8, AC-583.1, AC-583.2, AC-583.3, AC-583.4, AC-583.5, AC-583.6, AC-583.7, AC-583.8, AC-583.9, AC-584.1, AC-584.2, AC-584.3, AC-584.4, AC-585.1, AC-585.2, AC-585.3, AC-585.4, AC-585.5, AC-586.1, AC-586.2, T-037.10, T-305.12, T-305.15, T-571.8, T-582.1, T-582.2, T-582.3, T-582.4, T-582.5, T-582.6, T-582.7, T-582.8, T-582.9, T-582.10, T-582.11, T-582.12, T-583.1, T-583.2, T-583.3, T-583.4, T-583.5, T-583.6, T-583.7, T-583.8, T-583.9, T-583.10, T-583.11, T-583.12, T-584.1, T-584.2, T-584.3, T-584.4, T-585.1, T-585.2, T-585.3, T-585.4, T-585.5, T-585.6, T-585.7, T-586.1, T-586.2, T-586.3, T-586.4 |
+| (major) | CH-037 | 2026-12-28 | a requirement has a digest in each stack, which leaves out the test cases whose stacks: key does not name that stack, so a case added or changed for one stack leaves the others where they are; a test case that applies to its area's main stack neither before nor after a change is a patch and revises no block; stacks.digest takes the stack (#219); dry run T-576.10 to T-576.16, T-259.16 to T-259.21, T-260.14, T-516.15, T-305.16, 0 open questions, 0 dismissed by quote | FR-259, FR-260, FR-305, FR-516, FR-575, FR-576, AC-259.11, AC-259.12, AC-305.16, AC-575.4, AC-575.5, AC-575.6, AC-576.1, AC-576.2, T-259.16, T-259.17, T-259.18, T-259.19, T-259.20, T-259.21, T-260.14, T-305.16, T-516.15, T-575.1, T-575.2, T-575.3, T-575.4, T-575.5, T-575.6, T-575.7, T-575.8, T-575.9, T-576.10, T-576.11, T-576.12, T-576.13, T-576.14, T-576.15, T-576.16 |

@@ -687,6 +687,20 @@ T-305.15:
     effects: []
     errors: []
     leaks: none
+T-305.16:
+  ac: AC-305.16
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['A test case whose `stacks:` key does not name a stack is left out of the digest in that stack', 'so a case added for one stack leaves the others where they are']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration
