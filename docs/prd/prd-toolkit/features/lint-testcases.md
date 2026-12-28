@@ -3,8 +3,8 @@
 # lint-testcases: the lint rules for test cases, levels and fixtures
 
 ### FR-149 Require a test case for every live acceptance criterion
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:128 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:138 @a11068ea
 Acceptance (EARS):
 - AC-149.1 If an acceptance criterion that is not marked `(removed in X.Y.Z)`, in a block whose status is not `removed`, is named by the `ac:` of no test case, the lint command shall report `ac-has-test` at the criterion's line in the block's file with `<AC-id> has no test case whose ac: is <AC-id>`.
 - AC-149.2 When a test case in any file of `test-cases/` names an acceptance criterion in its `ac:`, the lint command shall count that criterion as having a test, whichever area's file holds the case.
@@ -15,8 +15,8 @@ Tests: T-149.1 [integration], T-149.2 [integration], T-149.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint
 
 ### FR-150 Tie each Tests line to its test-cases file
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:139 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:149 @a11068ea
 Flow: 1. for each T-id on each block's Tests line: does the line name a file → does the file exist → does it hold the T-id → does its level agree
       → 2. for each test case: does some Tests line that names the case's file list its T-id
 Acceptance (EARS):
@@ -32,8 +32,8 @@ Tests: T-150.1 [integration], T-150.2 [integration], T-150.3 [integration], T-15
 Traces: UJ-01; cli:prd_lint
 
 ### FR-151 Check the Gate column of the Levels table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:271 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:281 @a11068ea
 Acceptance (EARS):
 - AC-151.1 If testing.md has a table under its `## Levels` heading and that table has no Gate column, the lint command shall report `test-level` once, at the table's header line in `testing.md`, with `testing.md Levels: add a Gate column (build or deploy), new in prd-toolkit 0.4`.
 - AC-151.2 If a Levels row's Gate cell, stripped and with its backticks removed, is neither `build` nor `deploy`, the lint command shall report `test-level` at the row's line in `testing.md` with `level '<level>': Gate '<gate>' is not one of build, deploy`.
@@ -45,9 +45,9 @@ Tests: T-151.1 [integration], T-151.2 [integration], T-151.3 [integration], T-15
 Traces: UJ-01; cli:prd_lint
 
 ### FR-152 Report a build command that would collect deploy-gate tests
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:249 @5483ca1
-  prd-toolkit/scripts/prdlint/rules/testcases.py:193 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:259 @a11068ea
+  prd-toolkit/scripts/prdlint/rules/testcases.py:203 @a11068ea
 Flow: 1. take each level's Harness command (the first backticked span of its cell) → 2. find its path, the paths it excludes and whether it selects tests by an expression
       → 3. for each build-gate level with a path and no selection, compare its path with each deploy-gate level's path
 Acceptance (EARS):
@@ -62,8 +62,8 @@ Tests: T-152.1 [integration], T-152.2 [integration], T-152.3 [integration], T-15
 Traces: UJ-01; cli:prd_lint; testing.md Levels
 
 ### FR-153 Name a Levels row in each test case
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:280 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:290 @a11068ea
 Acceptance (EARS):
 - AC-153.1 If a test case has no `level:`, or its `level:` is null or an empty string, list or mapping, the lint command shall report `test-level` at the case's key line with `<T-id> has no level`.
 - AC-153.2 If a test case's `level:`, written as text, is not the first cell (backticks removed) of a row of testing.md's Levels table, the lint command shall report `test-level` at the `level:` line with `<T-id>: level '<level>' is not a row of the Levels table in testing.md`.
@@ -73,8 +73,8 @@ Tests: T-153.1 [integration], T-153.2 [integration]  (test-cases/lint-testcases.
 Traces: UJ-01; cli:prd_lint
 
 ### FR-154 Require a case's scalar elements and a known target kind
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:298 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:308 @a11068ea
 Acceptance (EARS):
 - AC-154.1 If a test case has no `ac:`, `level:`, `environment:` or `identity:` key, the lint command shall report `sufficiency` at the case's key line with `<T-id>: <key> is missing`, once for each missing key, in the order `ac`, `level`, `environment`, `identity`.
 - AC-154.2 If a test case's `ac:`, `level:`, `environment:` or `identity:` is present but is not a string, or is a string of white space only, the lint command shall report `sufficiency` at the case's key line with `<T-id>: <key> is missing`.
@@ -88,8 +88,8 @@ Tests: T-154.1 [integration], T-154.2 [integration], T-154.3 [integration], T-15
 Traces: UJ-01; cli:prd_lint
 
 ### FR-155 Require preconditions, input and expect in their forms
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:310 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:320 @a11068ea
 Acceptance (EARS):
 - AC-155.1 If a test case's `preconditions:` is absent or not a list, the lint command shall report `sufficiency` with `<T-id>: preconditions must be a list (use [] for none)`, at the `preconditions:` line, or at the case's key line when the key is absent.
 - AC-155.2 If a test case's `input:` is absent, null, or an empty string, list or mapping, the lint command shall report `sufficiency` with `<T-id>: input is missing or empty`, at the `input:` line, or at the case's key line when the key is absent.
@@ -103,8 +103,8 @@ Tests: T-155.1 [integration], T-155.2 [integration], T-155.3 [integration], T-15
 Traces: UJ-01; cli:prd_lint
 
 ### FR-156 Give an acceptance case its steps and sign-off
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:326 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:336 @a11068ea
 Acceptance (EARS):
 - AC-156.1 If a test case's `level:` is `acceptance` and its `steps:` is not a non-empty list whose every item is a string holding a character other than white space, the lint command shall report `sufficiency` with `<T-id>: an acceptance case needs steps: a non-empty list of strings`, at the `steps:` line, or at the case's key line when the key is absent.
 - AC-156.2 If an acceptance case's `signoff:` is absent, not a string, or white space only, the lint command shall report `sufficiency` with `<T-id>: an acceptance case needs signoff: the business owner`, at the `signoff:` line, or at the case's key line when the key is absent.
@@ -115,7 +115,7 @@ Tests: T-156.1 [integration], T-156.2 [integration], T-156.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint
 
 ### FR-157 Check a judged case's rubric, threshold, runs and output
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/rules/testcases.py:357 @82f893e
 Acceptance (EARS):
 - AC-157.1 When a test case's `expect:` is a mapping that holds the key `rubric`, the lint command shall treat the case as judged and shall report no AC-155.4 finding for it.
@@ -130,8 +130,8 @@ Tests: T-157.1 [integration], T-157.2 [integration], T-157.3 [integration], T-15
 Traces: UJ-01; cli:prd_lint
 
 ### FR-158 Warn when a judged threshold below 1.0 needs every rubric item
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:334 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:344 @a11068ea
 Acceptance (EARS):
 - AC-158.1 When a judged case has a well-formed rubric of `n` items, `n` at least 2, and a threshold `t` that is greater than `(n-1)/n` and less than 1.0 in floating point, the lint command shall report a `judged-case` finding of severity `warn` at the `threshold:` line. It is printed `<file>:<line>: warn: judged-case: <T-id>: threshold <t> needs all <n> items (<n-1> of <n> is <(n-1)/n>); write <d> to allow one miss, or 1.0`. `<d>` is `(n-1)/n` rounded down to two decimal places, and `<t>`, `<(n-1)/n>` and `<d>` are each written with at most four significant digits (Python's `.4g`).
 - AC-158.2 When the threshold is at most `(n-1)/n` in floating point, or is 1.0, the lint command shall report no AC-158.1 `warn` finding.
@@ -141,8 +141,8 @@ Tests: T-158.1 [integration], T-158.2 [integration], T-158.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint
 
 ### FR-159 Point each case's ac at its own requirement
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:402 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:415 @a11068ea
 Acceptance (EARS):
 - AC-159.1 If a test case's `ac:` is a non-empty string that is not the ID of an acceptance criterion in any block, removed ones included, the lint command shall report `test-refs` at the `ac:` line with `<T-id>: <ac> is not an acceptance criterion in any requirement block`.
 - AC-159.2 If a test case's `ac:` is `AC-<a>.<x>` and its T-id is `T-<b>.<y>`, and the digits `<a>` and `<b>` differ as written, the lint command shall report `test-refs` at the `ac:` line with `<T-id>: <ac> belongs to requirement <a>, but <T-id> is numbered for requirement <b>`.
@@ -152,8 +152,8 @@ Tests: T-159.1 [integration], T-159.2 [integration]  (test-cases/lint-testcases.
 Traces: UJ-01; cli:prd_lint
 
 ### FR-160 Resolve each case's preconditions and input file
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:410 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:423 @a11068ea
 Acceptance (EARS):
 - AC-160.1 If an item of a test case's `preconditions:` list is not a string, the lint command shall report `test-refs` at the `preconditions:` line with `<T-id>: precondition <item> must be a fixture name or mock:<service>`, writing `<item>` the way Python's `repr` writes it.
 - AC-160.2 If a precondition `mock:<service>` has no file `contracts/dependencies/<service>.yaml` in the PRD folder, the lint command shall report `test-refs` at the `preconditions:` line with `<T-id>: mock:<service> has no contracts/dependencies/<service>.yaml`.
@@ -166,8 +166,8 @@ Tests: T-160.1 [integration], T-160.2 [integration], T-160.3 [integration], T-16
 Traces: UJ-01; cli:prd_lint
 
 ### FR-161 Resolve each case's error codes, environment and identity
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:427 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:440 @a11068ea
 Acceptance (EARS):
 - AC-161.1 While contracts/errors.yaml loads as a mapping and a test case's `expect.errors` is a list, the lint command shall report `test-refs` at the `expect:` line, once per item and in the list's order. A non-string item gets `<T-id>: expect.errors item <item> must be an error code string`, with `<item>` written the way Python's `repr` writes it. A string that is not a top-level key of errors.yaml gets `<T-id>: error code <code> is not in contracts/errors.yaml`.
 - AC-161.2 If a test case's `environment:` is a non-empty string that is not the first cell of a row of testing.md's Environments table, the lint command shall report `test-refs` at the `environment:` line with `<T-id>: environment '<env>' is not in the Environments table of testing.md`.
@@ -178,8 +178,8 @@ Tests: T-161.1 [integration], T-161.2 [integration], T-161.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint
 
 ### FR-162 Resolve each case's refs entries
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:25 @9038960
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:26 @a11068ea
 Acceptance (EARS):
 - AC-162.1 Where a test case has `refs:`, the lint command shall check each item when the value is a list, and the value itself when it is not.
 - AC-162.2 If a refs entry is not a string, or is a string of white space only, the lint command shall report `test-refs` at the `refs:` line with `<T-id>: refs entry <entry> must be a path in the PRD folder, optionally with #heading`, writing `<entry>` the way Python's `repr` writes it.
@@ -192,8 +192,8 @@ Tests: T-162.1 [integration], T-162.2 [integration], T-162.3 [integration], T-16
 Traces: UJ-01; cli:prd_lint
 
 ### FR-163 Tie a known-failing case to an open entry and its symptom
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:449 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:462 @a11068ea
 Acceptance (EARS):
 - AC-163.1 If a test case's `known-failing:` is present and not null, and is not a string that names a `### E-nnn` entry of errors.md, the lint command shall report `test-refs` at the `known-failing:` line with `<T-id>: known-failing <value> must be an E-nnn entry of errors.md`, writing `<value>` the way Python's `repr` writes it.
 - AC-163.2 If a test case's `known-failing:` names an errors.md entry that is resolved, the lint command shall report `test-refs` at the `known-failing:` line with `<T-id>: known-failing <E-id> is resolved in errors.md; remove the line`.
@@ -206,8 +206,8 @@ Tests: T-163.1 [integration], T-163.2 [integration], T-163.3 [integration], T-16
 Traces: UJ-01; cli:prd_lint
 
 ### FR-164 Resolve each case's target in the contracts
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:466 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:479 @a11068ea
 Acceptance (EARS):
 - AC-164.1 If a target `op:<name>` names no operationId of contracts/openapi.yaml, the lint command shall report `test-refs` at the `target:` line with `<T-id>: target op:<name>: no operationId '<name>' in contracts/openapi.yaml`.
 - AC-164.2 If a target `table:<name>` names no table of contracts/schema.sql (compared without regard to case), the lint command shall report `test-refs` at the `target:` line with `<T-id>: target table:<name>: no table '<name>' in contracts/schema.sql`.
@@ -223,8 +223,8 @@ Tests: T-164.1 [integration], T-164.2 [integration], T-164.3 [integration], T-16
 Traces: UJ-01; cli:prd_lint
 
 ### FR-165 Prove every denial with a test case
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:484 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:497 @a11068ea
 Acceptance (EARS):
 - AC-165.1 If a role in an operation's `deny:` list in contracts/permissions.yaml has no entry under `roles` with a non-empty `identity`, the lint command shall report `deny-tested` in `contracts/permissions.yaml`, at the `deny:` key's line, with `deny cell (<operation>, <role>): role '<role>' has no test identity`.
 - AC-165.2 If a role in a `deny:` list has an identity and no test case has the target `op:<operation>`, that identity and a non-empty `expect.errors`, the lint command shall report `deny-tested` at the `deny:` key's line with `deny cell (<operation>, <role>) has no test case with target op:<operation>, identity <identity> and expect.errors`.
@@ -235,8 +235,8 @@ Tests: T-165.1 [integration], T-165.2 [integration], T-165.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint
 
 ### FR-166 Keep real-looking personal data out of classified fixture columns
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:540 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:553 @a11068ea
 Acceptance (EARS):
 - AC-166.1 If a `.csv` file anywhere under contracts/fixtures/ has a column whose header names a column that contracts/data-classification.yaml classifies `pii` for that table, and a value in it holds a real-looking email, phone number or SSN (FR-168), the lint command shall report `classified-fixtures` in that file with `<table>.<column> is classified pii but holds the real-looking value '<value>'`. It reports once per value, at the line where the value's record ends. The file's table is the name of the folder that holds it, at any depth, or for a file directly in contracts/fixtures/, the file's name without its extension.
 - AC-166.2 If, in a `.yaml`, `.yml` or `.json` file under contracts/fixtures/ that parses to a mapping of table names to lists of row mappings, a row's value under a column the classification marks `pii` for that table holds a real-looking value, in a scalar or in any string nested in a list or mapping, the lint command shall report `classified-fixtures` in that file with `<table>.<column> is classified pii but holds the real-looking value '<value>'`, at the line where the value first appears in the file's text.
@@ -247,8 +247,8 @@ Tests: T-166.1 [integration], T-166.2 [integration], T-166.3 [integration], T-16
 Traces: UJ-01; cli:prd_lint
 
 ### FR-167 Keep real-looking personal data out of inline test input
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/testcases.py:574 @5483ca1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/testcases.py:587 @a11068ea
 Acceptance (EARS):
 - AC-167.1 If a string anywhere in a test case's `input:`, at any depth of lists and mappings, holds a real-looking email, phone number or SSN (FR-168), the lint command shall report `classified-fixtures` at the `input:` line with `<T-id>: inline input holds the real-looking PII value '<value>'; use a synthetic form`. It reports once per value, whatever contracts/data-classification.yaml classifies.
 - AC-167.2 The lint command shall not look for personal data in a mapping key of `input:`, or in a value that is not a string.
