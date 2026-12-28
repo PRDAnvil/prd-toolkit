@@ -1,24 +1,32 @@
 """Stacks: the languages a PRD configures for its areas, one file `stacks/<stack>.md` each (FR-569 to FR-574).
 
 A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
-main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Deliverables, Areas
-and Built tables, with the findings the lint rule `stacks` reports for them. `variants` gives the variants the PRD
-offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that block one (FR-578,
-FR-579)."""
+main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Levels,
+Deliverables, Areas and Built tables, with the findings the lint rule `stacks` reports for them. `variants` gives the
+variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that
+block one (FR-578, FR-579). `builds`, `builders`, `commands` and `roots` say which stacks build an area and with
+which test commands and test roots (FR-584), `applies` whether a test case applies to a stack (FR-585), and
+`case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586)."""
 import hashlib
 import os
 import re
+import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .findings import Finding
 from .markdown import strip_code
-from .model import STACK_NAME, Prd, ReqBlock
+from .model import STACK_NAME, Prd, ReqBlock, TestCase
 
 RULE = "stacks"
 DIR = "stacks"
 NAME_FORM = "a lowercase letter, then lowercase letters, digits or hyphens"
-SECTIONS = ("Profile", "Deliverables", "Areas", "Built")
+SECTIONS = ("Profile", "Levels", "Deliverables", "Areas", "Built")
+LEVELS_HEADERS = (["Level", "Harness command"], ["Level", "Harness command", "Timeout"])
+LEVELS_HEADER_NEEDED = "Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |'"
+SUBJECT_NEEDED = "Profile needs a '- Subject: <text>' line: shared tests run against this stack's build"
+ROOTS_NEEDED = "Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place"
+UNIT = "unit"  # the level whose tests are a stack's own (AC-582.7, AC-583.6, AC-583.8)
 DELIVERABLES_HEADER = ["Deliverable", "Step", "Output", "Runs on"]
 AREAS_HEADER = ["Area", "Boundary"]
 BUILT_HEADER = ["ID", "Status", "Digest", "Commit"]
@@ -36,6 +44,7 @@ _PROFILE_LINE = re.compile(r"^- ([A-Z][^:]*): (.*)$")  # AC-571.6: `- <Key>: <te
 _CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backticks on one line
 _GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
 _DIGEST = re.compile(r"[0-9a-f]{12}")
+_WHOLE = re.compile(r"[0-9]+")  # a whole number written in digits alone (AC-582.6)
 _WILDCARD = re.compile(r"[*?\[]")
 _TID = re.compile(r"T-\d+\.\d+")
 _HEADINGS = ("# ", "## ", "### ")  # what a line that ends a requirement block starts with (AC-575.1)
@@ -57,6 +66,14 @@ class BuiltRow:
 
 
 @dataclass
+class Level:
+    """One level of a stack: a row of its Levels table that names a level of testing.md, once (AC-582.8)."""
+    command: str | None  # the text between the backticks of its Harness command cell; None when AC-582.5 reports it
+    timeout: int | None  # the whole number of its Timeout cell; None with no such column, an empty or a faulty cell
+    line: int  # the row's line in the stack file
+
+
+@dataclass
 class Stack:
     name: str
     file: str  # the stack file, relative to the PRD folder
@@ -64,6 +81,13 @@ class Stack:
     deliverables: dict[str, Deliverable] = field(default_factory=dict)  # name -> deliverable
     areas: dict[str, list[str]] = field(default_factory=dict)  # listed area -> its Boundary globs
     built: dict[str, BuiltRow] = field(default_factory=dict)  # requirement ID -> its Built row
+    levels: dict[str, Level] | None = None  # AC-582.8: None with no Levels section, in the table's order otherwise
+    tools: list[str] = field(default_factory=list)  # AC-583.9: the first word of each code span of the Tools line
+    subject: str | None = None  # the text of the Subject line
+    build: str | None = None  # the command of a Build line that gives no finding
+    test_roots: list[str] | None = None  # the entries of the Test roots line, as written; None with no readable line
+    runner_setup: list[str] = field(default_factory=list)  # the commands of a Runner setup line that gives no finding
+    profile_line: int | None = None  # the line of the `## Profile` heading; None when the file holds no such section
 
 
 def is_name(text: str) -> bool:
@@ -141,6 +165,42 @@ def overlap(a: str, b: str) -> bool:
     return pa.startswith(pb) or pb.startswith(pa)
 
 
+def simple_command(text: str) -> list[str] | None:
+    """The words of a cell, or of a Profile line's text, that is one simple command in backticks by error-replay's
+    definition for a One test cell; None for any other text."""
+    from .errorreplay import simple_command as words  # here, not at the top: error-replay imports half the package
+
+    return words(text)
+
+
+def _words(command: str | None) -> list[str] | None:
+    """The words of a Harness command of testing.md, split as a POSIX shell splits them; None for a level it gives
+    no command, or one whose command cannot be split, which is compared with nothing (AC-582.7)."""
+    if command is None:
+        return None
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return None
+
+
+def root_path(entry: str) -> str:
+    """The path of a test root as it is written: the text with every leading `./` and every trailing `/` removed."""
+    while entry.startswith("./"):
+        entry = entry[2:]
+    return entry.rstrip("/")
+
+
+def roots_overlap(a: str, b: str) -> bool:
+    """Do two paths overlap: are they equal, or is one inside the other, starting with it followed by `/`?"""
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def testing_roots(prd: Prd) -> list[str]:
+    """The test roots of testing.md, as they are written there and in its order; none when it names none."""
+    return list(prd.testing.harness.test_roots or [])
+
+
 @dataclass
 class _Line:
     n: int
@@ -214,6 +274,7 @@ class _Reader:
         self.rel = rel
         self.findings: list[Finding] = []
         self.lines = _lines(text)
+        self.profile_lines: dict[str, int] = {}  # a Profile key -> the line of its `<Key>` line
 
     def report(self, line: int, message: str) -> None:
         self.findings.append(Finding(self.rel, line, RULE, message))
@@ -222,6 +283,10 @@ class _Reader:
         self._heading()
         found = self._sections()
         self._profile(found.get("Profile"))
+        self._build_lines()
+        if "Levels" in found:
+            self._levels(found["Levels"])
+        self._needed_lines()
         if "Deliverables" in found:
             self._deliverables(found["Deliverables"])
         else:
@@ -244,7 +309,7 @@ class _Reader:
 
     def _sections(self) -> dict[str, _Section]:
         """The file's sections by title, each from a level-2 heading line to the line before the next one; a title
-        that is none of the four, or one of them a second time, is reported and read as none of them (AC-571.4)."""
+        that is none of the five, or one of them a second time, is reported and read as none of them (AC-571.4)."""
         found: dict[str, _Section] = {}
         for section in _level2(self.lines):
             if section.title in SECTIONS and section.title not in found:
@@ -257,7 +322,8 @@ class _Reader:
         if section is None:
             self.report(1, LANGUAGE_NEEDED)  # AC-571.5
             return
-        first: dict[str, int] = {}
+        self.stack.profile_line = section.line
+        first = self.profile_lines
         listed = [ln for ln in section.body if ln.shown.startswith("- ")]
         if not any(ln.text.startswith("- Language:") for ln in listed):
             self.report(section.line, LANGUAGE_NEEDED)  # AC-571.5
@@ -270,6 +336,95 @@ class _Reader:
             else:
                 first[m.group(1)] = ln.n
                 self.stack.profile[m.group(1)] = m.group(2).strip()
+
+    def _build_lines(self) -> None:
+        """The Profile lines a build in the stack reads, each the first line of its key, with their findings
+        (FR-583): Tools, Subject, Build, Test roots and Runner setup."""
+        stack, profile, at = self.stack, self.stack.profile, self.profile_lines
+        stack.tools = [span.split()[0] for span in _CODE_SPAN.findall(profile.get("Tools", "")) if span.split()]
+        stack.subject = profile.get("Subject")
+        text = profile.get("Build")
+        if text is not None:
+            if simple_command(text) is None:  # AC-583.1
+                self.report(at["Build"], f"Profile: Build: must be one simple command in backticks; got '{text}'")
+            else:
+                stack.build = text[1:-1]
+        text = profile.get("Test roots")
+        if text is not None:
+            if not _GLOBS.fullmatch(text):  # AC-583.2
+                self.report(at["Test roots"], "Profile: Test roots: must be one or more backticked directories, "
+                                              f"comma-separated; got '{text}'")
+            else:
+                stack.test_roots = self._test_roots(at["Test roots"], _CODE_SPAN.findall(text))
+        text = profile.get("Runner setup")
+        if text is not None:
+            if not _GLOBS.fullmatch(text):  # AC-583.5
+                self.report(at["Runner setup"], "Profile: Runner setup: must be one or more backticked commands, "
+                                                f"comma-separated; got '{text}'")
+            else:
+                stack.runner_setup = _CODE_SPAN.findall(text)
+
+    def _test_roots(self, line: int, entries: list[str]) -> list[str]:
+        """The entries of a Test roots line that name a directory inside the repository, as they are written and in
+        the line's order (AC-583.9)."""
+        theirs = [(root, root_path(root.strip())) for root in testing_roots(self.prd)]
+        kept: list[str] = []
+        for entry in entries:
+            path = root_path(entry)
+            if path in ("", ".") or path.startswith("/") or ".." in path.split("/"):  # AC-583.3
+                self.report(line, f"Profile: Test roots: '{entry}' is not a directory inside the repository")
+                continue
+            kept.append(entry)
+            root = next((written for written, its in theirs if roots_overlap(path, its)), None)
+            if root is not None:  # AC-583.4
+                self.report(line, f"Profile: Test roots: '{entry}' overlaps testing.md's test root '{root}'")
+        return kept
+
+    def _levels(self, section: _Section) -> None:
+        """The stack's levels, one for each row of its Levels table that names a level of testing.md, once
+        (FR-582); an empty mapping when the section is the project's main stack's or its table has another header."""
+        stack, testing = self.stack, self.prd.testing
+        stack.levels = {}
+        main = project_main(self.prd)
+        if stack.name == main:  # AC-582.1
+            self.report(section.line, f"Levels: {stack.name} is the project's main stack; its levels are testing.md's")
+            return
+        table = _table(section)
+        if table is None or table.header not in LEVELS_HEADERS:  # AC-582.2
+            self.report(table.line if table else section.line, LEVELS_HEADER_NEEDED)
+            return
+        for n, row in table.rows:
+            level, cell = row[0], row[1]
+            if level not in testing.levels:  # AC-582.3
+                self.report(n, f"level '{level}' is not a level of testing.md")
+                continue
+            if level in stack.levels:  # AC-582.4
+                self.report(n, f"level '{level}' appears twice")
+                continue
+            words = simple_command(cell)
+            if words is None:  # AC-582.5
+                self.report(n, f"level {level}: Harness command must be one simple command in backticks; got '{cell}'")
+            timeout = None
+            if len(row) > 2 and row[2]:  # the Timeout column, and a cell that is not empty
+                if _WHOLE.fullmatch(row[2]) and int(row[2]) >= 1:
+                    timeout = int(row[2])
+                else:  # AC-582.6
+                    self.report(n, f"level {level}: Timeout '{row[2]}' is not a whole number of seconds of at least 1")
+            if words is not None and level != UNIT and main is not None and words == _words(testing.commands.get(level)):
+                self.report(n, f"level {level}: Harness command is testing.md's own, "
+                               f"so it would test the build of {main}")  # AC-582.7
+            stack.levels[level] = Level(cell[1:-1] if words is not None else None, timeout, n)
+
+    def _needed_lines(self) -> None:
+        """The Profile lines the stack's levels need: a Subject line for a level other than `unit` (AC-583.6) and a
+        Test roots line for the level `unit` (AC-583.8). A file with no Profile section gets neither finding."""
+        stack = self.stack
+        if stack.profile_line is None or not stack.levels:
+            return
+        if any(level != UNIT for level in stack.levels) and "Subject" not in stack.profile:
+            self.report(stack.profile_line, SUBJECT_NEEDED)
+        if UNIT in stack.levels and "Test roots" not in stack.profile:
+            self.report(stack.profile_line, ROOTS_NEEDED)
 
     def _rows(self, section: _Section, title: str, header: list[str]) -> list[tuple[int, list[str]]]:
         """The rows of the section's table; none, with the header finding, when it holds no table or its header is
@@ -357,7 +512,7 @@ class _Reader:
 
 
 def load(prd: Prd) -> tuple[dict[str, Stack], list[Finding]]:
-    """The stacks the PRD configures, by name, and the findings of FR-571 to FR-574 for them."""
+    """The stacks the PRD configures, by name, and the findings of FR-571 to FR-574, FR-582 and FR-583 for them."""
     found: dict[str, Stack] = {}
     findings: list[Finding] = []
     for entry in entries(prd):
@@ -368,7 +523,128 @@ def load(prd: Prd) -> tuple[dict[str, Stack], list[Finding]]:
         text = prd.docs[rel] if rel in prd.docs else (Path(prd.root) / rel).read_text(encoding="utf-8")
         found[name], problems = _Reader(prd, name, rel, text).read()
         findings += problems
+    main = found.get(project_main(prd))
+    if (main is not None and main.profile_line is not None and "Subject" not in main.profile
+            and any(level != UNIT for stack in found.values() for level in stack.levels or {})):
+        # AC-583.7: shared tests run against the main stack's build too, so its file says what they reach
+        findings.append(Finding(main.file, main.profile_line, RULE, SUBJECT_NEEDED))
     return found, findings
+
+
+def _builds(prd: Prd, found: dict[str, Stack], stack: str, area: str) -> bool:
+    """Does the stack build the area, `found` being the stacks `load` gave: is it the area's main stack, or does
+    its file list the area? In a PRD with no stacks folder no stack builds an area."""
+    if not (found or has_folder(prd)):  # a PRD that configures a stack has the folder
+        return False
+    return main_stack(prd, area) == stack or (stack in found and area in found[stack].areas)
+
+
+def builds(prd: Prd, stack: str, area: str) -> bool:
+    """Does the stack build the area: is it the area's main stack, or does its file list the area (AC-584.1)? False
+    otherwise, for a PRD with no stacks folder too."""
+    return _builds(prd, load(prd)[0], stack, area)
+
+
+def builders(prd: Prd, area: str) -> list[str]:
+    """The stacks that build the area: its main stack first, when it has one, then the stacks whose file lists it,
+    in the order of their names; none for a PRD with no stacks folder (AC-584.2)."""
+    if not has_folder(prd):
+        return []
+    found, _ = load(prd)
+    main = main_stack(prd, area)
+    return ([main] if main is not None else []) + [name for name in sorted(found)
+                                                   if name != main and area in found[name].areas]
+
+
+def commands(prd: Prd, stack: str) -> dict[str, str]:
+    """A stack's Harness command for each of its levels, in table order (AC-584.3): for the project's main stack
+    the levels of testing.md that have one; for any other stack the PRD configures, its own levels whose command is
+    one simple command; none for a stack with no levels or one the PRD does not configure."""
+    if stack is not None and stack == project_main(prd):
+        return dict(prd.testing.commands)
+    other = load(prd)[0].get(stack)
+    levels = (other.levels if other is not None else None) or {}
+    return {level: row.command for level, row in levels.items() if row.command is not None}
+
+
+def roots(prd: Prd, stack: str) -> list[str]:
+    """A stack's test roots (AC-584.4): for the project's main stack those of testing.md, as written and in its
+    order; for any other stack the PRD configures, its own; none for a stack the PRD does not configure."""
+    if stack is not None and stack == project_main(prd):
+        return testing_roots(prd)
+    other = load(prd)[0].get(stack)
+    return list(other.test_roots or []) if other is not None else []
+
+
+def case_area(case: TestCase) -> str:
+    """A test case's area: the name of its test-cases file without `.yaml`."""
+    return Path(case.file).stem
+
+
+def _applies(prd: Prd, found: dict[str, Stack], case: TestCase, stack: str) -> bool:
+    named = case.data.get("stacks")
+    return _builds(prd, found, stack, case_area(case)) and (not isinstance(named, list) or stack in named)
+
+
+def applies(prd: Prd, case: TestCase, stack: str) -> bool:
+    """Does the test case apply to the stack (AC-585.5): does the stack build the case's area, and does the case
+    hold no `stacks` key or a list that holds the stack's name? A `stacks` value that is no list is read as no key."""
+    return _applies(prd, load(prd)[0], case, stack)
+
+
+def case_findings(prd: Prd, found: dict[str, Stack]) -> list[Finding]:
+    """The findings of FR-585 for the `stacks` key of each test case that holds one, at the key's line; `found` is
+    the stacks `load` gave."""
+    findings: list[Finding] = []
+    folder = has_folder(prd)
+    for case in prd.test_cases:
+        if "stacks" not in case.data:
+            continue
+        value = case.data["stacks"]
+        report = lambda message, c=case: findings.append(  # noqa: E731
+            Finding(c.file, c.data.key_lines.get("stacks", c.line), RULE, f"{c.id}: stacks: {message}"))
+        if not folder:  # AC-585.1
+            report("needs a stacks/ folder")
+        elif not (isinstance(value, list) and value and all(isinstance(v, str) and is_name(v) for v in value)):
+            report("must be a list of one or more stack names")  # AC-585.2
+        else:
+            area = case_area(case)
+            for name in dict.fromkeys(value):  # a name written twice counts once
+                if name not in found:  # AC-585.3
+                    report(f"{name} is not a stack of this PRD")
+                elif not _builds(prd, found, name, area):  # AC-585.4
+                    report(f"{name} does not build the area {area}")
+    return findings
+
+
+def level_findings(prd: Prd, found: dict[str, Stack]) -> list[Finding]:
+    """The findings of FR-586 for each stack that has levels, in the order of the stacks' names: a test case that
+    applies to the stack at `unit` or a build-gate level its Levels table lacks (AC-586.1), and a criterion whose
+    test cases all leave the stack out (AC-586.2); `found` is the stacks `load` gave."""
+    findings: list[Finding] = []
+    testing = prd.testing
+    for name in sorted(found):
+        levels = found[name].levels
+        if not levels:
+            continue
+        covered: dict[str, bool] = {}  # an AC a test case names -> does one of those cases apply to this stack?
+        for case in prd.test_cases:
+            fits = _applies(prd, found, case, name)
+            ac = str(case.data.get("ac"))
+            covered[ac] = covered.get(ac, False) or fits
+            level = case.data.get("level")
+            if (fits and isinstance(level, str) and level in testing.levels and level not in levels
+                    and (level == UNIT or testing.gates.get(level) == "build")):  # AC-586.1
+                findings.append(Finding(case.file, case.data.key_lines.get("level", case.line), RULE,
+                                        f"{case.id}: level {level} has no row in the Levels of stack {name}"))
+        for block in prd.blocks:
+            if block.status == "removed" or not _builds(prd, found, name, area_of(block)):
+                continue
+            for ac in block.acs:  # AC-586.2: a criterion no case names at all is ac-has-test's alone
+                if not ac.removed and covered.get(ac.id) is False:
+                    findings.append(Finding(block.file, ac.line, RULE,
+                                            f"{ac.id}: no test case applies to stack {name}"))
+    return findings
 
 
 def profile_section(prd: Prd, name: str) -> tuple[int, list[str]] | None:

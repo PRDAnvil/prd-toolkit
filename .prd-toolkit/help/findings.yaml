@@ -237,7 +237,7 @@ stacks:
     - message: "'<name>' is not a stack file; a stack file is stacks/<stack>.md, <stack> a lowercase letter, then lowercase letters, digits or hyphens"
       fix: "Rename the file to its stack's name in lowercase with `.md`, such as `stacks/go.md`, or move it out of `stacks/`. A folder in `stacks/` is not read."
     - message: "unexpected section '## <title>'"
-      fix: "A stack file holds `## Profile`, `## Deliverables`, `## Areas` and `## Built`, each at most once. Rename or remove the section, or move its lines under one of the four."
+      fix: "A stack file holds `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once. Rename or remove the section, or move its lines under one of the five."
     - message: "Profile needs a '- Language: <text>' line"
       fix: "Add a `## Profile` section with a `- Language: <text>` line, such as `- Language: Go 1.27 or later`."
     - message: "deliverable <name>: Step must be one backticked command or none; got '<cell>'"

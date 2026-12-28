@@ -305,8 +305,18 @@ One bullet line in `## 1. Metadata & stack` names the project's main stack:
 ## Profile
 
 - Language: Go 1.27 or later
-- Tools: `go` 1.27 or later
-- Unit tests: `go test ./...` in `go`
+- Tools: `go` 1.27 or later, `gofmt`
+- Subject: the command `go/bin/orders`
+- Build: `go build -C go -o bin/orders ./cmd/orders`
+- Test roots: `go/`
+- Runner setup: `go version`
+
+## Levels
+
+| Level | Harness command |
+|---|---|
+| unit | `go test -C go ./...` |
+| integration | `pytest tests/integration --stack go` |
 
 ## Deliverables
 
@@ -328,16 +338,40 @@ One bullet line in `## 1. Metadata & stack` names the project's main stack:
 ```
 
 The file's first level-1 heading is `# Stack: <stack>`, `<stack>` the file's own name. Its sections are
-`## Profile`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only
-`## Profile` is required, and any other level-2 heading is a finding. A section runs from its level-2
-heading to the line before the next one. A line inside a fenced code block is no heading, list or table
-line. A stack file is a Markdown file of the PRD folder, so the prose rules check it as any other.
+`## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any
+order; only `## Profile` is required, and any other level-2 heading is a finding. A section runs from its
+level-2 heading to the line before the next one. A line inside a fenced code block is no heading, list or
+table line. A stack file is a Markdown file of the PRD folder, so the prose rules check it as any other.
+
+A stack builds an area when it is the area's main stack or its Areas table lists the area. In a PRD that
+has no stacks folder no stack builds an area.
 
 - **Profile.** Each line that starts with `- ` is `- <Key>: <text>`: the key starts with a capital letter
   of `A` to `Z` and holds no `:`, the text is not empty, and a key appears once. `- Language: <text>` is
   required. The keys are
-  `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries`;
-  lint accepts any other key of that form. A line that does not start with `- ` is prose.
+  `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`;
+  lint accepts any other key of that form. A line that does not start with `- ` is prose. A build in the
+  stack reads five of them:
+  - `Tools`: the first word of each code span names a program the stack's build needs. Lint checks
+    nothing in this line.
+  - `Subject`: what a test runs to reach this stack's build of an area, in prose. A stack that has a
+    level other than `unit` needs the line, and then the file of the project's main stack needs one too:
+    shared tests run against either build.
+  - `Build`: **one simple command in backticks** (see testing.md), which makes the stack's local build.
+    A stack with nothing to build has no such line.
+  - `Test roots`: one or more backticked directories, comma-separated, where the stack's own tests live.
+    Each is inside the repository (not `.`, no leading `/`, no `..` part), and none equals, is inside
+    or holds a test root of `testing.md`. A stack that has the level `unit` needs the line.
+  - `Runner setup`: one or more backticked commands, comma-separated.
+- **Levels.** One row per level the stack's tests run at, under the header
+  `| Level | Harness command |` or `| Level | Harness command | Timeout |`. Level is a level of the
+  Levels table of `testing.md`, once in the table; its Environment and Gate are those of its
+  `testing.md` row. Harness command is one simple command in backticks, and a `|` in it makes it no
+  simple command, however the cell escapes it. At a level other than `unit` it may not be the command
+  `testing.md` gives that level, word for word: that one tests the build of the project's main stack.
+  Timeout is empty or a whole number of seconds of at least 1.
+  The file of the project's main stack has no `## Levels` section: its levels are those of `testing.md`.
+  Any other stack with no `## Levels` section, or with a table that has no row, has no levels.
 - **Deliverables.** One row per deliverable, a thing the stack's build yields and a release ships, under
   the header `| Deliverable | Step | Output | Runs on |`. Deliverable is a name of a stack name's form,
   once in the table. Step is one backticked command, or `none`. Output is one backticked path or glob.
@@ -359,6 +393,19 @@ A section's table starts at its first line that starts with `|`, the header line
 follow, and each line that follows directly and starts with `|` is a row. A cell is the text between two
 `|` characters, and `\|` is a `|` inside a cell, as in a command that pipes. A row with fewer cells than
 the header has empty cells in their place.
+
+### A stack's test cases
+
+A test case applies to a stack when the stack builds the case's area, the name of its test-cases file
+without `.yaml`, and the case holds no `stacks:` key or a `stacks:` list that names the stack (see Test
+cases). A stack has levels when its Levels table gives it one or more. For each stack that has levels,
+lint checks two things:
+
+- a test case that applies to the stack, at the level `unit` or at a level whose Gate in `testing.md` is
+  `build`, has a row for that level in the stack's Levels table. Add the row, or leave the stack out of
+  the case with a `stacks:` key. A case at a deploy-gate level is not checked.
+- an acceptance criterion of an area the stack builds, when test cases name it, has one or more that
+  apply to the stack.
 
 ### A requirement's status in a stack
 
@@ -387,6 +434,21 @@ a stack file is reported at line 0:
 - on a stack file's heading, sections and Profile: `heading must be '# Stack: <stack>'`,
   `unexpected section '## <title>'`, `Profile needs a '- Language: <text>' line`,
   `Profile line must be '- <Key>: <text>'` and `Profile: <Key>: repeated (first at line <n>)`
+- on the Profile lines a build reads, at the line or at the `## Profile` heading:
+  `Profile: Build: must be one simple command in backticks; got '<text>'`,
+  `Profile: Test roots: must be one or more backticked directories, comma-separated; got '<text>'`,
+  `Profile: Test roots: '<entry>' is not a directory inside the repository`,
+  `Profile: Test roots: '<entry>' overlaps testing.md's test root '<root>'`,
+  `Profile: Runner setup: must be one or more backticked commands, comma-separated; got '<text>'`,
+  `Profile needs a '- Subject: <text>' line: shared tests run against this stack's build` and
+  `Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place`
+- on its Levels section and table:
+  `Levels: <stack> is the project's main stack; its levels are testing.md's`,
+  `Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |'`,
+  `level '<cell>' is not a level of testing.md`, `level '<level>' appears twice`,
+  `level <level>: Harness command must be one simple command in backticks; got '<cell>'`,
+  `level <level>: Timeout '<cell>' is not a whole number of seconds of at least 1` and
+  `level <level>: Harness command is testing.md's own, so it would test the build of <main>`
 - on its Deliverables table: `Deliverables header must be '| Deliverable | Step | Output | Runs on |'`,
   `deliverable '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens`,
   `deliverable '<name>' appears twice`,
@@ -402,6 +464,13 @@ a stack file is reported at line 0:
   `'<cell>' is not a requirement of an area this stack lists`, `<ID> appears twice`,
   `<ID>: Status '<cell>' is not one of built, verified, live` and
   `<ID>: Digest '<cell>' must be 12 hexadecimal digits`
+- on a test-cases file, at the case's `stacks:` line: `<T-id>: stacks: needs a stacks/ folder`,
+  `<T-id>: stacks: must be a list of one or more stack names`,
+  `<T-id>: stacks: <name> is not a stack of this PRD` and
+  `<T-id>: stacks: <name> does not build the area <area>`
+- on a test-cases file, at the case's `level:` line:
+  `<T-id>: level <level> has no row in the Levels of stack <stack>`
+- on a features file or `nfr.md`, at the criterion's line: `<AC-id>: no test case applies to stack <stack>`
 
 ## Language tables
 
@@ -566,6 +635,12 @@ T-012.2:
   in the PRD folder, optionally followed by `#` and the exact text of a heading in that file
   (`prd.md#Component: MyLinksPage`, `testing.md#Harness`). The dry-run tester reads every entry.
   An entry whose file or heading does not exist is a `test-refs` violation.
+- `stacks:` (optional) lists the stacks the case applies to, in a PRD that has a stacks folder (see
+  Stacks): a list of one or more stack names, each a stack the PRD configures that builds the case's
+  area, the name of its test-cases file without `.yaml` (`stacks: [go]`). A case with no `stacks:` key
+  applies to every stack that builds its area. A case that names only some of them is how a difference
+  between two builds is written: a case without the key states what holds for every build, and one case
+  per stack states that stack's own wording. Lint checks the key with the rule `stacks`.
 - A mapping key repeated in a file is an `id-unique` violation; the first value is kept.
 
 ## Judged cases

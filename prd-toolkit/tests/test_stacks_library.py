@@ -279,3 +279,129 @@ def test_build_pack_takes_a_stack_and_gives_a_block_its_status_in_it(tmp_path):
     with pytest.raises(context.ContextError) as refused:
         context.build_pack(prd, None, None, stack="go")
     assert str(refused.value) == "--stack needs --area"
+
+
+def _texts() -> dict:
+    return yaml.safe_load((FIXTURES / "stacks/texts.yaml").read_text(encoding="utf-8"))
+
+
+def _leveled(folder: Path) -> Path:
+    """Fixture lint-cli/orders as a format-3 PRD whose second stack has levels: `- Main stack: python` in section 1,
+    stacks/python.md with a Subject line and stacks/go.md with a Levels table and every Profile line a build reads."""
+    texts = _texts()
+    _orders(folder)
+    _edit(folder / "prd.md", "---\nprd: orders\n", "---\nformat: 3\nprd: orders\n")
+    _edit(folder / "prd.md", "- Language: Python 3.12\n", "- Language: Python 3.12\n- Main stack: python\n")
+    _write(folder / "stacks/python.md", texts["python_subject"])
+    _write(folder / "stacks/go.md", texts["go_levels"])
+    return folder
+
+
+def test_load_gives_a_stack_its_levels_and_none_without_a_levels_section(tmp_path):
+    """@prd T-582.12"""
+    first = _leveled(tmp_path / "first/docs/prd/orders")
+    found, _ = stacks.load(model.load(first))
+    go = found["go"].levels
+    assert list(go) == ["unit", "integration"]
+    assert (go["unit"].command, go["unit"].timeout, go["unit"].line) == ("go test -C go ./...", None, 16)
+    assert (go["integration"].command, go["integration"].timeout, go["integration"].line) == (
+        "pytest tests/integration --stack go", None, 17)
+    assert found["python"].levels is None
+
+    second = _stacked(tmp_path / "second/docs/prd/orders")
+    found, _ = stacks.load(model.load(second))
+    assert found["go"].levels is None
+    assert found["python"].levels is None
+
+
+def test_load_gives_a_stack_the_profile_lines_a_build_reads(tmp_path):
+    """@prd T-583.12"""
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    found, _ = stacks.load(model.load(folder))
+    go, python = found["go"], found["python"]
+
+    assert go.tools == ["go", "gofmt"]
+    assert go.subject == "the command `go/bin/orders`"
+    assert go.build == "go build -C go -o bin/orders ./cmd/orders"
+    assert go.test_roots == ["go/"]
+    assert go.runner_setup == ["go version"]
+
+    assert python.tools == []
+    assert python.subject == "the import job `import_orders`, and the API at the Base URL of the environment"
+    assert python.build is None
+    assert python.test_roots is None
+    assert python.runner_setup == []
+
+
+def test_builds_says_whether_a_stack_builds_an_area(tmp_path):
+    """@prd T-584.1"""
+    prd = model.load(_leveled(tmp_path / "first/docs/prd/orders"))
+    pairs = [("python", "import"), ("go", "import"), ("python", "api"), ("go", "api"), ("python", "nfr"),
+             ("go", "nfr"), ("rust", "import"), ("go", "billing")]
+    assert [stacks.builds(prd, stack, area) for stack, area in pairs] == [
+        True, True, True, False, True, False, False, False]
+
+    plain = model.load(_orders(tmp_path / "second/docs/prd/orders"))  # no stacks folder: no stack builds an area
+    assert [stacks.builds(plain, stack, "import") for stack in ("python", "go")] == [False, False]
+
+
+def test_builders_lists_the_main_stack_first_and_then_the_stacks_that_list_the_area(tmp_path):
+    """@prd T-584.2"""
+    first = _leveled(tmp_path / "first/docs/prd/orders")
+    _write(first / "stacks/ada.md", _texts()["ada"])
+    prd = model.load(first)
+    assert stacks.builders(prd, "import") == ["python", "ada", "go"]
+    assert stacks.builders(prd, "api") == ["python", "ada"]
+    assert stacks.builders(prd, "nfr") == ["python"]
+
+    plain = model.load(_orders(tmp_path / "second/docs/prd/orders"))
+    assert stacks.builders(plain, "import") == []
+
+
+def test_commands_gives_a_stack_its_harness_commands_by_level(tmp_path):
+    """@prd T-584.3"""
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    prd = model.load(folder)
+
+    python = stacks.commands(prd, "python")  # the project's main stack: the levels of testing.md
+    assert list(python) == ["unit", "integration", "component", "system", "e2e", "acceptance", "smoke"]
+    assert python["unit"] == "pytest tests/unit"
+    assert python["acceptance"] == "python3 tools/acceptance_report.py"
+
+    go = stacks.commands(prd, "go")
+    assert list(go.items()) == [("unit", "go test -C go ./..."), ("integration", "pytest tests/integration --stack go")]
+    assert stacks.commands(prd, "rust") == {}
+
+    _set_line(folder / "stacks/go.md", 16, "| unit | `go test -C go ./...` |", [_texts()["l_lv_env"]])
+    again = stacks.commands(model.load(folder), "go")  # the unit row's command is no simple command, so None
+    assert list(again.items()) == [("integration", "pytest tests/integration --stack go")]
+
+
+def test_roots_gives_a_stack_its_test_roots(tmp_path):
+    """@prd T-584.4"""
+    prd = model.load(_leveled(tmp_path / "first/docs/prd/orders"))
+    assert stacks.roots(prd, "python") == ["tests/"]  # the test roots of testing.md, as written
+    assert stacks.roots(prd, "go") == ["go/"]
+    assert stacks.roots(prd, "rust") == []
+
+    second = model.load(_stacked(tmp_path / "second/docs/prd/orders"))  # its stacks/go.md holds no Test roots line
+    assert stacks.roots(second, "go") == []
+
+
+def test_applies_says_whether_a_test_case_applies_to_a_stack(tmp_path):
+    """@prd T-585.7"""
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    cases_file = folder / "test-cases/import.yaml"
+    _set_line(cases_file, 2, "  ac: AC-001.1", ["  ac: AC-001.1", "  stacks: [python]"])
+    _set_line(cases_file, 21, "  ac: AC-001.2", ["  ac: AC-001.2", "  stacks: go"])  # the ac: line of T-001.2
+    prd = model.load(folder)
+    cases = {case.id: case for case in prd.test_cases}
+    one, two, three, api = cases["T-001.1"], cases["T-001.2"], cases["T-001.3"], cases["T-002.1"]
+    assert (one.data["stacks"], two.data["stacks"]) == (["python"], "go")
+    assert "stacks" not in three.data and "stacks" not in api.data
+
+    pairs = [(one, "python"), (one, "go"), (two, "python"), (two, "go"), (three, "python"), (three, "go"),
+             (api, "python"), (api, "go"), (three, "rust")]
+    # two's value is no list, so it is read as no key; go does not build the area api; rust is no stack of the PRD
+    assert [stacks.applies(prd, case, stack) for case, stack in pairs] == [
+        True, False, True, True, True, True, True, False, False]
