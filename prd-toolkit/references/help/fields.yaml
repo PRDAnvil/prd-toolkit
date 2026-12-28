@@ -580,3 +580,17 @@
     - "The row of a removed requirement is not checked, so a PRD change that removes a requirement need not edit the stack file."
   checked_by: [stacks]
   see: Stacks
+
+- key: table.variants
+  name: Variants table
+  what: "The table under `## Variants` in `operations.md`, one row per variant the PRD offers: Variant, Stack, Deliverables and Needs."
+  why: "A PRD with more than one stack can offer more than one build of the same requirements. The table names each variant, its stack and the deliverables of that stack it holds, so the status report can say which variants are releasable."
+  rules:
+    - "The header is `| Variant | Stack | Deliverables | Needs |`. The table is optional."
+    - "Variant is a name, a lowercase letter, then lowercase letters, digits or hyphens, once in the table."
+    - "Stack is a stack the PRD configures, a file `stacks/<stack>.md`."
+    - "Deliverables is one or more names, comma-separated, each a deliverable of the row's stack. A stack file with no `## Deliverables` section has the one deliverable `code`."
+    - "Needs is prose and is not checked."
+    - "A variant uses its own stack for an area whose main stack that is, for an area its stack file lists and for an area with no main stack, and the area's main stack for every other area. A variant is releasable when no requirement blocks it."
+  checked_by: [stacks]
+  see: operations.md

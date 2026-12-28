@@ -1,4 +1,5 @@
-"""The stacks rule: the stacks folder, format 3, the Main stack line and every stack file (FR-569 to FR-574)."""
+"""The stacks rule: the stacks folder, format 3, the Main stack line and every stack file (FR-569 to FR-574), and the
+Variants table of operations.md (FR-578)."""
 from .. import stacks
 from ..findings import Finding
 from ..model import Prd
@@ -10,7 +11,8 @@ RULE = stacks.RULE
 
 @rule(RULE, description="Checks the stacks of a PRD: a stacks/ folder goes with format: 3 in the frontmatter and one '- Main stack: <stack>' line in section 1; the Main stack line and the stack part of a Target: line each name a stack that has a file stacks/<stack>.md; and each stack file has the heading '# Stack: <stack>', a Profile section with a '- Language: <text>' line, and well-formed Deliverables, Areas and Built tables. Correct the line, the file name, the section or the table row the message names.")
 def stacks_rule(prd: Prd):
-    """The findings of FR-569 and FR-570 on prd.md and the features files, then those of the entries of stacks/."""
+    """The findings of FR-569 and FR-570 on prd.md and the features files, then those of the entries of stacks/, then
+    those of the Variants table."""
     here = lambda line, message: Finding("prd.md", line, RULE, message)  # noqa: E731
     folder = stacks.has_folder(prd)
     is_3 = prd.frontmatter.get("format") == "3"
@@ -40,4 +42,6 @@ def stacks_rule(prd: Prd):
         if stacks.stack_of(prd, entry) is None:  # AC-571.1
             yield Finding(f"{stacks.DIR}/{entry}", 0, RULE,
                           f"'{entry}' is not a stack file; a stack file is stacks/<stack>.md, <stack> {stacks.NAME_FORM}")
-    yield from stacks.load(prd)[1]
+    found, findings = stacks.load(prd)
+    yield from findings
+    yield from stacks.read_variants(prd, found)[1]  # FR-578: the Variants table of operations.md

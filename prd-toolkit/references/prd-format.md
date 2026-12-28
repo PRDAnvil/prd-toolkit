@@ -360,6 +360,17 @@ follow, and each line that follows directly and starts with `|` is a row. A cell
 `|` characters, and `\|` is a `|` inside a cell, as in a command that pipes. A row with fewer cells than
 the header has empty cells in their place.
 
+### A requirement's status in a stack
+
+The Digest cell holds the digest of the requirement as the stack built it: the first 12 hexadecimal
+digits of the SHA-256 of the block's text, without its `Status:` and `Source:` lines, and of its test
+cases. A requirement of a listed area has, in that stack, the Status of its Built row while the row's
+Digest is the requirement's digest now. One whose row holds another digest
+is behind in that stack and reads `approved` there, until the stack builds it again. One with no row
+reads `approved` and is not behind, and one whose `Status:` line says `removed` reads `removed`. A Digest
+that no longer matches is no lint finding. `prd status` prints, in its Stacks part, one line per stack and
+listed area with these counts, and `prd status --stack <stack>` prints one stack's lines alone.
+
 ### `stacks` messages
 
 Lint rule `stacks` reports each of these on the line that holds the fault; a file of `stacks/` that is not
@@ -960,6 +971,40 @@ Deployed or Drift row's environment must be in both Environments tables (`runboo
 On a format-2 PRD a Deployed row's PRD version is `CH-nnn`, the change number of the last §14 row
 that has not landed, for a deploy made before that change lands. `prd change land` writes the
 landed version in its place. On a format-2 PRD a production run waits until the change lands.
+
+A third optional table, `## Variants`, lists the variants the PRD offers, one row each. Lint checks it
+with the rule `stacks` (see Stacks).
+
+```
+## Variants
+
+| Variant | Stack | Deliverables | Needs |
+|---|---|---|---|
+| python | python | code | uv and Python 3.12 |
+| go | go | binary-linux-amd64 | Linux on Intel; the areas not yet in Go need Python |
+```
+
+- The section is the first `## Variants` of `operations.md` outside a fenced code block, and its table,
+  rows and cells are read as in a stack file, under the header
+  `| Variant | Stack | Deliverables | Needs |`. Variant is a name of a stack name's form, once in the
+  table. Stack is a stack the PRD configures. Deliverables is one or more names, comma-separated, each
+  a deliverable of that stack: a row of its Deliverables table, or `code` when its file has no
+  `## Deliverables` section. Needs is prose and is not checked.
+- A variant uses its own stack for an area whose main stack that is, for an area its stack file lists
+  and for an area that has no main stack, and the area's main stack for every other area. A
+  requirement's status there is its status in that stack (see Stacks) when the stack's file lists its
+  area, and the first word of its `Status:` line otherwise.
+- A variant is releasable when no requirement blocks it. A requirement blocks a variant when its status
+  in the stack the variant uses for its area is `built`, with the reason
+  `built in <stack>; its tests have not passed`; or when that stack's file lists its area, its own
+  `Status:` line starts `verified`, `live` or `as-built` and it is `approved` in that stack, with the
+  reason `behind in <stack>` when it is behind there and `not built in <stack>` when it is not.
+  `prd status` prints one line per variant in its Variants part, the report's last.
+- The rule reports, at the header line, the section's heading line or the row:
+  `Variants header must be '| Variant | Stack | Deliverables | Needs |'`,
+  `variant '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens`,
+  `variant '<name>' appears twice`, `variant <name>: stack '<cell>' has no file stacks/<cell>.md` and
+  `variant <name>: '<text>' is not a deliverable of stack <stack>`.
 
 **Migration from 0.4.** A 0.4 runbook (`(actor: …)` only) fails `runbook-steps` until each step
 carries `(env: …)` and its labelled lines, and fails `runbook-env` until Environments has the

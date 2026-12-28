@@ -127,6 +127,40 @@ def _set_line(path: Path, number: int, old: str, new: list[str]) -> None:
     _write(path, "\n".join(lines))
 
 
+PYTHON_ROW = "| python | python | code | uv and Python 3.12 |"
+GO_ROW = "| go | go | binary-linux-amd64 | Linux on Intel; the areas not yet in Go need Python |"
+VARIANTS = ["", "## Variants", "", "| Variant | Stack | Deliverables | Needs |", "|---|---|---|---|", PYTHON_ROW, GO_ROW]
+
+
+def _read_variants(folder: Path) -> list[tuple]:
+    """Each variant of the folder's PRD, the model loaded again, as its name, stack, deliverables, needs and line."""
+    return [(v.name, v.stack, v.deliverables, v.needs, v.line) for v in stacks.variants(model.load(folder))]
+
+
+def test_variants_gives_one_variant_for_each_row_without_a_finding_and_none_without_the_section(tmp_path):
+    """@prd T-578.10"""
+    folder = _stacked(tmp_path / "first/docs/prd/orders")
+    operations = folder / "operations.md"
+    text = operations.read_text(encoding="utf-8")
+    assert text.endswith("\n") and text.count("\n") == 47  # the fixture's operations.md has 47 lines
+    _write(operations, text + "".join(line + "\n" for line in VARIANTS))
+    lines = operations.read_text(encoding="utf-8").split("\n")
+    assert (lines[52], lines[53]) == (PYTHON_ROW, GO_ROW)  # lines 53 and 54
+
+    python = ("python", "python", ["code"], "uv and Python 3.12", 53)
+    go = ("go", "go", ["binary-linux-amd64"], "Linux on Intel; the areas not yet in Go need Python", 54)
+    assert _read_variants(folder) == [python, go]
+
+    _set_line(operations, 54, GO_ROW, ["| go | rust | binary-linux-amd64 | Linux on Intel |"])
+    assert _read_variants(folder) == [python]  # the row of go gives a finding: rust is no stack of the PRD
+
+    operations.unlink()
+    assert stacks.variants(model.load(folder)) == []
+
+    second = _orders(tmp_path / "second/docs/prd/orders")  # its operations.md holds no Variants section
+    assert stacks.variants(model.load(second)) == []
+
+
 def test_a_digest_is_of_the_block_and_its_test_cases_and_of_no_status_or_source_line(tmp_path):
     """@prd T-575.1"""
     folder = _stacked(tmp_path / "docs/prd/orders")

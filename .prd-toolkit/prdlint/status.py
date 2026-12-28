@@ -194,6 +194,23 @@ def stacks_part(prd: Prd, only: str | None = None) -> tuple[list[StatusItem], di
     return items or [StatusItem("Stacks", None, "None.")], document
 
 
+def variants_part(prd: Prd) -> tuple[list[StatusItem], dict]:
+    """The Variants part (FR-580): one item for each variant of the PRD, `<variant>: releasable` or the blocks that
+    block it, or the one line `None.`, and the `variants` object of the JSON document."""
+    from . import stacks
+
+    items: list[StatusItem] = []
+    document: dict[str, dict] = {}
+    for variant in stacks.variants(prd):
+        blocking = stacks.blockers(prd, variant)
+        text = (f"{variant.name}: {len(blocking)} blocking: " + ", ".join(f"{ident} ({reason})" for ident, reason in blocking)
+                if blocking else f"{variant.name}: releasable")
+        items.append(StatusItem("Variants", variant.name, text))
+        document[variant.name] = {"stack": variant.stack, "deliverables": variant.deliverables, "releasable": not blocking,
+                                  "blocking": [{"id": ident, "reason": reason} for ident, reason in blocking]}
+    return items or [StatusItem("Variants", None, "None.")], document
+
+
 def render_text(items: list[StatusItem]) -> str:
     return "\n".join(f"## {part}\n\n" + "\n".join(i.text for i in group) + "\n"
                      for part, group in groupby(items, key=lambda i: i.part))
@@ -203,12 +220,17 @@ def render_json(items: list[StatusItem]) -> str:
     return json.dumps([asdict(i) for i in items], indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
-def render_document(prd, items: list[StatusItem], first: list[dict] | None = None, stacks: dict | None = None) -> str:
+def render_document(prd, items: list[StatusItem], first: list[dict] | None = None, stacks: dict | None = None,
+                    variants: dict | None = None) -> str:
     """`first` is the Next part's items (FR-041), put before every other item; `stacks` is the document's `stacks`
-    key, after `items`, which a PRD with no stacks folder does not have (AC-577.3, AC-577.4)."""
+    key, after `items`, which a PRD with no stacks folder does not have (AC-577.3, AC-577.4); `variants` is its
+    `variants` key, the last one, which a PRD whose operations.md holds no Variants section does not have (AC-580.3,
+    AC-580.4)."""
     from . import interface
     fm = prd.frontmatter
     payload = {"prd": fm.get("prd"), "version": fm.get("version"), "items": list(first or []) + [asdict(i) for i in items]}
     if stacks is not None:
         payload["stacks"] = stacks
+    if variants is not None:
+        payload["variants"] = variants
     return interface.dump("status", payload)

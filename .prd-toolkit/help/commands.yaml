@@ -112,9 +112,12 @@ commands:
       ci_line: What the CI file check found stale, or that the folder is not in a git checkout.
       deployed_line: One environment, the version and commit it runs and since when, or the deploy run that stopped there.
       matrix_line: One requirement's tests, each test case with its level and whether a test cites it.
-      stacks_part: For a PRD with a stacks folder, the last part, Stacks, with one line for each area a stack file lists, or `None.` when no stack file lists an area. With --stack it is the only part printed.
+      stacks_part: For a PRD with a stacks folder, the part Stacks, after the test matrix, with one line for each area a stack file lists, or `None.` when no stack file lists an area. With --stack it is the only part printed.
       stacks_line: For one stack and one area it lists, how many of the area's requirements are live, verified, built and approved in that stack, and how many are behind. A requirement is behind when the stack built an older text of it, and it counts as approved there until the stack builds it again.
       json_item: In the JSON document, each line of the parts after Next, with the part it belongs to.
+      variants_part: For a PRD whose operations.md has a Variants section, the last part, Variants, with one line for each variant, or `None.` when the table gives no variant. It is not printed with --stack.
+      variants_line: For one variant, `releasable`, or how many requirements block it, each with its ID and the reason. A requirement blocks a variant when the stack the variant uses for its area has built it and its tests have not passed there, or when the requirement is verified or live in its area's main stack and the variant's stack, which lists the area, is behind on it or has not built it.
+      json_variants: In the JSON document of a PRD whose operations.md has a Variants section, the last key, `variants`, holds each variant's stack, its deliverables, whether it is releasable and the requirements that block it, each with its ID and the reason. Each line of the Variants part is also an item, whose id is the variant's name. It is absent with --stack.
       json_stacks: In the JSON document of a PRD with a stacks folder, the key `stacks` holds the same counts for each stack and area, with the IDs of the requirements that are behind. Each line of the Stacks part is also an item, whose id is the stack and the area joined by `/`.
       json_error: *json_error
       interface: *interface

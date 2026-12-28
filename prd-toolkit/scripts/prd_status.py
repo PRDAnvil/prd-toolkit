@@ -58,13 +58,16 @@ def _main(argv: list[str]) -> int:
         if args.stack is not None and args.stack not in stacks.configured(prd):  # AC-577.6
             print(f"prd_status: stack '{args.stack}' is not a stack of this PRD", file=sys.stderr)
             return 2
-        items, upcoming, document = [], [], None
+        items, upcoming, document, offered = [], [], None, None
         if args.stack is None:  # with --stack, the Stacks part is the only part (AC-577.5)
             repo_root = model.repo_root(prd.root)
             items = status.build_status(prd, repo_root, _display_root(prd.root))
             upcoming = nextpart.next_items(prd, repo_root, items)
         if args.stack is not None or stacks.has_folder(prd):  # a PRD with no stacks folder has no Stacks part (AC-577.3)
             part, document = status.stacks_part(prd, args.stack)
+            items = items + part
+        if args.stack is None and stacks.has_variants_section(prd):  # the last part; none with --stack (AC-580.1, AC-580.5)
+            part, offered = status.variants_part(prd)
             items = items + part
     except model.NotAPrd as e:
         print(f"prd_status: {e}", file=sys.stderr)
@@ -73,7 +76,7 @@ def _main(argv: list[str]) -> int:
         print(f"prd_status: internal error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
     if args.json:
-        sys.stdout.write(status.render_document(prd, items, [i.to_dict() for i in upcoming], document))
+        sys.stdout.write(status.render_document(prd, items, [i.to_dict() for i in upcoming], document, offered))
     else:
         sys.stdout.write((nextpart.render_text(upcoming) if args.stack is None else "") + status.render_text(items))
     return 0

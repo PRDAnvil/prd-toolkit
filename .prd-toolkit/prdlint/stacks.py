@@ -2,7 +2,9 @@
 
 A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Deliverables, Areas
-and Built tables, with the findings the lint rule `stacks` reports for them."""
+and Built tables, with the findings the lint rule `stacks` reports for them. `variants` gives the variants the PRD
+offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that block one (FR-578,
+FR-579)."""
 import hashlib
 import os
 import re
@@ -23,6 +25,10 @@ BUILT_HEADER = ["ID", "Status", "Digest", "Commit"]
 BUILT_STATUSES = ("built", "verified", "live")
 STATUSES = ("live", "verified", "built", "approved")  # the statuses a Stacks line counts, in its order (AC-577.1)
 LANGUAGE_NEEDED = "Profile needs a '- Language: <text>' line"
+OPERATIONS = "operations.md"
+VARIANTS = "Variants"  # the title of the section of operations.md that holds the Variants table
+VARIANTS_HEADER = ["Variant", "Stack", "Deliverables", "Needs"]
+NEEDS_STACK = ("verified", "live", "as-built")  # what a block's own Status: text starts with for AC-579.3
 
 _FILE = re.compile(r"([a-z][a-z0-9-]*)\.md")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
@@ -174,6 +180,25 @@ def _table(section: _Section) -> _Table | None:
     return _Table(body[head].n, header, rows)
 
 
+def _lines(text: str) -> list[_Line]:
+    """A file's lines, each with its number and its text with code blanked."""
+    return [_Line(n, orig, shown) for n, (orig, shown)
+            in enumerate(zip(text.split("\n"), strip_code(text).split("\n")), 1)]
+
+
+def _level2(lines: list[_Line]) -> list[_Section]:
+    """Every section of a file, in order: each runs from a level-2 heading line to the line before the next one, or
+    to the end of the file."""
+    every: list[_Section] = []
+    for ln in lines:
+        m = _HEADING.match(ln.text) if _HEADING.match(ln.shown) else None
+        if m and len(m.group(1)) == 2:
+            every.append(_Section(m.group(2), ln.n))
+        elif every:
+            every[-1].body.append(ln)
+    return every
+
+
 def _span(cell: str) -> str | None:
     """The text of a cell that is exactly one code span, with nothing before or after it; else None."""
     m = _CODE_SPAN.fullmatch(cell)
@@ -188,8 +213,7 @@ class _Reader:
         self.stack = Stack(name, rel)
         self.rel = rel
         self.findings: list[Finding] = []
-        self.lines = [_Line(n, orig, shown) for n, (orig, shown)
-                      in enumerate(zip(text.split("\n"), strip_code(text).split("\n")), 1)]
+        self.lines = _lines(text)
 
     def report(self, line: int, message: str) -> None:
         self.findings.append(Finding(self.rel, line, RULE, message))
@@ -221,15 +245,8 @@ class _Reader:
     def _sections(self) -> dict[str, _Section]:
         """The file's sections by title, each from a level-2 heading line to the line before the next one; a title
         that is none of the four, or one of them a second time, is reported and read as none of them (AC-571.4)."""
-        every: list[_Section] = []
-        for ln in self.lines:
-            m = _HEADING.match(ln.text) if _HEADING.match(ln.shown) else None
-            if m and len(m.group(1)) == 2:
-                every.append(_Section(m.group(2), ln.n))
-            elif every:
-                every[-1].body.append(ln)
         found: dict[str, _Section] = {}
-        for section in every:
+        for section in _level2(self.lines):
             if section.title in SECTIONS and section.title not in found:
                 found[section.title] = section
             else:
@@ -481,4 +498,97 @@ def standing(prd: Prd, only: str | None = None) -> list[AreaStanding]:
                 if behind:
                     entry.behind.append(block.id)
             out.append(entry)
+    return out
+
+
+@dataclass
+class Variant:
+    """One variant the PRD offers: a row of the Variants table of operations.md that gives no finding (AC-578.6)."""
+    name: str
+    stack: str
+    deliverables: list[str]  # the names of its Deliverables cell, in their order
+    needs: str  # the Needs cell, prose
+    line: int  # the row's line in operations.md
+
+
+def _variants_section(prd: Prd) -> _Section | None:
+    """The `## Variants` section of operations.md, the one that starts at the file's first such heading line outside
+    a fenced code block; None when the PRD folder holds no operations.md or the file holds no such section."""
+    text = prd.docs.get(OPERATIONS)
+    if text is None:
+        return None
+    return next((section for section in _level2(_lines(text)) if section.title == VARIANTS), None)
+
+
+def has_variants_section(prd: Prd) -> bool:
+    """Does the PRD's operations.md hold a `## Variants` section?"""
+    return _variants_section(prd) is not None
+
+
+def read_variants(prd: Prd, found: dict[str, Stack] | None = None) -> tuple[list[Variant], list[Finding]]:
+    """The variants of the PRD, one for each row of the Variants table that gives no finding, in the rows' order, and
+    the findings of FR-578 for that table; `found` is the stacks `load` gave, read here when it is not given."""
+    section = _variants_section(prd)
+    if section is None:
+        return [], []  # AC-578.6: no operations.md, or no such section in it
+    out: list[Variant] = []
+    findings: list[Finding] = []
+    report = lambda line, message: findings.append(Finding(OPERATIONS, line, RULE, message))  # noqa: E731
+    table = _table(section)
+    if table is None or table.header != VARIANTS_HEADER:  # AC-578.1
+        report(table.line if table else section.line, f"Variants header must be '| {' | '.join(VARIANTS_HEADER)} |'")
+        return out, findings
+    if found is None:
+        found, _ = load(prd)
+    seen: set[str] = set()
+    for n, (name, stack, deliverables, needs) in table.rows:
+        twice = name in seen
+        seen.add(name)
+        if not is_name(name):
+            report(n, f"variant '{name}' is not a name: {NAME_FORM}")  # AC-578.2
+            continue
+        if twice:
+            report(n, f"variant '{name}' appears twice")  # AC-578.3
+            continue
+        if stack not in found:
+            report(n, f"variant {name}: stack '{stack}' has no file stacks/{stack}.md")  # AC-578.4
+            continue
+        names = [text.strip() for text in deliverables.split(",")]  # a cell with no comma holds one name
+        fine = True
+        for text in names:
+            if text not in found[stack].deliverables:  # AC-578.5
+                fine = False
+                report(n, f"variant {name}: '{text}' is not a deliverable of stack {stack}")
+        if fine:
+            out.append(Variant(name, stack, names, needs, n))  # AC-578.6
+    return out, findings
+
+
+def variants(prd: Prd) -> list[Variant]:
+    """The variants of the PRD, in the order of their rows; none when operations.md holds no Variants section."""
+    return read_variants(prd)[0]
+
+
+def blockers(prd: Prd, variant: Variant) -> list[tuple[str, str]]:
+    """The blocks that block a variant, as pairs of ID and reason, in the order of the Matrix part's lines (FR-579);
+    a variant with none is releasable."""
+    found, _ = load(prd)
+    own_file = found.get(variant.stack)
+    out: list[tuple[str, str]] = []
+    for block in prd.blocks:
+        area = area_of(block)
+        main = main_stack(prd, area)
+        # AC-579.1: the variant's stack when it is the area's main stack, lists the area or the area has none
+        mine = main is None or main == variant.stack or (own_file is not None and area in own_file.areas)
+        used = variant.stack if mine else main
+        own = block.status or ""  # the text of the block's Status: line
+        listed = used in found and area in found[used].areas
+        if listed:
+            status, behind = status_in(prd, found[used], block)
+        else:
+            status, behind = (own.split() or [""])[0], False
+        if status == "built":  # AC-579.2
+            out.append((block.id, f"built in {used}; its tests have not passed"))
+        elif listed and status == "approved" and own.startswith(NEEDS_STACK):  # AC-579.3
+            out.append((block.id, f"behind in {used}" if behind else f"not built in {used}"))
     return out
