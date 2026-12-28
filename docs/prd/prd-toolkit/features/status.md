@@ -31,7 +31,7 @@ Tests: T-222.1 [integration], T-222.2 [integration], T-222.3 [integration], T-22
 Traces: cli:prd_status; FR-040; `prdlint/interface.py`
 
 ### FR-223 The thirteen parts and their layout
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prdlint/status.py:174 @689f4f5e
   prd-toolkit/scripts/prdlint/status.py:214 @689f4f5e
   prd-toolkit/scripts/prd_status.py:78 @689f4f5e

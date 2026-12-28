@@ -378,7 +378,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-220 | The parts' order and the text pack | verified | features/context.md |  |
 | FR-221 | The JSON context document | verified | features/context.md |  |
 | FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
-| FR-223 | The thirteen parts and their layout | approved | features/status.md |  |
+| FR-223 | The thirteen parts and their layout | built | features/status.md |  |
 | FR-224 | The Header part | verified | features/status.md |  |
 | FR-225 | The Requirements part | verified | features/status.md |  |
 | FR-226 | The Areas part | verified | features/status.md |  |
@@ -460,7 +460,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | built | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -702,18 +702,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | built | features/stacks.md |  |
 | FR-570 | An area's main stack, and a stack that has no file | verified | features/stacks.md |  |
 | FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
 | FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
 | FR-574 | A stack file's Built table | verified | features/stacks.md |  |
-| FR-575 | A requirement's digest | approved | features/stacks.md |  |
+| FR-575 | A requirement's digest | built | features/stacks.md |  |
 | FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
 | FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
-| FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
+| FR-578 | The Variants table of operations.md | built | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
-| FR-580 | The Variants part of the status report | approved | features/stacks.md |  |
+| FR-580 | The Variants part of the status report | built | features/stacks.md |  |
 | FR-581 | The context pack for a stack | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
