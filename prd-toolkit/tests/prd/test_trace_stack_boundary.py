@@ -7,7 +7,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from trace_support import git, git_out, given_steps, orders, replace_line, run_hook, run_trace, write_lines
+from trace_support import (  # noqa: F401  (scratch is a fixture)
+    git, git_out, given_steps, orders, replace_line, run_hook, run_trace, scratch, write_lines,
+)
 
 NO_REFS = "no `Refs:` trailer (`Refs: FR-001`, or `Refs: none (no behaviour change)`)"
 ACCEPTED = "prd-toolkit: accepted forms: Refs: FR-001, E-002 | Refs: none (no behaviour change)"

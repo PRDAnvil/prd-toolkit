@@ -6,7 +6,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from trace_support import AT_PRD, assert_exact_lines, given_steps, run_trace, write_lines
+from trace_support import (  # noqa: F401  (scratch is a fixture)
+    AT_PRD, assert_exact_lines, given_steps, run_trace, scratch, write_lines,
+)
 
 AT = "docs/prd/orders/features/import.md:8: "
 ADD = f"add `{AT_PRD} T-001.1` to the test that proves it"

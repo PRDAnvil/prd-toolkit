@@ -6,7 +6,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from trace_support import append_line, cite, given_steps, run_trace, write_go_test
+from trace_support import (  # noqa: F401  (scratch is a fixture)
+    append_line, cite, given_steps, run_trace, scratch, write_go_test,
+)
 
 
 def python_test_cites_the_new_case(tmp: Path) -> None:
