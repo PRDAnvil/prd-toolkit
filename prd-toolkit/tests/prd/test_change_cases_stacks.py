@@ -3,7 +3,7 @@ AC-260.11, AC-516.9). Steps, environment and assertion keys: change_support.py."
 from __future__ import annotations
 
 from change_support import (
-    F2, FI, G0, GC, GF, IMPORT_CASES, IMPORT_FEATURES, KG, KP, KS, UNDO_KG, StepError, exit_is, given,
+    F2, FI, G0, GC, GF, IMPORT_CASES, IMPORT_FEATURES, KG, KP, KS, UNDO_KG, StepError, case, exit_is, given,
     insert_after, line_becomes, named, no_file_changes, one_json_line, prd_md_lines, run_case, snapshot,
     stderr_is, stdout_is, stdout_is_today,
 )
