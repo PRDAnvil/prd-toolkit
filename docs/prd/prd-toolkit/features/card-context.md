@@ -19,7 +19,7 @@ after it, and holds no white space.
 
 ### UJ-06 An owner reading a card sees which area it is for and can open the thing it is about
 Status: verified
-Source: prd-toolkit/templates/gates/inbox.html:283 @430c38e
+Source: prd-toolkit/templates/gates/inbox.html:297 @689f4f5e
 Flow: 1. record an error with `prd error new … --url <address>`, or set one later with `prd error url`
       → 2. give an area its URL on its `Target:` line: `Target: url https://example.com/orders`
       → 3. open the decision inbox: each card says `Area: <names>` or `Area: none`, and links to its URL
@@ -97,7 +97,7 @@ Tests: T-064.1 [integration], T-064.2 [integration], T-064.3 [integration], T-06
 Traces: UJ-06; cli:prd_error; `prdlint/errors.py` new
 
 ### FR-065 The url part of a Target: line
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/model.py:266 @f0738c63
 Acceptance (EARS):
 - AC-065.1 Where a features file's `Target:` line holds one to four parts separated by commas, in

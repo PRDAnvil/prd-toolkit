@@ -5,7 +5,7 @@
 `prd status` prints the Next part (area `status-next`), then thirteen parts that say where every requirement stands. `prd_block.py` writes three managed blocks from the PRD: one in `CLAUDE.md`, one in the PRD folder's `README.md` and one in the parent folder's `README.md`. `prdlint/overview.py` gathers the facts that both the READMEs and the published Overview tab show.
 
 ### FR-222 The status command's arguments and refusals
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_status.py:33 @3a70ba0
   prd-toolkit/scripts/prd_status.py:53 @9b45be27
 Acceptance (EARS):
@@ -31,10 +31,10 @@ Tests: T-222.1 [integration], T-222.2 [integration], T-222.3 [integration], T-22
 Traces: cli:prd_status; FR-040; `prdlint/interface.py`
 
 ### FR-223 The thirteen parts and their layout
-Status: approved
-Source: prd-toolkit/scripts/prdlint/status.py:169 @3a70ba0
-  prd-toolkit/scripts/prdlint/status.py:177 @3a70ba0
-  prd-toolkit/scripts/prd_status.py:66 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:174 @689f4f5e
+  prd-toolkit/scripts/prdlint/status.py:214 @689f4f5e
+  prd-toolkit/scripts/prd_status.py:78 @689f4f5e
 Acceptance (EARS):
 - AC-223.1 When run on a PRD folder without `--json`, the status command shall print, after the Next part, the
   parts `Header`, `Requirements`, `Areas`, `Adoption map`, `Not built`, `Not verified`, `Open errors`,
@@ -60,8 +60,8 @@ Tests: T-223.1 [integration], T-223.2 [integration], T-223.3 [integration]  (tes
 Traces: cli:prd_status; FR-040; FR-041
 
 ### FR-224 The Header part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/status.py:170 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:175 @689f4f5e
   prd-toolkit/scripts/prd_status.py:21 @3a70ba0
 Acceptance (EARS):
 - AC-224.1 When run, the status command shall print as the Header's lines `PRD: <folder>`, `version <version>`
@@ -74,7 +74,7 @@ Tests: T-224.1 [integration], T-224.2 [integration], T-224.3 [integration], T-22
 Traces: cli:prd_status
 
 ### FR-225 The Requirements part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:26 @3a70ba0
 Acceptance (EARS):
 - AC-225.1 When the PRD holds requirement blocks (UJ, FR or NFR), the status command shall print one
@@ -91,7 +91,7 @@ Tests: T-225.1 [integration], T-225.2 [integration]  (test-cases/status.yaml)
 Traces: cli:prd_status
 
 ### FR-226 The Areas part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:37 @3a70ba0
 Acceptance (EARS):
 - AC-226.1 When the folder holds files `features/<area>.md` directly in `features/`, the status command shall print
@@ -106,7 +106,7 @@ Tests: T-226.1 [integration], T-226.2 [integration], T-226.3 [integration], T-22
 Traces: cli:prd_status
 
 ### FR-227 The Adoption map part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:49 @3a70ba0
 Acceptance (EARS):
 - AC-227.1 While the PRD folder has no `adoption.md`, the status command shall print the one Adoption map line
@@ -121,7 +121,7 @@ Tests: T-227.1 [integration], T-227.2 [integration], T-227.3 [integration], T-22
 Traces: cli:prd_status
 
 ### FR-228 The Not built and Not verified parts
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:56 @3a70ba0
 Acceptance (EARS):
 - AC-228.1 The status command shall list each block whose status is `approved` in the Not built part, in the PRD's
@@ -134,7 +134,7 @@ Tests: T-228.1 [integration], T-228.2 [integration], T-228.3 [integration]  (tes
 Traces: cli:prd_status
 
 ### FR-229 The Open errors part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:61 @3a70ba0
 Acceptance (EARS):
 - AC-229.1 When `errors.md` holds open entries, the status command shall list each one in the ledger's order as
@@ -147,7 +147,7 @@ Tests: T-229.1 [integration], T-229.2 [integration], T-229.3 [integration]  (tes
 Traces: cli:prd_status
 
 ### FR-230 The Upstreams and Consumers parts
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:74 @3a70ba0
   prd-toolkit/scripts/prdlint/status.py:100 @3a70ba0
 Acceptance (EARS):
@@ -168,7 +168,7 @@ Tests: T-230.1 [integration], T-230.2 [integration], T-230.3 [integration], T-23
 Traces: cli:prd_status; `prd_links.py check`
 
 ### FR-231 The Change sets part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:105 @3a70ba0
 Acceptance (EARS):
 - AC-231.1 When the folder `changes/` holds change-set records whose Status is neither `done` nor `abandoned`,
@@ -180,7 +180,7 @@ Tests: T-231.1 [integration]  (test-cases/status.yaml)
 Traces: cli:prd_status
 
 ### FR-232 The CI part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:111 @3a70ba0
 Acceptance (EARS):
 - AC-232.1 When the PRD folder is inside a git checkout, the status command shall print in the CI part the lines
@@ -193,7 +193,7 @@ Tests: T-232.1 [integration], T-232.2 [integration], T-232.3 [integration], T-23
 Traces: cli:prd_status; FR-111; FR-068
 
 ### FR-233 The Deployed part
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:145 @8e0cc7de
   prd-toolkit/scripts/prdlint/status.py:118 @3a70ba0
 Acceptance (EARS):
@@ -219,8 +219,8 @@ Tests: T-233.1 [integration], T-233.2 [integration], T-233.3 [integration], T-23
 Traces: cli:prd_status; FR-043
 
 ### FR-234 The Matrix part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/status.py:160 @3a70ba0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:165 @689f4f5e
 Acceptance (EARS):
 - AC-234.1 When the PRD holds requirement blocks, the status command shall print one Matrix line per block, in the
   PRD's order: `<ID>: <cell>; <cell>`, one cell per T-id of its `Tests:` line, in that line's order.

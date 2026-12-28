@@ -182,22 +182,22 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | approved | features/help.md |  |
-| FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
-| FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
+| FR-033 | Print the index | verified | features/help.md |  |
+| FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
+| FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
 | FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
-| FR-040 | The Next part comes first in the text report | approved | features/status-next.md |  |
-| FR-041 | The Next items in the JSON document | approved | features/status-next.md |  |
-| FR-042 | The order of the items, each listed once | approved | features/status-next.md |  |
-| FR-043 | Broken: what must be fixed before anything else is trusted | approved | features/status-next.md |  |
+| FR-040 | The Next part comes first in the text report | verified | features/status-next.md |  |
+| FR-041 | The Next items in the JSON document | verified | features/status-next.md |  |
+| FR-042 | The order of the items, each listed once | verified | features/status-next.md |  |
+| FR-043 | Broken: what must be fixed before anything else is trusted | verified | features/status-next.md |  |
 | FR-044 | Waiting on you: the decisions only the owner can make | verified | features/status-next.md |  |
-| FR-045 | Work: furthest along first | approved | features/status-next.md |  |
+| FR-045 | Work: furthest along first | verified | features/status-next.md |  |
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
-| FR-047 | A sentence ends with one full stop | approved | features/status-next.md |  |
+| FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
 | FR-048 | Read the sources and practices of practices.md | verified | features/practices.md |  |
 | FR-049 | The lint rule practices | verified | features/practices.md |  |
@@ -205,9 +205,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-051 | Print the record as one JSON document | verified | features/practices.md |  |
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
-| FR-054 | The next source and practice ID | approved | features/practices.md |  |
-| FR-055 | The Practices part of the implement context pack | approved | features/practices.md |  |
-| FR-056 | A pack's sources | approved | features/practices.md |  |
+| FR-054 | The next source and practice ID | verified | features/practices.md |  |
+| FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
+| FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
 | FR-057 | Compare two PRDs, as text | verified | features/pack-authoring.md |  |
@@ -218,14 +218,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-062 | A gate's areas | verified | features/card-context.md |  |
 | FR-063 | The URL: line of an error entry | verified | features/card-context.md |  |
 | FR-064 | Write an entry's URL with prd error | verified | features/card-context.md |  |
-| FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
+| FR-065 | The url part of a Target: line | verified | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
-| FR-068 | A standards row is never run on the vendored copy | approved | features/standards-run.md |  |
+| FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
-| FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
+| FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
@@ -376,19 +376,19 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-219 | The Harness defaults and Rubric conventions parts | verified | features/context.md |  |
 | FR-220 | The parts' order and the text pack | verified | features/context.md |  |
 | FR-221 | The JSON context document | verified | features/context.md |  |
-| FR-222 | The status command's arguments and refusals | approved | features/status.md |  |
-| FR-223 | The thirteen parts and their layout | approved | features/status.md |  |
-| FR-224 | The Header part | approved | features/status.md |  |
-| FR-225 | The Requirements part | approved | features/status.md |  |
-| FR-226 | The Areas part | approved | features/status.md |  |
-| FR-227 | The Adoption map part | approved | features/status.md |  |
-| FR-228 | The Not built and Not verified parts | approved | features/status.md |  |
-| FR-229 | The Open errors part | approved | features/status.md |  |
-| FR-230 | The Upstreams and Consumers parts | approved | features/status.md |  |
-| FR-231 | The Change sets part | approved | features/status.md |  |
-| FR-232 | The CI part | approved | features/status.md |  |
-| FR-233 | The Deployed part | approved | features/status.md |  |
-| FR-234 | The Matrix part | approved | features/status.md |  |
+| FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
+| FR-223 | The thirteen parts and their layout | verified | features/status.md |  |
+| FR-224 | The Header part | verified | features/status.md |  |
+| FR-225 | The Requirements part | verified | features/status.md |  |
+| FR-226 | The Areas part | verified | features/status.md |  |
+| FR-227 | The Adoption map part | verified | features/status.md |  |
+| FR-228 | The Not built and Not verified parts | verified | features/status.md |  |
+| FR-229 | The Open errors part | verified | features/status.md |  |
+| FR-230 | The Upstreams and Consumers parts | verified | features/status.md |  |
+| FR-231 | The Change sets part | verified | features/status.md |  |
+| FR-232 | The CI part | verified | features/status.md |  |
+| FR-233 | The Deployed part | verified | features/status.md |  |
+| FR-234 | The Matrix part | verified | features/status.md |  |
 | FR-235 | The CLAUDE.md block | verified | features/status.md |  |
 | FR-236 | The block's change line | live | features/status.md | 9.9.0 |
 | FR-237 | Where each block goes in its file | verified | features/status.md |  |
@@ -507,10 +507,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
-| FR-354 | The brief file's front matter and sections | approved | features/briefs.md |  |
-| FR-355 | Every claim carries its IDs, and every cited ID exists | approved | features/briefs.md |  |
-| FR-356 | Figures carry their query and time, and questions their marker | approved | features/briefs.md |  |
-| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | approved | features/briefs.md |  |
+| FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
+| FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
+| FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
+| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
 | FR-358 | Check one brief and report what is stale, jargon or unchecked | verified | features/briefs.md |  |
 | FR-359 | Scope prints what a brief may say, from every member | verified | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |

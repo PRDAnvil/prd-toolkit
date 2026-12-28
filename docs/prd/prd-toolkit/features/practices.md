@@ -200,7 +200,7 @@ Tests: T-053.1 [integration], T-053.2 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_practices; fixture repo/vendored
 
 ### FR-054 The next source and practice ID
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:112 @b1c6f30e
 Acceptance (EARS):
 - AC-054.1 When `prd change ids next <prd_dir> S` is run on a format-1 PRD, the change command shall print the next free
@@ -222,8 +222,8 @@ Tests: T-054.1 [integration], T-054.2 [integration], T-054.3 [integration], T-05
 Traces: UJ-04; cli:prd_change; `prdlint/change.py` next_id
 
 ### FR-055 The Practices part of the implement context pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:16 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:17 @689f4f5e
 Acceptance (EARS):
 - AC-055.1 When run with `--for implement` and an area on a PRD folder that holds `practices.md`, the
   context command shall print a part `Practices`
@@ -256,8 +256,8 @@ Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-05
 Traces: UJ-04; cli:prd_context; `prdlint/context.py` PARTS
 
 ### FR-056 A pack's sources
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:22 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:21 @689f4f5e
 Acceptance (EARS):
 - AC-056.1 When a pack's `pack.yaml` holds the key `sources`, a list each of whose items is a mapping whose
   `title`, `location` and `covers` are strings, the manifest loader shall accept the manifest, so that

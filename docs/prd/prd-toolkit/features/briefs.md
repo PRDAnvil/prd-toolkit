@@ -76,7 +76,7 @@ Tests: T-368.1 [integration], T-368.2 [integration], T-368.3 [integration]  (tes
 Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/brief.py:648 @347032ca
 Acceptance (EARS):
 - AC-354.1 If a brief file does not start with a line `---`, a YAML mapping and a closing line `---`, the rule
@@ -116,8 +116,8 @@ Tests: T-354.1 [integration], T-354.2 [integration], T-354.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-355 Every claim carries its IDs, and every cited ID exists
-Status: approved
-Source: prd-toolkit/scripts/prdlint/brief.py:573 @51858afb
+Status: verified
+Source: prd-toolkit/scripts/prdlint/brief.py:729 @689f4f5e
 Acceptance (EARS):
 - AC-355.1 If a paragraph, list item or table row of the sections `## What you'll see`,
   `## How the numbers are decided` or `## What it won't do`, outside a pack block, does not end with a marker, the rule
@@ -142,7 +142,7 @@ Tests: T-355.1 [integration], T-355.2 [integration], T-355.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/brief.py:774 @10813fb1
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
@@ -174,8 +174,8 @@ Tests: T-356.1 [integration], T-356.2 [integration], T-356.3 [integration], T-35
 Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
-Status: approved
-Source: prd-toolkit/scripts/prdlint/brief.py:222 @f5e2043e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/brief.py:223 @689f4f5e
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
   opened inside another pack block, or a `<!-- /pack -->` closes no open block, the rule `brief-pack-block` shall
