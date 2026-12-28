@@ -66,7 +66,8 @@ def _main(argv: list[str]) -> int:
         if args.stack is not None or stacks.has_folder(prd):  # a PRD with no stacks folder has no Stacks part (AC-577.3)
             part, document = status.stacks_part(prd, args.stack)
             items = items + part
-        if args.stack is None and stacks.has_variants_section(prd):  # the last part; none with --stack (AC-580.1, AC-580.5)
+        # the last part, of a PRD that has a stacks folder; none with --stack (AC-580.1, AC-580.3, AC-580.5)
+        if args.stack is None and stacks.has_folder(prd) and stacks.has_variants_section(prd):
             part, offered = status.variants_part(prd)
             items = items + part
     except model.NotAPrd as e:

@@ -1,4 +1,5 @@
 """The stacks library (prdlint/stacks.py): the project's main stack, an area's main stack, and what a stack file holds."""
+import re
 from pathlib import Path
 
 import pytest
@@ -199,6 +200,58 @@ def test_a_digest_reads_carriage_returns_as_line_feeds_and_drops_trailing_white_
     assert (folder / "features/import.md").read_bytes().startswith(b"# Import \t\r\n\r\n### FR-001 Import an orders file \t\r\n")
 
     assert stacks.digest(model.load(folder), "FR-001") == "2f0f47ea780c"
+
+
+S0_DIGEST = "2f0f47ea780c"  # the digest of FR-001 in the folder as _stacked writes it (T-575.1)
+STATUS_LINE = "Status: live (since 1.0.0)"  # line 4 of features/import.md
+CASE_LINE = "    output: {status: ok, inserted: 1, skipped: 1}"  # line 29 of the test-case file, a line of T-001.2
+CASE_LINE_CHANGED = "    output: {status: ok, inserted: 2, skipped: 0}"
+TWELVE_HEX = re.compile(r"[0-9a-f]{12}")
+
+
+def test_a_heading_line_inside_a_fenced_code_block_does_not_end_the_blocks_part(tmp_path):
+    """@prd T-575.4"""
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    _set_line(folder / "features/import.md", 4, STATUS_LINE, [STATUS_LINE, "```", "# import one file", "```"])
+    first = stacks.digest(model.load(folder), "FR-001")
+
+    _set_line(folder / "test-cases/import.yaml", 29, CASE_LINE, [CASE_LINE_CHANGED])
+    second = stacks.digest(model.load(folder), "FR-001")
+
+    assert TWELVE_HEX.fullmatch(first) and TWELVE_HEX.fullmatch(second)
+    assert first != S0_DIGEST
+    assert first != second  # the Tests: line after the fenced `# ` line still names T-001.2
+
+
+def test_a_digest_reads_the_test_cases_from_the_file_the_tests_line_names(tmp_path):
+    """@prd T-575.5"""
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    (folder / "test-cases/import.yaml").rename(folder / "test-cases/importer.yaml")
+    tests_line = "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  "
+    _set_line(folder / "features/import.md", 16, tests_line + "(test-cases/import.yaml)",
+              [tests_line + "(test-cases/importer.yaml)"])
+    first = stacks.digest(model.load(folder), "FR-001")
+
+    _set_line(folder / "test-cases/importer.yaml", 29, CASE_LINE, [CASE_LINE_CHANGED])
+    second = stacks.digest(model.load(folder), "FR-001")
+
+    assert not (folder / "test-cases/import.yaml").exists()
+    assert TWELVE_HEX.fullmatch(first) and TWELVE_HEX.fullmatch(second)
+    assert first != second
+
+
+def test_a_line_of_spaces_after_a_status_line_stays_in_the_blocks_part_as_an_empty_line(tmp_path):
+    """@prd T-575.6"""
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    _set_line(folder / "features/import.md", 4, STATUS_LINE, [STATUS_LINE, "   "])
+    first = stacks.digest(model.load(folder), "FR-001")
+
+    _set_line(folder / "features/import.md", 5, "   ", [""])
+    second = stacks.digest(model.load(folder), "FR-001")
+
+    assert TWELVE_HEX.fullmatch(first)
+    assert first == second
+    assert first != S0_DIGEST  # the line is no continuation line of the Status: line
 
 
 def _requirement(items: list, ident: str) -> list[str]:

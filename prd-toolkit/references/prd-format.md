@@ -973,7 +973,9 @@ that has not landed, for a deploy made before that change lands. `prd change lan
 landed version in its place. On a format-2 PRD a production run waits until the change lands.
 
 A third optional table, `## Variants`, lists the variants the PRD offers, one row each. Lint checks it
-with the rule `stacks` (see Stacks).
+with the rule `stacks` (see Stacks). The table is read in a PRD that has a stacks folder.
+A PRD that has no stacks folder has no variant, and its Variants section is prose: lint reads no row of
+it and `prd status` prints no Variants part.
 
 ```
 ## Variants

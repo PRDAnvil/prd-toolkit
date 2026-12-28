@@ -400,23 +400,24 @@ def _part(lines: list[str]) -> str:
     return "".join(line + "\n" for line in kept)
 
 
-def _field(lines: list[str], at: int) -> int:
+def _field(lines: list[str], at: int, written: bool = False) -> int:
     """The index after the field that starts at lines[at]: after it and the lines that follow it directly and start
-    with two or more spaces."""
+    with two or more spaces; with `written`, such a line must also hold a character that is neither a space nor a
+    tab, so a line of spaces or tabs alone ends the field (AC-575.1)."""
     at += 1
-    while at < len(lines) and lines[at].startswith("  "):
+    while at < len(lines) and lines[at].startswith("  ") and (not written or lines[at].strip(" \t")):
         at += 1
     return at
 
 
 def _block_lines(prd: Prd, block: ReqBlock) -> list[str]:
     """The block's lines: from its heading line through the line before the next line that starts `# `, `## ` or
-    `### `, or through the file's last line (AC-575.1)."""
-    lines = _file_lines(prd.docs[block.file])
+    `### ` and is outside a fenced code block, or through the file's last line (AC-575.1)."""
+    lines = _lines("\n".join(_file_lines(prd.docs[block.file])))
     end = block.line
-    while end < len(lines) and not lines[end].startswith(_HEADINGS):
+    while end < len(lines) and not lines[end].shown.startswith(_HEADINGS):  # blanked inside a fenced code block
         end += 1
-    return lines[block.line - 1:end]
+    return [ln.text for ln in lines[block.line - 1:end]]
 
 
 def _case_lines(lines: list[str], tid: str) -> list[str]:
@@ -439,17 +440,17 @@ def _digest(prd: Prd, block: ReqBlock) -> str:
     tests_seen = False
     at = 0
     while at < len(lines):
-        after = _field(lines, at)
         if lines[at].startswith(("Status:", "Source:")):
-            at = after
+            at = _field(lines, at, written=True)  # a line of spaces or tabs alone after it stays in the part
             continue
         if lines[at].startswith("Tests:") and not tests_seen:
             tests_seen = True
-            for line in lines[at:after]:
+            for line in lines[at:_field(lines, at)]:
                 tids += [t for t in _TID.findall(line) if t not in tids]
         own.append(lines[at])
         at += 1
-    cases = Path(prd.root) / "test-cases" / f"{area_of(block)}.yaml"
+    # AC-575.2: the file the block's Tests: line names, the one lint reads its test cases from, else the area's
+    cases = Path(prd.root) / (block.tests_file or f"test-cases/{area_of(block)}.yaml")
     case_lines = _file_lines(cases.read_bytes().decode("utf-8")) if cases.is_file() else []
     tids.sort(key=lambda t: tuple(int(n) for n in t[2:].split(".")))  # by the first number, then by the second
     parts = [_part(own)] + [_part(_case_lines(case_lines, tid)) for tid in tids]
@@ -537,7 +538,10 @@ def has_variants_section(prd: Prd) -> bool:
 
 def read_variants(prd: Prd, found: dict[str, Stack] | None = None) -> tuple[list[Variant], list[Finding]]:
     """The variants of the PRD, one for each row of the Variants table that gives no finding, in the rows' order, and
-    the findings of FR-578 for that table; `found` is the stacks `load` gave, read here when it is not given."""
+    the findings of FR-578 for that table; `found` is the stacks `load` gave, read here when it is not given. In a
+    PRD that has no stacks folder the section is prose: no row of it is read, so no variant and no finding."""
+    if not has_folder(prd):
+        return [], []  # AC-578.6, AC-578.7: no stacks folder, whatever operations.md holds
     section = _variants_section(prd)
     if section is None:
         return [], []  # AC-578.6: no operations.md, or no such section in it
@@ -575,7 +579,8 @@ def read_variants(prd: Prd, found: dict[str, Stack] | None = None) -> tuple[list
 
 
 def variants(prd: Prd) -> list[Variant]:
-    """The variants of the PRD, in the order of their rows; none when operations.md holds no Variants section."""
+    """The variants of the PRD, in the order of their rows; none when the PRD has no stacks folder or operations.md
+    holds no Variants section."""
     return read_variants(prd)[0]
 
 
