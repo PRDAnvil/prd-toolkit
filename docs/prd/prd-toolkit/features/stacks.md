@@ -43,7 +43,7 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -65,8 +65,8 @@ Acceptance (EARS):
   `Main stack: repeated (first at line <n>); one Main stack: line per PRD`, `<n>` the line of the Main stack line,
   and shall read nothing else from it.
 - AC-569.7 The lint command shall report a `stacks` finding only where FR-569 to FR-574 and FR-578 state one: a PRD
-  that has no stacks folder, whose `format` is not `3`, that holds no Main stack line, whose `Target:` lines hold no
-  stack part and whose `operations.md` holds no `## Variants` section gets none, and neither does a format-3 PRD
+  that has no stacks folder, whose `format` is not `3`, that holds no Main stack line and whose `Target:` lines hold
+  no stack part gets none, whatever its `operations.md` holds (AC-578.7), and neither does a format-3 PRD
   whose section 1, stack files and Variants table give none of those findings.
 Errors: -
 Edge cases: a `format` newer than this toolkit reads gives the one `frontmatter` finding and no other (FR-020), so no `stacks` finding → AC-569.1; a format-3 PRD with no stacks folder and no Main stack line gets the finding of AC-569.2 alone, and one that also holds a Main stack line gets that of AC-569.4 beside it → AC-569.2, AC-569.4; the Main stack line is read in section 1 only, so the same text in another section is prose → AC-569.3; a `stacks/` folder that holds only entries whose name starts with `.`, such as `.DS_Store`, is no stacks folder → AC-571.2; a Main stack line that names a stack with no stack file is AC-570.2's
@@ -205,29 +205,31 @@ Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-573
 
 ### FR-575 A requirement's digest
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:357 @0769bad1
 Acceptance (EARS):
 - AC-575.1 The digest of a requirement block shall be the first 12 hexadecimal digits, in lower case, of the SHA-256
   of a text encoded as UTF-8. The text is the block's part and then one part for each T-id of the block, the T-ids in
   ascending order of their first number and then of their second, with a line feed, `---` and a line feed (`\n---\n`)
   between each two parts. The block's part is the lines of the block's file from the block's heading line through the
-  line before the next line that starts `# `, `## ` or `### `, or through the file's last line, without each line that
-  starts `Status:` or `Source:` and without the lines that follow such a line directly and start with two or more
-  spaces.
+  line before the next line that starts `# `, `## ` or `### ` and is outside a fenced code block, or through the
+  file's last line, without each line that starts `Status:` or `Source:` and without the lines that follow such a
+  line directly, start with two or more spaces and hold a character that is neither a space nor a tab.
 - AC-575.2 The T-ids of a block shall be each text `T-<digits>.<digits>` in the block's line that starts `Tests:` and
   in the lines that follow it directly and start with two or more spaces, each T-id once. A T-id's part is the lines of
-  the file `test-cases/<area>.yaml`, `<area>` the block's area, from the first line that starts with the T-id and a
+  the block's test-case file from the first line that starts with the T-id and a
   colon (`T-001.2:`) through the line before the next line whose first character is neither a space, a tab nor `#`,
-  or through the file's last line. A T-id for which the file holds no such line has the empty part, and so has every
-  T-id of a block when the folder holds no such file.
+  or through the file's last line. The block's test-case file is the file of the PRD folder that its `Tests:` line
+  names between parentheses at its end (`(test-cases/import.yaml)`), the file lint reads the block's test cases
+  from, or `test-cases/<area>.yaml`, `<area>` the block's area, when the line names none. A T-id for which the file
+  holds no such line has the empty part, and so has every T-id of a block when the folder holds no such file.
 - AC-575.3 The digest shall read each `\r\n` and each other `\r` of the block's file and of the test-case file as
   `\n` before the lines of AC-575.1 and AC-575.2 are taken. In each part, the spaces and tabs at the end of each line shall
   be removed, and then the empty lines at the part's end, so that a part that is not empty ends in exactly one `\n`;
   the empty part stays empty.
 Errors: -
-Edge cases: a block with no `Tests:` line has no T-id, so its text is its part alone → AC-575.1; `T-001.10` follows `T-001.9`, since the numbers are compared, not the text → AC-575.1; an empty line has no first character, so an empty line or a `#` line between two cases belongs to the earlier case's part → AC-575.2; a block of `nfr.md` reads `test-cases/nfr.yaml` → AC-575.2; a `Tests:` line that names a case the file lacks gives a digest, never an error → AC-575.2; the digest reads the files of the working tree; a change to a contract file alone changes no digest; the library gives the digest as `stacks.digest(prd, <ID>)`, a string of 12 characters
-Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit]  (test-cases/stacks.yaml)
+Edge cases: a block with no `Tests:` line has no T-id, so its text is its part alone → AC-575.1; `T-001.10` follows `T-001.9`, since the numbers are compared, not the text → AC-575.1; an empty line has no first character, so an empty line or a `#` line between two cases belongs to the earlier case's part → AC-575.2; a block of `nfr.md` whose `Tests:` line names no file reads `test-cases/nfr.yaml` → AC-575.2; a test case in a file other than `test-cases/<area>.yaml` is in the digest when the `Tests:` line names that file, so a change to it puts a stack behind → AC-575.2; a line that starts `# ` inside a fenced code block of the block is no heading (as in a stack file), so the lines after it, the `Tests:` line included, stay in the block's part → AC-575.1; a line of spaces or tabs alone directly after a `Status:` or `Source:` line is no continuation line: it stays in the part, where it reads as an empty line (AC-575.3) → AC-575.1; a `Tests:` line that names a case the file lacks gives a digest, never an error → AC-575.2; the digest reads the files of the working tree; a change to a contract file alone changes no digest; the library gives the digest as `stacks.digest(prd, <ID>)`, a string of 12 characters
+Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit], T-575.4 [unit], T-575.5 [unit], T-575.6 [unit]  (test-cases/stacks.yaml)
 Traces: FR-574
 
 ### FR-576 A requirement's status in a stack
@@ -283,7 +285,7 @@ Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-57
 Traces: cli:prd_status; FR-223; FR-041; FR-576
 
 ### FR-578 The Variants table of operations.md
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:505 @0f904fc3
 Acceptance (EARS):
 - AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
@@ -303,12 +305,15 @@ Acceptance (EARS):
   `variant <name>: '<text>' is not a deliverable of stack <stack>`, once for each such name. The
   names of the cell are the texts between its commas, the white space around each removed; a cell with no comma
   holds one name, which is empty when the cell is.
-- AC-578.6 Where `operations.md` holds a `## Variants` section, the library shall give the PRD one variant for each
-  row of its table that gives no finding, in the rows' order, with its name, its stack, the names of its
-  Deliverables cell in their order, its Needs cell and its line; and where the PRD folder holds no `operations.md`,
-  or that file holds no such section, the library shall give the PRD no variant.
+- AC-578.6 Where the PRD has a stacks folder and `operations.md` holds a `## Variants` section, the library shall
+  give the PRD one variant for each row of its table that gives no finding, in the rows' order, with its name, its
+  stack, the names of its Deliverables cell in their order, its Needs cell and its line; and where the PRD has no
+  stacks folder, the PRD folder holds no `operations.md`, or that file holds no such section, the library shall give
+  the PRD no variant.
+- AC-578.7 If the PRD has no stacks folder, the lint command shall report no `stacks` finding for `operations.md`,
+  whatever that file holds: AC-578.1 to AC-578.5 state findings for a PRD that has a stacks folder.
 Errors: -
-Edge cases: the section is the one that starts at the first line `## Variants` of `operations.md` that is outside a fenced code block; section, table, row and cell are read there as in a stack file → AC-578.1; a table with a header and no row gives no variant and no finding → AC-578.6; the Needs cell is prose and is not checked, empty included → AC-578.5; a PRD with no stacks folder configures no stack, so each row of its Variants table is reported → AC-578.4; a stack whose file has no `## Deliverables` section has the one deliverable `code` (AC-572.6) → AC-578.5; the table is optional, and a PRD with none has one variant with no name, every area in its main stack, which no command names; the library gives the variants as `stacks.variants(prd)`, a list
+Edge cases: the section is the one that starts at the first line `## Variants` of `operations.md` that is outside a fenced code block; section, table, row and cell are read there as in a stack file → AC-578.1; a table with a header and no row gives no variant and no finding → AC-578.6; the Needs cell is prose and is not checked, empty included → AC-578.5; in a PRD with no stacks folder a `## Variants` section of `operations.md` is prose, as it was before stacks existed: no row of it is read, lint reports nothing for it and the PRD has no variant → AC-578.7; a stack whose file has no `## Deliverables` section has the one deliverable `code` (AC-572.6) → AC-578.5; the table is optional, and a PRD with none has one variant with no name, every area in its main stack, which no command names; the library gives the variants as `stacks.variants(prd)`, a list
 Tests: T-578.1 [integration], T-578.2 [integration], T-578.3 [integration], T-578.4 [integration], T-578.5 [integration], T-578.6 [integration], T-578.7 [integration], T-578.8 [integration], T-578.9 [integration], T-578.10 [unit]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-571; FR-572
 
@@ -333,21 +338,22 @@ Tests: T-579.1 [integration], T-579.2 [integration], T-579.3 [integration], T-57
 Traces: cli:prd_status; FR-570; FR-573; FR-576; FR-578
 
 ### FR-580 The Variants part of the status report
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/status.py:197 @0f904fc3
 Acceptance (EARS):
-- AC-580.1 When `operations.md` holds a `## Variants` section and `--stack` is not given, the status command shall
+- AC-580.1 When the PRD has a stacks folder, `operations.md` holds a `## Variants` section and `--stack` is not
+  given, the status command shall
   print, as the report's last part and after one empty line, the part `Variants`: the line `## Variants`, one empty
   line, and one line for each variant of the PRD (AC-578.6), in their order: `<variant>: releasable` for a variant
   that is releasable (FR-579), and `<variant>: <n> blocking: <ID> (<reason>), <ID> (<reason>)` for any other, with
   `<n>` the number of blocks that block it and one `<ID> (<reason>)` for each, in the order of the Matrix part's
   lines (AC-234.1). The part's last line ends stdout.
-- AC-580.2 If the PRD has no variant though `operations.md` holds a `## Variants` section, the Variants part shall
-  hold the one line `None.`.
-- AC-580.3 If `operations.md` holds no `## Variants` section, the status command shall print no Variants part and,
-  with `--json`, no item whose `part` is `Variants` and no `variants` key.
-- AC-580.4 When run with `--json` and without `--stack` on a PRD whose `operations.md` holds a `## Variants`
-  section, the status command shall put after every other item one item for each line of the Variants part, in the
+- AC-580.2 If the PRD has a stacks folder and no variant though `operations.md` holds a `## Variants` section, the
+  Variants part shall hold the one line `None.`.
+- AC-580.3 If the PRD has no stacks folder or `operations.md` holds no `## Variants` section, the status command
+  shall print no Variants part and, with `--json`, no item whose `part` is `Variants` and no `variants` key.
+- AC-580.4 When run with `--json` and without `--stack` on a PRD that has a stacks folder and whose `operations.md`
+  holds a `## Variants` section, the status command shall put after every other item one item for each line of the Variants part, in the
   part's order, with exactly the keys `part`, `id` and `text`: `part` is `Variants`, `text` is the line, and `id` is
   the variant's name, or null for the line `None.`. It shall give the document, as its last key, the key `variants`:
   an object with one key for each variant, in the part's order, whose value is an object with the keys `stack` (the
@@ -357,8 +363,8 @@ Acceptance (EARS):
 - AC-580.5 When run with `--stack`, the status command shall print no Variants part and, with `--json`, no item
   whose `part` is `Variants` and no `variants` key.
 Errors: -
-Edge cases: on a PRD with a stacks folder the part follows the Stacks part, and on one with none it follows the Matrix part → AC-580.1; a row of the table that lint reports is no variant, so a table whose every row is reported gives `None.` → AC-580.2; the `variants` key follows `stacks` when the document has that key, and `items` when it has not → AC-580.4; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-580.4; the Next part names no variant: what a blocked variant needs next is a build, which the Next part already lists for its main stack
-Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-580.4 [integration], T-580.5 [integration], T-580.6 [integration], T-580.7 [integration]  (test-cases/stacks.yaml)
+Edge cases: the part follows the Stacks part, which every PRD with a stacks folder has (AC-577.1) → AC-580.1; a PRD with no stacks folder gets no Variants part, whatever its `operations.md` holds, so its report is what it was before stacks existed → AC-580.3; a row of the table that lint reports is no variant, so a table whose every row is reported gives `None.` → AC-580.2; the `variants` key follows `stacks` when the document has that key, and `items` when it has not → AC-580.4; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-580.4; the Next part names no variant: what a blocked variant needs next is a build, which the Next part already lists for its main stack
+Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-580.4 [integration], T-580.5 [integration], T-580.6 [integration], T-580.7 [integration], T-580.8 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
 ### FR-581 The context pack for a stack

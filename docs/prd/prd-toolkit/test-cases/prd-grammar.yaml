@@ -659,6 +659,20 @@ T-305.13:
     effects: []
     errors: []
     leaks: none
+T-305.14:
+  ac: AC-305.14
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['A PRD that has no stacks folder has no variant, and its Variants section is prose']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

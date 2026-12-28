@@ -4,7 +4,7 @@ format: 2
 version: 50.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -77,6 +77,7 @@ Out of scope: the target projects' own code.
 | stack file | `stacks/<stack>.md` in a PRD folder: a stack's Profile, and its Deliverables, Areas and Built tables (FR-571 to FR-574) | none |
 | main stack | the stack an area's `Status:` lines speak of: the stack part of its `Target:` line, else section 1's `- Main stack:` line (FR-570) | none |
 | deliverable | one thing a stack's build yields and a release ships, a row of a stack file's Deliverables table (FR-572) | none |
+| variant | one form a release is offered in: a row of the Variants table of `operations.md` of a PRD that has a stacks folder, with a name, a stack and the deliverables of that stack it ships (FR-578, FR-579) | none |
 | ID ledger | the file `<PRD folder name>.ids` on the git branch `prd-ids`: one line per ID claimed for a format-2 PRD, which every new ID of that PRD comes from | ID counter |
 | trunk | the branch a PRD's changes merge into: the `trunk` value of its `prd.md` frontmatter, or `main` where the frontmatter has no `trunk` key | none |
 
@@ -377,7 +378,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-220 | The parts' order and the text pack | verified | features/context.md |  |
 | FR-221 | The JSON context document | verified | features/context.md |  |
 | FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
-| FR-223 | The thirteen parts and their layout | verified | features/status.md |  |
+| FR-223 | The thirteen parts and their layout | approved | features/status.md |  |
 | FR-224 | The Header part | verified | features/status.md |  |
 | FR-225 | The Requirements part | verified | features/status.md |  |
 | FR-226 | The Areas part | verified | features/status.md |  |
@@ -459,7 +460,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -701,18 +702,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | verified | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
 | FR-570 | An area's main stack, and a stack that has no file | verified | features/stacks.md |  |
 | FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
 | FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
 | FR-574 | A stack file's Built table | verified | features/stacks.md |  |
-| FR-575 | A requirement's digest | verified | features/stacks.md |  |
+| FR-575 | A requirement's digest | approved | features/stacks.md |  |
 | FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
 | FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
-| FR-578 | The Variants table of operations.md | verified | features/stacks.md |  |
+| FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
-| FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
+| FR-580 | The Variants part of the status report | approved | features/stacks.md |  |
 | FR-581 | The context pack for a stack | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
@@ -878,3 +879,4 @@ None.
 | (minor) | CH-031 | 2026-12-27 | operations.md may hold a Variants table; a variant is releasable when no requirement blocks it, and prd status prints a Variants part (#219); dry run T-578.1 to T-578.9, T-579.1 to T-579.8, T-580.1 to T-580.7, T-305.13, T-037.8, T-569.8, T-569.9, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-037, FR-040, FR-041, FR-042, FR-043, FR-045, FR-047, FR-056, FR-065, FR-068, FR-111, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-222, FR-223, FR-224, FR-225, FR-226, FR-227, FR-228, FR-229, FR-230, FR-231, FR-232, FR-233, FR-234, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-576, FR-577, FR-578, FR-579, FR-580, AC-037.8, AC-305.13, AC-569.7, AC-577.1, AC-578.1, AC-578.2, AC-578.3, AC-578.4, AC-578.5, AC-578.6, AC-579.1, AC-579.2, AC-579.3, AC-579.4, AC-580.1, AC-580.2, AC-580.3, AC-580.4, AC-580.5, T-037.8, T-305.13, T-578.1, T-578.2, T-578.3, T-578.4, T-578.5, T-578.6, T-578.7, T-578.8, T-578.9, T-578.10, T-579.1, T-579.2, T-579.3, T-579.4, T-579.5, T-579.6, T-579.7, T-579.8, T-580.1, T-580.2, T-580.3, T-580.4, T-580.5, T-580.6, T-580.7 |
 | (minor) | CH-032 | 2026-12-27 | prd context takes --stack and prints the pack for that stack: a Stack line in the Header, the Profile of the stack file in the Stack part, each requirement with its status in that stack, and no Source lines and no Code part unless the stack is the main stack of the area (FR-581); three refusals; the JSON document gains the key stack; dry run T-581.1 to T-581.26, T-037.9, 0 open questions, 0 dismissed by quote | FR-037, FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-207, FR-208, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-581, AC-037.9, AC-204.1, AC-205.1, AC-208.1, AC-220.1, AC-221.1, AC-221.2, AC-581.1, AC-581.2, AC-581.3, AC-581.4, AC-581.5, AC-581.6, AC-581.7, AC-581.8, AC-581.9, AC-581.10, T-037.9, T-581.1, T-581.2, T-581.3, T-581.4, T-581.5, T-581.6, T-581.7, T-581.8, T-581.9, T-581.10, T-581.11, T-581.12, T-581.13, T-581.14, T-581.15, T-581.16, T-581.17, T-581.18, T-581.19, T-581.20, T-581.21, T-581.22, T-581.23, T-581.24, T-581.25, T-581.26, T-581.27 |
 | (major) | CH-033 | 2026-12-27 | the expected first help line of prd context holds [--stack STACK] (issue #219, found by the build of CH-032): the test case T-199.6 still gave the usage line as it was before the option; dry run T-199.6, 0 open questions, 0 dismissed by quote | FR-199, T-199.6 |
+| (major) | CH-034 | 2026-12-28 | review fixes for the stacks model (#219): the digest reads a block to its real end (a heading inside a fenced code block does not end it), reads the test cases from the file the Tests: line names and keeps a line of spaces after Status: or Source:; the Variants table is read only in a PRD that has a stacks folder, so a PRD without one gets no stacks finding and no Variants part; the status parts are cross-referenced from FR-223; the format reference says where the table is read; glossary: variant; dry run T-578.9, T-580.3, T-580.8, T-305.14, 0 open questions, 0 dismissed by quote | FR-223, FR-305, FR-569, FR-575, FR-578, FR-580, AC-223.1, AC-305.14, AC-569.7, AC-575.1, AC-575.2, AC-578.6, AC-578.7, AC-580.1, AC-580.2, AC-580.3, AC-580.4, T-305.14, T-575.4, T-575.5, T-575.6, T-578.9, T-580.3, T-580.8 |

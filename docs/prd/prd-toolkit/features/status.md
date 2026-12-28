@@ -31,14 +31,17 @@ Tests: T-222.1 [integration], T-222.2 [integration], T-222.3 [integration], T-22
 Traces: cli:prd_status; FR-040; `prdlint/interface.py`
 
 ### FR-223 The thirteen parts and their layout
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/status.py:174 @689f4f5e
   prd-toolkit/scripts/prdlint/status.py:214 @689f4f5e
   prd-toolkit/scripts/prd_status.py:78 @689f4f5e
 Acceptance (EARS):
-- AC-223.1 When run on a PRD folder without `--json`, the status command shall print, after the Next part, the
+- AC-223.1 When run on a PRD folder without `--json` and without `--stack`, the status command shall print, after
+  the Next part, the
   parts `Header`, `Requirements`, `Areas`, `Adoption map`, `Not built`, `Not verified`, `Open errors`,
-  `Upstreams`, `Consumers`, `Change sets`, `CI`, `Deployed` and `Matrix`, each once and in that order. Each part
+  `Upstreams`, `Consumers`, `Change sets`, `CI`, `Deployed` and `Matrix`, each once and in that order, and after
+  them, on a PRD that has a stacks folder, the Stacks part (FR-577) and the Variants part (FR-580) where those
+  requirements give them; with `--stack` it prints what AC-577.5 gives. Each part
   is the line `## <part>`, one empty line and the part's lines, with one empty line between a part's last line and
   the next part's heading. The last part's last line ends stdout. The command shall exit 0.
 - AC-223.2 The status command shall print every part with at least one line. A part with nothing to list holds
