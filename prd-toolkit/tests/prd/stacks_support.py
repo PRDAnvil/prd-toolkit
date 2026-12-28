@@ -207,12 +207,15 @@ def S0(case: Case) -> None:
     case.monkeypatch.setenv("PRD_PLUGINS_FILE", str(plugins))
 
 
-def insert_after(rel: str, n: int, *lines, becomes: int | None = None):
+def insert_after(rel: str, n: int, *lines, becomes: int | None = None, was: str | None = None):
     """"insert X after line N of F": X directly after that line, every other line kept. `becomes` is
-    the line the step says the first inserted line becomes."""
+    the line the step says the first inserted line becomes; `was` is the text line N holds, when the
+    step says what it holds."""
 
     def step(case: Case) -> None:
         f = case.file(rel)
+        if was is not None:
+            _require_was(f, n, was)
         i = f.index(n)
         new = [_text(line) for line in lines]
         f.rows[i + 1:i + 1] = [[None, line] for line in new]
@@ -283,6 +286,17 @@ def delete_lines(rel: str, first: int, *was, then: str):
         if len(now) < first or now[first - 1] != then:
             got = now[first - 1] if len(now) >= first else None
             raise SetupError(f"{rel}: line {first} is {got!r}, not {then!r}")
+
+    return step
+
+
+def now_holds(rel: str, first: int, *lines: str):
+    """The state a step says it leaves: F's lines from line `first` on are now `lines`. It edits nothing."""
+
+    def step(case: Case) -> None:
+        got = case.file(rel).now()[first - 1:first - 1 + len(lines)]
+        if got != list(lines):
+            raise SetupError(f"{rel}: the lines from line {first} are {got!r}, not {list(lines)!r}")
 
     return step
 
@@ -408,6 +422,58 @@ BM = replace_with("stacks/go.md", 25, T("l_built_missing"), was=GO_BUILT_ROW)
 AD = write_text("stacks/ada.md", "ada")
 # BB: the same step as BN, with the row whose Status is `built`.
 BB = replace_with("stacks/go.md", 25, T("l_built_built"), was=GO_BUILT_ROW)
+
+# PS, GL and SL = S0, F3, MS, PS, GL, in that order. In a case whose setup holds SL or GL, "line N of
+# stacks/go.md" is line N of texts.go_levels, as GL wrote it; GL_LINES holds the lines the header (or
+# a case) says stand there, and a step that names one passes it as `was`.
+PS = write_text("stacks/python.md", "python_subject")
+GL_LINES = {
+    3: "## Profile",
+    6: "- Tools: `go` 1.27 or later, `gofmt`",
+    7: "- Subject: the command `go/bin/orders`",
+    8: "- Build: `go build -C go -o bin/orders ./cmd/orders`",
+    9: "- Test roots: `go/`",
+    10: "- Runner setup: `go version`",
+    12: "## Levels",
+    14: "| Level | Harness command |",
+    15: "|---|---|",
+    16: "| unit | `go test -C go ./...` |",
+    17: "| integration | `pytest tests/integration --stack go` |",
+    19: "## Areas",
+}
+
+
+def GL(case: Case) -> None:
+    """Write stacks/go.md with texts.go_levels, whose lines GL_LINES names stand where the header says."""
+    write_text("stacks/go.md", "go_levels")(case)
+    f = case.file("stacks/go.md")
+    for n, text in GL_LINES.items():
+        _require_was(f, n, text)
+
+
+SL = (S0, F3, MS(16), PS, GL)
+
+
+def go_line(n: int, text):
+    """"replace line N of stacks/go.md with X", in a case whose setup holds SL or GL."""
+    return replace_with("stacks/go.md", n, text, was=GL_LINES[n])
+
+
+# The `ac:` lines the header names: line 2, 20 and 37 of test-cases/import.yaml (T-001.1, T-001.2 and
+# T-001.3) and line 2 of test-cases/api.yaml (T-002.1).
+AC_LINES = {
+    ("import", 2): "  ac: AC-001.1",
+    ("import", 20): "  ac: AC-001.2",
+    ("import", 37): "  ac: AC-001.3",
+    ("api", 2): "  ac: AC-002.1",
+}
+
+
+def stacks_key(area: str, n: int, line: str, *, becomes: int):
+    """"insert the line X after line N of test-cases/<area>.yaml (the `ac:` line of …), so it becomes
+    line M"."""
+    return insert_after(f"test-cases/{area}.yaml", n, line, becomes=becomes, was=AC_LINES[area, n])
+
 
 # VA: the seven lines it appends to operations.md, which S0 wrote with 47 lines, so they are its lines
 # 48 to 54.
