@@ -1335,6 +1335,88 @@ def V18(a: str, b: str):
     return line_becomes("features/import.md", 18, f"Status: {a}", f"Status: {b}", name=f"V18({a}, {b})")
 
 
+# -- the stack steps (the header of test-cases/change.yaml, AC-259.11, AC-259.12) --
+#
+# "The stack text <key>" is the string under <key> in fixture stacks/texts, never a key of change/texts.
+
+IMPORT_CASES = "test-cases/import.yaml"
+IMPORT_FEATURES = "features/import.md"
+TESTS_FR_003 = "Tests: T-003.1 [integration]  (test-cases/import.yaml)"
+TESTS_FR_003_KG = "Tests: T-003.1 [integration], T-003.2 [integration]  (test-cases/import.yaml)"
+
+
+def stack_text(key: str) -> str:
+    return yaml.safe_load((FIXTURES / "stacks" / "texts.yaml").read_text(encoding="utf-8"))[key]
+
+
+@named("KS")
+def KS(c: Case) -> None:
+    """After F2: prd.md's line `format: 2` becomes `format: 3` and `- Language: Python 3.12` gains the line
+    `- Main stack: python` after it; stacks/python.md and stacks/go.md; GC; git branch -f main HEAD."""
+    _whole_line_at(c.path("prd.md"), "format: 2", "format: 3", "KS")
+    line_gains("prd.md", "- Language: Python 3.12", "- Main stack: python", name="KS")(c)
+    for key in ("python", "go"):
+        write_text(c.path(f"stacks/{key}.md"), stack_text(key))
+    GC(c)
+    _git_ok(c, "KS", "branch", "-f", "main", "HEAD")
+    c.shas["KS"] = c.shas["GC"]
+
+
+def _t_003_2(stack: str) -> list[str]:
+    """The 15 lines KG appends to test-cases/import.yaml, its `stacks:` list naming `stack` alone."""
+    return [
+        "",
+        "T-003.2:",
+        "  ac: AC-003.1",
+        f"  stacks: [{stack}]",
+        "  level: integration",
+        "  target: code:importer.import_file",
+        "  environment: local",
+        "  identity: none",
+        "  preconditions: []",
+        '  input: {rows: ["K-6"]}',
+        "  expect:",
+        "    output: {stored: 1, skipped: 0}",
+        "    effects: []",
+        "    errors: []",
+        "    leaks: none",
+    ]
+
+
+def _stack_case(name: str, stack: str):
+    add_case = append(IMPORT_CASES, *_t_003_2(stack), name=name)
+    name_case = line_becomes(IMPORT_FEATURES, 22, TESTS_FR_003, TESTS_FR_003_KG, name=name)
+
+    @named(name)
+    def step(c: Case) -> None:
+        path = c.path(IMPORT_CASES)
+        had = path.read_bytes().decode("utf-8").splitlines() if path.is_file() else []
+        if len(had) != 55:
+            raise StepError(f"{name}: {IMPORT_CASES} has {len(had)} lines, not the 55 N0 wrote")
+        add_case(c)
+        now = path.read_bytes().decode("utf-8").splitlines()
+        if len(now) != 70 or now[56] != "T-003.2:" or not now[66].startswith("    output:"):
+            raise StepError(f"{name}: {IMPORT_CASES} has {len(now)} lines, line 57 {now[56]!r} and line 67 {now[66]!r}")
+        name_case(c)
+    return step
+
+
+KG = _stack_case("KG", "go")
+KP = _stack_case("KP", "python")
+
+
+@named("undo KG")
+def UNDO_KG(c: Case) -> None:
+    """Delete lines 56 to 70 of test-cases/import.yaml, the 15 lines KG appended, and features/import.md line 22
+    names T-003.1 alone again."""
+    path = c.path(IMPORT_CASES)
+    lines = path.read_bytes().decode("utf-8").splitlines()
+    if len(lines) != 70 or lines[55:] != _t_003_2("go"):
+        raise StepError(f"undo KG: lines 56 to 70 of {IMPORT_CASES} are {lines[55:]!r}, not the 15 lines of KG")
+    path.write_bytes(_lines_text(lines[:55]))
+    line_becomes(IMPORT_FEATURES, 22, TESTS_FR_003_KG, TESTS_FR_003, name="undo KG")(c)
+
+
 # -- the landing cases' assertions --
 
 _SEPARATOR_ROW = re.compile(r"^\|(?:-+\|)+$")
