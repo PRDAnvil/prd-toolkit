@@ -863,6 +863,27 @@ T-037.7:
     errors: []
     leaks: none
 
+T-037.8:
+  ac: AC-037.8
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `entries` list holds an entry with the key table.variants, whose `checked_by` list holds `stacks`"
+        - "the `commands` list holds exactly one entry whose `command` is `status`, and the `outputs` object of that entry has each of the keys variants_part, variants_line and json_variants, each with a value that is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

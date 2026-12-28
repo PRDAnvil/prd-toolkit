@@ -3,8 +3,8 @@
 # python: a stack with a Profile alone. go: a stack with all four sections, listing the area import of fixture
 # lint-cli/orders. go_main: lines 1 to 13 of go, a stack that lists no area. go_no_profile: a stack file with no
 # Profile section. ada: a stack that lists the areas import and api, in that order, and has built nothing. The l_
-# and a_ keys are single lines a case puts into stacks/go.md or adoption.md; l_built_now and l_built_live hold
-# the digest (FR-575) of FR-001 as fixture lint-cli/orders writes it, and l_built_missing its digest once the
+# and a_ keys are single lines a case puts into stacks/go.md or adoption.md; l_built_now, l_built_live and
+# l_built_built hold the digest (FR-575) of FR-001 as fixture lint-cli/orders writes it, and l_built_missing its digest once the
 # Tests: line of FR-001 also names T-001.9. An edit to FR-001 or its test cases in that fixture changes them:
 # the generator of test-cases/stacks.yaml works them out again.
 l_bad_name: '| Binary Linux | none | `go/dist/orders` | Linux on Intel |'
@@ -20,6 +20,7 @@ a_apart: '| import | adopted | `src/orders/**` |'
 l_built_now: '| FR-001 | verified | 2f0f47ea780c | 4b57c73b |'
 l_built_live: '| FR-001 | live | 2f0f47ea780c | 4b57c73b |'
 l_built_missing: '| FR-001 | verified | b93e0e70d952 | 4b57c73b |'
+l_built_built: '| FR-001 | built | 2f0f47ea780c | 4b57c73b |'
 python: |
   # Stack: python
 

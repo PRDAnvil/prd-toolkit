@@ -645,6 +645,20 @@ T-305.12:
     effects: []
     errors: []
     leaks: none
+T-305.13:
+  ac: AC-305.13
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['## Variants', '| Variant | Stack | Deliverables | Needs |', 'A variant is releasable when no requirement blocks it', 'The Digest cell holds the digest of the requirement', 'is behind in that stack and reads `approved` there']
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

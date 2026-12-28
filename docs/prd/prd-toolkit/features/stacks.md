@@ -10,7 +10,8 @@ and the lint rule that checks them (`prd-toolkit/scripts/prdlint/rules/stacks.py
 PRD loader (`prdlint/model.py`, lint-cli), which reads section 1's `- Main stack:` line and the stack part of a
 `Target:` line; what that edit does is stated here and in FR-065. A PRD that has stacks is a format-3 PRD (FR-568).
 The scripts know the name of no language: a stack is a name and a file. A requirement's digest, its status in a stack
-and the Stacks part of the status report are stated here too (FR-575 to FR-577); what the context command shows of a
+and the Stacks part of the status report are stated here too (FR-575 to FR-577), and so are the variants a PRD offers,
+what blocks one and the Variants part of the status report (FR-578 to FR-580); what the context command shows of a
 stack is stated with that command.
 
 Words used below.
@@ -42,7 +43,7 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:12 @f3d99c04
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -63,17 +64,17 @@ Acceptance (EARS):
   command shall report `stacks` at each such line with
   `Main stack: repeated (first at line <n>); one Main stack: line per PRD`, `<n>` the line of the Main stack line,
   and shall read nothing else from it.
-- AC-569.7 The lint command shall report a `stacks` finding only where FR-569 to FR-574 state one: a PRD that has
-  no stacks folder, whose `format` is not `3`, that holds no Main stack line and whose `Target:` lines hold no
-  stack part gets none, and neither does a format-3 PRD whose section 1 and stack files give none of those
-  findings.
+- AC-569.7 The lint command shall report a `stacks` finding only where FR-569 to FR-574 and FR-578 state one: a PRD
+  that has no stacks folder, whose `format` is not `3`, that holds no Main stack line, whose `Target:` lines hold no
+  stack part and whose `operations.md` holds no `## Variants` section gets none, and neither does a format-3 PRD
+  whose section 1, stack files and Variants table give none of those findings.
 Errors: -
 Edge cases: a `format` newer than this toolkit reads gives the one `frontmatter` finding and no other (FR-020), so no `stacks` finding → AC-569.1; a format-3 PRD with no stacks folder and no Main stack line gets the finding of AC-569.2 alone, and one that also holds a Main stack line gets that of AC-569.4 beside it → AC-569.2, AC-569.4; the Main stack line is read in section 1 only, so the same text in another section is prose → AC-569.3; a `stacks/` folder that holds only entries whose name starts with `.`, such as `.DS_Store`, is no stacks folder → AC-571.2; a Main stack line that names a stack with no stack file is AC-570.2's
 Tests: T-569.1 [integration], T-569.2 [integration], T-569.3 [integration], T-569.4 [integration], T-569.5 [integration], T-569.6 [integration], T-569.7 [integration], T-569.8 [integration], T-569.9 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-020; FR-568; `prdlint/model.py`
 
 ### FR-570 An area's main stack, and a stack that has no file
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:89 @f3d99c04
 Acceptance (EARS):
 - AC-570.1 Where a features file's `Target:` line holds the part `stack <stack>`, `<stack>` a stack name, in the
@@ -90,7 +91,7 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:64 @f3d99c04
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
@@ -121,7 +122,7 @@ Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-57
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:262 @f3d99c04
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
@@ -151,7 +152,7 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:282 @f3d99c04
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
@@ -180,7 +181,7 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024
 
 ### FR-574 A stack file's Built table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:309 @f3d99c04
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
@@ -230,7 +231,7 @@ Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit]  (test-cases/stacks.yaml)
 Traces: FR-574
 
 ### FR-576 A requirement's status in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:441 @0769bad1
 Acceptance (EARS):
 - AC-576.1 The status of a UJ, FR or NFR block of a listed area of a stack file, in that file's stack, shall be
@@ -246,7 +247,7 @@ Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-57
 Traces: cli:prd_status; FR-573; FR-574; FR-575
 
 ### FR-577 The Stacks part of the status report
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/status.py:182 @0769bad1
 Acceptance (EARS):
 - AC-577.1 When the PRD has a stacks folder and `--stack` is not given, the status command shall print, after the
@@ -255,7 +256,7 @@ Acceptance (EARS):
   in the order of their rows: `<stack> <area>: live <l>, verified <v>, built <b>, approved <a>, behind <n>`. `<l>`,
   `<v>`, `<b>` and `<a>` are the numbers of the area's UJ, FR and NFR blocks whose status in that stack (FR-576) is
   `live`, `verified`, `built` and `approved`, and `<n>` is the number of them that are behind there. The part's last
-  line ends stdout.
+  line ends stdout, unless the Variants part follows it (FR-580).
 - AC-577.2 If no stack file of the PRD has a listed area, the Stacks part shall hold the one line `None.`.
 - AC-577.3 If the PRD has no stacks folder and `--stack` is not given, the status command shall print no Stacks part
   and, with `--json`, no item whose `part` is `Stacks` and no `stacks` key.
@@ -277,6 +278,82 @@ Acceptance (EARS):
   `--json`, its stdout shall be the one line
   `{"interface": 1, "kind": "status", "error": "stack '<value>' is not a stack of this PRD"}`.
 Errors: -
-Edge cases: the thirteen parts before it keep their order and their lines (FR-223, AC-040.2) → AC-577.1; a stack whose file has no listed area, the project's main stack as a rule, has no line → AC-577.1; a block whose status in the stack is `removed` is in no count → AC-577.1; an area that two stack files list has a line under each → AC-577.1; a PRD with no stacks folder configures no stack, so every `--stack` value is refused there → AC-577.6; the refusals of FR-222 come before this one, and `--interface` prints `1` whatever `--stack` holds (AC-222.1) → AC-577.6; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-577.4; the Variants part and what it shows belong to a later requirement
+Edge cases: the thirteen parts before it keep their order and their lines (FR-223, AC-040.2) → AC-577.1; a stack whose file has no listed area, the project's main stack as a rule, has no line → AC-577.1; a block whose status in the stack is `removed` is in no count → AC-577.1; an area that two stack files list has a line under each → AC-577.1; a PRD with no stacks folder configures no stack, so every `--stack` value is refused there → AC-577.6; the refusals of FR-222 come before this one, and `--interface` prints `1` whatever `--stack` holds (AC-222.1) → AC-577.6; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-577.4; the Variants part follows this one when the PRD has one (FR-580) → AC-577.1
 Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-577.4 [integration], T-577.5 [integration], T-577.6 [integration], T-577.7 [integration], T-577.8 [integration], T-577.9 [integration], T-577.10 [integration], T-577.11 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_status; FR-223; FR-041; FR-576
+
+### FR-578 The Variants table of operations.md
+Status: approved
+Acceptance (EARS):
+- AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
+  `| Variant | Stack | Deliverables | Needs |`, or holds no table, the lint command shall report `stacks` at the
+  header line, or at the section's heading line when it holds no table, with
+  `Variants header must be '| Variant | Stack | Deliverables | Needs |'`, and shall read no row of that section.
+- AC-578.2 If the Variant cell of a row is not a stack name in form, the lint command shall report `stacks` at that
+  row with `variant '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens`, and
+  shall give the row no other finding.
+- AC-578.3 If the Variant cell of a row equals that of an earlier row of the table, the lint command shall report
+  `stacks` at the later row with `variant '<name>' appears twice`, and shall give the row no other finding.
+- AC-578.4 If the Stack cell of a row is not the name of a stack the PRD configures, the lint command shall report
+  `stacks` at that row with `variant <name>: stack '<cell>' has no file stacks/<cell>.md`, and shall give the row no
+  other finding.
+- AC-578.5 If a name of the Deliverables cell of a row is not the name of a deliverable of the row's stack (FR-572),
+  the lint command shall report `stacks` at that row with
+  `variant <name>: '<text>' is not a deliverable of stack <stack>`, once for each such name. The
+  names of the cell are the texts between its commas, the white space around each removed; a cell with no comma
+  holds one name, which is empty when the cell is.
+- AC-578.6 Where `operations.md` holds a `## Variants` section, the library shall give the PRD one variant for each
+  row of its table that gives no finding, in the rows' order, with its name, its stack, the names of its
+  Deliverables cell in their order, its Needs cell and its line; and where the PRD folder holds no `operations.md`,
+  or that file holds no such section, the library shall give the PRD no variant.
+Errors: -
+Edge cases: the section is the one that starts at the first line `## Variants` of `operations.md` that is outside a fenced code block; section, table, row and cell are read there as in a stack file → AC-578.1; a table with a header and no row gives no variant and no finding → AC-578.6; the Needs cell is prose and is not checked, empty included → AC-578.5; a PRD with no stacks folder configures no stack, so each row of its Variants table is reported → AC-578.4; a stack whose file has no `## Deliverables` section has the one deliverable `code` (AC-572.6) → AC-578.5; the table is optional, and a PRD with none has one variant with no name, every area in its main stack, which no command names; the library gives the variants as `stacks.variants(prd)`, a list
+Tests: T-578.1 [integration], T-578.2 [integration], T-578.3 [integration], T-578.4 [integration], T-578.5 [integration], T-578.6 [integration], T-578.7 [integration], T-578.8 [integration], T-578.9 [integration], T-578.10 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_lint; FR-571; FR-572
+
+### FR-579 The stack a variant uses, and what blocks it
+Status: approved
+Acceptance (EARS):
+- AC-579.1 The stack a variant uses for an area shall be the variant's stack when that stack is the area's main
+  stack, when its file lists the area (a listed area) or when the area has no main stack, and the area's main stack
+  otherwise. The status of a UJ, FR or NFR block in that stack shall be its status in a stack (FR-576) when that
+  stack's file lists the block's area, and the first word of the text of the block's `Status:` line otherwise.
+- AC-579.2 The block whose status in the stack `<s>` a variant uses for its area is `built` shall block that
+  variant, with the reason `built in <s>; its tests have not passed`.
+- AC-579.3 The block whose area the file of `<s>` lists, whose own `Status:` line's text starts `verified`, `live`
+  or `as-built`, and whose status in `<s>` is `approved` shall block that variant, with the reason `behind in <s>`
+  when the block is behind in `<s>` (AC-576.2) and `not built in <s>` when it is not.
+- AC-579.4 The variant shall be releasable when no block blocks it, and no block shall block a variant except as
+  AC-579.2 and AC-579.3 state.
+Errors: -
+Edge cases: a variant may be mixed, one area in its own stack and the next in that area's main stack → AC-579.1; a block whose `Status:` text starts `removed` blocks no variant, whatever a Built row says of it → AC-579.4; a block that is `approved` in its area's main stack blocks no variant: nothing is built of it yet in any stack → AC-579.4; an area with no block, or with removed blocks only, blocks nothing → AC-579.4; a variant waits for its stack: it never takes an area from the main stack because its own stack is behind there (the owner's decision, 2026-12-27) → AC-579.3; the library gives a variant's blocking blocks as `stacks.blockers(prd, <variant>)`, pairs of ID and reason in the order of the Matrix part's lines (AC-234.1)
+Tests: T-579.1 [integration], T-579.2 [integration], T-579.3 [integration], T-579.4 [integration], T-579.5 [integration], T-579.6 [integration], T-579.7 [integration], T-579.8 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_status; FR-570; FR-573; FR-576; FR-578
+
+### FR-580 The Variants part of the status report
+Status: approved
+Acceptance (EARS):
+- AC-580.1 When `operations.md` holds a `## Variants` section and `--stack` is not given, the status command shall
+  print, as the report's last part and after one empty line, the part `Variants`: the line `## Variants`, one empty
+  line, and one line for each variant of the PRD (AC-578.6), in their order: `<variant>: releasable` for a variant
+  that is releasable (FR-579), and `<variant>: <n> blocking: <ID> (<reason>), <ID> (<reason>)` for any other, with
+  `<n>` the number of blocks that block it and one `<ID> (<reason>)` for each, in the order of the Matrix part's
+  lines (AC-234.1). The part's last line ends stdout.
+- AC-580.2 If the PRD has no variant though `operations.md` holds a `## Variants` section, the Variants part shall
+  hold the one line `None.`.
+- AC-580.3 If `operations.md` holds no `## Variants` section, the status command shall print no Variants part and,
+  with `--json`, no item whose `part` is `Variants` and no `variants` key.
+- AC-580.4 When run with `--json` and without `--stack` on a PRD whose `operations.md` holds a `## Variants`
+  section, the status command shall put after every other item one item for each line of the Variants part, in the
+  part's order, with exactly the keys `part`, `id` and `text`: `part` is `Variants`, `text` is the line, and `id` is
+  the variant's name, or null for the line `None.`. It shall give the document, as its last key, the key `variants`:
+  an object with one key for each variant, in the part's order, whose value is an object with the keys `stack` (the
+  variant's stack), `deliverables` (the list of its deliverable names), `releasable` (true or false) and `blocking`
+  (a list of objects with the keys `id` and `reason`, one for each block that blocks it, in the line's order), in
+  that order. With no variant, `variants` is `{}`.
+- AC-580.5 When run with `--stack`, the status command shall print no Variants part and, with `--json`, no item
+  whose `part` is `Variants` and no `variants` key.
+Errors: -
+Edge cases: on a PRD with a stacks folder the part follows the Stacks part, and on one with none it follows the Matrix part → AC-580.1; a row of the table that lint reports is no variant, so a table whose every row is reported gives `None.` → AC-580.2; the `variants` key follows `stacks` when the document has that key, and `items` when it has not → AC-580.4; `interface` stays 1, since a key and items are added and none is removed or renamed → AC-580.4; the Next part names no variant: what a blocked variant needs next is a build, which the Next part already lists for its main stack
+Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-580.4 [integration], T-580.5 [integration], T-580.6 [integration], T-580.7 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234

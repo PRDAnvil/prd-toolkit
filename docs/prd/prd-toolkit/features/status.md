@@ -5,7 +5,7 @@
 `prd status` prints the Next part (area `status-next`), then thirteen parts that say where every requirement stands. `prd_block.py` writes three managed blocks from the PRD: one in `CLAUDE.md`, one in the PRD folder's `README.md` and one in the parent folder's `README.md`. `prdlint/overview.py` gathers the facts that both the READMEs and the published Overview tab show.
 
 ### FR-222 The status command's arguments and refusals
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_status.py:33 @3a70ba0
   prd-toolkit/scripts/prd_status.py:53 @9b45be27
 Acceptance (EARS):

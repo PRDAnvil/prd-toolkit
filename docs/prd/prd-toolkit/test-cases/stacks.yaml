@@ -21,7 +21,16 @@
 #        Status `live`. BM = the same with texts.l_built_missing, whose Digest cell is the digest of FR-001 once its
 #        Tests: line also names T-001.9. Without one of them the row holds `9c1e04a77b2f`, which is no digest of
 #        FR-001, so FR-001 is behind in go.
-#   AD = write stacks/ada.md with texts.ada.
+#   AD = write stacks/ada.md with texts.ada. BB = the same step as BN with texts.l_built_built, the row of BN with the
+#        Status `built`.
+#   VA = append to operations.md, which S0 wrote with 47 lines, these seven lines, in this order, so they are its
+#        lines 48 to 54: an empty line, `## Variants`, an empty line, `| Variant | Stack | Deliverables | Needs |`,
+#        `|---|---|---|---|`, `| python | python | code | uv and Python 3.12 |` and
+#        `| go | go | binary-linux-amd64 | Linux on Intel; the areas not yet in Go need Python |`. A step that names
+#        line 48 or a later line of operations.md names it as VA wrote it. In fixture lint-cli/orders every UJ, FR
+#        and NFR block has the status `live`; python is the main stack of every area; go lists the area import
+#        alone, whose one block is FR-001; and the Matrix part's order of the blocks is UJ-01, FR-002, FR-003,
+#        FR-001, NFR-004. Line 10 of features/api.md is the Status: line of FR-002.
 #   STATUS = <repo>/prd-toolkit/scripts/prd_status.py. Line 4 of features/import.md is `Status: live (since 1.0.0)`,
 #        line 8 the first line of AC-001.1 and line 16 the Tests: line of FR-001; line 29 of
 #        test-cases/import.yaml is `    output: {status: ok, inserted: 1, skipped: 1}`, under T-001.2. A step that
@@ -1259,6 +1268,439 @@ T-577.11:
     note: "the stack files in the order of their names, ada before go; ada's areas in the order of its rows, import before api; api holds UJ-01, FR-002 and FR-003, none with a Built row in ada"
   expect:
     output: {exit: 0, stderr: "", pack_part_lines: {"Stacks": ["## Stacks", "", "ada import: live 0, verified 0, built 0, approved 1, behind 0", "ada api: live 0, verified 0, built 0, approved 3, behind 0", "go import: live 0, verified 1, built 0, approved 0, behind 0"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-578.1:
+  ac: AC-578.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 51 of operations.md with `| Variant | Stack | Deliverables |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "no row of the section is read, so the rows give no finding"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/operations.md:51: stacks: Variants header must be '| Variant | Stack | Deliverables | Needs |'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.2:
+  ac: AC-578.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, "append to operations.md an empty line, `## Variants`, an empty line and `Two variants: python and go.`, so `## Variants` is line 49"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the section holds no table, so the finding is at its heading, line 49"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/operations.md:49: stacks: Variants header must be '| Variant | Stack | Deliverables | Needs |'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.3:
+  ac: AC-578.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 54 of operations.md with `| Go Binary | rust | nothing | |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the row gets no other finding, though rust is no stack of the PRD"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/operations.md:54: stacks: variant 'Go Binary' is not a name: a lowercase letter, then lowercase letters, digits or hyphens"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.4:
+  ac: AC-578.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "insert the line `| go | rust | nothing | a second go |` after line 54 of operations.md, so it becomes line 55"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the later row gets no other finding"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/operations.md:55: stacks: variant 'go' appears twice"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.5:
+  ac: AC-578.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 54 of operations.md with `| go | rust | binary-linux-amd64 | Linux on Intel |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the row gets no finding for its Deliverables cell"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/operations.md:54: stacks: variant go: stack 'rust' has no file stacks/rust.md"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.6:
+  ac: AC-578.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 54 of operations.md with `| go | go | binary-linux-amd64, binary-macos-arm64, code | Linux on Intel |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "stacks/go.md has a Deliverables section, so go has no deliverable `code`"
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/operations.md:54: stacks: variant go: 'binary-macos-arm64' is not a deliverable of stack go", "docs/prd/orders/operations.md:54: stacks: variant go: 'code' is not a deliverable of stack go"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.7:
+  ac: AC-578.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 53 of operations.md with `| python | python | | uv |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "an empty Deliverables cell holds one name, the empty one"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/operations.md:53: stacks: variant python: '' is not a deliverable of stack python"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.8:
+  ac: AC-578.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "stacks/python.md has no Deliverables section, so python has the one deliverable `code`"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.9:
+  ac: AC-578.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, VA]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a PRD with no stacks folder configures no stack"
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/operations.md:53: stacks: variant python: stack 'python' has no file stacks/python.md", "docs/prd/orders/operations.md:54: stacks: variant go: stack 'go' has no file stacks/go.md"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-578.10:
+  ac: AC-578.6
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-569.9 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python and stacks/go.md holding texts.go), to whose operations.md the seven lines of this file's VA are appended, so `| python | python | code | uv and Python 3.12 |` is its line 53 and `| go | go | binary-linux-amd64 | Linux on Intel; the areas not yet in Go need Python |` its line 54"
+    call: "with prd the model the lint command loads for the folder: stacks.variants(prd); then, after line 54 of operations.md becomes `| go | rust | binary-linux-amd64 | Linux on Intel |`, stacks.variants(prd) again with the model loaded again; then, after operations.md is deleted, a third time with the model loaded again; and stacks.variants(prd) for fixture lint-cli/orders as it is"
+  expect:
+    output:
+      returns: "first a list of two variants, in this order: one whose name is `python`, stack `python`, deliverables the list [`code`], needs `uv and Python 3.12` and line 53, and one whose name is `go`, stack `go`, deliverables the list [`binary-linux-amd64`], needs `Linux on Intel; the areas not yet in Go need Python` and line 54, each read as the attributes name, stack, deliverables, needs and line; then a list of the variant python alone, since the row of go gives a finding; then an empty list; and an empty list for the fixture as it is, whose operations.md holds no Variants section"
+    effects: []
+    errors: []
+    leaks: none
+T-579.1:
+  ac: AC-579.4
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, VA]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "FR-001 is verified in go with its digest, and every block is live in python: two variants are releasable at once"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: releasable"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.2:
+  ac: AC-579.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, VA, "replace line 4 of features/import.md with `Status: built`"]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "python is the stack the variant python uses for import, and FR-001 is built there; in go it is verified, and AC-579.3 names no block that is built in its main stack"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: 1 blocking: FR-001 (built in python; its tests have not passed)", "go: releasable"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.3:
+  ac: AC-579.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BB, VA]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "the Built row of FR-001 in go says built, with its digest"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: 1 blocking: FR-001 (built in go; its tests have not passed)"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.4:
+  ac: AC-579.3
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "GO's Built row holds a digest that is not FR-001's"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: 1 blocking: FR-001 (behind in go)"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.5:
+  ac: AC-579.3
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "delete line 25 of stacks/go.md, the Built row of FR-001"]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "FR-001 is live in python and has no Built row in go"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: 1 blocking: FR-001 (not built in go)"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.6:
+  ac: AC-579.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, VA, "replace line 10 of features/api.md with `Status: built`"]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "go does not list the area api, so the variant go takes api from its main stack, python: a mixed variant"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: 1 blocking: FR-002 (built in python; its tests have not passed)", "go: 1 blocking: FR-002 (built in python; its tests have not passed)"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.7:
+  ac: AC-579.4
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 4 of features/import.md with `Status: removed (since 1.0.0)`"]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "a removed block blocks nothing, though its Built row in go is stale; the area import then holds removed blocks only"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: releasable"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-579.8:
+  ac: AC-579.4
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "delete line 25 of stacks/go.md, the Built row of FR-001", "replace line 4 of features/import.md with `Status: approved`"]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "FR-001 is approved in its main stack and not built in go: nothing is built of it in any stack"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: releasable"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-580.1:
+  ac: AC-580.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN, VA]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "the Variants part is the last part, after the Stacks part"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_titles: ["## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built", "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI", "## Deployed", "## Matrix", "## Stacks", "## Variants"], pack_part_lines: {"Variants": ["## Variants", "", "python: releasable", "go: releasable"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-580.2:
+  ac: AC-580.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA, "replace line 10 of features/api.md with `Status: built`"]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "FR-002 comes before FR-001 in the Matrix part"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_lines: {"Variants": ["## Variants", "", "python: 1 blocking: FR-002 (built in python; its tests have not passed)", "go: 2 blocking: FR-002 (built in python; its tests have not passed), FR-001 (behind in go)"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-580.3:
+  ac: AC-580.2
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, VA]
+    cwd: <tmp>
+    command: python STATUS docs/prd/orders
+    note: "the PRD has no stacks folder, so lint reports both rows (T-578.9) and neither is a variant; the part follows the Matrix part"
+  expect:
+    output: {exit: 0, stderr: "", pack_part_titles: ["## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built", "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI", "## Deployed", "## Matrix", "## Variants"], pack_part_lines: {"Variants": ["## Variants", "", "None."]}}
+    effects: []
+    errors: []
+    leaks: none
+T-580.4:
+  ac: AC-580.3
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, BN]
+    cwd: <tmp>
+    runs:
+      - python STATUS docs/prd/orders
+      - python STATUS --json docs/prd/orders
+    note: "operations.md holds no Variants section"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_titles: ["## Next", "## Header", "## Requirements", "## Areas", "## Adoption map", "## Not built", "## Not verified", "## Open errors", "## Upstreams", "## Consumers", "## Change sets", "## CI", "## Deployed", "## Matrix", "## Stacks"]}
+      run_2: {stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items", "stacks"]}, relations: ["no entry of `items` has the `part` `Variants`"]}
+    effects: []
+    errors: []
+    leaks: none
+T-580.5:
+  ac: AC-580.4
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA]
+    cwd: <tmp>
+    command: python STATUS --json docs/prd/orders
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items", "stacks", "variants"], "variants": ["python", "go"], "variants.python": ["stack", "deliverables", "releasable", "blocking"], "variants.go": ["stack", "deliverables", "releasable", "blocking"]}, stdout_json_at: {"variants": {"python": {"stack": "python", "deliverables": ["code"], "releasable": true, "blocking": []}, "go": {"stack": "go", "deliverables": ["binary-linux-amd64"], "releasable": false, "blocking": [{"id": "FR-001", "reason": "behind in go"}]}}}, relations: ["the last two entries of `items` have exactly the keys `part`, `id` and `text`, in that order: the first with the values `Variants`, `python` and `python: releasable`, the second with the values `Variants`, `go` and `go: 1 blocking: FR-001 (behind in go)`", "the entry of `items` directly before those two has the `part` `Stacks`"]}
+    effects: []
+    errors: []
+    leaks: none
+T-580.6:
+  ac: AC-580.4
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, VA]
+    cwd: <tmp>
+    command: python STATUS --json docs/prd/orders
+    note: "no stacks folder: no `stacks` key, and `variants` follows `items`"
+  expect:
+    output: {exit: 0, stderr: "", stdout_json_keys_at: {"": ["interface", "kind", "prd", "version", "items", "variants"]}, stdout_json_at: {"variants": {}}, relations: ["the last entry of `items` has exactly the keys `part`, `id` and `text`, in that order, with the values `Variants`, null and `None.`", "exactly one entry of `items` has the `part` `Variants`"]}
+    effects: []
+    errors: []
+    leaks: none
+T-580.7:
+  ac: AC-580.5
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, VA]
+    cwd: <tmp>
+    runs:
+      - python STATUS --stack go docs/prd/orders
+      - python STATUS --json --stack go docs/prd/orders
+    note: "with --stack the report is the one stack's Stacks part, whatever operations.md holds"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {stdout_exact_lines: ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 1"]}
+      run_2: {stdout_json: {"interface": 1, "kind": "status", "prd": "orders", "version": "1.0.0", "items": [{"part": "Stacks", "id": "go/import", "text": "go import: live 0, verified 0, built 0, approved 1, behind 1"}], "stacks": {"go": {"import": {"live": 0, "verified": 0, "built": 0, "approved": 1, "behind": ["FR-001"]}}}}}
     effects: []
     errors: []
     leaks: none
