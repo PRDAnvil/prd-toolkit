@@ -110,7 +110,7 @@ makes none of them:
   `revised-status: <ID> is still <status>`.
 
 ### FR-255 The change command's exit codes and usage errors
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_change.py:196 @ec2b79e1
 Acceptance (EARS):
 - AC-255.1 If `prd_change.py` is run with no subcommand, or as `prd_change.py ids` with no `next`, the
@@ -134,7 +134,7 @@ Tests: T-255.1 [integration], T-255.2 [integration], T-255.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-256 The next free requirement, AC and T-id
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:106 @b1c6f30e
 Acceptance (EARS):
 - AC-256.1 When `prd change ids next <prd_dir> FR` or `… NFR` is run on a format-1 PRD, the change command shall print
@@ -162,7 +162,7 @@ Tests: T-256.1 [integration], T-256.2 [integration], T-256.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-257 The digest of a PRD folder
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:163 @b1c6f30e
 Acceptance (EARS):
 - AC-257.1 When `prd change digest <prd_dir>` is run, the change command shall print one stdout line of
@@ -184,7 +184,7 @@ Tests: T-257.1 [integration], T-257.2 [integration], T-257.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-258 The proposed version bump and its output
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:637 @ec2b79e1
 Acceptance (EARS):
 - AC-258.1 When `prd change bump <prd_dir> --base <ref>` is run, the change command shall compare the
@@ -207,7 +207,7 @@ Tests: T-258.1 [integration], T-258.2 [integration], T-258.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-259 How the bump classifies each changed item
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:182 @b1c6f30e
 Acceptance (EARS):
 - AC-259.1 When a block is new, the change command shall report the block, at its heading line, and
@@ -272,7 +272,7 @@ Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-25
 Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES
 
 ### FR-260 Record a change in the version, §14 and §11
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:902 @ec2b79e1
 Acceptance (EARS):
 - AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run on a
@@ -323,7 +323,7 @@ Tests: T-260.1 [integration], T-260.2 [integration], T-260.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-261 Move a PRD to a new version of its pack
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:970 @ec2b79e1
 Acceptance (EARS):
 - AC-261.1 When `prd change pack <prd_dir> <name> <X.Y.Z>` is run without `--lift` and no check of
@@ -348,7 +348,7 @@ Tests: T-261.1 [integration], T-261.2 [integration], T-261.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-262 The checks before an approval
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change_approve.py:79 @b1c6f30e
 Acceptance (EARS):
 - AC-262.1 If `--reply` is empty or white space, the change command shall refuse
@@ -396,7 +396,7 @@ Tests: T-262.1 [integration], T-262.2 [integration], T-262.3 [integration], T-26
 Traces: cli:prd_change
 
 ### FR-263 The approval commit
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change_approve.py:258 @ec2b79e1
 Acceptance (EARS):
 - AC-263.1 When `prd change approve <prd_dir> --reply <reply> --dry-run <record>` passes every check of
@@ -493,7 +493,7 @@ Tests: T-509.1 [integration], T-509.2 [integration], T-509.3 [integration], T-50
 Traces: cli:prd_change; FR-054; FR-256; FR-510; FR-511; FR-512; FR-562
 
 ### FR-510 Publish a claim on the remote's ledger or the local one
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1311 @ec2b79e1
 Flow: 1. pick the remote, or none → 2. join a local ledger to the remote's (AC-510.4) → 3. read the ID ledger's tip
       → 4. make the claim's commit on it (FR-509) → 5. push it, or move the local branch, only if the tip has not
@@ -533,7 +533,7 @@ Tests: T-510.1 [integration], T-510.2 [integration], T-510.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-511
 
 ### FR-511 Refuse a claim the shared ledger cannot take
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1125 @ec2b79e1
 Acceptance (EARS):
 - AC-511.1 If the repository has a remote, `git config branch.<trunk>.remote` names none and no remote is named
@@ -562,7 +562,7 @@ Tests: T-511.1 [integration], T-511.2 [integration], T-511.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-512 Seed the ID ledger file of a PRD folder
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1250 @ec2b79e1
 Acceptance (EARS):
 - AC-512.1 When the ID ledger a claim uses holds no file `<PRD folder name>.ids` (the branch `prd-ids` missing
@@ -586,7 +586,7 @@ Tests: T-512.1 [integration], T-512.2 [integration], T-512.3 [integration], T-51
 Traces: cli:prd_change; FR-509; FR-510
 
 ### FR-514 Record a change on a format-2 PRD under a change number
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:933 @ec2b79e1
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. keep the pending row's change number, or claim one on the ID
       ledger → 3. write the row, its Version cell its level in parentheses → 4. leave the frontmatter `version:` as it is
@@ -622,7 +622,7 @@ Tests: T-514.1 [integration], T-514.2 [integration], T-514.3 [integration], T-51
 Traces: cli:prd_change; FR-260; FR-509; FR-510; FR-511; FR-512
 
 ### FR-515 Land a change: merge the trunk and write its version
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1695 @ec2b79e1
 Flow: 1. refuse what cannot land → 2. fetch the trunk → 3. find the branch's own §14 rows; with none, say so and stop
       → 4. merge the trunk, resolving the conflicts landing expects → 5. write each own row's version, the frontmatter
@@ -719,7 +719,7 @@ Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-51
 Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1952 @ec2b79e1
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
@@ -853,7 +853,7 @@ Tests: T-517.1 [integration], T-517.2 [integration], T-517.3 [integration], T-51
 Traces: cli:prd_change; FR-512; FR-514
 
 ### FR-561 Note a renumbered block in the changelog row
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:869 @ec2b79e1
 Flow: 1. run AC-260.5's and AC-260.8's checks → 2. check each `--renumbered <old>=<new>` pair → 3. write the row
       as FR-260 or FR-514 writes it, its IDs cell ending in one `renumbered <old> -> <new>` per pair
@@ -881,7 +881,7 @@ Tests: T-561.1 [integration], T-561.2 [integration], T-561.3 [integration], T-56
 Traces: cli:prd_change; FR-260; FR-514
 
 ### FR-562 Keep a README on the ID ledger
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:1111 @ec2b79e1
 Flow: 1. read the ledger README template → 2. make the claim's commit (AC-509.4) with `README.md` beside the `.ids`
       files holding the template → 3. publish it (FR-510)

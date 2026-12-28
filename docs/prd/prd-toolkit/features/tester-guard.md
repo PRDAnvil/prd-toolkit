@@ -110,9 +110,9 @@ Tests: T-325.1 [integration], T-325.2 [integration], T-325.3 [integration], T-32
 Traces: cli:prd_tester_guard; FR-025 (lint reads the same Layout line); FR-074 (tester-paths reads the same list); E-118
 
 ### FR-326 Allow only reads of the PRD folders when no PRD folder yields a test root
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:222 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:592 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:248 @b300e4e0
+  prd-toolkit/scripts/prd_tester_guard.py:706 @b300e4e0
 Acceptance (EARS):
 - AC-326.1 While no PRD folder yields a test root (degraded mode), the guard shall allow a Read, Glob or Grep only in
   a PRD folder. It shall refuse with read every other one, the scratchpad, the packs folder and the tasks folder of
@@ -302,9 +302,9 @@ Tests: T-333.1 [integration], T-333.2 [integration], T-333.3 [integration], T-33
 Traces: cli:prd_tester_guard; E-115; E-116; E-117
 
 ### FR-334 Allow ls, mkdir and py_compile on paths in the roots
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:381 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:394 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:487 @b300e4e0
+  prd-toolkit/scripts/prd_tester_guard.py:500 @b300e4e0
 Acceptance (EARS):
 - AC-334.1 When a segment's first word is `ls`, or its words start with `mkdir` or with `uv run python -m py_compile`,
   the guard shall take as operands the words after those that do not start with `-`, plus every word after a `--`. It

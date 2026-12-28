@@ -255,7 +255,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
-| FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
+| FR-101 | Install writes the hook shims where core.hooksPath is not set | verified | features/hooks-install.md |  |
 | FR-102 | Install leaves a user's own hook alone and prints the line to add | live | features/hooks-install.md | 9.2.0 |
 | FR-103 | The hook line runs the vendored launcher or skips a branch without it | live | features/hooks-install.md | 9.2.0 |
 | FR-104 | Install refreshes the managed blocks and refuses a broken marker | live | features/hooks-install.md | 9.2.0 |
@@ -265,7 +265,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-108 | Check compares the vendored copy with the plugin | verified | features/hooks-install.md |  |
 | FR-109 | Check reports a stale hook | live | features/hooks-install.md | 9.2.0 |
 | FR-110 | Check reports a stale vendored pack | live | features/hooks-install.md | 9.2.0 |
-| FR-111 | Check reports stale managed blocks and CI files | approved | features/hooks-install.md |  |
+| FR-111 | Check reports stale managed blocks and CI files | verified | features/hooks-install.md |  |
 | FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
 | FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
 | FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
@@ -409,15 +409,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-252 | Check a reopen | verified | features/error-reopen.md |  |
 | FR-253 | Propose with an explanation, as unclassified, or as not a defect | verified | features/error-reopen.md |  |
 | FR-254 | An error-class card explains the class and takes a question | verified | features/inbox-cards.md |  |
-| FR-255 | The change command's exit codes and usage errors | approved | features/change.md |  |
-| FR-256 | The next free requirement, AC and T-id | approved | features/change.md |  |
-| FR-257 | The digest of a PRD folder | approved | features/change.md |  |
-| FR-258 | The proposed version bump and its output | approved | features/change.md |  |
-| FR-259 | How the bump classifies each changed item | approved | features/change.md |  |
-| FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
-| FR-261 | Move a PRD to a new version of its pack | approved | features/change.md |  |
-| FR-262 | The checks before an approval | approved | features/change.md |  |
-| FR-263 | The approval commit | approved | features/change.md |  |
+| FR-255 | The change command's exit codes and usage errors | verified | features/change.md |  |
+| FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
+| FR-257 | The digest of a PRD folder | verified | features/change.md |  |
+| FR-258 | The proposed version bump and its output | verified | features/change.md |  |
+| FR-259 | How the bump classifies each changed item | verified | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
+| FR-261 | Move a PRD to a new version of its pack | verified | features/change.md |  |
+| FR-262 | The checks before an approval | verified | features/change.md |  |
+| FR-263 | The approval commit | verified | features/change.md |  |
 | FR-264 | A standards row says how its command takes files | verified | features/standards-run.md |  |
 | FR-265 | Print the technical view | verified | features/trd.md |  |
 | FR-266 | Map the areas and the requirements to the code | verified | features/trd.md |  |
@@ -480,7 +480,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-323 | Check only the prd-tester's calls | verified | features/tester-guard.md |  |
 | FR-324 | Find the repository and its PRD folders from the session's working directory | live | features/tester-guard.md | 18.1.0 |
 | FR-325 | Read each PRD folder's test roots from its testing.md | verified | features/tester-guard.md |  |
-| FR-326 | Allow only reads of the PRD folders when no PRD folder yields a test root | approved | features/tester-guard.md |  |
+| FR-326 | Allow only reads of the PRD folders when no PRD folder yields a test root | verified | features/tester-guard.md |  |
 | FR-327 | Name the allowed folders in a refusal's one stderr line | verified | features/tester-guard.md |  |
 | FR-328 | Confine the file tools to the read and write roots | live | features/tester-guard.md | 18.1.0 |
 | FR-329 | Take the scratchpad from the hook input | live | features/tester-guard.md | 18.1.0 |
@@ -488,7 +488,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-331 | Let the tester Read its own background run's output | verified | features/tester-guard.md |  |
 | FR-332 | Fail closed for the tester | verified | features/tester-guard.md |  |
 | FR-333 | Check every segment of a tester's Bash command | verified | features/tester-guard.md |  |
-| FR-334 | Allow ls, mkdir and py_compile on paths in the roots | approved | features/tester-guard.md |  |
+| FR-334 | Allow ls, mkdir and py_compile on paths in the roots | verified | features/tester-guard.md |  |
 | FR-335 | Allow a Levels harness command, with the arguments added after it checked | verified | features/tester-guard.md |  |
 | FR-336 | Allow a checked grep on readable files | verified | features/tester-guard.md |  |
 | FR-337 | The plugin runs the guard before every file and shell tool | live | features/tester-guard.md | 18.1.0 |
@@ -601,10 +601,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-457 | Close a change set | live | features/links.md | 20.5.0 |
 | FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.5.0 |
 | FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.5.0 |
-| FR-460 | The links-format lint rule | approved | features/links.md |  |
-| FR-461 | The upstream-refs lint rule | approved | features/links.md |  |
-| FR-462 | The snapshot-cited lint rule | approved | features/links.md |  |
-| FR-463 | The change-sets lint rule | approved | features/links.md |  |
+| FR-460 | The links-format lint rule | verified | features/links.md |  |
+| FR-461 | The upstream-refs lint rule | verified | features/links.md |  |
+| FR-462 | The snapshot-cited lint rule | verified | features/links.md |  |
+| FR-463 | The change-sets lint rule | verified | features/links.md |  |
 | FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
 | FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
 | FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
@@ -644,13 +644,13 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 | FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
-| FR-510 | Publish a claim on the remote's ledger or the local one | approved | features/change.md |  |
-| FR-511 | Refuse a claim the shared ledger cannot take | approved | features/change.md |  |
-| FR-512 | Seed the ID ledger file of a PRD folder | approved | features/change.md |  |
+| FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
+| FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
+| FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
 | FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
-| FR-514 | Record a change on a format-2 PRD under a change number | approved | features/change.md |  |
-| FR-515 | Land a change: merge the trunk and write its version | approved | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
+| FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
+| FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
@@ -695,8 +695,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-558 | What counts as open | verified | features/gates.md |  |
 | FR-559 | The confirm form | verified | features/gates.md |  |
 | FR-560 | The confirm command's errors | verified | features/gates.md |  |
-| FR-561 | Note a renumbered block in the changelog row | approved | features/change.md |  |
-| FR-562 | Keep a README on the ID ledger | approved | features/change.md |  |
+| FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
+| FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
 | FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
