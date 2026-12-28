@@ -127,14 +127,27 @@ def test_json_gives_the_variants_items_and_object(stacks_case):
     assert items[-3]["part"] == "Stacks", items[-3]
 
 
-@given(S0, VA)
+@given(
+    ST,
+    BN,
+    append(
+        "operations.md",
+        "",
+        "## Variants",
+        "",
+        "| Variant | Stack | Deliverables | Needs |",
+        "|---|---|---|---|",
+        "| ada | ada | code | none |",
+        so=("| ada | ada | code | none |", 53),
+    ),
+)
 def test_json_with_no_variant_gives_a_none_item_and_an_empty_object(stacks_case):
     """@prd T-580.6"""
     r = stacks_case.status(REPORT_JSON)
     check(r, exit=0, stderr="")
     doc = json_doc(r)
 
-    assert keys_at(doc, "") == ["interface", "kind", "prd", "version", "items", "variants"]
+    assert keys_at(doc, "") == ["interface", "kind", "prd", "version", "items", "stacks", "variants"]
     assert value_at(doc, "variants") == {}
     check_item(doc["items"][-1], "Variants", None, "None.")
     assert len([item for item in doc["items"] if item["part"] == "Variants"]) == 1
