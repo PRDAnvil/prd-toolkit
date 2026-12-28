@@ -108,10 +108,7 @@ def test_role_missing_secret(tmp_path, monkeypatch):
     o.replace(F, 2, "  admin: {identity: test-admin}")
     o.replace(F, 3, "  rep: {identity: test-rep, secret: ''}")
     r = run_lint(tmp_path)
-    # symptom: "the exit code is 0 and stdout is empty"
-    if r.returncode == 0 and r.stdout == "":
-        raise KnownFailure("E-061: exit 0 and empty stdout")
-    assert r.returncode == 1
+    assert r.returncode == 1, r.stdout + r.stderr
     assert_exact_lines(
         r.stdout,
         [

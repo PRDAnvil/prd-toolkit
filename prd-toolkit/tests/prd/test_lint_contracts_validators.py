@@ -141,14 +141,6 @@ def test_t182_10_validator_cannot_run(tmp_path, monkeypatch):
     p.make_executable("tools/check.sh")
     p.replace("prd.md", 80, "| lookml | `contracts/custom/*.lkml` | `./tools/check.sh` |")
     r = run_lint(tmp_path)
-    err_lines = r.stderr.splitlines()
-    if (
-        r.returncode == 2
-        and r.stdout == ""
-        and err_lines
-        and err_lines[0].startswith("prd_lint: internal error in rule contracts-valid: OSError:")
-    ):
-        raise KnownFailure("E-059: internal OSError, exit 2")
     assert r.returncode == 1, r.stdout + r.stderr
     assert_contains(r.stdout, FINDING + "validator cannot run: ./tools/check.sh: ")
     assert r.stderr == ""
