@@ -186,7 +186,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -376,7 +376,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-219 | The Harness defaults and Rubric conventions parts | live | features/context.md | 9.8.0 |
 | FR-220 | The parts' order and the text pack | live | features/context.md | 9.8.0 |
 | FR-221 | The JSON context document | live | features/context.md | 9.8.0 |
-| FR-222 | The status command's arguments and refusals | approved | features/status.md |  |
+| FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
 | FR-223 | The thirteen parts and their layout | approved | features/status.md |  |
 | FR-224 | The Header part | approved | features/status.md |  |
 | FR-225 | The Requirements part | approved | features/status.md |  |
@@ -707,9 +707,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
 | FR-574 | A stack file's Built table | verified | features/stacks.md |  |
-| FR-575 | A requirement's digest | approved | features/stacks.md |  |
-| FR-576 | A requirement's status in a stack | approved | features/stacks.md |  |
-| FR-577 | The Stacks part of the status report | approved | features/stacks.md |  |
+| FR-575 | A requirement's digest | verified | features/stacks.md |  |
+| FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
+| FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
 

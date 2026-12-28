@@ -204,7 +204,8 @@ Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-573
 
 ### FR-575 A requirement's digest
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:357 @0769bad1
 Acceptance (EARS):
 - AC-575.1 The digest of a requirement block shall be the first 12 hexadecimal digits, in lower case, of the SHA-256
   of a text encoded as UTF-8. The text is the block's part and then one part for each T-id of the block, the T-ids in
@@ -229,7 +230,8 @@ Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit]  (test-cases/stacks.yaml)
 Traces: FR-574
 
 ### FR-576 A requirement's status in a stack
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:441 @0769bad1
 Acceptance (EARS):
 - AC-576.1 The status of a UJ, FR or NFR block of a listed area of a stack file, in that file's stack, shall be
   `removed` when the text of the block's `Status:` line starts `removed`; else the Status cell of the block's Built
@@ -244,7 +246,8 @@ Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-57
 Traces: cli:prd_status; FR-573; FR-574; FR-575
 
 ### FR-577 The Stacks part of the status report
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:182 @0769bad1
 Acceptance (EARS):
 - AC-577.1 When the PRD has a stacks folder and `--stack` is not given, the status command shall print, after the
   Matrix part and one empty line, the part `Stacks`: the line `## Stacks`, one empty line, and one line for each
