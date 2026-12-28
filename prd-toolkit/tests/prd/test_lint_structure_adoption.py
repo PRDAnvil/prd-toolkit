@@ -66,15 +66,8 @@ def test_adoption_bad_header(tmp_path, monkeypatch):
     o = Orders(tmp_path, monkeypatch)
     o.lines("prd.md").replace(84, "See adoption.md.")
     o.write_lines("adoption.md", ["# Adoption map", "", "| Area | State |", "|---|---|", "| import | adopted |"])
-    r = o.run()
     message = "sections: adoption.md table header must be '| Area | State | Boundary |', not '| Area | State |'"
-    symptom(
-        f"{D}/adoption.md:1: {message}" in r.stdout.splitlines(),
-        "E-016",
-        "the header finding is reported at adoption.md:1, not at the header's line",
-        r,
-    )
-    check(r, exit=1, contains_line=f"{D}/adoption.md:3: {message}", stderr="")
+    check(o.run(), exit=1, contains_line=f"{D}/adoption.md:3: {message}", stderr="")
 
 
 def test_adoption_bad_state(tmp_path, monkeypatch):

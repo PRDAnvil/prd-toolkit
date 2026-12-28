@@ -120,14 +120,7 @@ def test_marker_hidden_markdown(tmp_path, monkeypatch):
     o = Orders(tmp_path, monkeypatch)
     assert o.lines("prd.md").line(4) == "status: Approved"
     o.write(".notes.md", t["m_line"] + "\n")
-    r = o.run()
-    symptom(
-        finding_in(r, ".notes.md", "markers-open"),
-        "E-011",
-        "markers-open reports a line of the hidden file .notes.md",
-        r,
-    )
-    check(r, exit=0, not_contains="markers-open", stderr="")
+    check(o.run(), exit=0, not_contains="markers-open", stderr="")
 
 
 def test_assumption_without_id(tmp_path, monkeypatch):
@@ -213,11 +206,4 @@ def test_assumption_hidden_markdown(tmp_path, monkeypatch):
     t = texts()
     o = Orders(tmp_path, monkeypatch)
     o.write(".notes.md", t["a_a09_line"] + "\n")
-    r = o.run()
-    symptom(
-        finding_in(r, ".notes.md", "assumption-indexed"),
-        "E-011",
-        "assumption-indexed reports a line of the hidden file .notes.md",
-        r,
-    )
-    check(r, exit=0, not_contains="assumption-indexed", stderr="")
+    check(o.run(), exit=0, not_contains="assumption-indexed", stderr="")

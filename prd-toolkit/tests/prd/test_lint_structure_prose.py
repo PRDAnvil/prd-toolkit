@@ -136,11 +136,4 @@ def test_hidden_file(tmp_path, monkeypatch):
     t = texts()
     o = Orders(tmp_path, monkeypatch)
     o.write(".notes.md", t["p_tbd_line"] + "\n")
-    r = o.run()
-    symptom(
-        finding_in(r, ".notes.md", "placeholder"),
-        "E-011",
-        "placeholder reports a line of the hidden file .notes.md",
-        r,
-    )
-    check(r, exit=0, not_contains="placeholder", stderr="")
+    check(o.run(), exit=0, not_contains="placeholder", stderr="")

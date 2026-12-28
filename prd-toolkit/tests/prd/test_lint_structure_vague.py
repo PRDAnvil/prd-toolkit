@@ -60,25 +60,11 @@ def test_vague_in_code_span(tmp_path, monkeypatch):
     """@prd T-028.7"""
     o = Orders(tmp_path, monkeypatch)
     o.lines("features/import.md").replace(11, IMPORT_LINE_11 + ", with the flag `--secure`.")
-    r = o.run()
-    symptom(
-        "vague-word: 'secure'" in r.stdout,
-        "E-010",
-        "vague-word reports 'secure' from inside a code span of the AC",
-        r,
-    )
-    check(r, exit=0, not_contains="vague-word", stderr="")
+    check(o.run(), exit=0, not_contains="vague-word", stderr="")
 
 
 def test_digit_in_code_span_is_no_number(tmp_path, monkeypatch):
     """@prd T-028.8"""
     o = Orders(tmp_path, monkeypatch)
     o.lines("features/import.md").replace(11, IMPORT_LINE_11 + " and be fast with `--limit 50`.")
-    r = o.run()
-    symptom(
-        "vague-word" not in r.stdout,
-        "E-010",
-        "no vague-word finding, the digit inside the code span counted as a number",
-        r,
-    )
-    check(r, exit=1, contains_line=f"{D}/features/import.md:10: vague-word: 'fast' with no measurable number on the line", stderr="")
+    check(o.run(), exit=1, contains_line=f"{D}/features/import.md:10: vague-word: 'fast' with no measurable number on the line", stderr="")
