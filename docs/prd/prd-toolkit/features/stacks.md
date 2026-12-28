@@ -43,8 +43,8 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/stacks.py:12 @f3d99c04
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
   report `stacks` at the frontmatter's `format:` line, or at line 1 of `prd.md` when the frontmatter holds no
@@ -74,8 +74,8 @@ Tests: T-569.1 [integration], T-569.2 [integration], T-569.3 [integration], T-56
 Traces: cli:prd_lint; FR-020; FR-568; `prdlint/model.py`
 
 ### FR-570 An area's main stack, and a stack that has no file
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:89 @f3d99c04
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:99 @1cda3a5f
 Acceptance (EARS):
 - AC-570.1 Where a features file's `Target:` line holds the part `stack <stack>`, `<stack>` a stack name, in the
   place AC-065.1 gives it, the PRD loader shall take that stack as the main stack of the file's area; an area whose
@@ -91,8 +91,8 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:64 @f3d99c04
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:74 @1cda3a5f
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
   command shall report `stacks` at `stacks/<name>`, line 0, with
@@ -122,8 +122,8 @@ Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-57
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:262 @f3d99c04
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:283 @1cda3a5f
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
   `| Deliverable | Step | Output | Runs on |`, or holds no table, the lint command shall report `stacks` at the
@@ -152,8 +152,8 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:282 @f3d99c04
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:303 @1cda3a5f
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
   no table, the lint command shall report `stacks` at the header line, or at the section's heading line when it
@@ -181,8 +181,8 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024
 
 ### FR-574 A stack file's Built table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:309 @f3d99c04
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:330 @1cda3a5f
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
   `| ID | Status | Digest | Commit |`, or holds no table, the lint command shall report `stacks` at the header
@@ -231,8 +231,8 @@ Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit]  (test-cases/stacks.yaml)
 Traces: FR-574
 
 ### FR-576 A requirement's status in a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:441 @0769bad1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:458 @1cda3a5f
 Acceptance (EARS):
 - AC-576.1 The status of a UJ, FR or NFR block of a listed area of a stack file, in that file's stack, shall be
   `removed` when the text of the block's `Status:` line starts `removed`; else the Status cell of the block's Built
@@ -247,7 +247,7 @@ Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-57
 Traces: cli:prd_status; FR-573; FR-574; FR-575
 
 ### FR-577 The Stacks part of the status report
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:182 @0769bad1
 Acceptance (EARS):
 - AC-577.1 When the PRD has a stacks folder and `--stack` is not given, the status command shall print, after the
@@ -283,7 +283,8 @@ Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-57
 Traces: cli:prd_status; FR-223; FR-041; FR-576
 
 ### FR-578 The Variants table of operations.md
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:505 @0f904fc3
 Acceptance (EARS):
 - AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
   `| Variant | Stack | Deliverables | Needs |`, or holds no table, the lint command shall report `stacks` at the
@@ -312,7 +313,8 @@ Tests: T-578.1 [integration], T-578.2 [integration], T-578.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-572
 
 ### FR-579 The stack a variant uses, and what blocks it
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:572 @0f904fc3
 Acceptance (EARS):
 - AC-579.1 The stack a variant uses for an area shall be the variant's stack when that stack is the area's main
   stack, when its file lists the area (a listed area) or when the area has no main stack, and the area's main stack
@@ -331,7 +333,8 @@ Tests: T-579.1 [integration], T-579.2 [integration], T-579.3 [integration], T-57
 Traces: cli:prd_status; FR-570; FR-573; FR-576; FR-578
 
 ### FR-580 The Variants part of the status report
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:197 @0f904fc3
 Acceptance (EARS):
 - AC-580.1 When `operations.md` holds a `## Variants` section and `--stack` is not given, the status command shall
   print, as the report's last part and after one empty line, the part `Variants`: the line `## Variants`, one empty
