@@ -416,8 +416,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-256 | The next free requirement, AC and T-id | verified | features/change.md |  |
 | FR-257 | The digest of a PRD folder | verified | features/change.md |  |
 | FR-258 | The proposed version bump and its output | verified | features/change.md |  |
-| FR-259 | How the bump classifies each changed item | approved | features/change.md |  |
-| FR-260 | Record a change in the version, §14 and §11 | approved | features/change.md |  |
+| FR-259 | How the bump classifies each changed item | verified | features/change.md |  |
+| FR-260 | Record a change in the version, §14 and §11 | verified | features/change.md |  |
 | FR-261 | Move a PRD to a new version of its pack | verified | features/change.md |  |
 | FR-262 | The checks before an approval | verified | features/change.md |  |
 | FR-263 | The approval commit | verified | features/change.md |  |
@@ -653,7 +653,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
-| FR-516 | Check a range of a format-2 PRD before it merges | approved | features/change.md |  |
+| FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
 | FR-517 | Move a format-1 PRD to format 2 | verified | features/change.md |  |
 | FR-518 | A resolution names its change number on a format-2 PRD | verified | features/errors.md |  |
 | FR-519 | A change number marks a removed AC on a format-2 PRD | verified | features/lint-ids.md |  |
@@ -710,8 +710,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
 | FR-574 | A stack file's Built table | approved | features/stacks.md |  |
-| FR-575 | A requirement's digest | approved | features/stacks.md |  |
-| FR-576 | A requirement's status in a stack | approved | features/stacks.md |  |
+| FR-575 | A requirement's digest | verified | features/stacks.md |  |
+| FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
 | FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
 | FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |

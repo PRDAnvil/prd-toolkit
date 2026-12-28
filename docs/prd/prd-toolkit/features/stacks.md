@@ -221,8 +221,8 @@ Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-573
 
 ### FR-575 A requirement's digest
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:384 @98ac373b
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:662 @3d283693
 Acceptance (EARS):
 - AC-575.1 The digest of a requirement block shall be the first 12 hexadecimal digits, in lower case, of the SHA-256
   of a text encoded as UTF-8. The text is the block's part and then one part for each T-id of the block, the T-ids in
@@ -268,8 +268,8 @@ Tests: T-575.1 [unit], T-575.2 [unit], T-575.3 [unit], T-575.4 [unit], T-575.5 [
 Traces: FR-574; FR-585
 
 ### FR-576 A requirement's status in a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:458 @1cda3a5f
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:798 @3d283693
 Acceptance (EARS):
 - AC-576.1 The status of a UJ, FR or NFR block of a listed area of a stack file, in that file's stack, shall be
   `removed` when the text of the block's `Status:` line starts `removed`; else the Status cell of the block's Built

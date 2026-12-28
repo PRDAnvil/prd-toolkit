@@ -212,7 +212,7 @@ Tests: T-258.1 [integration], T-258.2 [integration], T-258.3 [integration], T-25
 Traces: cli:prd_change
 
 ### FR-259 How the bump classifies each changed item
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/change.py:182 @b1c6f30e
 Acceptance (EARS):
 - AC-259.1 When a block is new, the change command shall report the block, at its heading line, and
@@ -286,8 +286,8 @@ Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-25
 Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES; FR-570; FR-585
 
 ### FR-260 Record a change in the version, §14 and §11
-Status: approved
-Source: prd-toolkit/scripts/prdlint/change.py:902 @ec2b79e1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:930 @3d283693
 Acceptance (EARS):
 - AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run on a
   format-1 PRD and no check of AC-260.5 refuses it, the change command shall write into `prd.md` the frontmatter
@@ -733,8 +733,8 @@ Tests: T-515.1 [integration], T-515.2 [integration], T-515.3 [integration], T-51
 Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
-Status: approved
-Source: prd-toolkit/scripts/prdlint/change.py:1952 @ec2b79e1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/change.py:1980 @3d283693
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
 Acceptance (EARS):
