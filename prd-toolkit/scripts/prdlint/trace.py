@@ -1,11 +1,12 @@
 """Trace rules: does the code side of a PRD keep up with it? Not lint rules; they are not in registry.RULES."""
 import re
 import subprocess
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
+from . import stacks
 from .findings import Finding
-from .model import ADOPTION_FILE, Prd, _adoption, gate_of
+from .model import ADOPTION_FILE, AdoptionRow, Prd, ReqBlock, _adoption, gate_of
 
 TRACE_RULES = ("t-implemented", "test-cites-live", "commit-refs", "status-current", "known-failing-tags")
 
@@ -35,8 +36,37 @@ def _rel(prd: Prd, path: Path) -> str:
 
 
 def _roots(prd: Prd, repo_root: Path) -> list[Path]:
+    """Every path the command reads citations from: the test roots of testing.md, or `tests`, and the test roots of
+    each stack the PRD configures other than the project's main stack (AC-083.6)."""
+    roots = _shared_roots(prd, repo_root)
+    found, _ = stacks.load(prd)  # no stack without a stacks folder
+    main = stacks.project_main(prd)
+    for name in sorted(found):
+        if name != main:  # the main stack's roots are testing.md's; its file's Test roots line is not read
+            roots += own_roots(prd, repo_root, name, found)
+    return roots
+
+
+def _shared_roots(prd: Prd, repo_root: Path) -> list[Path]:
+    """The test roots of testing.md, or `tests` when it names none, resolved against the repository root."""
     roots = prd.testing.harness.test_roots or DEFAULT_TEST_ROOTS
     return [(repo_root / r.strip().rstrip("/")) for r in roots]
+
+
+def own_roots(prd: Prd, repo_root: Path, stack: str | None, found: dict[str, stacks.Stack] | None = None) -> list[Path]:
+    """A stack's own roots: for the project's main stack the test roots of testing.md, or `tests`; for any other
+    stack the PRD configures, the test roots of its file; none for a stack the PRD does not configure. `found` is
+    the stacks `stacks.load` gave, read here when it is not given."""
+    if stack is not None and stack == stacks.project_main(prd):
+        return _shared_roots(prd, repo_root)
+    other = (stacks.load(prd)[0] if found is None else found).get(stack)
+    return [repo_root / stacks.root_path(entry.strip()) for entry in other.test_roots or []] if other is not None else []
+
+
+def _under(repo_root: Path, file: str, roots: list[Path]) -> bool:
+    """Is the file, named as `_scan` names it, under one of the roots: is its path a root's, or inside one?"""
+    path = repo_root / file
+    return any(path == root or root in path.parents for root in roots)
 
 
 def _line_matches(text: str, rx: re.Pattern) -> Iterator[tuple[int, re.Match]]:
@@ -81,6 +111,23 @@ def citations(prd: Prd, repo_root: Path) -> dict[str, list[tuple[str, int]]]:
     return out
 
 
+def _within(repo_root: Path, cited: dict[str, list[tuple[str, int]]], roots: list[Path]) -> dict[str, list[tuple[str, int]]]:
+    """The citations of `cited` whose file is under one of the roots, by T-id; no key for a T-id with none."""
+    out: dict[str, list[tuple[str, int]]] = {}
+    for tid, places in cited.items():
+        kept = [(file, n) for file, n in places if _under(repo_root, file, roots)]
+        if kept:
+            out[tid] = kept
+    return out
+
+
+def citations_in(prd: Prd, repo_root: Path, stack: str) -> dict[str, list[tuple[str, int]]]:
+    """T-id -> [(file relative to repo_root, line)] for every citation in a file under one of the stack's own roots,
+    as `citations` gives them for every path the command reads; empty for a stack that has no own root (AC-083.7)."""
+    roots = own_roots(prd, repo_root, stack)
+    return _within(repo_root, citations(prd, repo_root), roots) if roots else {}
+
+
 def tagged_citations(prd: Prd, repo_root: Path) -> dict[tuple[str, str], list[tuple[str, int]]]:
     """(T-id, E-id) -> [(file relative to repo_root, line)] for every `@prd T-nnn.n known-failing E-nnn`."""
     out: dict[tuple[str, str], list[tuple[str, int]]] = {}
@@ -116,11 +163,41 @@ def glob_re(glob: str) -> re.Pattern:
     return re.compile(out + r"\Z")
 
 
+def _area_rows(text: str) -> list[tuple[int, str, list[str]]]:
+    """The rows of the Areas table of a stack file's text, read as lint reads one (FR-573), each as (line, the Area
+    cell, the globs of the Boundary cell): the table of the text's first `## Areas` section, under the header
+    `| Area | Boundary |`. A Boundary cell that is not backticked globs, comma-separated, gives no glob, and a row
+    counts whatever lint says of its area."""
+    section = next((s for s in stacks._level2(stacks._lines(text)) if s.title == "Areas"), None)
+    table = stacks._table(section) if section is not None else None
+    if table is None or table.header != stacks.AREAS_HEADER:
+        return []
+    return [(n, name, stacks._CODE_SPAN.findall(cell) if stacks._GLOBS.fullmatch(cell) else [])
+            for n, (name, cell) in table.rows]
+
+
+def _stack_texts(prd: Prd) -> dict[str, str]:
+    """The text of each stack file of the working tree, by stack name, in the order of the names."""
+    out: dict[str, str] = {}
+    for name in stacks.configured(prd):
+        rel = f"{stacks.DIR}/{name}.md"
+        out[name] = prd.docs[rel] if rel in prd.docs else (Path(prd.root) / rel).read_text(encoding="utf-8")
+    return out
+
+
+def _stack_globs(texts: Iterable[str], rows: list[AdoptionRow]) -> list[str]:
+    """The globs the stack files with those texts add to the Boundary of an adoption map with those rows (AC-090.8):
+    each glob of the Boundary cell of an Areas row whose Area cell names an area that has an `adopted` row."""
+    adopted = {r.area for r in rows if r.state == "adopted"}
+    return [g for text in texts for _, name, globs in _area_rows(text) if name in adopted for g in globs]
+
+
 def in_boundary(prd: Prd, repo_root: Path) -> Callable[[str], bool]:
     """Predicate on a repo-relative path: is it under the commit rule?
 
     A project with no adoption map covers every path outside the PRD folder and `.prd-toolkit/`;
-    otherwise a path is covered when an `adopted` row's Boundary glob matches it.
+    otherwise a path is covered when an `adopted` row's Boundary glob matches it, or a Boundary glob of a row for
+    an `adopted` area in the Areas table of a stack file of the working tree (AC-090.8, AC-093.7).
     """
     if prd.adoption is None:
         try:
@@ -135,6 +212,7 @@ def in_boundary(prd: Prd, repo_root: Path) -> Callable[[str], bool]:
 
         return inside_new
     rxs = [glob_re(g) for r in prd.adoption if r.state == "adopted" for g in r.boundary]
+    rxs += [glob_re(g) for g in _stack_globs(_stack_texts(prd).values(), prd.adoption)]
     return lambda path: any(rx.match(path) for rx in rxs)
 
 
@@ -246,27 +324,51 @@ def _boundary_at(prd: Prd, repo_root: Path) -> Callable[[str], Callable[[str], b
 
     A commit made before adoption.md was committed, or while its area was not yet `adopted`, was under no Boundary,
     so it is not judged by today's. When adoption.md has never been committed (it exists only in the working tree),
-    every commit is judged by the current map, as before."""
+    every commit is judged by the current map, as before. The stack files of the tree that gives the map add their
+    Areas rows for its `adopted` areas (AC-090.8); a map with no `adopted` row with a glob judges no commit,
+    whatever the stack files hold."""
     current = in_boundary(prd, repo_root)
     if prd.adoption is None:
         return lambda sha: current
+    working = current if any(r.boundary for r in prd.adoption if r.state == "adopted") else None
     try:
-        rel = (prd.root.resolve().relative_to(repo_root.resolve()) / ADOPTION_FILE).as_posix()
+        folder = prd.root.resolve().relative_to(repo_root.resolve())
     except ValueError:
-        return lambda sha: current
+        return lambda sha: working
+    rel, stack_dir = (folder / ADOPTION_FILE).as_posix(), (folder / stacks.DIR).as_posix() + "/"
     if not (_git_out(repo_root, "log", "-1", "--format=%H", "--", rel) or "").strip():
-        return lambda sha: current
+        return lambda sha: working
     cache: dict[str, Callable[[str], bool] | None] = {}
 
-    def at(sha: str) -> Callable[[str], bool] | None:
-        text = _git_out(repo_root, "show", f"{sha}:{rel}")
+    def judge(listing: str) -> Callable[[str], bool] | None:
+        """The predicate of a tree, from what `git ls-tree` lists of it: its adoption.md and the files of its
+        `stacks/` folder."""
+        blobs: dict[str, tuple[str, str]] = {}  # path -> (mode, object name)
+        for entry in listing.split("\0"):
+            meta, _, path = entry.partition("\t")
+            parts = meta.split()
+            if len(parts) == 3 and parts[1] == "blob":
+                blobs[path] = (parts[0], parts[2])
+        text = _git_out(repo_root, "show", blobs[rel][1]) if rel in blobs else None
         if text is None:
             return None
-        if text not in cache:
-            rows = _adoption({ADOPTION_FILE: text}) or []
-            rxs = [glob_re(g) for r in rows if r.state == "adopted" for g in r.boundary]
-            cache[text] = (lambda path: any(rx.match(path) for rx in rxs)) if rxs else None
-        return cache[text]
+        rows = _adoption({ADOPTION_FILE: text}) or []
+        rxs = [glob_re(g) for r in rows if r.state == "adopted" for g in r.boundary]
+        if not rxs:
+            return None
+        texts = [_git_out(repo_root, "show", name) or "" for path, (mode, name) in sorted(blobs.items())
+                 if path.startswith(stack_dir) and mode.startswith("100")  # a regular file `stacks/<stack>.md`
+                 and stacks._FILE.fullmatch(path[len(stack_dir):])]
+        rxs += [glob_re(g) for g in _stack_globs(texts, rows)]
+        return lambda path: any(rx.match(path) for rx in rxs)
+
+    def at(sha: str) -> Callable[[str], bool] | None:
+        listing = _git_out(repo_root, "ls-tree", "-z", "--full-tree", sha, "--", rel, stack_dir)
+        if listing is None:
+            return None
+        if listing not in cache:
+            cache[listing] = judge(listing)
+        return cache[listing]
 
     return at
 
@@ -276,10 +378,124 @@ def build_side(prd: Prd, level: str) -> bool:
     return level == "unit" or gate_of(prd, level) != "deploy"
 
 
+Cited = dict[str, list[tuple[str, int]]]  # T-id -> [(file relative to repo_root, line)]
+
+
+def _leaves_out(prd: Prd, block: ReqBlock, tid: str, stack: str) -> bool:
+    """Does the stack leave the block's T-id out: does its test case hold a `stacks` list without the stack's name?"""
+    cases_file = block.tests_file or f"test-cases/{area(block.file)}.yaml"
+    return bool(stacks._left_out(prd, cases_file, [tid], stack))
+
+
+def _not_applying(prd: Prd, repo_root: Path, found: dict[str, stacks.Stack], cited: Cited, known: dict[str, ReqBlock]) -> list[Finding]:
+    """AC-082.3: each citation in a file under an own root of a stack other than the project's main stack, and under
+    no test root of testing.md, of a T-id of a block that is not `removed`, when that stack does not build the
+    block's area or leaves the T-id out; once per citing line and stack."""
+    findings: list[Finding] = []
+    main = stacks.project_main(prd)
+    shared = _shared_roots(prd, repo_root)
+    for name in sorted(found):
+        roots = own_roots(prd, repo_root, name, found)
+        if name == main or not roots:
+            continue
+        for tid, places in sorted(_within(repo_root, cited, roots).items()):
+            block = known.get(tid)
+            if block is None or block.status == "removed":
+                continue  # AC-082.1 and AC-082.2 report those, whatever root the file is under
+            alone = [place for place in dict.fromkeys(places) if not _under(repo_root, place[0], shared)]
+            if not alone or (stacks._builds(prd, found, name, area(block.file))
+                             and not _leaves_out(prd, block, tid, name)):
+                continue
+            for file, line in alone:
+                findings.append(Finding(_rel(prd, repo_root / file), line, "test-cites-live",
+                                        f"cites {tid}, which does not apply to stack {name}"))
+    return findings
+
+
+def _built_in_stacks(prd: Prd, found: dict[str, stacks.Stack], cited: Cited, scope: set[str] | None,
+                     within: Callable[[str], Cited | None]) -> list[Finding]:
+    """AC-084.8 and AC-085.5: for each stack file, each T-id of a block of a listed area that the stack has built
+    (its status there is `built`, `verified` or `live`), does not leave out and no test cites. A `unit` T-id of a
+    stack that has an own root is cited only under those roots; any other T-id anywhere the command reads.
+    `within` gives a stack's citations under its own roots, None for a stack with no own root."""
+    findings: list[Finding] = []
+    for name in sorted(found):
+        stack = found[name]
+        for block in prd.blocks:
+            listed = area(block.file)
+            if listed not in stack.areas or (scope is not None and listed not in scope):
+                continue
+            status, _ = stacks.status_in(prd, stack, block)
+            if status not in stacks.BUILT_STATUSES:
+                continue  # `approved` there, a block that is behind included, or `removed`: no citation is asked for
+            own = within(name)
+            for tid, level, line in block.tests:
+                there = level == "unit" and own is not None  # asked for under the stack's own roots alone
+                if tid in (own if there else cited) or _leaves_out(prd, block, tid, name):
+                    continue
+                if status != "live" and not build_side(prd, level):
+                    continue
+                if there:
+                    message = (f"{tid} ({block.id}) is cited by no test under the test roots of stack {name}; "
+                               f"add `@prd {tid}` to the test that proves it there")
+                else:
+                    message = (f"{tid} ({block.id}), which stack {name} has built, is cited by no test; "
+                               f"add `@prd {tid}` to the test that proves it")
+                findings.append(Finding(block.file, line, "t-implemented", message))
+                if status in ("verified", "live") or level == "unit":  # `built` there: a `unit` T-id alone
+                    findings.append(Finding(block.file, line, "status-current",
+                                            f"{block.id} is {status} in stack {name} but {tid} has no citing test"))
+    return findings
+
+
+def _stack_boundary(prd: Prd, repo_root: Path, found: dict[str, stacks.Stack]) -> list[Finding]:
+    """FR-587: one finding for each row of a listed area in a stack file whose Boundary shares a tracked file with
+    the Boundary of the area's adoption.md row, whatever that row's State. None without adoption.md, outside a git
+    checkout, or for an area adoption.md has no row for."""
+    if prd.adoption is None:
+        return []
+    theirs: dict[str, list[str]] = {}
+    for row in prd.adoption:
+        theirs.setdefault(row.area, row.boundary)
+    texts = _stack_texts(prd)
+    rows: list[tuple[str, int, str, list[str], list[str]]] = []  # stack file, row's line, area, its globs, the map's
+    for name in sorted(found):
+        lines: dict[str, int] = {}
+        for n, cell, _ in _area_rows(texts[name]):
+            lines.setdefault(cell, n)  # a listed area's row is the first that names it
+        for listed, globs in found[name].areas.items():
+            if listed in theirs and listed in lines and globs and theirs[listed]:
+                rows.append((found[name].file, lines[listed], listed, globs, theirs[listed]))
+    listing = _git_out(repo_root, "ls-files", "-z") if rows else None
+    if listing is None:
+        return []
+    tracked = sorted(path for path in listing.split("\0") if path)
+    findings: list[Finding] = []
+    for file, line, listed, globs, own in rows:
+        mine, its = [glob_re(g) for g in globs], [glob_re(g) for g in own]
+        both = [path for path in tracked if any(rx.match(path) for rx in mine) and any(rx.match(path) for rx in its)]
+        if both:
+            more = f" (and {len(both) - 1} more)" if len(both) > 1 else ""
+            findings.append(Finding(file, line, "stack-boundary", f"area {listed}: {both[0]} is inside this Boundary "
+                                                                  f"and the Boundary of the area's adoption.md row{more}"))
+    return findings
+
+
 def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]:
     scope = _in_scope(prd)
     cited = citations(prd, repo_root)
     findings: list[Finding] = []
+    found, _ = stacks.load(prd)  # the stacks the PRD configures: none without a stacks folder
+    folder = stacks.has_folder(prd)
+    under: dict[str, Cited | None] = {}
+
+    def within(stack: str) -> Cited | None:
+        """The citations under the stack's own roots; None for a stack with no own root, whose `unit` T-ids are
+        then cited under any path the command reads."""
+        if stack not in under:
+            roots = own_roots(prd, repo_root, stack, found)
+            under[stack] = _within(repo_root, cited, roots) if roots else None
+        return under[stack]
 
     known = {tid: b for b in prd.blocks for tid, _, _ in b.tests}
     for tid, places in sorted(cited.items()):
@@ -288,12 +504,17 @@ def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]
         if why:
             for file, line in places:
                 findings.append(Finding(_rel(prd, repo_root / file), line, "test-cites-live", f"cites {tid}, which {why}"))
+    findings += _not_applying(prd, repo_root, found, cited, known)
 
     for b in prd.blocks:
         if b.status in ("removed", "approved"):
             continue  # approved: nothing is built yet, so nothing need cite it
+        main = stacks.main_stack(prd, area(b.file)) if folder else None  # the area's main stack (AC-084.6, AC-084.7)
+        own = within(main) if main is not None else None
         for tid, level, line in b.tests:
-            if tid in cited:
+            if tid in (own if level == "unit" and own is not None else cited):
+                continue  # a `unit` T-id is cited under its main stack's own roots, when that stack has one
+            if main is not None and _leaves_out(prd, b, tid, main):
                 continue
             if scope is not None and area(b.file) not in scope:
                 continue
@@ -302,6 +523,7 @@ def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]
             findings.append(Finding(b.file, line, "t-implemented", f"{tid} ({b.id}) is cited by no test; add `@prd {tid}` to the test that proves it"))
             if b.status in ("verified", "live") or (b.status == "built" and level == "unit"):
                 findings.append(Finding(b.file, line, "status-current", f"{b.id} is {b.status} but {tid} has no citing test"))
+    findings += _built_in_stacks(prd, found, cited, scope, within)
 
     tagged = tagged_citations(prd, repo_root)
     cases = {tc.id: tc for tc in prd.test_cases}
@@ -319,6 +541,7 @@ def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]
                 findings.append(Finding(where, line, "known-failing-tags", f"tags {tid} known-failing {eid}, but its test case is not known-failing on {eid}"))
             if entry is not None and not entry.open:
                 findings.append(Finding(where, line, "known-failing-tags", f"tags {tid} known-failing {eid}, which is resolved"))
+    findings += _stack_boundary(prd, repo_root, found)
 
     if rev_range:
         boundary_at = _boundary_at(prd, repo_root)
