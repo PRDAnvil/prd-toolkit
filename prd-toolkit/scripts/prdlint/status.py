@@ -179,6 +179,21 @@ def build_status(prd: Prd, repo_root: Path, display: str = "") -> list[StatusIte
             + _consumers(prd) + _change_sets(prd) + _ci(prd, repo_root) + _deployed(prd, repo_root) + _matrix(prd, repo_root))
 
 
+def stacks_part(prd: Prd, only: str | None = None) -> tuple[list[StatusItem], dict]:
+    """The Stacks part (FR-577): one item for each listed area of each stack file, or the one line `None.`, and the
+    `stacks` object of the JSON document; with `only`, that stack's lines and key alone."""
+    from . import stacks
+
+    items: list[StatusItem] = []
+    document: dict[str, dict] = {}
+    for entry in stacks.standing(prd, only):
+        counts = ", ".join(f"{status} {n}" for status, n in entry.counts.items())
+        items.append(StatusItem("Stacks", f"{entry.stack}/{entry.area}",
+                                f"{entry.stack} {entry.area}: {counts}, behind {len(entry.behind)}"))
+        document.setdefault(entry.stack, {})[entry.area] = {**entry.counts, "behind": entry.behind}
+    return items or [StatusItem("Stacks", None, "None.")], document
+
+
 def render_text(items: list[StatusItem]) -> str:
     return "\n".join(f"## {part}\n\n" + "\n".join(i.text for i in group) + "\n"
                      for part, group in groupby(items, key=lambda i: i.part))
@@ -188,9 +203,12 @@ def render_json(items: list[StatusItem]) -> str:
     return json.dumps([asdict(i) for i in items], indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
-def render_document(prd, items: list[StatusItem], first: list[dict] | None = None) -> str:
-    """`first` is the Next part's items (FR-041), put before every other item."""
+def render_document(prd, items: list[StatusItem], first: list[dict] | None = None, stacks: dict | None = None) -> str:
+    """`first` is the Next part's items (FR-041), put before every other item; `stacks` is the document's `stacks`
+    key, after `items`, which a PRD with no stacks folder does not have (AC-577.3, AC-577.4)."""
     from . import interface
     fm = prd.frontmatter
-    return interface.dump("status", {"prd": fm.get("prd"), "version": fm.get("version"),
-                                     "items": list(first or []) + [asdict(i) for i in items]})
+    payload = {"prd": fm.get("prd"), "version": fm.get("version"), "items": list(first or []) + [asdict(i) for i in items]}
+    if stacks is not None:
+        payload["stacks"] = stacks
+    return interface.dump("status", payload)

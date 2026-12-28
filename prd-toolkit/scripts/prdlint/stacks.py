@@ -3,6 +3,7 @@
 A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Deliverables, Areas
 and Built tables, with the findings the lint rule `stacks` reports for them."""
+import hashlib
 import os
 import re
 from dataclasses import dataclass, field
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from .findings import Finding
 from .markdown import strip_code
-from .model import STACK_NAME, Prd
+from .model import STACK_NAME, Prd, ReqBlock
 
 RULE = "stacks"
 DIR = "stacks"
@@ -20,6 +21,7 @@ DELIVERABLES_HEADER = ["Deliverable", "Step", "Output", "Runs on"]
 AREAS_HEADER = ["Area", "Boundary"]
 BUILT_HEADER = ["ID", "Status", "Digest", "Commit"]
 BUILT_STATUSES = ("built", "verified", "live")
+STATUSES = ("live", "verified", "built", "approved")  # the statuses a Stacks line counts, in its order (AC-577.1)
 LANGUAGE_NEEDED = "Profile needs a '- Language: <text>' line"
 
 _FILE = re.compile(r"([a-z][a-z0-9-]*)\.md")
@@ -29,6 +31,8 @@ _CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backt
 _GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
 _DIGEST = re.compile(r"[0-9a-f]{12}")
 _WILDCARD = re.compile(r"[*?\[]")
+_TID = re.compile(r"T-\d+\.\d+")
+_HEADINGS = ("# ", "## ", "### ")  # what a line that ends a requirement block starts with (AC-575.1)
 
 
 @dataclass
@@ -348,3 +352,133 @@ def load(prd: Prd) -> tuple[dict[str, Stack], list[Finding]]:
         found[name], problems = _Reader(prd, name, rel, text).read()
         findings += problems
     return found, findings
+
+
+def area_of(block: ReqBlock) -> str:
+    """A block's area: its features file's name without `.md`; `nfr` for a block of `nfr.md`."""
+    return "nfr" if block.file == "nfr.md" else Path(block.file).stem
+
+
+def _file_lines(text: str) -> list[str]:
+    """A file's lines, each `\\r\\n` and each other `\\r` read as `\\n` (AC-575.3)."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
+def _part(lines: list[str]) -> str:
+    """One part of a digest's text: the spaces and tabs at the end of each line removed, then the empty lines at the
+    part's end, so that a part that is not empty ends in exactly one `\\n` and the empty part stays empty (AC-575.3)."""
+    kept = [line.rstrip(" \t") for line in lines]
+    while kept and not kept[-1]:
+        kept.pop()
+    return "".join(line + "\n" for line in kept)
+
+
+def _field(lines: list[str], at: int) -> int:
+    """The index after the field that starts at lines[at]: after it and the lines that follow it directly and start
+    with two or more spaces."""
+    at += 1
+    while at < len(lines) and lines[at].startswith("  "):
+        at += 1
+    return at
+
+
+def _block_lines(prd: Prd, block: ReqBlock) -> list[str]:
+    """The block's lines: from its heading line through the line before the next line that starts `# `, `## ` or
+    `### `, or through the file's last line (AC-575.1)."""
+    lines = _file_lines(prd.docs[block.file])
+    end = block.line
+    while end < len(lines) and not lines[end].startswith(_HEADINGS):
+        end += 1
+    return lines[block.line - 1:end]
+
+
+def _case_lines(lines: list[str], tid: str) -> list[str]:
+    """A T-id's lines in its test-case file: from the first line that starts with the T-id and a colon through the
+    line before the next line whose first character is neither a space, a tab nor `#`, or through the file's last
+    line; none when the file holds no such line (AC-575.2)."""
+    start = next((i for i, line in enumerate(lines) if line.startswith(f"{tid}:")), None)
+    if start is None:
+        return []
+    end = start + 1
+    while end < len(lines) and lines[end][:1] in ("", " ", "\t", "#"):  # an empty line has no first character
+        end += 1
+    return lines[start:end]
+
+
+def _digest(prd: Prd, block: ReqBlock) -> str:
+    lines = _block_lines(prd, block)
+    own: list[str] = []  # the block's part: without its Status: and Source: lines and their continuation lines
+    tids: list[str] = []  # each T-id of the block's Tests: line and its continuation lines, once
+    tests_seen = False
+    at = 0
+    while at < len(lines):
+        after = _field(lines, at)
+        if lines[at].startswith(("Status:", "Source:")):
+            at = after
+            continue
+        if lines[at].startswith("Tests:") and not tests_seen:
+            tests_seen = True
+            for line in lines[at:after]:
+                tids += [t for t in _TID.findall(line) if t not in tids]
+        own.append(lines[at])
+        at += 1
+    cases = Path(prd.root) / "test-cases" / f"{area_of(block)}.yaml"
+    case_lines = _file_lines(cases.read_bytes().decode("utf-8")) if cases.is_file() else []
+    tids.sort(key=lambda t: tuple(int(n) for n in t[2:].split(".")))  # by the first number, then by the second
+    parts = [_part(own)] + [_part(_case_lines(case_lines, tid)) for tid in tids]
+    return hashlib.sha256("\n---\n".join(parts).encode("utf-8")).hexdigest()[:12]
+
+
+def digest(prd: Prd, ident: str) -> str:
+    """The digest of the requirement block with that ID: the first 12 hexadecimal digits of the SHA-256 of the
+    block's text, without its Status: and Source: lines, and of its test cases (FR-575)."""
+    block = next((block for block in prd.blocks if block.id == ident), None)
+    if block is None:
+        raise KeyError(ident)
+    return _digest(prd, block)
+
+
+def status_in(prd: Prd, stack: Stack, block: ReqBlock) -> tuple[str, bool]:
+    """The status of a block of a listed area of a stack file in that file's stack, and whether the block is behind
+    there (FR-576): `removed` when its Status: line says so; else its Built row's Status when that row's Digest is the
+    block's digest; else `approved`, and behind when it has a Built row, whose Digest is then another."""
+    if (block.status or "").startswith("removed"):
+        return "removed", False
+    row = stack.built.get(block.id)  # the block's Built row: a row that FR-574 reports is not in `built`
+    if row is None:
+        return "approved", False
+    if row.digest == _digest(prd, block):
+        return row.status, False
+    return "approved", True
+
+
+@dataclass
+class AreaStanding:
+    """Where the blocks of one listed area of a stack file stand in that file's stack (AC-577.1)."""
+    stack: str
+    area: str
+    counts: dict[str, int]  # live, verified, built and approved, in that order -> the number of blocks
+    behind: list[str]  # the IDs of the blocks that are behind, in the order of their headings
+
+
+def standing(prd: Prd, only: str | None = None) -> list[AreaStanding]:
+    """One entry for each listed area of each stack file, the stack files in the order of their stack names as text
+    and a file's listed areas in the order of their rows; with `only`, that stack's entries alone. A block whose
+    status in the stack is `removed` is in no count."""
+    found, _ = load(prd)
+    out: list[AreaStanding] = []
+    for name in sorted(found):
+        if only is not None and name != only:
+            continue
+        for area in found[name].areas:
+            entry = AreaStanding(name, area, dict.fromkeys(STATUSES, 0), [])
+            for block in prd.blocks:
+                if area_of(block) != area:
+                    continue
+                status, behind = status_in(prd, found[name], block)
+                if status in entry.counts:
+                    entry.counts[status] += 1
+                if behind:
+                    entry.behind.append(block.id)
+            out.append(entry)
+    return out

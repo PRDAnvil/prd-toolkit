@@ -106,3 +106,61 @@ def test_load_gives_each_configured_stack_and_no_stack_without_a_stacks_folder(t
 
     second = _orders(tmp_path / "second/docs/prd/orders")
     assert stacks.load(model.load(second)) == ({}, [])
+
+
+def _stacked(folder: Path) -> Path:
+    """Fixture lint-cli/orders as a format-3 PRD: `- Main stack: python` in section 1 and the two stack files."""
+    texts = yaml.safe_load((FIXTURES / "stacks/texts.yaml").read_text(encoding="utf-8"))
+    _orders(folder)
+    _edit(folder / "prd.md", "---\nprd: orders\n", "---\nformat: 3\nprd: orders\n")
+    _edit(folder / "prd.md", "- Language: Python 3.12\n", "- Language: Python 3.12\n- Main stack: python\n")
+    _write(folder / "stacks/python.md", texts["python"])
+    _write(folder / "stacks/go.md", texts["go"])
+    return folder
+
+
+def _set_line(path: Path, number: int, old: str, new: list[str]) -> None:
+    """Line `number` of the file, which is `old`, becomes the lines of `new`."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    assert lines[number - 1] == old, f"{path.name}: line {number} is {lines[number - 1]!r}"
+    lines[number - 1:number] = new
+    _write(path, "\n".join(lines))
+
+
+def test_a_digest_is_of_the_block_and_its_test_cases_and_of_no_status_or_source_line(tmp_path):
+    """@prd T-575.1"""
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    prd = model.load(folder)
+    assert stacks.digest(prd, "FR-001") == "2f0f47ea780c"
+    assert stacks.digest(prd, "UJ-01") == "9ffd424dcfd0"  # no Tests: line: the block's part alone
+
+    _set_line(folder / "features/import.md", 4, "Status: live (since 1.0.0)",
+              ["Status: verified", "Source: src/orders/importer.py:12 @4b57c73b", "  src/orders/rows.py:3 @4b57c73b"])
+    assert stacks.digest(model.load(folder), "FR-001") == "2f0f47ea780c"
+
+
+def test_a_digest_takes_the_test_cases_in_the_order_of_their_numbers_and_a_missing_one_as_empty(tmp_path):
+    """@prd T-575.2"""
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    _set_line(folder / "features/import.md", 16,
+              "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)",
+              ["Tests: T-001.10 [integration], T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], "
+               "T-001.4 [acceptance], T-001.9 [integration]  (test-cases/import.yaml)"])
+    cases = folder / "test-cases/import.yaml"
+    _write(cases, cases.read_text(encoding="utf-8") + "T-001.10:\n  ac: AC-001.2\n")
+    assert stacks.digest(model.load(folder), "FR-001") == "970172ddc31c"
+
+    cases.unlink()  # no test-case file: every T-id's part is empty
+    assert stacks.digest(model.load(folder), "FR-001") == "366efb3913b0"
+
+
+def test_a_digest_reads_carriage_returns_as_line_feeds_and_drops_trailing_white_space(tmp_path):
+    """@prd T-575.3"""
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    for rel in ("features/import.md", "test-cases/import.yaml"):
+        lines = (folder / rel).read_bytes().decode("utf-8").split("\n")
+        crlf = "".join((line + " \t" if line else "") + "\r\n" for line in lines[:-1]) + lines[-1] + "\r\n\r"
+        (folder / rel).write_bytes(crlf.encode("utf-8"))
+    assert (folder / "features/import.md").read_bytes().startswith(b"# Import \t\r\n\r\n### FR-001 Import an orders file \t\r\n")
+
+    assert stacks.digest(model.load(folder), "FR-001") == "2f0f47ea780c"

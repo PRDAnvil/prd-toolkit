@@ -82,7 +82,7 @@ commands:
     stage: inspect
     what: Prints where the PRD stands and what it needs next, waiting on you or on an agent.
     when: When you come back to a PRD, or want to know what to do next; the first part, Next, is the to-do list.
-    usage: prd status [--json] <prd folder>
+    usage: prd status [--json] [--stack <stack>] <prd folder>
     covers: [prd_status.invocation, prd_status.arguments, prd_status.encoding, prd_status.next_text_line,
              prd_status.next_run_line, prd_status.next_item, prd_status.next_kinds, prd_status.output,
              prd_status.exit_codes]
@@ -90,6 +90,7 @@ commands:
       prd_dir: The PRD folder.
       --json: *json_arg
       --interface: *interface_arg
+      "--stack <stack>": Prints only the Stacks part, and of it only the lines of that stack. The stack must be one the PRD configures, a file `stacks/<stack>.md` in its folder.
       "-h, --help": *help_arg
     details:
       next_text_line: In the text report, each Next item is one numbered line saying what to do next, most urgent first.
@@ -111,12 +112,16 @@ commands:
       ci_line: What the CI file check found stale, or that the folder is not in a git checkout.
       deployed_line: One environment, the version and commit it runs and since when, or the deploy run that stopped there.
       matrix_line: One requirement's tests, each test case with its level and whether a test cites it.
+      stacks_part: For a PRD with a stacks folder, the last part, Stacks, with one line for each area a stack file lists, or `None.` when no stack file lists an area. With --stack it is the only part printed.
+      stacks_line: For one stack and one area it lists, how many of the area's requirements are live, verified, built and approved in that stack, and how many are behind. A requirement is behind when the stack built an older text of it, and it counts as approved there until the stack builds it again.
       json_item: In the JSON document, each line of the parts after Next, with the part it belongs to.
+      json_stacks: In the JSON document of a PRD with a stacks folder, the key `stacks` holds the same counts for each stack and area, with the IDs of the requirements that are behind. Each line of the Stacks part is also an item, whose id is the stack and the area joined by `/`.
       json_error: *json_error
       interface: *interface
       usage: The usage line, printed when the arguments cannot be parsed.
       unsupported_interface: *unsupported_interface
       not_a_prd: *not_a_prd
+      unknown_stack: The value of --stack is not a stack this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
       unmigrated: &unmigrated The PRD predates prd-toolkit 0.3, when the adoption map moved from prd.md section 8 to adoption.md. Move the table there and leave `See adoption.md.` in its place.
       internal_error: *internal_error
     exit_codes:
