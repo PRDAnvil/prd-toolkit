@@ -359,6 +359,31 @@ BN = replace_with("stacks/go.md", 25, T("l_built_now"), was=GO_BUILT_ROW)
 BL = replace_with("stacks/go.md", 25, T("l_built_live"), was=GO_BUILT_ROW)
 BM = replace_with("stacks/go.md", 25, T("l_built_missing"), was=GO_BUILT_ROW)
 AD = write_text("stacks/ada.md", "ada")
+# BB: the same step as BN, with the row whose Status is `built`.
+BB = replace_with("stacks/go.md", 25, T("l_built_built"), was=GO_BUILT_ROW)
+
+# VA: the seven lines it appends to operations.md, which S0 wrote with 47 lines, so they are its lines
+# 48 to 54.
+VA_LINES = (
+    "",
+    "## Variants",
+    "",
+    "| Variant | Stack | Deliverables | Needs |",
+    "|---|---|---|---|",
+    "| python | python | code | uv and Python 3.12 |",
+    "| go | go | binary-linux-amd64 | Linux on Intel; the areas not yet in Go need Python |",
+)
+OPERATIONS_LINES = 47
+
+
+def VA(case: Case) -> None:
+    """Append VA_LINES to operations.md. Each keeps its line number (48 to 54), since a later step
+    names line 48 or a later line of operations.md as VA wrote it."""
+    f = case.file("operations.md")
+    if len(f.now()) != OPERATIONS_LINES:
+        raise SetupError(f"operations.md holds {len(f.now())} lines before VA, not {OPERATIONS_LINES}")
+    f.rows.extend([OPERATIONS_LINES + 1 + i, line] for i, line in enumerate(VA_LINES))
+    f.save()
 
 
 # -- the fixture that builds a case's state --------------------------------------------------------
