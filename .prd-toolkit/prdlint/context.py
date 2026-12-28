@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from itertools import groupby
 from pathlib import Path
 
+from . import stacks
 from .deps import require
 from .markdown import Row, sections, tables
 from .model import ADOPTION_FILE, UNMIGRATED, Prd, ReqBlock, _field_lines
@@ -84,12 +85,24 @@ def _none(part: str, file: str) -> Item:
     return Item(part, None, file, None, "None.")
 
 
-def _block_text(prd: Prd, b: ReqBlock, area: str, label: bool = True) -> str:
+def _block_text(prd: Prd, b: ReqBlock, area: str, label: bool = True, other: "stacks.Stack | None" = None) -> str:
+    """A block's item. `other` is the stack of the pack when it is not the asked area's main stack: the block's
+    `Status:` line then gives its status in that stack (AC-581.3) and its `Source:` lines are left out (AC-581.4)."""
     heading = _lines(prd, b.file)[b.line - 1]
     m = _FEATURE.fullmatch(b.file)
     if label and m and m.group(1) != area:
         heading += f" (area: {m.group(1)})"
-    return _trim([heading] + [t for _, t in b.lines])
+    lines = b.lines
+    if other is not None:
+        source = {n for n, _ in _field_lines(b.lines, "Source")}  # the line and its continuation lines
+        status: dict[int, str] = {}
+        at = _field_lines(b.lines, "Status")[:1]
+        if at and stacks.area_of(b) in other.areas:  # a block of an area the stack's file lists
+            there, behind = stacks.status_in(prd, other, b)
+            if there != "removed":
+                status[at[0][0]] = f"Status: {there}" + (" (behind)" if behind else "")
+        lines = [(n, status.get(n, t)) for n, t in b.lines if n not in source]
+    return _trim([heading] + [t for _, t in lines])
 
 
 def _areas_known(prd: Prd) -> list[str]:
@@ -144,13 +157,17 @@ def _select(prd: Prd, area: str, req: list[str] | None) -> tuple[list[ReqBlock],
     return [b for b in by_id.values() if b.id in wanted], set(entries), set(roots)
 
 
-def _stack(prd: Prd) -> list[Item]:
+def _stack(prd: Prd, stack: str | None = None) -> list[Item]:
     items = []
     for number in (1, 4):
         s = _section(prd, number)
         if s:
             heading = "#" + _lines(prd, "prd.md")[s.line - 1]  # demoted under the part heading
             items.append(Item("Stack", None, "prd.md", s.line, _trim([heading] + [t for _, t in s.body])))
+    profile = stacks.profile_section(prd, stack) if stack is not None else None
+    if profile is not None:  # AC-581.2: the stack's Profile, the part's last item; none for a file with no Profile
+        rel = f"{stacks.DIR}/{stack}.md"
+        items.append(Item("Stack", None, rel, profile[0], _trim([f"### Profile ({rel})"] + profile[1])))
     return items or [_none("Stack", "prd.md")]
 
 
@@ -280,7 +297,7 @@ def _areas(prd: Prd) -> list[Item]:
     return items or [_none("Areas", ADOPTION_FILE if prd.adoption is not None else "prd.md")]
 
 
-def _header(prd: Prd, area: str | None, mode: str, display: str, body: list[Item]) -> Item:
+def _header(prd: Prd, area: str | None, mode: str, display: str, body: list[Item], stack: str | None = None) -> Item:
     n = len(render_text(body).encode())
     size = f"pack {n:,} bytes (~{n / 4 / 1000:.1f}k tokens, bytes / 4); prd.md {(prd.root / 'prd.md').stat().st_size:,}"
     lines = [f"PRD: {display or prd.root.as_posix()} version {prd.frontmatter.get('version', '-')} mode {mode}"]
@@ -292,6 +309,8 @@ def _header(prd: Prd, area: str | None, mode: str, display: str, body: list[Item
         state = f"{row.state}; Boundary: {', '.join(row.boundary)}" if row and row.boundary else (row.state if row else "-")
         lines.append(f"Area: {area} ({state})")
         lines.append(_profile_text(prd, area))
+        if stack is not None:  # AC-581.1: between the profile line and the size line
+            lines.append(f"Stack: {stack} (main)" if stacks.main_stack(prd, area) == stack else f"Stack: {stack}")
     return Item("Header", None, "prd.md", None, "\n".join(lines + [size]))
 
 
@@ -484,8 +503,9 @@ def _in_git_work_tree(path: Path) -> bool:
 
 
 def build_pack(prd: Prd, area: str | None, req: list[str] | None, mode: str = "decide",
-               context: int = 20, repo_root: Path | None = None, display: str = "") -> list[Item]:
-    """The pack's items, in part order. Raises ContextError for every exit-2 condition."""
+               context: int = 20, repo_root: Path | None = None, display: str = "", stack: str | None = None) -> list[Item]:
+    """The pack's items, in part order; with `stack`, the pack of that stack (FR-581). Raises ContextError for every
+    exit-2 condition."""
     if prd.adoption_unmigrated:
         raise ContextError(f"{prd.root.as_posix()}/prd.md: {UNMIGRATED}")
     if mode not in MODES:
@@ -497,11 +517,21 @@ def build_pack(prd: Prd, area: str | None, req: list[str] | None, mode: str = "d
             raise ContextError("--req needs --area")
         if mode == "implement":
             raise ContextError("--for implement needs --area")
+        if stack is not None:  # AC-581.7: directly after the check of AC-201.2
+            raise ContextError("--stack needs --area")
         body = _stack(prd) + _areas(prd)
         return [_header(prd, None, mode, display, body)] + body
     known = _areas_known(prd)
     if area not in known:
         raise ContextError(f"unknown area '{area}'; areas: {', '.join(known) or 'none'}")
+    other = None  # the stack's file, when the stack is not the area's main stack
+    if stack is not None:
+        if stack not in stacks.configured(prd):
+            raise ContextError(f"stack '{stack}' is not a stack of this PRD")  # AC-581.8
+        if stacks.main_stack(prd, area) != stack:
+            other = stacks.load(prd)[0][stack]
+            if area not in other.areas:
+                raise ContextError(f"stack '{stack}' neither is the main stack of area '{area}' nor lists it")  # AC-581.9
 
     if mode == "implement" and not _in_git_work_tree(prd.root):
         raise ContextError("--for implement needs the PRD inside a git work tree")
@@ -510,14 +540,16 @@ def build_pack(prd: Prd, area: str | None, req: list[str] | None, mode: str = "d
     text = "\n".join(texts)
     own = "\n".join(_block_text(prd, b, area, label=False) for b in blocks)  # FR-209: never the (area: …) label
     ids = {b.id for b in blocks}
-    requirements = [Item("Requirements", b.id, b.file, b.line, t) for b, t in zip(blocks, texts)]
+    shown = texts if other is None else [_block_text(prd, b, area, other=other) for b in blocks]  # AC-581.3, AC-581.4
+    requirements = [Item("Requirements", b.id, b.file, b.line, t) for b, t in zip(blocks, shown)]
     patterns = [_word(i) for i in sorted(ids | {ac.id for b in blocks for ac in b.acs})] + [_word(area)]
-    implement = (_code(blocks, area, repo_root or prd.root, context, asked) + _practices(prd, area, repo_root or prd.root) + _levels(prd) + _harness(prd, area) + _rubrics(prd, area)) if mode == "implement" else []
+    code = _code(blocks, area, repo_root or prd.root, context, asked) if other is None else []  # AC-581.4: no Code part
+    implement = (code + _practices(prd, area, repo_root or prd.root) + _levels(prd) + _harness(prd, area) + _rubrics(prd, area)) if mode == "implement" else []
     from . import contextnotes
     notes = contextnotes.part(prd, area)  # FR-072: directly before Requirements, none without area notes
-    body = (_stack(prd) + _glossary(prd, own) + notes + (requirements or [_none("Requirements", f"features/{area}.md")])
+    body = (_stack(prd, stack) + _glossary(prd, own) + notes + (requirements or [_none("Requirements", f"features/{area}.md")])
             + implement + _cited(prd, area, blocks, text) + _upstream_contracts(prd, blocks, text) + _defects(prd, ids, entries) + _questions(prd, patterns) + _history(prd, area))
-    return [_header(prd, area, mode, display, body)] + body
+    return [_header(prd, area, mode, display, body, stack)] + body
 
 
 def render_text(items: list[Item]) -> str:
@@ -530,9 +562,11 @@ def render_json(items: list[Item]) -> str:
     return json.dumps([asdict(i) for i in items], indent=2, ensure_ascii=False) + "\n"
 
 
-def render_document(prd: Prd, area: str | None, req: list[str] | None, mode: str, items: list[Item]) -> str:
+def render_document(prd: Prd, area: str | None, req: list[str] | None, mode: str, items: list[Item],
+                    stack: str | None = None) -> str:
     from . import interface
     fm = prd.frontmatter
     parts = [{"title": i.part, "id": i.id, "file": i.file, "line": i.line, "text": i.text, "stale": i.stale,
               "counted": i.counted, "moved": i.moved} for i in items]
-    return interface.dump("context", {"prd": fm.get("prd"), "mode": mode, "area": area, "ids": list(req or []), "parts": parts})
+    named = {} if stack is None else {"stack": stack}  # AC-581.6: directly after `area`, and only with --stack
+    return interface.dump("context", {"prd": fm.get("prd"), "mode": mode, "area": area, **named, "ids": list(req or []), "parts": parts})

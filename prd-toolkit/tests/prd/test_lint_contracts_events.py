@@ -89,9 +89,7 @@ def test_fenced_field_line_counts_for_no_event(tmp_path, monkeypatch):
     ]:
         p.append(EV, line)
     r = run_lint(tmp_path)
-    if r.returncode == 0 and r.stdout == "":
-        raise KnownFailure("E-060: the exit code is 0 and stdout is empty")
-    assert r.returncode == 1
+    assert r.returncode == 1, r.stdout + r.stderr
     assert_exact_lines(
         r.stdout, [f"{F}:9: contracts-valid: event 'fenced_trigger' has no Trigger: line"]
     )

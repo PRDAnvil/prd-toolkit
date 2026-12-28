@@ -19,7 +19,7 @@ after it, and holds no white space.
 
 ### UJ-06 An owner reading a card sees which area it is for and can open the thing it is about
 Status: verified
-Source: prd-toolkit/templates/gates/inbox.html:283 @430c38e
+Source: prd-toolkit/templates/gates/inbox.html:297 @689f4f5e
 Flow: 1. record an error with `prd error new … --url <address>`, or set one later with `prd error url`
       → 2. give an area its URL on its `Target:` line: `Target: url https://example.com/orders`
       → 3. open the decision inbox: each card says `Area: <names>` or `Area: none`, and links to its URL
@@ -98,10 +98,10 @@ Traces: UJ-06; cli:prd_error; `prdlint/errors.py` new
 
 ### FR-065 The url part of a Target: line
 Status: verified
-Source: prd-toolkit/scripts/prdlint/model.py:262 @430c38e
+Source: prd-toolkit/scripts/prdlint/model.py:266 @f0738c63
 Acceptance (EARS):
-- AC-065.1 Where a features file's `Target:` line holds one, two or three parts separated by commas, in
-  the order `pack <name> <X.Y.Z> (<source>)`, `output language <code>` and `url <address>`, each at most
+- AC-065.1 Where a features file's `Target:` line holds one to four parts separated by commas, in
+  the order `pack <name> <X.Y.Z> (<source>)`, `stack <stack>`, `output language <code>` and `url <address>`, each at most
   once, the PRD loader shall read the pack part and the output-language part as it did before this
   area, and shall take the address after `url `, its surrounding white space removed, as the area's URL,
   the url part being the line's last part and its address running to the end of the line, so that it
@@ -113,13 +113,13 @@ Acceptance (EARS):
   read the line as it reads a malformed `Target:` line, so that the area takes section 1's pack and
   output language and has no URL.
 - AC-065.3 If a `Target:` line names no part, names a part twice, names its parts out of the order of
-  AC-065.1, or holds a part that is none of the three forms, the lint command shall report
+  AC-065.1, or holds a part that is none of the four forms, the lint command shall report
   `pack-resolves` at that line with
-  `Target: must be one or more of pack <name> <X.Y.Z> (<source>), output language <code> and url <address>, comma-separated, in that order`,
+  `Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order`,
   the message that takes the place of the one it printed before this area.
 Errors: -
-Edge cases: `Target: url https://example.com/orders` gives the area a URL and inherits section 1's pack and output language → AC-065.1; `Target: pack document 1.0.0 (prd-toolkit), output language en, url https://example.com/guide` names all three → AC-065.1; the place rules of a `Target:` line (after the level-1 heading, before the first requirement, one per file) are unchanged → AC-065.3; section 1 holds no URL line: a PRD-wide URL is set aside
-Tests: T-065.1 [integration], T-065.2 [integration], T-065.3 [integration]  (test-cases/card-context.yaml)
+Edge cases: `Target: url https://example.com/orders` gives the area a URL and inherits section 1's pack and output language → AC-065.1; `Target: pack document 1.0.0 (prd-toolkit), output language en, url https://example.com/guide` names all three → AC-065.1; the place rules of a `Target:` line (after the level-1 heading, before the first requirement, one per file) are unchanged → AC-065.3; section 1 holds no URL line: a PRD-wide URL is set aside; what the stack part gives an area is the stacks area's (FR-570), and a stack part whose name is no stack name is none of the four forms → AC-065.3
+Tests: T-065.1 [integration], T-065.2 [integration], T-065.3 [integration], T-065.4 [integration], T-065.5 [integration]  (test-cases/card-context.yaml)
 Traces: UJ-06; cli:prd_lint; `prdlint/model.py` _targets
 
 ### FR-066 A gate's URL

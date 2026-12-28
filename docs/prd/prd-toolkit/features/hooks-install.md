@@ -127,9 +127,9 @@ Tests: T-100.1 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-101 Install writes the hook shims where core.hooksPath is not set
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:333 @07f77b1
-  prd-toolkit/scripts/prdlint/hooks.py:343 @07f77b1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:338 @b300e4e0
+  prd-toolkit/scripts/prdlint/hooks.py:348 @b300e4e0
 Acceptance (EARS):
 - AC-101.1 When install runs where `core.hooksPath` is not set, for each of `commit-msg` and `pre-commit`, in that
   order, whose file in `<hooks>` is absent or the toolkit's own, the hooks command shall:
@@ -315,9 +315,9 @@ Tests: T-110.1 [integration], T-110.2 [integration], T-110.3 [integration]  (tes
 Traces: cli:prd_hooks
 
 ### FR-111 Check reports stale managed blocks and CI files
-Status: live (since 9.2.0)
-Source: prd-toolkit/scripts/prdlint/hooks.py:370 @07f77b1
-  prd-toolkit/scripts/prd_hooks.py:51 @07f77b1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:375 @b300e4e0
+  prd-toolkit/scripts/prd_hooks.py:55 @b300e4e0
 Acceptance (EARS):
 - AC-111.1 When `check` or `check --ci` runs and a managed block file of AC-104.1 is not what `prd_block.py` would
   write now, the hooks command shall print `stale: <file>; run prd_block.py <prd>`, `<file>` relative to the top,

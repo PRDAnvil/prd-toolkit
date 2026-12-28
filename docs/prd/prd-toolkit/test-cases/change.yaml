@@ -2072,14 +2072,14 @@ T-509.12:
   preconditions: [status-next/base]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [G0, "in prd.md, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 3`; then GC"]
+    setup: [G0, "in prd.md, the line `version: 1.0.0` becomes the two lines `version: 1.0.0` and `format: 4`; then GC"]
     runs: [python CHANGE ids claim docs/prd/orders FR, python CHANGE ids next docs/prd/orders FR]
-    note: "format 3 is newer than this toolkit reads"
+    note: "format 4 is newer than this toolkit reads"
   expect:
     output:
       each_run: {exit: 1, stdout: ""}
-      run_1: {stderr: "refused: ids claim needs a format-2 PRD; orders is format 3\n"}
-      run_2: {stderr: "refused: ids next reads formats 1 and 2; orders is format 3\n"}
+      run_1: {stderr: "refused: ids claim needs a format-2 PRD; orders is format 4\n"}
+      run_2: {stderr: "refused: ids next reads formats 1, 2 and 3; orders is format 4\n"}
     effects: ["no file changes", "after run_2, `git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
     errors: []
     leaks: none
@@ -3549,13 +3549,13 @@ T-517.3:
     setup: [G0, GF]
     runs:
       - python CHANGE migrate docs/prd/orders
-      - setup_before: ["in prd.md, the line `format: 2` becomes `format: 3`", GC]
+      - setup_before: ["in prd.md, the line `format: 2` becomes `format: 4`", GC]
         command: python CHANGE migrate docs/prd/orders
     note: "a format-2 PRD; then a format this toolkit does not know"
   expect:
     output:
       run_1: {exit: 1, stdout: "", stderr: "refused: orders is already format 2\n"}
-      run_2: {exit: 1, stdout: "", stderr: "refused: migrate moves a format-1 PRD; orders is format 3\n"}
+      run_2: {exit: 1, stdout: "", stderr: "refused: migrate moves a format-1 PRD; orders is format 4\n"}
     effects: ["each run changes no file", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
     errors: []
     leaks: none
@@ -3999,6 +3999,125 @@ T-562.9:
     output:
       holds: "each of `cannot reach the remote`, `refused the claim`, `PRD_IDS_IDENTITY=repository`, `5 claims in a row lost the race to another claim; retry`, `are unrelated ledgers; join them by hand`, `no remote to claim on`, `prd change ids claim`, `prd error new`, `prd change record`, `prd links changeset`, `prd change land` and `[skip ci]`, each at least once"
       no_date: "no match of the regular expression [0-9]{4}-[0-9]{2}-[0-9]{2}"
+    effects: []
+    errors: []
+    leaks: none
+
+T-568.1:
+  ac: AC-568.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "in prd.md, the line `format: 2` becomes `format: 3`; then GC", LL]
+    ledger: ["FR-007 2026-12-01 seed"]
+    runs: [python CHANGE ids claim docs/prd/orders FR, python CHANGE ids next docs/prd/orders FR]
+    note: "a format-3 PRD with no remote: both commands claim on the local prd-ids, as on a format-2 PRD (T-509.1, T-509.10)"
+  expect:
+    output:
+      each_run: {exit: 0}
+      run_1: {stdout: "FR-008\n", stderr: ""}
+      run_2: {stdout: "FR-009\n", stderr: "prd_change: on a format-2 PRD ids next claims the ID; use ids claim\n"}
+    effects: ["after run_2, the lines of prd-ids:orders.ids in <tmp> are exactly `FR-007 2026-12-01 seed`, `FR-008 <today> claim` and `FR-009 <today> claim`"]
+    errors: []
+    leaks: none
+
+T-568.2:
+  ac: AC-568.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, "in prd.md, the line `format: 2` becomes `format: 3`; then GC; then in <tmp>: git branch -f main HEAD", GA]
+    command: python CHANGE record docs/prd/orders --base HEAD --bump minor --change 'Refuse an empty file'
+    note: "a format-3 PRD with the Change no. column, no remote and no ID ledger yet: the row is the one a format-2 PRD gets (T-514.1)"
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      stdout: "CH-001\n| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |\n"
+    effects:
+      - "prd.md line 3 is still `version: 1.0.0`, line 4 is `format: 3`, and its last line is `| (minor) | CH-001 | <today> | Refuse an empty file; pending | FR-008, AC-008.1, T-008.1 |`"
+      - "the last line of prd-ids:orders.ids in <tmp> is `CH-001 <today> claim`"
+    errors: []
+    leaks: none
+
+T-568.3:
+  ac: AC-568.1
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, F2, "in prd.md, the line `format: 2` becomes `format: 3`; then GC; then in <tmp>: git branch -f main HEAD", FB]
+    command: python CHANGE land docs/prd/orders
+    note: "a format-3 PRD with no remote, whose main is an ancestor of feat/ids: the change lands as on a format-2 PRD (T-515.1)"
+  expect:
+    output: {exit: 0, stderr: "", stdout: "landed CH-001 as 1.1.0\n"}
+    effects:
+      - "prd.md line 3 is `version: 1.1.0`, line 4 is `format: 3`, and its last line is <FB> with its first cell `1.1.0` in place of `(minor)`"
+      - "the first line of `git log -1 --format=%B` in <tmp> is `docs(prd): land CH-001 as 1.1.0`"
+    errors: []
+    leaks: none
+
+T-568.4:
+  ac: AC-568.1
+  level: integration
+  target: cli:prd_error
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "in prd.md, the line `format: 2` becomes `format: 3`; then GC", LL]
+    ledger: ["E-004 2026-12-01 seed"]
+    command: python <repo>/prd-toolkit/scripts/prd_error.py new docs/prd/orders --title 'A report line is missing' --source 'a reader'
+    note: "a format-3 PRD with no remote: the entry's number comes from the local ID ledger, as on a format-2 PRD, though errors.md holds no entry"
+  expect:
+    output: {exit: 0, stdout: "E-005\n", stderr: ""}
+    effects: ["the last line of prd-ids:orders.ids in <tmp> is `E-005 <today> claim`"]
+    errors: []
+    leaks: none
+
+T-568.5:
+  ac: AC-568.2
+  level: integration
+  target: cli:prd_change
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [G0, GF, "in prd.md, the line `format: 2` becomes `format: 3`; then GC"]
+    command: python CHANGE migrate docs/prd/orders
+  expect:
+    output: {exit: 1, stdout: "", stderr: "refused: migrate moves a format-1 PRD; orders is format 3\n"}
+    effects: ["the run changes no file", "`git show-ref --verify --quiet refs/heads/prd-ids` in <tmp> exits 1"]
+    errors: []
+    leaks: none
+
+T-568.6:
+  ac: AC-568.1
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/model.py"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    call: "model.format_at_least_2(frontmatter), for the frontmatter {} and then for {format: v} with v each of '1', '2', '3' and '4'"
+    read: "every *.py file under <repo>/prd-toolkit/scripts but prdlint/model.py, as UTF-8 text"
+  expect:
+    output:
+      returns: "False, False, True, True and False, in that order"
+      one_predicate: "no file read compares the frontmatter's format value with the string 2 (==, != or in): each asks model.format_at_least_2, or a function that calls it"
     effects: []
     errors: []
     leaks: none

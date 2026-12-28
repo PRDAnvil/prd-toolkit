@@ -81,9 +81,8 @@ def test_non_string_level_is_not_compared(lint_case):
 @case(setup=[("replace", "nfr.md", 8, "Tests: T-004.1 [system], T-004.2 [smoke]")])
 def test_no_file_finding_once_per_line(lint_case):
     """@prd T-150.7"""
-    run = lint_case[0]
-    check(run, {"exit": 1, "stderr": ""})
-    # symptom: stdout holds that line twice, once for each T-id of the Tests line
-    if count_of_line(run.stdout, NO_FILE_LINE) == 2:
-        raise KnownFailure("the no-file finding is printed once for each of the two T-ids")
-    check(run, {"stdout_count_of_line": {"line": NO_FILE_LINE, "count": 1}})
+    check(lint_case[0], {
+        "exit": 1,
+        "stdout_count_of_line": {"line": NO_FILE_LINE, "count": 1},
+        "stderr": "",
+    })

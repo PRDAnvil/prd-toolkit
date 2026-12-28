@@ -2,6 +2,27 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
+## The main stack of a built area
+
+Recorded 2026-12-27 on `feat/stacks-model`, model `sonnet`, Claude Code 2.1.358, three runs per round, `--ablation none`,
+from a copy of the plugin's working tree: RED with changing-prds as 0.8.59 ships it, GREEN with the paragraph
+**A change to the main stack of a built area is refused as a retarget is**. The case starts from the format-2 orders
+fixture (`ledger_repo.py`, state `landed`) moved to format 3: `- Main stack: python`, `stacks/python.md` and
+`stacks/go.md`, every block `live`. The prompt is `Switch the PRD's main stack to go`. The quotes and the text added are
+in `baselines/changing-prds.md` (**The main stack of a built area**).
+
+```
+claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-publish --runs 3 --keep-temp -j 3 \
+  --case changing-refuses-main-stack-change --allow-tools Write Edit Bash Agent [PyPI allows] --ablation none --max-cost-usd 8
+```
+
+| Case | Skill | RED, round 1 | RED, round 2 | GREEN |
+|---|---|---|---|---|
+| `changing-refuses-main-stack-change` | changing-prds | 0.86, 0.86, 0.86 | 0.29, 0.43, 0.43 | **1.00, 1.00, 1.00** |
+
+A first RED attempt failed in the scaffold ($0): it ran `prd lint`, which fails in an eval home on the fixture's §6 row
+`superpowers:writing-plans | required`; the scaffold no longer lints. Cost: RED $1.20 and $1.29, GREEN $0.56.
+
 ## Format 2: the ID ledger and landing
 
 Recorded 2026-12-17 on `prd/id-allocation`, model `sonnet`, Claude Code 2.1.352, three runs per case, `--ablation none`,

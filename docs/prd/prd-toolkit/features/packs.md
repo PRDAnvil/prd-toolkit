@@ -26,8 +26,8 @@ Words used below.
 - A **profile line** is section 1's `Pack:` or `Output language:` line, or a features file's `Target:` line.
 
 ### FR-494 Load a pack manifest: its keys, its identity and its YAML
-Status: live (since 26.2.0)
-Source: prd-toolkit/scripts/prdlint/packs.py:180 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:200 @a11068ea
 Acceptance (EARS):
 - AC-494.1 When a pack folder's `pack.yaml` is a YAML mapping that holds `pack`, `version` and `toolkit`, whose
   `pack` equals the folder's name and whose `version` is a string of the form `X.Y.Z` (digits only), each other key
@@ -106,8 +106,8 @@ Tests: T-495.1 [integration], T-495.2 [integration], T-495.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-494
 
 ### FR-496 A pack manifest's file references
-Status: live (since 26.2.0)
-Source: prd-toolkit/scripts/prdlint/packs.py:240 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:262 @a11068ea
 Acceptance (EARS):
 - AC-496.1 If `brief` is present and is not a mapping, the manifest loader shall refuse the manifest with
   `pack <folder name>: pack.yaml: brief must be a mapping`; and if it holds a key other than `guide` and `render`,
@@ -188,8 +188,8 @@ Tests: T-498.1 [integration], T-498.2 [integration], T-498.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-500
 
 ### FR-499 A repository's vendored packs come first
-Status: live (since 26.2.0)
-Source: prd-toolkit/scripts/prdlint/packs.py:299 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:325 @a11068ea
 Acceptance (EARS):
 - AC-499.1 When the repository that holds the PRD folder (git's top level of the folder, else the folder itself)
   holds a folder `.prd-toolkit/` and `.prd-toolkit/packs/<name>/pack.yaml` is a file, the pack resolver shall take
@@ -273,8 +273,8 @@ Tests: T-502.1 [integration], T-502.2 [integration], T-502.3 [integration]  (tes
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-013; FR-134
 
 ### FR-503 List each pack once, and pass over one that cannot be read
-Status: live (since 26.2.0)
-Source: prd-toolkit/scripts/prdlint/packs.py:398 @06707c1e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:424 @a11068ea
 Acceptance (EARS):
 - AC-503.1 When the plugin's `prd_lint.py --list-packs` finds a pack again under the same name, version and source
   (an install path recorded twice, or a second install path holding the same pack), it shall print the pack's line

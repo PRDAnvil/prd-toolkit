@@ -1,0 +1,90 @@
+# Fixture stacks/texts: the stack files the stacks cases write, by name (test-cases/stacks.yaml). They live here
+# because lint never reads fixture data, so no rule reads them as part of this PRD folder.
+# python: a stack with a Profile alone. go: a stack with all four sections, listing the area import of fixture
+# lint-cli/orders. go_main: lines 1 to 13 of go, a stack that lists no area. go_no_profile: a stack file with no
+# Profile section. ada: a stack that lists the areas import and api, in that order, and has built nothing. The l_
+# and a_ keys are single lines a case puts into stacks/go.md or adoption.md; l_built_now, l_built_live and
+# l_built_built hold the digest (FR-575) of FR-001 as fixture lint-cli/orders writes it, and l_built_missing its digest once the
+# Tests: line of FR-001 also names T-001.9. An edit to FR-001 or its test cases in that fixture changes them:
+# the generator of test-cases/stacks.yaml works them out again.
+l_bad_name: '| Binary Linux | none | `go/dist/orders` | Linux on Intel |'
+l_twice: '| binary-linux-amd64 | none | `go/dist/orders2` | Linux on Intel |'
+l_step_bare: '| binary-linux-amd64 | go build ./cmd/orders | `go/dist/orders` | Linux on Intel |'
+l_step_pipe: '| binary-linux-amd64 | `go build ./cmd/orders 2>&1 \| tee build.log` | `go/dist/orders` | Linux on Intel |'
+l_notes: '| notes | none | `go/NOTES.md` | |'
+l_billing: '| billing | `go/billing/**` |'
+l_import_twice: '| import | `go/extra/**` |'
+l_nfr: '| nfr | `go/internal/metrics/**` |'
+a_overlap: '| import | adopted | `src/orders/**`, `go/**` |'
+a_apart: '| import | adopted | `src/orders/**` |'
+l_built_now: '| FR-001 | verified | 2f0f47ea780c | 4b57c73b |'
+l_built_live: '| FR-001 | live | 2f0f47ea780c | 4b57c73b |'
+l_built_missing: '| FR-001 | verified | b93e0e70d952 | 4b57c73b |'
+l_built_built: '| FR-001 | built | 2f0f47ea780c | 4b57c73b |'
+python: |
+  # Stack: python
+
+  ## Profile
+
+  - Language: Python 3.12
+go: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Tools: `go` 1.27 or later
+  - Unit tests: `go test ./...` in `go`
+
+  ## Deliverables
+
+  | Deliverable | Step | Output | Runs on |
+  |---|---|---|---|
+  | binary-linux-amd64 | `GOOS=linux GOARCH=amd64 go build -o dist/orders ./cmd/orders` | `go/dist/orders` | Linux on Intel |
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | import | `go/cmd/orders/**`, `go/internal/**` |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 9c1e04a77b2f | 4b57c73b |
+go_main: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Tools: `go` 1.27 or later
+  - Unit tests: `go test ./...` in `go`
+
+  ## Deliverables
+
+  | Deliverable | Step | Output | Runs on |
+  |---|---|---|---|
+  | binary-linux-amd64 | `GOOS=linux GOARCH=amd64 go build -o dist/orders ./cmd/orders` | `go/dist/orders` | Linux on Intel |
+go_no_profile: |
+  # Stack: go
+
+  ## Deliverables
+
+  | Deliverable | Step | Output | Runs on |
+  |---|---|---|---|
+  | binary-linux-amd64 | `go build ./cmd/orders` | `go/dist/orders` | Linux on Intel |
+ada: |
+  # Stack: ada
+
+  ## Profile
+
+  - Language: Ada 2022
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | import | `ada/import/**` |
+  | api | `ada/api/**` |

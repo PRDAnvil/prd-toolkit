@@ -15,7 +15,7 @@ Traces: FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-047
 
 ### FR-040 The Next part comes first in the text report
 Status: verified
-Source: prd-toolkit/scripts/prd_status.py:57 @3fc3086
+Source: prd-toolkit/scripts/prd_status.py:63 @689f4f5e
 Acceptance (EARS):
 - AC-040.1 When run on a PRD folder without `--json`, the status command shall print the line `## Next`
   as its first line, then one empty line, then for each Next item, in the order FR-042 gives and
@@ -57,7 +57,7 @@ Traces: UJ-03; cli:prd_status; `prdlint/interface.py`
 
 ### FR-042 The order of the items, each listed once
 Status: verified
-Source: prd-toolkit/scripts/prdlint/nextpart.py:202 @3fc3086
+Source: prd-toolkit/scripts/prdlint/nextpart.py:203 @689f4f5e
 Acceptance (EARS):
 - AC-042.1 The status command shall order the Next items in three tiers, Broken (FR-043), then Waiting
   on you (FR-044), then Work (FR-045); inside the tiers by kind, in this order: `lint` (the lint item,
@@ -146,7 +146,7 @@ Traces: UJ-03; cli:prd_status; `prd gates list`
 
 ### FR-045 Work: furthest along first
 Status: verified
-Source: prd-toolkit/scripts/prdlint/nextpart.py:155 @3fc3086
+Source: prd-toolkit/scripts/prdlint/nextpart.py:156 @689f4f5e
 Acceptance (EARS):
 - AC-045.1 When `operations.md` names one or more environments in its Environments table and one or
   more blocks have the status `verified`, the status command shall list one `deploy` item with the

@@ -151,10 +151,10 @@ T-222.2:
     runs: ["python STATUS", "python STATUS --json"]
   expect:
     output:
-      each_run: {exit: 2, stderr: "usage: prd_status.py [-h] [--json] [--interface] [prd_dir]\n"}
+      each_run: {exit: 2, stderr: "usage: prd_status.py [-h] [--json] [--interface] [--stack STACK] [prd_dir]\n"}
       run_1: {stdout: ""}
       run_2:
-        stdout_json: {"interface": 1, "kind": "status", "error": "usage: prd_status.py [-h] [--json] [--interface] [prd_dir]"}
+        stdout_json: {"interface": 1, "kind": "status", "error": "usage: prd_status.py [-h] [--json] [--interface] [--stack STACK] [prd_dir]"}
     effects: []
     errors: []
     leaks: none

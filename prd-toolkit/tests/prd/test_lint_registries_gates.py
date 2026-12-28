@@ -139,9 +139,6 @@ def test_tests_level_marker_harness_command(case):
 def test_drift_check_schema(case):
     """@prd T-143.1"""
     r = case.lint()
-    symptom = "docs/prd/orders/operations.md:40: drift-rows: check 'schema': schema drift arrives in prd-toolkit 0.6"
-    if symptom in r.lines:
-        raise KnownFailure(symptom)
     assert_exit(r, 1)
     assert_stdout_contains_line(r, "docs/prd/orders/operations.md:40: drift-rows: check 'schema' is not version or config")
     assert_stderr(r, "")

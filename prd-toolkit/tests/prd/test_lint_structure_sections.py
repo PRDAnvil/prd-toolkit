@@ -50,15 +50,8 @@ def test_duplicate_section(tmp_path, monkeypatch):
     """@prd T-022.5"""
     o = Orders(tmp_path, monkeypatch)
     o.lines("prd.md").append("## 9. Versioning")
-    r = o.run()
-    symptom(
-        "sections are out of order" in r.stdout and "duplicate section" not in r.stdout,
-        "E-014",
-        "the repeated section is reported as `sections are out of order`, with no duplicate finding",
-        r,
-    )
     check(
-        r,
+        o.run(),
         exit=1,
         contains_line=f"{P}:123: sections: duplicate section '## 9. Versioning'",
         not_contains="sections are out of order",

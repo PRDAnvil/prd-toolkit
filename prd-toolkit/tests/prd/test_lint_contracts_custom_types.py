@@ -104,9 +104,6 @@ def test_t181_6_file_outside_prd_folder_by_dotdot(tmp_path, monkeypatch):
     p.write("tools/args.py", "import sys; sys.exit(sys.argv[1:] != ['contracts/custom/sample.lkml'])")
     p.replace("prd.md", 80, "| lookml | `contracts/custom/*.lkml ../outside.lkml` | `python3 tools/args.py` |")
     r = run_lint(tmp_path)
-    symptom = [f"{PRD_MD}:80: contracts-valid: custom type lookml: validator failed: exit 1"]
-    if r.stdout.splitlines() == symptom:
-        raise KnownFailure("E-063: stdout holds only the validator-failed line")
     assert r.returncode == 1, r.stdout + r.stderr
     assert_exact_lines(
         r.stdout,
@@ -124,8 +121,6 @@ def test_t181_7_file_outside_prd_folder_by_absolute_glob(plain_tmp, monkeypatch)
     outside.write_bytes("view: outside {}\n".encode("utf-8"))
     p.replace("prd.md", 80, f'| lookml | `{tmp}/docs/prd/outside.lkml` | `python3 -c "import sys; sys.exit(0)"` |')
     r = run_lint(tmp)
-    if r.returncode == 0 and r.stdout == "":
-        raise KnownFailure("E-063: exit 0 and empty stdout")
     assert r.returncode == 1, r.stdout + r.stderr
     assert_exact_lines(
         r.stdout,

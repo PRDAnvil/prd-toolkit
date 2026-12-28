@@ -324,15 +324,7 @@ def test_refs_entry_not_a_string(lint_case):
 )
 def test_refs_heading_with_code_span_found(lint_case):
     """@prd T-162.6"""
-    run = lint_case[0]
-    # The symptom of E-054: stdout holds this line.
-    symptom = (
-        D
-        + "test-cases/import.yaml:4: test-refs: T-001.1: refs entry 'contracts/notes.md#The `orders` table': contracts/notes.md has no heading 'The `orders` table'"
-    )
-    if contains_line(run.stdout, symptom):
-        raise KnownFailure("E-054: " + symptom)
-    check(run, {"exit": 0, "stdout": "", "stderr": ""})
+    check(lint_case[0], {"exit": 0, "stdout": "", "stderr": ""})
 
 
 @pytest.mark.parametrize(
@@ -345,12 +337,8 @@ def test_refs_heading_with_code_span_found(lint_case):
 )
 def test_refs_heading_without_its_code_span_not_found(lint_case):
     """@prd T-162.7"""
-    run = lint_case[0]
-    # The symptom of E-054 here: the exit code is 0 and stdout is empty.
-    if run.exit == 0 and run.stdout == "":
-        raise KnownFailure("E-054: exit 0 and empty stdout")
     check(
-        run,
+        lint_case[0],
         {
             "exit": 1,
             "stdout_contains_line": D

@@ -199,19 +199,19 @@ def test_claim_takes_the_repository_identity_on_request(case: Case):
     assert_lines(case, lines[-2:], ["FR-008 <today> claim", "FR-009 <today> claim"])
 
 
-@named("prd.md `version: 1.0.0` becomes `version: 1.0.0` and `format: 3`; GC")
-def _format3(c: Case) -> None:
+@named("prd.md `version: 1.0.0` becomes `version: 1.0.0` and `format: 4`; GC")
+def _format4(c: Case) -> None:
     path = c.path("prd.md")
     lines = _read(path)
     hits = [i for i, line in enumerate(lines) if line == "version: 1.0.0"]
     if len(hits) != 1:
-        raise StepError(f"format 3: prd.md holds {len(hits)} lines `version: 1.0.0`, not 1")
-    lines.insert(hits[0] + 1, "format: 3")
+        raise StepError(f"format 4: prd.md holds {len(hits)} lines `version: 1.0.0`, not 1")
+    lines.insert(hits[0] + 1, "format: 4")
     _write_lines(path, lines)
     GC(c)
 
 
-@given(G0, _format3)
+@given(G0, _format4)
 def test_claim_and_next_refuse_a_newer_format(case: Case):
     """@prd T-509.12"""
     before = snapshot(case.tmp)
@@ -220,8 +220,8 @@ def test_claim_and_next_refuse_a_newer_format(case: Case):
     for r in (r1, r2):
         exit_is(r, 1)
         stdout_is(r, "")
-    stderr_is(r1, "refused: ids claim needs a format-2 PRD; orders is format 3\n")
-    stderr_is(r2, "refused: ids next reads formats 1 and 2; orders is format 3\n")
+    stderr_is(r1, "refused: ids claim needs a format-2 PRD; orders is format 4\n")
+    stderr_is(r2, "refused: ids next reads formats 1, 2 and 3; orders is format 4\n")
     assert diff(before, snapshot(case.tmp)) == []
     assert show_ref_exit(case.tmp, "refs/heads/prd-ids") == 1
 

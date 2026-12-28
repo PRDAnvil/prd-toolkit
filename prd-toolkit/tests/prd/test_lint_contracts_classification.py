@@ -104,17 +104,7 @@ def test_list_or_mapping_class(tmp_path, monkeypatch):
     o = S0(tmp_path, monkeypatch)
     o.replace(F, 5, "    columns: {id: internal, email: [pii], name: {kind: pii}}")
     r = run_lint(tmp_path)
-    # symptom: exit 2, stdout empty, and the first stderr line starts with exactly
-    # `prd_lint: internal error in rule contracts-valid: TypeError:`
-    err_lines = r.stderr.splitlines()
-    if (
-        r.returncode == 2
-        and r.stdout == ""
-        and err_lines
-        and err_lines[0].startswith("prd_lint: internal error in rule contracts-valid: TypeError:")
-    ):
-        raise KnownFailure("E-058: internal error TypeError in contracts-valid")
-    assert r.returncode == 1
+    assert r.returncode == 1, r.stdout + r.stderr
     assert_exact_lines(
         r.stdout,
         [

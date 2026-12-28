@@ -15,7 +15,7 @@ from prdlint import deps  # noqa: E402
 for _module, _package in (("yaml", "pyyaml"), ("sqlglot", "sqlglot"), ("openapi_spec_validator", "openapi-spec-validator")):
     deps.require(_module, _package)
 
-from prdlint import interface, model, nextpart, status  # noqa: E402
+from prdlint import interface, model, nextpart, stacks, status  # noqa: E402
 
 
 def _display_root(root: Path) -> str:
@@ -34,6 +34,7 @@ def _main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="prd_status.py", description="Print the status report of a PRD.")
     parser.add_argument("prd_dir", nargs="?")
     interface.add_flags(parser)
+    parser.add_argument("--stack", help="print only the Stacks part, and of it only the lines of that stack")
     try:
         argv, asked = interface.split_argv(argv)
         args = parser.parse_args(argv)
@@ -54,9 +55,21 @@ def _main(argv: list[str]) -> int:
         if prd.adoption_unmigrated:
             print(f"prd_status: {prd.root.as_posix()}/prd.md: {model.UNMIGRATED}", file=sys.stderr)
             return 2
-        repo_root = model.repo_root(prd.root)
-        items = status.build_status(prd, repo_root, _display_root(prd.root))
-        upcoming = nextpart.next_items(prd, repo_root, items)
+        if args.stack is not None and args.stack not in stacks.configured(prd):  # AC-577.6
+            print(f"prd_status: stack '{args.stack}' is not a stack of this PRD", file=sys.stderr)
+            return 2
+        items, upcoming, document, offered = [], [], None, None
+        if args.stack is None:  # with --stack, the Stacks part is the only part (AC-577.5)
+            repo_root = model.repo_root(prd.root)
+            items = status.build_status(prd, repo_root, _display_root(prd.root))
+            upcoming = nextpart.next_items(prd, repo_root, items)
+        if args.stack is not None or stacks.has_folder(prd):  # a PRD with no stacks folder has no Stacks part (AC-577.3)
+            part, document = status.stacks_part(prd, args.stack)
+            items = items + part
+        # the last part, of a PRD that has a stacks folder; none with --stack (AC-580.1, AC-580.3, AC-580.5)
+        if args.stack is None and stacks.has_folder(prd) and stacks.has_variants_section(prd):
+            part, offered = status.variants_part(prd)
+            items = items + part
     except model.NotAPrd as e:
         print(f"prd_status: {e}", file=sys.stderr)
         return 2
@@ -64,9 +77,9 @@ def _main(argv: list[str]) -> int:
         print(f"prd_status: internal error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
     if args.json:
-        sys.stdout.write(status.render_document(prd, items, [i.to_dict() for i in upcoming]))
+        sys.stdout.write(status.render_document(prd, items, [i.to_dict() for i in upcoming], document, offered))
     else:
-        sys.stdout.write(nextpart.render_text(upcoming) + status.render_text(items))
+        sys.stdout.write((nextpart.render_text(upcoming) if args.stack is None else "") + status.render_text(items))
     return 0
 
 

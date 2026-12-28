@@ -47,8 +47,9 @@ def test_readme_rules():
     import prdlint.rules  # noqa: F401
     from prdlint.registry import RULES
 
-    assert len(RULES) == 49  # briefs: the seven brief-* rules (FR-272, FR-365); lint-ids: id-claimed (FR-513)
-    assert "a 49-rule linter" in flat(README)
+    # briefs: the seven brief-* rules (FR-272, FR-365); lint-ids: id-claimed (FR-513); stacks: stacks (FR-569)
+    assert len(RULES) == 50
+    assert "a 50-rule linter" in flat(README)
     assert "36-rule" not in README
 
 
@@ -91,7 +92,7 @@ def test_format_documents_pack_resolves_messages():
     f = flat(FORMAT)
     for msg in ("Pack: must be <name> <X.Y.Z> (<source>)",
                 "Output language: must be a BCP 47 tag such as es or pt-BR",
-                "Target: must be one or more of pack <name> <X.Y.Z> (<source>), output language <code> and url <address>, comma-separated, in that order",  # 0.8.12
+                "Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order",  # 0.8.12; the stack part: FR-570
                 "Target: must come before the first requirement",
                 "Target: must come after the file's level-1 heading",
                 "vendored <name> <v1>, the PRD names <v2>; run prd_hooks.py install",

@@ -473,9 +473,9 @@ Acceptance (EARS):
   `T-<nnn>` and the working tree holds no FR or NFR block numbered `<nnn>`, with
   `no block FR-<nnn> or NFR-<nnn>`; it shall check every `<kind>` before it claims any, so that a refusal claims
   none of them.
-- AC-509.7 If `ids claim` is run on a PRD whose format is not 2, the change command shall refuse with
+- AC-509.7 If `ids claim` is run on a PRD that is not a format-2 PRD, the change command shall refuse with
   `ids claim needs a format-2 PRD; <PRD folder name> is format <n>`, and if `ids next` is run on a PRD whose format
-  is neither 1 nor 2, with `ids next reads formats 1 and 2; <PRD folder name> is format <n>`, `<n>` being the
+  is none of 1, 2 and 3, with `ids next reads formats 1, 2 and 3; <PRD folder name> is format <n>`, `<n>` being the
   frontmatter's `format` value, or 1 where it has none; and claim nothing.
 - AC-509.8 When `prd change ids next <prd_dir> <kind>` is run on a format-2 PRD, the change command shall claim the
   ID as `ids claim <prd_dir> <kind>` does, print it on stdout as AC-256.1 to AC-256.4 and AC-054.1 and AC-054.2 print
@@ -788,7 +788,7 @@ Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:2085 @ec2b79e1
+Source: prd-toolkit/scripts/prdlint/change.py:2087 @ac764ab4
 Flow: 1. refuse what cannot move → 2. warn of each branch that changes the PRD folder → 3. write `format: 2`, the
       Change no. column and, given `--trunk`, the `trunk:` line → 4. record the move as a patch under the first change
       number (FR-514)
@@ -914,3 +914,23 @@ README (an example) is never counted → AC-562.3; lint's unclaimed-ID rule (FR-
 `.ids` file of their own PRD folder by name, so the README changes no finding of theirs → AC-562.3
 Tests: T-562.1 [integration], T-562.2 [integration], T-562.3 [integration], T-562.4 [integration], T-562.5 [integration], T-562.6 [integration], T-562.7 [integration], T-562.8 [integration], T-562.9 [unit]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-509; FR-510; FR-512
+
+### FR-568 Read a format-3 PRD as a format-2 PRD
+Status: verified
+Source: prd-toolkit/scripts/prdlint/model.py:297 @1c4b3fdf
+Flow: 1. a command reads `format` from prd.md's frontmatter → 2. `3` is read as `2` wherever a requirement names a
+      format-2 PRD → 3. a message that prints the format prints `3`
+Acceptance (EARS):
+- AC-568.1 Where prd.md's frontmatter holds `format: 3`, every toolkit command shall act as it acts on the same
+  folder with `format: 2` in that line's place, except as AC-568.2 says.
+- AC-568.2 If `prd change migrate` is run on a PRD whose frontmatter holds `format: 3`, the change command shall
+  refuse with `migrate moves a format-1 PRD; <PRD folder name> is format 3`, writing nothing.
+Errors: -
+Edge cases: format 3 is format 2 with grammar an older toolkit does not know, so an older toolkit reports the one
+finding of AC-020.8 and stops, where it would otherwise report that grammar as faults → AC-568.1; nothing a
+format-2 PRD may hold is refused in a format-3 PRD → AC-568.1; the claim of an ID, a change number or an error
+number, the level in a new §14 row and the landing of a change are those of format 2 → AC-568.1; to `migrate` a
+format-3 PRD is not one that is already format 2, and its message names the format the frontmatter holds →
+AC-568.2; a format above 3 is refused by lint (AC-020.8) and by `ids next` (AC-509.7)
+Tests: T-568.1 [integration], T-568.2 [integration], T-568.3 [integration], T-568.4 [integration], T-568.5 [integration], T-568.6 [unit]  (test-cases/change.yaml)
+Traces: cli:prd_change; FR-020; FR-509; FR-514; FR-515; FR-517

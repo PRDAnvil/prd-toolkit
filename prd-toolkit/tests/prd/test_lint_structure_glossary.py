@@ -34,14 +34,7 @@ def test_section_13_empty(tmp_path, monkeypatch):
     """@prd T-031.3"""
     o = Orders(tmp_path, monkeypatch)
     o.lines("prd.md").delete(116)
-    r = o.run()
-    symptom(
-        "open-questions-empty" not in r.stdout,
-        "E-015",
-        "no open-questions-empty finding for a section 13 with no text",
-        r,
-    )
-    check(r, exit=1, contains_line=f"{P}:114: {MSG}", stderr="")
+    check(o.run(), exit=1, contains_line=f"{P}:114: {MSG}", stderr="")
 
 
 def test_synonym_in_flow(tmp_path, monkeypatch):

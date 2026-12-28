@@ -279,7 +279,7 @@ def _format_2_dir(prd_dir: str) -> bool:
         text = (Path(prd_dir) / "prd.md").read_text(encoding="utf-8")
     except (OSError, ValueError):
         return False
-    return frontmatter(text)[0].get("format") == "2"
+    return model.format_at_least_2(frontmatter(text)[0])
 
 
 def _replay(argv: list[str]) -> int:

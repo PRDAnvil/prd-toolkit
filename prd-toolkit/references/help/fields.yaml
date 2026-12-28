@@ -530,3 +530,67 @@
     - "Applies to is `code` or `prd`; a code practice has a glob in Object (glob)."
   checked_by: [practices]
   see: practices.md
+
+- key: file.stacks
+  name: Stack file
+  what: "A file `stacks/<stack>.md` in the PRD folder, one per stack: a language the PRD's areas can be built in, with its Profile and its optional Deliverables, Areas and Built tables."
+  why: "A PRD may configure more than one language for its areas. The stack file records one language's tools, what its build yields, the areas it is a second language for and what it has built, while the requirements stay the same for every stack."
+  rules:
+    - "`<stack>` is the stack's name: a lowercase letter, then lowercase letters, digits or hyphens. Any other entry of `stacks/` whose name does not start with `.` is a finding."
+    - "A PRD that has a `stacks/` folder holds `format: 3` in its frontmatter and one `- Main stack: <stack>` line in section 1."
+    - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only `## Profile` is required."
+    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries`."
+    - "An area's main stack is the `stack <stack>` part of its `Target:` line, else the stack of the Main stack line. Each stack named needs its file."
+  checked_by: [stacks]
+  see: Stacks
+
+- key: table.deliverables
+  name: Deliverables table
+  what: "The table under `## Deliverables` in a stack file, one row per deliverable, a thing the stack's build yields and a release ships: Deliverable, Step, Output and Runs on."
+  why: "It names each thing a build in this stack yields, the command that makes it and where it lands, so a release knows what to ship."
+  rules:
+    - "The header is `| Deliverable | Step | Output | Runs on |`."
+    - "Deliverable is a name, a lowercase letter, then lowercase letters, digits or hyphens, once in the table."
+    - "Step is one backticked command, or `none`; a `|` inside the command is written `\\|`. Output is one backticked path or glob. Runs on is prose and is not checked."
+    - "A stack file with no `## Deliverables` section has one deliverable, `code`, with no step."
+  checked_by: [stacks]
+  see: Stacks
+
+- key: table.stack_areas
+  name: Areas table of a stack file
+  what: "The table under `## Areas` in a stack file, one row per area the stack is a second language for: Area and Boundary."
+  why: "It says which areas are also built in this stack and where that code lives, apart from the code of each area's main stack."
+  rules:
+    - "The header is `| Area | Boundary |`."
+    - "Area is `nfr` or the name of a features file, `features/<area>.md`, once in the table."
+    - "An area whose main stack is this stack has no row: its Boundary is its `adoption.md` row."
+    - "Boundary is one or more backticked globs, comma-separated, none of which overlaps a glob of the area's `adoption.md` Boundary. Two globs overlap when the text of one before its first `*`, `?` or `[` starts with that text of the other."
+  checked_by: [stacks]
+  see: Stacks
+
+- key: table.built
+  name: Built table
+  what: "The table under `## Built` in a stack file, one row per requirement the stack has built: ID, Status, Digest and Commit."
+  why: "A requirement's `Status:` line speaks of its area's main stack. This table records how far another stack has come with the same requirement."
+  rules:
+    - "The header is `| ID | Status | Digest | Commit |`."
+    - "ID is a UJ, FR or NFR of an area the file's Areas table lists, once in the table."
+    - "Status is `built`, `verified` or `live`. A requirement of a listed area with no row is `approved` in the stack."
+    - "Digest is 12 hexadecimal digits, `0` to `9` and `a` to `f`. Commit is not checked."
+    - "The row of a removed requirement is not checked, so a PRD change that removes a requirement need not edit the stack file."
+  checked_by: [stacks]
+  see: Stacks
+
+- key: table.variants
+  name: Variants table
+  what: "The table under `## Variants` in `operations.md`, one row per variant the PRD offers: Variant, Stack, Deliverables and Needs."
+  why: "A PRD with more than one stack can offer more than one build of the same requirements. The table names each variant, its stack and the deliverables of that stack it holds, so the status report can say which variants are releasable."
+  rules:
+    - "The header is `| Variant | Stack | Deliverables | Needs |`. The table is optional."
+    - "Variant is a name, a lowercase letter, then lowercase letters, digits or hyphens, once in the table."
+    - "Stack is a stack the PRD configures, a file `stacks/<stack>.md`."
+    - "Deliverables is one or more names, comma-separated, each a deliverable of the row's stack. A stack file with no `## Deliverables` section has the one deliverable `code`."
+    - "Needs is prose and is not checked."
+    - "A variant uses its own stack for an area whose main stack that is, for an area its stack file lists and for an area with no main stack, and the area's main stack for every other area. A variant is releasable when no requirement blocks it."
+  checked_by: [stacks]
+  see: operations.md

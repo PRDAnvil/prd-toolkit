@@ -1131,15 +1131,15 @@ def prd_format(prd: model.Prd) -> str:
 
 
 def format_2(prd: model.Prd) -> bool:
-    """Is the PRD folder a format-2 PRD (`format: 2` in prd.md's frontmatter)?"""
-    return prd.frontmatter.get("format") == "2"
+    """Is the PRD folder a format-2 PRD (`format: 2` or `format: 3` in prd.md's frontmatter, AC-568.1)?"""
+    return model.format_at_least_2(prd.frontmatter)
 
 
 def check_next_format(prd: model.Prd) -> None:
-    """Refuse `ids next` on a PRD whose format is neither 1 nor 2 (AC-509.7)."""
+    """Refuse `ids next` on a PRD whose format is none of 1, 2 and 3 (AC-509.7)."""
     n = prd_format(prd)
-    if n not in ("1", "2"):
-        raise ChangeError(f"ids next reads formats 1 and 2; {Path(prd.root).resolve().name} is format {n}")
+    if n != "1" and not format_2(prd):
+        raise ChangeError(f"ids next reads formats 1, 2 and 3; {Path(prd.root).resolve().name} is format {n}")
 
 
 def _put(numbers: dict, key, n: int, kind: str) -> None:
@@ -1542,7 +1542,7 @@ class _Log:
         fm = frontmatter(text)[0]
         t = _table_of(text, 14)
         header = t.header if t else []
-        return cls(t.rows if t else [], header, log_columns(header, fm.get("format") == "2"), fm, t)
+        return cls(t.rows if t else [], header, log_columns(header, model.format_at_least_2(fm)), fm, t)
 
     def has_change_no(self) -> bool:
         return CHANGE_NO in [h.strip() for h in self.header]
@@ -1964,8 +1964,8 @@ def check(repo_root: Path, prd_root: Path, span: str) -> list[CheckFinding]:
     (base_ref, head_ref), (base_sha, head_sha) = parts, shas
     base_text, head_text = _show(repo, base_sha, md_rel), _show(repo, head_sha, md_rel)
     head_fm = frontmatter(head_text)[0]
-    fmt = head_fm.get("format") or "1"
-    if fmt != "2":
+    if not model.format_at_least_2(head_fm):
+        fmt = head_fm.get("format") or "1"
         raise ChangeError(f"check needs a format-2 PRD; {prd_root.name} is format {fmt} at {head_ref}")
     ledger = _check_ledger(repo, prd_root.name, trunk_of(head_fm))  # the trunk <head>'s prd.md names (AC-516.7)
     base, head = _Log.of(base_text), _Log.of(head_text)
@@ -2095,7 +2095,7 @@ def migrate(repo_root: Path, prd_root: Path, today: str, release: str | None = N
         raise UsageError(f"migrate: --trunk {trunk} is not a branch a PRD can name as its trunk")  # AC-517.6
     prd = model.load(prd_root)
     name, n = prd_root.name, prd_format(prd)
-    if n == "2":
+    if format_2(prd) and n != "3":  # a format-3 PRD is not one that is already format 2 (AC-568.2)
         raise ChangeError(f"{name} is already format 2")
     if n != "1":
         raise ChangeError(f"migrate moves a format-1 PRD; {name} is format {n}")

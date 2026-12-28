@@ -117,7 +117,7 @@ Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-355 Every claim carries its IDs, and every cited ID exists
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:573 @51858afb
+Source: prd-toolkit/scripts/prdlint/brief.py:729 @689f4f5e
 Acceptance (EARS):
 - AC-355.1 If a paragraph, list item or table row of the sections `## What you'll see`,
   `## How the numbers are decided` or `## What it won't do`, outside a pack block, does not end with a marker, the rule
@@ -175,7 +175,7 @@ Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:222 @f5e2043e
+Source: prd-toolkit/scripts/prdlint/brief.py:223 @689f4f5e
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
   opened inside another pack block, or a `<!-- /pack -->` closes no open block, the rule `brief-pack-block` shall

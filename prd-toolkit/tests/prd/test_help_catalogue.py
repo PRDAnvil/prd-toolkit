@@ -98,6 +98,40 @@ def test_shipped_catalogue_covers_practices(tmp_path):
     assert missing == [], f"Checks line {last!r} does not name {missing}"
 
 
+def test_shipped_catalogue_covers_stacks(tmp_path):
+    """@prd T-037.6"""
+    r = run(["--json"], tmp_path)  # PRD_HELP_DIR unset: the shipped catalogue
+    assert r.exit == 0
+    assert r.stderr == ""
+    doc = json_doc(r)
+
+    # the `entries` list holds an entry with each of the four keys
+    four = ["file.stacks", "table.deliverables", "table.stack_areas", "table.built"]
+    by_key = {}
+    for e in doc["entries"]:
+        by_key.setdefault(e["key"], e)
+    for key in four:
+        assert key in by_key, f"no entry with the key {key}"
+
+    # each of those four entries has a `checked_by` list that holds `stacks`
+    for key in four:
+        checked_by = by_key[key].get("checked_by")
+        assert isinstance(checked_by, list), f"{key}: checked_by is {checked_by!r}, not a list"
+        assert "stacks" in checked_by, f"{key}: checked_by {checked_by!r} does not hold stacks"
+
+    # the `rules` object holds stacks, with the severity `error`, a `why` of one or more characters
+    # and a `notes` list of one or more items
+    rules = doc["rules"]
+    assert isinstance(rules, dict), rules
+    assert "stacks" in rules, sorted(rules)
+    rule = rules["stacks"]
+    assert rule.get("severity") == "error", rule
+    why = rule.get("why")
+    assert isinstance(why, str) and len(why) >= 1, rule
+    notes = rule.get("notes")
+    assert isinstance(notes, list) and len(notes) >= 1, rule
+
+
 def test_vendored_copy_answers_the_same(tmp_path, vendored):
     """@prd T-039.1"""
     run_1 = run(["--json"], tmp_path, script=vendored / "prd_help.py")

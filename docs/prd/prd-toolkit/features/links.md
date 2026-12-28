@@ -578,8 +578,8 @@ Tests: T-460.1 [integration], T-460.2 [integration], T-460.3 [integration], T-46
 Traces: cli:prd_lint
 
 ### FR-461 The upstream-refs lint rule
-Status: live (since 20.5.0)
-Source: prd-toolkit/scripts/prdlint/rules/links.py:90 @24731a57
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/links.py:96 @b300e4e0
 Acceptance (EARS):
 - AC-461.1 Where the PRD has links.md, lint shall report `<T-id>: target <target>: kind '<kind>' does not cross repositories`
   at a test case whose target is prefixed and whose kind is `component` or `page`, rule `upstream-refs`.
@@ -594,8 +594,8 @@ Tests: T-461.1 [integration], T-461.2 [integration], T-461.3 [integration], T-46
 Traces: cli:prd_lint
 
 ### FR-462 The snapshot-cited lint rule
-Status: live (since 20.5.0)
-Source: prd-toolkit/scripts/prdlint/rules/links.py:131 @24731a57
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/links.py:137 @b300e4e0
 Acceptance (EARS):
 - AC-462.1 Where the PRD has links.md, lint shall report `contracts/upstream/<f>/: no Upstreams row '<f>'` at
   `contracts/upstream/<f>` line 0 for a snapshot folder no Upstreams row names, rule `snapshot-cited`.

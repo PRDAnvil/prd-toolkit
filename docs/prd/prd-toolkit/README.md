@@ -5,7 +5,7 @@ This folder is the living PRD for **prd-toolkit**: the requirements that say wha
 step with the code. The code implements this PRD, and a change in behaviour starts here, not in
 the code. It is maintained with prd-toolkit, a Claude Code plugin (see [../README.md](../README.md) to set it up).
 
-Version 50.0.0 · Approved · Owner: Ivan Histand · Updated 2026-12-26
+Version 55.0.1 · Approved · Owner: Ivan Histand · Updated 2026-12-28
 
 ## What this PRD covers
 
@@ -51,6 +51,7 @@ Version 50.0.0 · Approved · Owner: Ivan Histand · Updated 2026-12-26
 | publish | adopted | [features/publish.md](features/publish.md) |
 | release | adopted | [features/release.md](features/release.md) |
 | site-docs | adopted | [features/site-docs.md](features/site-docs.md) |
+| stacks | adopted | [features/stacks.md](features/stacks.md) |
 | standards-run | adopted | [features/standards-run.md](features/standards-run.md) |
 | status-next | adopted | [features/status-next.md](features/status-next.md) |
 | status | adopted | [features/status.md](features/status.md) |

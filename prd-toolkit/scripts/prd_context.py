@@ -35,6 +35,7 @@ def _main(argv: list[str]) -> int:
     parser.add_argument("prd_dir", nargs="?")
     parser.add_argument("--area", help="the area slug (features/<area>.md); omit for the repo pack")
     parser.add_argument("--req", metavar="ID[,ID...]", help="only these UJ, FR or NFR blocks, plus the UJs they trace; an E-nnn adds its errors.md entry and the blocks it reaches")
+    parser.add_argument("--stack", help="a stack the PRD configures: the area's main stack, or a stack whose file lists the area; the pack is then that stack's; needs --area")
     parser.add_argument("--for", dest="mode", choices=context.MODES, default="decide")
     parser.add_argument("--context", type=int, default=20, metavar="N", help="code lines either side of a Source line (implement)")
     interface.add_flags(parser)
@@ -60,14 +61,14 @@ def _main(argv: list[str]) -> int:
 
     try:
         prd = model.load(Path(args.prd_dir))
-        items = context.build_pack(prd, args.area, req, args.mode, args.context, model.repo_root(prd.root), _display_root(prd.root))
+        items = context.build_pack(prd, args.area, req, args.mode, args.context, model.repo_root(prd.root), _display_root(prd.root), args.stack)
     except (model.NotAPrd, context.ContextError) as e:
         print(f"prd_context: {e}", file=sys.stderr)
         return 2
     except Exception as e:
         print(f"prd_context: internal error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
-    sys.stdout.write(context.render_document(prd, args.area, req, args.mode, items) if args.json else context.render_text(items))
+    sys.stdout.write(context.render_document(prd, args.area, req, args.mode, items, args.stack) if args.json else context.render_text(items))
     return 1 if any(i.stale and i.counted for i in items) else 0
 
 

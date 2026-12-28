@@ -30,7 +30,7 @@ SHIPPED = REPO / "prd-toolkit" / "references" / "help"
 # The three files of a catalogue folder (features/help.md).
 CATALOGUE_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")
 
-# RULES: the 49 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `id-claimed` and
+# RULES: the 50 rule names of T-003.1 (test-cases/lint-cli.yaml), sorted; `id-claimed` and
 # `platform-word` are the two of severity warn.
 RULES = [
     "ac-ears", "ac-has-test", "assumption-indexed",
@@ -43,10 +43,10 @@ RULES = [
     "markers-open", "nfr-bound", "open-questions-empty", "pack-resolves",
     "placeholder", "platform-word", "practices", "production-gate", "registries",
     "runbook-env", "runbook-steps", "runbook-tests", "schema-refs",
-    "sections", "snapshot-cited", "sufficiency", "test-cases-consistent",
+    "sections", "snapshot-cited", "stacks", "sufficiency", "test-cases-consistent",
     "test-level", "test-refs", "upstream-refs", "vague-word",
 ]
-assert len(RULES) == 49 and RULES == sorted(RULES)
+assert len(RULES) == 50 and RULES == sorted(RULES)
 
 # Dropped from the runner's environment (testing.md, Harness, Subprocess environment).
 _DROPPED = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR",

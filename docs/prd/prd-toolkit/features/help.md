@@ -206,9 +206,21 @@ Acceptance (EARS):
   `prd_brief` in `contracts/cli.yaml`, as `prd_brief.<key>`, and the `covers` of the four subcommand entries shall
   be empty; and the shipped `findings.yaml` shall give each of the seven `brief-*` rules a `why` and one or more
   `notes`, a note per message its rule prints.
+- AC-037.6 The shipped `fields.yaml` shall hold the entries `file.stacks`, `table.deliverables`, `table.stack_areas`
+  and `table.built`, each naming the lint rule `stacks` in its `checked_by`; and the shipped `findings.yaml` shall
+  give the rule `stacks` a `why` and one or more `notes`.
+- AC-037.7 The shipped `commands.yaml` shall give its `status` entry a `usage` that holds `[--stack <stack>]`, the
+  argument `--stack <stack>` and the outputs `stacks_part`, `stacks_line`, `json_stacks` and `unknown_stack`, each
+  with a text of one or more characters.
+- AC-037.8 The shipped `fields.yaml` shall hold the entry `table.variants`, naming the lint rule `stacks` in its
+  `checked_by`; and the shipped `commands.yaml` shall give its `status` entry the outputs `variants_part`,
+  `variants_line` and `json_variants`, each with a text of one or more characters.
+- AC-037.9 The shipped `commands.yaml` shall give its `context` entry a `usage` that holds `[--stack STACK]`, the
+  argument `--stack` and the outputs `header_stack_line`, `stack_profile_item`, `stack_status_line`, `json_stack`,
+  `stack_needs_area`, `unknown_stack` and `stack_not_for_area`, each with a text of one or more characters.
 Errors: -
 Edge cases: every key of `prd_brief` describes all four subcommands, and AC-341.2 reports a key that two entries cover, so `brief` covers them all and its subcommands none → AC-037.5; the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs)
-Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration]  (test-cases/help.yaml)
+Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration]  (test-cases/help.yaml)
 Traces: cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml)
 
 ### FR-038 Every lint rule carries a description

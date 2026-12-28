@@ -12,7 +12,7 @@ Traces: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006
 
 ### FR-001 Lint a PRD folder and print its findings
 Status: verified
-Source: prd-toolkit/scripts/prd_lint.py:116 @a197581
+Source: prd-toolkit/scripts/prd_lint.py:120 @f7e2ef42
 Flow: 1. load the folder (prdlint.model.load) → 2. run every registered rule (prdlint.registry.run)
       → 3. print the loader's and the rules' findings, sorted → 4. exit 1 when any is an error, else 0
 Acceptance (EARS):
@@ -34,7 +34,7 @@ Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [integration], T-00
 Traces: cli:prd_lint; `prdlint/registry.py` run (lines 25-36); `prdlint/findings.py` Finding
 
 ### FR-002 Name each finding's file from the working directory
-Status: live (since 1.0.0)
+Status: verified
 Source: prd-toolkit/scripts/prd_lint.py:23 @1cde4cc
 Acceptance (EARS):
 - AC-002.1 When the PRD folder is below the working directory, the lint command shall print a
@@ -57,7 +57,7 @@ Acceptance (EARS):
   `<name> <severity>`, the severity `error` or `warn`, one per line sorted by name, and exit 0,
   whether or not a folder argument is given and without reading it.
 Errors: -
-Edge cases: 0.8.0 registers 40 rules, `platform-word` the only `warn` one, and 0.8.11 adds the 41st, `practices` (error), with the practices area, and the briefs area the seven `brief-*` rules (error), 48 in all (FR-365), and 35.0.0 adds the 49th, `id-claimed`, the second `warn` one (FR-513); the format changed from names only in 2.0.0, a break the owner accepted for 0.8.0 (§9); a rule's description (FR-038) is `prd_help.py`'s to print, and `--list-rules` prints the name and severity only
+Edge cases: 0.8.0 registers 40 rules, `platform-word` the only `warn` one, and 0.8.11 adds the 41st, `practices` (error), with the practices area, and the briefs area the seven `brief-*` rules (error), 48 in all (FR-365), and 35.0.0 adds the 49th, `id-claimed`, the second `warn` one (FR-513), and the stacks area the 50th, `stacks` (error, FR-569); the format changed from names only in 2.0.0, a break the owner accepted for 0.8.0 (§9); a rule's description (FR-038) is `prd_help.py`'s to print, and `--list-rules` prints the name and severity only
 Tests: T-003.1 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; `prdlint/registry.py` RULES
 
@@ -119,7 +119,7 @@ Traces: cli:prd_lint; `prdlint/registry.py` RuleCrash
 
 ### FR-007 Sample T-ids for the dry run
 Status: verified
-Source: prd-toolkit/scripts/prd_lint.py:67 @735b620
+Source: prd-toolkit/scripts/prd_lint.py:100 @f7e2ef42
 Acceptance (EARS):
 - AC-007.1 When run with `--sample-tids N`, the lint command shall print min(N, M) distinct test
   cases chosen at random from the M loaded cases whose `level` value, as text with surrounding
@@ -137,8 +137,8 @@ Tests: T-007.1 [integration], T-007.2 [integration], T-007.3 [integration], T-00
 Traces: cli:prd_lint
 
 ### FR-008 Mark a CI run for the rules
-Status: live (since 1.0.0)
-Source: prd-toolkit/scripts/prd_lint.py:76 @1cde4cc
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:111 @f7e2ef42
 Acceptance (EARS):
 - AC-008.1 When run with `--ci`, the lint command shall set the environment variable `PRD_LINT_CI`
   to `1` before the rules run.
@@ -151,8 +151,8 @@ Tests: T-008.1 [integration], T-008.2 [integration]  (test-cases/lint-cli.yaml)
 Traces: cli:prd_lint; setting PRD_LINT_CI (contracts/config.yaml)
 
 ### FR-009 Write UTF-8 in any locale
-Status: live (since 1.0.0)
-Source: prd-toolkit/scripts/prd_lint.py:93 @1cde4cc
+Status: verified
+Source: prd-toolkit/scripts/prd_lint.py:143 @f7e2ef42
 Acceptance (EARS):
 - AC-009.1 When prd_lint.py runs as a script, it shall write stdout and stderr as UTF-8 whatever the
   locale.
@@ -220,8 +220,8 @@ Traces: cli:prd_lint
 
 ### FR-013 List the packs
 Status: verified
-Source: prd-toolkit/scripts/prd_lint.py:60 @43c76bd
-  prd-toolkit/scripts/prdlint/packs.py:373 @43c76bd
+Source: prd-toolkit/scripts/prd_lint.py:74 @f7e2ef42
+  prd-toolkit/scripts/prdlint/packs.py:424 @f7e2ef42
 Acceptance (EARS):
 - AC-013.1 When the plugin's lint command (`prd-toolkit/scripts/prd_lint.py`) is run with
   `--list-packs`, it shall print every pack on the machine, one

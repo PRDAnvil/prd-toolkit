@@ -73,8 +73,8 @@ def test_help(scratch: Scratch):
     assert r.exit == 0
     assert r.err_b == b""
     assert r.out.splitlines()[0] == (
-        "usage: prd_context.py [-h] [--area AREA] [--req ID[,ID...]] [--for {decide,implement}] [--context N] "
-        "[--json] [--interface] [prd_dir]"
+        "usage: prd_context.py [-h] [--area AREA] [--req ID[,ID...]] [--stack STACK] [--for {decide,implement}] "
+        "[--context N] [--json] [--interface] [prd_dir]"
     )
 
 

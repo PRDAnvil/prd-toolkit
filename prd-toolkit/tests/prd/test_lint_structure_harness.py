@@ -92,14 +92,7 @@ def test_marker_elsewhere_on_layout(tmp_path, monkeypatch):
     t = texts()
     o = Orders(tmp_path, monkeypatch)
     o.lines("testing.md").sub(23, ROOTS, t["r_marker_elsewhere"])
-    r = o.run()
-    symptom(
-        "Test roots: lists no backticked directory" not in r.stdout,
-        "E-013",
-        "no `Test roots: lists no backticked directory` finding while a marker sits elsewhere on the Layout line",
-        r,
-    )
-    check(r, exit=1, contains_line=f"{T}:23: sections: Test roots: lists no backticked directory", stderr="")
+    check(o.run(), exit=1, contains_line=f"{T}:23: sections: Test roots: lists no backticked directory", stderr="")
 
 
 def test_slot_twice(tmp_path, monkeypatch):

@@ -9,7 +9,7 @@ from ..deps import require
 from ..findings import Finding
 from ..markdown import frontmatter as _read_frontmatter
 from ..markdown import mask_quoted, strip_code, tables
-from ..model import ADOPTION_FILE, ADOPTION_STATES, BRIEFS_DIR, UNMIGRATED, UPSTREAM_DIR, Prd
+from ..model import ADOPTION_FILE, ADOPTION_STATES, BRIEFS_DIR, UNMIGRATED, UPSTREAM_DIR, Prd, format_at_least_2
 from ..registry import rule
 
 SECTION_TITLES = [
@@ -35,7 +35,7 @@ HARNESS_SLOTS = ["Lifecycle", "Environment switch", "Database access", "Tools on
                  "Browser identity", "Assertions", "Waits", "Effects", "Leaks", "Acceptance"]
 STATUSES = ("Draft", "In review", "Approved")
 FORMAT = 1  # the version of the PRD grammar a folder with no `format` key is read as
-NEWEST_FORMAT = 2  # the newest version of the PRD grammar this toolkit reads (AC-020.8)
+NEWEST_FORMAT = 3  # the newest version of the PRD grammar this toolkit reads (AC-020.8)
 
 
 def prose(prd: Prd) -> Iterator[tuple[str, int, str]]:
@@ -117,7 +117,7 @@ def newer_format(prd: Prd) -> Finding | None:
     if value is None or not re.fullmatch(r"[1-9][0-9]*", value) or int(value) <= NEWEST_FORMAT:
         return None
     return Finding("prd.md", _fm_line(prd, "format"), "frontmatter",
-                   f"'format: {value}' is newer than this toolkit, which reads formats 1 and 2; "
+                   f"'format: {value}' is newer than this toolkit, which reads formats 1, 2 and 3; "
                    "update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/")
 
 
@@ -156,7 +156,7 @@ def _format_2_trunk(folder: Path) -> str | None:
         fm, _ = _read_frontmatter((folder / "prd.md").read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return None
-    if fm.get("format") != "2":
+    if not format_at_least_2(fm):
         return None
     return fm["trunk"] if "trunk" in fm else TRUNK
 
@@ -171,7 +171,7 @@ def _trunk_findings(prd: Prd) -> Iterator[Finding]:
         if fm["trunk"] == LEDGER_BRANCH:
             yield Finding("prd.md", line, "frontmatter",
                           f"'trunk: {LEDGER_BRANCH}' names the ID ledger's branch, which no change merges into")
-    if fm.get("format") != "2":
+    if not format_at_least_2(fm):
         return
     trunk = fm["trunk"] if "trunk" in fm else TRUNK
     try:

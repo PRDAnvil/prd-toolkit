@@ -137,46 +137,108 @@ def test_missing_owner_despite_later_line(tmp_path, monkeypatch):
     check(o.run(), exit=1, contains_line=f"{P}:1: frontmatter: missing key 'owner'", stderr="")
 
 
-def test_format_malformed(tmp_path, monkeypatch):
-    """@prd T-020.15"""
-    o = Orders(tmp_path, monkeypatch)
+def _insert_format_after_line_2(o, line):
+    """Insert `line` after line 2 of prd.md (prd: orders), so it becomes line 3.
+
+    Called from a fixture only: a step that cannot be done (line 2 is missing or is not
+    `prd: orders`, or the inserted line does not become line 3) raises there, so the test ends
+    as an error, not a failure (the case file's header).
+    """
     edit = o.lines("prd.md")
-    assert edit.line(2) == "prd: orders", f"setup: line 2 of prd.md is {edit.line(2)!r}"
-    edit.insert_before(3, "format: 01")
-    check(o.run(), exit=1, contains_line=f"{P}:3: frontmatter: 'format: 01' must be a whole number from 1", stderr="")
+    if len(edit.original) < 3:
+        raise RuntimeError(f"setup: prd.md holds {len(edit.original)} lines, so no line follows line 2")
+    if edit.line(2) != "prd: orders":
+        raise RuntimeError(f"setup: line 2 of prd.md is {edit.line(2)!r}, not 'prd: orders'")
+    edit.insert_before(3, line)
+    after = edit.text().split("\n")
+    if after[1] != "prd: orders" or after[2] != line:
+        raise RuntimeError(f"setup: lines 2 and 3 of prd.md are {after[1:3]!r} after the step")
+    return o
+
+
+@pytest.fixture
+def format_01(tmp_path, monkeypatch):
+    """S0, then `format: 01` as line 3 of prd.md (T-020.15's setup)."""
+    return _insert_format_after_line_2(Orders(tmp_path, monkeypatch), "format: 01")
+
+
+@pytest.fixture
+def format_1(tmp_path, monkeypatch):
+    """S0, then `format: 1` as line 3 of prd.md (T-020.17's setup)."""
+    return _insert_format_after_line_2(Orders(tmp_path, monkeypatch), "format: 1")
+
+
+@pytest.fixture
+def format_2_outside_git(no_git_checkout, monkeypatch):
+    """S0, then `format: 2` as line 3 of prd.md, in no git checkout (T-020.18's setup)."""
+    return _insert_format_after_line_2(Orders(no_git_checkout, monkeypatch), "format: 2")
+
+
+def test_format_malformed(format_01):
+    """@prd T-020.15"""
+    check(
+        format_01.run(),
+        exit=1,
+        contains_line=f"{P}:3: frontmatter: 'format: 01' must be a whole number from 1",
+        stderr="",
+    )
 
 
 def test_format_newer_is_the_only_finding(tmp_path, monkeypatch):
     """@prd T-020.16"""
     o = Orders(tmp_path, monkeypatch)
-    o.lines("prd.md").replace(2, "prd: Orders").insert_before(3, "format: 3")
+    o.lines("prd.md").replace(2, "prd: Orders").insert_before(3, "format: 4")
     check(
         o.run(),
         exit=1,
         exact_lines=[
-            f"{P}:3: frontmatter: 'format: 3' is newer than this toolkit, which reads formats 1 and 2; "
+            f"{P}:3: frontmatter: 'format: 4' is newer than this toolkit, which reads formats 1, 2 and 3; "
             "update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/"
         ],
         stderr="",
     )
 
 
-def test_format_one_lints_clean(tmp_path, monkeypatch):
+def test_format_one_lints_clean(format_1):
     """@prd T-020.17"""
-    o = Orders(tmp_path, monkeypatch)
-    edit = o.lines("prd.md")
-    assert edit.line(2) == "prd: orders", f"setup: line 2 of prd.md is {edit.line(2)!r}"
-    edit.insert_before(3, "format: 1")
-    check(o.run(), exit=0, stdout_exact="", stderr="")
+    check(format_1.run(), exit=0, stdout_exact="", stderr="")
 
 
-def test_format_two_lints_clean_outside_git(no_git_checkout, monkeypatch):
+def test_format_two_lints_clean_outside_git(format_2_outside_git):
     """@prd T-020.18"""
+    check(format_2_outside_git.run(drop=GIT_ENV), exit=0, stdout_exact="", stderr="")
+
+
+@pytest.fixture
+def format_three_outside_git(no_git_checkout, monkeypatch):
+    """S0 and `format: 3` as line 3 of prd.md, in no git checkout.
+
+    A setup step that cannot be done (line 2 is not `prd: orders`) raises here, in a fixture, so
+    the test ends as an error, not a failure.
+    """
     o = Orders(no_git_checkout, monkeypatch)
     edit = o.lines("prd.md")
-    assert edit.line(2) == "prd: orders", f"setup: line 2 of prd.md is {edit.line(2)!r}"
-    edit.insert_before(3, "format: 2")
-    check(o.run(drop=GIT_ENV), exit=0, stdout_exact="", stderr="")
+    if edit.line(2) != "prd: orders":
+        raise RuntimeError(f"setup: line 2 of prd.md is {edit.line(2)!r}, not 'prd: orders'")
+    edit.insert_before(3, "format: 3")
+    after = edit.text().split("\n")
+    if after[1] != "prd: orders" or after[2] != "format: 3":
+        raise RuntimeError(f"setup: lines 2 and 3 of prd.md are {after[1:3]!r} after the step")
+    return o
+
+
+def test_format_three_outside_git_gets_no_format_finding(format_three_outside_git):
+    """@prd T-020.19"""
+    # No format finding, as for format 2 (T-020.18): the one line is the stacks rule's, for a
+    # format-3 folder with no stacks/ folder (AC-569.2).
+    check(
+        format_three_outside_git.run(drop=GIT_ENV),
+        exit=1,
+        exact_lines=[
+            f"{P}:3: stacks: format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack"
+        ],
+        stderr="",
+    )
 
 
 def test_language_without_table(tmp_path, monkeypatch):

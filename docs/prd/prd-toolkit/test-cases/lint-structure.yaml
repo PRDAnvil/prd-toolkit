@@ -12,7 +12,9 @@
 #   lint of this PRD folder would itself report live there, because lint never reads fixture data.
 #   A1 = write <P>/adoption.md as the lines "# Adoption map", "", "| Area | State | Boundary |", "|---|---|---|",
 #        "| import | adopted | `features/import.md` |", each ending in a newline (the row is line 5).
-#   A case whose note says its folder is in no git checkout (T-020.18, T-565.3, T-565.4, T-565.5) runs lint with the Subprocess environment
+#   A setup step that cannot be done (the line it replaces, or inserts a line after, is missing or does not hold what the
+#   step says it holds) ends the test as an error, not a failure, since the state the case needs was never built.
+#   A case whose note says its folder is in no git checkout (T-020.18, T-020.19, T-565.3, T-565.4, T-565.5) runs lint with the Subprocess environment
 #   (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, and the test checks first that
 #   `git rev-parse --show-toplevel`, run in <tmp> with that environment, exits other than 0; when it exits 0 the
 #   precondition does not hold, and that ends the test as an error.
@@ -280,11 +282,11 @@ T-020.16:
   identity: none
   preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
   input:
-    setup: [S0, "replace line 2 of prd.md with `prd: Orders`", "insert the line `format: 3` after line 2 of prd.md, so it becomes line 3"]
+    setup: [S0, "replace line 2 of prd.md with `prd: Orders`", "insert the line `format: 4` after line 2 of prd.md, so it becomes line 3"]
     cwd: <tmp>
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
   expect:
-    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:3: frontmatter: 'format: 3' is newer than this toolkit, which reads formats 1 and 2; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/"], stderr: ""}
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:3: frontmatter: 'format: 4' is newer than this toolkit, which reads formats 1, 2 and 3; update prd-toolkit, then run prd hooks install to refresh .prd-toolkit/"], stderr: ""}
     effects: []
     errors: []
     leaks: none
@@ -318,6 +320,23 @@ T-020.18:
     note: "a format-2 PRD in no git checkout: no format finding, and the ID ledger rule (FR-513) has no ledger to read"
   expect:
     output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-020.19:
+  ac: AC-020.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers]
+  input:
+    setup: [S0, "insert the line `format: 3` after line 2 of prd.md (prd: orders), so it becomes line 3"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a format-3 PRD in no git checkout: no format finding, as for format 2 (T-020.18); the one line is the stacks rule's, for a format-3 folder with no stacks/ folder (AC-569.2)"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/prd.md:3: stacks: format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack"], stderr: ""}
     effects: []
     errors: []
     leaks: none

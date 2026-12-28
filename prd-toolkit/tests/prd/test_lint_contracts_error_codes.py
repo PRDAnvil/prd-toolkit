@@ -101,12 +101,6 @@ def test_t184_6_dependency_subfolder_cites_nothing(tmp_path, monkeypatch):
     p = S0(tmp_path, monkeypatch)
     p.write("contracts/dependencies/old/legacy.yaml", "failures: {timeout: NOT_CATALOGUED}")
     r = run_lint(tmp_path)
-    symptom = (
-        f"{P}/contracts/dependencies/old/legacy.yaml:1: error-codes: "
-        "error code NOT_CATALOGUED is not in contracts/errors.yaml"
-    )
-    if r.returncode == 1 and symptom in r.stdout.splitlines():
-        raise KnownFailure("E-062: a subfolder dependency file's failure is checked")
     assert r.returncode == 0, r.stdout + r.stderr
     assert r.stdout == ""
     assert r.stderr == ""
@@ -140,8 +134,6 @@ def test_t185_3_code_cited_only_in_subfolder_is_cited_nowhere(tmp_path, monkeypa
     _append_unused_code(p, "Only a legacy file cites this.")
     p.write("contracts/dependencies/old/legacy.yaml", "failures: {timeout: UNUSED_CODE}")
     r = run_lint(tmp_path)
-    if r.returncode == 0 and r.stdout == "":
-        raise KnownFailure("E-062: exit 0 and empty stdout")
     assert r.returncode == 1, r.stdout + r.stderr
     assert_exact_lines(
         r.stdout,

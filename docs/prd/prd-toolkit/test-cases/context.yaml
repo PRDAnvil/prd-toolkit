@@ -183,7 +183,7 @@ T-199.6:
     output:
       exit: 0
       stderr: ""
-      stdout_first_line: "usage: prd_context.py [-h] [--area AREA] [--req ID[,ID...]] [--for {decide,implement}] [--context N] [--json] [--interface] [prd_dir]"
+      stdout_first_line: "usage: prd_context.py [-h] [--area AREA] [--req ID[,ID...]] [--stack STACK] [--for {decide,implement}] [--context N] [--json] [--interface] [prd_dir]"
     effects: []
     errors: []
     leaks: none
