@@ -1,9 +1,10 @@
 """The stacks library (prdlint/stacks.py): the project's main stack, an area's main stack, and what a stack file holds."""
 from pathlib import Path
 
+import pytest
 import yaml
 
-from prdlint import model, stacks
+from prdlint import context, model, stacks
 
 FIXTURES = Path(__file__).resolve().parents[2] / "docs/prd/prd-toolkit/contracts/fixtures"
 
@@ -198,3 +199,30 @@ def test_a_digest_reads_carriage_returns_as_line_feeds_and_drops_trailing_white_
     assert (folder / "features/import.md").read_bytes().startswith(b"# Import \t\r\n\r\n### FR-001 Import an orders file \t\r\n")
 
     assert stacks.digest(model.load(folder), "FR-001") == "2f0f47ea780c"
+
+
+def _requirement(items: list, ident: str) -> list[str]:
+    """The lines of the pack's one Requirements item of that ID."""
+    (item,) = [i for i in items if i.part == "Requirements" and i.id == ident]
+    return item.text.split("\n")
+
+
+def test_build_pack_takes_a_stack_and_gives_a_block_its_status_in_it(tmp_path):
+    """@prd T-581.27"""
+    texts = yaml.safe_load((FIXTURES / "stacks/texts.yaml").read_text(encoding="utf-8"))
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    _set_line(folder / "stacks/go.md", 25, "| FR-001 | verified | 9c1e04a77b2f | 4b57c73b |", [texts["l_built_now"]])
+    prd = model.load(folder)
+    written = "Status: live (since 1.0.0)"
+
+    in_go = context.build_pack(prd, "import", None, stack="go")
+    assert "Status: verified" in _requirement(in_go, "FR-001")
+    assert not any(written in item.text.split("\n") for item in in_go)
+
+    plain = context.build_pack(prd, "import", None)
+    assert plain == context.build_pack(prd, "import", None, stack=None)
+    assert written in _requirement(plain, "FR-001")
+
+    with pytest.raises(context.ContextError) as refused:
+        context.build_pack(prd, None, None, stack="go")
+    assert str(refused.value) == "--stack needs --area"

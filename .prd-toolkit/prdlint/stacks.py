@@ -371,6 +371,16 @@ def load(prd: Prd) -> tuple[dict[str, Stack], list[Finding]]:
     return found, findings
 
 
+def profile_section(prd: Prd, name: str) -> tuple[int, list[str]] | None:
+    """The first `## Profile` section of a configured stack's file: the number of its heading line and the lines after
+    it, as written, up to the line before the next level-2 heading line or to the file's end; None when the file
+    holds no such section (AC-581.2)."""
+    rel = f"{DIR}/{name}.md"
+    text = prd.docs[rel] if rel in prd.docs else (Path(prd.root) / rel).read_text(encoding="utf-8")
+    section = next((s for s in _level2(_lines(text)) if s.title == "Profile"), None)
+    return None if section is None else (section.line, [ln.text for ln in section.body])
+
+
 def area_of(block: ReqBlock) -> str:
     """A block's area: its features file's name without `.md`; `nfr` for a block of `nfr.md`."""
     return "nfr" if block.file == "nfr.md" else Path(block.file).stem
