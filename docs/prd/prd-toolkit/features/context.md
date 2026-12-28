@@ -3,12 +3,12 @@
 # context: the context pack an agent reads before it decides or implements
 
 ### FR-199 The context command refuses a bad command line
-Status: approved
-Source: prd-toolkit/scripts/prd_context.py:53 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:44 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:56 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:64 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:67 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prd_context.py:54 @b5016672
+  prd-toolkit/scripts/prd_context.py:45 @b5016672
+  prd-toolkit/scripts/prd_context.py:57 @b5016672
+  prd-toolkit/scripts/prd_context.py:65 @b5016672
+  prd-toolkit/scripts/prd_context.py:68 @b5016672
 Acceptance (EARS):
 - AC-199.1 If no PRD folder is given and neither `--interface` nor `--help` is given, the context command
   shall print argparse's usage on stderr, its first line starting `usage: prd_context.py`, print nothing on
@@ -31,9 +31,9 @@ Tests: T-199.1 [integration], T-199.2 [integration], T-199.3 [integration], T-19
 Traces: cli:prd_context
 
 ### FR-200 The context command's interface number
-Status: approved
-Source: prd-toolkit/scripts/prd_context.py:46 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:49 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prd_context.py:47 @b5016672
+  prd-toolkit/scripts/prd_context.py:50 @b5016672
 Acceptance (EARS):
 - AC-200.1 When `--interface` is given, the context command shall print the one stdout line `1` and exit 0,
   reading no folder and checking no `--json=N`, with or without a folder argument.
@@ -47,10 +47,10 @@ Tests: T-200.1 [integration], T-200.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-201 Requests the context command refuses
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:486 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:122 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:100 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:505 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:135 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:113 @b5016672
 Acceptance (EARS):
 - AC-201.1 If `--req` is given without `--area`, the context command shall print the one stderr line
   `prd_context: --req needs --area`, print nothing on stdout and exit 2.
@@ -84,7 +84,7 @@ Tests: T-201.1 [integration], T-201.2 [integration], T-201.3 [integration], T-20
 Traces: cli:prd_context
 
 ### FR-202 The JSON error document of the context command
-Status: approved
+Status: built
 Source: prd-toolkit/scripts/prd_context.py:30 @f5d2b4c
 Acceptance (EARS):
 - AC-202.1 When `--json` is given and the context command exits 2, it shall print on stdout the one line
@@ -97,9 +97,9 @@ Tests: T-202.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-203 The repository pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:495 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:273 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:515 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:290 @b5016672
 Acceptance (EARS):
 - AC-203.1 When run without `--area`, `--req` and `--for implement`, the context command shall print the
   parts Header, Stack and Areas, in that order and no other, the Header part holding the two lines
@@ -118,9 +118,9 @@ Tests: T-203.1 [integration], T-203.2 [integration], T-203.3 [integration]  (tes
 Traces: cli:prd_context
 
 ### FR-204 The Header part of an area pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:283 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:298 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:300 @4cfa69db
+  prd-toolkit/scripts/prdlint/context.py:317 @b5016672
 Acceptance (EARS):
 - AC-204.1 When run with `--area`, the context command shall print the Header part as the four lines
   `PRD: <folder> version <version> mode <mode>`, `Area: <area> (<row>)`, the profile line
@@ -142,8 +142,8 @@ Tests: T-204.1 [integration], T-204.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-205 The Stack part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:147 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:160 @4cfa69db
 Acceptance (EARS):
 - AC-205.1 The context command shall print in the Stack part of every pack section 1 and then section 4 of
   `prd.md`, each as one item: its heading line with one more `#` (`### 1. Metadata & stack`), then its body
@@ -156,9 +156,9 @@ Tests: T-205.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-206 Which blocks an area pack selects
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:122 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:59 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:135 @b5016672
+  prd-toolkit/scripts/prd_context.py:60 @b5016672
 Acceptance (EARS):
 - AC-206.1 When run with `--area` and without `--req`, the context command shall select every UJ and FR
   block of `features/<area>.md`, in file order.
@@ -173,8 +173,8 @@ Tests: T-206.1 [integration], T-206.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-207 An errors.md entry in --req
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:106 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:119 @b5016672
 Acceptance (EARS):
 - AC-207.1 When `--req` names an `E-nnn` that `errors.md` records, the context command shall select each
   block that the entry's `Touches:` line names and a block defines, and the block owning each test case
@@ -187,8 +187,8 @@ Tests: T-207.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context; FR-062
 
 ### FR-208 The Requirements part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:87 @0b9a172e
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:88 @4cfa69db
 Acceptance (EARS):
 - AC-208.1 The context command shall print each selected block as one item of the Requirements part: its
   heading line as written, with ` (area: <other>)` added for a block of `features/<other>.md` whose `<other>`
@@ -216,8 +216,8 @@ Tests: T-209.1 [integration], T-209.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context; E-067
 
 ### FR-210 The Cited part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:168 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:185 @b5016672
 Acceptance (EARS):
 - AC-210.1 The context command shall print in the Cited part, first, the text of each NFR block (as
   AC-208.1 writes a block) whose ID the selected blocks' text names, with no letter, digit, `_` or `-`
@@ -244,8 +244,8 @@ Tests: T-210.1 [integration], T-210.2 [integration], T-210.3 [integration], T-21
 Traces: cli:prd_context
 
 ### FR-211 The Upstream contracts part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:216 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:233 @b5016672
 Acceptance (EARS):
 - AC-211.1 Where the PRD folder holds no `links.md`, the context command shall print no Upstream contracts
   part.
@@ -260,8 +260,8 @@ Tests: T-211.1 [integration], T-211.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-212 The Known defects part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:235 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:252 @b5016672
 Acceptance (EARS):
 - AC-212.1 The context command shall print in the Known defects part, in `errors.md` order, each entry that
   `--req` names and each open entry whose `Touches:` line names a selected block's ID, each whole (its
@@ -275,8 +275,8 @@ Tests: T-212.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-213 The Open questions part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:247 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:264 @b5016672
 Acceptance (EARS):
 - AC-213.1 The context command shall take as a question of section 13 of `prd.md` each line that starts with
   `- `, together with the non-empty lines directly after it that start with a space or a tab, and shall
@@ -303,9 +303,9 @@ Tests: T-214.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-215 The Code part of the implement pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:417 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:394 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:436 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:413 @b5016672
 Acceptance (EARS):
 - AC-215.1 When run with `--for implement`, the context command shall print in the Code part, for each
   `<path>:<line> @<sha>` (`<sha>` 4 to 40 hexadecimal digits) on a selected block's `Source:` line or its
@@ -326,9 +326,9 @@ Tests: T-215.1 [integration], T-215.2 [integration], T-215.3 [integration]  (tes
 Traces: cli:prd_context
 
 ### FR-216 How a cited source line stands
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:359 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:341 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:378 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:360 @b5016672
 Acceptance (EARS):
 - AC-216.1 When the text of `<path>` line `<line>` in commit `<sha>`, white space stripped, is not empty and
   equals the stripped text of that line of the file now, the context command shall print the item with no
@@ -354,9 +354,9 @@ Tests: T-216.1 [integration], T-216.2 [integration], T-216.3 [integration], T-21
 Traces: cli:prd_context
 
 ### FR-217 The exit code counts the blocks asked for
-Status: approved
-Source: prd-toolkit/scripts/prd_context.py:71 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:408 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prd_context.py:72 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:427 @b5016672
 Acceptance (EARS):
 - AC-217.1 When the pack is printed, the context command shall exit 1 if the Code part holds a stale item of
   a block counted for the exit, and exit 0 otherwise, printing the whole pack in both cases; so the decide
@@ -384,9 +384,9 @@ Tests: T-218.1 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-219 The Harness defaults and Rubric conventions parts
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:306 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:317 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:325 @b5016672
+  prd-toolkit/scripts/prdlint/context.py:336 @b5016672
 Acceptance (EARS):
 - AC-219.1 When run with `--for implement` on an area whose pack resolves and declares `harness` slots, the
   context command shall print, after the Levels part, the part Harness defaults with one item: one line
@@ -403,9 +403,9 @@ Tests: T-219.1 [integration], T-219.2 [integration], T-219.3 [integration]  (tes
 Traces: cli:prd_context; AC-060.7
 
 ### FR-220 The parts' order and the text pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:517 @f5d2b4c
-  prd-toolkit/scripts/prdlint/context.py:522 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:550 @4cfa69db
+  prd-toolkit/scripts/prdlint/context.py:555 @b5016672
 Acceptance (EARS):
 - AC-220.1 When run with `--area`, the context command shall print the parts in the order Header, Stack,
   Glossary, Area notes, Requirements, then with `--for implement` only Code, Practices, Levels, Harness
@@ -421,9 +421,9 @@ Tests: T-220.1 [integration], T-220.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-221 The JSON context document
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:532 @f5d2b4c
-  prd-toolkit/scripts/prd_context.py:70 @f5d2b4c
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:565 @4cfa69db
+  prd-toolkit/scripts/prd_context.py:71 @4cfa69db
 Acceptance (EARS):
 - AC-221.1 When `--json` is given and the pack is built, the context command shall print one stdout line, a
   JSON object whose keys are, in order, `interface` (1), `kind` (`context`), `prd` (the frontmatter `prd:`),

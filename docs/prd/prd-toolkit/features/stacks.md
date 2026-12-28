@@ -362,7 +362,8 @@ Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-58
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
 ### FR-581 The context pack for a stack
-Status: approved
+Status: built
+Source: prd-toolkit/scripts/prdlint/context.py:520 @4cfa69db
 Acceptance (EARS):
 - AC-581.1 When run with `--area <area>` and `--stack <stack>`, `<stack>` the area's main stack (FR-570) or a stack
   whose file lists the area (FR-573), the context command shall print in the Header part, between the profile line
