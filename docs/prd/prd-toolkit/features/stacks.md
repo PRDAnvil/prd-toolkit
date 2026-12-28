@@ -43,7 +43,7 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: built
+Status: verified
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -205,8 +205,8 @@ Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-573
 
 ### FR-575 A requirement's digest
-Status: built
-Source: prd-toolkit/scripts/prdlint/stacks.py:357 @0769bad1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:384 @98ac373b
 Acceptance (EARS):
 - AC-575.1 The digest of a requirement block shall be the first 12 hexadecimal digits, in lower case, of the SHA-256
   of a text encoded as UTF-8. The text is the block's part and then one part for each T-id of the block, the T-ids in
@@ -285,8 +285,8 @@ Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-57
 Traces: cli:prd_status; FR-223; FR-041; FR-576
 
 ### FR-578 The Variants table of operations.md
-Status: built
-Source: prd-toolkit/scripts/prdlint/stacks.py:505 @0f904fc3
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:516 @98ac373b
 Acceptance (EARS):
 - AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
   `| Variant | Stack | Deliverables | Needs |`, or holds no table, the lint command shall report `stacks` at the
@@ -338,7 +338,7 @@ Tests: T-579.1 [integration], T-579.2 [integration], T-579.3 [integration], T-57
 Traces: cli:prd_status; FR-570; FR-573; FR-576; FR-578
 
 ### FR-580 The Variants part of the status report
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/status.py:197 @0f904fc3
 Acceptance (EARS):
 - AC-580.1 When the PRD has a stacks folder, `operations.md` holds a `## Variants` section and `--stack` is not
