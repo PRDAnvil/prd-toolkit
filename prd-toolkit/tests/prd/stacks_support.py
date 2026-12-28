@@ -422,6 +422,47 @@ BM = replace_with("stacks/go.md", 25, T("l_built_missing"), was=GO_BUILT_ROW)
 AD = write_text("stacks/ada.md", "ada")
 # BB: the same step as BN, with the row whose Status is `built`.
 BB = replace_with("stacks/go.md", 25, T("l_built_built"), was=GO_BUILT_ROW)
+# BG: the same step, with the row whose Digest is FR-001's digest in go once T5 and CG are done.
+BG = replace_with("stacks/go.md", 25, T("l_built_go5"), was=GO_BUILT_ROW)
+
+# T5: line 16 of features/import.md, the Tests: line of FR-001, names T-001.5 as well.
+T5 = replace_with(
+    "features/import.md", 16, T("l_tests_5"),
+    was="Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]"
+        "  (test-cases/import.yaml)",
+)
+
+# CP, CG and CR: the test case T-001.5 appended to test-cases/import.yaml, which S0 wrote with 71
+# lines: an empty line and 17 lines, lines 72 to 89 of the file.
+IMPORT_CASES_LINES = 71
+CASE_5_LINES = 18
+CASE_5_OUTPUT = "    output: {status: ok, inserted: 1, skipped: 0}"
+
+
+def _case_5(key: str, stack: str):
+    """Append texts.<key>. Each line it adds keeps its line number, since a later step names line 85
+    of test-cases/import.yaml as this step wrote it."""
+
+    def step(case: Case) -> None:
+        rel = "test-cases/import.yaml"
+        f = case.file(rel)
+        if len(f.now()) != IMPORT_CASES_LINES:
+            raise SetupError(f"{rel} holds {len(f.now())} lines before {key}, not {IMPORT_CASES_LINES}")
+        text = _text(T(key))
+        lines = text.split("\n")
+        if lines.pop() != "" or len(lines) != CASE_5_LINES:
+            raise SetupError(f"texts.{key} is not {CASE_5_LINES} lines, each ending in a newline")
+        f.rows.extend([IMPORT_CASES_LINES + 1 + i, line] for i, line in enumerate(lines))
+        f.save()
+        for n, was in ((72, ""), (73, "T-001.5:"), (75, f"  stacks: [{stack}]"), (85, CASE_5_OUTPUT)):
+            _require_was(f, n, was)
+
+    return step
+
+
+CP = _case_5("case_python", "python")
+CG = _case_5("case_go", "go")
+CR = _case_5("case_rust", "rust")
 
 # PS, GL and SL = S0, F3, MS, PS, GL, in that order. In a case whose setup holds SL or GL, "line N of
 # stacks/go.md" is line N of texts.go_levels, as GL wrote it; GL_LINES holds the lines the header (or
