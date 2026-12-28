@@ -167,12 +167,12 @@ def test_a_digest_is_of_the_block_and_its_test_cases_and_of_no_status_or_source_
     """@prd T-575.1"""
     folder = _stacked(tmp_path / "docs/prd/orders")
     prd = model.load(folder)
-    assert stacks.digest(prd, "FR-001") == "2f0f47ea780c"
-    assert stacks.digest(prd, "UJ-01") == "9ffd424dcfd0"  # no Tests: line: the block's part alone
+    assert stacks.digest(prd, "FR-001", "go") == "2f0f47ea780c"
+    assert stacks.digest(prd, "UJ-01", "go") == "9ffd424dcfd0"  # no Tests: line: the block's part alone
 
     _set_line(folder / "features/import.md", 4, "Status: live (since 1.0.0)",
               ["Status: verified", "Source: src/orders/importer.py:12 @4b57c73b", "  src/orders/rows.py:3 @4b57c73b"])
-    assert stacks.digest(model.load(folder), "FR-001") == "2f0f47ea780c"
+    assert stacks.digest(model.load(folder), "FR-001", "go") == "2f0f47ea780c"
 
 
 def test_a_digest_takes_the_test_cases_in_the_order_of_their_numbers_and_a_missing_one_as_empty(tmp_path):
@@ -184,10 +184,10 @@ def test_a_digest_takes_the_test_cases_in_the_order_of_their_numbers_and_a_missi
                "T-001.4 [acceptance], T-001.9 [integration]  (test-cases/import.yaml)"])
     cases = folder / "test-cases/import.yaml"
     _write(cases, cases.read_text(encoding="utf-8") + "T-001.10:\n  ac: AC-001.2\n")
-    assert stacks.digest(model.load(folder), "FR-001") == "970172ddc31c"
+    assert stacks.digest(model.load(folder), "FR-001", "go") == "970172ddc31c"
 
     cases.unlink()  # no test-case file: every T-id's part is empty
-    assert stacks.digest(model.load(folder), "FR-001") == "366efb3913b0"
+    assert stacks.digest(model.load(folder), "FR-001", "go") == "366efb3913b0"
 
 
 def test_a_digest_reads_carriage_returns_as_line_feeds_and_drops_trailing_white_space(tmp_path):
@@ -199,7 +199,7 @@ def test_a_digest_reads_carriage_returns_as_line_feeds_and_drops_trailing_white_
         (folder / rel).write_bytes(crlf.encode("utf-8"))
     assert (folder / "features/import.md").read_bytes().startswith(b"# Import \t\r\n\r\n### FR-001 Import an orders file \t\r\n")
 
-    assert stacks.digest(model.load(folder), "FR-001") == "2f0f47ea780c"
+    assert stacks.digest(model.load(folder), "FR-001", "go") == "2f0f47ea780c"
 
 
 S0_DIGEST = "2f0f47ea780c"  # the digest of FR-001 in the folder as _stacked writes it (T-575.1)
@@ -213,10 +213,10 @@ def test_a_heading_line_inside_a_fenced_code_block_does_not_end_the_blocks_part(
     """@prd T-575.4"""
     folder = _stacked(tmp_path / "docs/prd/orders")
     _set_line(folder / "features/import.md", 4, STATUS_LINE, [STATUS_LINE, "```", "# import one file", "```"])
-    first = stacks.digest(model.load(folder), "FR-001")
+    first = stacks.digest(model.load(folder), "FR-001", "go")
 
     _set_line(folder / "test-cases/import.yaml", 29, CASE_LINE, [CASE_LINE_CHANGED])
-    second = stacks.digest(model.load(folder), "FR-001")
+    second = stacks.digest(model.load(folder), "FR-001", "go")
 
     assert TWELVE_HEX.fullmatch(first) and TWELVE_HEX.fullmatch(second)
     assert first != S0_DIGEST
@@ -230,10 +230,10 @@ def test_a_digest_reads_the_test_cases_from_the_file_the_tests_line_names(tmp_pa
     tests_line = "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  "
     _set_line(folder / "features/import.md", 16, tests_line + "(test-cases/import.yaml)",
               [tests_line + "(test-cases/importer.yaml)"])
-    first = stacks.digest(model.load(folder), "FR-001")
+    first = stacks.digest(model.load(folder), "FR-001", "go")
 
     _set_line(folder / "test-cases/importer.yaml", 29, CASE_LINE, [CASE_LINE_CHANGED])
-    second = stacks.digest(model.load(folder), "FR-001")
+    second = stacks.digest(model.load(folder), "FR-001", "go")
 
     assert not (folder / "test-cases/import.yaml").exists()
     assert TWELVE_HEX.fullmatch(first) and TWELVE_HEX.fullmatch(second)
@@ -244,14 +244,87 @@ def test_a_line_of_spaces_after_a_status_line_stays_in_the_blocks_part_as_an_emp
     """@prd T-575.6"""
     folder = _stacked(tmp_path / "docs/prd/orders")
     _set_line(folder / "features/import.md", 4, STATUS_LINE, [STATUS_LINE, "   "])
-    first = stacks.digest(model.load(folder), "FR-001")
+    first = stacks.digest(model.load(folder), "FR-001", "go")
 
     _set_line(folder / "features/import.md", 5, "   ", [""])
-    second = stacks.digest(model.load(folder), "FR-001")
+    second = stacks.digest(model.load(folder), "FR-001", "go")
 
     assert TWELVE_HEX.fullmatch(first)
     assert first == second
     assert first != S0_DIGEST  # the line is no continuation line of the Status: line
+
+
+TESTS_LINE = "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)"
+
+
+def _digests(folder: Path, *names: str) -> list[str]:
+    """The digest of FR-001 in each of those stacks, the model loaded again."""
+    prd = model.load(folder)
+    return [stacks.digest(prd, "FR-001", name) for name in names]
+
+
+def _append(path: Path, text: str) -> None:
+    _write(path, path.read_text(encoding="utf-8") + text)
+
+
+def test_a_digest_in_a_stack_leaves_out_the_test_cases_whose_stacks_list_does_not_name_it(tmp_path):
+    """@prd T-575.7"""
+    texts = _texts()
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    cases = folder / "test-cases/import.yaml"
+    assert _digests(folder, "go", "python", "rust") == [S0_DIGEST] * 3  # no case holds a `stacks` key
+
+    _set_line(folder / "features/import.md", 16, TESTS_LINE, [texts["l_tests_5"]])
+    _append(cases, texts["case_python"])
+    assert _digests(folder, "go", "python", "rust") == [S0_DIGEST, "c97d7e4d46b4", S0_DIGEST]
+
+    _set_line(cases, 75, "  stacks: [python]", ["  stacks: [go]"])
+    assert _digests(folder, "go", "python", "rust") == ["6e76a33774c8", S0_DIGEST, S0_DIGEST]
+
+
+TESTS_TWO_LINES = ["Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance],",
+                   "  T-001.5 [integration]  (test-cases/import.yaml)"]
+TESTS_FIRST = ("Tests: T-001.5 [integration], T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], "
+               "T-001.4 [acceptance]  (test-cases/import.yaml)")
+
+
+def test_a_digest_in_a_stack_takes_a_left_out_entry_off_the_tests_field_with_its_comma(tmp_path):
+    """@prd T-575.8"""
+    folder = _stacked(tmp_path / "first/docs/prd/orders")
+    _append(folder / "test-cases/import.yaml", _texts()["case_python"])
+    _set_line(folder / "features/import.md", 16, TESTS_LINE, TESTS_TWO_LINES)
+    # an entry on a line of its own leaves with the comma before it and that line's start
+    assert _digests(folder, "go", "python") == [S0_DIGEST, "ab2a356684a5"]
+
+    lines = (folder / "features/import.md").read_text(encoding="utf-8").split("\n")
+    assert lines[15:17] == TESTS_TWO_LINES
+    lines[15:17] = [TESTS_FIRST]
+    _write(folder / "features/import.md", "\n".join(lines))
+    # a first entry leaves with the comma and the space after it
+    assert _digests(folder, "go", "python") == [S0_DIGEST, "440e5c7f05ad"]
+
+    second = _stacked(tmp_path / "second/docs/prd/orders")
+    _set_line(second / "test-cases/import.yaml", 20, "  ac: AC-001.2", ["  ac: AC-001.2", "  stacks: [python]"])
+    # go's field is `Tests: T-001.1 [integration], T-001.3 [unit], T-001.4 [acceptance]  (test-cases/import.yaml)`,
+    # and its text has no part for T-001.2
+    assert _digests(second, "go", "python") == ["78b4c217f478", "a0782643e4a7"]
+
+
+def test_digest_answers_for_any_stack_name_and_raises_type_error_without_one(tmp_path):
+    """@prd T-575.9"""
+    texts = _texts()
+    folder = _stacked(tmp_path / "docs/prd/orders")
+    cases = folder / "test-cases/import.yaml"
+    _set_line(folder / "features/import.md", 16, TESTS_LINE, [texts["l_tests_5"]])
+    _append(cases, texts["case_rust"])
+    # the folder configures neither rust nor ada
+    assert _digests(folder, "go", "python", "rust", "ada") == [S0_DIGEST, S0_DIGEST, "0a64f97e8632", S0_DIGEST]
+
+    _set_line(cases, 75, "  stacks: [rust]", ["  stacks: go"])
+    assert _digests(folder, "go", "python") == ["2f23ff27102a"] * 2  # a value that is no list leaves the case in
+
+    with pytest.raises(TypeError):
+        stacks.digest(model.load(folder), "FR-001")
 
 
 def _requirement(items: list, ident: str) -> list[str]:

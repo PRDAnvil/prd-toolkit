@@ -48,6 +48,8 @@ _WHOLE = re.compile(r"[0-9]+")  # a whole number written in digits alone (AC-582
 _WILDCARD = re.compile(r"[*?\[]")
 _TID = re.compile(r"T-\d+\.\d+")
 _HEADINGS = ("# ", "## ", "### ")  # what a line that ends a requirement block starts with (AC-575.1)
+_GAP = " \t\n"  # what may stand between two entries of a Tests field beside the comma (AC-575.5)
+_GAP_BEFORE_PAREN = re.compile(r"[ \t\n]+(?=\()")  # a run of them that a `(` follows directly
 
 
 @dataclass
@@ -709,49 +711,100 @@ def _case_lines(lines: list[str], tid: str) -> list[str]:
     return lines[start:end]
 
 
-def _digest(prd: Prd, block: ReqBlock) -> str:
+def _left_out(prd: Prd, cases_file: str, tids: list[str], stack: str) -> list[str]:
+    """The T-ids of a block that a stack leaves out, in their order in `tids` (AC-575.4): each whose test case, the
+    one lint reads with that T-id from the block's test-case file, holds a `stacks` key whose value is a list that
+    does not hold the stack's name. No other T-id: not one whose case holds no `stacks` key or a value that is no
+    list, and not one for which lint reads no case from that file."""
+    out: list[str] = []
+    for tid in tids:
+        case = next((c for c in prd.test_cases if c.id == tid and c.file == cases_file), None)
+        named = case.data.get("stacks") if case is not None else None
+        if isinstance(named, list) and stack not in named:
+            out.append(tid)
+    return out
+
+
+def _without_entry(text: str, tid: str) -> str:
+    """A Tests field, its lines read as one text with a line feed between each two, without the entry of that T-id
+    (AC-575.5). The entry runs from the T-id through the character before the field's next comma, and leaves with
+    that comma and the spaces, tabs and line feeds directly after it. Where no comma follows the T-id, the entry runs
+    through the character before the first run of spaces, tabs and line feeds after the T-id that a `(` follows
+    directly, or through the field's last character, and leaves with the comma before it and the spaces, tabs and
+    line feeds between that comma and the entry when nothing else stands between them, else alone."""
+    found = next((m for m in _TID.finditer(text) if m.group() == tid), None)  # T-001.50 is not T-001.5
+    if found is None:
+        return text
+    start = found.start()
+    comma = text.find(",", found.end())
+    if comma != -1:
+        end = comma + 1
+        while end < len(text) and text[end] in _GAP:
+            end += 1
+        return text[:start] + text[end:]
+    run = _GAP_BEFORE_PAREN.search(text, found.end())
+    end = run.start() if run else len(text)
+    before = start
+    while before > 0 and text[before - 1] in _GAP:
+        before -= 1
+    if before > 0 and text[before - 1] == ",":
+        start = before - 1
+    return text[:start] + text[end:]
+
+
+def _digest(prd: Prd, block: ReqBlock, stack: str) -> str:
     lines = _block_lines(prd, block)
-    own: list[str] = []  # the block's part: without its Status: and Source: lines and their continuation lines
+    # AC-575.2: the file the block's Tests: line names, the one lint reads its test cases from, else the area's
+    cases_file = block.tests_file or f"test-cases/{area_of(block)}.yaml"
     tids: list[str] = []  # each T-id of the block's Tests: line and its continuation lines, once
-    tests_seen = False
+    # a Tests: line starts with no space, so it is no continuation line of a Status: or Source: line
+    at = next((i for i, line in enumerate(lines) if line.startswith("Tests:")), None)
+    if at is not None:
+        end = _field(lines, at)
+        for line in lines[at:end]:
+            tids += [t for t in _TID.findall(line) if t not in tids]
+        left = _left_out(prd, cases_file, tids, stack)
+        if left:  # AC-575.4, AC-575.5: their entries off the field, one after another in the field's order
+            text = "\n".join(lines[at:end])
+            for tid in left:
+                text = _without_entry(text, tid)
+            lines[at:end] = text.split("\n")
+            tids = [t for t in tids if t not in left]  # and no part is made for them
+    own: list[str] = []  # the block's part: without its Status: and Source: lines and their continuation lines
     at = 0
     while at < len(lines):
         if lines[at].startswith(("Status:", "Source:")):
             at = _field(lines, at, written=True)  # a line of spaces or tabs alone after it stays in the part
             continue
-        if lines[at].startswith("Tests:") and not tests_seen:
-            tests_seen = True
-            for line in lines[at:_field(lines, at)]:
-                tids += [t for t in _TID.findall(line) if t not in tids]
         own.append(lines[at])
         at += 1
-    # AC-575.2: the file the block's Tests: line names, the one lint reads its test cases from, else the area's
-    cases = Path(prd.root) / (block.tests_file or f"test-cases/{area_of(block)}.yaml")
+    cases = Path(prd.root) / cases_file
     case_lines = _file_lines(cases.read_bytes().decode("utf-8")) if cases.is_file() else []
     tids.sort(key=lambda t: tuple(int(n) for n in t[2:].split(".")))  # by the first number, then by the second
     parts = [_part(own)] + [_part(_case_lines(case_lines, tid)) for tid in tids]
     return hashlib.sha256("\n---\n".join(parts).encode("utf-8")).hexdigest()[:12]
 
 
-def digest(prd: Prd, ident: str) -> str:
-    """The digest of the requirement block with that ID: the first 12 hexadecimal digits of the SHA-256 of the
-    block's text, without its Status: and Source: lines, and of its test cases (FR-575)."""
+def digest(prd: Prd, ident: str, stack: str) -> str:
+    """The digest in that stack of the requirement block with that ID: the first 12 hexadecimal digits of the SHA-256
+    of the block's text, without its Status: and Source: lines, and of its test cases, both without the test cases
+    the stack leaves out (FR-575). The stack is any stack name, one the PRD does not configure included (AC-575.6)."""
     block = next((block for block in prd.blocks if block.id == ident), None)
     if block is None:
         raise KeyError(ident)
-    return _digest(prd, block)
+    return _digest(prd, block, stack)
 
 
 def status_in(prd: Prd, stack: Stack, block: ReqBlock) -> tuple[str, bool]:
     """The status of a block of a listed area of a stack file in that file's stack, and whether the block is behind
     there (FR-576): `removed` when its Status: line says so; else its Built row's Status when that row's Digest is the
-    block's digest; else `approved`, and behind when it has a Built row, whose Digest is then another."""
+    block's digest in that stack; else `approved`, and behind when it has a Built row, whose Digest is then another."""
     if (block.status or "").startswith("removed"):
         return "removed", False
     row = stack.built.get(block.id)  # the block's Built row: a row that FR-574 reports is not in `built`
     if row is None:
         return "approved", False
-    if row.digest == _digest(prd, block):
+    if row.digest == _digest(prd, block, stack.name):  # AC-576.1, AC-576.2: the digest in that stack (AC-575.4)
         return row.status, False
     return "approved", True
 
