@@ -1,6 +1,6 @@
 """The requirement blocks of the context pack for a stack: Status: lines, Source: lines and the Code
 part (FR-581)."""
-from stacks_support import (
+from stacks_support import (  # noqa: F401  (stacks_case: fixture)
     BB,
     BN,
     GI,
@@ -14,6 +14,7 @@ from stacks_support import (
     part_lines,
     part_titles,
     replace_with,
+    stacks_case,
     value_at,
 )
 

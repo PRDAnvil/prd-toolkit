@@ -1,5 +1,5 @@
 """The context pack for a stack: the Header line, the Profile item and the JSON document (FR-581)."""
-from stacks_support import (
+from stacks_support import (  # noqa: F401  (stacks_case: fixture)
     BN,
     F3,
     GM,
@@ -16,6 +16,7 @@ from stacks_support import (
     json_equal,
     keys_at,
     part_lines,
+    stacks_case,
     value_at,
 )
 

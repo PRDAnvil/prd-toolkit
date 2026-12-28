@@ -1,5 +1,7 @@
 """The --stack requests the context command refuses, and the order of its checks (FR-581)."""
-from stacks_support import F3, GM, MS, PY, S0, ST, check, given, insert_after
+from stacks_support import (  # noqa: F401  (stacks_case: fixture)
+    F3, GM, MS, PY, S0, ST, check, given, insert_after, stacks_case,
+)
 
 
 @given(ST)
