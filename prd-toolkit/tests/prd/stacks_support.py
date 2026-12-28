@@ -4,8 +4,8 @@ Everything here follows docs/prd/prd-toolkit/testing.md (Harness, Fixtures, the 
 Setup steps) and the conventions at the top of test-cases/stacks.yaml. It defines every step the
 stacks cases use, S0 included, and imports nothing from another area's support file.
 
-- <tmp> is the test's tmp_path, a folder in no git checkout; <P> is <tmp>/docs/prd/orders, and a file
-  a step names is relative to <P>.
+- <tmp> is the test's tmp_path, a folder in no git checkout unless the case's setup holds GI; <P> is
+  <tmp>/docs/prd/orders, and a file a step names is relative to <P>.
 - S0 writes each entry of fixture lint-cli/orders to <P>/<key> and sets PRD_PLUGINS_FILE to the
   absolute path of fixture lint-cli/plugins_superpowers.
 - "line N of F" is line N of F as S0 (or GO, for stacks/go.md) wrote it, before any other step of
@@ -14,12 +14,13 @@ stacks cases use, S0 included, and imports nothing from another area's support f
   writes, inserts, replaces or appends ends in a newline.
 - A setup step that cannot be done raises SetupError inside the `stacks_case` fixture, so the test
   ends as an error, not a failure.
-- Every run is `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`, or a status command
-  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, with the test's own
+- Every run is `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`, a status command
+  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, or a context command
+  `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, with the test's own
   interpreter, <tmp> as its working directory, an empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
-  in <tmp> with that environment, exits other than 0.
+  in <tmp> with that environment, exits other than 0, unless the case's setup holds GI.
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
 STATUS = REPO / "prd-toolkit" / "scripts" / "prd_status.py"
+CTX = REPO / "prd-toolkit" / "scripts" / "prd_context.py"
 ORDERS ="docs/prd/orders"
 
 # testing.md, Harness, Subprocess environment: the runner's environment minus these, and minus the
@@ -172,6 +174,13 @@ class Case:
             raise ValueError(f"not a status command: {command!r}")
         return self._run([sys.executable, str(STATUS), *words[2:]])
 
+    def context(self, command: str) -> Result:
+        """A case's `python CTX …` command, split at its spaces, in <tmp>, on the same terms."""
+        words = command.split(" ")
+        if words[:2] != ["python", "CTX"]:
+            raise ValueError(f"not a context command: {command!r}")
+        return self._run([sys.executable, str(CTX), *words[2:]])
+
     def _run(self, argv: list[str]) -> Result:
         proc = subprocess.run(
             argv,
@@ -254,6 +263,44 @@ def delete(rel: str, n: int, *, was: str):
         f = case.file(rel)
         _require_was(f, n, was)
         del f.rows[f.index(n)]
+        f.save()
+
+    return step
+
+
+def delete_lines(rel: str, first: int, *was, then: str):
+    """"delete lines N to M of F": the lines from line `first` on, which hold `was` (texts, in order),
+    and their newlines, so that `then` is line `first` once the step is done."""
+
+    def step(case: Case) -> None:
+        f = case.file(rel)
+        for k, text in enumerate(was):
+            _require_was(f, first + k, text)
+        for k in range(len(was)):
+            del f.rows[f.index(first + k)]
+        f.save()
+        now = f.now()
+        if len(now) < first or now[first - 1] != then:
+            got = now[first - 1] if len(now) >= first else None
+            raise SetupError(f"{rel}: line {first} is {got!r}, not {then!r}")
+
+    return step
+
+
+def delete_from(rel: str, heading: str, upto: str):
+    """"delete the lines of F from `heading` up to, not including, `upto`": each names a line by its
+    whole text, which F holds exactly once."""
+
+    def step(case: Case) -> None:
+        f = case.file(rel)
+        now = f.now()
+        for text in (heading, upto):
+            if now.count(text) != 1:
+                raise SetupError(f"{rel} holds the line {text!r} {now.count(text)} times, not once")
+        start, end = now.index(heading), now.index(upto)
+        if start >= end:
+            raise SetupError(f"{rel}: {heading!r} does not stand above {upto!r}")
+        del f.rows[start:end]
         f.save()
 
     return step
@@ -386,11 +433,25 @@ def VA(case: Case) -> None:
     f.save()
 
 
+def GI(case: Case) -> None:
+    """Run `git init -q` in <tmp>, with the environment of a run; it is the last step of its case."""
+    proc = subprocess.run(
+        ["git", "init", "-q"],
+        cwd=case.tmp,
+        env=subprocess_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=RUN_TIMEOUT,
+    )
+    if proc.returncode != 0:
+        raise SetupError(f"`git init -q` exits {proc.returncode} in {case.tmp}: {proc.stderr!r}")
+
+
 # -- the fixture that builds a case's state --------------------------------------------------------
 
 
 def _require_no_git_checkout(tmp: Path) -> None:
-    """The precondition of every stacks case: <tmp> lies in no git checkout."""
+    """The precondition of every stacks case whose setup holds no GI: <tmp> lies in no git checkout."""
     proc = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         cwd=tmp,
@@ -410,7 +471,8 @@ def _require_no_git_checkout(tmp: Path) -> None:
 def stacks_case(request, tmp_path, monkeypatch) -> Case:
     """The case's state under <tmp>, built by its setup steps in the order it lists them."""
     case = Case(tmp_path, monkeypatch)
-    _require_no_git_checkout(tmp_path)
+    if GI not in request.param:
+        _require_no_git_checkout(tmp_path)
     for step in request.param:
         step(case)
     return case
