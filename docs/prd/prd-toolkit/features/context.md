@@ -3,7 +3,7 @@
 # context: the context pack an agent reads before it decides or implements
 
 ### FR-199 The context command refuses a bad command line
-Status: built
+Status: approved
 Source: prd-toolkit/scripts/prd_context.py:54 @b5016672
   prd-toolkit/scripts/prd_context.py:45 @b5016672
   prd-toolkit/scripts/prd_context.py:57 @b5016672
