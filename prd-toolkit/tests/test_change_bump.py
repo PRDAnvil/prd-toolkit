@@ -130,15 +130,16 @@ CASES = {
         (lambda p: (no_touch_error(p), commit_now(p), kf_test(p)), {"T-002.3": PAT}, PAT, "T-002.3", "added")],
     9: [(regression_test, {"T-002.3": J}, J, "T-002.3", "added"),
         (lambda p: (no_touch_error(p), commit_now(p), regression_test(p)), {"T-002.3": J}, J, "T-002.3", "added")],
-    10: [
+    10: [(lambda p: (name_main_stack(p), commit_now(p), other_stack_test(p)), {"T-002.3": PAT}, PAT, "T-002.3", "added")],
+    11: [
         (lambda p: (name_service_pack(p), commit_now(p), edit(p, "prd.md", "- Pack: service 1.0.0 (prd-toolkit)", "- Pack: service 1.0.1 (prd-toolkit)")),
          {"service": PAT}, PAT, "service", "changed"),
     ],
-    11: [
+    12: [
         (lambda p: edit(p, "features/api.md", "### FR-003 Delete an order\nStatus: verified (since 1.0.0)", "### FR-003 Delete an order\nStatus: approved"),
          {"FR-003": PAT}, PAT, "FR-003", "changed"),
     ],
-    12: [
+    13: [
         (lambda p: edit(p, "operations.md", "## Drift", "## Drift\n\nNew words."), {"operations.md": J}, J, "operations.md", "changed"),
         (new_error_code, {"NEW_CODE": J}, J, "NEW_CODE", "added"),
         (drop_case, {"T-002.2": J}, J, "T-002.2", "removed"),
@@ -159,6 +160,16 @@ def name_service_pack(prd):
     edit(prd, "prd.md", "- Not used: message brokers", "- Pack: service 1.0.0 (prd-toolkit)\n- Not used: message brokers")
 
 
+def name_main_stack(prd):
+    """Give every area of the PRD the main stack `py`, by section 1's Main stack line."""
+    edit(prd, "prd.md", "- Not used: message brokers", "- Main stack: py\n- Not used: message brokers")
+
+
+def other_stack_test(prd):
+    """A new test case under an unchanged AC whose `stacks` list does not hold the main stack's name."""
+    append(prd / "test-cases/api.yaml", NEW_TEST + "  stacks: [go]\n")
+
+
 def commit_now(prd):
     """Commit what is on disk so far, so a precondition is part of the base."""
     repo = prd.parents[2]
@@ -167,7 +178,7 @@ def commit_now(prd):
 
 def test_every_rule_has_a_case():
     assert set(CASES) == set(range(len(change.BUMP_RULES)))
-    assert [lvl for _, lvl in change.BUMP_RULES] == ["minor", "minor", "major", "major", "needs judgment", "patch", "needs judgment", "major", "patch", "needs judgment", "patch", "patch", "needs judgment"]
+    assert [lvl for _, lvl in change.BUMP_RULES] == ["minor", "minor", "major", "major", "needs judgment", "patch", "needs judgment", "major", "patch", "needs judgment", "patch", "patch", "patch", "needs judgment"]
 
 
 @pytest.mark.parametrize("index,mutate,expected,overall,item_id,kind", PARAMS, ids=[f"rule{p[0]}-{p[4]}" for p in PARAMS])
