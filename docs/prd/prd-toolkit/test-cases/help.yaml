@@ -947,6 +947,27 @@ T-037.11:
     errors: []
     leaks: none
 
+T-037.12:
+  ac: AC-037.12
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `commands` list holds exactly one entry whose `command` is `build-check`, and the `usage` of that entry holds the text `[--stack <stack> --area <area>]`"
+        - "the `exit_codes` object of that entry has the key `2`, whose value is a string that holds the text `an unknown area or stack`"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration
