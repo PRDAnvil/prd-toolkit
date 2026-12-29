@@ -717,6 +717,8 @@ commands:
       stack_needs_area: --stack needs --area. Name the area to pack for the stack.
       unknown_stack: The value of --stack is not a stack this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
       stack_not_for_area: The stack is neither the area's main stack nor a stack whose file lists the area. Name a stack that lists the area in its Areas table, or leave --stack out.
+      tests_left_out: In a PRD with a stacks folder, a requirement's Tests field leaves out the test cases that do not apply to the stack's pack, and the line after it names them.
+      stack_levels_item: With --for implement, for a stack whose pack is not the main stack's, a table in the Levels part of the stack's own harness commands, or a line saying no level has a command.
     exit_codes:
       0: The pack was printed.
       1: The pack was printed, but cited code of a counted block is stale. Update that block's Source line.
