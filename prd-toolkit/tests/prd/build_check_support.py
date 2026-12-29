@@ -2,7 +2,7 @@
 
 Everything here comes from docs/prd/prd-toolkit/testing.md (the build-check paragraph of Setup steps, which puts
 these cases on the tester-paths paragraph's terms, and the table Borrowed steps and helpers) and from the header of
-docs/prd/prd-toolkit/test-cases/build-check.yaml, which defines CHECK, R, <h>, HEAD12 and the steps BD1 to BT9.
+docs/prd/prd-toolkit/test-cases/build-check.yaml, which defines CHECK, R, <h>, HEAD12 and the steps BD1 to BG5.
 
 The borrowed steps N0 and N0X come from status_next_support and TP0 from tester_paths_support (Borrowed steps and
 helpers); every other helper is defined here. A step whose command exits other than 0, or that does not find the
@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+import yaml
 
 from status_next_support import N0, N0X  # testing.md, Borrowed steps and helpers
 from tester_paths_support import TP0  # testing.md, Borrowed steps and helpers
@@ -26,6 +27,7 @@ from tester_paths_support import TP0  # testing.md, Borrowed steps and helpers
 REPO = Path(__file__).resolve().parents[3]  # tests/prd/<file> -> tests -> prd-toolkit -> the repository root
 CHECK = REPO / "prd-toolkit" / "scripts" / "prd_build_check.py"
 PRD_DIR = "docs/prd/orders"
+STACKS_TEXTS = REPO / "docs/prd/prd-toolkit/contracts/fixtures/stacks/texts.yaml"  # fixture stacks/texts
 
 # A citation of another PRD's T-id is built from parts (testing.md, Layout), never written whole.
 AT_PRD = "@" + "prd"
@@ -226,7 +228,8 @@ def BD3(tmp: Path) -> None:
     _commit(tmp, "move the note out")
 
 
-def BM1(tmp: Path) -> None:
+def _adoption_map_becomes(tmp: Path, new: list[str]) -> None:
+    """In prd.md, the line `Not applicable: new project.` under `## 8. Adoption map` becomes the lines `new`."""
     prd_md = tmp / PRD_DIR / "prd.md"
     if not prd_md.is_file():
         raise SetupError(f"{prd_md}: no such file")
@@ -237,8 +240,11 @@ def BM1(tmp: Path) -> None:
     start = heads[0] + 1
     end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ") or lines[j].startswith("# ")),
                len(lines))
-    _replace_line(prd_md, "Not applicable: new project.",
-                  ["| Area | State | Boundary |", "|---|---|---|", "| import | adopted | `src/**` |"], start, end)
+    _replace_line(prd_md, "Not applicable: new project.", new, start, end)
+
+
+def BM1(tmp: Path) -> None:
+    _adoption_map_becomes(tmp, ["| Area | State | Boundary |", "|---|---|---|", "| import | adopted | `src/**` |"])
 
 
 def BV1(tmp: Path) -> None:
@@ -389,6 +395,87 @@ def BT9(tmp: Path) -> None:
     _replace_line(tmp / _IMPORT_YAML, '  input: {rows: ["K-2"]}', ['  input: {rows: ["K-9"]}'])
 
 
+def _stack_text(key: str) -> str:
+    """texts.<key>: the string under <key> in fixture stacks/texts."""
+    texts = yaml.safe_load(STACKS_TEXTS.read_text(encoding="utf-8"))
+    text = texts.get(key)
+    if not isinstance(text, str) or not text.endswith("\n"):
+        raise SetupError(f"{STACKS_TEXTS}: {key} is not a text ending in a newline")
+    return text
+
+
+def _insert_after(path: Path, number: int, expected: str, new: list[str]) -> None:
+    """Insert the lines `new` directly after line `number` (from 1), which must equal `expected`."""
+    if not path.is_file():
+        raise SetupError(f"{path}: no such file")
+    lines = path.read_text(encoding="utf-8").split("\n")
+    if len(lines) < number or lines[number - 1] != expected:
+        raise SetupError(f"line {number} of {path} is not {expected!r}")
+    lines[number:number] = new
+    path.write_bytes("\n".join(lines).encode("utf-8"))
+
+
+def BK(tmp: Path) -> None:
+    prd_md = tmp / PRD_DIR / "prd.md"
+    _insert_after(prd_md, 2, "prd: orders", ["format: 3"])
+    _replace_line(prd_md, "- Language: Python 3.12", ["- Language: Python 3.12", "- Main stack: python"])
+    write_files(tmp, {
+        f"<tmp>/{PRD_DIR}/stacks/python.md": _stack_text("python_subject"),
+        f"<tmp>/{PRD_DIR}/stacks/go.md": _stack_text("go_levels"),
+    })
+    _commit(tmp, "stacks")
+    _git(tmp, "tag", "-f", "base")
+
+
+def BKR(tmp: Path) -> None:
+    _replace_line(tmp / PRD_DIR / "stacks/go.md", "- Test roots: `go/`", ["- Test roots: `go/tests/`"])
+    _commit(tmp, "a narrower test root")
+    _git(tmp, "tag", "-f", "base")
+
+
+def BKT(tmp: Path) -> None:
+    _insert_after(tmp / PRD_DIR / "features/reports.md", 2, "", ["Target: stack go", ""])
+    _commit(tmp, "reports in go")
+    _git(tmp, "tag", "-f", "base")
+
+
+def BKA(tmp: Path) -> None:
+    _adoption_map_becomes(tmp, ["See adoption.md."])
+    _write(tmp / PRD_DIR / "adoption.md",
+           ["# Adoption map", "", "| Area | State | Boundary |", "|---|---|---|", "| import | adopted | `src/**` |"])
+    _commit(tmp, "an adoption map")
+    _git(tmp, "tag", "-f", "base")
+
+
+def BG1(tmp: Path) -> None:
+    _write(tmp / "go/cmd/orders/main.go", ["package main"])
+    _write(tmp / "go/internal/x_test.go", ["package internal"])
+    _commit(tmp, "a go round")
+
+
+def BG2(tmp: Path) -> None:
+    _write(tmp / "Makefile", ["all:"])
+    _commit(tmp, "a makefile")
+
+
+def BG3(tmp: Path) -> None:
+    _git(tmp, "mv", "src/app.py", "go/internal/app.go")
+    _commit(tmp, "move into go")
+
+
+def BG4(tmp: Path) -> None:
+    _write(tmp / "go/cmd/other/main.go", ["package main"])
+    _write(tmp / "go/tests/x_test.go", ["package tests"])
+    _write(tmp / "go/testsuite/x.go", ["package testsuite"])
+    _write(tmp / "go/tools/gen.go", ["package tools"])
+    _commit(tmp, "around the roots")
+
+
+def BG5(tmp: Path) -> None:
+    _append(tmp / "tests/test_orders.py", "y = 2")
+    _commit(tmp, "edit a test")
+
+
 # -- the one-off setup entries a case writes out in its `setup:` list (named here; a harness choice) --
 
 def VENV(tmp: Path) -> None:
@@ -415,6 +502,8 @@ STEPS = {
     "BP0": BP0, "BP1": BP1, "BP2": BP2, "BP3": BP3, "BP4": BP4, "BF1": BF1,
     "BS1": BS1, "BS2": BS2, "BS3": BS3, "BU0": BU0, "BU2": BU2,
     "BT1": BT1, "BT2": BT2, "BT3": BT3, "BT4": BT4, "BT5": BT5, "BT6": BT6, "BT7": BT7, "BT8": BT8, "BT9": BT9,
+    "BK": BK, "BKR": BKR, "BKT": BKT, "BKA": BKA,
+    "BG1": BG1, "BG2": BG2, "BG3": BG3, "BG4": BG4, "BG5": BG5,
     "VENV": VENV, "EMPTY": EMPTY, "BADMD": BADMD,
 }
 
