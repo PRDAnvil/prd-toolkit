@@ -1106,9 +1106,9 @@ prd_stacks:
   arguments:
     prd_dir: "the PRD folder, one that has a stacks/ folder (FR-588)"
     stack: "a stack the PRD configures (FR-588)"
-    --area AREA: "behind: the requirements of that area alone, an area the stack builds (FR-590)"
-    "--status built|verified": "record: the Status cell of the rows it writes (FR-592)"
-    --commit SHA: "record: the Commit cell of the rows it writes, 7 to 40 hexadecimal digits (FR-592)"
+    --area: "behind, as --area AREA: the requirements of that area alone, an area the stack builds (FR-590)"
+    --status: "record, as --status built or --status verified: the Status cell of the rows it writes (FR-592)"
+    --commit: "record, as --commit SHA: the Commit cell of the rows it writes, 7 to 40 hexadecimal digits (FR-592)"
     ID: "record: one or more UJ, FR or NFR IDs; digest: exactly one (FR-592, FR-593)"
     "-h, --help": "print the help to stdout"
   output:
