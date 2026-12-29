@@ -189,7 +189,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
