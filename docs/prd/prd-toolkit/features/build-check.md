@@ -3,8 +3,8 @@
 # build-check: the build's mechanical checks of a round's range, a tester's RESULTS and stale tests
 
 ### FR-186 Refuse a call that does not name exactly one check
-Status: approved
-Source: prd-toolkit/scripts/prd_build_check.py:33 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prd_build_check.py:35 @1d27feaa
 Acceptance (EARS):
 - AC-186.1 If `prd_build_check.py` gets no `<prd_dir>`, or none or more than one of `--diff`, `--results` and
   `--stale`, or `--results` or `--stale` with no `--tids` or an empty one, or `--sources` with no `--diff`, the
@@ -21,7 +21,7 @@ Tests: T-186.1 [integration], T-186.2 [integration], T-186.3 [integration]  (tes
 Traces: cli:prd_build_check
 
 ### FR-187 Check the three packages before anything else
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_build_check.py:15 @2caf953
 Acceptance (EARS):
 - AC-187.1 If `pyyaml`, `sqlglot` or `openapi-spec-validator` cannot be imported, the check shall print the
@@ -33,8 +33,8 @@ Tests: T-187.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check; FR-010
 
 ### FR-188 Stop on a PRD folder that cannot be loaded
-Status: approved
-Source: prd-toolkit/scripts/prd_build_check.py:38 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prd_build_check.py:47 @1d27feaa
 Acceptance (EARS):
 - AC-188.1 If `<prd_dir>` holds no `prd.md`, the check shall print `prd_build_check: ` and then the loader's
   message (`<folder>: no prd.md`, `<folder>` the folder's resolved absolute path) on stderr, print nothing
@@ -50,8 +50,8 @@ Tests: T-188.1 [integration], T-188.2 [integration]  (test-cases/build-check.yam
 Traces: cli:prd_build_check
 
 ### FR-189 Refuse a range that is not two commits
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:127 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:158 @1d27feaa
 Acceptance (EARS):
 - AC-189.1 If the `--diff` value is not `<base>..<head>`, with each end non-empty, starting with a character
   other than `.` and holding no white space, or it holds `...`, the check shall print
@@ -66,8 +66,8 @@ Tests: T-189.1 [integration], T-189.2 [integration]  (test-cases/build-check.yam
 Traces: cli:prd_build_check
 
 ### FR-190 Fail a round that edits the PRD folder
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:148 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:181 @1d27feaa
 Acceptance (EARS):
 - AC-190.1 When `--diff <base>..<head>` reads a changed path (a path `git diff --name-status -M` names for the
   range, from the repository root; a renamed file gives its old and its new path) that equals the PRD folder
@@ -82,8 +82,8 @@ Tests: T-190.1 [integration], T-190.2 [integration], T-190.3 [integration]  (tes
 Traces: cli:prd_build_check; FR-074
 
 ### FR-191 Fail an edit of the vendored copy where the repository holds no one plugin
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:163 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:201 @1d27feaa
 Acceptance (EARS):
 - AC-191.1 When the range changes a path that is `.prd-toolkit` or lies under `.prd-toolkit/`, and `<head>`'s
   tree holds no plugin directory or more than one, the check shall print
@@ -100,8 +100,8 @@ Tests: T-191.1 [integration], T-191.2 [integration], T-191.3 [integration]  (tes
 Traces: cli:prd_build_check
 
 ### FR-192 Accept only an exact refresh of the vendored copy where the repository holds the plugin
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:159 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:197 @1d27feaa
 Acceptance (EARS):
 - AC-192.1 When the range changes a path under `.prd-toolkit/` and `<head>`'s tree holds exactly one plugin
   directory (AC-191.1), the check shall compare `.prd-toolkit/` at `<head>` with what
@@ -122,8 +122,8 @@ Tests: T-192.1 [integration], T-192.2 [integration], T-192.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-193 Hold SOURCES lines to the round's hunks
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:172 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:210 @1d27feaa
 Acceptance (EARS):
 - AC-193.1 When `--diff <base>..<head> --sources <file>` runs, the check shall read each non-blank line of the
   file as `<ID>: <path>:<line>`, with optional leading white space, an optional `SOURCES` or `SOURCES:` and an
@@ -147,8 +147,8 @@ Tests: T-193.1 [integration], T-193.2 [integration], T-193.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-194 Check a tester report's RESULTS block
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:222 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:261 @1d27feaa
 Acceptance (EARS):
 - AC-194.1 When `--results <report> --tids <T-ids>` runs, the check shall read the report's lines, each stripped
   of the white space around it, take as the heading the first line that is optional `#` signs, optional white
@@ -173,8 +173,8 @@ Tests: T-194.1 [integration], T-194.2 [integration], T-194.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-195 List the dispatched T-ids whose test case changed after their test
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:284 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:323 @1d27feaa
 Acceptance (EARS):
 - AC-195.1 When `--stale --tids <T-ids>` runs and a T-id is cited by a file under the test roots in the working
   tree (trace's citation rule), and its test case in the working tree differs, as parsed YAML, from its case at
@@ -201,8 +201,8 @@ Tests: T-195.1 [integration], T-195.2 [integration], T-195.3 [integration], T-19
 Traces: cli:prd_build_check; trace citations
 
 ### FR-196 Refuse --stale outside a git working tree
-Status: approved
-Source: prd-toolkit/scripts/prd_build_check.py:56 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prd_build_check.py:67 @1d27feaa
 Acceptance (EARS):
 - AC-196.1 If `--stale` runs on a PRD folder that lies in no git working tree, the check shall print
   `prd_build_check: <folder> is not in a git working tree` on stderr, `<folder>` the folder's resolved absolute
@@ -213,8 +213,8 @@ Tests: T-196.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-197 Stop a command that runs past 120 seconds
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:30 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:32 @1d27feaa
 Acceptance (EARS):
 - AC-197.1 If a git command or the vendor run of the check runs longer than 120 seconds, the check shall stop it,
   print `prd_build_check: <name> timed out after 120 s` on stderr, `<name>` being `git` and the command's first
@@ -226,8 +226,8 @@ Tests: T-197.2 [unit], T-197.3 [unit]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-198 Stop when the report or SOURCES file cannot be read
-Status: approved
-Source: prd-toolkit/scripts/prd_build_check.py:69 @2caf953
+Status: verified
+Source: prd-toolkit/scripts/prd_build_check.py:80 @1d27feaa
 Acceptance (EARS):
 - AC-198.1 If the `--results` report or the `--sources` file does not exist or is not UTF-8 text, the check shall
   print one line on stderr, `prd_build_check: internal error: <exception type>: <message>`, print nothing on stdout, the `--diff` lines
@@ -238,7 +238,8 @@ Tests: T-198.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-595 Hold a round built in a second stack to that stack's Boundary and test roots
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:128 @cd02b3e5
 Acceptance (EARS):
 - AC-595.1 When `--diff <base>..<head>` is given with `--stack <stack>` and `--area <area>`, and `<area>` is a
   listed area of the stack file of `<stack>` (the stacks area's term, FR-573), the check shall print on stdout

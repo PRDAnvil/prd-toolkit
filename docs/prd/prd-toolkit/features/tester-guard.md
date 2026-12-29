@@ -20,9 +20,9 @@ not. "Refuse with read" (or write, or run) means printing FR-327's line for that
 FR-326's.
 
 ### FR-323 Check only the prd-tester's calls
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:661 @928df28c
-  prd-toolkit/scripts/prd_tester_guard.py:665 @928df28c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:749 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:753 @1d27feaa
 Acceptance (EARS):
 - AC-323.1 When the guard reads on stdin a JSON object whose `agent_type` is absent, is not a string, or is a string
   that neither equals `prd-tester` nor ends with `:prd-tester` (`Explore`, `prd-tester-extra`, `xprd-tester`), it
@@ -47,10 +47,10 @@ Tests: T-323.1 [integration], T-323.2 [integration], T-323.3 [integration], T-32
 Traces: cli:prd_tester_guard; E-119
 
 ### FR-324 Find the repository and its PRD folders from the session's working directory
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:149 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:177 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:185 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:171 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:200 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:208 @1d27feaa
 Acceptance (EARS):
 - AC-324.1 If a tester's hook input has no `cwd`, or its `cwd` is not a non-empty string, the guard shall print the
   one stderr line `prd-tester: hook input has no cwd` and exit 2.
@@ -74,9 +74,9 @@ Tests: T-324.1 [integration], T-324.2 [integration], T-324.3 [integration], T-32
 Traces: cli:prd_tester_guard; E-064
 
 ### FR-325 Read each PRD folder's test roots from its testing.md
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_tester_guard.py:77 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:199 @928df28c
+  prd-toolkit/scripts/prd_tester_guard.py:222 @1d27feaa
 Acceptance (EARS):
 - AC-325.1 The guard shall read a PRD folder's test roots from its `testing.md`, as follows. It reads the first level-2
   section whose title, less surrounding white space and in any case, is `Harness`, and it skips code fences. In that
@@ -128,8 +128,8 @@ Tests: T-326.1 [integration], T-326.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-327 Name the allowed folders in a refusal's one stderr line
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:270 @f9de1edc
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:329 @1d27feaa
 Acceptance (EARS):
 - AC-327.1 When the guard refuses a call with a verb, it shall print nothing on stdout and exit 2, and it shall print
   the one stderr line `prd-tester may only <verb> under: <folders>`. When FR-324 or FR-325 recorded a problem, the line
@@ -148,9 +148,9 @@ Tests: T-327.1 [integration], T-327.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-328 Confine the file tools to the read and write roots
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:587 @e5de196c
-  prd-toolkit/scripts/prd_tester_guard.py:278 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:725 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:341 @1d27feaa
 Acceptance (EARS):
 - AC-328.1 When a tester's Read names a `file_path`, or a Glob or Grep names a `path`, that lies in a read root, the
   guard shall allow the call.
@@ -170,8 +170,8 @@ Tests: T-328.1 [integration], T-328.2 [integration], T-328.3 [integration], T-32
 Traces: cli:prd_tester_guard
 
 ### FR-329 Take the scratchpad from the hook input
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:161 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:183 @1d27feaa
 Acceptance (EARS):
 - AC-329.1 Where a tester's hook input has a `scratchpad_dir` that is a non-empty string, the guard shall take that
   path, resolved from the `cwd`, as the scratchpad, unless it resolves to the file system's root.
@@ -183,8 +183,8 @@ Tests: T-329.1 [integration], T-329.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-330 Let the tester read the vendored packs, and nothing else of .prd-toolkit
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:172 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:195 @1d27feaa
 Acceptance (EARS):
 - AC-330.1 Where `<root>/.prd-toolkit/packs` is a folder whose resolved path is the path itself (neither
   `.prd-toolkit` nor `packs` is a symbolic link), and the guard is not in degraded mode, the guard shall take it as the
@@ -199,9 +199,9 @@ Tests: T-330.1 [integration], T-330.2 [integration], T-330.3 [integration]  (tes
 Traces: cli:prd_tester_guard
 
 ### FR-331 Let the tester Read its own background run's output
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:246 @0a2b0623
-  prd-toolkit/scripts/prd_tester_guard.py:166 @e5de196c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:293 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:188 @1d27feaa
 Acceptance (EARS):
 - AC-331.1 When a tester's Read names a path whose resolved file name is `<id>.output` (`<id>` one or more ASCII
   letters, digits, `_` or `-`), and whose resolved parent is the folder `tasks` beside the scratchpad (in the
@@ -229,9 +229,9 @@ Tests: T-331.1 [integration], T-331.2 [integration], T-331.3 [integration], T-33
 Traces: cli:prd_tester_guard; E-032; E-127
 
 ### FR-332 Fail closed for the tester
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:640 @928df28c
-  prd-toolkit/scripts/prd_tester_guard.py:665 @928df28c
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:728 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:753 @1d27feaa
 Acceptance (EARS):
 - AC-332.1 If a tester's `tool_name` is none of Read, Glob, Grep, Write, Edit, NotebookEdit and Bash, or its
   `tool_input` is not an object, the guard shall print the one stderr line `prd-tester: cannot check tool <tool>` and
@@ -252,9 +252,9 @@ Tests: T-332.1 [integration], T-332.2 [integration], T-332.3 [integration], T-33
 Traces: cli:prd_tester_guard; E-119
 
 ### FR-333 Check every segment of a tester's Bash command
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:293 @f0eea0c7
-  prd-toolkit/scripts/prd_tester_guard.py:405 @f0eea0c7
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:352 @1d27feaa
+  prd-toolkit/scripts/prd_tester_guard.py:464 @1d27feaa
 Acceptance (EARS):
 - AC-333.1 If a tester's Bash `command` is not a string, is empty or only white space, the guard shall refuse with
   run and the reason `no command to check`. If it holds `$(`, a backtick, `<(` or `>(` anywhere (inside quotes too),
@@ -320,10 +320,10 @@ Tests: T-334.1 [integration], T-334.2 [integration]  (test-cases/tester-guard.ya
 Traces: cli:prd_tester_guard
 
 ### FR-335 Allow a Levels harness command, with the arguments added after it checked
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:478 @e777b8fc
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:500 @c46c9172
   prd-toolkit/scripts/prd_tester_guard.py:153 @e85fecc4
-  prd-toolkit/scripts/prd_tester_guard.py:549 @e777b8fc
+  prd-toolkit/scripts/prd_tester_guard.py:573 @1d27feaa
 Acceptance (EARS):
 - AC-335.1 The guard shall take its harness commands from the `testing.md` of each PRD folder that yields at least one
   test root. In the level-2 section titled `Levels` (in any case), from the first table, it takes the first backticked
@@ -389,8 +389,8 @@ Tests: T-335.1 [integration], T-335.2 [integration], T-335.3 [integration], T-33
 Traces: cli:prd_tester_guard; FR-353; E-183
 
 ### FR-336 Allow a checked grep on readable files
-Status: approved
-Source: prd-toolkit/scripts/prd_tester_guard.py:595 @f0eea0c7
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:659 @1d27feaa
 Acceptance (EARS):
 - AC-336.1 When a segment's first word is `grep` and all of the following hold, the guard shall allow it when each
   file operand holds none of `*`, `?` and `[` (quoted or not) and lies in a read root:
@@ -423,7 +423,7 @@ Tests: T-336.1 [integration], T-336.2 [integration], T-336.3 [integration]  (tes
 Traces: cli:prd_tester_guard
 
 ### FR-337 The plugin runs the guard before every file and shell tool
-Status: approved
+Status: verified
 Source: prd-toolkit/hooks/hooks.json:3 @e5de196c
 Acceptance (EARS):
 - AC-337.1 The plugin's `prd-toolkit/hooks/hooks.json` shall hold under `hooks` a `PreToolUse` list of exactly one
@@ -436,7 +436,8 @@ Tests: T-337.1 [integration]  (test-cases/tester-guard.yaml)
 Traces: cli:prd_tester_guard; FR-280
 
 ### FR-596 Take the harness commands of a PRD folder's stack files
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prd_tester_guard.py:221 @c46c9172
 Acceptance (EARS):
 - AC-596.1 Where a PRD folder that yields at least one test root holds a folder `stacks`, the guard shall also take
   harness commands from each file directly in that folder whose name ends in `.md`, as AC-335.1 takes them from
