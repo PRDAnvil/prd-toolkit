@@ -189,7 +189,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -255,7 +255,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
 | FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
 | FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
 | FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
 | FR-101 | Install writes the hook shims where core.hooksPath is not set | verified | features/hooks-install.md |  |
@@ -276,8 +276,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
 | FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
 | FR-118 | The CI file names the secrets the manual jobs may need | live | features/hooks-install.md | 9.2.0 |
-| FR-119 | The dispatcher runs one script by its command name | approved | features/hooks-install.md |  |
-| FR-120 | The dispatcher's help and version | approved | features/hooks-install.md |  |
+| FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
+| FR-120 | The dispatcher's help and version | verified | features/hooks-install.md |  |
 | FR-121 | Check the form of every ID | verified | features/lint-ids.md |  |
 | FR-122 | Define each ID once | verified | features/lint-ids.md |  |
 | FR-123 | Mark a removal in both the index and the block | live | features/lint-ids.md | 9.3.0 |
@@ -723,12 +723,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
 | FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
 | FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
-| FR-588 | The stacks command: what it takes and what it refuses | approved | features/stacks.md |  |
-| FR-589 | The tools of a stack that are missing | approved | features/stacks.md |  |
-| FR-590 | The requirements a stack has still to build | approved | features/stacks.md |  |
-| FR-591 | The test cases in force for a stack | approved | features/stacks.md |  |
-| FR-592 | Record what a stack has built | approved | features/stacks.md |  |
-| FR-593 | Print a requirement's digest in a stack | approved | features/stacks.md |  |
+| FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
+| FR-589 | The tools of a stack that are missing | verified | features/stacks.md |  |
+| FR-590 | The requirements a stack has still to build | verified | features/stacks.md |  |
+| FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
+| FR-592 | Record what a stack has built | verified | features/stacks.md |  |
+| FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
 
