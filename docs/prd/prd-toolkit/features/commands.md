@@ -144,7 +144,7 @@ Tests: T-287.2 [integration], T-287.3 [integration]  (test-cases/commands.yaml)
 Traces: `code:prd-toolkit/commands/prd-change.md`
 
 ### FR-288 The prd-build command reads the build procedure first and maps its arguments to one --req
-Status: approved
+Status: verified
 Source: prd-toolkit/commands/prd-build.md:7 @2b082aa
 Acceptance (EARS):
 - AC-288.1 The prd-build command file's body's first line shall name the arguments as `<area> [IDs] [--stack <stack>] [--fixes E-nnn]` before `$ARGUMENTS`.
