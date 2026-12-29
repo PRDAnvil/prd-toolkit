@@ -12,7 +12,7 @@ from pathlib import Path
 from . import change_approve, hookshims, standardsrun
 
 VENDOR_DIR = ".prd-toolkit"
-VENDORED = ("prd_lint.py", "prd_trace.py", "prd_status.py", "prd_context.py", "prd_build_check.py", "prd_hooks.py", "prd_git_hook.py", "prd_deploy.py", "prd_drift.py", "prd_block.py", "prd_error.py", "prd_links.py", "prd_confirm.py", "prd_judge.py", "prd_change.py", "prd_gates.py", "prd_dispatch.py", "prd_help.py", "prd_practices.py", "prd_pack.py", "prd_trd.py", "requirements.txt", "prd")
+VENDORED = ("prd_lint.py", "prd_trace.py", "prd_status.py", "prd_context.py", "prd_build_check.py", "prd_hooks.py", "prd_git_hook.py", "prd_deploy.py", "prd_drift.py", "prd_block.py", "prd_error.py", "prd_links.py", "prd_confirm.py", "prd_judge.py", "prd_change.py", "prd_gates.py", "prd_dispatch.py", "prd_help.py", "prd_practices.py", "prd_pack.py", "prd_trd.py", "prd_stacks.py", "requirements.txt", "prd")
 HELP_DIR = "help"  # references/help/ in the plugin, .prd-toolkit/help/ vendored (AC-037.2)
 HELP_FILES = ("fields.yaml", "commands.yaml", "findings.yaml")  # the help catalogue, in AC-098.1's order
 OLD_HELP_FILE = "help.yaml"  # .prd-toolkit/help.yaml, the catalogue of a copy vendored before it became a folder

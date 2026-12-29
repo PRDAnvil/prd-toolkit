@@ -1,0 +1,119 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6.0", "sqlglot>=25", "openapi-spec-validator>=0.7"]
+# ///
+"""The books of a build in a stack: tools, behind, cases, record, digest. Exit 0 done, 1 a missing tool or a refusal, 2 usage, no prd.md, no stacks/ folder, an unknown stack or a --commit that is no SHA."""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from prdlint import deps  # noqa: E402
+
+for _module, _package in (("yaml", "pyyaml"), ("sqlglot", "sqlglot"), ("openapi_spec_validator", "openapi-spec-validator")):
+    deps.require(_module, _package)
+
+from prdlint import model, stacks  # noqa: E402
+
+COMMIT = re.compile(r"[0-9a-f]{7,40}")  # AC-592.7: 7 to 40 characters, each a digit or a letter of a to f
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="prd_stacks.py", allow_abbrev=False,
+                                description="Keep the books of a build in a stack of a PRD.")
+    sub = p.add_subparsers(dest="cmd", metavar="{tools,behind,cases,record,digest}", required=True)
+
+    def cmd(name: str, text: str) -> argparse.ArgumentParser:
+        c = sub.add_parser(name, allow_abbrev=False, help=text, description=text)
+        c.add_argument("prd_dir", help="the PRD folder, one that has a stacks/ folder")
+        c.add_argument("stack", help="a stack the PRD configures")
+        return c
+
+    cmd("tools", "print missing: <program> for each tool of the stack's Tools line that is not on the PATH")
+    c = cmd("behind", "print <ID> <area> <state> for each requirement the stack has still to build")
+    c.add_argument("--area", metavar="AREA", help="the requirements of that area alone, an area the stack builds")
+    cmd("cases", "print the T-id of each test case in force for the stack")
+    c = cmd("record", "write a Built row into the stack's file for each ID")
+    c.add_argument("--status", choices=stacks.RECORDED, required=True, help="the Status cell of the rows it writes")
+    c.add_argument("--commit", metavar="SHA", required=True,
+                   help="the Commit cell of the rows it writes, 7 to 40 hexadecimal digits")
+    c.add_argument("ids", nargs="+", metavar="ID", help="one or more UJ, FR or NFR IDs")
+    c = cmd("digest", "print a requirement's digest in the stack")
+    c.add_argument("id", metavar="ID", help="one UJ, FR or NFR ID")
+    return p
+
+
+def _refuse(message: str, code: int) -> int:
+    """One refusal line on stderr; the exit code it ends the run with."""
+    print(f"prd_stacks: {message}", file=sys.stderr)
+    return code
+
+
+def _tools(prd: model.Prd, args: argparse.Namespace) -> int:
+    missing = stacks.missing_tools(prd, args.stack)  # AC-589.1
+    sys.stdout.write("".join(f"missing: {program}\n" for program in missing))
+    return 1 if missing else 0
+
+
+def _behind(prd: model.Prd, args: argparse.Namespace) -> int:
+    if args.area is not None and not stacks.builds(prd, args.stack, args.area):  # AC-590.5
+        return _refuse(f"stack {args.stack} does not build the area {args.area}", 1)
+    rows = stacks.to_build(prd, args.stack, args.area)  # AC-590.4
+    sys.stdout.write("".join(f"{ident} {area} {state}\n" for ident, area, state in rows))
+    return 0
+
+
+def _cases(prd: model.Prd, args: argparse.Namespace) -> int:
+    sys.stdout.write("".join(f"{tid}\n" for tid in stacks.in_force(prd, args.stack)))  # AC-591.3
+    return 0
+
+
+def _record(prd: model.Prd, args: argparse.Namespace) -> int:
+    if not COMMIT.fullmatch(args.commit):  # AC-592.7
+        return _refuse(f"--commit '{args.commit}' must be 7 to 40 hexadecimal digits", 2)
+    refusals = stacks.record(Path(prd.root), prd, args.stack, args.status, args.commit, args.ids)  # AC-592.6
+    if refusals:
+        for refusal in refusals:
+            _refuse(refusal, 1)
+        return 1
+    done = [f"recorded {ident} {args.status} {stacks.digest(prd, ident, args.stack)}\n"
+            for ident in dict.fromkeys(args.ids)]
+    sys.stdout.write("".join(done))
+    return 0
+
+
+def _digest(prd: model.Prd, args: argparse.Namespace) -> int:
+    try:
+        print(stacks.digest(prd, args.id, args.stack))  # AC-593.1
+    except KeyError:
+        return _refuse(f"{args.id} is not a requirement of this PRD", 1)  # AC-593.2
+    return 0
+
+
+COMMANDS = {"tools": _tools, "behind": _behind, "cases": _cases, "record": _record, "digest": _digest}
+
+
+def main(argv: list[str]) -> int:
+    try:
+        args = _parser().parse_args(argv)  # AC-588.1
+    except SystemExit as e:
+        return 0 if e.code in (0, None) else 2
+    folder = Path(args.prd_dir).resolve()
+    try:
+        prd = model.load(folder)
+    except model.NotAPrd:
+        return _refuse(f"{folder}: no prd.md", 2)  # AC-588.2
+    if not stacks.has_folder(prd):
+        return _refuse(f"{folder}: no stacks/ folder", 2)  # AC-588.3
+    if args.stack not in stacks.configured(prd):
+        return _refuse(f"stack '{args.stack}' is not a stack of this PRD", 2)  # AC-588.4
+    return COMMANDS[args.cmd](prd, args)
+
+
+if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):  # an area's name may hold text outside ASCII; never crash in a C locale
+        _stream.reconfigure(encoding="utf-8")
+    sys.exit(main(sys.argv[1:]))
