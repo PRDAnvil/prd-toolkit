@@ -45,7 +45,6 @@ _CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backt
 _GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
 _DIGEST = re.compile(r"[0-9a-f]{12}")
 _WHOLE = re.compile(r"[0-9]+")  # a whole number written in digits alone (AC-582.6)
-_WILDCARD = re.compile(r"[*?\[]")
 _TID = re.compile(r"T-\d+\.\d+")
 _HEADINGS = ("# ", "## ", "### ")  # what a line that ends a requirement block starts with (AC-575.1)
 _GAP = " \t\n"  # what may stand between two entries of a Tests field beside the comma (AC-575.5)
@@ -154,17 +153,6 @@ def cells(line: str) -> list[str]:
             cur.append(line[i])
         i += 1
     return [p.strip() for p in parts[1:]]  # the text before the first `|` and after the last is between no two
-
-
-def fixed_prefix(glob: str) -> str:
-    """A glob's text before its first `*`, `?` or `[`, and the whole glob when it holds none (AC-573.6)."""
-    return _WILDCARD.split(glob, maxsplit=1)[0]
-
-
-def overlap(a: str, b: str) -> bool:
-    """Do two globs overlap: does the fixed prefix of one start with the fixed prefix of the other?"""
-    pa, pb = fixed_prefix(a), fixed_prefix(b)
-    return pa.startswith(pb) or pb.startswith(pa)
 
 
 def simple_command(text: str) -> list[str] | None:
@@ -459,9 +447,6 @@ class _Reader:
 
     def _areas(self, section: _Section) -> None:
         prd, stack = self.prd, self.stack
-        adopted = {}
-        for row in prd.adoption or []:
-            adopted.setdefault(row.area, row.boundary)
         seen: set[str] = set()
         for n, (area, boundary) in self._rows(section, "Areas", AREAS_HEADER):
             twice = area in seen
@@ -477,12 +462,8 @@ class _Reader:
                 continue
             globs = _CODE_SPAN.findall(boundary) if _GLOBS.fullmatch(boundary) else []
             stack.areas[area] = globs  # a listed area
-            if not globs:  # AC-573.5
+            if not globs:  # AC-573.5; lint compares no Boundary cell with adoption.md
                 self.report(n, f"area {area}: Boundary must be one or more backticked globs, comma-separated; got '{boundary}'")
-            for glob in globs:  # AC-573.6
-                its = next((g for g in adopted.get(area, []) if overlap(glob, g)), None)
-                if its is not None:
-                    self.report(n, f"area {area}: Boundary '{glob}' overlaps its adoption.md Boundary '{its}'")
 
     def _built(self, section: _Section) -> None:
         listed: dict[str, list] = {}  # requirement ID -> its blocks in the areas this stack lists
