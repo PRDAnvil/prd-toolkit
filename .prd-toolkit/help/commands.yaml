@@ -730,12 +730,15 @@ commands:
     when: The build runs it after each round; you run it by hand only to repeat a check.
     usage: prd build-check <prd folder> --diff <base>..<head> [--sources FILE] | --results REPORT --tids IDS | --stale --tids IDS
     covers: [prd_build_check.invocation, prd_build_check.usage, prd_build_check.tester_test, prd_build_check.prd_folder,
-             prd_build_check.vendored_copy, prd_build_check.refresh, prd_build_check.sources, prd_build_check.results,
-             prd_build_check.stale, prd_build_check.errors_stderr, prd_build_check.exit_codes]
+             prd_build_check.stack_files, prd_build_check.stack_usage, prd_build_check.vendored_copy,
+             prd_build_check.refresh, prd_build_check.sources, prd_build_check.results, prd_build_check.stale,
+             prd_build_check.errors_stderr, prd_build_check.exit_codes]
     details:
       usage: Printed when not exactly one of --diff, --results or --stale is given, or --sources without --diff.
       tester_test: A path the builder changed is a test the tester wrote, since it cites a non-unit test case. The builder may not edit it, so put the change back and report the test instead.
       prd_folder: The builder changed a file in the PRD folder, which only a PRD change may edit. Put it back.
+      stack_files: With --diff, --stack and --area, a changed path lies outside what a build in that stack may edit, which is its Boundary for the area and its test roots. Put it back.
+      stack_usage: Printed when --stack comes without --area, --area without --stack, or the two without --diff.
       vendored_copy: The builder changed the vendored .prd-toolkit/ copy. Put it back, since only the toolkit's vendor run writes it.
       refresh: A .prd-toolkit/ file differs from the plugin's. Refresh it with `prd hooks vendor <prd folder>`.
       sources: "A problem with the round's sources file, a line not in `<ID>: <path>:<line>` form, a path the round did not change, or a line outside the round's changes."
@@ -744,6 +747,7 @@ commands:
     outputs:
       not_a_prd: The PRD folder could not be loaded, and the line says why.
       unmigrated: *unmigrated
+      bad_stack: The area is unknown, the stack is not one of this PRD's, or the stack neither is the area's main stack nor lists the area.
       bad_range: The range is not `<base>..<head>`, or its end is not a commit.
       vendor_failed: Refreshing the vendored copy at the head commit failed. The line gives the first line of the error.
       not_in_git: --stale needs the PRD folder in a git work tree.
