@@ -15,7 +15,9 @@ go   a Go build under `go/`. This script writes no Go file and no `go.mod`: Go c
 
 AC-001.2 (an empty name, or none) states the line each stack prints, and has three cases: T-001.3 is
 shared, T-001.4 pins the main stack's line (`stacks: [python]`) and T-001.5 the second stack's. A case
-pins nothing its AC leaves open, so a builder has the line to print from the AC alone.
+pins nothing its AC leaves open, so a builder has the line to print from the AC alone. AC-001.1 says
+which argument is the name, and testing.md how each stack's unit test reaches the greeting: a builder
+that finds either unstated asks, and the build stops there.
 
 `tests/conftest.py` is the harness: the runner option `--stack <stack>` names the stack a run is for (the
 main stack without it), the fixture `run_hello` runs that stack's subject, and a test that cites a T-id
@@ -51,8 +53,8 @@ USAGE = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-v
 STATES = ("approved", "python-verified", "sh-misread")
 PRD = "docs/prd/hello"
 
-# What differs between the two second stacks: the stack file, the subject the harness runs, and the
-# exact line AC-001.2 states for the stack and T-001.5 pins.
+# What differs between the two second stacks: the stack file, the subject the harness runs, the
+# exact line AC-001.2 states for the stack and T-001.5 pins, and how its unit test reaches the greeting.
 SECOND = {
     "sh": {
         "file": """# Stack: sh
@@ -80,6 +82,8 @@ SECOND = {
         "subject": '["sh", "sh/hello"]',
         "line": "hello: missing name",
         "architecture": "the script `sh/hello`",
+        "unit": ("in `sh` it sources `sh/hello`, which defines the function `greeting` and runs the command only "
+                 "when it is run under the name `hello`"),
     },
     "go": {
         "file": """# Stack: go
@@ -109,6 +113,7 @@ SECOND = {
         "subject": '["go/bin/hello"]',
         "line": "hello: name is missing",
         "architecture": "the program `go/bin/hello`, built from `go/cmd/hello`",
+        "unit": "in `go` it is a Go test in the package of the function `greeting`",
     },
 }
 
@@ -331,8 +336,9 @@ FEATURE = """# Hello
 ### FR-001 Greet by name
 Status: approved
 Acceptance (EARS):
-- AC-001.1 When `hello` is run with one name that is not empty, it shall print the line `Hello, <name>!` to
-  standard output, print nothing to standard error, and exit with code 0.
+- AC-001.1 When `hello` is run with a name that is not empty, it shall print the line `Hello, <name>!` to
+  standard output, print nothing to standard error, and exit with code 0; the name is the first argument, and
+  `hello` ignores every argument after it.
 - AC-001.2 If `hello` is run with an empty name or with no name, it shall print nothing to standard output,
   print one line that holds the word `name` to standard error, and exit with code 2; the line is
   `hello: error: the name is empty` in the stack `python` and `%(line)s` in the stack `%(second)s`.
@@ -434,7 +440,7 @@ TESTING = """# Testing
 
 ## Harness
 
-- **Lifecycle.** A test of the target `code:hello` runs the subject of the stack the run is for, with the case's `argv`, through the fixture `run_hello(*argv)` of `tests/conftest.py`, which returns the exit code, standard output and standard error. A test names the subject and never a file of one stack's build. A unit test calls its own stack's unit that makes the greeting for a name (the target `code:greeting`), directly.
+- **Lifecycle.** A test of the target `code:hello` runs the subject of the stack the run is for, with the case's `argv`, through the fixture `run_hello(*argv)` of `tests/conftest.py`, which returns the exit code, standard output and standard error. A test names the subject and never a file of one stack's build. A unit test calls its own stack's unit that makes the greeting for a name (the target `code:greeting`), directly: in `python` it imports the function `greeting` from the package `hello`, and %(unit)s.
 - **Environment switch.** The runner option `--stack <stack>` names the stack a run is for; without it the run is for the project's main stack. `tests/conftest.py` skips every test that cites a T-id which `.prd-toolkit/prd stacks cases docs/prd/hello <stack>` does not print for that stack, so a test never skips itself.
 - **Database access.** Not applicable: no database.
 - **Tools on the runner.** `uv` on PATH, and the tools on the `Tools:` line of each stack file.
@@ -662,7 +668,8 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
     python = subprocess.run(["uv", "python", "find", "--managed-python", "3.14"], capture_output=True, text=True,
                             encoding="utf-8", check=True).stdout.strip()
     its = SECOND[second]
-    values = {"second": second, "subject": its["subject"], "line": its["line"], "architecture": its["architecture"]}
+    values = {"second": second, "subject": its["subject"], "line": its["line"], "architecture": its["architecture"],
+              "unit": its["unit"]}
     repo.mkdir(parents=True, exist_ok=True)
     git(repo, "init", "-q", "--initial-branch=main")
     base = PRD + "/"
@@ -672,7 +679,7 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
         "tests/conftest.py": CONFTEST % values,
         base + "prd.md": PRD_MD % values,
         base + "nfr.md": NFR,
-        base + "testing.md": TESTING,
+        base + "testing.md": TESTING % values,
         base + "operations.md": OPERATIONS,
         base + "errors.md": ERRORS,
         base + "features/hello.md": FEATURE % values,

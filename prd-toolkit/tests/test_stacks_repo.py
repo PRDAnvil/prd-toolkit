@@ -93,6 +93,27 @@ def test_ac_001_2_states_each_stack_s_line_and_the_run_with_no_name(sh_repo):
     assert "`hello: missing name` in the stack `sh`" in ac
 
 
+def test_ac_001_1_says_which_argument_is_the_name(sh_repo):
+    """A builder asked what `hello` does with a second argument, and the build stopped on that gap."""
+    feature = (sh_repo / PRD / "features/hello.md").read_text(encoding="utf-8")
+    ac = " ".join(feature.split("- AC-001.1 ")[1].split("\n- AC-001.2 ")[0].split())
+    assert ac.startswith("When `hello` is run with a name that is not empty, it shall print the line `Hello, <name>!` ")
+    assert ac.endswith("; the name is the first argument, and `hello` ignores every argument after it.")
+
+
+def _lifecycle(repo) -> str:
+    testing = (repo / PRD / "testing.md").read_text(encoding="utf-8")
+    return testing.split("- **Lifecycle.** ")[1].split("\n- **Environment switch.**")[0]
+
+
+def test_the_harness_text_says_how_each_stack_s_unit_test_reaches_the_greeting(sh_repo):
+    """A builder asked how a shell unit test may call `greeting`, and the build stopped on that gap."""
+    assert _lifecycle(sh_repo).endswith(
+        "directly: in `python` it imports the function `greeting` from the package `hello`, and in `sh` it sources "
+        "`sh/hello`, which defines the function `greeting` and runs the command only when it is run under the name "
+        "`hello`.")
+
+
 def test_there_is_no_implementation_and_the_sh_unit_runner_is_executable(sh_repo):
     tracked = _git(sh_repo, "ls-files").split("\n")
     assert not [p for p in tracked if p.startswith("src/") or p == "sh/hello"]
@@ -130,6 +151,7 @@ def test_second_go_writes_the_go_stack_file_and_no_go_code(tmp_path):
     assert not (dst / PRD / "stacks/sh.md").exists()
     assert "T-001.5:\n  ac: AC-001.2\n  stacks: [go]\n" in (dst / PRD / "test-cases/hello.yaml").read_text(encoding="utf-8")
     assert "`hello: name is missing` in the stack `go`" in _ac_001_2(dst) and "sh" not in _ac_001_2(dst).split("`python`")[1]
+    assert _lifecycle(dst).endswith("and in `go` it is a Go test in the package of the function `greeting`.")
     lint = _tool(dst, "prd_lint.py", PRD)
     assert lint.returncode == 0, lint.stdout + lint.stderr
     behind = _tool(dst, "prd_stacks.py", "behind", PRD, "go")
