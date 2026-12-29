@@ -6,11 +6,13 @@ Deliverables, Areas and Built tables, with the findings the lint rule `stacks` r
 variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that
 block one (FR-578, FR-579). `builds`, `builders`, `commands` and `roots` say which stacks build an area and with
 which test commands and test roots (FR-584), `applies` whether a test case applies to a stack (FR-585), and
-`case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586)."""
+`case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586). `missing_tools`,
+`to_build`, `in_force` and `record` keep the books of a build in a stack, for the stacks command (FR-589 to FR-592)."""
 import hashlib
 import os
 import re
 import shlex
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -37,6 +39,9 @@ OPERATIONS = "operations.md"
 VARIANTS = "Variants"  # the title of the section of operations.md that holds the Variants table
 VARIANTS_HEADER = ["Variant", "Stack", "Deliverables", "Needs"]
 NEEDS_STACK = ("verified", "live", "as-built")  # what a block's own Status: text starts with for AC-579.3
+RECORDED = ("built", "verified")  # the statuses `record` writes (AC-592.1)
+NOT_RECORDED = {"removed": "a removed", "as-built": "an as-built"}  # a Status word -> how its refusal names the block
+STATES = {"approved": "not built", "built": "built"}  # a status -> the state of a block that is to build (FR-590)
 
 _FILE = re.compile(r"([a-z][a-z0-9-]*)\.md")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
@@ -733,17 +738,33 @@ def _without_entry(text: str, tid: str) -> str:
     return text[:start] + text[end:]
 
 
+def _tests_field(lines: list[str]) -> tuple[int, int, list[str]] | None:
+    """The Tests field of a block's lines: the index of its `Tests:` line, the index after the field's last line,
+    and each T-id of that line and its continuation lines, once and in their order (AC-575.2); None for a block with
+    no `Tests:` line. A Tests: line starts with no space, so it is no continuation line of a Status: or Source: line."""
+    at = next((i for i, line in enumerate(lines) if line.startswith("Tests:")), None)
+    if at is None:
+        return None
+    end = _field(lines, at)
+    tids: list[str] = []
+    for line in lines[at:end]:
+        tids += [t for t in _TID.findall(line) if t not in tids]
+    return at, end, tids
+
+
+def _numbers(tid: str) -> tuple[int, ...]:
+    """A T-id's numbers, to order T-ids by the first and then by the second: `T-001.10` follows `T-001.9`."""
+    return tuple(int(n) for n in tid[2:].split("."))
+
+
 def _digest(prd: Prd, block: ReqBlock, stack: str) -> str:
     lines = _block_lines(prd, block)
     # AC-575.2: the file the block's Tests: line names, the one lint reads its test cases from, else the area's
     cases_file = block.tests_file or f"test-cases/{area_of(block)}.yaml"
     tids: list[str] = []  # each T-id of the block's Tests: line and its continuation lines, once
-    # a Tests: line starts with no space, so it is no continuation line of a Status: or Source: line
-    at = next((i for i, line in enumerate(lines) if line.startswith("Tests:")), None)
-    if at is not None:
-        end = _field(lines, at)
-        for line in lines[at:end]:
-            tids += [t for t in _TID.findall(line) if t not in tids]
+    tests = _tests_field(lines)
+    if tests is not None:
+        at, end, tids = tests
         left = _left_out(prd, cases_file, tids, stack)
         if left:  # AC-575.4, AC-575.5: their entries off the field, one after another in the field's order
             text = "\n".join(lines[at:end])
@@ -761,7 +782,7 @@ def _digest(prd: Prd, block: ReqBlock, stack: str) -> str:
         at += 1
     cases = Path(prd.root) / cases_file
     case_lines = _file_lines(cases.read_bytes().decode("utf-8")) if cases.is_file() else []
-    tids.sort(key=lambda t: tuple(int(n) for n in t[2:].split(".")))  # by the first number, then by the second
+    tids.sort(key=_numbers)  # by the first number, then by the second
     parts = [_part(own)] + [_part(_case_lines(case_lines, tid)) for tid in tids]
     return hashlib.sha256("\n---\n".join(parts).encode("utf-8")).hexdigest()[:12]
 
@@ -917,3 +938,130 @@ def blockers(prd: Prd, variant: Variant) -> list[tuple[str, str]]:
         elif listed and status == "approved" and own.startswith(NEEDS_STACK):  # AC-579.3
             out.append((block.id, f"behind in {used}" if behind else f"not built in {used}"))
     return out
+
+
+def missing_tools(prd: Prd, stack: str) -> list[str]:
+    """The tools of a stack that are not on the PATH, in the order of its `Tools` line and each program once
+    (AC-589.2); none for a stack the PRD does not configure. A program is on the PATH when `shutil.which` finds it
+    in the environment of the call; no version is read or compared."""
+    found = load(prd)[0].get(stack)
+    tools = found.tools if found is not None else []
+    return [tool for tool in dict.fromkeys(tools) if shutil.which(tool) is None]
+
+
+def status_word(block: ReqBlock) -> str:
+    """A block's Status word: the first word of the text of its `Status:` line; empty for a block with no such text."""
+    return ((block.status or "").split() or [""])[0]
+
+
+def _state(prd: Prd, found: dict[str, Stack], stack: str, block: ReqBlock) -> str | None:
+    """The state of a block that is to build in a stack that builds its area: `behind`, `not built` or `built`;
+    None for a block that is not to build there."""
+    word = status_word(block)
+    if main_stack(prd, area_of(block)) == stack:  # AC-590.2: for an area's main stack no block is behind
+        return STATES.get(word)
+    if word not in STATUSES:  # AC-590.1: a removed or an as-built block is never to build
+        return None
+    status, behind = status_in(prd, found[stack], block)
+    return "behind" if behind else STATES.get(status)
+
+
+def to_build(prd: Prd, stack: str, area: str | None = None) -> list[tuple[str, str, str]]:
+    """The blocks that are to build in a stack, each as its ID, its area and its state (AC-590.3): the areas the
+    stack builds in the order of their names, and the blocks of one area in the order of their headings in its file;
+    with `area`, the blocks of that area alone. None for a stack the PRD does not configure and for an area the stack
+    does not build."""
+    found, _ = load(prd)
+    if stack not in found:
+        return []
+    out: list[tuple[str, str, str]] = []
+    for block in sorted(prd.blocks, key=lambda b: (area_of(b), b.line)):
+        its = area_of(block)
+        if (area is not None and its != area) or not _builds(prd, found, stack, its):
+            continue
+        state = _state(prd, found, stack, block)
+        if state is not None:
+            out.append((block.id, its, state))
+    return out
+
+
+def in_force(prd: Prd, stack: str) -> list[str]:
+    """The T-ids of the test cases in force for a stack, each once, in ascending order of their first number and
+    then of their second (AC-591.2); none for a stack the PRD does not configure. A test case is in force when it
+    applies to the stack and a block lists its T-id on its Tests: line, the stack being the main stack of that
+    block's area, or listing that area with the block `built`, `verified` or `live` in it (AC-591.1)."""
+    found, _ = load(prd)
+    if stack not in found:
+        return []
+    listed: set[str] = set()  # the T-ids of the blocks whose test cases count for the stack
+    for block in prd.blocks:
+        area = area_of(block)
+        if main_stack(prd, area) == stack or (
+                area in found[stack].areas and status_in(prd, found[stack], block)[0] in BUILT_STATUSES):
+            tests = _tests_field(_block_lines(prd, block))
+            listed.update(tests[2] if tests is not None else [])
+    tids = {case.id for case in prd.test_cases if case.id in listed and _applies(prd, found, case, stack)}
+    return sorted(tids, key=_numbers)
+
+
+def record(prd_dir: Path, prd: Prd, stack: str, status: str, commit: str, ids: list[str]) -> list[str]:
+    """Write one Built row `| <ID> | <status> | <digest> | <commit> |` for each ID into the stack's file in the PRD
+    folder `prd_dir`, the digest the block's digest in the stack, and answer with an empty list; or answer with the
+    refusals, one for each ID it refuses, in their order and each ID once, and write nothing (FR-592). A row replaces
+    the first row of its ID, in its place; the other rows follow the table's last line, in the order the IDs were
+    given, and a file with no `## Built` section gets one at its end. Every other line stays as it is, byte for
+    byte. A `status` other than `built` and `verified` raises ValueError."""
+    if status not in RECORDED:
+        raise ValueError(f"status must be one of {', '.join(RECORDED)}; got {status!r}")
+    found, _ = load(prd)
+    areas = found[stack].areas if stack in found else {}
+    blocks: dict[str, ReqBlock] = {}
+    for block in prd.blocks:
+        blocks.setdefault(block.id, block)
+    wanted = list(dict.fromkeys(ids))  # an ID given twice counts once, at its first place
+    refusals: list[str] = []
+    for ident in wanted:  # AC-592.1
+        block = blocks.get(ident)
+        if block is None:
+            refusals.append(f"{ident} is not a requirement of this PRD")
+            continue
+        word, area = status_word(block), area_of(block)
+        if word in NOT_RECORDED:
+            refusals.append(f"{ident}: {NOT_RECORDED[word]} block is not recorded")
+        elif main_stack(prd, area) == stack:
+            refusals.append(f"{ident}: {stack} is the main stack of the area {area}; its status is its Status: line")
+        elif area not in areas:
+            refusals.append(f"{ident}: stack {stack} does not list the area {area}")
+    if refusals:
+        return refusals
+    rel = f"{DIR}/{stack}.md"
+    path = Path(prd_dir) / rel
+    text = path.read_bytes().decode("utf-8")  # the file as it stands, with no newline translation
+    section = next((s for s in _level2(_lines(text)) if s.title == "Built"), None)
+    table = _table(section) if section is not None else None
+    if section is not None and (table is None or table.header != BUILT_HEADER):  # AC-592.2: AC-574.1's finding
+        return [f"{rel}: Built header must be '| {' | '.join(BUILT_HEADER)} |'"]
+    rows = {ident: f"| {ident} | {status} | {_digest(prd, blocks[ident], stack)} | {commit} |" for ident in wanted}
+    if table is None:  # AC-592.5: no `## Built` section; a last line with no line feed gets one first
+        added = ["", "## Built", "", f"| {' | '.join(BUILT_HEADER)} |", "|---|---|---|---|", *rows.values()]
+        text += ("" if not text or text.endswith("\n") else "\n") + "".join(line + "\n" for line in added)
+    else:
+        lines = text.split("\n")
+        tail = len(lines) - 1  # the file's last line, when it ends in no line feed; else the empty text after it
+        first: dict[str, int] = {}  # an ID -> the index of the first row whose ID cell it is
+        for n, row in table.rows:
+            first.setdefault(row[0], n - 1)
+        last = table.line - 1  # the table's last line: its last row, else its delimiter line, else its header line
+        while last + 1 < len(lines) and lines[last + 1].startswith("|"):
+            last += 1
+        new = [row for ident, row in rows.items() if ident not in first]  # AC-592.4
+        at_tail = (bool(new) and last == tail) or any(first.get(ident) == tail for ident in rows)
+        for ident, row in rows.items():
+            if ident in first:
+                lines[first[ident]] = row  # AC-592.3
+        lines[last + 1:last + 1] = new
+        if at_tail:  # every line record writes ends in a line feed
+            lines.append("")
+        text = "\n".join(lines)
+    path.write_bytes(text.encode("utf-8"))
+    return []

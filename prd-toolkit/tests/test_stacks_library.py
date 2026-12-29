@@ -478,3 +478,83 @@ def test_applies_says_whether_a_test_case_applies_to_a_stack(tmp_path):
     # two's value is no list, so it is read as no key; go does not build the area api; rust is no stack of the PRD
     assert [stacks.applies(prd, case, stack) for case, stack in pairs] == [
         True, False, True, True, True, True, True, False, False]
+
+
+def _two_areas(folder: Path) -> Path:
+    """`_leveled`, with a row of the area api as the last line of stacks/go.md: go lists the areas import and api,
+    python stays the main stack of both, and the file holds 24 lines and no `## Built` section."""
+    _leveled(folder)
+    go = folder / "stacks/go.md"
+    assert go.read_text(encoding="utf-8").count("\n") == 23
+    _append(go, _texts()["l_api"] + "\n")
+    return folder
+
+
+LIVE = "Status: live (since 1.0.0)"  # the Status: line of every block of fixture lint-cli/orders
+
+
+def test_missing_tools_lists_each_tool_that_is_not_on_the_path_once_in_the_tools_lines_order(tmp_path):
+    """@prd T-589.4"""
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    _set_line(folder / "stacks/go.md", 6, "- Tools: `go` 1.27 or later, `gofmt`", [_texts()["l_tools_gone"]])
+    prd = model.load(folder)
+
+    assert stacks.missing_tools(prd, "go") == ["no-such-program-xyz", "no-such-program-abc"]  # git is on the PATH
+    assert stacks.missing_tools(prd, "python") == []  # its file holds no Tools line
+    assert stacks.missing_tools(prd, "rust") == []  # no stack of the PRD
+
+
+def test_to_build_lists_the_blocks_a_stack_has_still_to_build_area_by_area(tmp_path):
+    """@prd T-590.7"""
+    folder = _two_areas(tmp_path / "docs/prd/orders")
+    _set_line(folder / "features/api.md", 10, LIVE, ["Status: removed (since 1.1.0)"])  # FR-002
+    _set_line(folder / "features/api.md", 22, LIVE, ["Status: as-built"])  # FR-003
+    _set_line(folder / "features/import.md", 4, LIVE, ["Status: approved"])  # FR-001
+    prd = model.load(folder)
+
+    # go lists both areas and has no Built row; the area api comes before the area import
+    assert stacks.to_build(prd, "go") == [("UJ-01", "api", "not built"), ("FR-001", "import", "not built")]
+    assert stacks.to_build(prd, "go", "import") == [("FR-001", "import", "not built")]
+    assert stacks.to_build(prd, "go", "nfr") == []  # an area go does not build
+    assert stacks.to_build(prd, "python") == [("FR-001", "import", "not built")]  # the main stack: its Status: line
+    assert stacks.to_build(prd, "rust") == []  # no stack of the PRD
+
+
+def test_in_force_lists_the_t_ids_of_the_test_cases_in_force_for_a_stack_in_the_order_of_their_numbers(tmp_path):
+    """@prd T-591.4"""
+    texts = _texts()
+    folder = _two_areas(tmp_path / "docs/prd/orders")
+    _append(folder / "stacks/go.md", texts["built_mix"])
+    _set_line(folder / "features/import.md", 16, TESTS_LINE, [texts["l_tests_5"]])
+    _append(folder / "test-cases/import.yaml", texts["case_python"])
+    prd = model.load(folder)
+
+    # FR-001 is verified in go and FR-003 built; FR-002 is behind; T-001.5 holds `stacks: [python]`
+    assert stacks.in_force(prd, "go") == ["T-001.1", "T-001.2", "T-001.3", "T-001.4", "T-003.1", "T-003.2"]
+    assert stacks.in_force(prd, "python") == [
+        "T-001.1", "T-001.2", "T-001.3", "T-001.4", "T-001.5", "T-002.1", "T-002.2", "T-003.1", "T-003.2",
+        "T-004.1", "T-004.2"]
+    assert stacks.in_force(prd, "rust") == []  # no stack of the PRD
+
+
+def test_record_refuses_each_id_once_writes_every_row_or_none_and_replaces_a_row_in_its_place(tmp_path):
+    """@prd T-592.9"""
+    prd_dir = _two_areas(tmp_path / "docs/prd/orders")
+    go = prd_dir / "stacks/go.md"
+    _append(go, _texts()["built_mix"])
+    written = go.read_bytes()
+    assert written.count(b"\n") == 32 and written.endswith(b"\n")
+    prd = model.load(prd_dir)
+
+    refused = stacks.record(prd_dir, prd, "go", "verified", "0a1b2c3d", ["FR-001", "NFR-004", "FR-999", "NFR-004"])
+    assert refused == ["NFR-004: stack go does not list the area nfr", "FR-999 is not a requirement of this PRD"]
+    assert go.read_bytes() == written
+
+    with pytest.raises(ValueError):
+        stacks.record(prd_dir, prd, "go", "live", "0a1b2c3d", ["FR-001"])
+    assert go.read_bytes() == written
+
+    assert stacks.record(prd_dir, prd, "go", "built", "0a1b2c3d", ["FR-002"]) == []
+    before, after = written.split(b"\n"), go.read_bytes().split(b"\n")
+    assert after[30] == b"| FR-002 | built | 2a91efdc1115 | 0a1b2c3d |"  # line 31, the row of FR-002
+    assert len(after) == len(before) and after[:30] + after[31:] == before[:30] + before[31:]
