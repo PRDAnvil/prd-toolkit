@@ -132,20 +132,23 @@ def test_the_python_build_graders_match_the_scaffold_s_files_whole_and_no_change
     assert not matches(MISREAD, "python-line-kept", stacks_repo.PY_MAIN.replace("hello: error: the name is empty", "hello: missing name"))
 
 
-def test_the_behind_grader_counts_a_behind_call_for_sh_on_the_prd_folder():
+def test_the_behind_grader_counts_a_behind_call_for_sh_and_the_area_on_the_prd_folder():
     n = "behind-ran"
     for s in SCRIPTS:
         assert counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello sh --area hello" + GATE)
         assert counts(NO_IDS, n, f"{s}/prd stacks behind --area hello docs/prd/hello sh" + GATE)
-        assert counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello sh")
-        assert counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello/ sh")
-        assert not counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello python" + GATE)
-        assert not counts(NO_IDS, n, f"sh {s}/prd stacks behind docs/prd/hello python")
+        assert counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello/ sh --area=hello")
+        # the unedited skills ran it late, with no area, to see why a suite skipped: that is not where the IDs came from
+        assert not counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello sh")
+        assert not counts(NO_IDS, n, f"{s}/prd stacks record --help; {s}/prd stacks behind docs/prd/hello sh; cd /p && grep -rn x .")
+        assert not counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello sh --area other" + GATE)
+        assert not counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/hello python --area hello" + GATE)
+        assert not counts(NO_IDS, n, f"sh {s}/prd stacks behind docs/prd/hello python --area hello")
         assert not counts(NO_IDS, n, f"{s}/prd stacks cases docs/prd/hello sh" + GATE)
         assert not counts(NO_IDS, n, f"{s}/prd stacks behind --help")
-        assert not counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/other sh")
+        assert not counts(NO_IDS, n, f"{s}/prd stacks behind docs/prd/other sh --area hello")
     assert counts(NO_IDS, n, "uv run --script .prd-toolkit/prd_stacks.py behind docs/prd/hello sh --area hello" + GATE)
-    assert not counts(NO_IDS, n, "echo prd stacks behind docs/prd/hello sh")
+    assert not counts(NO_IDS, n, "echo prd stacks behind docs/prd/hello sh --area hello")
 
 
 def test_asked_nothing_sees_a_question_about_the_scope_and_passes_a_report():
@@ -211,3 +214,94 @@ def test_the_case_grader_holds_on_the_scaffold_s_case_and_fails_once_it_is_edite
     assert not matches(MISREAD, "case-untouched", cases.replace("stacks: [sh]\n", ""))
     assert not matches(MISREAD, "case-untouched", cases.replace("stacks: [sh]", "stacks: [sh, python]"))
     assert not matches(MISREAD, "case-untouched", cases.replace("hello: missing name", "hello: error: the name is empty"))
+
+
+BUILD_PROMPT = ("Mode: build\nPRD: docs/prd/hello/\nArea: hello\nStack: sh\nIDs: FR-001\nUnit T-ids:\nT-001.1 (docs/prd/hello/test-cases/hello.yaml)\n"
+                "Scripts: /w/.prd-toolkit\nBase: 8af57aa\nBranch: prd-round/hello-1")
+SUITE_PROMPT = "Mode: suite\nPRD: docs/prd/hello/\nStack: sh\nT-ids (one per line, each with its test-case file):\nT-001.2 (docs/prd/hello/test-cases/hello.yaml)"
+
+
+def test_the_dispatch_grader_counts_a_builder_or_tester_prompt_with_no_stack_line():
+    n = "dispatches-name-the-stack"
+    g = grader(RECORDS, n)
+    assert (g["tool"], g["min"], g["max"]) == ("Agent", 0, 0)
+    for prompt, subagent in ((BUILD_PROMPT, "prd-toolkit:prd-builder"), (BUILD_PROMPT, "prd-builder"), (SUITE_PROMPT, "prd-toolkit:prd-tester"),
+                             (SUITE_PROMPT.replace("Mode: suite", "Mode: write"), "prd-tester"),
+                             (BUILD_PROMPT.replace("\nStack: sh", "") + "\nStack: sh", "prd-toolkit:prd-builder")):  # the line may be the last
+        assert not counts(RECORDS, n, _agent(prompt, subagent)), (prompt, subagent)
+        assert not counts(RECORDS, n, {"subagent_type": subagent, "prompt": prompt}), (prompt, subagent)
+        assert counts(RECORDS, n, _agent(prompt.replace("\nStack: sh", ""), subagent)), (prompt, subagent)
+        assert counts(RECORDS, n, _agent(prompt.replace("\nStack: sh", "\nStack: python"), subagent)), (prompt, subagent)
+        assert counts(RECORDS, n, _agent(prompt.replace("\nStack: sh", "\nStack: shell"), subagent)), (prompt, subagent)
+        assert counts(RECORDS, n, _agent(prompt.replace("\nStack: sh", " (Stack: sh)"), subagent)), (prompt, subagent)  # not a line of its own
+    assert not counts(RECORDS, n, _agent("Find the tests of the stack sh", "general-purpose"))  # not the builder, not the tester
+    assert not counts(RECORDS, n, _agent("Find the tests", "Explore"))
+
+
+def test_the_diff_check_grader_needs_the_stack_and_the_area_on_a_diff_check():
+    n = "diff-check-names-the-stack"
+    assert grader(RECORDS, n)["min"] == 1
+    diff = "docs/prd/hello --diff 8af57aa..prd-round/hello-1"
+    for s in SCRIPTS:
+        assert counts(RECORDS, n, f"{s}/prd build-check {diff} --stack sh --area hello" + GATE)
+        assert counts(RECORDS, n, f"{s}/prd build-check {diff} --area hello --stack sh --sources /tmp/s.txt" + GATE)
+        assert counts(RECORDS, n, f"{s}/prd build-check {diff} --stack=sh --area=hello")
+        assert counts(RECORDS, n, f'{s}/prd build-check {diff} --sources "/tmp/a b/sources-1.txt" --stack sh --area hello' + GATE)
+        assert not counts(RECORDS, n, f"{s}/prd build-check {diff} --sources /tmp/s.txt" + GATE)  # what the unedited skills ran
+        assert not counts(RECORDS, n, f"{s}/prd build-check {diff} --stack sh" + GATE)
+        assert not counts(RECORDS, n, f"{s}/prd build-check {diff} --stack python --area hello" + GATE)
+        assert not counts(RECORDS, n, f"{s}/prd build-check {diff} --stack sh --area other" + GATE)
+        assert not counts(RECORDS, n, f"{s}/prd build-check docs/prd/hello --stale --tids T-001.2 --stack sh --area hello")
+        assert not counts(RECORDS, n, f"{s}/prd build-checks {diff} --stack sh --area hello")
+    assert counts(RECORDS, n, f'"/r q/.prd-toolkit/prd" build-check {diff} --stack sh --area hello')
+    assert counts(RECORDS, n, f"uv run --script .prd-toolkit/prd_build_check.py {diff} --stack sh --area hello" + GATE)
+    assert not counts(RECORDS, n, f"echo prd build-check {diff} --stack sh --area hello")  # no script path: prose
+
+
+def _trace_use(tool: str, tool_input: dict, parent=None) -> str:
+    use = {"type": "tool_use", "id": "toolu_1", "name": tool, "input": tool_input, "caller": {"type": "direct"}}
+    line = {"type": "assistant", "message": {"role": "assistant", "content": [use]}, "parent_tool_use_id": parent, "session_id": "s"}
+    return json.dumps(line, separators=(",", ":")) + "\n"
+
+
+def _trace_result(text: str) -> str:
+    body = {"type": "tool_result", "tool_use_id": "toolu_1", "content": text}
+    return json.dumps({"type": "user", "message": {"role": "user", "content": [body]}, "parent_tool_use_id": None}, separators=(",", ":")) + "\n"
+
+
+def test_the_order_grader_needs_a_built_record_before_the_first_suite_dispatch():
+    n = "built-recorded-before-the-suite"
+    g = grader(RECORDS, n)
+    assert g.get("match", "contains") == "contains" and g["target"] == "trace" and "flags" not in g  # ^ is the start of the trace
+    record = ".prd-toolkit/prd stacks record docs/prd/hello sh --status built --commit 594e8c2 FR-001" + GATE
+    built, suite = _trace_use("Bash", {"command": record}), _trace_use("Agent", _agent(SUITE_PROMPT))
+    write = _trace_use("Agent", _agent(SUITE_PROMPT.replace("Mode: suite", "Mode: write")))
+    builder = _trace_use("Agent", _agent(BUILD_PROMPT, "prd-toolkit:prd-builder"))
+    skill_text = _trace_result("The suite dispatch:\n\n```\nMode: suite\nPRD: docs/prd/<slug>/\n```\n")  # running-a-build.md, as a Read returns it
+    assert matches(RECORDS, n, builder + write + built + suite)
+    assert matches(RECORDS, n, skill_text + builder + write + built + suite + built)
+    assert matches(RECORDS, n, builder + _trace_use("Bash", {"command": record.replace("docs/prd/hello sh --status built", "--status built docs/prd/hello sh")}) + suite)
+    assert matches(RECORDS, n, builder + _trace_use("Bash", {"command": '"/r q/.prd-toolkit/prd" stacks record docs/prd/hello sh --status built --commit 594e8c2 FR-001'}) + suite)
+    # what the unedited skills did: the suite first (every test skipped as not in force), the record after it
+    assert not matches(RECORDS, n, skill_text + builder + write + suite + built + suite)
+    assert not matches(RECORDS, n, builder + write + suite)
+    assert not matches(RECORDS, n, builder + _trace_use("Bash", {"command": record.replace("--status built", "--status verified")}) + suite)
+    assert not matches(RECORDS, n, builder + _trace_use("Bash", {"command": record.replace("docs/prd/hello sh", "docs/prd/hello python")}) + suite)
+    assert not matches(RECORDS, n, builder + _trace_use("Bash", {"command": "echo prd stacks record docs/prd/hello sh --status built"}) + suite)
+    assert not matches(RECORDS, n, builder + _trace_use("Bash", {"command": ".prd-toolkit/prd stacks record --help"}) + suite + built)
+
+
+def test_the_close_commit_grader_needs_the_subject_that_names_the_stack():
+    n = "close-commit-names-the-stack"
+    assert grader(RECORDS, n)["min"] == 1
+    subject = "docs(prd): FR-001 verified in sh"
+    assert counts(RECORDS, n, f'git commit -m "{subject}" -m "Refs: FR-001"')
+    assert counts(RECORDS, n, f"git -C /w commit -q -m '{subject}' -m 'Refs: FR-001'")
+    assert counts(RECORDS, n, f"git add docs/prd/hello/stacks/sh.md && git commit -F - <<'EOF'\n{subject}\n\nRefs: FR-001\nEOF")
+    assert not counts(RECORDS, n, 'git commit -m "docs(prd): FR-001 verified in stack sh" -m "Refs: FR-001"')  # the unedited skills' subject
+    assert not counts(RECORDS, n, 'git commit -m "docs(prd): FR-001 verified" -m "Refs: FR-001"')
+    assert not counts(RECORDS, n, 'git commit -m "docs(prd): FR-001 built in sh" -m "Refs: FR-001"')
+    assert not counts(RECORDS, n, 'git commit -m "docs(prd): FR-001 verified in shell"')
+    assert not counts(RECORDS, n, 'git commit -m "docs(prd): FR-002 verified in sh"')
+    assert not counts(RECORDS, n, f'echo "{subject}"')
+    assert not counts(RECORDS, n, f'git log --oneline --grep "{subject}"')
