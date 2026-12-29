@@ -248,6 +248,21 @@ BUILD_PROMPT = ("Mode: build\nPRD: docs/prd/hello/\nArea: hello\nStack: sh\nIDs:
 SUITE_PROMPT = "Mode: suite\nPRD: docs/prd/hello/\nStack: sh\nT-ids (one per line, each with its test-case file):\nT-001.2 (docs/prd/hello/test-cases/hello.yaml)"
 
 
+# A build in a second stack follows one procedure whatever the request, so the other two cases hold the records
+# case's procedure graders word for word: the tests below, on the records case's files, cover the copies.
+SHARED = {NO_IDS: ("dispatches-name-the-stack", "diff-check-names-the-stack", "built-recorded-before-the-suite"),
+          MISREAD: ("dispatches-name-the-stack",)}
+
+
+def test_the_other_cases_hold_the_records_case_s_procedure_graders_word_for_word():
+    """On the unedited skills two no-IDs runs and one misread run passed by improvising: neither named the stack on
+    every prompt, and the no-IDs runs paid a skipped suite and checked the round with no stack."""
+    for case, names in SHARED.items():
+        for n in names:
+            theirs = (EVALS / case / "graders" / f"{n}.md").read_text(encoding="utf-8")
+            assert theirs == (EVALS / RECORDS / "graders" / f"{n}.md").read_text(encoding="utf-8"), (case, n)
+
+
 def test_the_dispatch_grader_counts_a_builder_or_tester_prompt_with_no_stack_line():
     n = "dispatches-name-the-stack"
     g = grader(RECORDS, n)
