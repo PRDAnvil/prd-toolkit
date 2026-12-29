@@ -244,8 +244,6 @@ stacks:
       fix: "Put the whole command in one pair of backticks, with a `|` inside it written `\\|`, or write `none` for a deliverable no command makes."
     - message: "area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row"
       fix: "Delete the row. The Areas table lists the areas this stack is a second language for; an area whose main stack this is has its code under its adoption.md Boundary."
-    - message: "area <area>: Boundary '<glob>' overlaps its adoption.md Boundary '<its glob>'"
-      fix: "Give this stack's code a folder outside the area's adoption.md Boundary, and name that folder in the row."
     - message: "'<cell>' is not a requirement of an area this stack lists"
       fix: "A Built row names a UJ, FR or NFR of an area in the file's Areas table. Add that area's row to the Areas table, correct the ID, or delete the row."
     - message: "<ID>: Digest '<cell>' must be 12 hexadecimal digits"
