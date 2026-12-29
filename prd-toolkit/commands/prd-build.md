@@ -17,10 +17,11 @@ Build an approved PRD change. Arguments, `<area> [IDs] [--stack <stack>] [--fixe
    with commas for `--req`, as `--req FR-006,FR-001`, never space-separated: a space-separated list
    is a usage error (exit 2). With no area, find the area each ID's block lives in from the
    `features/<area>.md` file that holds the ID's `### <ID>` heading, or ask. With no IDs and no
-   `--stack`, ask: a build never guesses its scope. The token after `--stack` is the stack, never an
-   ID or the area: the build is of that one stack of a PRD that has a `stacks/` folder. With
-   `--stack` and no IDs, ask nothing: the IDs are the ones
-   `prd stacks behind <prd folder> <stack> --area <area>` prints, as step 1 of the procedure says.
+   `--stack`, ask: a build never guesses its scope. `--stack <stack>` builds that one stack of a PRD
+   that has a `stacks/` folder: the token after `--stack` is the stack, never an ID or the area.
+   With `--stack` and no IDs, the IDs are the ones
+   `prd stacks behind <prd folder> <stack> --area <area>` prints, as step 1 of the procedure says:
+   ask nothing.
    `--fixes E-nnn` builds the fix for a confirmed entry. The E-nnn also goes to `--req`; step 1 of
    the procedure runs `prd_error.py list <prd> --open` and refuses unless the entry is `confirmed`.
 5. Follow `${CLAUDE_PLUGIN_ROOT}/skills/building-from-prds/running-a-build.md` exactly, steps 1 to
