@@ -42,7 +42,7 @@ Tests: T-097.1 [integration], T-097.2 [integration], T-097.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:216 @32b17128
   prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
@@ -53,7 +53,7 @@ Acceptance (EARS):
   - from `scripts/`, each at its own name (`.prd-toolkit/prd_lint.py`): `prd_lint.py`, `prd_trace.py`, `prd_status.py`, `prd_context.py`, `prd_build_check.py`,
     `prd_hooks.py`, `prd_git_hook.py`, `prd_deploy.py`, `prd_drift.py`, `prd_block.py`, `prd_error.py`,
     `prd_links.py`, `prd_confirm.py`, `prd_judge.py`, `prd_change.py`, `prd_gates.py`, `prd_dispatch.py`,
-    `prd_help.py`, `prd_practices.py`, `prd_pack.py`, `prd_trd.py`, `requirements.txt` and `prd`;
+    `prd_help.py`, `prd_practices.py`, `prd_pack.py`, `prd_trd.py`, `prd_stacks.py`, `requirements.txt` and `prd`;
   - every file under `scripts/prdlint/` outside a `__pycache__` folder and not ending `.pyc`, at `prdlint/<path>`;
   - `templates/hooks/commit-msg` and `templates/hooks/pre-commit`, at `hooks/`;
   - `templates/claude-block.md`, `templates/readme-prd.md`, `templates/readme-prds.md` and `templates/ledger-readme.md`,
@@ -487,16 +487,16 @@ Tests: T-118.1 [integration], T-118.2 [integration]  (test-cases/hooks-install.y
 Traces: cli:prd_hooks
 
 ### FR-119 The dispatcher runs one script by its command name
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_dispatch.py:48 @0ff7b2f
 Acceptance (EARS):
 - AC-119.1 When `prd_dispatch.py <command> [arguments]` runs with one of the commands `block`, `brief`, `build-check`, `change`,
   `confirm`, `context`, `deploy`, `drift`, `error`, `gates`, `git-hook`, `help`, `hooks`, `judge`, `links`, `lint`,
-  `pack`, `practices`, `publish`, `status`, `trace` and `trd`, the dispatcher shall run the script
+  `pack`, `practices`, `publish`, `stacks`, `status`, `trace` and `trd`, the dispatcher shall run the script
   `prd_<command, each - written as _>.py` from its own folder with its own Python interpreter and the remaining
   arguments, so that stdout, stderr and the exit code are that script's.
 - AC-119.2 If the first argument is not one of those commands and is none of `-h`, `--help` and `--version`, the
-  dispatcher shall print `prd: unknown command '<command>'` and then `commands: <the twenty-two commands in name order, joined by , >`
+  dispatcher shall print `prd: unknown command '<command>'` and then `commands: <the twenty-three commands in name order, joined by , >`
   on stderr, and exit 2.
 - AC-119.3 If the command's script is absent from the dispatcher's folder, the dispatcher shall print
   `prd: <script> is not in <folder>; run prd_hooks.py install` on stderr, `<folder>` the absolute path of the
@@ -510,7 +510,7 @@ Tests: T-119.1 [integration], T-119.2 [integration], T-119.3 [integration], T-11
 Traces: cli:prd_dispatch; cli:prd_launcher
 
 ### FR-120 The dispatcher's help and version
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_dispatch.py:38 @0ff7b2f
   prd-toolkit/scripts/prd_dispatch.py:31 @0ff7b2f
 Acceptance (EARS):

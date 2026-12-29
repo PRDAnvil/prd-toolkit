@@ -17,6 +17,11 @@ test commands (FR-582), the Profile lines a build reads (FR-583), which stacks b
 commands and test roots (FR-584), the `stacks:` key that makes a test case one stack's (FR-585), and what the
 test cases must cover for a stack that has levels (FR-586).
 
+The stacks command (`prd-toolkit/scripts/prd_stacks.py`, through the launcher `prd stacks`) keeps the books of a
+build in a stack, so that no agent works out a digest or types a Built row. It names the tools a stack lacks
+(FR-589), the requirements a stack has still to build (FR-590) and the test cases in force for it (FR-591), writes
+Built rows (FR-592) and prints a digest (FR-593); FR-588 states what its five commands take and refuse.
+
 Words used below.
 
 - A **stack name** is a lowercase letter followed by any number of lowercase letters, digits and hyphens
@@ -52,6 +57,13 @@ Words used below.
   texts between `/` characters. One path is **inside** another when it starts with the other followed by `/`.
 - A **test root of `testing.md`** is error-replay's test root, and its path is taken as an entry's is.
 - A test case **applies** to a stack when `stacks.applies` answers `True` for them (AC-585.5).
+- The **stacks command** is `prd-toolkit/scripts/prd_stacks.py`. `<prd_dir>` is its PRD folder argument, and the
+  **resolved folder** is that path made absolute, with its symbolic links followed. A **refusal line** is one line
+  on stderr that starts `prd_stacks: `.
+- A block's **Status word** is the first word of the text of its `Status:` line: `live` for
+  `Status: live (since 1.0.0)`, `removed` for `Status: removed (since 2.0.0)` and `as-built` for `Status: as-built`.
+- A block's **area** is the name of the features file that holds its heading, without `.md`, and `nfr` for a block
+  of `nfr.md`.
 
 A finding below names its file as every lint finding does (FR-002), and its line is a line of that file; line 0
 stands for an entry that is not read.
@@ -595,3 +607,128 @@ Errors: -
 Edge cases: a case at a deploy-gate level is not reported: release and deploy of a second stack are not built yet → AC-586.1; a case whose `level` is no level of `testing.md` is `test-level`'s to report, and gets no finding here → AC-586.1; the way out of AC-586.1 is a row for that level in the stack's Levels table, or a `stacks:` key that leaves the stack out of the case → AC-586.1; a criterion that no case names at all is `ac-has-test`'s alone (AC-149.1) → AC-586.2; a stack with no levels gets neither finding, so a PRD whose second stack has no Levels section lints as it did → AC-586.2; each stack with levels is checked on its own, in the order of the stacks' names, so one case or one criterion may be reported once for each → AC-586.1; the project's main stack has no levels of its own (AC-582.1): a case that applies to it at a level `testing.md` lacks is `test-level`'s
 Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-586.4 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
+
+### FR-588 The stacks command: what it takes and what it refuses
+Status: approved
+Acceptance (EARS):
+- AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
+  `record` and `digest`, without `<prd_dir>` or without `<stack>`, with an option its command does not take, as
+  `record` without `--status`, with a `--status` value other than `built` and `verified`, without `--commit` or
+  without an ID, or as `digest` with no ID or with more than one, it shall print argparse's usage text on stderr,
+  its first line starting `usage: prd_stacks.py`, print nothing on stdout, write no file and exit 2.
+- AC-588.2 If `<prd_dir>` holds no `prd.md`, the stacks command shall print the refusal line
+  `prd_stacks: <resolved folder>: no prd.md`, print nothing on stdout, write no file and exit 2.
+- AC-588.3 If the PRD has no stacks folder, the stacks command shall print the refusal line
+  `prd_stacks: <resolved folder>: no stacks/ folder`, print nothing on stdout, write no file and exit 2.
+- AC-588.4 If `<stack>` is not a stack the PRD configures, the stacks command shall print the refusal line
+  `prd_stacks: stack '<stack>' is not a stack of this PRD`, print nothing on stdout, write no file and exit 2.
+Errors: -
+Edge cases: the checks run in the order AC-588.1, AC-588.2, AC-588.3, AC-588.4, and the first that holds ends the run → AC-588.2; what one command checks (FR-589 to FR-593) comes after all four; `-h` and `--help` print argparse's help on stdout and exit 0, as for every script; the launcher runs the command as `prd stacks` (AC-119.1) and install vendors its script (AC-098.1), so a build and a CI job of a target repository run `.prd-toolkit/prd stacks`; the command names no language: a stack is a name and a file; a `<stack>` that is no stack name in form is no stack the PRD configures → AC-588.4; a main stack that the PRD names and gives no file is not configured (AC-570.2), so the command refuses it → AC-588.4; `--status live` is a usage error: deploy in a second stack is not built yet → AC-588.1
+Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-588.4 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-569; FR-119; FR-098
+
+### FR-589 The tools of a stack that are missing
+Status: approved
+Acceptance (EARS):
+- AC-589.1 When `prd_stacks.py tools <prd_dir> <stack>` runs, the stacks command shall print on stdout
+  `missing: <program>` for each of the stack's tools (AC-583.9) that is not on the PATH, in the order of the `Tools`
+  line and each program once, and shall exit 1 when it printed a line and 0 when it printed none. A program is on
+  the PATH when Python's `shutil.which(<program>)` finds it in the environment the command runs in.
+- AC-589.2 The library shall answer `stacks.missing_tools(prd, stack)` with the list of those programs, in that
+  order, and with an empty list for a stack the PRD does not configure.
+Errors: -
+Edge cases: a stack whose file holds no `Tools` line, or one with no code span, has no tool, so the command prints nothing and exits 0 → AC-589.1; a tool is the first word of a code span, so `` `go` 1.27 or later `` and `` `go version` `` both name `go`, and no version is read or compared: a check of each tool's version is not built yet → AC-589.1; a program named in two code spans is printed once, at its first place → AC-589.1; the command changes no file; a caller runs it before a build, so that a missing tool stops the build before any work
+Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-589.4 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-583; FR-588
+
+### FR-590 The requirements a stack has still to build
+Status: approved
+Acceptance (EARS):
+- AC-590.1 The library shall take a UJ, FR or NFR block of a listed area of a stack's file as **to build** in that
+  stack when the block's Status word is `approved`, `built`, `verified` or `live` and its status in the stack
+  (AC-576.1) is `approved` or `built`. Its state there shall be `behind` when the block is behind in the stack
+  (AC-576.2), else `not built` when its status in the stack is `approved`, else `built`.
+- AC-590.2 The library shall take a UJ, FR or NFR block of an area whose main stack the stack is as to build in that
+  stack when its Status word is `approved` or `built`. Its state shall be `not built` for `approved` and `built`
+  for `built`.
+- AC-590.3 The library shall answer `stacks.to_build(prd, stack, area)` with a list of `(ID, area, state)` tuples,
+  one for each block that is to build in the stack: the areas the stack builds in the order of their names, and the
+  blocks of one area in the order of their headings in its file. With `area` given, the list shall hold the blocks
+  of that area alone; `area` is `None` when the call leaves it out. The list shall be empty for a stack the PRD
+  does not configure and for an area the stack does not build.
+- AC-590.4 When `prd_stacks.py behind <prd_dir> <stack> [--area <area>]` runs and AC-590.5 does not hold, the stacks
+  command shall print on stdout one line `<ID> <area> <state>` for each tuple of
+  `stacks.to_build(prd, <stack>, <area>)`, in the list's order, and exit 0 whether or not it printed a line.
+- AC-590.5 If `--area` names an area the stack does not build, the stacks command shall print the refusal line
+  `prd_stacks: stack <stack> does not build the area <area>`, print nothing on stdout and exit 1.
+Errors: -
+Edge cases: a block whose Status word is `removed` or `as-built` is never to build → AC-590.1; a block that reads `verified` or `live` in the stack and is not behind is not to build → AC-590.1; `built` is listed so that a stopped build is picked up again → AC-590.1; a Built row that says `built` with a Digest that no longer matches reads `behind`, since a block that is behind is `approved` in the stack (AC-576.2) → AC-590.1; a block the main stack has not built yet, `approved` on its `Status:` line, is to build in a second stack too, and the order of the two builds is the owner's → AC-590.1; for an area's main stack no block is `behind`: a block that changed is `approved` again (the change command) → AC-590.2; a stack that is the main stack of one area and listed for another gets the blocks of both → AC-590.3; an area name that is no area of the PRD is an area the stack does not build → AC-590.5; the state `not built` holds a space, so a reader takes the first word of a line as the ID, the second as the area and the rest as the state → AC-590.4; the command reads the working tree and changes no file
+Tests: T-590.1 [integration], T-590.2 [integration], T-590.3 [integration], T-590.4 [integration], T-590.5 [integration], T-590.6 [integration], T-590.7 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-576; FR-570; FR-573; FR-588
+
+### FR-591 The test cases in force for a stack
+Status: approved
+Acceptance (EARS):
+- AC-591.1 The library shall take a test case as **in force** for a stack when it applies to the stack (AC-585.5),
+  a UJ, FR or NFR block lists its T-id among the T-ids of its `Tests:` line (AC-575.2), and either the stack is the
+  main stack of that block's area, or that area is a listed area of the stack's file and the block's status in the
+  stack (AC-576.1) is `built`, `verified` or `live`.
+- AC-591.2 The library shall answer `stacks.in_force(prd, stack)` with the T-ids of the test cases in force for the
+  stack, each once, in ascending order of their first number and then of their second, and with an empty list for
+  a stack the PRD does not configure.
+- AC-591.3 When `prd_stacks.py cases <prd_dir> <stack>` runs, the stacks command shall print on stdout each T-id of
+  `stacks.in_force(prd, <stack>)` on a line of its own, in the list's order, and exit 0.
+Errors: -
+Edge cases: for an area's main stack the rule is static: every case that applies to it and that a block lists is in force, whatever that block's Status word, so a run for the main stack runs what it ran before this command existed → AC-591.1; a case of a requirement that reads `approved` in the stack, one that is behind included, is not in force, so a shared test rewritten for another stack's build does not count against a stack that has not caught up → AC-591.1; a case whose `stacks:` key names other stacks does not apply, and is not in force → AC-591.1; a case in an area the stack does not build, one it once listed and whose Built rows remain included, is not in force whatever its `stacks:` key and those rows hold, and the command reports nothing about it: what lint says of such a key or row is FR-585's and FR-574's → AC-591.1; a case that no block lists is in force for no stack → AC-591.1; cases of every level are printed, `unit` and the deploy-gate levels included: which level a command runs is the harness's own → AC-591.3; the project's harness skips a test that cites a T-id which is not in force for the stack a run is for, a convention its `testing.md` states; the toolkit cannot check that a harness obeys it; `T-001.10` follows `T-001.9`, since the numbers are compared → AC-591.2
+Tests: T-591.1 [integration], T-591.2 [integration], T-591.3 [integration], T-591.4 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-585; FR-576; FR-570; FR-588
+
+### FR-592 Record what a stack has built
+Status: approved
+Acceptance (EARS):
+- AC-592.1 The library shall answer `stacks.record(prd_dir, prd, stack, status, commit, ids)`, `prd_dir` the PRD
+  folder, with a list of refusals, one for each ID of `ids` that it refuses, in their order and each ID once:
+  `<ID> is not a requirement of this PRD` when no UJ, FR or NFR block has the ID; else
+  `<ID>: a removed block is not recorded` or `<ID>: an as-built block is not recorded` when the block's Status word
+  is `removed` or `as-built`; else
+  `<ID>: <stack> is the main stack of the area <area>; its status is its Status: line` when the stack is the main
+  stack of the block's area; else `<ID>: stack <stack> does not list the area <area>` when that area is no listed
+  area of the stack's file. When the list is not empty the library shall write nothing. A `status` other than
+  `built` and `verified` shall raise `ValueError`, and write nothing.
+- AC-592.2 If no ID is refused and the `## Built` section of the stack's file gives the finding of AC-574.1,
+  `stacks.record` shall answer with the one refusal
+  `stacks/<stack>.md: Built header must be '| ID | Status | Digest | Commit |'` and write nothing.
+- AC-592.3 When nothing is refused, `stacks.record` shall answer with an empty list and write the stack's file with
+  one row `| <ID> | <status> | <digest> | <commit> |` for each ID, `<digest>` the block's digest in the stack
+  (AC-575.4) as the PRD's files stand. Where the Built table holds one or more rows whose ID cell is the ID, the
+  row shall replace the first of them, in its place.
+- AC-592.4 Where the Built table holds no row whose ID cell is the ID, `stacks.record` shall put the row directly
+  after the table's last line, the IDs it adds in the order they were given.
+- AC-592.5 Where the stack's file holds no `## Built` section, `stacks.record` shall add to the end of the file an
+  empty line, the line `## Built`, an empty line, the lines `| ID | Status | Digest | Commit |` and
+  `|---|---|---|---|`, and then the rows, in the order the IDs were given.
+- AC-592.6 When `prd_stacks.py record <prd_dir> <stack> --status <status> --commit <commit> <ID>...` runs, the
+  stacks command shall call `stacks.record` with those values. For a list that is not empty it shall print each
+  refusal as a refusal line `prd_stacks: <refusal>`, in the list's order, print nothing on stdout and exit 1; for
+  an empty list it shall print on stdout `recorded <ID> <status> <digest>` for each ID, in the order given and
+  each ID once, and exit 0.
+- AC-592.7 If the value of `--commit` is not 7 to 40 characters, each a digit or a letter of `a` to `f`, the stacks
+  command shall print the refusal line `prd_stacks: --commit '<value>' must be 7 to 40 hexadecimal digits`, print
+  nothing on stdout, write no file and exit 2.
+Errors: -
+Edge cases: record writes every row or none → AC-592.1; an ID given twice is refused once, or recorded once, at its first place → AC-592.1; the checks of the command run in the order AC-588.1 to AC-588.4, AC-592.7, AC-592.1, AC-592.2; the table's last line is its last row, or its delimiter line when it has no row, or its header line when it has neither → AC-592.4; every line record writes ends in a line feed, and a file whose last line has none gets one before what is added → AC-592.5; every other line of the file, the rows of other IDs included, stays as it is, byte for byte → AC-592.3; a row that FR-574 reports for its Status or Digest cell is still the row with that ID, and is replaced → AC-592.3; record never writes a block's `Status:` line, its section 11 row or its `Source:` line: a build in a second stack edits none of them; `--commit` is not looked up in git, since the Commit cell is for the reader (AC-574.6) → AC-592.7; the digest is made from the working tree at the time of the call, so a build is recorded before the PRD changes again → AC-592.3; a file that record wrote lints as it did before, when the file was clean → AC-592.5
+Tests: T-592.1 [integration], T-592.2 [integration], T-592.3 [integration], T-592.4 [integration], T-592.5 [integration], T-592.6 [integration], T-592.7 [integration], T-592.8 [integration], T-592.9 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-574; FR-575; FR-576; FR-588
+
+### FR-593 Print a requirement's digest in a stack
+Status: approved
+Acceptance (EARS):
+- AC-593.1 When `prd_stacks.py digest <prd_dir> <stack> <ID>` runs and a UJ, FR or NFR block has the ID, the stacks
+  command shall print on stdout the block's digest in the stack (AC-575.4), its 12 characters on one line, and
+  exit 0.
+- AC-593.2 If no UJ, FR or NFR block has the ID, the stacks command shall print the refusal line
+  `prd_stacks: <ID> is not a requirement of this PRD`, print nothing on stdout and exit 1.
+Errors: -
+Edge cases: the stack need not build the block's area: a digest is defined for every stack the PRD configures (AC-575.6) → AC-593.1; a block with the Status word `removed` or `as-built` has a digest too → AC-593.1; the command reads the working tree and changes no file
+Tests: T-593.1 [integration], T-593.2 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-575; FR-588

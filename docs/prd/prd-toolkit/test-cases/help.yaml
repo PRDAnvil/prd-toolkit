@@ -926,6 +926,27 @@ T-037.10:
     errors: []
     leaks: none
 
+T-037.11:
+  ac: AC-037.11
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `commands` list holds exactly one entry whose `command` is `stacks`; its `usage` holds each of the words tools, behind, cases, record and digest, and its `arguments` object has each of the keys --area, --status and --commit, each with a value that is a string of one or more characters"
+        - "the `outputs` object of that entry has each of the keys missing, to_build, in_force, recorded, digest, area_not_built, not_a_requirement, not_recorded, main_stack, area_not_listed, built_header, bad_commit, usage, not_a_prd, no_stacks_folder and unknown_stack, each with a value that is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

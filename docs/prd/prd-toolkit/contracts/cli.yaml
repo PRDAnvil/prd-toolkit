@@ -888,7 +888,7 @@ prd_hooks:
 prd_dispatch:
   # The dispatcher the launcher runs (FR-069); hooks-install, FR-119 and FR-120.
   invocation: "python prd-toolkit/scripts/prd_dispatch.py <command> [arguments] | -h | --help | --version; through the launcher, prd <command> [arguments]"
-  commands: [block, brief, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, status, trace, trd]
+  commands: [block, brief, build-check, change, confirm, context, deploy, drift, error, gates, git-hook, help, hooks, judge, links, lint, pack, practices, publish, stacks, status, trace, trd]
   script: "prd_<command with - written as _>.py beside the dispatcher (FR-119)"
   plugin_only: [brief, publish]
   output:
@@ -1100,6 +1100,38 @@ prd_trd:
     0: "the view printed or written, or --help (FR-265)"
     1: "an --out path refused (FR-267)"
     2: "no prd.md, no git work tree, no commit, an --out file that cannot be written, or a usage error (FR-267)"
+prd_stacks:
+  # The stacks command (area stacks): the books of a build in a stack (FR-588 to FR-593).
+  invocation: "uv run --script prd-toolkit/scripts/prd_stacks.py tools <prd_dir> <stack> | behind <prd_dir> <stack> [--area AREA] | cases <prd_dir> <stack> | record <prd_dir> <stack> --status built|verified --commit SHA <ID>... | digest <prd_dir> <stack> <ID>; through the launcher, prd stacks"
+  arguments:
+    prd_dir: "the PRD folder, one that has a stacks/ folder (FR-588)"
+    stack: "a stack the PRD configures (FR-588)"
+    --area AREA: "behind: the requirements of that area alone, an area the stack builds (FR-590)"
+    "--status built|verified": "record: the Status cell of the rows it writes (FR-592)"
+    --commit SHA: "record: the Commit cell of the rows it writes, 7 to 40 hexadecimal digits (FR-592)"
+    ID: "record: one or more UJ, FR or NFR IDs; digest: exactly one (FR-592, FR-593)"
+    "-h, --help": "print the help to stdout"
+  output:
+    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH (FR-589)"
+    to_build: "stdout, behind: <ID> <area> <state>, <state> one of not built, behind and built (FR-590)"
+    in_force: "stdout, cases: <T-id>, one line per test case in force for the stack (FR-591)"
+    recorded: "stdout, record: recorded <ID> <status> <digest>, one line per ID (FR-592)"
+    digest: "stdout, digest: the 12 hexadecimal digits of the requirement's digest in the stack (FR-593)"
+    area_not_built: "stderr, exit 1, behind: prd_stacks: stack <stack> does not build the area <area> (FR-590)"
+    not_a_requirement: "stderr, exit 1, record and digest: prd_stacks: <ID> is not a requirement of this PRD (FR-592, FR-593)"
+    not_recorded: "stderr, exit 1, record: prd_stacks: <ID>: a removed block is not recorded, or prd_stacks: <ID>: an as-built block is not recorded (FR-592)"
+    main_stack: "stderr, exit 1, record: prd_stacks: <ID>: <stack> is the main stack of the area <area>; its status is its Status: line (FR-592)"
+    area_not_listed: "stderr, exit 1, record: prd_stacks: <ID>: stack <stack> does not list the area <area> (FR-592)"
+    built_header: "stderr, exit 1, record: prd_stacks: stacks/<stack>.md: Built header must be '| ID | Status | Digest | Commit |' (FR-592)"
+    bad_commit: "stderr, exit 2, record: prd_stacks: --commit '<value>' must be 7 to 40 hexadecimal digits (FR-592)"
+    usage: "stderr, exit 2: argparse's usage text, its first line starting usage: prd_stacks.py (FR-588)"
+    not_a_prd: "stderr, exit 2: prd_stacks: <resolved folder>: no prd.md (FR-588)"
+    no_stacks_folder: "stderr, exit 2: prd_stacks: <resolved folder>: no stacks/ folder (FR-588)"
+    unknown_stack: "stderr, exit 2: prd_stacks: stack '<stack>' is not a stack of this PRD (FR-588)"
+  exit_codes:
+    0: "tools found every tool; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; --help"
+    1: "tools printed a missing: line; behind, record or digest refused (FR-589, FR-590, FR-592, FR-593)"
+    2: "usage, no prd.md, no stacks/ folder, a stack the PRD does not configure, or a --commit that is no SHA (FR-588, FR-592)"
 prd_edit_hook:
   # The Claude Code plugin hook in two tiers, prd-toolkit/scripts/prd_edit_hook.py, run from the plugin only (edit-hook, FR-278 to FR-280).
   invocation: "python3 prd-toolkit/scripts/prd_edit_hook.py post|stop, with Claude Code's hook input, one JSON object, on stdin; wired in prd-toolkit/hooks/hooks.json as PostToolUse (matcher Edit|Write|MultiEdit|NotebookEdit, timeout 5) and Stop (timeout 60) (FR-280)"

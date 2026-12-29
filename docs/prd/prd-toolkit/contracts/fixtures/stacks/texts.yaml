@@ -197,3 +197,25 @@ case_rust: |
         - "orders: 1 row inserted, order_key = K-3001"
       errors: []
       leaks: none
+l_api: '| api | `go/internal/api/**` |'
+l_tools_here: '- Tools: `git` 2.40 or later, `git --version`'
+l_tools_gone: '- Tools: `git`, `no-such-program-xyz` 1.0, `no-such-program-abc --version`, `no-such-program-xyz`'
+l_built_3stale: '| FR-003 | built | 9c1e04a77b2f | 4b57c73b |'
+l_built_short: '| ID | Status | Commit |'
+built_mix: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 2f0f47ea780c | 4b57c73b |
+  | FR-002 | verified | 9c1e04a77b2f | 4b57c73b |
+  | FR-003 | built | 088a758b78c4 | 4b57c73b |
+built_new: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 2f0f47ea780c | 4b57c73b |
+  | FR-002 | verified | 2a91efdc1115 | 4b57c73b |
