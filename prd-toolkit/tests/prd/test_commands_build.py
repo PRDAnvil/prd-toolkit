@@ -8,7 +8,7 @@ def test_build_body_names_arguments():
     """@prd T-288.1"""
     text = flat(body("prd-build"))
     assert text.startswith(
-        "Build an approved PRD change. Arguments, `<area> <IDs> [--fixes E-nnn]`: $ARGUMENTS"
+        "Build an approved PRD change. Arguments, `<area> [IDs] [--stack <stack>] [--fixes E-nnn]`: $ARGUMENTS"
     ), text[:200]
 
 
@@ -38,7 +38,7 @@ def test_build_step_4_maps_arguments_to_one_req():
         "A token that starts with `UJ-`, `FR-`, `NFR-`, `AC-`, `T-` or `E-` is an ID; the first other token is the area.",
         "An AC or T-id maps to its FR (`AC-005.2` and `T-005.1` map to `FR-005`); an `E-nnn` passes as it is.",
         "The IDs are joined with commas for `--req`, as `--req FR-006,FR-001`, never space-separated: a space-separated list is a usage error (exit 2).",
-        "With no IDs, ask: a build never guesses its scope.",
+        "With no IDs and no `--stack`, ask: a build never guesses its scope.",
     ]) == [], text
 
 
@@ -65,3 +65,12 @@ def test_build_step_4_finds_area_from_features_file():
     problems = [f"lacks {m!r}" for m in missing(text, ["features/<area>.md", "`### <ID>`"])]
     problems += [f"holds {h!r}" for h in present(text, ["from the repo pack"])]
     assert problems == [], "; ".join(problems) + " | " + text
+
+
+def test_build_step_4_states_stack():
+    """@prd T-288.8"""
+    text = flat(step("prd-build", 4))
+    assert missing(text, [
+        "`--stack <stack>` builds that one stack of a PRD that has a `stacks/` folder: the token after `--stack` is the stack, never an ID or the area.",
+        "With `--stack` and no IDs, the IDs are the ones `prd stacks behind <prd folder> <stack> --area <area>` prints, as step 1 of the procedure says: ask nothing.",
+    ]) == [], text
