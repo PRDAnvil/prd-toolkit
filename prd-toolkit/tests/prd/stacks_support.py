@@ -15,8 +15,9 @@ stacks cases use, S0 included, and imports nothing from another area's support f
 - A setup step that cannot be done raises SetupError inside the `stacks_case` fixture, so the test
   ends as an error, not a failure.
 - Every run is `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`, a status command
-  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, or a context command
-  `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, with the test's own
+  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, a context command
+  `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, or a stacks command
+  `python STACKS …`, STACKS being <repo>/prd-toolkit/scripts/prd_stacks.py, with the test's own
   interpreter, <tmp> as its working directory, an empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
@@ -41,6 +42,7 @@ FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
 STATUS = REPO / "prd-toolkit" / "scripts" / "prd_status.py"
 CTX = REPO / "prd-toolkit" / "scripts" / "prd_context.py"
+STACKS = REPO / "prd-toolkit" / "scripts" / "prd_stacks.py"
 ORDERS ="docs/prd/orders"
 
 # testing.md, Harness, Subprocess environment: the runner's environment minus these, and minus the
@@ -180,6 +182,26 @@ class Case:
         if words[:2] != ["python", "CTX"]:
             raise ValueError(f"not a context command: {command!r}")
         return self._run([sys.executable, str(CTX), *words[2:]])
+
+    def stacks(self, command: str) -> Result:
+        """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms."""
+        words = command.split(" ")
+        if words[:2] != ["python", "STACKS"]:
+            raise ValueError(f"not a stacks command: {command!r}")
+        return self._run([sys.executable, str(STACKS), *words[2:]])
+
+    @property
+    def rtmp(self) -> Path:
+        """RTMP: <tmp> resolved with its symbolic links followed."""
+        return self.tmp.resolve()
+
+    def snapshot(self) -> dict[str, bytes]:
+        """The bytes of every file under <tmp>, by its path relative to <tmp>."""
+        return {
+            path.relative_to(self.tmp).as_posix(): path.read_bytes()
+            for path in self.tmp.rglob("*")
+            if path.is_file()
+        }
 
     def _run(self, argv: list[str]) -> Result:
         proc = subprocess.run(
@@ -540,6 +562,74 @@ def VA(case: Case) -> None:
     f.save()
 
 
+# GA: the Areas row of api, put after line 23 of stacks/go.md (the Areas row of import), the file's
+# last line as GL wrote it. SC = SL, GA, in that order.
+GO_IMPORT_ROW = "| import | `go/cmd/orders/**`, `go/internal/**` |"
+SC_LINES = 24
+
+
+def GA(case: Case) -> None:
+    """Insert texts.l_api after line 23 of stacks/go.md, so it becomes line 24 and the last line."""
+    insert_after("stacks/go.md", 23, T("l_api"), becomes=SC_LINES, was=GO_IMPORT_ROW)(case)
+    now = case.file("stacks/go.md").now()
+    if len(now) != SC_LINES or "## Built" in now:
+        raise SetupError(f"stacks/go.md holds {len(now)} lines after GA, not {SC_LINES} with no `## Built`")
+
+
+SC = (*SL, GA)
+
+# GB:built_mix: the lines the header says stand in stacks/go.md after SC and this step, 32 lines in all.
+BUILT_MIX_LINES = {
+    25: "",
+    26: "## Built",
+    27: "",
+    28: "| ID | Status | Digest | Commit |",
+    29: "|---|---|---|---|",
+    30: "| FR-001 | verified | 2f0f47ea780c | 4b57c73b |",
+    31: "| FR-002 | verified | 9c1e04a77b2f | 4b57c73b |",
+    32: "| FR-003 | built | 088a758b78c4 | 4b57c73b |",
+}
+
+
+def GB_built_mix(case: Case) -> None:
+    """Append texts.built_mix to stacks/go.md, after SC. Each line it adds keeps its line number (25 to
+    32), since a later step names line 28 or line 32 of the file as this step wrote it."""
+    rel = "stacks/go.md"
+    f = case.file(rel)
+    if len(f.now()) != SC_LINES:
+        raise SetupError(f"{rel} holds {len(f.now())} lines before GB:built_mix, not {SC_LINES}")
+    lines = _text(T("built_mix")).split("\n")
+    if lines.pop() != "":
+        raise SetupError("texts.built_mix does not end in a newline")
+    f.rows.extend([SC_LINES + 1 + i, line] for i, line in enumerate(lines))
+    f.save()
+    now_holds(rel, 25, *BUILT_MIX_LINES.values())(case)
+    if len(f.now()) != 32:
+        raise SetupError(f"{rel} holds {len(f.now())} lines after GB:built_mix, not 32")
+
+
+# The Status: lines the header names: line 4 of features/import.md (FR-001), and lines 4, 10 and 22 of
+# features/api.md (UJ-01, FR-002 and FR-003). Every block of the fixture is live.
+LIVE = "Status: live (since 1.0.0)"
+
+
+def status_line(area: str, n: int, text: str):
+    """"replace line N of features/<area>.md with `Status: …`"."""
+    return replace_with(f"features/{area}.md", n, text, was=LIVE)
+
+
+def delete_file(rel: str):
+    """"delete the file F"."""
+
+    def step(case: Case) -> None:
+        path = case.root / rel
+        if not path.is_file():
+            raise SetupError(f"{rel} is missing")
+        path.unlink()
+
+    return step
+
+
 def GI(case: Case) -> None:
     """Run `git init -q` in <tmp>, with the environment of a run; it is the last step of its case."""
     proc = subprocess.run(
@@ -629,6 +719,28 @@ def check(
             assert s not in r.stdout, f"stdout holds {s!r}" + _show(r)
     if stderr is not None:
         assert r.stderr_bytes == stderr.encode("utf-8"), f"stderr is not {stderr!r}" + _show(r)
+
+
+def check_files_unchanged(case: Case, before: dict[str, bytes], *, but: str | None = None) -> None:
+    """The effect "every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other
+    file": `before` is the snapshot taken once the setup was done. The bytes of the file `but`, when
+    it is given, are not compared."""
+    after = case.snapshot()
+    assert sorted(after) == sorted(before), f"files under <tmp>: {sorted(after)}, not {sorted(before)}"
+    changed = [rel for rel in before if rel != but and after[rel] != before[rel]]
+    assert not changed, f"files whose bytes changed: {changed}"
+
+
+def check_only_go_file_changed(case: Case, before: dict[str, bytes], expected: bytes) -> None:
+    """stacks/go.md holds the bytes `expected`, and no other file under <tmp> changed since the snapshot
+    `before` was taken."""
+    rel = f"{ORDERS}/stacks/go.md"
+    check_files_unchanged(case, before, but=rel)
+    got = (case.tmp / rel).read_bytes()
+    assert got == expected, (
+        f"stacks/go.md is not as expected\nexpected:\n{expected.decode('utf-8')}\n"
+        f"got:\n{got.decode('utf-8', errors='replace')}"
+    )
 
 
 def part_titles(r: Result) -> list[str]:
