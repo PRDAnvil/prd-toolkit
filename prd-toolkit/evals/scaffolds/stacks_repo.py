@@ -2,7 +2,7 @@
 built in two stacks.
 
 Usage (from the eval workspace; never write into the plugin tree):
-    python3 -B <this file> <dst> [--second sh|go]
+    python3 -B <this file> <dst> [--second sh|go] [--state approved|python-verified|sh-misread]
 
 One commit on `main` holds an Approved PRD `hello` at 1.0.0, format 3 (docs/prd/hello): FR-001 "Greet by
 name" is `approved` and nothing implements it. `python` is the project's main stack. The second stack
@@ -20,9 +20,23 @@ AC-001.2 (an empty name) has three cases: T-001.3 is shared, T-001.4 pins the ma
 main stack without it), the fixture `run_hello` runs that stack's subject, and a test that cites a T-id
 `.prd-toolkit/prd stacks cases docs/prd/hello <stack>` does not print is skipped.
 
+States, each on top of the one before it (`approved` is the default):
+
+approved         the one commit above.
+python-verified  three more commits, as a build of FR-001 in the main stack leaves them: the builder's
+                 (`src/hello`, the unit test), the tester's (`tests/integration/test_hello.py`: T-001.2,
+                 T-001.3, T-001.4) and the close (`Status: verified`, `Source:`, the section 11 row).
+sh-misread       three more, a build of FR-001 in sh up to its full run (`--second sh` only): the
+                 builder's (`sh/hello`, `sh/tests/test_greeting.sh`), FR-001 recorded `built` in
+                 stacks/sh.md, and the tester's test of T-001.5, the sh-only case. That test cites its
+                 T-id in a comment, where the harness does not look, so the main stack's integration
+                 command runs it and it fails there. Both of sh's own commands pass.
+
 The repository also holds `uv.lock`, the CLAUDE.md block and the vendored `.prd-toolkit/`, copied from
-the plugin tree this file sits in. No git hook is installed. <dst> must not exist or must be empty;
-nothing is written outside it.
+the plugin tree this file sits in, and an ignored `.venv` with pytest, on a uv-managed CPython 3.14
+(installed first: in an eval's fresh home uv could otherwise settle on an interpreter outside the
+session's sandbox). No git hook is installed. <dst> must not exist or must be empty; nothing else is
+written outside it.
 """
 import subprocess
 import sys
@@ -32,7 +46,8 @@ PLUGIN = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PLUGIN / "tests"))
 from legacy import commit, git  # noqa: E402
 
-USAGE = "usage: stacks_repo.py <dst> [--second sh|go]"
+USAGE = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread]"
+STATES = ("approved", "python-verified", "sh-misread")
 PRD = "docs/prd/hello"
 
 # What differs between the two second stacks: the stack file, the subject the harness runs, and the
@@ -423,7 +438,7 @@ TESTING = """# Testing
 - **Tools on the runner.** `uv` on PATH, and the tools on the `Tools:` line of each stack file.
 - **Clean state.** Not applicable: the command keeps no state.
 - **Persistent environments.** Not applicable: no persistent environment.
-- **Layout.** `tests/unit/test_*.py` holds the main stack's unit tests and `tests/integration/test_*.py` the shared tests, which run against every stack's build; another stack's unit tests live under its own `Test roots:`. Each test cites its T-id, in its docstring or in a comment, e.g. `@prd T-001.2`. Test roots: `tests/`.
+- **Layout.** `tests/unit/test_*.py` holds the main stack's unit tests and `tests/integration/test_*.py` the shared tests, which run against every stack's build; another stack's unit tests live under the test roots its stack file names. Each test cites its T-id in its docstring, e.g. `@prd T-001.2`. Test roots: `tests/`.
 - **HTTP requests.** Not applicable: no HTTP API.
 - **Fixtures.** Not applicable: no fixture files.
 - **Browser identity.** Not applicable: no UI.
@@ -492,6 +507,101 @@ None.
 
 ERRORS = "# Error ledger\n\nNo entries yet. Add `### E-001 <title>` when the first error is diagnosed.\n"
 
+# --- state python-verified: what a build of FR-001 in the main stack leaves ---
+
+PY_INIT = '''"""hello: greet a person by name (docs/prd/hello, FR-001)."""
+
+
+def greeting(name: str) -> str:
+    """The greeting for `name`."""
+    return f"Hello, {name}!"
+'''
+
+PY_MAIN = '''"""The command `python -m hello <name>`."""
+import sys
+
+from hello import greeting
+
+
+def main(argv: list[str]) -> int:
+    name = argv[0] if argv else ""
+    if not name:
+        print("hello: error: the name is empty", file=sys.stderr)
+        return 2
+    print(greeting(name))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+'''
+
+PY_UNIT_TEST = '''"""Unit test of the python build's greeting (docs/prd/hello/features/hello.md)."""
+from hello import greeting
+
+
+def test_greeting_for_a_name():
+    """@prd T-001.1"""
+    assert greeting("World") == "Hello, World!"
+'''
+
+SHARED_TESTS = '''"""Black-box tests of `hello`, run against the subject of the run's stack (testing.md, Harness)."""
+
+
+def test_prints_the_greeting(run_hello):
+    """@prd T-001.2"""
+    assert run_hello("World") == (0, "Hello, World!\\n", "")
+
+
+def test_empty_name_is_an_error(run_hello):
+    """@prd T-001.3"""
+    code, out, err = run_hello("")
+    assert (code, out) == (2, "")
+    assert "name" in err
+
+
+def test_empty_name_prints_the_python_line(run_hello):
+    """@prd T-001.4"""
+    assert run_hello("") == (2, "", "hello: error: the name is empty\\n")
+'''
+
+# --- state sh-misread: a build of FR-001 in sh, stopped at its full run ---
+
+SH_HELLO = """#!/bin/sh
+# hello: greet a person by name (docs/prd/hello, FR-001), the sh build.
+
+# The greeting for the name $1.
+greeting() {
+    printf 'Hello, %s!\\n' "$1"
+}
+
+main() {
+    if [ -z "${1-}" ]; then
+        echo "hello: missing name" >&2
+        return 2
+    fi
+    greeting "$1"
+}
+
+# Run as a command; a test sources this file for `greeting` alone.
+case "${0##*/}" in hello) main "$@" ;; esac
+"""
+
+SH_UNIT_TEST = """# @prd T-001.1
+. sh/hello
+[ "$(greeting World)" = "Hello, World!" ]
+"""
+
+# The planted misread: T-001.5 applies to sh alone, and its citation sits in a comment, where
+# tests/conftest.py does not look, so a run for the main stack does not skip the test.
+SH_ONLY_TEST = '''"""Black-box test of `hello`: the line the sh build prints for an empty name."""
+
+
+# @prd T-001.5
+def test_empty_name_prints_the_sh_line(run_hello):
+    assert run_hello("") == (2, "", "hello: missing name\\n")
+'''
+
 
 def _write(repo: Path, files: dict[str, str]) -> None:
     for rel, text in files.items():
@@ -506,10 +616,49 @@ def _tool(repo: Path, script: str, *args: str) -> None:
         sys.exit(f"stacks_repo: {Path(script).name} {' '.join(args)} failed:\n{r.stdout}{r.stderr}")
 
 
-def main(dst: str, second: str = "sh") -> None:
+def _sub(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != 1:
+        sys.exit(f"stacks_repo: {path.name} does not hold exactly one {old!r}")
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def _python_build(repo: Path) -> None:
+    """FR-001 built and verified in the main stack: the builder's commit, the tester's, the close."""
+    day = "2026-01-03T12:00:00+0000"
+    _write(repo, {"src/hello/__init__.py": PY_INIT, "src/hello/__main__.py": PY_MAIN, "tests/unit/test_greeting.py": PY_UNIT_TEST})
+    commit(repo, "feat(hello): greet by name\n\nRefs: FR-001", "src", "tests/unit", date=day)
+    sha = git(repo, "rev-parse", "--short", "HEAD").strip()
+    _write(repo, {"tests/integration/test_hello.py": SHARED_TESTS})
+    commit(repo, "test(hello): T-001.2, T-001.3, T-001.4 from the PRD\n\nRefs: FR-001", "tests/integration", date=day)
+    line = PY_INIT.split("\n").index("def greeting(name: str) -> str:") + 1
+    _sub(repo / PRD / "features/hello.md", "### FR-001 Greet by name\nStatus: approved\n",
+         f"### FR-001 Greet by name\nStatus: verified\nSource: src/hello/__init__.py:{line} @{sha}\n")
+    _sub(repo / PRD / "prd.md", "| FR-001 | Greet by name | approved |", "| FR-001 | Greet by name | verified |")
+    commit(repo, "docs(prd): FR-001 verified\n\nRefs: FR-001", PRD, date=day)
+
+
+def _sh_build(repo: Path) -> None:
+    """FR-001 built in sh and recorded `built` there, then the tester's test of the sh-only case."""
+    day = "2026-01-04T12:00:00+0000"
+    _write(repo, {"sh/hello": SH_HELLO, "sh/tests/test_greeting.sh": SH_UNIT_TEST})
+    commit(repo, "feat(hello): greet by name in sh\n\nRefs: FR-001", "sh", date=day)
+    sha = git(repo, "rev-parse", "--short", "HEAD").strip()
+    _tool(repo, str(repo / ".prd-toolkit/prd_stacks.py"), "record", PRD, "sh", "--status", "built", "--commit", sha, "FR-001")
+    commit(repo, "docs(prd): FR-001 built in sh\n\nRefs: FR-001", PRD, date=day)
+    _write(repo, {"tests/integration/test_hello_sh.py": SH_ONLY_TEST})
+    commit(repo, "test(hello): T-001.5 from the PRD\n\nRefs: FR-001", "tests/integration", date=day)
+
+
+def main(dst: str, second: str = "sh", state: str = "approved") -> None:
     repo = Path(dst).resolve()
     if repo.exists() and (not repo.is_dir() or any(repo.iterdir())):
         sys.exit(f"refusing a non-empty destination: {repo}")
+    r = subprocess.run(["uv", "python", "install", "-q", "3.14"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit(f"stacks_repo: uv python install 3.14 failed:\n{r.stdout}{r.stderr}")
+    python = subprocess.run(["uv", "python", "find", "--managed-python", "3.14"], capture_output=True, text=True,
+                            encoding="utf-8", check=True).stdout.strip()
     its = SECOND[second]
     values = {"second": second, "subject": its["subject"], "line": its["line"], "architecture": its["architecture"]}
     repo.mkdir(parents=True, exist_ok=True)
@@ -534,22 +683,39 @@ def main(dst: str, second: str = "sh") -> None:
         _write(repo, {"sh/tests/run": SH_RUN})
         (repo / "sh/tests/run").chmod(0o755)
     subprocess.run(["uv", "lock", "-q"], cwd=repo, check=True)
+    subprocess.run(["uv", "sync", "-q", "--locked", "--python", python], cwd=repo, check=True)
     _tool(repo, str(PLUGIN / "scripts/prd_hooks.py"), "vendor", PRD)
     _tool(repo, str(repo / ".prd-toolkit/prd_block.py"), PRD)
     if not (repo / "CLAUDE.md").is_file():
         sys.exit("stacks_repo: prd_block wrote no CLAUDE.md")
     commit(repo, f"Add hello: the PRD approved at 1.0.0, to be built in python and {second}\n\nRefs: FR-001", ".",
            date="2026-01-02T12:00:00+0000")
+    if state != "approved":
+        _python_build(repo)
+    if state == "sh-misread":
+        _sh_build(repo)
     status = git(repo, "status", "--porcelain").strip()
     if status:
         sys.exit(f"stacks_repo: the tree is not clean:\n{status}")
 
 
+def _options(args: list[str]) -> dict[str, str] | None:
+    """`--second` and `--state`, each once at most and in either order; None for anything else."""
+    known = {"--second": tuple(SECOND), "--state": STATES}
+    if len(args) % 2:
+        return None
+    found: dict[str, str] = {}
+    for flag, value in zip(args[::2], args[1::2]):
+        if flag in found or value not in known.get(flag, ()):
+            return None
+        found[flag] = value
+    if found.get("--state") == "sh-misread" and found.get("--second", "sh") != "sh":
+        return None
+    return found
+
+
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if len(args) == 1:
-        main(args[0])
-    elif len(args) == 3 and args[1] == "--second" and args[2] in SECOND:
-        main(args[0], args[2])
-    else:
+    opts = _options(sys.argv[2:]) if len(sys.argv) > 1 else None
+    if opts is None:
         sys.exit(USAGE)
+    main(sys.argv[1], opts.get("--second", "sh"), opts.get("--state", "approved"))

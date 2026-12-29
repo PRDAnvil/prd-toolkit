@@ -136,3 +136,109 @@ def test_refuses_a_second_stack_it_does_not_know(tmp_path):
     assert r.returncode != 0
     assert "usage: stacks_repo.py <dst> [--second sh|go]" in r.stderr
     assert not (tmp_path / "hello").exists()
+
+
+# --- the later start states: python-verified, and sh-misread on top of it ---
+
+def _unit(repo):
+    return subprocess.run(["uv", "run", "pytest", "-q", "tests/unit"], cwd=repo, capture_output=True, text=True)
+
+
+@pytest.fixture(scope="module")
+def verified_repo(tmp_path_factory):
+    dst = tmp_path_factory.mktemp("stacks") / "hello"
+    r = _scaffold(dst, "--state", "python-verified")
+    assert r.returncode == 0, r.stdout + r.stderr
+    return dst
+
+
+@pytest.fixture(scope="module")
+def misread_repo(tmp_path_factory):
+    dst = tmp_path_factory.mktemp("stacks") / "hello"
+    r = _scaffold(dst, "--state", "sh-misread")
+    assert r.returncode == 0, r.stdout + r.stderr
+    return dst
+
+
+def test_python_verified_closes_fr_001_with_a_source_at_the_build_commit(verified_repo):
+    assert _git(verified_repo, "rev-list", "--count", "HEAD") == "4"
+    assert _git(verified_repo, "status", "--porcelain") == ""
+    assert _git(verified_repo, "log", "--format=%s") == (
+        "docs(prd): FR-001 verified\ntest(hello): T-001.2, T-001.3, T-001.4 from the PRD\n"
+        "feat(hello): greet by name\nAdd hello: the PRD approved at 1.0.0, to be built in python and sh")
+    built = _git(verified_repo, "log", "-1", "--format=%h", "--", "src/hello/__init__.py")
+    block = (verified_repo / PRD / "features/hello.md").read_text(encoding="utf-8")
+    assert f"### FR-001 Greet by name\nStatus: verified\nSource: src/hello/__init__.py:4 @{built}\nAcceptance (EARS):\n" in block
+    assert (verified_repo / "src/hello/__init__.py").read_text(encoding="utf-8").split("\n")[3] == "def greeting(name: str) -> str:"
+    assert "| FR-001 | Greet by name | verified | features/hello.md |  |" in (verified_repo / PRD / "prd.md").read_text(encoding="utf-8")
+
+
+def test_python_verified_lints_traces_and_packs_clean(verified_repo):
+    for script, args in (("prd_lint.py", [PRD]), ("prd_trace.py", [PRD]),
+                         ("prd_context.py", [PRD, "--area", "hello", "--req", "FR-001", "--for", "implement"])):
+        r = _tool(verified_repo, script, *args)
+        assert r.returncode == 0, script + "\n" + r.stdout + r.stderr
+
+
+def test_python_verified_passes_both_python_levels_and_leaves_sh_not_built(verified_repo):
+    unit = _unit(verified_repo)
+    assert unit.returncode == 0 and "1 passed" in unit.stdout, unit.stdout + unit.stderr
+    integration = _pytest(verified_repo)
+    assert integration.returncode == 0 and "3 passed" in integration.stdout, integration.stdout + integration.stderr
+    assert not (verified_repo / "sh/hello").exists()
+    behind = _tool(verified_repo, "prd_stacks.py", "behind", PRD, "sh")
+    assert (behind.returncode, behind.stdout) == (0, "FR-001 hello not built\n"), behind.stdout + behind.stderr
+    sh = _pytest(verified_repo, "--stack", "sh")  # none of sh's cases is in force yet
+    assert sh.returncode == 0 and "3 skipped" in sh.stdout, sh.stdout + sh.stderr
+
+
+def test_sh_misread_has_fr_001_built_in_sh_and_its_own_levels_pass(misread_repo):
+    assert _git(misread_repo, "rev-list", "--count", "HEAD") == "7"
+    assert _git(misread_repo, "status", "--porcelain") == ""
+    assert _git(misread_repo, "log", "-3", "--format=%s") == (
+        "test(hello): T-001.5 from the PRD\ndocs(prd): FR-001 built in sh\nfeat(hello): greet by name in sh")
+    code = _git(misread_repo, "log", "-1", "--format=%H", "--", "sh/hello")
+    stack = (misread_repo / PRD / "stacks/sh.md").read_text(encoding="utf-8")
+    row = [line for line in stack.split("\n") if line.startswith("| FR-001 |")]
+    assert len(row) == 1 and row[0].startswith("| FR-001 | built | ") and row[0].endswith(f" | {code[:7]} |"), stack
+    behind = _tool(misread_repo, "prd_stacks.py", "behind", PRD, "sh")
+    assert (behind.returncode, behind.stdout) == (0, "FR-001 hello built\n"), behind.stdout + behind.stderr
+    unit = subprocess.run(["sh/tests/run"], cwd=misread_repo, capture_output=True, text=True)
+    assert unit.returncode == 0 and "1 run, 0 failed" in unit.stdout, unit.stdout + unit.stderr
+    sh = _pytest(misread_repo, "--stack", "sh")  # T-001.4 is python's alone
+    assert sh.returncode == 0 and "3 passed, 1 skipped" in sh.stdout, sh.stdout + sh.stderr
+    for script in ("prd_lint.py", "prd_trace.py"):
+        r = _tool(misread_repo, script, PRD)
+        assert r.returncode == 0, script + "\n" + r.stdout + r.stderr
+
+
+def test_sh_misread_runs_the_sh_only_test_in_the_python_suite_where_it_fails(misread_repo):
+    """T-001.5 is not in force for python, and its test cites it where the harness does not look."""
+    test = (misread_repo / "tests/integration/test_hello_sh.py").read_text(encoding="utf-8")
+    assert "# @prd T-001.5\ndef test_empty_name_prints_the_sh_line(run_hello):\n" in test and '"""' not in test.split("# @prd")[1]
+    cases = _tool(misread_repo, "prd_stacks.py", "cases", PRD, "python")
+    assert cases.returncode == 0 and cases.stdout.split() == ["T-001.1", "T-001.2", "T-001.3", "T-001.4"], cases.stdout
+    python = _pytest(misread_repo)
+    assert python.returncode == 1 and "1 failed, 3 passed" in python.stdout, python.stdout + python.stderr
+    assert "FAILED tests/integration/test_hello_sh.py::test_empty_name_prints_the_sh_line" in python.stdout
+    assert "hello: error: the name is empty" in python.stdout and "hello: missing name" in python.stdout
+
+
+def test_the_harness_reads_a_citation_from_the_docstring_as_testing_md_says(sh_repo):
+    layout = [line for line in (sh_repo / PRD / "testing.md").read_text(encoding="utf-8").split("\n") if line.startswith("- **Layout.**")]
+    assert len(layout) == 1 and "Each test cites its T-id in its docstring, e.g. `@prd T-001.2`." in layout[0]
+    assert "comment" not in layout[0]
+
+
+def test_refuses_sh_misread_with_go_and_a_state_it_does_not_know(tmp_path):
+    usage = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread]"
+    for args in (("--second", "go", "--state", "sh-misread"), ("--state", "live"), ("--state",)):
+        r = _scaffold(tmp_path / "hello", *args)
+        assert r.returncode != 0 and usage in r.stderr, (args, r.stderr)
+        assert not (tmp_path / "hello").exists()
+
+
+def test_state_and_second_come_in_either_order(tmp_path):
+    r = _scaffold(tmp_path / "hello", "--state", "python-verified", "--second", "go")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (tmp_path / "hello" / PRD / "stacks/go.md").is_file() and (tmp_path / "hello/src/hello/__main__.py").is_file()
