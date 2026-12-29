@@ -168,8 +168,8 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:303 @1cda3a5f
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:448 @9ff54d5d
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
   no table, the lint command shall report `stacks` at the header line, or at the section's heading line when it

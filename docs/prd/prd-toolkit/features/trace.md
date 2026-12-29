@@ -30,8 +30,8 @@ root's or lies inside it. A stack **leaves out** a T-id as AC-575.4 says, and **
 A PRD with no stacks folder is traced as it was before it could have one.
 
 ### FR-082 Report a test that cites a T-id no live requirement owns
-Status: approved
-Source: prd-toolkit/scripts/prdlint/trace.py:285 @a87f336
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:501 @9ff54d5d
 Acceptance (EARS):
 - AC-082.1 When a file under a test root holds a citation of a T-id that no requirement block's `Tests:` line lists, the trace command shall report the finding `test-cites-live` at that file and line with the message `cites <T-id>, which does not exist in the PRD`, once per citing line.
 - AC-082.2 When a file under a test root holds a citation of a T-id that the `Tests:` line of a `removed` block lists, the trace command shall report `test-cites-live` at that file and line with the message `cites <T-id>, which belongs to removed requirement <ID>`.
@@ -42,8 +42,8 @@ Tests: T-082.1 [integration], T-082.2 [integration], T-082.3 [integration], T-08
 Traces: cli:prd_trace; FR-575; FR-584
 
 ### FR-083 Read citations under the test roots
-Status: approved
-Source: prd-toolkit/scripts/prdlint/trace.py:37 @a87f336
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:38 @9ff54d5d
 Flow: 1. take the Test roots of testing.md's Layout slot, or `tests` when it names none, and the test roots of each stack file → 2. resolve each against the repository root
       → 3. read every file under each root, line by line → 4. collect each `@prd T-nnn.n` match as a citation
 Acceptance (EARS):
@@ -60,8 +60,8 @@ Tests: T-083.1 [integration], T-083.2 [integration], T-083.3 [integration], T-08
 Traces: cli:prd_trace; testing.md Layout slot `Test roots:`; FR-583; FR-584
 
 ### FR-084 Report a T-id that no test cites
-Status: approved
-Source: prd-toolkit/scripts/prdlint/trace.py:292 @a87f336
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:509 @9ff54d5d
 Acceptance (EARS):
 - AC-084.1 When a block whose status is `built`, `verified` or `as-built` lists in its `Tests:` line a T-id of level `unit`, of a level whose Gate in testing.md Levels is `build`, or of a level with no Gate (no Levels row, no Gate column or a blank cell), and no test cites it, the trace command shall report `t-implemented` at the block's features file and the line of that `Tests:` entry with the message ``<T-id> (<ID>) is cited by no test; add `@prd <T-id>` to the test that proves it``.
 - AC-084.2 When a `live` block lists a T-id of any level that no test cites, the trace command shall report AC-084.1's `t-implemented` finding.
@@ -77,8 +77,8 @@ Tests: T-084.1 [integration], T-084.2 [integration], T-084.3 [integration], T-08
 Traces: cli:prd_trace; testing.md Levels Gate column; FR-575; FR-576; FR-584
 
 ### FR-085 Report a status that claims a test nothing cites
-Status: approved
-Source: prd-toolkit/scripts/prdlint/trace.py:303 @a87f336
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:524 @9ff54d5d
 Acceptance (EARS):
 - AC-085.1 When the trace command reports a `t-implemented` finding for a T-id of a `verified` or `live` block, it shall also report `status-current` at the same file and line with the message `<ID> is <status> but <T-id> has no citing test`.
 - AC-085.2 When the trace command reports a `t-implemented` finding for a `unit` T-id of a `built` block, it shall also report AC-085.1's `status-current` finding.
@@ -104,7 +104,7 @@ Tests: T-086.1 [integration], T-086.2 [integration], T-086.3 [integration], T-08
 Traces: cli:prd_trace
 
 ### FR-087 Print the trace findings and exit by them
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_trace.py:84 @a87f336
 Acceptance (EARS):
 - AC-087.1 When prd_trace.py is run without `--json` on a PRD folder and no rule reports a finding, the trace command shall print nothing and exit 0.
@@ -117,7 +117,7 @@ Tests: T-087.1 [integration], T-087.2 [integration], T-087.3 [integration], T-08
 Traces: cli:prd_trace
 
 ### FR-088 Print the trace result as a JSON document
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_trace.py:75 @a87f336
 Acceptance (EARS):
 - AC-088.1 When prd_trace.py is run with `--json` or `--json=1` on a PRD folder, the trace command shall print on stdout one JSON object on one line, ending in a newline, with the keys in the order `interface` (1), `kind` (`trace`), `prd` and `version` (the frontmatter values, `null` when absent), `dir` (AC-087.2's prefix), `errors` (the number of findings), `warnings` (0) and `findings` (a list of `{"file": <path relative to the PRD folder>, "line", "rule", "severity": "error", "message"}` in AC-087.2's order), and shall exit 1 when there is a finding, else 0.
@@ -130,7 +130,7 @@ Tests: T-088.1 [integration], T-088.2 [integration], T-088.3 [integration], T-08
 Traces: cli:prd_trace; `prdlint/interface.py`
 
 ### FR-089 Refuse a trace it cannot run
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prd_trace.py:51 @a87f336
 Acceptance (EARS):
 - AC-089.1 If prd_trace.py is run with no folder argument and neither `--interface` nor `-h`, the trace command shall print its usage line, starting `usage: prd_trace.py`, on stderr and exit 2.
@@ -143,8 +143,8 @@ Tests: T-089.1 [integration], T-089.2 [integration], T-089.3 [integration], T-08
 Traces: cli:prd_trace
 
 ### FR-090 Check each commit of a range against the commit rule
-Status: approved
-Source: prd-toolkit/scripts/prdlint/trace.py:323 @a87f336
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:546 @9ff54d5d
 Flow: 1. `git log <range>` with each commit's message and changed paths → 2. per commit, the Boundary as that commit's own tree's adoption map and stack files stood
       → 3. a commit touching the Boundary: its `Refs:` problems (FR-091) → 4. every commit: its `Change-set:` problems (FR-092)
 Acceptance (EARS):
@@ -190,7 +190,7 @@ Tests: T-092.1 [integration], T-092.2 [integration], T-092.3 [integration], T-09
 Traces: cli:prd_git_hook; cli:prd_trace
 
 ### FR-093 The commit-msg hook refuses a message the commit rule rejects
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/githook.py:11 @a87f336
 Flow: 1. read the staged paths (`git diff --cached --name-status -z -M`) → 2. a merge in progress: allow
       → 3. drop `#` lines from the message → 4. a staged path inside the Boundary: FR-091 and FR-092 problems → 5. print each, exit 1
@@ -253,7 +253,8 @@ Tests: T-096.1 [integration], T-096.2 [integration], T-096.3 [integration], T-09
 Traces: cli:git_hook_shims; FR-070
 
 ### FR-587 Report a tracked file inside a stack's Boundary and its area's
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:451 @e3b233c6
 Acceptance (EARS):
 - AC-587.1 When the PRD folder holds `adoption.md` and one or more files that git tracks match both a glob of the Boundary cell of a listed area's row in a stack file (area `stacks`) and a glob of the Boundary cell of that area's row in `adoption.md`, whatever that row's State, the trace command shall report `stack-boundary` once for that row of the stack file, at the stack file and the row's line, with the message `area <area>: <path> is inside this Boundary and the Boundary of the area's adoption.md row`, `<path>` being the first of those files in the order of their paths as text, followed by ` (and <n> more)` when `<n>`, the number of the others, is 1 or more.
 - AC-587.2 If the PRD folder holds no `adoption.md`, lies in no git checkout, or holds an `adoption.md` with no row for the area, the trace command shall report no `stack-boundary` finding for that area's row.

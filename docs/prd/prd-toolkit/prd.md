@@ -239,18 +239,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
 | FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
-| FR-082 | Report a test that cites a T-id no live requirement owns | approved | features/trace.md |  |
-| FR-083 | Read citations under the test roots | approved | features/trace.md |  |
-| FR-084 | Report a T-id that no test cites | approved | features/trace.md |  |
-| FR-085 | Report a status that claims a test nothing cites | approved | features/trace.md |  |
+| FR-082 | Report a test that cites a T-id no live requirement owns | verified | features/trace.md |  |
+| FR-083 | Read citations under the test roots | verified | features/trace.md |  |
+| FR-084 | Report a T-id that no test cites | verified | features/trace.md |  |
+| FR-085 | Report a status that claims a test nothing cites | verified | features/trace.md |  |
 | FR-086 | Report known-failing cases and tags that disagree | live | features/trace.md | 9.1.0 |
-| FR-087 | Print the trace findings and exit by them | approved | features/trace.md |  |
-| FR-088 | Print the trace result as a JSON document | approved | features/trace.md |  |
-| FR-089 | Refuse a trace it cannot run | approved | features/trace.md |  |
-| FR-090 | Check each commit of a range against the commit rule | approved | features/trace.md |  |
+| FR-087 | Print the trace findings and exit by them | verified | features/trace.md |  |
+| FR-088 | Print the trace result as a JSON document | verified | features/trace.md |  |
+| FR-089 | Refuse a trace it cannot run | verified | features/trace.md |  |
+| FR-090 | Check each commit of a range against the commit rule | verified | features/trace.md |  |
 | FR-091 | Judge a commit message's Refs: trailers | live | features/trace.md | 9.1.0 |
 | FR-092 | Judge a commit message's Change-set: trailers | live | features/trace.md | 9.1.0 |
-| FR-093 | The commit-msg hook refuses a message the commit rule rejects | approved | features/trace.md |  |
+| FR-093 | The commit-msg hook refuses a message the commit rule rejects | verified | features/trace.md |  |
 | FR-094 | The pre-commit hook runs each enforced standards row | live | features/trace.md | 9.1.0 |
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
@@ -462,7 +462,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -708,7 +708,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
 | FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
 | FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
-| FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
+| FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
 | FR-574 | A stack file's Built table | approved | features/stacks.md |  |
 | FR-575 | A requirement's digest | verified | features/stacks.md |  |
 | FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
@@ -722,7 +722,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
 | FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
 | FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
-| FR-587 | Report a tracked file inside a stack's Boundary and its area's | approved | features/trace.md |  |
+| FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
 
 ## 12. Assumptions index
 
