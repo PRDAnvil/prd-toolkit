@@ -71,22 +71,8 @@ def test_boundary_is_no_code_span(stacks_case):
 
 
 @given(ST, replace("prd.md", 84, "See adoption.md."), adoption_map("a_overlap"))
-def test_boundary_overlaps_the_adoption_map(stacks_case):
-    """@prd T-573.6"""
-    check(
-        stacks_case.run(),
-        exit=1,
-        any_order_exact=[
-            f"{GO}:19: stacks: area import: Boundary 'go/cmd/orders/**' overlaps its adoption.md Boundary 'go/**'",
-            f"{GO}:19: stacks: area import: Boundary 'go/internal/**' overlaps its adoption.md Boundary 'go/**'",
-        ],
-        stderr="",
-    )
-
-
-@given(ST, replace("prd.md", 84, "See adoption.md."), adoption_map("a_apart"))
-def test_boundary_apart_from_the_adoption_map(stacks_case):
-    """@prd T-573.7"""
+def test_boundary_is_not_compared_with_the_adoption_map(stacks_case):
+    """@prd T-573.9"""
     check(stacks_case.run(), exit=0, stdout="", stderr="")
 
 
