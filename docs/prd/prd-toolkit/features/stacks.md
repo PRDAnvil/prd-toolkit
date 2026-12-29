@@ -417,8 +417,8 @@ Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-58
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
 ### FR-581 The context pack for a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:520 @4cfa69db
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:562 @4ede5b85
 Acceptance (EARS):
 - AC-581.1 When run with `--area <area>` and `--stack <stack>`, `<stack>` the area's main stack (FR-570) or a stack
   whose file lists the area (FR-573), the context command shall print in the Header part, between the profile line
@@ -743,7 +743,8 @@ Tests: T-593.1 [integration], T-593.2 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-575; FR-588
 
 ### FR-594 What a pack gives for its stack: test cases, levels and Boundary
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:586 @7927463c
 Acceptance (EARS):
 - AC-594.1 The context command shall take as the pack's stack of an area pack the value of `--stack` when it is
   given (FR-581) and otherwise, in a PRD that has a stacks folder, the main stack of the area that `--area` names

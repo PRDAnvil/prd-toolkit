@@ -356,29 +356,29 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
 | FR-197 | Stop a command that runs past 120 seconds | verified | features/build-check.md |  |
 | FR-198 | Stop when the report or SOURCES file cannot be read | live | features/build-check.md | 9.7.0 |
-| FR-199 | The context command refuses a bad command line | approved | features/context.md |  |
-| FR-200 | The context command's interface number | approved | features/context.md |  |
-| FR-201 | Requests the context command refuses | approved | features/context.md |  |
-| FR-202 | The JSON error document of the context command | approved | features/context.md |  |
-| FR-203 | The repository pack | approved | features/context.md |  |
-| FR-204 | The Header part of an area pack | approved | features/context.md |  |
+| FR-199 | The context command refuses a bad command line | verified | features/context.md |  |
+| FR-200 | The context command's interface number | verified | features/context.md |  |
+| FR-201 | Requests the context command refuses | verified | features/context.md |  |
+| FR-202 | The JSON error document of the context command | verified | features/context.md |  |
+| FR-203 | The repository pack | verified | features/context.md |  |
+| FR-204 | The Header part of an area pack | verified | features/context.md |  |
 | FR-205 | The Stack part | verified | features/context.md |  |
-| FR-206 | Which blocks an area pack selects | approved | features/context.md |  |
-| FR-207 | An errors.md entry in --req | approved | features/context.md |  |
-| FR-208 | The Requirements part | approved | features/context.md |  |
+| FR-206 | Which blocks an area pack selects | verified | features/context.md |  |
+| FR-207 | An errors.md entry in --req | verified | features/context.md |  |
+| FR-208 | The Requirements part | verified | features/context.md |  |
 | FR-209 | The Glossary part | verified | features/context.md |  |
-| FR-210 | The Cited part | approved | features/context.md |  |
-| FR-211 | The Upstream contracts part | approved | features/context.md |  |
-| FR-212 | The Known defects part | approved | features/context.md |  |
-| FR-213 | The Open questions part | approved | features/context.md |  |
+| FR-210 | The Cited part | verified | features/context.md |  |
+| FR-211 | The Upstream contracts part | verified | features/context.md |  |
+| FR-212 | The Known defects part | verified | features/context.md |  |
+| FR-213 | The Open questions part | verified | features/context.md |  |
 | FR-214 | The History part | live | features/context.md | 9.8.0 |
-| FR-215 | The Code part of the implement pack | approved | features/context.md |  |
-| FR-216 | How a cited source line stands | approved | features/context.md |  |
-| FR-217 | The exit code counts the blocks asked for | approved | features/context.md |  |
-| FR-218 | The Levels part of the implement pack | approved | features/context.md |  |
-| FR-219 | The Harness defaults and Rubric conventions parts | approved | features/context.md |  |
-| FR-220 | The parts' order and the text pack | approved | features/context.md |  |
-| FR-221 | The JSON context document | approved | features/context.md |  |
+| FR-215 | The Code part of the implement pack | verified | features/context.md |  |
+| FR-216 | How a cited source line stands | verified | features/context.md |  |
+| FR-217 | The exit code counts the blocks asked for | verified | features/context.md |  |
+| FR-218 | The Levels part of the implement pack | verified | features/context.md |  |
+| FR-219 | The Harness defaults and Rubric conventions parts | verified | features/context.md |  |
+| FR-220 | The parts' order and the text pack | verified | features/context.md |  |
+| FR-221 | The JSON context document | verified | features/context.md |  |
 | FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
 | FR-223 | The thirteen parts and their layout | verified | features/status.md |  |
 | FR-224 | The Header part | verified | features/status.md |  |
@@ -716,7 +716,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
-| FR-581 | The context pack for a stack | approved | features/stacks.md |  |
+| FR-581 | The context pack for a stack | verified | features/stacks.md |  |
 | FR-582 | A stack file's Levels table | approved | features/stacks.md |  |
 | FR-583 | The Profile lines a build in a stack reads | approved | features/stacks.md |  |
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
@@ -729,7 +729,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
 | FR-592 | Record what a stack has built | verified | features/stacks.md |  |
 | FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
-| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | approved | features/stacks.md |  |
+| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
 
