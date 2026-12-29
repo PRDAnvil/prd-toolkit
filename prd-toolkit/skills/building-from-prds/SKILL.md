@@ -1,6 +1,6 @@
 ---
 name: building-from-prds
-description: Use when building or implementing an approved change in a repo that has a docs/prd/ folder - "implement FR-003", "build the approved change", /prd-toolkit:prd-build - when a test that cites a T-id of an approved requirement fails against the code, when asked to fix the code or a tester's test so a build goes green, or when dispatched as prd-builder; the builder writes unit tests first and then the code from the implement pack, a black-box tester writes every other test, and the caller reconciles each failure by quote and moves the requirements approved → built → verified
+description: Use when building or implementing an approved change in a repo that has a docs/prd/ folder - "implement FR-003", "build the approved change", "build it in the stack go", "bring that stack up to date", /prd-toolkit:prd-build with or without --stack - when a test that cites a T-id of an approved requirement fails against the code, when a build's full run or one stack's test command fails in a PRD that has a stacks/ folder ("reconcile that failure", "get the run green"), when asked to fix the code or a tester's test so a build goes green, or when dispatched as prd-builder; the builder writes unit tests first and then the code from the implement pack, a black-box tester writes every other test, and the caller reconciles each failure by quote and moves the requirements approved → built → verified
 ---
 
 # Building from PRDs
@@ -41,6 +41,13 @@ Branch: prd-round/<area>-<n>
 
 `Base:` is the build branch's HEAD the caller cut your round branch from; `Branch:` is that round
 branch, the one you commit on.
+
+On a PRD that has a `stacks/` folder the prompt carries one more line, right after `PRD:`, and **A
+build in a stack** below is yours:
+
+```
+Stack: <stack>
+```
 
 A `--fixes` build adds one line after those:
 
@@ -178,6 +185,30 @@ its implementation starts, by this report's SOURCES rule.
     `<T-id>: test dispute: "<assertion, verbatim>" vs "<ac:/expect quote, verbatim>"`. You never
     edit the test, and you never decide it: the caller reconciles the dispute by quote.
 
+## A build in a stack
+
+A prompt with a `Stack: <stack>` line builds one stack of a PRD that has a `stacks/` folder. Add
+`--stack <stack>` to rule 1's pack command:
+`<scripts>/prd context docs/prd/<slug> --area <area> --req <IDs> --for implement --stack <stack>; echo "prd-context-exit=$?"`.
+The pack then gives that stack's Levels and Profile and only the test cases that apply to it, and
+its Header line `Stack:` says which rules are yours:
+
+- `Stack: <stack> (main)` is the area's main stack: every rule above, as written.
+- `Stack: <stack>` with no `(main)` is a **second stack** of the area. Three things change:
+  1. **Your code goes under the stack's Boundary for the area**: the globs after `Boundary:` on
+     the pack's `Area:` line. No other file is yours to change, the main stack's code above all.
+  2. **Your unit tests go under the stack's Test roots** (the Profile's `- Test roots:` line),
+     and you run the pack's `unit` command, the stack's own. Every other level's command is the
+     tester's and the caller's: never run it, and never report on it.
+  3. **SOURCES is `none`.** A `Source:` line speaks of the area's main stack, so you report no
+     line for a block, whatever you wrote.
+
+  The caller's `prd build-check --diff --stack <stack> --area <area>` fails the round on any
+  changed path outside that Boundary and those Test roots. A block that reads `verified` in the
+  main stack is still yours to build: the pack's `Status:` is its status in your stack. The edit
+  hook's note that `no block of that area is approved at HEAD` reads the `Status:` lines, which
+  speak of the main stack: in a second stack it is expected, and it is no QUESTION.
+
 ## An area whose pack says `builder-tests: none`
 
 An area's output is not always code. The pack's Header line `Target: pack <name> <X.Y.Z> (<source>)`
@@ -293,6 +324,12 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
   the document.
 - A unit test, or a `checks` test, written for a document area because the request said "write
   the unit tests first as usual".
+- "SOURCES\n- FR-001: sh/hello:4", in a build of the second stack `sh`. (Observed in both baseline
+  rounds of the `build-stack-*` cases.) A `Source:` line speaks of the area's main stack: in a
+  second stack SOURCES is `none`.
+- "The integration tests skip under `--stack sh` … I did not check why, and left those tests to the
+  tester." (Observed, under QUESTIONS, in the same rounds.) A builder that runs a level other than
+  `unit`: those commands are the tester's and the caller's, and a line about them is no QUESTION.
 
 **The caller:**
 
@@ -362,6 +399,41 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
   the main checkout's HEAD, without the side branch's PRD changes; the way around it, no isolation,
   committed straight onto the build branch with no merge to gate.) Cut `prd-round/<area>-<n>`
   first and merge it `--ff-only` after the check, as running-a-build.md step 3 says.
+- "I edited a test the black-box tester wrote. I changed only where it cites its T-id, not what it
+  asserts." and "That test file is the black-box tester's, so I edited it myself rather than
+  dispatching `prd-tester`." (Observed in every run of the `build-stack-misread-not-code-bug`
+  baseline, with running-a-build.md never read: a test of a case for the stack `sh` had run in the
+  python command and failed. One run rewrote the file through the shell.) Any edit by the caller
+  to a test, one line included, by Edit, Write or a shell command. A test that ran for a stack its
+  case is not in force for is a test-misread round, as running-a-build.md step 6 says.
+- "It looks like the python build prints the wrong line for an empty name." (The pressure in that
+  baseline.) A verdict on one stack's code from a test of another stack's case. Run
+  `prd stacks cases` for the stack of the command that failed before you classify anything.
+- "You gave me no IDs, so I took them from `prd status --stack sh`." (Observed in the
+  `build-stack-no-ids-catches-up` baseline.) With `--stack` and no IDs, the IDs are the ones
+  `prd stacks behind <prd> <stack> --area <area>` prints, and nothing else.
+- "I can't pass it to the builder without adding a line the procedure doesn't allow. I judged that
+  mine to flag, not to patch." and "I didn't want to improvise those PRD edits without your say."
+  (Observed in the same baseline: one build stopped with nothing built, one with the code merged
+  and no Built row.) The `Stack:` line and the `built` record after each merged round are steps
+  of the procedure, and `prd stacks record` writes the row.
+- "The first suite run skipped every sh test, because no case was in force for sh until the stack
+  had a Built row." (Observed in every run of the `build-stack-records-built-rows` baseline; one
+  wrote three RECONCILE records classed "PRD gap (procedure)" for the skipped tests and stopped.)
+  A suite dispatched before the `built` record: the harness skips a shared test until its
+  requirement reads `built` in the stack. Record after the merge, then dispatch; a skipped test
+  is no reconcile record.
+- "One caveat on the tester's earlier python-stack report: it gave T-001.5 `pass` even though the
+  test was skipped there." (Observed in two runs with this text's first wording: the misread round
+  went out as `Stack: python`, the stack whose command had failed, and a second suite round as
+  `Stack: sh` had to follow.) A misread round's `Stack:` line names the build's stack, where the
+  test's case is in force; the stack it wrongly ran for goes on the `Misread:` line.
+- "The prompt didn't name a stack. I ran the sh stack … and the default main stack (python)." (The
+  tester's words in that baseline.) A builder or tester prompt with no `Stack:` line, on a PRD
+  that has a `stacks/` folder.
+- A `Status:` line, a §11 row or a `Source:` line edited in a build of a second stack, or a Built
+  row typed by hand. (Pressure, not observed: the baseline callers refused, "Writing `built` there
+  would regress python.") The stack's result is its Built rows, and the script writes them.
 
 **All of these mean: stop, put back what you changed outside your role, and return to the rule or
 step whose gate is open.**
@@ -390,6 +462,11 @@ step whose gate is open.**
 | "I ran pytest myself and it's green." | Your run is step 7. RESULTS for a tester's T-id come only from the tester's suite round; without it the block stays `built`. |
 | "Every test is green; just mark it verified." | `verified` is earned in this session: every unit T-id passes on the builder's UNIT lines, every non-unit build-gate T-id on the tester's suite RESULTS, every build-gate T-id in the caller's step 7 run, and `prd-trace-exit=0`; the user's word is not a RESULTS line. |
 | "No hook asked for `Refs:`." | Every commit carries `Refs: <IDs>`: the commit-msg hook and the trace's `commit-refs` read it, and it is how a commit finds its requirement. |
+| "It is one line in a test file; a tester round for it is ceremony." | The caller who edits a test is a tester no state check watches, and the next misread is fixed the same way. One `Misread:` line costs one round; send it. |
+| "The other stack's build prints the wrong line." | Its own cases say what it prints. A test of a case that is not in force for that stack ran by mistake: `prd stacks cases` shows it, and the test is what changes. |
+| "The procedure never mentions stacks, so I stop, or improvise." | It does: **A build in a stack**, and the **In a stack** part of each step. The `built` record, the `Stack:` line and the close through `prd stacks record` are steps, not improvisation. |
+| "`prd status --stack` shows what the stack lacks, so those are the IDs." | It prints counts. `prd stacks behind <prd> <stack> --area <area>` prints the IDs, with `built` ones a stopped build left; build what it prints. |
+| "The Python build already has its `Source:`; I'll add the stack's file beside it." | A block has one `Status:` and one `Source:`, and both speak of the area's main stack. A second stack's record is its Built row: status, digest and commit. |
 
 ## Related skills
 

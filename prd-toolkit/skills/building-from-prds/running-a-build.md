@@ -14,7 +14,9 @@ and you write no status the close does not earn. The caller edits the PRD only a
 block's `Status:`, its §11 status and its `Source:`, and the entry `prd_error.py new` writes for a
 stop (never by hand). One edit comes before the close: on a `--fixes` build, steps 4 and 5 remove
 that entry's cases' `known-failing:` line and its `symptom:` line, each removal its own commit,
-before step 7's trace. A test case, a `known-failing:` marker, an AC or a contract change goes
+before step 7's trace. In a second stack (**A build in a stack**) the build's record is the stack's
+Built rows: `prd stacks record` writes them after each merged round (step 3) and at the close, and
+you commit them. A test case, a `known-failing:` marker, an AC or a contract change goes
 through `/prd-toolkit:prd-change`. The caller's Red Flags in `SKILL.md` are yours.
 
 **Which script.** `${CLAUDE_PLUGIN_ROOT}` is empty inside a Bash call, so no command holds it.
@@ -210,6 +212,31 @@ never writes the record: its close reports the state reached for the row (`verif
 block of its IDs closed `verified`, `built` when one stayed `built`, none on a stop before the
 merge), and the caller writes it with `changeset set`.
 
+**A build in a stack.** A PRD that has a `stacks/` folder (Glob `docs/prd/<slug>/stacks/*.md`
+lists a file) is built one stack at a time, and every build of it names its stack. `<stack>` is the
+`--stack` value. With none, it is the area's main stack: the `stack <stack>` part of the `Target:`
+line of `features/<area>.md` (Grep `^Target:` with that path), else §1's `- Main stack:` line (Grep
+`^- Main stack:` with the path `docs/prd/<slug>/prd.md`). A PRD with no `stacks/` folder has no
+stack: every **In a stack** and **In a second stack** part below is skipped, and its prompts carry
+no `Stack:` line. Two questions decide what a stack changes, and step 1's pack answers both:
+
+- **Which commands test it?** The pack's Levels part: `testing.md`'s levels for the project's main
+  stack (the `- Main stack:` line), the `## Levels` of `stacks/<stack>.md` for any other stack.
+  Wherever a step names a Levels harness command or a level's `Gate`, it means that part of the
+  pack.
+- **Where does the result go?** The pack's Header line `Stack:`. `Stack: <stack> (main)` is the
+  area's main stack: the blocks' `Status:` lines, §11 rows and `Source:` lines, as the steps say.
+  `Stack: <stack>` with no `(main)` is a **second stack** of the area: the Built rows of
+  `docs/prd/<slug>/stacks/<stack>.md`, which only `prd stacks record` writes. A build in a second
+  stack changes no `Status:` line, no §11 row, no `Source:` line and no file of the main stack's
+  code, at a clean close or at a stop; a stop writes nothing more than step 3 recorded.
+
+In a second stack a block's status is the `Status:` the pack prints for it: `approved` with no
+Built row or with a row whose digest is behind, else the row's status, whatever the main stack has
+built. In any stack the build's T-ids are those on the pack's `Tests:` lines. A T-id on a
+`Not for stack <stack>:` line belongs to another stack: it is never dispatched, never in a `--tids`
+list and never counted toward `verified`.
+
 **One turn.** A build runs to its close, or to a stop under **Stops**, in the same turn. Never end
 the turn with a next round announced: dispatch it. You end the turn only after the close's report,
 or after a stop's. The one carve-out: before step 2, the caller may stop to ask the user (a dirty
@@ -254,6 +281,41 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    and its `--results` list, step 7 and the close's `verified` take them and never a deploy-gate
    T-id, which runs at `/prd-toolkit:prd-deploy`. Then run `git rev-parse HEAD` as its own call and
    paste the SHA it prints wherever `<base>` appears.
+
+   **In a stack.** With `--stack` and no IDs, the IDs are the ones this prints, run before the pack,
+   as its own call:
+
+   ```bash
+   <scripts>/prd stacks behind docs/prd/<slug> <stack> --area <area>; echo "prd-stacks-exit=$?"
+   ```
+
+   Each line is `<ID> <area> <not built | behind | built>`. Build every ID it prints, and ask the
+   user nothing: the stack's own list is the scope. With none printed, report
+   `<stack> is up to date for <area>` and stop: there is nothing to build. The IDs never come from
+   `prd status`, from a read of the stack file or from a guess. In place of the pack command
+   above, run these two, the pack with the stack and then the stack's tools check:
+
+   ```bash
+   <scripts>/prd context docs/prd/<slug> --area <area> --req <IDs> --for implement --stack <stack>; echo "prd-context-exit=$?"
+   <scripts>/prd stacks tools docs/prd/<slug> <stack>; echo "prd-stacks-exit=$?"
+   ```
+
+   The build is refused, with the command's own line in the report and nothing dispatched, when:
+
+   - a command prints `stack '<stack>' is not a stack of this PRD`: the PRD does not configure it;
+   - the pack prints `stack '<stack>' neither is the main stack of area '<area>' nor lists it`, or
+     `behind` prints `stack <stack> does not build the area <area>`;
+   - the pack's Levels part reads `None: stack <stack> has no level with a command.`: a stack
+     that is not the project's main stack and has no `## Levels` section cannot be built;
+   - `tools` exits other than `0`: each `missing: <program>` line names a program of the stack's
+     `Tools:` line that is not on the PATH;
+   - the build has `--fixes E-nnn` and the pack's Header says `Stack: <stack>` with no `(main)`:
+     `refused: --fixes builds an area's main stack; in a second stack the repair is a PRD change
+     that adds or corrects a test case, then a build with --stack`.
+
+   In a second stack, each block's `Status:` in the pack must read `approved`, or `built` when a
+   stopped build resumes. The main stack's own status does not matter: a second stack may build a
+   requirement before the main stack has.
 2. **Snapshot**, as `dispatching.md` step 2: a new `<SNAP>` directory outside the repository and
    the five commands into `-before` files, each its own call, with its check that the harness
    caches are git-ignored. A build has no dry-run directory. Never skipped: without the
@@ -292,6 +354,31 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
       git status --porcelain --untracked-files=all
       ```
 
+      In a stack, the first command also takes the stack and the area, on every round. For the
+      area's main stack:
+
+      ```bash
+      <scripts>/prd build-check docs/prd/<slug> --diff <base>..prd-round/<area>-<n> --stack <stack> --area <area> --sources <SNAP>/sources-<n>.txt; echo "prd-build-check-exit=$?"
+      ```
+
+      For a second stack, where the builder's SOURCES is `none`, the command has no `--sources`
+      and you write no sources file:
+
+      ```bash
+      <scripts>/prd build-check docs/prd/<slug> --diff <base>..prd-round/<area>-<n> --stack <stack> --area <area>; echo "prd-build-check-exit=$?"
+      ```
+
+      There it fails each changed path that is neither under the stack's Boundary for the area
+      nor under its Test roots, so a second-stack round changes no main-stack code. Its line for
+      such a path:
+
+      ```
+      <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots
+      ```
+
+      A SOURCES line a second-stack builder gives all the same is not used, and no `Source:` line
+      is written from it.
+
    6. When it passes, merge the round and delete its branch:
 
       ```bash
@@ -301,6 +388,22 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
 
       If `--ff-only` refuses, the build branch moved during the round: stop, and report both
       branches to the user.
+   7. **In a second stack only: record `built` now.** Right after the merge, record the build's
+      blocks `built` in the stack and commit the stack file, each line its own call, `<sha>` being
+      what `git rev-parse --short HEAD` prints after the merge, and the IDs separated by spaces:
+
+      ```bash
+      <scripts>/prd stacks record docs/prd/<slug> <stack> --status built --commit <sha> <ID> <ID>; echo "prd-stacks-exit=$?"
+      git add docs/prd/<slug>/stacks/<stack>.md
+      git commit -m "docs(prd): <IDs> built in <stack>" -m "Refs: <IDs>"
+      ```
+
+      `prd-stacks-exit=` must be `0`. A merged round passed its check, so its unit T-ids pass:
+      the record waits for nothing else. It comes before the tester's snapshot and before any
+      suite, because the project's harness skips a shared test until its requirement reads `built`
+      in the stack: a suite that runs first reports every test skipped, and a round is lost. This
+      is the procedure's own step, not an edit you improvise: the script writes the row, and you
+      never type or edit one. A build that stops later leaves the rows `built`.
 
    A failed round (a failed check, a UNIT failure, a stop) merges nothing. Its branch is kept and
    named in the report, and the next round cuts a new branch from the unchanged build branch. A
@@ -311,6 +414,12 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    a new `<SNAP>`, then dispatch `prd-toolkit:prd-tester`, with the tester prompt (below) as
    `Mode: write` and every non-unit T-id, build gate and deploy gate, each with its test-case
    file. Its step 4 check runs against that snapshot.
+
+   In a second stack, the `write` takes only the stack's non-unit T-ids that no test cites yet: for
+   each, Grep the anchored `@prd\s+<T-id>\b` (dots escaped) with each test root of testing.md as
+   the path, its own call. A T-id with a match already has its shared test, written when another
+   stack was built, and step 5's suite runs it against this stack. With none left, there is no
+   `write`.
 
    On a `--fixes` build, the tester's `write` prompt carries one more line, after the T-ids:
    `Un-mark: T-002.5, T-002.6 (known-failing E-003)`, the entry's non-unit regression T-ids (the
@@ -443,6 +552,15 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    nothing to dispatch, and the close's `verified` needs only the builder's UNIT lines, your step 7
    run and `prd-trace-exit=0`.
 
+   **In a stack.** The suite's T-ids are the stack's build-gate non-unit T-ids (the pack's `Tests:`
+   lines), and its prompt carries `Stack: <stack>`. When the stack file's Profile has a `- Build:`
+   line (Grep `^- Build:` with the path `docs/prd/<slug>/stacks/<stack>.md`), run that command
+   first, exactly as written and as its own call, before each suite dispatch and again before step
+   7's commands: the shared tests run against the stack's build, and a stale build proves nothing.
+   A `Build:` command that exits other than `0` stops the build: report its output verbatim, with
+   the status **Stops** gives. It is no `fail` line, it is never reconciled, and no suite is
+   dispatched on a build that did not finish.
+
    **Before each suite dispatch, find the tests whose case changed after them**, as its own Bash
    call, with the suite's T-ids:
 
@@ -518,6 +636,48 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    `Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"`, one line
    per affected T-id, added only after you have checked the test against the quote.
 
+   **In a stack, three more failures are test misreads.** The tester corrects each on a
+   `Mode: suite` round; none is a code bug, and none is yours to fix, however small the edit:
+
+   | The failing test | How you know | Its `Misread:` line |
+   |---|---|---|
+   | names a file of one stack's build, where its test case names the subject | the test holds a path of one stack's code, and the case's `target:` names the subject | `Misread: <T-id>: "<the case's target: line>"; the test names <path>, a file of the <failing stack> build` |
+   | ran for a stack its case is not in force for | the `cases` command below does not print its T-id for `<failing stack>` | `Misread: <T-id>: "<the case's stacks: line>"; the test ran for <failing stack>, where its case is not in force` (a case with no `stacks:` line: `Misread: <T-id>: not in force for <failing stack>`) |
+   | fails in one stack and passes in another, and the case's `expect` holds for both builds | the two commands' results, and an assertion that asks more than the `expect` entry | the `ac:` line and the `expect` entry, as on any misread |
+
+   `<failing stack>` is the stack of the command that printed the failure: the project's main
+   stack for a testing.md command, else the stack whose file gives the command. It is often not
+   `<stack>`, the build's stack. Before you classify the failure of a test under testing.md's
+   test roots (a shared test), run, as its own call:
+
+   ```bash
+   <scripts>/prd stacks cases docs/prd/<slug> <failing stack>; echo "prd-stacks-exit=$?"
+   ```
+
+   It prints the T-ids in force for that stack. A failing test whose T-id is not among them ran
+   where it should have been skipped: that is the test's error, whatever the code printed, and
+   "the <failing stack> build prints the wrong line" is no finding about a case that is not in
+   force there.
+
+   The misread round is a round of this build, with step 5's T-ids. Its `Stack:` line names
+   `<stack>`, the build's stack, and never `<failing stack>`: the tester corrects the test and
+   runs it with the build's stack's commands, where its case is in force, and step 7 then runs
+   the other stack's command, where the harness now skips it. A round sent with
+   `Stack: <failing stack>` reports on a test the harness skipped there, and proves nothing:
+
+   ```
+   Mode: suite
+   PRD: docs/prd/<slug>/
+   Stack: <stack>
+   T-ids (one per line, each with its test-case file):
+   <T_IDS>
+   Misread: <T-id>: "<the case's stacks: line>"; the test ran for <failing stack>, where its case is not in force
+   ```
+
+   A test case that itself names a file of one stack, or pins wording one of its stacks cannot
+   give, is a PRD gap: the build stops, and `/prd-toolkit:prd-change` splits the case into a shared
+   case and stack-only cases.
+
    Each round repeats steps 4 and 5 for the agent that ran. A builder round runs steps 4 and 5
    again: the suite reruns. Count rounds as **Rounds** says; on a T-id's third failed round,
    stop as **Stops** says.
@@ -530,7 +690,21 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    round. A failing test that cites no T-id stops the build. A failure here of a test that cites a
    deploy-gate T-id is a harness overlap: a build-gate command collected a deploy-gate test. It
    stops the build with a report: never reconcile it, and never change code for it. The report names
-   the command and the test; the Levels fix goes to `/prd-toolkit:prd-change`. Then:
+   the command and the test; the Levels fix goes to `/prd-toolkit:prd-change`.
+
+   **In a stack.** Run the stack's `Build:` command first, when it has one (step 5), then every
+   build-gate command of the pack's Levels part. When a tester round of this build added or
+   changed a test under testing.md's test roots (a shared test), also run the non-unit build-gate
+   commands of every other stack that builds the area, each its own call, after that stack's own
+   `Build:` command: testing.md's commands for the project's main stack, the `## Levels` of its
+   stack file for any other. The other stacks are the area's main stack and each stack whose
+   `## Areas` table lists the area (Grep `^\| <area> \|` with the path `docs/prd/<slug>/stacks/`).
+   The harness skips there each test of a requirement that stack has not built or is behind on. A
+   failure there goes to step 6, first against its three stack misreads. When the test is right and
+   the other stack's code is wrong, this build does not fix it: stop, and report the test, the
+   stack and the quote. The fix is that stack's own build.
+
+   Then:
 
    ```bash
    <scripts>/prd trace docs/prd/<slug>; echo "prd-trace-exit=$?"
@@ -541,7 +715,9 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    wait for `live`. On a `--fixes` build the regression T-ids' `known-failing:` lines are already
    off (steps 4 and 5) for every one that may lose it, so a `known-failing-tags` finding here names
    a build-gate or unit regression T-id that is not `pass`, and the build stops as step 5 says.
-8. **Close.** Write each block's status in the block and its §11 index row together:
+8. **Close.** In a second stack, the close is **In a second stack** below, and nothing else in
+   this step: no block, §11 row or `Source:` line is edited. Otherwise, write each block's status in
+   the block and its §11 index row together:
 
    | Move | When |
    |---|---|
@@ -602,6 +778,25 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    git commit -m "docs(prd): <IDs> <built or verified>" -m "Refs: <IDs>"
    ```
 
+   **In a second stack** the close edits no block and no §11 row and writes no `Source:`. On the
+   table's `built → verified` conditions, counted over the stack's T-ids, record the blocks
+   `verified` and commit the stack file, each line its own call, `<sha>` being what
+   `git rev-parse --short HEAD` prints and the IDs separated by spaces:
+
+   ```bash
+   <scripts>/prd stacks record docs/prd/<slug> <stack> --status verified --commit <sha> <ID> <ID>; echo "prd-stacks-exit=$?"
+   <scripts>/prd lint docs/prd/<slug>; echo "prd-lint-exit=$?"
+   <scripts>/prd trace docs/prd/<slug>; echo "prd-trace-exit=$?"
+   git add docs/prd/<slug>/stacks/<stack>.md
+   git commit -m "docs(prd): <IDs> verified in <stack>" -m "Refs: <IDs>"
+   ```
+
+   `prd-stacks-exit=` and `prd-lint-exit=` must be `0`. A `prd-trace-exit=` other than `0` after the
+   `verified` record stops the build: run the `record` command again with `--status built` before
+   the commit, whose subject is then `docs(prd): <IDs> built in <stack>`. A block whose conditions
+   do not hold stays `built`, as step 3 recorded it, and there is nothing to write for it. The
+   report names the stack and gives each block's status in it.
+
    A merged round's branch is already deleted (step 3); a failed round's branch stays. Report to the
    user: the build branch, each block's status, each T-id's result, every reconcile record and every
    kept round branch. For each block whose IDs have no unit and no build-gate T-id and that closed
@@ -632,6 +827,14 @@ Branch: prd-round/<area>-<n>
 
 `<sha>` is the round's `<base>`, the build branch's HEAD before the cut, typed out in full;
 `Branch:` names the round branch step 3 cut for it.
+
+On a PRD that has a `stacks/` folder (**A build in a stack**), the builder prompt and every tester
+prompt carry one more line, right after the `PRD:` line, on every round. It holds the stack's name
+and nothing else: the builder and the tester know what the line means.
+
+```
+Stack: <stack>
+```
 
 A `--fixes` build adds one line after those, on every builder round:
 
@@ -678,6 +881,9 @@ PRD: docs/prd/<slug>/
 T-ids (one per line, each with its test-case file):
 <T_IDS>
 ```
+
+In a stack, each tester prompt, `write` and `suite` alike, has the line `Stack: <stack>` after its
+`PRD:` line (above): without it the tester cannot tell which stack's commands to run.
 
 A `--fixes` build's `write` adds, after the T-ids, `Un-mark: <T-ids> (known-failing <E-nnn>)`.
 A `--fixes` build's `suite` (step 5, and each test-misread round) adds the same `Un-mark:` line

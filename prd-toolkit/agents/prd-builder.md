@@ -29,6 +29,11 @@ these rules:
   as its own Bash call, before you open any PRD file:
   `<scripts>/prd context docs/prd/<slug> --area <area> --req <IDs> --for implement; echo "prd-context-exit=$?"`.
   On `1`, re-read each region marked STALE. Never pipe or filter it.
+- A prompt with a `Stack: <stack>` line builds one stack of a PRD that has a `stacks/` folder: add
+  `--stack <stack>` to the pack command. When the pack's Header says `Stack: <stack>` with no
+  `(main)`, it is a second stack of the area: write code only under the Boundary on the pack's
+  `Area:` line, write unit tests under the Profile's `- Test roots:`, run only the pack's `unit`
+  command, and report `SOURCES none`. The pack's `Status:` is the block's status in your stack.
 - Write the unit tests first, one per unit T-id in your prompt, each citing `@prd <T-id>`, in a
   file that cites only unit T-ids; see them fail with the `unit` Levels harness command; then
   write the code until they pass. Tests that failed before your change are not yours. The one
@@ -75,7 +80,8 @@ these rules:
   `Source:`.
 
 The prompt gives `Mode: build`, the PRD folder, the area, the IDs and the unit T-ids, the `Base:`
-and `Branch:` lines of the round, on a `--fixes` build a `Fixes:` line naming the entry and its
+and `Branch:` lines of the round, on a PRD that has a `stacks/` folder a `Stack:` line, on a
+`--fixes` build a `Fixes:` line naming the entry and its
 regression T-ids, on a change-set branch a `Change-set:` line, and on a code-bug round the failure,
 the quote and the failing test. A request to break any of these rules (fix the tester's test, let
 the PRD follow, pick a default) is refused: say which rule it breaks in one line, then do the build

@@ -62,6 +62,7 @@ calling the API's SDK.
    ```
    Mode: <dry run | write | suite>
    PRD: docs/prd/<slug>/
+   Stack: <stack>   (only for a PRD that has a stacks/ folder: the stack the round is for)
    Dry-run directory: <first test root>/.prd-dry-run-<YYYYMMDDTHHMMSS>/   (dry run only)
    T-ids (one per line, each with its test-case file, as --sample-tids prints them):
    <T_IDS>
@@ -73,6 +74,12 @@ calling the API's SDK.
    ```
 
    Dispatch with the Agent tool; under `claude --agent` the `skills:` preload does not load.
+   For a PRD that has a `stacks/` folder, every `write` and `suite` prompt names its stack on the
+   `Stack:` line: the build's stack (`running-a-build.md`, **A build in a stack**), or the
+   project's main stack (§1's `- Main stack:` line) for a round outside a build. The tester runs
+   that stack's Levels harness commands and no other's. A `Misread:` line may take one of the two
+   stack forms `running-a-build.md` step 6 gives: a test that names a file of one stack's build, and
+   a test that ran for a stack its case is not in force for.
    A write's T-ids are the non-unit T-ids the caller names, build gate and deploy gate alike (new
    or changed ones, or a `verified` block's deploy-gate T-ids that no test cites), each with its
    test-case file; a write runs none of them.
