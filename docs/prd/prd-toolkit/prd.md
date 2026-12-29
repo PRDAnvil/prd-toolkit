@@ -4,7 +4,7 @@ format: 2
 version: 55.0.1
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -230,7 +230,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
-| FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
+| FR-074 | The build check calls a changed file a tester's test only under a test root | approved | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
 | FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
@@ -343,19 +343,19 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-183 | Check each backticked table.column against schema.sql | approved | features/lint-contracts.md |  |
 | FR-184 | Report a cited error code the catalogue lacks | approved | features/lint-contracts.md |  |
 | FR-185 | Report a catalogued error code cited nowhere | approved | features/lint-contracts.md |  |
-| FR-186 | Refuse a call that does not name exactly one check | live | features/build-check.md | 9.7.0 |
-| FR-187 | Check the three packages before anything else | live | features/build-check.md | 9.7.0 |
-| FR-188 | Stop on a PRD folder that cannot be loaded | live | features/build-check.md | 9.7.0 |
-| FR-189 | Refuse a range that is not two commits | live | features/build-check.md | 9.7.0 |
-| FR-190 | Fail a round that edits the PRD folder | live | features/build-check.md | 9.7.0 |
-| FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | verified | features/build-check.md |  |
-| FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | verified | features/build-check.md |  |
-| FR-193 | Hold SOURCES lines to the round's hunks | verified | features/build-check.md |  |
-| FR-194 | Check a tester report's RESULTS block | live | features/build-check.md | 9.7.0 |
-| FR-195 | List the dispatched T-ids whose test case changed after their test | live | features/build-check.md | 9.7.0 |
-| FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
-| FR-197 | Stop a command that runs past 120 seconds | verified | features/build-check.md |  |
-| FR-198 | Stop when the report or SOURCES file cannot be read | live | features/build-check.md | 9.7.0 |
+| FR-186 | Refuse a call that does not name exactly one check | approved | features/build-check.md |  |
+| FR-187 | Check the three packages before anything else | approved | features/build-check.md |  |
+| FR-188 | Stop on a PRD folder that cannot be loaded | approved | features/build-check.md |  |
+| FR-189 | Refuse a range that is not two commits | approved | features/build-check.md |  |
+| FR-190 | Fail a round that edits the PRD folder | approved | features/build-check.md |  |
+| FR-191 | Fail an edit of the vendored copy where the repository holds no one plugin | approved | features/build-check.md |  |
+| FR-192 | Accept only an exact refresh of the vendored copy where the repository holds the plugin | approved | features/build-check.md |  |
+| FR-193 | Hold SOURCES lines to the round's hunks | approved | features/build-check.md |  |
+| FR-194 | Check a tester report's RESULTS block | approved | features/build-check.md |  |
+| FR-195 | List the dispatched T-ids whose test case changed after their test | approved | features/build-check.md |  |
+| FR-196 | Refuse --stale outside a git working tree | approved | features/build-check.md |  |
+| FR-197 | Stop a command that runs past 120 seconds | approved | features/build-check.md |  |
+| FR-198 | Stop when the report or SOURCES file cannot be read | approved | features/build-check.md |  |
 | FR-199 | The context command refuses a bad command line | verified | features/context.md |  |
 | FR-200 | The context command's interface number | verified | features/context.md |  |
 | FR-201 | Requests the context command refuses | verified | features/context.md |  |
@@ -480,21 +480,21 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-320 | The What's new page copies the plugin changelog, so every release reaches the site | verified | features/site-docs.md |  |
 | FR-321 | A source that cannot be read stops the run before any page is written | verified | features/site-docs.md |  |
 | FR-322 | Resolve, replay and check a fix proven by trace | verified | features/error-replay.md |  |
-| FR-323 | Check only the prd-tester's calls | verified | features/tester-guard.md |  |
-| FR-324 | Find the repository and its PRD folders from the session's working directory | live | features/tester-guard.md | 18.1.0 |
-| FR-325 | Read each PRD folder's test roots from its testing.md | verified | features/tester-guard.md |  |
+| FR-323 | Check only the prd-tester's calls | approved | features/tester-guard.md |  |
+| FR-324 | Find the repository and its PRD folders from the session's working directory | approved | features/tester-guard.md |  |
+| FR-325 | Read each PRD folder's test roots from its testing.md | approved | features/tester-guard.md |  |
 | FR-326 | Allow only reads of the PRD folders when no PRD folder yields a test root | verified | features/tester-guard.md |  |
-| FR-327 | Name the allowed folders in a refusal's one stderr line | verified | features/tester-guard.md |  |
-| FR-328 | Confine the file tools to the read and write roots | live | features/tester-guard.md | 18.1.0 |
-| FR-329 | Take the scratchpad from the hook input | live | features/tester-guard.md | 18.1.0 |
-| FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | live | features/tester-guard.md | 18.1.0 |
-| FR-331 | Let the tester Read its own background run's output | verified | features/tester-guard.md |  |
-| FR-332 | Fail closed for the tester | verified | features/tester-guard.md |  |
-| FR-333 | Check every segment of a tester's Bash command | verified | features/tester-guard.md |  |
+| FR-327 | Name the allowed folders in a refusal's one stderr line | approved | features/tester-guard.md |  |
+| FR-328 | Confine the file tools to the read and write roots | approved | features/tester-guard.md |  |
+| FR-329 | Take the scratchpad from the hook input | approved | features/tester-guard.md |  |
+| FR-330 | Let the tester read the vendored packs, and nothing else of .prd-toolkit | approved | features/tester-guard.md |  |
+| FR-331 | Let the tester Read its own background run's output | approved | features/tester-guard.md |  |
+| FR-332 | Fail closed for the tester | approved | features/tester-guard.md |  |
+| FR-333 | Check every segment of a tester's Bash command | approved | features/tester-guard.md |  |
 | FR-334 | Allow ls, mkdir and py_compile on paths in the roots | verified | features/tester-guard.md |  |
-| FR-335 | Allow a Levels harness command, with the arguments added after it checked | verified | features/tester-guard.md |  |
-| FR-336 | Allow a checked grep on readable files | verified | features/tester-guard.md |  |
-| FR-337 | The plugin runs the guard before every file and shell tool | live | features/tester-guard.md | 18.1.0 |
+| FR-335 | Allow a Levels harness command, with the arguments added after it checked | approved | features/tester-guard.md |  |
+| FR-336 | Allow a checked grep on readable files | approved | features/tester-guard.md |  |
+| FR-337 | The plugin runs the guard before every file and shell tool | approved | features/tester-guard.md |  |
 | FR-338 | The Commands index lists every command by stage, with the old CLI reference's anchors | verified | features/site-docs.md |  |
 | FR-339 | Each top-level command has a page of its own | verified | features/site-docs.md |  |
 | FR-340 | The Internals page describes the pieces nobody types | verified | features/site-docs.md |  |
@@ -730,6 +730,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-592 | Record what a stack has built | verified | features/stacks.md |  |
 | FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
 | FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
+| FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | approved | features/build-check.md |  |
+| FR-596 | Take the harness commands of a PRD folder's stack files | approved | features/tester-guard.md |  |
 
 ## 12. Assumptions index
 
@@ -902,3 +904,4 @@ None.
 | (major) | CH-039 | 2026-12-28 | the stacks command (prd stacks tools, behind, cases, record, digest) keeps the books of a build in a stack: stacks FR-588 to FR-593 with the library answers missing_tools, to_build, in_force and record; the dispatcher runs it and install vendors prd_stacks.py (hooks-install AC-098.1, AC-119.1, and AC-119.2 lists twenty-three commands, which changes the unknown-command output); the help catalogue gains its entry (AC-037.11); issue #219; dry run T-037.11, T-119.2, T-120.1, T-588.1, T-588.2, T-588.3, T-588.4, T-589.1, T-589.2, T-589.3, T-590.1, T-590.2, T-590.3, T-590.4, T-590.5, T-590.6, T-591.1, T-591.2, T-591.3, T-592.1, T-592.2, T-592.3, T-592.4, T-592.5, T-592.6, T-592.7, T-592.8, T-593.1, T-593.2, 0 open questions, 0 dismissed by quote | FR-037, FR-098, FR-119, FR-120, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, AC-037.11, AC-098.1, AC-119.1, AC-119.2, AC-588.1, AC-588.2, AC-588.3, AC-588.4, AC-589.1, AC-589.2, AC-590.1, AC-590.2, AC-590.3, AC-590.4, AC-590.5, AC-591.1, AC-591.2, AC-591.3, AC-592.1, AC-592.2, AC-592.3, AC-592.4, AC-592.5, AC-592.6, AC-592.7, AC-593.1, AC-593.2, T-037.11, T-119.2, T-120.1, T-588.1, T-588.2, T-588.3, T-588.4, T-589.1, T-589.2, T-589.3, T-589.4, T-590.1, T-590.2, T-590.3, T-590.4, T-590.5, T-590.6, T-590.7, T-591.1, T-591.2, T-591.3, T-591.4, T-592.1, T-592.2, T-592.3, T-592.4, T-592.5, T-592.6, T-592.7, T-592.8, T-592.9, T-593.1, T-593.2 |
 | (patch) | CH-040 | 2026-12-28 | the stacks command contract names its three options --area, --status and --commit, the names AC-037.11 gives the help catalogue, so the docs coverage check (FR-341) finds each described; a gap the help build of CH-039 found; no behaviour changes; no dry run (wording only) | FR-588, FR-589, FR-590, FR-591, FR-592, FR-593 |
 | (major) | CH-041 | 2026-12-28 | a context pack follows its stack (--stack, else the main stack of its area in a PRD that has a stacks folder): each block prints its Tests field without the test cases the stack leaves out and names them on one line, the Levels part of the implement pack gives the levels of a stack that is not the main stack of the project with the Environment and Gate of testing.md, and for a second stack the Area line gives the Boundary of the stack (FR-594); a pack without --stack no longer prints every block as written (AC-581.10); dry run T-581.28, T-594.1, T-594.2, T-594.3, T-594.4, T-594.5, T-594.6, T-594.7, T-594.8, T-594.9, T-594.10, 0 open questions, 0 dismissed by quote | FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-208, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-218, FR-219, FR-220, FR-221, FR-581, FR-594, AC-204.1, AC-208.1, AC-218.1, AC-581.5, AC-581.10, AC-594.1, AC-594.2, AC-594.3, AC-594.4, T-581.28, T-594.1, T-594.2, T-594.3, T-594.4, T-594.5, T-594.6, T-594.7, T-594.8, T-594.9, T-594.10, T-594.11 |
+| (major) | CH-042 | 2026-12-29 | build-check: --diff with --stack and --area holds a round built in a second stack to that stack's Boundary for the area and its test roots (FR-595); tester-guard: the guard takes the Levels commands of each stack file, and the longest harness command a segment starts with decides (FR-596, AC-335.8); dry run T-595.1, T-595.2, T-595.3, T-595.4, T-595.5, T-595.6, T-595.7, T-595.8, T-595.9, T-595.10, T-595.11, T-596.1, T-596.2, T-596.3, T-596.4, T-596.5, T-596.6, T-335.9, T-335.10, 0 open questions, 0 dismissed by quote | FR-074, FR-186, FR-187, FR-188, FR-189, FR-190, FR-191, FR-192, FR-193, FR-194, FR-195, FR-196, FR-197, FR-198, FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, FR-595, FR-596, AC-190.2, AC-335.1, AC-335.8, AC-595.1, AC-595.2, AC-595.3, AC-595.4, AC-595.5, AC-596.1, AC-596.2, AC-596.3, T-335.9, T-335.10, T-595.1, T-595.2, T-595.3, T-595.4, T-595.5, T-595.6, T-595.7, T-595.8, T-595.9, T-595.10, T-595.11, T-596.1, T-596.2, T-596.3, T-596.4, T-596.5, T-596.6 |

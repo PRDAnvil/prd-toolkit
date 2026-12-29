@@ -911,11 +911,13 @@ eval_scaffolds:
     0: "the start state is built"
     other: "the build failed; the eval case does not run"
 prd_build_check:
-  # The build's mechanical checks (build-check, FR-186 to FR-198; tester-paths, FR-074).
-  invocation: "python prd-toolkit/scripts/prd_build_check.py <prd_dir> (--diff <base>..<head> [--sources FILE] | --results REPORT --tids <T-id>[,<T-id>…] | --stale --tids <T-id>[,<T-id>…]); -h | --help; through the launcher, prd build-check …"
+  # The build's mechanical checks (build-check, FR-186 to FR-198 and FR-595; tester-paths, FR-074).
+  invocation: "python prd-toolkit/scripts/prd_build_check.py <prd_dir> (--diff <base>..<head> [--sources FILE] [--stack <stack> --area <area>] | --results REPORT --tids <T-id>[,<T-id>…] | --stale --tids <T-id>[,<T-id>…]); -h | --help; through the launcher, prd build-check …"
   usage: "stderr: the usage line, then prd_build_check: give exactly one of --diff, --results (with --tids) or --stale (with --tids); --sources goes with --diff (FR-186)"
   tester_test: "stdout, one line per changed path that lies under a test root of testing.md (tests when it names none) and whose text at <base> or <head> cites a T-id of a level other than unit: <path> cites <T-ids>, a tester's test: the builder may not edit it; a changed path under no test root gets no such line (FR-074)"
   prd_folder: "stdout, --diff: <path>: the builder may not edit the PRD folder (FR-190)"
+  stack_files: "stdout, --diff with --stack and --area, <area> a listed area of <stack>'s file, after the tester_test and prd_folder lines and before every .prd-toolkit/ line, one line per changed path outside the row's Boundary, the stack's test roots, the PRD folder and .prd-toolkit/: <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots; with the main stack of <area>, the lines of --diff alone (FR-595)"
+  stack_usage: "stderr: the usage line, then prd_build_check: --stack needs --area | prd_build_check: --area needs --stack | prd_build_check: --stack and --area go with --diff (FR-595)"
   vendored_copy: "stdout, --diff, after every other --diff line, <head> holding no plugin directory or several: <path>: the builder may not edit the vendored .prd-toolkit/ copy (FR-191)"
   refresh: "stdout, --diff, <head> holding one plugin directory: <path>: differs from the plugin; refresh it with prd_hooks.py vendor, one per differing path of .prd-toolkit/, sorted (FR-192)"
   sources: "stdout, after the --diff lines, in the file's line order: sources: line <n> is not '<ID>: <path>:<line>' | sources: <ID>: <path> is not changed in <range> | sources: <ID>: <path>:<line> is outside the round's changes (hunks <a>-<b>, …) (FR-193)"
@@ -924,6 +926,7 @@ prd_build_check:
   errors_stderr:
     not_a_prd: "prd_build_check: <loader's message> (FR-188)"
     unmigrated: "prd_build_check: <folder>/prd.md: section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave \"See adoption.md.\" (FR-188)"
+    bad_stack: "prd_build_check: unknown area '<area>' | prd_build_check: stack '<value>' is not a stack of this PRD | prd_build_check: stack '<stack>' neither is the main stack of area '<area>' nor lists it, after the PRD folder loads and before the range is read (FR-595)"
     bad_range: "prd_build_check: bad range <value>: expected <base>..<head> | prd_build_check: bad range <value>: <end> is not a commit (FR-189)"
     vendor_failed: "prd_build_check: vendor at <first 12 characters of the head SHA>: <first line> (FR-192)"
     not_in_git: "prd_build_check: <folder> is not in a git working tree, --stale only (FR-196)"
@@ -932,7 +935,7 @@ prd_build_check:
   exit_codes:
     0: "no finding; --help"
     1: "at least one finding line on stdout"
-    2: "usage, a missing package (FR-187), a PRD folder that cannot be loaded, a bad range, --stale outside git, a failed vendor run, a timeout, an unreadable input file or an internal error"
+    2: "usage, a missing package (FR-187), a PRD folder that cannot be loaded, an unknown area or stack or a stack that does not build the area (FR-595), a bad range, --stale outside git, a failed vendor run, a timeout, an unreadable input file or an internal error"
 prd_deploy:
   # The deploy runner and its close check (deploy, FR-393 to FR-426).
   invocation: "python prd-toolkit/scripts/prd_deploy.py <subcommand> <prd_dir> [options]; -h | --help; through the launcher, prd deploy …"
@@ -1153,7 +1156,7 @@ prd_edit_hook:
     0: "every run with post or stop, whatever it printed (FR-278, FR-279)"
     2: "no argument, or one other than post and stop (FR-280)"
 prd_tester_guard:
-  # The Claude Code PreToolUse hook prd-toolkit/scripts/prd_tester_guard.py, run from the plugin only, never vendored and no command of the prd dispatcher (tester-guard, FR-323 to FR-337).
+  # The Claude Code PreToolUse hook prd-toolkit/scripts/prd_tester_guard.py, run from the plugin only, never vendored and no command of the prd dispatcher (tester-guard, FR-323 to FR-337 and FR-596).
   invocation: "python3 prd-toolkit/scripts/prd_tester_guard.py, with Claude Code's PreToolUse hook input, one JSON object, on stdin; wired in prd-toolkit/hooks/hooks.json as PreToolUse, matcher Read|Glob|Grep|Write|Edit|NotebookEdit|Bash, no timeout (FR-337)"
   input:
     agent_type: "prd-tester, or a string ending in :prd-tester, makes the call a tester's; any other value, or none, exits 0 (FR-323)"
@@ -1165,6 +1168,7 @@ prd_tester_guard:
   reads:
     prd_folders: "<root>/docs/prd/<name>/ holding prd.md (FR-324)"
     testing_md: "each PRD folder's testing.md: the Harness Layout Test roots and the Levels Harness command cells (FR-325, FR-335), and each Levels row's One test argument cell (FR-335)"
+    stack_files: "each file stacks/<name>.md of a PRD folder that yields a test root: the Levels Harness command cells, and nothing else of the file (FR-596)"
     packs: "<root>/.prd-toolkit/packs/ (FR-330)"
   harness_options:
     path: "-c, --config-file, --basetemp, --junitxml, --junit-xml, --log-file, --ignore, --ignore-glob, --deselect; and an -o/--override-ini key holding dir, path or file (FR-335)"

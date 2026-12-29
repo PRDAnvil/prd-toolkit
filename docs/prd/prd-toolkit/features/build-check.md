@@ -3,7 +3,7 @@
 # build-check: the build's mechanical checks of a round's range, a tester's RESULTS and stale tests
 
 ### FR-186 Refuse a call that does not name exactly one check
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_build_check.py:33 @2caf953
 Acceptance (EARS):
 - AC-186.1 If `prd_build_check.py` gets no `<prd_dir>`, or none or more than one of `--diff`, `--results` and
@@ -21,7 +21,7 @@ Tests: T-186.1 [integration], T-186.2 [integration], T-186.3 [integration]  (tes
 Traces: cli:prd_build_check
 
 ### FR-187 Check the three packages before anything else
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_build_check.py:15 @2caf953
 Acceptance (EARS):
 - AC-187.1 If `pyyaml`, `sqlglot` or `openapi-spec-validator` cannot be imported, the check shall print the
@@ -33,7 +33,7 @@ Tests: T-187.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check; FR-010
 
 ### FR-188 Stop on a PRD folder that cannot be loaded
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_build_check.py:38 @2caf953
 Acceptance (EARS):
 - AC-188.1 If `<prd_dir>` holds no `prd.md`, the check shall print `prd_build_check: ` and then the loader's
@@ -50,7 +50,7 @@ Tests: T-188.1 [integration], T-188.2 [integration]  (test-cases/build-check.yam
 Traces: cli:prd_build_check
 
 ### FR-189 Refuse a range that is not two commits
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:127 @2caf953
 Acceptance (EARS):
 - AC-189.1 If the `--diff` value is not `<base>..<head>`, with each end non-empty, starting with a character
@@ -66,7 +66,7 @@ Tests: T-189.1 [integration], T-189.2 [integration]  (test-cases/build-check.yam
 Traces: cli:prd_build_check
 
 ### FR-190 Fail a round that edits the PRD folder
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:148 @2caf953
 Acceptance (EARS):
 - AC-190.1 When `--diff <base>..<head>` reads a changed path (a path `git diff --name-status -M` names for the
@@ -75,14 +75,14 @@ Acceptance (EARS):
   once per path, and exit 1. Where the PRD folder is the repository root, every changed path lies inside it,
   `.prd-toolkit/` paths included, and gets this line.
 - AC-190.2 When the range changes no path in the PRD folder, none under `.prd-toolkit/` and no tester's test
-  (FR-074), the check shall print nothing and exit 0.
+  (FR-074), and AC-595.1 gives no line, the check shall print nothing and exit 0.
 Errors: -
 Edge cases: the PRD folder at the repository root: every change is the builder editing it → AC-190.1; a file moved out of the PRD folder is reported by its old path → AC-190.1; a file moved into it by its new path → AC-190.1; the lines come in the order git lists the paths, and before every `.prd-toolkit/` line → AC-190.1, AC-191.1
 Tests: T-190.1 [integration], T-190.2 [integration], T-190.3 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check; FR-074
 
 ### FR-191 Fail an edit of the vendored copy where the repository holds no one plugin
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:163 @2caf953
 Acceptance (EARS):
 - AC-191.1 When the range changes a path that is `.prd-toolkit` or lies under `.prd-toolkit/`, and `<head>`'s
@@ -100,7 +100,7 @@ Tests: T-191.1 [integration], T-191.2 [integration], T-191.3 [integration]  (tes
 Traces: cli:prd_build_check
 
 ### FR-192 Accept only an exact refresh of the vendored copy where the repository holds the plugin
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:159 @2caf953
 Acceptance (EARS):
 - AC-192.1 When the range changes a path under `.prd-toolkit/` and `<head>`'s tree holds exactly one plugin
@@ -122,7 +122,7 @@ Tests: T-192.1 [integration], T-192.2 [integration], T-192.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-193 Hold SOURCES lines to the round's hunks
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:172 @2caf953
 Acceptance (EARS):
 - AC-193.1 When `--diff <base>..<head> --sources <file>` runs, the check shall read each non-blank line of the
@@ -147,7 +147,7 @@ Tests: T-193.1 [integration], T-193.2 [integration], T-193.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-194 Check a tester report's RESULTS block
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:222 @2caf953
 Acceptance (EARS):
 - AC-194.1 When `--results <report> --tids <T-ids>` runs, the check shall read the report's lines, each stripped
@@ -173,7 +173,7 @@ Tests: T-194.1 [integration], T-194.2 [integration], T-194.3 [integration], T-19
 Traces: cli:prd_build_check
 
 ### FR-195 List the dispatched T-ids whose test case changed after their test
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:284 @2caf953
 Acceptance (EARS):
 - AC-195.1 When `--stale --tids <T-ids>` runs and a T-id is cited by a file under the test roots in the working
@@ -201,7 +201,7 @@ Tests: T-195.1 [integration], T-195.2 [integration], T-195.3 [integration], T-19
 Traces: cli:prd_build_check; trace citations
 
 ### FR-196 Refuse --stale outside a git working tree
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_build_check.py:56 @2caf953
 Acceptance (EARS):
 - AC-196.1 If `--stale` runs on a PRD folder that lies in no git working tree, the check shall print
@@ -213,7 +213,7 @@ Tests: T-196.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-197 Stop a command that runs past 120 seconds
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:30 @2caf953
 Acceptance (EARS):
 - AC-197.1 If a git command or the vendor run of the check runs longer than 120 seconds, the check shall stop it,
@@ -226,7 +226,7 @@ Tests: T-197.2 [unit], T-197.3 [unit]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-198 Stop when the report or SOURCES file cannot be read
-Status: live (since 9.7.0)
+Status: approved
 Source: prd-toolkit/scripts/prd_build_check.py:69 @2caf953
 Acceptance (EARS):
 - AC-198.1 If the `--results` report or the `--sources` file does not exist or is not UTF-8 text, the check shall
@@ -236,3 +236,39 @@ Errors: -
 Edge cases: -
 Tests: T-198.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
+
+### FR-595 Hold a round built in a second stack to that stack's Boundary and test roots
+Status: approved
+Acceptance (EARS):
+- AC-595.1 When `--diff <base>..<head>` is given with `--stack <stack>` and `--area <area>`, and `<area>` is a
+  listed area of the stack file of `<stack>` (the stacks area's term, FR-573), the check shall print on stdout
+  `<path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots`, once for each
+  changed path (AC-190.1) that meets all four of these: no glob of the Boundary cell of `<area>`'s row in the
+  Areas table of `stacks/<stack>.md` matches it; it neither equals the path of a test root of the stack
+  (`stacks.roots`, AC-584.4) nor is inside one; it neither equals the PRD folder nor lies inside it; and it does
+  not lie under `.prd-toolkit/`. It shall exit 1 when it prints such a line. A glob matches as a Boundary glob
+  does (FR-090), against the whole path from the repository root; the path of a test root, and one path being
+  inside another, are the stacks area's terms (FR-583). The check shall make every other check of `--diff`, and
+  of `--sources`, as without `--stack` and `--area`.
+- AC-595.2 The lines of AC-595.1 shall come in the order git lists the paths, after every line of FR-074 and
+  FR-190 and before every `.prd-toolkit/` line (FR-191, FR-192).
+- AC-595.3 When `--diff` is given with `--stack <stack>` and `--area <area>`, and `<stack>` is the main stack of
+  `<area>` (AC-570.1), the check shall print and exit as without `--stack` and `--area`.
+- AC-595.4 If, in a call that AC-186.1 does not refuse, `--stack` is given without `--area`, `--area` without
+  `--stack`, or the two without `--diff`, the check shall print its usage line on stderr and then the line
+  `prd_build_check: --stack needs --area`, `prd_build_check: --area needs --stack` or
+  `prd_build_check: --stack and --area go with --diff`, for the first of the three, in that order, that holds;
+  print nothing on stdout; and exit 2, before it reads the PRD folder. An empty value counts as the option
+  being absent.
+- AC-595.5 If `--area` names neither an area of an `adoption.md` row nor a file `features/<area>.md`, the check
+  shall print the one stderr line `prd_build_check: unknown area '<area>'`. If, with such an area, `--stack`
+  names a value that is not a stack the PRD configures, it shall print the one stderr line
+  `prd_build_check: stack '<value>' is not a stack of this PRD`. If, with both, `<stack>` neither is the main
+  stack of `<area>` nor lists it, it shall print the one stderr line
+  `prd_build_check: stack '<stack>' neither is the main stack of area '<area>' nor lists it`. In each of the
+  three it shall print nothing on stdout and exit 2, after the PRD folder is loaded (FR-188) and before the
+  range is read (FR-189).
+Errors: -
+Edge cases: a Go round that also edits a Python file of the area's main stack, or a `Makefile` at the repository root, is reported for that file → AC-595.1; a PRD with no `adoption.md` and one with it give the same lines, since the check reads the stack file's row and never the adoption map's → AC-595.1; `go/cmd/other/main.go` matches no glob `go/cmd/orders/**`, and `go/testsuite/x.go` is not inside the test root `go/tests/` → AC-595.1; a file moved into the Boundary from outside it is reported by its old path → AC-595.1; a tester's test the round edits gets FR-074's line and this block's → AC-595.2; the build of an area's main stack is held by the checks `--diff` makes without `--stack`: its Boundary is the adoption map's, which the commit rule holds (FR-090) → AC-595.3; `--stack go --area import` with no `--diff`, `--results` or `--stale` gets AC-186.1's line → AC-595.4; a PRD folder with no stacks folder configures no stack, so every `--stack` value is refused → AC-595.5; with a range that is no range and a stack the PRD does not configure, the stack's line is printed → AC-595.5
+Tests: T-595.1 [integration], T-595.2 [integration], T-595.3 [integration], T-595.4 [integration], T-595.5 [integration], T-595.6 [integration], T-595.7 [integration], T-595.8 [integration], T-595.9 [integration], T-595.10 [integration], T-595.11 [integration]  (test-cases/build-check.yaml)
+Traces: cli:prd_build_check; FR-074; FR-090; FR-570; FR-573; FR-583; FR-584
