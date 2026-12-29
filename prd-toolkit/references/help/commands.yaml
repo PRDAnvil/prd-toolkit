@@ -728,7 +728,7 @@ commands:
     stage: build
     what: The build's mechanical checks, that the builder kept out of the tester's tests and the PRD, and that every dispatched test reported.
     when: The build runs it after each round; you run it by hand only to repeat a check.
-    usage: prd build-check <prd folder> --diff <base>..<head> [--sources FILE] | --results REPORT --tids IDS | --stale --tids IDS
+    usage: prd build-check <prd folder> --diff <base>..<head> [--sources FILE] [--stack <stack> --area <area>] | --results REPORT --tids IDS | --stale --tids IDS
     covers: [prd_build_check.invocation, prd_build_check.usage, prd_build_check.tester_test, prd_build_check.prd_folder,
              prd_build_check.stack_files, prd_build_check.stack_usage, prd_build_check.vendored_copy,
              prd_build_check.refresh, prd_build_check.sources, prd_build_check.results, prd_build_check.stale,
@@ -756,7 +756,7 @@ commands:
     exit_codes:
       0: No finding.
       1: At least one finding. Each line says what to put back or fix.
-      2: It could not run, from a usage error, a missing package, a PRD that cannot be loaded, a bad range, a failed vendor run, a timeout, an unreadable input or a bug.
+      2: It could not run, from a usage error, a missing package, a PRD that cannot be loaded, an unknown area or stack, a stack that does not build the area, a bad range, a failed vendor run, a timeout, an unreadable input or a bug.
 
   - command: stacks
     stage: build
