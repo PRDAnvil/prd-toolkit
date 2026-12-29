@@ -448,11 +448,32 @@ BB = replace_with("stacks/go.md", 25, T("l_built_built"), was=GO_BUILT_ROW)
 BG = replace_with("stacks/go.md", 25, T("l_built_go5"), was=GO_BUILT_ROW)
 
 # T5: line 16 of features/import.md, the Tests: line of FR-001, names T-001.5 as well.
-T5 = replace_with(
-    "features/import.md", 16, T("l_tests_5"),
-    was="Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]"
-        "  (test-cases/import.yaml)",
+IMPORT_TESTS_LINE = (
+    "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]"
+    "  (test-cases/import.yaml)"
 )
+T5 = replace_with("features/import.md", 16, T("l_tests_5"), was=IMPORT_TESTS_LINE)
+
+# T6: the same line names T-001.5 and T-001.6.
+T6 = replace_with("features/import.md", 16, T("l_tests_6"), was=IMPORT_TESTS_LINE)
+
+
+def T6W(case: Case) -> None:
+    """Replace line 16 of features/import.md with the two lines of texts.l_tests_6_two, so they are its
+    lines 16 and 17 and its `Traces:` line is line 18."""
+    rel = "features/import.md"
+    lines = _text(T("l_tests_6_two")).split("\n")
+    if lines.pop() != "" or len(lines) != 2:
+        raise SetupError("texts.l_tests_6_two is not two lines, each ending in a newline")
+    replace_with(rel, 16, *lines, was=IMPORT_TESTS_LINE)(case)
+    now = case.file(rel).now()
+    if not now[15].endswith("T-001.5 [integration],"):
+        raise SetupError(f"{rel}: line 16 is {now[15]!r} after T6W")
+    if now[16] != "  T-001.6 [integration]  (test-cases/import.yaml)":
+        raise SetupError(f"{rel}: line 17 is {now[16]!r} after T6W")
+    if len(now) < 18 or not now[17].startswith("Traces:"):
+        raise SetupError(f"{rel}: line 18 is not the `Traces:` line after T6W")
+
 
 # CP, CG and CR: the test case T-001.5 appended to test-cases/import.yaml, which S0 wrote with 71
 # lines: an empty line and 17 lines, lines 72 to 89 of the file.
@@ -485,6 +506,44 @@ def _case_5(key: str, stack: str):
 CP = _case_5("case_python", "python")
 CG = _case_5("case_go", "go")
 CR = _case_5("case_rust", "rust")
+
+
+def CG6(case: Case) -> None:
+    """Append texts.case_go6, the test case T-001.6, to test-cases/import.yaml after CP: an empty line and
+    17 lines, lines 90 to 107 of the file."""
+    rel = "test-cases/import.yaml"
+    f = case.file(rel)
+    before = IMPORT_CASES_LINES + CASE_5_LINES
+    if len(f.now()) != before:
+        raise SetupError(f"{rel} holds {len(f.now())} lines before CG6, not {before}")
+    lines = _text(T("case_go6")).split("\n")
+    if lines.pop() != "":
+        raise SetupError("texts.case_go6 does not end in a newline")
+    f.rows.extend([before + 1 + i, line] for i, line in enumerate(lines))
+    f.save()
+    if len(f.now()) != 107:
+        raise SetupError(f"{rel} holds {len(f.now())} lines after CG6, not 107")
+    for n, was in ((90, ""), (91, "T-001.6:"), (93, "  stacks: [go]")):
+        _require_was(f, n, was)
+
+
+def AM(key: str):
+    """AM:k: replace the line `Not applicable: new project.` of prd.md, line 84 as S0 wrote it, with
+    `See adoption.md.`, and write adoption.md with the one row texts.<key>."""
+
+    def step(case: Case) -> None:
+        replace_with("prd.md", 84, "See adoption.md.", was="Not applicable: new project.")(case)
+        write_lines(
+            "adoption.md",
+            "# Adoption map", "", "| Area | State | Boundary |", "|---|---|---|", T(key),
+        )(case)
+
+    return step
+
+
+# TG: the `Target:` line that makes go the main stack of the area api, line 3 of features/api.md, and an
+# empty line after it.
+TG = insert_after("features/api.md", 2, "Target: stack go", "", becomes=3, was="")
 
 # PS, GL and SL = S0, F3, MS, PS, GL, in that order. In a case whose setup holds SL or GL, "line N of
 # stacks/go.md" is line N of texts.go_levels, as GL wrote it; GL_LINES holds the lines the header (or
