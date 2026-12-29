@@ -209,7 +209,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
 | FR-054 | The next source and practice ID | verified | features/practices.md |  |
-| FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
+| FR-055 | The Practices part of the implement context pack | approved | features/practices.md |  |
 | FR-056 | A pack's sources | approved | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
@@ -228,7 +228,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
-| FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
+| FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
 | FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
@@ -356,29 +356,29 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-196 | Refuse --stale outside a git working tree | live | features/build-check.md | 9.7.0 |
 | FR-197 | Stop a command that runs past 120 seconds | verified | features/build-check.md |  |
 | FR-198 | Stop when the report or SOURCES file cannot be read | live | features/build-check.md | 9.7.0 |
-| FR-199 | The context command refuses a bad command line | verified | features/context.md |  |
-| FR-200 | The context command's interface number | verified | features/context.md |  |
-| FR-201 | Requests the context command refuses | verified | features/context.md |  |
-| FR-202 | The JSON error document of the context command | verified | features/context.md |  |
-| FR-203 | The repository pack | verified | features/context.md |  |
-| FR-204 | The Header part of an area pack | verified | features/context.md |  |
+| FR-199 | The context command refuses a bad command line | approved | features/context.md |  |
+| FR-200 | The context command's interface number | approved | features/context.md |  |
+| FR-201 | Requests the context command refuses | approved | features/context.md |  |
+| FR-202 | The JSON error document of the context command | approved | features/context.md |  |
+| FR-203 | The repository pack | approved | features/context.md |  |
+| FR-204 | The Header part of an area pack | approved | features/context.md |  |
 | FR-205 | The Stack part | verified | features/context.md |  |
-| FR-206 | Which blocks an area pack selects | verified | features/context.md |  |
-| FR-207 | An errors.md entry in --req | verified | features/context.md |  |
-| FR-208 | The Requirements part | verified | features/context.md |  |
+| FR-206 | Which blocks an area pack selects | approved | features/context.md |  |
+| FR-207 | An errors.md entry in --req | approved | features/context.md |  |
+| FR-208 | The Requirements part | approved | features/context.md |  |
 | FR-209 | The Glossary part | verified | features/context.md |  |
-| FR-210 | The Cited part | verified | features/context.md |  |
-| FR-211 | The Upstream contracts part | verified | features/context.md |  |
-| FR-212 | The Known defects part | verified | features/context.md |  |
-| FR-213 | The Open questions part | verified | features/context.md |  |
+| FR-210 | The Cited part | approved | features/context.md |  |
+| FR-211 | The Upstream contracts part | approved | features/context.md |  |
+| FR-212 | The Known defects part | approved | features/context.md |  |
+| FR-213 | The Open questions part | approved | features/context.md |  |
 | FR-214 | The History part | live | features/context.md | 9.8.0 |
-| FR-215 | The Code part of the implement pack | verified | features/context.md |  |
-| FR-216 | How a cited source line stands | verified | features/context.md |  |
-| FR-217 | The exit code counts the blocks asked for | verified | features/context.md |  |
-| FR-218 | The Levels part of the implement pack | live | features/context.md | 9.8.0 |
-| FR-219 | The Harness defaults and Rubric conventions parts | verified | features/context.md |  |
-| FR-220 | The parts' order and the text pack | verified | features/context.md |  |
-| FR-221 | The JSON context document | verified | features/context.md |  |
+| FR-215 | The Code part of the implement pack | approved | features/context.md |  |
+| FR-216 | How a cited source line stands | approved | features/context.md |  |
+| FR-217 | The exit code counts the blocks asked for | approved | features/context.md |  |
+| FR-218 | The Levels part of the implement pack | approved | features/context.md |  |
+| FR-219 | The Harness defaults and Rubric conventions parts | approved | features/context.md |  |
+| FR-220 | The parts' order and the text pack | approved | features/context.md |  |
+| FR-221 | The JSON context document | approved | features/context.md |  |
 | FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
 | FR-223 | The thirteen parts and their layout | verified | features/status.md |  |
 | FR-224 | The Header part | verified | features/status.md |  |
@@ -716,7 +716,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
-| FR-581 | The context pack for a stack | verified | features/stacks.md |  |
+| FR-581 | The context pack for a stack | approved | features/stacks.md |  |
 | FR-582 | A stack file's Levels table | approved | features/stacks.md |  |
 | FR-583 | The Profile lines a build in a stack reads | approved | features/stacks.md |  |
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
@@ -729,6 +729,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
 | FR-592 | Record what a stack has built | verified | features/stacks.md |  |
 | FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
+| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -900,3 +901,4 @@ None.
 | (major) | CH-038 | 2026-12-28 | trace and the commit rule over a second stack (issue #219, piece 2): trace reads the test roots of the stack files, asks each stack that has built a requirement for its citations (a unit case under that stack own roots, any other case under any root), reports a citation under a stack own root of a case that does not apply to it, puts a stack file Areas rows for adopted areas under the commit rule in the range check and the commit-msg hook, and gains the finding stack-boundary for a tracked file inside both a stack Boundary and its area own (FR-587); the lint finding for overlapping Boundary globs is removed (AC-573.6); prd-format.md states it (AC-305.17); dry run T-082.3, T-082.4, T-083.8, T-083.9, T-084.8 to T-084.14, T-085.5, T-090.10, T-090.11, T-093.15, T-587.1 to T-587.5, T-573.9, T-305.17, 0 open questions, 0 dismissed by quote; T-083.10 unit, not sampled | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-056, FR-065, FR-082, FR-083, FR-084, FR-085, FR-087, FR-088, FR-089, FR-090, FR-093, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-578, FR-582, FR-583, FR-585, FR-586, FR-587, AC-082.3, AC-083.1, AC-083.6, AC-083.7, AC-084.6, AC-084.7, AC-084.8, AC-085.5, AC-090.8, AC-093.7, AC-305.17, AC-573.6, AC-587.1, AC-587.2, T-082.3, T-082.4, T-083.8, T-083.9, T-083.10, T-084.8, T-084.9, T-084.10, T-084.11, T-084.12, T-084.13, T-084.14, T-085.5, T-090.10, T-090.11, T-093.15, T-305.17, T-573.6, T-573.7, T-573.9, T-587.1, T-587.2, T-587.3, T-587.4, T-587.5 |
 | (major) | CH-039 | 2026-12-28 | the stacks command (prd stacks tools, behind, cases, record, digest) keeps the books of a build in a stack: stacks FR-588 to FR-593 with the library answers missing_tools, to_build, in_force and record; the dispatcher runs it and install vendors prd_stacks.py (hooks-install AC-098.1, AC-119.1, and AC-119.2 lists twenty-three commands, which changes the unknown-command output); the help catalogue gains its entry (AC-037.11); issue #219; dry run T-037.11, T-119.2, T-120.1, T-588.1, T-588.2, T-588.3, T-588.4, T-589.1, T-589.2, T-589.3, T-590.1, T-590.2, T-590.3, T-590.4, T-590.5, T-590.6, T-591.1, T-591.2, T-591.3, T-592.1, T-592.2, T-592.3, T-592.4, T-592.5, T-592.6, T-592.7, T-592.8, T-593.1, T-593.2, 0 open questions, 0 dismissed by quote | FR-037, FR-098, FR-119, FR-120, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, AC-037.11, AC-098.1, AC-119.1, AC-119.2, AC-588.1, AC-588.2, AC-588.3, AC-588.4, AC-589.1, AC-589.2, AC-590.1, AC-590.2, AC-590.3, AC-590.4, AC-590.5, AC-591.1, AC-591.2, AC-591.3, AC-592.1, AC-592.2, AC-592.3, AC-592.4, AC-592.5, AC-592.6, AC-592.7, AC-593.1, AC-593.2, T-037.11, T-119.2, T-120.1, T-588.1, T-588.2, T-588.3, T-588.4, T-589.1, T-589.2, T-589.3, T-589.4, T-590.1, T-590.2, T-590.3, T-590.4, T-590.5, T-590.6, T-590.7, T-591.1, T-591.2, T-591.3, T-591.4, T-592.1, T-592.2, T-592.3, T-592.4, T-592.5, T-592.6, T-592.7, T-592.8, T-592.9, T-593.1, T-593.2 |
 | (patch) | CH-040 | 2026-12-28 | the stacks command contract names its three options --area, --status and --commit, the names AC-037.11 gives the help catalogue, so the docs coverage check (FR-341) finds each described; a gap the help build of CH-039 found; no behaviour changes; no dry run (wording only) | FR-588, FR-589, FR-590, FR-591, FR-592, FR-593 |
+| (major) | CH-041 | 2026-12-28 | a context pack follows its stack (--stack, else the main stack of its area in a PRD that has a stacks folder): each block prints its Tests field without the test cases the stack leaves out and names them on one line, the Levels part of the implement pack gives the levels of a stack that is not the main stack of the project with the Environment and Gate of testing.md, and for a second stack the Area line gives the Boundary of the stack (FR-594); a pack without --stack no longer prints every block as written (AC-581.10); dry run T-581.28, T-594.1, T-594.2, T-594.3, T-594.4, T-594.5, T-594.6, T-594.7, T-594.8, T-594.9, T-594.10, 0 open questions, 0 dismissed by quote | FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-208, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-218, FR-219, FR-220, FR-221, FR-581, FR-594, AC-204.1, AC-208.1, AC-218.1, AC-581.5, AC-581.10, AC-594.1, AC-594.2, AC-594.3, AC-594.4, T-581.28, T-594.1, T-594.2, T-594.3, T-594.4, T-594.5, T-594.6, T-594.7, T-594.8, T-594.9, T-594.10, T-594.11 |

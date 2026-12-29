@@ -73,6 +73,21 @@
 #        The digest of each block as S0 wrote it, in go and in python alike: FR-001 `2f0f47ea780c`, FR-002
 #        `2a91efdc1115`, FR-003 `088a758b78c4`, UJ-01 `9ffd424dcfd0`, NFR-004 `3ffa1b4f19c6`. Line 4 of
 #        features/api.md is the Status: line of UJ-01, line 10 that of FR-002 and line 22 that of FR-003.
+#   T6 = replace line 16 of features/import.md with texts.l_tests_6: the line of T5 with `, T-001.6 [integration]`
+#        directly after `T-001.5 [integration]`. T6W = replace that line with the two lines of texts.l_tests_6_two, so
+#        they are lines 16 and 17 of features/import.md and its `Traces:` line is line 18: the first ends
+#        `T-001.5 [integration],` and the second is `  T-001.6 [integration]  (test-cases/import.yaml)`, with two
+#        leading spaces. CG6 = append texts.case_go6 to test-cases/import.yaml after CP, so the file holds 107 lines:
+#        an empty line and the 17 lines of the test case T-001.6, a case of AC-001.1 whose third line is
+#        `  stacks: [go]`, so `T-001.6:` is line 91 and the `stacks:` line is line 93. After T6 or T6W, CP and CG6,
+#        FR-001 has the python-only case T-001.5, the go-only case T-001.6 and four cases with no `stacks` key, and
+#        the folder lints clean.
+#   AM:k = replace the line `Not applicable: new project.` of prd.md, line 84 as S0 wrote it, with `See adoption.md.`,
+#        and write adoption.md as the lines `# Adoption map`, an empty line, `| Area | State | Boundary |`,
+#        `|---|---|---|` and texts.k.
+#   TG = insert the line `Target: stack go` and then an empty line after line 2 of features/api.md, so the `Target:`
+#        line is line 3 and every later line of features/api.md is two lines lower than S0 wrote it: go is then the
+#        main stack of the area api, and python stays the project's main stack.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
 #   file written "with the one line X" holds X and a newline, one written "as the lines …" holds each of them and a
 #   newline, and one written "with texts.<key>" holds that string, which ends in a newline already. A step that writes
@@ -2570,6 +2585,27 @@ T-581.27:
     effects: []
     errors: []
     leaks: none
+T-581.28:
+  ac: AC-581.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "the Profile item prints every line of the section as written: the lines a build in the stack reads (FR-583) and the others alike"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Stack part of run_1 ends with these nine lines and then the part's one closing empty line: an empty line, `### Profile (stacks/go.md)`, an empty line, and lines 5 to 10 of stacks/go.md as GL wrote them, in their order: `- Language: Go 1.27 or later`, ``- Tools: `go` 1.27 or later, `gofmt` ``, ``- Subject: the command `go/bin/orders` ``, ``- Build: `go build -C go -o bin/orders ./cmd/orders` ``, ``- Test roots: `go/` `` and ``- Runner setup: `go version` ``"
+    effects: []
+    errors: []
+    leaks: none
 T-582.1:
   ac: AC-582.1
   level: integration
@@ -3816,6 +3852,262 @@ T-593.2:
       each_run: {exit: 1, stdout: ""}
       run_1: {stderr: "prd_stacks: FR-999 is not a requirement of this PRD\n"}
       run_2: {stderr: "prd_stacks: T-001.1 is not a requirement of this PRD\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-594.1:
+  ac: AC-594.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, T6, CP, CG6]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack python"
+      - "python CTX docs/prd/orders --area import"
+    note: "go leaves out the python-only case T-001.5; python, the main stack of import, leaves out the go-only case T-001.6, with --stack and without it"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in the Requirements part of run_1 the line `Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.6 [integration]  (test-cases/import.yaml)` is directly followed by the line `Not for stack go: T-001.5`, and that line by the line that starts `Traces: `"
+        - "in the Requirements part of run_2 the line texts.l_tests_5 is directly followed by the line `Not for stack python: T-001.6`, and that line by the line that starts `Traces: `"
+        - "the Requirements part of run_3 is, line for line, the Requirements part of run_2"
+        - "no line of run_1's stdout holds `T-001.5 [`, and no line of run_2's or of run_3's stdout holds `T-001.6 [`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.2:
+  ac: AC-594.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, T6W, CP, CG6]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import"
+      - "python CTX docs/prd/orders --area import --stack go --json"
+    note: "the Tests field is two lines. The entry of T-001.5 goes with its comma and the line break after it, and the entry of T-001.6, the field's last, with the comma and the line break before it (AC-575.5), so each pack prints the field as one line"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in the Requirements part of run_1 the line `Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.6 [integration]  (test-cases/import.yaml)` is directly followed by the line `Not for stack go: T-001.5`, and that line by the line that starts `Traces: `"
+        - "in the Requirements part of run_2 the line texts.l_tests_5 is directly followed by the line `Not for stack python: T-001.6`, and that line by the line that starts `Traces: `"
+        - "no line of run_1's or of run_2's Requirements part starts with two spaces and then a T-id, as line 17 of features/import.md does"
+        - "in run_3's `parts`, the `text` of the entry whose `id` is `FR-001` holds the line `Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.6 [integration]  (test-cases/import.yaml)` and, directly after it, the line `Not for stack go: T-001.5`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.3:
+  ac: AC-594.1
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, T5, CP]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import"
+      - "python CTX docs/prd/orders --area import --json"
+    note: "the folder has no stacks folder, so its packs have no stack: the `stacks` key of T-001.5 is lint's finding there (AC-585.1) and leaves nothing out"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in the Requirements part of run_1 the line texts.l_tests_5 is directly followed by the line that starts `Traces: `"
+        - "neither run_1's stdout nor run_2's holds the text `Not for stack `"
+    effects: []
+    errors: []
+    leaks: none
+T-594.4:
+  ac: AC-594.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "insert the line `  stacks: [python]`, with two leading spaces, after line 1 of test-cases/api.yaml (`T-002.1:`), so it becomes line 2"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --req FR-002 --stack go"
+    note: "go lists the area import alone, and --req pulls in FR-002, a block of the area api: the key alone decides what a stack leaves out, so T-002.1, the field's first entry, goes for go all the same, with its comma and the space after it"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in the Requirements part of run_1 the line `Tests: T-002.2 [integration]  (test-cases/api.yaml)` is directly followed by the line `Not for stack go: T-002.1`, and that line by the line that starts `Traces: `"
+        - "in the Requirements part of run_1 the line `### FR-002 Get an order (area: api)` is directly followed by the line `Status: live (since 1.0.0)`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.5:
+  ac: AC-594.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --for implement"
+      - "python CTX docs/prd/orders --area import --stack python --for implement"
+      - "python CTX docs/prd/orders --area import --for implement"
+    note: "go is not the project's main stack and has the levels unit and integration, whose Environment and Gate are those of testing.md's rows; python is the project's main stack, so its pack keeps the table of testing.md"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Levels": ["## Levels", "", "| Level | Harness command | Environment | Gate |", "|---|---|---|---|", "| unit | `go test -C go ./...` | local | build |", "| integration | `pytest tests/integration --stack go` | ci | build |", ""]}}
+      run_2: {pack_part_lines: {"Levels": ["## Levels", "", "| Level | Harness command | Environment | Gate |", "|---|---|---|---|", "| unit | `pytest tests/unit` | local | build |", "| integration | `pytest tests/integration` | ci | build |", "| component | `pytest tests/component` | ci | build |", "| system | `pytest tests/system` | staging | deploy |", "| e2e | `pytest tests/e2e` | staging | deploy |", "| acceptance | `python3 tools/acceptance_report.py` | staging | deploy |", "| smoke | `pytest tests/smoke` | production | deploy |", ""]}}
+      relations:
+        - "the Levels part of run_3 is, line for line, the Levels part of run_2"
+    effects: []
+    errors: []
+    leaks: none
+T-594.6:
+  ac: AC-594.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [ST, GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --for implement"
+      - "python CTX docs/prd/orders --area import --stack go --for implement --json"
+    note: "stacks/go.md, texts.go, holds no `## Levels` section, so go has no level and no command"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Levels": ["## Levels", "", "None: stack go has no level with a command.", ""]}}
+      relations:
+        - "in run_2's `parts` exactly one entry has the `title` `Levels`: its `text` is `None: stack go has no level with a command.`, and its `id` and its `line` are null"
+    effects: []
+    errors: []
+    leaks: none
+T-594.7:
+  ac: AC-594.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, F3, MS, PS, GL, TG, GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --for implement"
+      - "python CTX docs/prd/orders --area api --stack go --for implement"
+      - "python CTX docs/prd/orders --area api --for implement --json"
+    note: "the Target: line makes go the main stack of api, and the project's main stack is python: the pack of api gives go's levels, with --stack and without it. The header line of the Levels table of stacks/go.md is its line 14"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Levels": ["## Levels", "", "| Level | Harness command | Environment | Gate |", "|---|---|---|---|", "| unit | `go test -C go ./...` | local | build |", "| integration | `pytest tests/integration --stack go` | ci | build |", ""]}}
+      run_2: {pack_part_lines: {"Levels": ["## Levels", "", "| Level | Harness command | Environment | Gate |", "|---|---|---|---|", "| unit | `go test -C go ./...` | local | build |", "| integration | `pytest tests/integration --stack go` | ci | build |", ""]}}
+      relations:
+        - "in run_3's `parts` exactly one entry has the `title` `Levels`: its `id` is null, its `file` is `stacks/go.md`, its `line` is 14, its `stale` is false, its `counted` is true, its `moved` is null, and its `text` is the four lines of run_1's Levels part from its header line to its last row, joined with line feeds"
+        - "no line of run_1's stdout starts `Stack: `, and run_2's stdout holds the line `Stack: go (main)`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.8:
+  ac: AC-594.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "AM:a_apart"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack python"
+      - "python CTX docs/prd/orders --area import"
+    note: "adoption.md gives import the state adopted and the Boundary `src/orders/**`; line 23 of stacks/go.md gives go the Boundary `go/cmd/orders/**`, `go/internal/**` for it"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "exactly one line of run_1's stdout starts `Area: `, and it is `Area: import (adopted; Boundary: go/cmd/orders/**, go/internal/**)`"
+        - "exactly one line of run_2's stdout starts `Area: `, and it is `Area: import (adopted; Boundary: src/orders/**)`; so it is for run_3"
+    effects: []
+    errors: []
+    leaks: none
+T-594.9:
+  ac: AC-594.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import"
+    note: "the folder holds no adoption.md, so no row names import and its state is written `-`"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "exactly one line of run_1's stdout starts `Area: `, and it is `Area: import (-; Boundary: go/cmd/orders/**, go/internal/**)`"
+        - "exactly one line of run_2's stdout starts `Area: `, and it is `Area: import (-)`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.10:
+  ac: AC-594.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, F3, MS, PY, GM, TG, "AM:a_api", "insert the line `Source: src/orders/api.py:3 @4b57c73b` directly after the `Status:` line of FR-002 in features/api.md"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go"
+    note: "go is the main stack of api, and stacks/go.md, texts.go_main, lists no area: the Boundary of api is its adoption.md row's, and its blocks keep their Source: lines (AC-581.5)"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "exactly one line of run_1's stdout starts `Area: `, and it is `Area: api (adopted; Boundary: src/orders/api/**)`; the stdout also holds the line `Stack: go (main)`"
+        - "in the Requirements part of run_1 the line `### FR-002 Get an order` is directly followed by the line `Status: live (since 1.0.0)`, and that line by the line `Source: src/orders/api.py:3 @4b57c73b`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.11:
+  ac: AC-594.2
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/context.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-594.1: the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), line 16 of whose features/import.md is replaced with texts.l_tests_6 and to whose test-cases/import.yaml texts.case_python and then texts.case_go6 are appended"
+    call: "with prd the model the lint command loads for the folder: context.build_pack(prd, 'import', None, stack='go'); then context.build_pack(prd, 'import', None)"
+  expect:
+    output:
+      returns: "the first call returns the pack's items, of which the Requirements item of FR-001 holds the line `Not for stack go: T-001.5` and no line that holds `T-001.5 [`; the second returns the pack's items, of which the Requirements item of FR-001 holds the line `Not for stack python: T-001.6` and no line that holds `T-001.6 [`"
     effects: []
     errors: []
     leaks: none

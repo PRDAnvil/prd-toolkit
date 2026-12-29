@@ -1040,7 +1040,7 @@ prd_context:
     decide_parts: "Header, Stack, Glossary, Area notes, Requirements, Cited, Upstream contracts, Known defects, Open questions, History; a part with nothing to hold is left out or holds None. (FR-220)"
     repo_parts: "Header, Stack, Areas (FR-203)"
     header_prd_line: "PRD: <folder> version <version> mode <mode> (FR-203, FR-204)"
-    header_area_line: "Area: <area> (<state>; Boundary: <globs>) | (<state>) | (-) (FR-204)"
+    header_area_line: "Area: <area> (<state>; Boundary: <globs>) | (<state>) | (-) (FR-204); with --stack for a stack that is not the area's main stack, <globs> are those of the stack file's Areas row for the area, and <state> is - when adoption.md has no row for it (FR-594)"
     header_size_line: "pack <n> bytes (~<k>k tokens, bytes / 4); prd.md <n>[; features/<area>.md <n>] (FR-204)"
     areas_line: "- <area> (<state>; Boundary: <globs>) | - <area> (<state>) | - <slug> (FR-203)"
     cited_missing_code: "<CODE>: not in contracts/errors.yaml (FR-210)"
@@ -1073,6 +1073,8 @@ prd_context:
     stack_profile_item: "with --stack, the last item of the Stack part: ### Profile (stacks/<stack>.md), then the lines of the stack file's Profile section (FR-581)"
     stack_status_line: "with --stack for a stack that is not the area's main stack, in place of the Status: line of a block whose area the stack lists: Status: <its status in the stack>, then (behind) when it is behind there; the Source: lines and the Code part are left out (FR-581)"
     json_stack: 'stdout, --json with --stack: the key "stack" directly after "area"; the Profile item''s entry has the file stacks/<stack>.md and the line of its ## Profile heading (FR-581)'
+    tests_left_out: "in a PRD that has a stacks folder, in the Requirements item of a block of which the pack's stack (--stack, else the area's main stack) leaves out a T-id: the Tests field without the entries of those T-ids, then the line Not for stack <stack>: <T-ids> (FR-594)"
+    stack_levels_item: "with --for implement, for a pack whose stack is not the project's main stack, the item of the Levels part: | Level | Harness command | Environment | Gate |, |---|---|---|---|, then | <level> | `<command>` | <environment> | <gate> | for each level the stack gives a command, the Environment and Gate being testing.md's; or the one line None: stack <stack> has no level with a command. (FR-594)"
     stack_needs_area: "stderr: prd_context: --stack needs --area (FR-581)"
     unknown_stack: "stderr: prd_context: stack '<value>' is not a stack of this PRD (FR-581)"
     stack_not_for_area: "stderr: prd_context: stack '<stack>' neither is the main stack of area '<area>' nor lists it (FR-581)"

@@ -219,3 +219,27 @@ built_new: |
   |---|---|---|---|
   | FR-001 | verified | 2f0f47ea780c | 4b57c73b |
   | FR-002 | verified | 2a91efdc1115 | 4b57c73b |
+l_tests_6: 'Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.5 [integration], T-001.6 [integration]  (test-cases/import.yaml)'
+l_tests_6_two: |
+  Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.5 [integration],
+    T-001.6 [integration]  (test-cases/import.yaml)
+case_go6: |
+
+  T-001.6:
+    ac: AC-001.1
+    stacks: [go]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3002, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3002"
+      errors: []
+      leaks: none
+a_api: '| api | adopted | `src/orders/api/**` |'
