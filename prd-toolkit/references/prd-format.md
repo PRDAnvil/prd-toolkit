@@ -380,9 +380,8 @@ has no stacks folder no stack builds an area.
 - **Areas.** One row per area the stack is a second language for, under the header `| Area | Boundary |`.
   Area is `nfr` or an area of the PRD (`features/<area>.md`), once in the table. An area whose main stack
   is this stack has no row: its code is under its `adoption.md` Boundary. Boundary is one or more
-  backticked globs, comma-separated. None may overlap a glob of the area's `adoption.md` Boundary: two
-  globs overlap when the fixed prefix of one starts with the fixed prefix of the other, a glob's fixed
-  prefix being its text before its first `*`, `?` or `[`.
+  backticked globs, comma-separated. Trace compares it with the area's `adoption.md` Boundary (see What
+  trace and the commit rule read).
 - **Built.** One row per requirement the stack has built, under the header
   `| ID | Status | Digest | Commit |`. ID is a UJ, FR or NFR of an area the Areas table lists, once in
   the table. Status is `built`, `verified` or `live`; a requirement of a listed area with no row is
@@ -419,6 +418,17 @@ is behind in that stack and reads `approved` there, until the stack builds it ag
 reads `approved` and is not behind, and one whose `Status:` line says `removed` reads `removed`. A Digest
 that no longer matches is no lint finding. `prd status` prints, in its Stacks part, one line per stack and
 listed area with these counts, and `prd status --stack <stack>` prints one stack's lines alone.
+
+### What trace and the commit rule read
+
+Trace reads citations under the test roots of `testing.md` and of every stack file. For each stack that
+has built a requirement, a unit case is cited under that stack's own test roots, and a case of any other
+level under any root.
+
+The commit rule covers a stack file's Boundary for an adopted area, as it covers the area's own, that of
+its `adoption.md` row.
+
+A tracked file inside both a stack's Boundary for an area and the area's own is a trace finding.
 
 ### `stacks` messages
 
@@ -459,9 +469,8 @@ a stack file is reported at line 0:
 - on its Areas table: `Areas header must be '| Area | Boundary |'`,
   `area '<cell>' is not an area of this PRD`,
   `area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row`,
-  `area '<area>' appears twice`,
-  `area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>'` and
-  `area <area>: Boundary '<glob>' overlaps its adoption.md Boundary '<its glob>'`
+  `area '<area>' appears twice` and
+  `area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>'`
 - on its Built table: `Built header must be '| ID | Status | Digest | Commit |'`,
   `'<cell>' is not a requirement of an area this stack lists`, `<ID> appears twice`,
   `<ID>: Status '<cell>' is not one of built, verified, live` and
