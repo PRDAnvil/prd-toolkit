@@ -80,6 +80,19 @@ def test_ac_001_2_has_a_shared_case_and_one_case_for_each_stack(sh_repo):
     assert "T-001.5:\n  ac: AC-001.2\n  stacks: [sh]\n  level: integration\n" in cases
 
 
+def _ac_001_2(repo) -> str:
+    feature = (repo / PRD / "features/hello.md").read_text(encoding="utf-8")
+    return " ".join(feature.split("- AC-001.2 ")[1].split("\nErrors:")[0].split())
+
+
+def test_ac_001_2_states_each_stack_s_line_and_the_run_with_no_name(sh_repo):
+    """A case pins only what its AC states, so a builder has the line to print and a run with no name is no gap."""
+    ac = _ac_001_2(sh_repo)
+    assert ac.startswith("If `hello` is run with an empty name or with no name, it shall ")
+    assert "`hello: error: the name is empty` in the stack `python`" in ac
+    assert "`hello: missing name` in the stack `sh`" in ac
+
+
 def test_there_is_no_implementation_and_the_sh_unit_runner_is_executable(sh_repo):
     tracked = _git(sh_repo, "ls-files").split("\n")
     assert not [p for p in tracked if p.startswith("src/") or p == "sh/hello"]
@@ -116,6 +129,7 @@ def test_second_go_writes_the_go_stack_file_and_no_go_code(tmp_path):
     assert "| unit | `go test -C go ./...` |" in go
     assert not (dst / PRD / "stacks/sh.md").exists()
     assert "T-001.5:\n  ac: AC-001.2\n  stacks: [go]\n" in (dst / PRD / "test-cases/hello.yaml").read_text(encoding="utf-8")
+    assert "`hello: name is missing` in the stack `go`" in _ac_001_2(dst) and "sh" not in _ac_001_2(dst).split("`python`")[1]
     lint = _tool(dst, "prd_lint.py", PRD)
     assert lint.returncode == 0, lint.stdout + lint.stderr
     behind = _tool(dst, "prd_stacks.py", "behind", PRD, "go")

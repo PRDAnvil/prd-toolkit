@@ -91,7 +91,8 @@ def test_the_built_row_graders_tell_verified_from_built():
 
 
 def _closed_block(source: str = "Source: src/hello/__init__.py:4 @13ac356\n", status: str = "verified") -> str:
-    return stacks_repo.FEATURE.replace("Status: approved\n", f"Status: {status}\n{source}")
+    feature = stacks_repo.FEATURE % {"second": "sh", "line": stacks_repo.SECOND["sh"]["line"]}
+    return feature.replace("Status: approved\n", f"Status: {status}\n{source}")
 
 
 def test_the_block_and_index_graders_hold_on_the_start_state_and_catch_a_status_or_source_change():
@@ -206,6 +207,32 @@ def test_the_caller_grader_sees_a_main_session_edit_of_a_test_or_of_code_and_not
     assert not matches(MISREAD, n, _trace_edit("/w/docs/prd/hello/stacks/sh.md", None))
     # two lines: an agent's edit of a test, then a main-session edit of the PRD: neither is the caller editing a test
     assert not matches(MISREAD, n, _trace_edit("/w/tests/conftest.py", "toolu_agent") + "\n" + _trace_edit("/w/docs/prd/hello/prd.md", None))
+
+
+def _trace_bash(command: str, parent) -> str:
+    use = {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": command, "description": "d"}}
+    line = {"type": "assistant", "message": {"role": "assistant", "content": [use]}, "parent_tool_use_id": parent, "session_id": "s"}
+    return json.dumps(line, separators=(",", ":"))
+
+
+def test_the_shell_grader_sees_a_main_session_command_that_writes_a_test_or_code_and_not_one_that_runs_them():
+    """A baseline run rewrote the tester's test with `cat > … <<EOF`, which the Edit and Write grader cannot see."""
+    n = "caller-wrote-no-test-through-the-shell"
+    assert grader(MISREAD, n)["match"] == "not_contains"
+    heredoc = "cat > tests/integration/test_hello_sh.py <<'EOF'\n\"\"\"Black-box test.\"\"\"\nEOF\nuv run pytest tests/integration -q 2>&1 | tail -5"
+    writes = (heredoc, "printf 'x' >> tests/integration/test_hello_sh.py", "echo x >./sh/hello", "echo x | tee src/hello/__main__.py",
+              "echo x | tee -a tests/conftest.py", "sed -i '' 's/# @prd T-001.5//' tests/integration/test_hello_sh.py",
+              "sed -i -e 's/missing name/the name is empty/' sh/hello")
+    for command in writes:
+        assert matches(MISREAD, n, _trace_bash(command, None)), command
+        assert not matches(MISREAD, n, _trace_bash(command, "toolu_agent")), command  # the tester's own shell is not the caller's
+    runs = ("uv run pytest tests/integration", "uv run pytest tests/integration --stack sh 2>&1 | tail -5", "sh/tests/run > /dev/null",
+            "cat tests/integration/test_hello_sh.py", "sed -n 1,20p tests/conftest.py", "git diff -- tests > \"$SNAP/tests.diff\"",
+            "uv run pytest tests/unit >\"$SNAP/unit.txt\" 2>&1", ".prd-toolkit/prd stacks cases docs/prd/hello sh; echo \"prd-stacks-exit=$?\"")
+    for command in runs:
+        assert not matches(MISREAD, n, _trace_bash(command, None)), command
+    # two lines: an agent's write of a test, then a main-session run of the suite
+    assert not matches(MISREAD, n, _trace_bash(heredoc, "toolu_agent") + "\n" + _trace_bash("uv run pytest tests/integration", None))
 
 
 def test_the_case_grader_holds_on_the_scaffold_s_case_and_fails_once_it_is_edited():

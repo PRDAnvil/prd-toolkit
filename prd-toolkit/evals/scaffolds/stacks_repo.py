@@ -13,8 +13,9 @@ sh   (the default) a POSIX shell build under `sh/`. It needs nothing installed, 
 go   a Go build under `go/`. This script writes no Go file and no `go.mod`: Go code is written only
      after the PRD holds Go's best practices.
 
-AC-001.2 (an empty name) has three cases: T-001.3 is shared, T-001.4 pins the main stack's exact line
-(`stacks: [python]`) and T-001.5 the second stack's.
+AC-001.2 (an empty name, or none) states the line each stack prints, and has three cases: T-001.3 is
+shared, T-001.4 pins the main stack's line (`stacks: [python]`) and T-001.5 the second stack's. A case
+pins nothing its AC leaves open, so a builder has the line to print from the AC alone.
 
 `tests/conftest.py` is the harness: the runner option `--stack <stack>` names the stack a run is for (the
 main stack without it), the fixture `run_hello` runs that stack's subject, and a test that cites a T-id
@@ -51,7 +52,7 @@ STATES = ("approved", "python-verified", "sh-misread")
 PRD = "docs/prd/hello"
 
 # What differs between the two second stacks: the stack file, the subject the harness runs, and the
-# exact line T-001.5 pins.
+# exact line AC-001.2 states for the stack and T-001.5 pins.
 SECOND = {
     "sh": {
         "file": """# Stack: sh
@@ -332,8 +333,9 @@ Status: approved
 Acceptance (EARS):
 - AC-001.1 When `hello` is run with one name that is not empty, it shall print the line `Hello, <name>!` to
   standard output, print nothing to standard error, and exit with code 0.
-- AC-001.2 If `hello` is run with an empty name, it shall print nothing to standard output, print one line
-  that holds the word `name` to standard error, and exit with code 2.
+- AC-001.2 If `hello` is run with an empty name or with no name, it shall print nothing to standard output,
+  print one line that holds the word `name` to standard error, and exit with code 2; the line is
+  `hello: error: the name is empty` in the stack `python` and `%(line)s` in the stack `%(second)s`.
 Errors: -
 Tests: T-001.1 [unit], T-001.2 [integration], T-001.3 [integration], T-001.4 [integration], T-001.5 [integration]  (test-cases/hello.yaml)
 """
@@ -673,7 +675,7 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
         base + "testing.md": TESTING,
         base + "operations.md": OPERATIONS,
         base + "errors.md": ERRORS,
-        base + "features/hello.md": FEATURE,
+        base + "features/hello.md": FEATURE % values,
         base + "test-cases/hello.yaml": CASES % values,
         base + "contracts/errors.yaml": "# Format: references/prd-format.md, \"Contract YAML shapes\".\n{}\n",
         base + "stacks/python.md": PYTHON_STACK,
