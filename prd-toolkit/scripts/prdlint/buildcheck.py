@@ -6,15 +6,17 @@ import re
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
 from .yamlload import _Loader
 
+from . import stacks
 from .model import Prd
-from .testerpaths import roots_of, tester_tids
-from .trace import BadRange, citations
+from .testerpaths import lies_under, roots_of, tester_tids
+from .trace import BadRange, citations, glob_re
 
 RESULT = re.compile(r"^(T-\d{3}\.\d+): (pass|fail: .+|known-failing E-\d+)$")
 _LINE_TID = re.compile(r"^(T-\d{3}\.\d+)\b")
@@ -123,7 +125,36 @@ def refresh_differences(repo_root: Path, head: str, plugin: str, prd_rel: str) -
     return sorted(n for n in expected.keys() | actual.keys() if expected.get(n) != actual.get(n))
 
 
-def diff_findings(prd: Prd, repo_root: Path, rng: str) -> list[str]:
+class BadStack(Exception):
+    """`--area` or `--stack` names what the PRD does not hold, or a stack that does not build the area (AC-595.5)."""
+
+
+@dataclass
+class StackRule:
+    """What a round built in a stack that lists an area may edit beside the PRD's own checks (AC-595.1)."""
+    stack: str
+    area: str
+    globs: list[str]  # the globs of the Boundary cell of the area's row in the Areas table of the stack's file
+    roots: list[str]  # the path of each test root of the stack
+
+
+def stack_rule(prd: Prd, stack: str, area: str) -> StackRule | None:
+    """The rule `--diff` holds a round to when it is built in `stack` for `area`: None when the stack is the area's
+    main stack, whose round `--diff` checks as with neither option (AC-595.3). BadStack for an area the PRD does not
+    hold, then for a stack it does not configure, then for a stack that does not build the area (AC-595.5)."""
+    if area not in {row.area for row in prd.adoption or []} and f"features/{area}.md" not in prd.docs:
+        raise BadStack(f"unknown area '{area}'")
+    if stack not in stacks.configured(prd):
+        raise BadStack(f"stack '{stack}' is not a stack of this PRD")
+    if stacks.main_stack(prd, area) == stack:
+        return None
+    listed = stacks.load(prd)[0][stack].areas
+    if area not in listed:
+        raise BadStack(f"stack '{stack}' neither is the main stack of area '{area}' nor lists it")
+    return StackRule(stack, area, listed[area], [stacks.root_path(root) for root in stacks.roots(prd, stack)])
+
+
+def diff_findings(prd: Prd, repo_root: Path, rng: str, rule: StackRule | None = None) -> list[str]:
     m = _RANGE.match(rng)
     if not m or "..." in rng:
         raise BadRange(f"bad range {rng}: expected <base>..<head>")
@@ -144,10 +175,16 @@ def diff_findings(prd: Prd, repo_root: Path, rng: str) -> list[str]:
     roots = roots_of(prd)
     findings: list[str] = []
     vendored: list[str] = []
+    boundary = [glob_re(glob) for glob in rule.globs] if rule is not None else []
+    outside: list[str] = []  # AC-595.2: after every line of FR-074 and FR-190, before every .prd-toolkit/ line
     for path in dict.fromkeys(paths):
         if prefix == "." or path == prefix or path.startswith(prefix + "/"):
             findings.append(f"{path}: the builder may not edit the PRD folder")
             continue
+        if (rule is not None and not path.startswith(".prd-toolkit/") and not lies_under(path, rule.roots)
+                and not any(rx.match(path) for rx in boundary)):  # AC-595.1
+            outside.append(f"{path}: a build in stack {rule.stack} may edit only its Boundary for area {rule.area} "
+                           "and its test roots")
         if path == ".prd-toolkit" or path.startswith(".prd-toolkit/"):
             vendored.append(path)
             continue
@@ -155,6 +192,7 @@ def diff_findings(prd: Prd, repo_root: Path, rng: str) -> list[str]:
         non_unit = tester_tids(path, (_show(repo_root, rev, path) for rev in (base, head)), levels, roots)
         if non_unit:
             findings.append(f"{path} cites {', '.join(non_unit)}, a tester's test: the builder may not edit it")
+    findings += outside
     if vendored:
         plugin = plugin_dir(repo_root, head)
         if plugin is not None:

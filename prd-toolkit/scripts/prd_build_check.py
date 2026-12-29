@@ -26,6 +26,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--results", metavar="REPORT", help="check a tester report's RESULTS block")
     parser.add_argument("--stale", action="store_true", help="list dispatched T-ids whose test case changed after their test")
     parser.add_argument("--tids", help="comma-separated T-ids dispatched (with --results or --stale)")
+    parser.add_argument("--stack", help="with --diff and --area: hold a round built in this stack to its Boundary for the area and its test roots")
+    parser.add_argument("--area", help="with --diff and --stack: the area the round builds")
     try:
         args = parser.parse_args(argv)
     except SystemExit as e:
@@ -35,6 +37,13 @@ def main(argv: list[str]) -> int:
         parser.print_usage(sys.stderr)
         print("prd_build_check: give exactly one of --diff, --results (with --tids) or --stale (with --tids); --sources goes with --diff", file=sys.stderr)
         return 2
+    for holds, message in ((args.stack and not args.area, "--stack needs --area"),  # AC-595.4: an empty value is absent
+                           (args.area and not args.stack, "--area needs --stack"),
+                           (args.stack and args.area and not args.diff, "--stack and --area go with --diff")):
+        if holds:
+            parser.print_usage(sys.stderr)
+            print(f"prd_build_check: {message}", file=sys.stderr)
+            return 2
     try:
         prd = model.load(Path(args.prd_dir))
     except model.NotAPrd as e:
@@ -48,7 +57,9 @@ def main(argv: list[str]) -> int:
         return 2
     try:
         if args.diff:
-            findings = buildcheck.diff_findings(prd, model.repo_root(prd.root), args.diff)
+            # AC-595.5: the area and the stack are checked after the PRD folder loads and before the range is read
+            rule = buildcheck.stack_rule(prd, args.stack, args.area) if args.stack else None
+            findings = buildcheck.diff_findings(prd, model.repo_root(prd.root), args.diff, rule)
             if args.sources:
                 findings += buildcheck.sources_findings(
                     model.repo_root(prd.root), args.diff, Path(args.sources).read_text(encoding="utf-8"))
@@ -60,7 +71,7 @@ def main(argv: list[str]) -> int:
         else:
             findings = buildcheck.results_findings(
                 Path(args.results).read_text(encoding="utf-8"), [t.strip() for t in args.tids.split(",") if t.strip()])
-    except buildcheck.ToolError as e:
+    except (buildcheck.ToolError, buildcheck.BadStack) as e:
         print(f"prd_build_check: {e}", file=sys.stderr)
         return 2
     except trace.BadRange as e:
