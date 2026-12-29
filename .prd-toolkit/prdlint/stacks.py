@@ -94,6 +94,8 @@ class Stack:
     test_roots: list[str] | None = None  # the entries of the Test roots line, as written; None with no readable line
     runner_setup: list[str] = field(default_factory=list)  # the commands of a Runner setup line that gives no finding
     profile_line: int | None = None  # the line of the `## Profile` heading; None when the file holds no such section
+    levels_line: int | None = None  # the header line of the Levels table its levels are read from; None with none
+    boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed area -> its Boundary cell's code spans
 
 
 def is_name(text: str) -> bool:
@@ -388,6 +390,7 @@ class _Reader:
         if table is None or table.header not in LEVELS_HEADERS:  # AC-582.2
             self.report(table.line if table else section.line, LEVELS_HEADER_NEEDED)
             return
+        stack.levels_line = table.line
         for n, row in table.rows:
             level, cell = row[0], row[1]
             if level not in testing.levels:  # AC-582.3
@@ -467,6 +470,7 @@ class _Reader:
                 continue
             globs = _CODE_SPAN.findall(boundary) if _GLOBS.fullmatch(boundary) else []
             stack.areas[area] = globs  # a listed area
+            stack.boundary_spans[area] = _CODE_SPAN.findall(boundary)  # AC-594.4: every code span, in the cell's order
             if not globs:  # AC-573.5; lint compares no Boundary cell with adoption.md
                 self.report(n, f"area {area}: Boundary must be one or more backticked globs, comma-separated; got '{boundary}'")
 
@@ -757,21 +761,36 @@ def _numbers(tid: str) -> tuple[int, ...]:
     return tuple(int(n) for n in tid[2:].split("."))
 
 
+def _cases_file(block: ReqBlock) -> str:
+    """AC-575.2: the file the block's Tests: line names, the one lint reads its test cases from, else the area's."""
+    return block.tests_file or f"test-cases/{area_of(block)}.yaml"
+
+
+def tests_in(prd: Prd, block: ReqBlock, lines: list[str], stack: str) -> tuple[int, int, list[str], list[str], list[str]] | None:
+    """The Tests field of a block's lines as a stack reads it: the index of its `Tests:` line, the index after the
+    field's last line, the field's lines once the entries of the T-ids the stack leaves out are taken off them
+    (AC-575.5), the T-ids that stay and the T-ids the stack leaves out (AC-575.4), each in the field's order; None
+    for lines with no `Tests:` line. A block's digest in the stack reads this field, and a context pack prints it
+    (AC-594.2)."""
+    tests = _tests_field(lines)
+    if tests is None:
+        return None
+    at, end, tids = tests
+    left = _left_out(prd, _cases_file(block), tids, stack)
+    text = "\n".join(lines[at:end])
+    for tid in left:  # their entries off the field, one after another in the field's order
+        text = _without_entry(text, tid)
+    return at, end, text.split("\n"), [t for t in tids if t not in left], left
+
+
 def _digest(prd: Prd, block: ReqBlock, stack: str) -> str:
     lines = _block_lines(prd, block)
-    # AC-575.2: the file the block's Tests: line names, the one lint reads its test cases from, else the area's
-    cases_file = block.tests_file or f"test-cases/{area_of(block)}.yaml"
+    cases_file = _cases_file(block)
     tids: list[str] = []  # each T-id of the block's Tests: line and its continuation lines, once
-    tests = _tests_field(lines)
-    if tests is not None:
-        at, end, tids = tests
-        left = _left_out(prd, cases_file, tids, stack)
-        if left:  # AC-575.4, AC-575.5: their entries off the field, one after another in the field's order
-            text = "\n".join(lines[at:end])
-            for tid in left:
-                text = _without_entry(text, tid)
-            lines[at:end] = text.split("\n")
-            tids = [t for t in tids if t not in left]  # and no part is made for them
+    tests = tests_in(prd, block, lines, stack)
+    if tests is not None:  # AC-575.4, AC-575.5: the field without the entries the stack leaves out,
+        at, end, field_lines, tids, _ = tests
+        lines[at:end] = field_lines  # and no part is made for them
     own: list[str] = []  # the block's part: without its Status: and Source: lines and their continuation lines
     at = 0
     while at < len(lines):

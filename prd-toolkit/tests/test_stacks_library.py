@@ -558,3 +558,22 @@ def test_record_refuses_each_id_once_writes_every_row_or_none_and_replaces_a_row
     before, after = written.split(b"\n"), go.read_bytes().split(b"\n")
     assert after[30] == b"| FR-002 | built | 2a91efdc1115 | 0a1b2c3d |"  # line 31, the row of FR-002
     assert len(after) == len(before) and after[:30] + after[31:] == before[:30] + before[31:]
+
+
+def test_build_pack_takes_the_test_cases_its_stack_leaves_out_off_a_blocks_tests_field(tmp_path):
+    """@prd T-594.11"""
+    texts = _texts()
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    _set_line(folder / "features/import.md", 16, TESTS_LINE, [texts["l_tests_6"]])
+    _append(folder / "test-cases/import.yaml", texts["case_python"])  # T-001.5, stacks: [python]
+    _append(folder / "test-cases/import.yaml", texts["case_go6"])  # T-001.6, stacks: [go]
+    prd = model.load(folder)
+
+    in_go = _requirement(context.build_pack(prd, "import", None, stack="go"), "FR-001")
+    assert "Not for stack go: T-001.5" in in_go
+    assert not any("T-001.5 [" in line for line in in_go)
+
+    # without a stack, the pack's stack is the area's main stack
+    plain = _requirement(context.build_pack(prd, "import", None), "FR-001")
+    assert "Not for stack python: T-001.6" in plain
+    assert not any("T-001.6 [" in line for line in plain)
