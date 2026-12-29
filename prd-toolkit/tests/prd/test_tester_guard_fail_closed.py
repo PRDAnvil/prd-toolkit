@@ -23,7 +23,10 @@ def test_t332_3_python38(guard):
 
 @case("T-332.4")
 def test_t332_4_python38_other_session(guard):
-    """@prd T-332.4"""
+    """@prd T-332.4
+
+    AC-332.3: under CPython 3.8, another session's Read of prd-tester.md passes with no output, though its input
+    text mentions prd-tester."""
     guard.check()
 
 

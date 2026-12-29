@@ -17,7 +17,10 @@ def test_t326_2_degraded_writes_and_runs(guard):
 
 @case("T-327.1")
 def test_t327_1_refusal_lines(guard):
-    """@prd T-327.1"""
+    """@prd T-327.1
+
+    AC-327.1: a refused Read, Write and Bash call each print one stderr line naming their verb and folders; the
+    read line ends with the packs folder, and only the Bash line gives a reason."""
     guard.check()
 
 
