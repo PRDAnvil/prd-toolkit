@@ -289,22 +289,22 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-129 | Give every FR and NFR a live acceptance criterion | live | features/lint-ids.md | 9.3.0 |
 | FR-130 | Write each live AC in an EARS pattern | live | features/lint-ids.md | 9.3.0 |
 | FR-131 | Give every NFR a measurable bound | live | features/lint-ids.md | 9.3.0 |
-| FR-132 | Check the Decision of each registry row | approved | features/lint-registries.md |  |
-| FR-133 | Check an enforced standard's linter command | approved | features/lint-registries.md |  |
-| FR-134 | Require a required skill to be installed | approved | features/lint-registries.md |  |
-| FR-135 | Number the runbook's steps and give each its actor and environment | approved | features/lint-registries.md |  |
-| FR-136 | Give a human step Do and Check only | approved | features/lint-registries.md |  |
-| FR-137 | Check an agent step's Run, Check and Rollback | approved | features/lint-registries.md |  |
-| FR-138 | Check the form of a runbook tests step | approved | features/lint-registries.md |  |
-| FR-139 | Keep the Environments tables in step and mark production | approved | features/lint-registries.md |  |
-| FR-140 | Name a known environment on each step, Deployed row and Drift row | approved | features/lint-registries.md |  |
-| FR-141 | Put a human step at or just before each production environment's first step | approved | features/lint-registries.md |  |
-| FR-142 | Run only deploy-gate levels that have a Harness command | approved | features/lint-registries.md |  |
-| FR-143 | Check each Drift row's Check | approved | features/lint-registries.md |  |
-| FR-144 | Number errors.md entries from E-001 upward | approved | features/lint-registries.md |  |
-| FR-145 | Check an entry's Classification and Evidence | approved | features/lint-registries.md |  |
-| FR-146 | Check an entry's Confirmed and Reopened lines | approved | features/lint-registries.md |  |
-| FR-147 | Check Detected and Recurrence of on an entry with Confirmed | approved | features/lint-registries.md |  |
+| FR-132 | Check the Decision of each registry row | verified | features/lint-registries.md |  |
+| FR-133 | Check an enforced standard's linter command | verified | features/lint-registries.md |  |
+| FR-134 | Require a required skill to be installed | verified | features/lint-registries.md |  |
+| FR-135 | Number the runbook's steps and give each its actor and environment | verified | features/lint-registries.md |  |
+| FR-136 | Give a human step Do and Check only | verified | features/lint-registries.md |  |
+| FR-137 | Check an agent step's Run, Check and Rollback | verified | features/lint-registries.md |  |
+| FR-138 | Check the form of a runbook tests step | verified | features/lint-registries.md |  |
+| FR-139 | Keep the Environments tables in step and mark production | verified | features/lint-registries.md |  |
+| FR-140 | Name a known environment on each step, Deployed row and Drift row | verified | features/lint-registries.md |  |
+| FR-141 | Put a human step at or just before each production environment's first step | verified | features/lint-registries.md |  |
+| FR-142 | Run only deploy-gate levels that have a Harness command | verified | features/lint-registries.md |  |
+| FR-143 | Check each Drift row's Check | verified | features/lint-registries.md |  |
+| FR-144 | Number errors.md entries from E-001 upward | verified | features/lint-registries.md |  |
+| FR-145 | Check an entry's Classification and Evidence | verified | features/lint-registries.md |  |
+| FR-146 | Check an entry's Confirmed and Reopened lines | verified | features/lint-registries.md |  |
+| FR-147 | Check Detected and Recurrence of on an entry with Confirmed | verified | features/lint-registries.md |  |
 | FR-148 | Describe each rule of the area | live | features/lint-registries.md | 9.4.0 |
 | FR-149 | Require a test case for every live acceptance criterion | approved | features/lint-testcases.md |  |
 | FR-150 | Tie each Tests line to its test-cases file | approved | features/lint-testcases.md |  |
@@ -327,22 +327,22 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-167 | Keep real-looking personal data out of inline test input | approved | features/lint-testcases.md |  |
 | FR-168 | Tell real-looking personal data from synthetic | verified | features/lint-testcases.md |  |
 | FR-169 | Describe each rule of the area | live | features/lint-testcases.md | 9.5.0 |
-| FR-170 | Check each OpenAPI operation's PRD fields | approved | features/lint-contracts.md |  |
-| FR-171 | Require a content example on each OpenAPI response | approved | features/lint-contracts.md |  |
-| FR-172 | Require the asyncapi key of asyncapi.yaml | approved | features/lint-contracts.md |  |
-| FR-173 | Require the five field lines of each event in events.md | approved | features/lint-contracts.md |  |
-| FR-174 | Check that schema.sql parses and describes every table and column | approved | features/lint-contracts.md |  |
-| FR-175 | Check each code of the error catalogue | approved | features/lint-contracts.md |  |
-| FR-176 | Check the roles and operations of permissions.yaml | approved | features/lint-contracts.md |  |
-| FR-177 | Check the row rules of permissions.yaml | approved | features/lint-contracts.md |  |
-| FR-178 | Check the settings of config.yaml | approved | features/lint-contracts.md |  |
-| FR-179 | Check the tables and masking of data-classification.yaml | approved | features/lint-contracts.md |  |
-| FR-180 | Check the shape of each dependency file | approved | features/lint-contracts.md |  |
-| FR-181 | Resolve each section 7 custom type to its files and validator | approved | features/lint-contracts.md |  |
-| FR-182 | Run each custom type's validator and report its failure | approved | features/lint-contracts.md |  |
-| FR-183 | Check each backticked table.column against schema.sql | approved | features/lint-contracts.md |  |
-| FR-184 | Report a cited error code the catalogue lacks | approved | features/lint-contracts.md |  |
-| FR-185 | Report a catalogued error code cited nowhere | approved | features/lint-contracts.md |  |
+| FR-170 | Check each OpenAPI operation's PRD fields | verified | features/lint-contracts.md |  |
+| FR-171 | Require a content example on each OpenAPI response | verified | features/lint-contracts.md |  |
+| FR-172 | Require the asyncapi key of asyncapi.yaml | verified | features/lint-contracts.md |  |
+| FR-173 | Require the five field lines of each event in events.md | verified | features/lint-contracts.md |  |
+| FR-174 | Check that schema.sql parses and describes every table and column | verified | features/lint-contracts.md |  |
+| FR-175 | Check each code of the error catalogue | verified | features/lint-contracts.md |  |
+| FR-176 | Check the roles and operations of permissions.yaml | verified | features/lint-contracts.md |  |
+| FR-177 | Check the row rules of permissions.yaml | verified | features/lint-contracts.md |  |
+| FR-178 | Check the settings of config.yaml | verified | features/lint-contracts.md |  |
+| FR-179 | Check the tables and masking of data-classification.yaml | verified | features/lint-contracts.md |  |
+| FR-180 | Check the shape of each dependency file | verified | features/lint-contracts.md |  |
+| FR-181 | Resolve each section 7 custom type to its files and validator | verified | features/lint-contracts.md |  |
+| FR-182 | Run each custom type's validator and report its failure | verified | features/lint-contracts.md |  |
+| FR-183 | Check each backticked table.column against schema.sql | verified | features/lint-contracts.md |  |
+| FR-184 | Report a cited error code the catalogue lacks | verified | features/lint-contracts.md |  |
+| FR-185 | Report a catalogued error code cited nowhere | verified | features/lint-contracts.md |  |
 | FR-186 | Refuse a call that does not name exactly one check | verified | features/build-check.md |  |
 | FR-187 | Check the three packages before anything else | verified | features/build-check.md |  |
 | FR-188 | Stop on a PRD folder that cannot be loaded | verified | features/build-check.md |  |
