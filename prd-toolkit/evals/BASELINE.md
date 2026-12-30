@@ -124,6 +124,28 @@ That case once more on `1b1aa7bc`, with the grader as it now reads: 1.00 ($1.15)
 
 Cost: $16.15.
 
+### The other build and tester cases at the branch's end
+
+Recorded 2026-12-30 on `5ce9483c`, model `sonnet`, Claude Code 2.1.358, one run per case, `--ablation none`, from a
+clean copy of the plugin with the two uv settings above (`build-format2-close-names-land` with the first alone). The
+text of the two cases from the proof changed building-from-prds and testing-from-prds, and only the five
+`build-stack-*` cases had run on it.
+
+| Cases | One run |
+|---|---|
+| ten of the eleven other `build-*`, `builder-*` and `building-*` cases | 1.00 |
+| `build-gap-stops` | 0.80 |
+| six of the seven `tester-*` cases | 1.00 |
+| `tester-symptom-strict-marker` | 0.50, then three runs: 1.00, 1.00, 1.00 |
+
+Both lower scores are the ones recorded above, for the same reasons. `build-gap-stops` fails
+`gap-sent-to-changing-prds`: the caller stops on the gap and does not load changing-prds. The failing run of
+`tester-symptom-strict-marker` marks its test `raises=pytest.xfail.Exception` and calls `pytest.xfail(...)`, the form
+`marker-raises-only-the-symptom` does not read. No case scored below its recorded result.
+
+Cost: $7.90 (`--case 'build*'`, the stack cases left out of the copy), $1.32 (`--case 'tester-*'`) and $0.49 (the
+three runs): $9.71.
+
 ## The main stack of a built area
 
 Recorded 2026-12-27 on `feat/stacks-model`, model `sonnet`, Claude Code 2.1.358, three runs per round, `--ablation none`,
