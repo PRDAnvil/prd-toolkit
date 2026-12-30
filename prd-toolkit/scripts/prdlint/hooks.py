@@ -524,7 +524,7 @@ class CiJob:
     name: str
     script: list[str]
     manual: bool = False  # a manual job: never part of the merge gate, started by hand
-    setup: tuple[str, ...] = ()  # the runner setup commands, run before the job's own (AC-114.3)
+    setup: tuple[str, ...] = ()  # the runner setup commands, run before the job's own (AC-114.3, AC-114.5, AC-114.6)
     full_history: bool = False  # a job that reads history back to the base: GIT_DEPTH "0" on GitLab (AC-264.3)
 
 
@@ -570,8 +570,15 @@ def _dedupe(jobs: list[CiJob]) -> list[CiJob]:
     return out
 
 
+def _build(stack) -> list[str]:
+    """The stack's build command as a job's first command; none when its file gives none."""
+    return [stack.build] if stack.build is not None else []
+
+
 def ci_jobs(prd, prd_rel: str) -> list[CiJob]:
-    """The merge-gate jobs for a PRD: lint, trace, check on a format-2 PRD, one per enforced standards row, one per build-gate level."""
+    """The merge-gate jobs for a PRD: lint, trace, check on a format-2 PRD, one per enforced standards row, one per build-gate level,
+    one per build-gate level of each stack other than the project's main one."""
+    from . import stacks
     from .model import format_at_least_2, gate_of
     from .rules.registries import standards_rows
 
@@ -588,11 +595,21 @@ def ci_jobs(prd, prd_rel: str) -> list[CiJob]:
             n += 1
             mode = standardsrun.run_mode(row.mode)
             out.append(CiJob(f"standards-{n}", [standardsrun.ci_command(row.glob, row.command, mode)], full_history=mode == "changed"))
+    found, _ = stacks.load(prd)  # {} for a PRD with no stacks folder, which gets no stack job or command (AC-114.7)
+    main = stacks.project_main(prd)
+    build, main_setup = (_build(found[main]), tuple(found[main].runner_setup)) if main in found else ([], ())  # AC-114.6
     for level in prd.testing.levels:
         if gate_of(prd, level) == "build" and level in prd.testing.commands:
-            out.append(CiJob(f"test-{level}", [prd.testing.commands[level]]))
+            out.append(CiJob(f"test-{level}", [*build, prd.testing.commands[level]], setup=main_setup))
+    for name in sorted(found):  # each other stack's own levels, in stack-name order (AC-114.5)
+        stack = found[name]
+        if name == main:
+            continue
+        for level, row in (stack.levels or {}).items():
+            if row.command is not None and gate_of(prd, level) == "build":
+                out.append(CiJob(f"test-{name}-{level}", [*_build(stack), row.command], setup=tuple(stack.runner_setup)))
     setup = runner_setup(prd)
-    return _dedupe([replace(j, setup=setup) for j in out])
+    return _dedupe([replace(j, setup=setup + j.setup) for j in out])  # testing.md's commands, then the stack's
 
 
 def deploy_jobs(prd, prd_rel: str) -> list[CiJob]:
