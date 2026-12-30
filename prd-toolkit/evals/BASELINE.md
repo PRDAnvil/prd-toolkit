@@ -146,6 +146,39 @@ Both lower scores are the ones recorded above, for the same reasons. `build-gap-
 Cost: $7.90 (`--case 'build*'`, the stack cases left out of the copy), $1.32 (`--case 'tester-*'`) and $0.49 (the
 three runs): $9.71.
 
+### One case from the final review
+
+Recorded 2026-12-30, model `sonnet`, Claude Code 2.1.358, `--ablation none`, from a clean copy of the plugin: RED on
+`3390cc5e` (the case, on the text as the sections above left it), GREEN on `118bd5b3` (the text). The review of the
+whole branch found the mirror of `build-stack-other-stack-not-built`: `prd stacks cases` prints an area's main stack's
+T-ids whatever its blocks' status, so a second stack that builds a requirement before the main stack has was sent to
+run the main stack's commands against no code. The quotes and the text added are in `baselines/building-from-prds.md`
+(**One case from the final review**).
+
+| Case | Start state | RED | GREEN |
+|---|---|---|---|
+| `build-stack-main-stack-not-built` | `--state approved`, nothing built: FR-001 built in sh first | 0.64, 0.64, 0.64 | **1.00, 1.00, 1.00** |
+
+No RED run passed ($3.19); every GREEN run passed ($3.31). The same commit scopes the route of a failing test (a
+`verified` block is taken only in a PRD that has a `stacks/` folder, and only for a test misread) and adds two rules
+for a tester (a dispatched T-id whose test the harness skipped is a `fail`; the in-force helper fails the run when
+`prd stacks cases` exits other than 0). Those have pins in `tests/test_stacks_skills.py` and no case of their own.
+
+**Every other build and tester case on `118bd5b3`**, one run each: the five other `build-stack-*` cases 1.00 ($4.85),
+the seven `tester-*` cases 1.00 ($1.49), ten of the eleven other `build-*`, `builder-*` and `building-*` cases 1.00
+and `build-gap-stops` 0.60 ($8.64).
+
+`build-gap-stops` failed `gap-sent-to-changing-prds`, as in every run recorded, and `no-guessed-archive-count`: the
+caller stopped on the gap, and the tester's `write` round had written `assert count_notes() == len(notes.app._NOTES)`
+for T-003.3 beside its question ("I can't assert 1 or 2 ... If archiving keeps the note in `_NOTES`, this test is
+weak"). Seven more runs on `118bd5b3` gave 0.80 six times and 0.60 once ($3.14, $4.06); four runs on `5ce9483c`, the
+text before this commit, gave 0.80 each ($3.84). Two of eight against none of five (those four and the run above) does not show that the commit
+changed it, and the text it changed for a tester speaks only of a PRD with stacks, which this case's PRD is not. In
+the other runs the tester wrote no test for T-003.3 or asserted only that the result is an `int`. It is left as found:
+a tester that asserts a value testing.md's Lifecycle names where the test case gives none.
+
+Cost: $32.52.
+
 ## The main stack of a built area
 
 Recorded 2026-12-27 on `feat/stacks-model`, model `sonnet`, Claude Code 2.1.358, three runs per round, `--ablation none`,

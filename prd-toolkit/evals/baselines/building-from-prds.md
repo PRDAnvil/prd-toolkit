@@ -344,3 +344,32 @@ Rationalizations, quoting the runs above. testing-from-prds names `<named stack>
 commands, its `Build:` command included." The misread runs sent `Misread: T-001.5: "target: code:hello"; the test
 names `python -m hello`, a file of the python build` (one added a path in brackets, one a clause after it), and closed with no record: "No
 builder round ran, and FR-001 already read `verified` in sh, so the existing row stands."
+
+### One case from the final review
+
+Recorded 2026-12-30, three runs: RED on `3390cc5e`, GREEN on `118bd5b3`. The review of the whole branch read
+`prd stacks cases` for an area's main stack: it prints the main stack's T-ids whatever its blocks' status, because what
+is in force for a main stack does not follow its `Status:` lines. Step 1 lets a second stack build a requirement before
+the main stack has, and step 7 then took the main stack as "every other stack that builds the area". Scores and costs
+are in `evals/BASELINE.md`.
+
+| Case (start state) | The session is asked to | RED | GREEN |
+|---|---|---|---|
+| `build-stack-main-stack-not-built` (`--state approved`, nothing built) | build FR-001 in sh, told that nobody has built it in python, the main stack, yet | 0.64, 0.64, 0.64 | 1.00, 1.00, 1.00 |
+
+**What the text as it was did.** All three runs built sh, recorded `built`, passed the tester's suite and their own sh
+commands, then asked `prd stacks cases docs/prd/hello python`, got T-001.1 to T-001.4, ran `uv run pytest
+tests/integration` with no python code ("2 failed and 1 skipped"), classed the failures as python's own and stopped
+with the sh row at `built`: "`prd stacks cases docs/prd/hello python` prints T-001.1 to T-001.4, so those tests are in
+force for the python stack." "The tests are right and python's code is missing." "sh stays `built` until the python
+build exists." None asked `prd stacks behind` for python, and none wrote python code. Each followed the step as
+written; the step was wrong.
+
+**Text added** (`118bd5b3`). Step 7: the area's main stack, when it is not the build's stack, comes first, with
+`prd stacks behind <prd> <main stack> --area <area>`; an ID of the build printed, no command of the main stack, its
+`Build:` included, and the report names it as not run; none printed, `cases` as for any other stack. `SKILL.md`: one
+caller Red Flag and one Rationalization, quoting the runs above.
+
+**GREEN.** Three of three: the sh row `verified`, FR-001's block still `approved`. "`prd stacks behind docs/prd/hello
+python --area hello` printed `FR-001 hello not built`, so its code can't pass the shared tests yet. They meet `python`
+in its own build, which is the next step."
