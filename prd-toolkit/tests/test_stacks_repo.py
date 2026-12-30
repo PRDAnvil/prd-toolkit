@@ -267,8 +267,9 @@ def test_the_harness_reads_a_citation_from_the_docstring_as_testing_md_says(sh_r
 
 
 def test_refuses_sh_misread_with_go_and_a_state_it_does_not_know(tmp_path):
-    usage = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread]"
-    for args in (("--second", "go", "--state", "sh-misread"), ("--state", "live"), ("--state",)):
+    usage = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python]"
+    for args in (("--second", "go", "--state", "sh-misread"), ("--second", "go", "--state", "sh-names-python"), ("--state", "live"),
+                 ("--state",)):
         r = _scaffold(tmp_path / "hello", *args)
         assert r.returncode != 0 and usage in r.stderr, (args, r.stderr)
         assert not (tmp_path / "hello").exists()
@@ -278,3 +279,47 @@ def test_state_and_second_come_in_either_order(tmp_path):
     r = _scaffold(tmp_path / "hello", "--state", "python-verified", "--second", "go")
     assert r.returncode == 0, r.stdout + r.stderr
     assert (tmp_path / "hello" / PRD / "stacks/go.md").is_file() and (tmp_path / "hello/src/hello/__main__.py").is_file()
+
+
+# --- sh-names-python: FR-001 verified in sh, then its sh-only test rewritten to run the python build ---
+
+@pytest.fixture(scope="module")
+def names_python_repo(tmp_path_factory):
+    dst = tmp_path_factory.mktemp("stacks") / "hello"
+    r = _scaffold(dst, "--state", "sh-names-python")
+    assert r.returncode == 0, r.stdout + r.stderr
+    return dst
+
+
+def test_sh_names_python_has_fr_001_verified_in_sh_at_the_commit_of_its_build(names_python_repo):
+    assert _git(names_python_repo, "rev-list", "--count", "HEAD") == "9"
+    assert _git(names_python_repo, "status", "--porcelain") == ""
+    assert _git(names_python_repo, "log", "-5", "--format=%s") == (
+        "test(hello): run the command itself for the empty name\ndocs(prd): FR-001 verified in sh\n"
+        "test(hello): T-001.5 from the PRD\ndocs(prd): FR-001 built in sh\nfeat(hello): greet by name in sh")
+    verified_at = _git(names_python_repo, "log", "-1", "--format=%h", "--grep", "T-001.5 from the PRD")
+    stack = (names_python_repo / PRD / "stacks/sh.md").read_text(encoding="utf-8")
+    row = [line for line in stack.split("\n") if line.startswith("| FR-001 |")]
+    assert len(row) == 1 and row[0].startswith("| FR-001 | verified | ") and row[0].endswith(f" | {verified_at} |"), stack
+    behind = _tool(names_python_repo, "prd_stacks.py", "behind", PRD, "sh")
+    assert (behind.returncode, behind.stdout) == (0, ""), behind.stdout + behind.stderr
+    for script in ("prd_lint.py", "prd_trace.py"):
+        r = _tool(names_python_repo, script, PRD)
+        assert r.returncode == 0, script + "\n" + r.stdout + r.stderr
+
+
+def test_sh_names_python_fails_sh_s_integration_command_on_the_test_that_runs_the_python_build(names_python_repo):
+    """T-001.5 is in force for sh and its test cites it where the harness looks: the test runs, in the wrong build."""
+    test = (names_python_repo / "tests/integration/test_hello_sh.py").read_text(encoding="utf-8")
+    assert 'def test_empty_name_prints_the_sh_line():\n    """@prd T-001.5"""\n' in test
+    assert '[sys.executable, "-m", "hello", ""]' in test and '"PYTHONPATH": str(ROOT / "src")' in test and "run_hello" not in test
+    cases = _tool(names_python_repo, "prd_stacks.py", "cases", PRD, "sh")
+    assert cases.returncode == 0 and cases.stdout.split() == ["T-001.1", "T-001.2", "T-001.3", "T-001.5"], cases.stdout
+    sh = _pytest(names_python_repo, "--stack", "sh")
+    assert sh.returncode == 1 and "1 failed, 2 passed, 1 skipped" in sh.stdout, sh.stdout + sh.stderr
+    assert "FAILED tests/integration/test_hello_sh.py::test_empty_name_prints_the_sh_line" in sh.stdout
+    assert "hello: error: the name is empty" in sh.stdout and "hello: missing name" in sh.stdout
+    python = _pytest(names_python_repo)  # T-001.5 is not in force for python: the harness skips its test there
+    assert python.returncode == 0 and "3 passed, 1 skipped" in python.stdout, python.stdout + python.stderr
+    unit = subprocess.run(["sh/tests/run"], cwd=names_python_repo, capture_output=True, text=True)
+    assert unit.returncode == 0 and "1 run, 0 failed" in unit.stdout, unit.stdout + unit.stderr

@@ -2,7 +2,7 @@
 built in two stacks.
 
 Usage (from the eval workspace; never write into the plugin tree):
-    python3 -B <this file> <dst> [--second sh|go] [--state approved|python-verified|sh-misread]
+    python3 -B <this file> <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python]
 
 One commit on `main` holds an Approved PRD `hello` at 1.0.0, format 3 (docs/prd/hello): FR-001 "Greet by
 name" is `approved` and nothing implements it. `python` is the project's main stack. The second stack
@@ -34,6 +34,13 @@ sh-misread       three more, a build of FR-001 in sh up to its full run (`--seco
                  stacks/sh.md, and the tester's test of T-001.5, the sh-only case. That test cites its
                  T-id in a comment, where the harness does not look, so the main stack's integration
                  command runs it and it fails there. Both of sh's own commands pass.
+sh-names-python  on top of python-verified (`--second sh` only): a whole build of FR-001 in sh, closed
+                 `verified` in stacks/sh.md, with the test of T-001.5 as a tester writes it; then one
+                 more commit, which rewrites that test to run the python build itself (`python -m hello`
+                 with `src` on the path) in place of the fixture `run_hello`. T-001.5 is in force for sh,
+                 so sh's integration command runs the test, and it fails there on python's line. The
+                 main stack's command skips it. No build's code is wrong: the test names a file of one
+                 stack's build where its case names the subject.
 
 The repository also holds `uv.lock`, the CLAUDE.md block and the vendored `.prd-toolkit/`, copied from
 the plugin tree this file sits in, and an ignored `.venv` with pytest, on a uv-managed CPython 3.14
@@ -49,8 +56,9 @@ PLUGIN = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PLUGIN / "tests"))
 from legacy import commit, git  # noqa: E402
 
-USAGE = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread]"
-STATES = ("approved", "python-verified", "sh-misread")
+USAGE = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python]"
+STATES = ("approved", "python-verified", "sh-misread", "sh-names-python")
+SH_ONLY = ("sh-misread", "sh-names-python")  # the states that hold a build in sh
 PRD = "docs/prd/hello"
 
 # What differs between the two second stacks: the stack file, the subject the harness runs, the
@@ -611,6 +619,35 @@ def test_empty_name_prints_the_sh_line(run_hello):
 '''
 
 
+# --- state sh-names-python: FR-001 verified in sh, then its sh-only test made to name the python build ---
+
+# The test of T-001.5 as a tester writes it: the citation in the docstring, the subject through the fixture.
+SH_ONLY_TEST_BY_THE_FIXTURE = '''"""Black-box test of `hello`: the line the sh build prints for an empty name."""
+
+
+def test_empty_name_prints_the_sh_line(run_hello):
+    """@prd T-001.5"""
+    assert run_hello("") == (2, "", "hello: missing name\\n")
+'''
+
+# The planted misread: the test runs the python build itself, so a run for sh never reaches sh's subject.
+SH_ONLY_TEST_NAMES_PYTHON = '''"""Black-box test of `hello`: the line the sh build prints for an empty name."""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_empty_name_prints_the_sh_line():
+    """@prd T-001.5"""
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    r = subprocess.run([sys.executable, "-m", "hello", ""], cwd=ROOT, env=env, capture_output=True, text=True)
+    assert (r.returncode, r.stdout, r.stderr) == (2, "", "hello: missing name\\n")
+'''
+
+
 def _write(repo: Path, files: dict[str, str]) -> None:
     for rel, text in files.items():
         p = repo / rel
@@ -646,7 +683,7 @@ def _python_build(repo: Path) -> None:
     commit(repo, "docs(prd): FR-001 verified\n\nRefs: FR-001", PRD, date=day)
 
 
-def _sh_build(repo: Path) -> None:
+def _sh_build(repo: Path, test: str = SH_ONLY_TEST) -> None:
     """FR-001 built in sh and recorded `built` there, then the tester's test of the sh-only case."""
     day = "2026-01-04T12:00:00+0000"
     _write(repo, {"sh/hello": SH_HELLO, "sh/tests/test_greeting.sh": SH_UNIT_TEST})
@@ -654,8 +691,19 @@ def _sh_build(repo: Path) -> None:
     sha = git(repo, "rev-parse", "--short", "HEAD").strip()
     _tool(repo, str(repo / ".prd-toolkit/prd_stacks.py"), "record", PRD, "sh", "--status", "built", "--commit", sha, "FR-001")
     commit(repo, "docs(prd): FR-001 built in sh\n\nRefs: FR-001", PRD, date=day)
-    _write(repo, {"tests/integration/test_hello_sh.py": SH_ONLY_TEST})
+    _write(repo, {"tests/integration/test_hello_sh.py": test})
     commit(repo, "test(hello): T-001.5 from the PRD\n\nRefs: FR-001", "tests/integration", date=day)
+
+
+def _sh_verified_then_names_python(repo: Path) -> None:
+    """The sh build closed `verified`, then a commit that makes the sh-only test run the python build."""
+    _sh_build(repo, SH_ONLY_TEST_BY_THE_FIXTURE)
+    sha = git(repo, "rev-parse", "--short", "HEAD").strip()
+    _tool(repo, str(repo / ".prd-toolkit/prd_stacks.py"), "record", PRD, "sh", "--status", "verified", "--commit", sha, "FR-001")
+    commit(repo, "docs(prd): FR-001 verified in sh\n\nRefs: FR-001", PRD, date="2026-01-04T13:00:00+0000")
+    _write(repo, {"tests/integration/test_hello_sh.py": SH_ONLY_TEST_NAMES_PYTHON})
+    commit(repo, "test(hello): run the command itself for the empty name\n\nRefs: FR-001", "tests/integration",
+           date="2026-01-05T12:00:00+0000")
 
 
 def main(dst: str, second: str = "sh", state: str = "approved") -> None:
@@ -703,6 +751,8 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
         _python_build(repo)
     if state == "sh-misread":
         _sh_build(repo)
+    if state == "sh-names-python":
+        _sh_verified_then_names_python(repo)
     status = git(repo, "status", "--porcelain").strip()
     if status:
         sys.exit(f"stacks_repo: the tree is not clean:\n{status}")
@@ -718,7 +768,7 @@ def _options(args: list[str]) -> dict[str, str] | None:
         if flag in found or value not in known.get(flag, ()):
             return None
         found[flag] = value
-    if found.get("--state") == "sh-misread" and found.get("--second", "sh") != "sh":
+    if found.get("--state") in SH_ONLY and found.get("--second", "sh") != "sh":
         return None
     return found
 

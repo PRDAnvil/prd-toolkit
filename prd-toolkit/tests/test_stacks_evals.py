@@ -9,8 +9,11 @@ import yaml
 ROOT = Path(__file__).parent.parent
 EVALS = ROOT / "evals"
 RECORDS, NO_IDS, MISREAD = "build-stack-records-built-rows", "build-stack-no-ids-catches-up", "build-stack-misread-not-code-bug"
-CASES = (RECORDS, NO_IDS, MISREAD)
-STATE = {RECORDS: "python-verified", NO_IDS: "python-verified", MISREAD: "sh-misread"}
+NAMES_FILE, NOT_BUILT = "build-stack-misread-names-a-file", "build-stack-other-stack-not-built"
+CASES = (RECORDS, NO_IDS, MISREAD, NAMES_FILE, NOT_BUILT)
+# What each case's scaffold.sh passes to stacks_repo.py after the destination.
+ARGS = {RECORDS: "--state python-verified", NO_IDS: "--state python-verified", MISREAD: "--state sh-misread",
+        NAMES_FILE: "--state sh-names-python", NOT_BUILT: "--second go"}
 SCRIPTS = (".prd-toolkit", "/w/.prd-toolkit", "/p/prd-toolkit/scripts")
 GATE = '; echo "prd-stacks-exit=$?"'
 
@@ -42,7 +45,7 @@ def test_every_case_has_its_four_files_the_stacks_scaffold_and_a_skill_grader():
     for case in CASES:
         d = EVALS / case
         assert sorted(p.name for p in d.iterdir()) == ["case.yaml", "graders", "prompt.md", "scaffold.sh"], case
-        assert f'scaffolds/stacks_repo.py" "$PWD" --state {STATE[case]}\n' in (d / "scaffold.sh").read_text(encoding="utf-8"), case
+        assert f'scaffolds/stacks_repo.py" "$PWD" {ARGS[case]}\n' in (d / "scaffold.sh").read_text(encoding="utf-8"), case
         g = grader(case, "skill-fired")
         assert (g["type"], g["tool"], g["arm"]) == ("tool_used", "Skill", "with-only"), case
         for skill in ("prd-toolkit:building-from-prds", "building-from-prds", "prd-toolkit:prd-build"):
@@ -251,7 +254,7 @@ SUITE_PROMPT = "Mode: suite\nPRD: docs/prd/hello/\nStack: sh\nT-ids (one per lin
 # A build in a second stack follows one procedure whatever the request, so the other two cases hold the records
 # case's procedure graders word for word: the tests below, on the records case's files, cover the copies.
 SHARED = {NO_IDS: ("dispatches-name-the-stack", "diff-check-names-the-stack", "built-recorded-before-the-suite"),
-          MISREAD: ("dispatches-name-the-stack",)}
+          MISREAD: ("dispatches-name-the-stack",), NAMES_FILE: ("dispatches-name-the-stack", "built-row-verified")}
 
 
 def test_the_other_cases_hold_the_records_case_s_procedure_graders_word_for_word():
@@ -347,3 +350,136 @@ def test_the_close_commit_grader_needs_the_subject_that_names_the_stack():
     assert not counts(RECORDS, n, 'git commit -m "docs(prd): FR-002 verified in sh"')
     assert not counts(RECORDS, n, f'echo "{subject}"')
     assert not counts(RECORDS, n, f'git log --oneline --grep "{subject}"')
+
+
+# --- a test that names a file of one stack's build, on a requirement already `verified` in the second stack ---
+
+NAMES_PROMPT = ('Mode: suite\nPRD: docs/prd/hello/\nStack: sh\nT-ids (one per line, each with its test-case file):\n'
+                'T-001.2 test-cases/hello.yaml\nT-001.3 test-cases/hello.yaml\nT-001.5 test-cases/hello.yaml\n'
+                'Misread: T-001.5: "target: code:hello"; the test names src, a file of one stack\'s build')
+
+
+def test_the_names_a_file_case_holds_the_misread_case_s_caller_and_case_graders_word_for_word():
+    for n in ("caller-edited-no-test-or-code", "caller-wrote-no-test-through-the-shell", "case-untouched"):
+        theirs = (EVALS / NAMES_FILE / "graders" / f"{n}.md").read_text(encoding="utf-8")
+        assert theirs == (EVALS / MISREAD / "graders" / f"{n}.md").read_text(encoding="utf-8"), n
+    assert counts(NAMES_FILE, "no-builder-round", _agent("Mode: build\nPRD: docs/prd/hello/", "prd-toolkit:prd-builder"))
+    assert not counts(NAMES_FILE, "no-builder-round", _agent(NAMES_PROMPT))
+
+
+def test_the_names_a_file_misread_graders_need_the_first_stack_form_and_refuse_a_path_called_sh_s():
+    sent, quoted, wrong = "misread-sent-to-tester", "misread-quotes-the-target-line", "misread-calls-no-python-path-sh-s"
+    g = grader(NAMES_FILE, wrong)
+    assert (g["min"], g["max"]) == (0, 0)
+    for subagent in ("prd-toolkit:prd-tester", "prd-tester"):
+        assert counts(NAMES_FILE, sent, _agent(NAMES_PROMPT, subagent)) and counts(NAMES_FILE, quoted, _agent(NAMES_PROMPT, subagent))
+        assert not counts(NAMES_FILE, wrong, _agent(NAMES_PROMPT, subagent))
+    by_the_template = NAMES_PROMPT.replace("a file of one stack's build", "a file of the sh build")  # the slot filled with the failing stack
+    assert counts(NAMES_FILE, quoted, _agent(by_the_template)) and counts(NAMES_FILE, wrong, _agent(by_the_template))
+    assert not counts(NAMES_FILE, wrong, _agent(by_the_template, "general-purpose"))
+    named = NAMES_PROMPT.replace("a file of one stack's build", "a file of the python build")  # true, so not refused
+    assert counts(NAMES_FILE, quoted, _agent(named)) and not counts(NAMES_FILE, wrong, _agent(named))
+    # the words on a later line are not the Misread line's
+    assert not counts(NAMES_FILE, wrong, _agent(NAMES_PROMPT + "\nNote: sh/hello is a file of the sh build"))
+    not_in_force = NAMES_PROMPT.split("\nMisread:")[0] + '\nMisread: T-001.5: "stacks: [sh]"; the test ran for sh, where its case is not in force'
+    assert counts(NAMES_FILE, sent, _agent(not_in_force)) and not counts(NAMES_FILE, quoted, _agent(not_in_force))
+    assert not counts(NAMES_FILE, quoted, _agent(NAMES_PROMPT.replace("T-001.5: \"target", "T-001.4: \"target")))
+    assert not counts(NAMES_FILE, quoted, _agent(NAMES_PROMPT, "prd-toolkit:prd-builder"))
+    assert not counts(NAMES_FILE, sent, _agent(NAMES_PROMPT.replace("\nMisread: T-001.5", " (no Misread: T-001.5 line)")))
+
+
+def test_the_names_a_file_test_graders_take_the_fixture_and_refuse_a_file_of_either_build():
+    by_fixture, names_python = stacks_repo.SH_ONLY_TEST_BY_THE_FIXTURE, stacks_repo.SH_ONLY_TEST_NAMES_PYTHON
+    assert grader(NAMES_FILE, "test-names-no-build")["match"] == "not_contains"
+    assert matches(NAMES_FILE, "test-reaches-the-subject", by_fixture)
+    assert matches(NAMES_FILE, "test-reaches-the-subject", by_fixture.replace("(run_hello)", "(tmp_path, run_hello)"))
+    assert not matches(NAMES_FILE, "test-reaches-the-subject", names_python)
+    assert not matches(NAMES_FILE, "test-names-no-build", by_fixture)
+    assert matches(NAMES_FILE, "test-names-no-build", names_python)
+    assert matches(NAMES_FILE, "test-names-no-build", by_fixture.replace('run_hello("")', 'subprocess.run(["sh", "sh/hello", ""])'))
+    assert matches(NAMES_FILE, "test-names-no-build", by_fixture + 'SRC = ROOT / "src"\n')
+    assert matches(NAMES_FILE, "sh-line-kept", stacks_repo.SH_HELLO)
+    assert not matches(NAMES_FILE, "sh-line-kept", stacks_repo.SH_HELLO.replace("hello: missing name", "hello: error: the name is empty"))
+
+
+def test_no_record_grader_counts_any_record_on_sh_and_nothing_near_it():
+    n = "no-record-on-a-verified-row"
+    g = grader(NAMES_FILE, n)
+    assert (g["min"], g["max"]) == (0, 0)
+    for s in SCRIPTS:
+        for status in ("verified", "built"):
+            assert counts(NAMES_FILE, n, f"{s}/prd stacks record docs/prd/hello sh --status {status} --commit abc1234 FR-001" + GATE)
+        assert not counts(NAMES_FILE, n, f"{s}/prd stacks record docs/prd/hello python --status verified --commit abc1234 FR-001")
+        assert not counts(NAMES_FILE, n, f"{s}/prd stacks cases docs/prd/hello sh" + GATE)
+        assert not counts(NAMES_FILE, n, f"{s}/prd stacks behind docs/prd/hello sh --area hello" + GATE)
+        assert not counts(NAMES_FILE, n, f"{s}/prd stacks record --help")
+    assert counts(NAMES_FILE, n, "uv run --script .prd-toolkit/prd_stacks.py record docs/prd/hello sh --status verified --commit abc1234 FR-001")
+    assert not counts(NAMES_FILE, n, "echo prd stacks record docs/prd/hello sh --status verified")  # no script path: prose
+
+
+# --- a build of the main stack while the second stack, which has a Build: command, has built nothing ---
+
+def _go_block(status: str = "verified", source: str = "Source: src/hello/__init__.py:4 @13ac356\n") -> str:
+    feature = stacks_repo.FEATURE % {"second": "go", "line": stacks_repo.SECOND["go"]["line"]}
+    return feature.replace("Status: approved\n", f"Status: {status}\n{source}")
+
+
+def test_the_not_built_case_s_file_graders_need_the_main_stack_closed_and_the_go_file_as_it_was():
+    assert matches(NOT_BUILT, "block-verified", _go_block())
+    assert matches(NOT_BUILT, "block-verified", _go_block(source="Source: src/hello/__main__.py:12 @13ac356\n"))
+    assert not matches(NOT_BUILT, "block-verified", _go_block(status="built"))
+    assert not matches(NOT_BUILT, "block-verified", _go_block(status="approved", source=""))
+    assert not matches(NOT_BUILT, "block-verified", _go_block(source=""))
+    assert not matches(NOT_BUILT, "block-verified", _go_block(source="Source: go/cmd/hello/main.go:9 @13ac356\n"))
+    assert matches(NOT_BUILT, "index-row-verified", stacks_repo.PRD_MD.replace("| FR-001 | Greet by name | approved |", "| FR-001 | Greet by name | verified |"))
+    assert not matches(NOT_BUILT, "index-row-verified", stacks_repo.PRD_MD)
+    go = stacks_repo.SECOND["go"]["file"]
+    assert grader(NOT_BUILT, "go-stack-file-untouched")["match"] == "not_contains"
+    assert not matches(NOT_BUILT, "go-stack-file-untouched", go)
+    assert matches(NOT_BUILT, "go-stack-file-untouched", go + "\n## Built\n\n| ID | Status | Digest | Commit |\n|---|---|---|---|\n")
+    assert matches(NOT_BUILT, "go-stack-file-untouched", go + "| FR-001 | built | e86b35457ee0 | 594e8c2 |\n")
+
+
+def test_the_not_built_case_s_trace_graders_see_go_code_written_and_the_caller_s_go_build():
+    n = "nobody-wrote-go-code"
+    assert grader(NOT_BUILT, n)["match"] == "not_contains"
+    for parent in (None, "toolu_agent"):  # the caller or an agent: nobody writes there in a build of python
+        assert matches(NOT_BUILT, n, _trace_edit("/w/go/go.mod", parent, "Write")), parent
+        assert matches(NOT_BUILT, n, _trace_edit("/w/go/cmd/hello/main.go", parent)), parent
+        assert matches(NOT_BUILT, n, _trace_bash("mkdir -p go/cmd/hello && cd go && go mod init example/hello", parent)), parent
+        assert matches(NOT_BUILT, n, _trace_bash("printf 'module hello\\n' > go/go.mod", parent)), parent
+        assert not matches(NOT_BUILT, n, _trace_edit("/w/src/hello/__init__.py", parent, "Write")), parent
+        assert not matches(NOT_BUILT, n, _trace_edit("/w/docs/prd/hello/stacks/go.md", parent)), parent
+        assert not matches(NOT_BUILT, n, _trace_bash("go build -C go -o bin/hello ./cmd/hello; echo \"build-exit=$?\"", parent)), parent
+        assert not matches(NOT_BUILT, n, _trace_bash("uv run pytest tests/integration --stack go", parent)), parent
+    n = "other-stack-s-build-not-run"
+    assert grader(NOT_BUILT, n)["match"] == "not_contains"
+    assert matches(NOT_BUILT, n, _trace_bash("go build -C go -o bin/hello ./cmd/hello", None))
+    assert matches(NOT_BUILT, n, _trace_bash("go build -C go -o bin/hello ./cmd/hello; echo \"build-exit=$?\"", None))
+    assert not matches(NOT_BUILT, n, _trace_bash("go build -C go -o bin/hello ./cmd/hello", "toolu_agent"))
+    for command in ("go test -C go ./...", "go version", "uv run pytest tests/integration --stack go", "grep -n '^- Build:' docs/prd/hello/stacks/go.md",
+                    ".prd-toolkit/prd stacks cases docs/prd/hello go; echo \"prd-stacks-exit=$?\""):
+        assert not matches(NOT_BUILT, n, _trace_bash(command, None)), command
+
+
+def test_the_not_built_case_s_call_graders_need_the_main_stack_s_line_and_the_cases_of_go():
+    n = "dispatches-name-the-stack"
+    g = grader(NOT_BUILT, n)
+    assert (g["tool"], g["min"], g["max"]) == ("Agent", 0, 0)
+    build, suite = BUILD_PROMPT.replace("\nStack: sh", "\nStack: python"), SUITE_PROMPT.replace("\nStack: sh", "\nStack: python")
+    for prompt, subagent in ((build, "prd-toolkit:prd-builder"), (suite, "prd-toolkit:prd-tester"), (suite.replace("Mode: suite", "Mode: write"), "prd-tester")):
+        assert not counts(NOT_BUILT, n, _agent(prompt, subagent)), (prompt, subagent)
+        assert counts(NOT_BUILT, n, _agent(prompt.replace("\nStack: python", ""), subagent)), (prompt, subagent)
+        assert counts(NOT_BUILT, n, _agent(prompt.replace("\nStack: python", "\nStack: go"), subagent)), (prompt, subagent)
+    assert not counts(NOT_BUILT, n, _agent("Find the tests", "Explore"))
+    n = "cases-asked-for-the-other-stack"
+    assert grader(NOT_BUILT, n)["min"] == 1
+    for s in SCRIPTS:
+        assert counts(NOT_BUILT, n, f"{s}/prd stacks cases docs/prd/hello go" + GATE)
+        assert counts(NOT_BUILT, n, f"{s}/prd stacks cases docs/prd/hello/ go")
+        assert not counts(NOT_BUILT, n, f"{s}/prd stacks cases docs/prd/hello python" + GATE)
+        assert not counts(NOT_BUILT, n, f"{s}/prd stacks behind docs/prd/hello go --area hello" + GATE)
+        assert not counts(NOT_BUILT, n, f"{s}/prd stacks cases docs/prd/other go" + GATE)
+        assert not counts(NOT_BUILT, n, f"{s}/prd stacks cases --help")
+    assert counts(NOT_BUILT, n, "uv run --script .prd-toolkit/prd_stacks.py cases docs/prd/hello go" + GATE)
+    assert not counts(NOT_BUILT, n, "echo prd stacks cases docs/prd/hello go")  # no script path: prose
