@@ -224,9 +224,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
-| FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
+| FR-068 | A standards row is never run on the vendored copy | approved | features/standards-run.md |  |
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
-| FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
+| FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | approved | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
@@ -254,28 +254,28 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-094 | The pre-commit hook runs each enforced standards row | live | features/trace.md | 9.1.0 |
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
-| FR-097 | Refuse a malformed hooks command line | live | features/hooks-install.md | 9.2.0 |
-| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
-| FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
-| FR-100 | Install adds the judge record and the review verdict to .gitignore | live | features/hooks-install.md | 9.2.0 |
-| FR-101 | Install writes the hook shims where core.hooksPath is not set | verified | features/hooks-install.md |  |
-| FR-102 | Install leaves a user's own hook alone and prints the line to add | live | features/hooks-install.md | 9.2.0 |
-| FR-103 | The hook line runs the vendored launcher or skips a branch without it | live | features/hooks-install.md | 9.2.0 |
-| FR-104 | Install refreshes the managed blocks and refuses a broken marker | live | features/hooks-install.md | 9.2.0 |
-| FR-105 | Install names a stale CI file and never rewrites it | live | features/hooks-install.md | 9.2.0 |
+| FR-097 | Refuse a malformed hooks command line | approved | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
+| FR-099 | Install vendors the PRD's packs and records where each came from | approved | features/hooks-install.md |  |
+| FR-100 | Install adds the judge record and the review verdict to .gitignore | approved | features/hooks-install.md |  |
+| FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
+| FR-102 | Install leaves a user's own hook alone and prints the line to add | approved | features/hooks-install.md |  |
+| FR-103 | The hook line runs the vendored launcher or skips a branch without it | approved | features/hooks-install.md |  |
+| FR-104 | Install refreshes the managed blocks and refuses a broken marker | approved | features/hooks-install.md |  |
+| FR-105 | Install names a stale CI file and never rewrites it | approved | features/hooks-install.md |  |
 | FR-106 | Install from the vendored copy writes the hooks only | live | features/hooks-install.md | 9.2.0 |
-| FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | verified | features/hooks-install.md |  |
-| FR-108 | Check compares the vendored copy with the plugin | verified | features/hooks-install.md |  |
-| FR-109 | Check reports a stale hook | live | features/hooks-install.md | 9.2.0 |
-| FR-110 | Check reports a stale vendored pack | live | features/hooks-install.md | 9.2.0 |
-| FR-111 | Check reports stale managed blocks and CI files | verified | features/hooks-install.md |  |
-| FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
-| FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
-| FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
-| FR-115 | The manual drift and deploy-test jobs | live | features/hooks-install.md | 9.2.0 |
-| FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
-| FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
-| FR-118 | The CI file names the secrets the manual jobs may need | live | features/hooks-install.md | 9.2.0 |
+| FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | approved | features/hooks-install.md |  |
+| FR-108 | Check compares the vendored copy with the plugin | approved | features/hooks-install.md |  |
+| FR-109 | Check reports a stale hook | approved | features/hooks-install.md |  |
+| FR-110 | Check reports a stale vendored pack | approved | features/hooks-install.md |  |
+| FR-111 | Check reports stale managed blocks and CI files | approved | features/hooks-install.md |  |
+| FR-112 | Uninstall removes only the toolkit's own hooks | approved | features/hooks-install.md |  |
+| FR-113 | CI writes the include file and refuses to overwrite a different one | approved | features/hooks-install.md |  |
+| FR-114 | The merge-gate jobs | approved | features/hooks-install.md |  |
+| FR-115 | The manual drift and deploy-test jobs | approved | features/hooks-install.md |  |
+| FR-116 | The GitLab include file | approved | features/hooks-install.md |  |
+| FR-117 | The GitHub workflow file | approved | features/hooks-install.md |  |
+| FR-118 | The CI file names the secrets the manual jobs may need | approved | features/hooks-install.md |  |
 | FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
 | FR-120 | The dispatcher's help and version | verified | features/hooks-install.md |  |
 | FR-121 | Check the form of every ID | verified | features/lint-ids.md |  |
@@ -906,3 +906,4 @@ None.
 | (major) | CH-041 | 2026-12-28 | a context pack follows its stack (--stack, else the main stack of its area in a PRD that has a stacks folder): each block prints its Tests field without the test cases the stack leaves out and names them on one line, the Levels part of the implement pack gives the levels of a stack that is not the main stack of the project with the Environment and Gate of testing.md, and for a second stack the Area line gives the Boundary of the stack (FR-594); a pack without --stack no longer prints every block as written (AC-581.10); dry run T-581.28, T-594.1, T-594.2, T-594.3, T-594.4, T-594.5, T-594.6, T-594.7, T-594.8, T-594.9, T-594.10, 0 open questions, 0 dismissed by quote | FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-208, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-218, FR-219, FR-220, FR-221, FR-581, FR-594, AC-204.1, AC-208.1, AC-218.1, AC-581.5, AC-581.10, AC-594.1, AC-594.2, AC-594.3, AC-594.4, T-581.28, T-594.1, T-594.2, T-594.3, T-594.4, T-594.5, T-594.6, T-594.7, T-594.8, T-594.9, T-594.10, T-594.11 |
 | (major) | CH-042 | 2026-12-29 | build-check: --diff with --stack and --area holds a round built in a second stack to that stack's Boundary for the area and its test roots (FR-595); tester-guard: the guard takes the Levels commands of each stack file, and the longest harness command a segment starts with decides (FR-596, AC-335.8); dry run T-595.1, T-595.2, T-595.3, T-595.4, T-595.5, T-595.6, T-595.7, T-595.8, T-595.9, T-595.10, T-595.11, T-596.1, T-596.2, T-596.3, T-596.4, T-596.5, T-596.6, T-335.9, T-335.10, 0 open questions, 0 dismissed by quote | FR-074, FR-186, FR-187, FR-188, FR-189, FR-190, FR-191, FR-192, FR-193, FR-194, FR-195, FR-196, FR-197, FR-198, FR-323, FR-324, FR-325, FR-327, FR-328, FR-329, FR-330, FR-331, FR-332, FR-333, FR-335, FR-336, FR-337, FR-595, FR-596, AC-190.2, AC-335.1, AC-335.8, AC-595.1, AC-595.2, AC-595.3, AC-595.4, AC-595.5, AC-596.1, AC-596.2, AC-596.3, T-335.9, T-335.10, T-595.1, T-595.2, T-595.3, T-595.4, T-595.5, T-595.6, T-595.7, T-595.8, T-595.9, T-595.10, T-595.11, T-596.1, T-596.2, T-596.3, T-596.4, T-596.5, T-596.6 |
 | (major) | CH-043 | 2026-12-29 | the prd-build command takes --stack: its argument line names the IDs as optional and the option --stack before --fixes, with --stack and no IDs the IDs are the ones prd stacks behind prints for the area, and it asks only with no IDs and no --stack (FR-288); the help catalogue names the options --stack and --area in the usage of its build-check entry and an unknown area or stack in its exit code 2 text (AC-037.12); the header of the commands test cases says what the key body_starts_with means, a gap the dry run found; issue #219; dry run T-288.1, T-288.4, T-288.8, T-037.12, 0 open questions, 0 dismissed by quote | FR-037, FR-288, AC-037.12, AC-288.1, AC-288.4, AC-288.8, T-037.12, T-288.1, T-288.4, T-288.8 |
+| (major) | CH-044 | 2026-12-29 | CI jobs per stack (issue #219, piece 2): the generated CI file gains one job `test-<stack>-<level>` per build-gate level of each stack with a Levels table other than the main stack of the project, in stack-name order, which runs the setup commands of testing.md, then the Runner setup commands of the stack, then its Build command when it has one, then the command of the level (AC-114.5); the `test-<level>` jobs run the Build command and the Runner setup commands of the main stack of the project when its file holds them (AC-114.6); a PRD with no stacks folder gets the same CI file byte for byte (AC-114.7); a change to a stack file that alters a job makes the CI file stale for check --ci (AC-111.7); the GitLab and GitHub forms take the setup commands of each job (AC-116.3, AC-117.3); contracts/cli.yaml prd_hooks names the new job, so every block it cites returns to approved; major because the prd_hooks contract item changes what the `test-<level>` jobs run; dry run T-111.8, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.10, T-116.5, T-117.4, 0 open questions, 0 dismissed by quote | FR-068, FR-070, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, AC-111.7, AC-114.1, AC-114.5, AC-114.6, AC-114.7, AC-116.3, AC-117.3, T-111.8, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.10, T-116.5, T-117.4 |

@@ -876,11 +876,12 @@ prd_hooks:
   ci_jobs:
     prd-lint: "sh .prd-toolkit/prd lint --ci <q>; sh .prd-toolkit/prd hooks check --ci <q>; with links.md, sh .prd-toolkit/prd links check --ci <q> (FR-114)"
     prd-trace: "sh .prd-toolkit/prd trace <q> --range <range>; range $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD on GitLab, ${{ github.event.pull_request.base.sha }}..HEAD on GitHub (FR-114, FR-116, FR-117)"
-    test-<level>: "the build-gate level's Harness command (FR-114)"
+    test-<level>: "the build-gate level's Harness command, after the Build command of the project's main stack when its stack file has one (FR-114)"
+    test-<stack>-<level>: "for each stack with a Levels table other than the project's main stack, in stack-name order, one per build-gate level of that table: the stack's Build command when it has one, then the level's command (FR-114)"
     drift-<env>: "manual: sh .prd-toolkit/prd drift <q> --env <env> (FR-115)"
     test-deploy-<env>: "manual: export PRD_ENV=<env> TEST_ENV=<env>; <harness command>, one per level (FR-115)"
     secrets_line: "line 2 with a manual job and named secrets: # Manual jobs may need these secrets (operations.md Secrets): <names> (FR-118)"
-    runner_setup: "every job, before its own commands: each backticked text of the testing.md Harness bullet - **Runner setup.**, in order; a - run: line after setup-uv on GitHub, a before_script line after pip install uv on GitLab (FR-114, FR-116, FR-117)"
+    runner_setup: "every job, before its own commands: each backticked text of the testing.md Harness bullet - **Runner setup.**, in order; then, in a stack's own jobs (test-<level> for the project's main stack, test-<stack>-<level> for another), each command of that stack file's Runner setup line; a - run: line after setup-uv on GitHub, a before_script line after pip install uv on GitLab (FR-114, FR-116, FR-117)"
   all_exit_codes:
     0: "install, vendor and uninstall done; check found nothing; ci wrote or found an identical file; --help"
     1: "check printed a line; ci found a different file without --force; install refused on a broken block marker (FR-104, FR-108 to FR-111, FR-113)"
