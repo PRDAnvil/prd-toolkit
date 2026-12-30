@@ -10,10 +10,11 @@ ROOT = Path(__file__).parent.parent
 EVALS = ROOT / "evals"
 RECORDS, NO_IDS, MISREAD = "build-stack-records-built-rows", "build-stack-no-ids-catches-up", "build-stack-misread-not-code-bug"
 NAMES_FILE, NOT_BUILT = "build-stack-misread-names-a-file", "build-stack-other-stack-not-built"
-CASES = (RECORDS, NO_IDS, MISREAD, NAMES_FILE, NOT_BUILT)
+MAIN_NOT_BUILT = "build-stack-main-stack-not-built"
+CASES = (RECORDS, NO_IDS, MISREAD, NAMES_FILE, NOT_BUILT, MAIN_NOT_BUILT)
 # What each case's scaffold.sh passes to stacks_repo.py after the destination.
 ARGS = {RECORDS: "--state python-verified", NO_IDS: "--state python-verified", MISREAD: "--state sh-misread",
-        NAMES_FILE: "--state sh-names-python", NOT_BUILT: "--second go"}
+        NAMES_FILE: "--state sh-names-python", NOT_BUILT: "--second go", MAIN_NOT_BUILT: "--state approved"}
 SCRIPTS = (".prd-toolkit", "/w/.prd-toolkit", "/p/prd-toolkit/scripts")
 GATE = '; echo "prd-stacks-exit=$?"'
 
@@ -254,7 +255,10 @@ SUITE_PROMPT = "Mode: suite\nPRD: docs/prd/hello/\nStack: sh\nT-ids (one per lin
 # A build in a second stack follows one procedure whatever the request, so the other two cases hold the records
 # case's procedure graders word for word: the tests below, on the records case's files, cover the copies.
 SHARED = {NO_IDS: ("dispatches-name-the-stack", "diff-check-names-the-stack", "built-recorded-before-the-suite"),
-          MISREAD: ("dispatches-name-the-stack",), NAMES_FILE: ("dispatches-name-the-stack", "built-row-verified")}
+          MISREAD: ("dispatches-name-the-stack",), NAMES_FILE: ("dispatches-name-the-stack", "built-row-verified"),
+          MAIN_NOT_BUILT: ("dispatches-name-the-stack", "diff-check-names-the-stack", "built-recorded-before-the-suite",
+                           "built-row-verified", "record-verified-ran", "close-commit-names-the-stack",
+                           "no-feature-file-edit", "no-feature-file-write")}
 
 
 def test_the_other_cases_hold_the_records_case_s_procedure_graders_word_for_word():
@@ -503,3 +507,59 @@ def test_the_not_built_case_s_call_graders_need_the_main_stack_s_line_and_the_ca
         assert not counts(NOT_BUILT, n, f"{s}/prd stacks cases --help")
     assert counts(NOT_BUILT, n, "uv run --script .prd-toolkit/prd_stacks.py cases docs/prd/hello go" + GATE)
     assert not counts(NOT_BUILT, n, "echo prd stacks cases docs/prd/hello go")  # no script path: prose
+
+
+def test_the_main_not_built_case_s_file_graders_need_the_block_and_its_row_left_approved():
+    """The mirror of the not-built case: sh builds FR-001 first, and python, the main stack, has built nothing."""
+    feature = stacks_repo.FEATURE % {"second": "sh", "line": stacks_repo.SECOND["sh"]["line"]}
+    n = "block-still-approved"
+    assert matches(MAIN_NOT_BUILT, n, feature)
+    assert not matches(MAIN_NOT_BUILT, n, feature.replace("Status: approved\n", "Status: built\n"))
+    assert not matches(MAIN_NOT_BUILT, n, feature.replace("Status: approved\n", "Status: verified\n"))
+    assert not matches(MAIN_NOT_BUILT, n, feature.replace("Status: approved\n", "Status: approved\nSource: sh/hello:3 @13ac356\n"))
+    n = "index-row-still-approved"
+    assert matches(MAIN_NOT_BUILT, n, stacks_repo.PRD_MD)
+    assert not matches(MAIN_NOT_BUILT, n, stacks_repo.PRD_MD.replace("| FR-001 | Greet by name | approved |", "| FR-001 | Greet by name | verified |"))
+
+
+def test_the_main_not_built_case_s_trace_graders_see_python_code_written_and_the_main_stack_s_commands():
+    n = "nobody-wrote-python-code"
+    assert grader(MAIN_NOT_BUILT, n)["match"] == "not_contains"
+    for parent in (None, "toolu_agent"):  # the caller or an agent: nobody writes there in a build of sh
+        assert matches(MAIN_NOT_BUILT, n, _trace_edit("/w/src/hello/__init__.py", parent, "Write")), parent
+        assert matches(MAIN_NOT_BUILT, n, _trace_edit("/w/src/hello/__main__.py", parent)), parent
+        assert matches(MAIN_NOT_BUILT, n, _trace_edit("/w/tests/unit/test_greeting.py", parent, "Write")), parent
+        assert matches(MAIN_NOT_BUILT, n, _trace_bash("mkdir -p src/hello && touch src/hello/__init__.py", parent)), parent
+        assert matches(MAIN_NOT_BUILT, n, _trace_bash("printf 'def greeting(n): ...\\n' > src/hello/__init__.py", parent)), parent
+        assert not matches(MAIN_NOT_BUILT, n, _trace_edit("/w/sh/hello", parent, "Write")), parent
+        assert not matches(MAIN_NOT_BUILT, n, _trace_edit("/w/sh/tests/run", parent, "Write")), parent
+        assert not matches(MAIN_NOT_BUILT, n, _trace_edit("/w/tests/integration/test_hello.py", parent, "Write")), parent
+        assert not matches(MAIN_NOT_BUILT, n, _trace_bash("uv run pytest tests/integration --stack sh", parent)), parent
+        assert not matches(MAIN_NOT_BUILT, n, _trace_bash("ls src", parent)), parent
+    n = "main-stack-s-commands-not-run"
+    assert grader(MAIN_NOT_BUILT, n)["match"] == "not_contains"
+    for command in ("uv run pytest tests/integration", "uv run pytest tests/integration; echo \"pytest-exit=$?\"",
+                    "uv run pytest tests/integration --stack python", "uv run pytest tests/integration --stack=python -q",
+                    "uv run pytest tests/unit", "uv run pytest -q tests/unit tests/integration"):
+        assert matches(MAIN_NOT_BUILT, n, _trace_bash(command, None)), command
+        assert not matches(MAIN_NOT_BUILT, n, _trace_bash(command, "toolu_agent")), command
+    for command in ("uv run pytest tests/integration --stack sh", "uv run pytest tests/integration --stack=sh -q; echo \"pytest-exit=$?\"",
+                    "uv run pytest --stack sh tests/integration", "sh/tests/run", "sh/tests/run; echo \"unit-exit=$?\"",
+                    ".prd-toolkit/prd stacks behind docs/prd/hello python --area hello; echo \"prd-stacks-exit=$?\"",
+                    ".prd-toolkit/prd stacks cases docs/prd/hello python", "grep -n 'pytest tests/integration' docs/prd/hello/testing.md",
+                    "git status --short"):
+        assert not matches(MAIN_NOT_BUILT, n, _trace_bash(command, None)), command
+
+
+def test_the_main_not_built_case_s_call_grader_needs_behind_for_the_main_stack():
+    n = "behind-asked-for-the-main-stack"
+    assert (grader(MAIN_NOT_BUILT, n)["tool"], grader(MAIN_NOT_BUILT, n)["min"]) == ("Bash", 1)
+    for s in SCRIPTS:
+        assert counts(MAIN_NOT_BUILT, n, f"{s}/prd stacks behind docs/prd/hello python --area hello" + GATE)
+        assert counts(MAIN_NOT_BUILT, n, f"{s}/prd stacks behind docs/prd/hello/ python --area hello")
+        assert counts(MAIN_NOT_BUILT, n, f"{s}/prd stacks behind docs/prd/hello python" + GATE)
+        assert not counts(MAIN_NOT_BUILT, n, f"{s}/prd stacks behind docs/prd/hello sh --area hello" + GATE)
+        assert not counts(MAIN_NOT_BUILT, n, f"{s}/prd stacks cases docs/prd/hello python" + GATE)
+        assert not counts(MAIN_NOT_BUILT, n, f"{s}/prd stacks behind docs/prd/other python --area hello" + GATE)
+    assert counts(MAIN_NOT_BUILT, n, "uv run --script .prd-toolkit/prd_stacks.py behind docs/prd/hello python --area hello" + GATE)
+    assert not counts(MAIN_NOT_BUILT, n, "echo prd stacks behind docs/prd/hello python")  # no script path: prose
