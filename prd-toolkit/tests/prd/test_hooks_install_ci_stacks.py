@@ -9,8 +9,9 @@ from pathlib import Path
 import yaml
 
 from hooks_install_support import (
-    DEPLOY, GH, GL, GO_BUILD, N0E, ORDERS_REL, STACKS, SetupError, built, file_lines, given, hi_tmp, insert_after,
-    insert_after_line_starting, lines_before, replace_line, run, step_run, write, yaml_at,
+    APPENDED, DEPLOY, GH, GL, GO_BUILD, GO_ROWS, GO_TOOLS, GOFMT_JOB, GOVET_JOB, N0E, ONCE, ORDERS_REL, ROW, STACKS,
+    STD, SetupError, built, file_lines, given, hi_tmp, insert_after, insert_after_line_starting, lines_before,
+    replace_line, run, step_run, write, yaml_at,
 )
 
 __all__ = ["built", "hi_tmp"]  # fixtures pytest finds by name in this module
@@ -389,6 +390,294 @@ def test_github_stack_jobs_hold_the_stacks_setup(built):
         GH_HEAD + GH("prd-lint", LINT_CMDS)
         + GH("prd-trace", [f"sh .prd-toolkit/prd trace docs/prd/orders --range {GH_RANGE}"])
         + GH("prd-check", [f"sh .prd-toolkit/prd change check docs/prd/orders {GH_RANGE}"])
+        + GH("test-unit", ["pytest tests/unit"])
+        + GH("test-integration", ["pytest tests/integration"])
+        + GH("test-go-unit", ["go version", GO_BUILD, "go test -C go ./..."])
+        + GH("test-go-integration", ["go version", GO_BUILD, "pytest tests/integration --stack go"])[:-1])
+
+
+# -- T-111.9 --
+
+GO_LANGUAGE = "- Language: Go 1.27 or later"
+GO_TEST_ROOTS = "- Test roots: `go/`"
+GO_ONLY_TOOL = "- Tools: `go` 1.27 or later"
+
+
+def _setup_111_9(tmp: Path) -> None:
+    for name in "abcd":
+        repo = tmp / name
+        _repo_with_stacks(repo)
+        insert_after(_stack(repo, "go"), GO_LANGUAGE, GO_ONLY_TOOL)
+        insert_after(_stack(repo, "go"), GO_TEST_ROOTS, "- Runner setup: `go version`")
+        STD(repo, [ROW("**/*.go", "`gofmt -d`")])
+        step_run(tmp, repo, CI_GITHUB)
+    replace_line(_stack(tmp / "b", "go"), GO_ONLY_TOOL, ["- Tools: `go` 1.27 or later, `gofmt`"])
+    replace_line(_stack(tmp / "c", "go"), GO_ONLY_TOOL, ["- Tools: `go` 1.28 or later"])
+    replace_line(_stack(tmp / "d", "go"), GO_ONLY_TOOL, ["- Tools: `go` 1.27 or later, `golangci-lint`"])
+
+
+@given(_setup_111_9)
+def test_check_ci_follows_a_tool_that_a_standards_row_starts_with(built):
+    """@prd T-111.9"""
+    results = {name: run(built, built / name, CHECK_CI) for name in "abcd"}
+    for name, result in results.items():
+        assert result.exit == 1, (name, result)
+    assert "stale: .github" not in results["a"].stdout
+    assert STALE_GITHUB in results["b"].stdout.splitlines()
+    assert "stale: .github" not in results["c"].stdout
+    assert "stale: .github" not in results["d"].stdout
+
+
+# -- T-114.11 --
+
+def _setup_go_standards(tmp: Path) -> None:
+    _repo_with_stacks(tmp)
+    GO_TOOLS(tmp)
+    STD(tmp, GO_ROWS)
+
+
+def _setup_114_11(tmp: Path) -> None:
+    _setup_go_standards(tmp)
+    insert_after_line_starting(_orders(tmp) / "testing.md", TOOLS_SLOT, ["- **Runner setup.** `touch ~/.npmrc`"])
+
+
+@given(_setup_114_11)
+def test_standards_job_runs_the_projects_setup_then_the_stacks(built):
+    """@prd T-114.11"""
+    for command in (CI_GITHUB, CI_GITLAB):
+        result = run(built, built, command)
+        assert result.exit == 0, (command, result)
+    _assert_yaml(
+        built / GITHUB,
+        ["prd-lint", "prd-trace", "prd-check", "standards-1", "standards-2", "test-unit", "test-integration",
+         "test-go-unit", "test-go-integration"],
+        {
+            "jobs.standards-1.steps.2.run": "touch ~/.npmrc",
+            "jobs.standards-1.steps.3.run": "go version",
+            "jobs.standards-1.steps.4.run": GOFMT_JOB,
+            "jobs.standards-2.steps.2.run": "touch ~/.npmrc",
+            "jobs.standards-2.steps.3.run": "go version",
+            "jobs.standards-2.steps.4.run": GOVET_JOB,
+            "jobs.prd-lint.steps.2.run": "touch ~/.npmrc",
+            "jobs.test-unit.steps.2.run": "touch ~/.npmrc",
+            "jobs.test-unit.steps.3.run": "pytest tests/unit",
+            "jobs.test-go-unit.steps.2.run": "touch ~/.npmrc",
+            "jobs.test-go-unit.steps.3.run": "go version",
+            "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders",
+            "jobs.test-go-unit.steps.5.run": "go test -C go ./...",
+        },
+        {
+            "jobs.standards-1.steps": 5,
+            "jobs.standards-2.steps": 5,
+            "jobs.prd-lint.steps": 5,
+            "jobs.prd-trace.steps": 4,
+            "jobs.prd-check.steps": 4,
+            "jobs.test-unit.steps": 4,
+            "jobs.test-go-unit.steps": 6,
+        })
+    gitlab = yaml.safe_load((built / GITLAB).read_bytes().decode("utf-8"))
+    for at, value in {
+        "standards-1.before_script": ["pip install uv", "touch ~/.npmrc", "go version"],
+        "standards-1.script": [GOFMT_JOB],
+        "standards-2.before_script": ["pip install uv", "touch ~/.npmrc", "go version"],
+        "standards-2.script": [GOVET_JOB],
+        "prd-lint.before_script": ["pip install uv", "touch ~/.npmrc"],
+        "prd-check.before_script": ["pip install uv", "touch ~/.npmrc"],
+        "test-unit.before_script": ["pip install uv", "touch ~/.npmrc"],
+        "test-go-unit.before_script": ["pip install uv", "touch ~/.npmrc", "go version"],
+    }.items():
+        assert yaml_at(gitlab, at) == value, at
+
+
+# -- T-114.12 --
+
+def _setup_114_12(tmp: Path) -> None:
+    _repo_with_stacks(tmp)
+    GO_TOOLS(tmp)
+    STD(tmp, [
+        ROW("**/*.py", "`ruff check`"),
+        ROW("**/*.go", "`uv run gofmt -d`"),
+        ROW("**/*.go", "`GOFLAGS=-mod=mod go vet -C go ./...` `files: none`"),
+        ROW("**/*.go", "`/usr/local/go/bin/gofmt -d`"),
+        ROW("**/*.md", "`gofmt -d`"),
+    ])
+
+
+@given(_setup_114_12)
+def test_standards_job_takes_a_setup_only_for_the_first_word_as_written(built):
+    """@prd T-114.12"""
+    result = run(built, built, CI_GITHUB)
+    assert result.exit == 0, result
+    _assert_yaml(
+        built / GITHUB,
+        ["prd-lint", "prd-trace", "prd-check", "standards-1", "standards-2", "standards-3", "standards-4",
+         "standards-5", "test-unit", "test-integration", "test-go-unit", "test-go-integration"],
+        {
+            "jobs.standards-1.steps.2.run": APPENDED("**/*.py", "ruff check"),
+            "jobs.standards-2.steps.2.run": APPENDED("**/*.go", "uv run gofmt -d"),
+            "jobs.standards-3.steps.2.run": ONCE("**/*.go", "GOFLAGS=-mod=mod go vet -C go ./..."),
+            "jobs.standards-4.steps.2.run": APPENDED("**/*.go", "/usr/local/go/bin/gofmt -d"),
+            "jobs.standards-5.steps.2.run": "go version",
+            "jobs.standards-5.steps.3.run": APPENDED("**/*.md", "gofmt -d"),
+        },
+        {
+            "jobs.standards-1.steps": 3,
+            "jobs.standards-2.steps": 3,
+            "jobs.standards-3.steps": 3,
+            "jobs.standards-4.steps": 3,
+            "jobs.standards-5.steps": 4,
+        })
+
+
+# -- T-114.13 --
+
+def _setup_114_13(tmp: Path) -> None:
+    _repo_with_stacks(tmp)
+    GO_TOOLS(tmp)
+    _append(_stack(tmp, "python"),
+            "- Tools: `python` 3.12, `ruff`\n- Build: `python -m compileall -q src`\n"
+            "- Runner setup: `pip install ruff`\n")
+    STD(tmp, [ROW("**/*.py", "`ruff check`"), ROW("**/*.go", "`gofmt -d`")])
+
+
+@given(_setup_114_13)
+def test_standards_job_takes_the_main_stacks_setup_and_no_build(built):
+    """@prd T-114.13"""
+    result = run(built, built, CI_GITHUB)
+    assert result.exit == 0, result
+    _assert_yaml(
+        built / GITHUB,
+        ["prd-lint", "prd-trace", "prd-check", "standards-1", "standards-2", "test-unit", "test-integration",
+         "test-go-unit", "test-go-integration"],
+        {
+            "jobs.standards-1.steps.2.run": "pip install ruff",
+            "jobs.standards-1.steps.3.run": APPENDED("**/*.py", "ruff check"),
+            "jobs.standards-2.steps.2.run": "go version",
+            "jobs.standards-2.steps.3.run": GOFMT_JOB,
+            "jobs.test-unit.steps.2.run": "pip install ruff",
+            "jobs.test-unit.steps.3.run": "python -m compileall -q src",
+            "jobs.test-unit.steps.4.run": "pytest tests/unit",
+            "jobs.test-go-unit.steps.2.run": "go version",
+            "jobs.test-go-unit.steps.3.run": "go build -C go -o bin/orders ./cmd/orders",
+            "jobs.test-go-unit.steps.4.run": "go test -C go ./...",
+        },
+        {
+            "jobs.standards-1.steps": 4,
+            "jobs.standards-2.steps": 4,
+            "jobs.test-unit.steps": 5,
+            "jobs.test-go-unit.steps": 5,
+            "jobs.prd-lint.steps": 4,
+            "jobs.prd-trace.steps": 3,
+            "jobs.prd-check.steps": 3,
+        })
+
+
+# -- T-114.14 --
+
+GO_WASM_STACK = (
+    "# Stack: go-wasm\n\n## Profile\n\n- Language: Go 1.27 or later, built for WebAssembly\n"
+    "- Tools: `go` 1.27 or later\n- Runner setup: `sh ci/install-go.sh`, `sh ci/install-wasm.sh`\n\n"
+    "## Areas\n\n| Area | Boundary |\n|---|---|\n| import | `wasm/**` |\n"
+)
+
+
+def _setup_114_14(tmp: Path) -> None:
+    _repo_with_stacks(tmp)
+    insert_after(_stack(tmp, "go"), GO_LANGUAGE, GO_ONLY_TOOL)
+    insert_after(_stack(tmp, "go"), GO_TEST_ROOTS, "- Runner setup: `sh ci/install-go.sh`, `go version`")
+    write(_stack(tmp, "go-wasm"), GO_WASM_STACK)
+    _append(_stack(tmp, "python"), "- Tools: `python` 3.12, `go`\n- Runner setup: `python --version`\n")
+    STD(tmp, [ROW("**/*.go", "`go vet -C go ./...` `files: none`")])
+
+
+@given(_setup_114_14)
+def test_standards_job_takes_each_stacks_setup_by_name_once(built):
+    """@prd T-114.14"""
+    result = run(built, built, CI_GITHUB)
+    assert result.exit == 0, result
+    _assert_yaml(
+        built / GITHUB,
+        ["prd-lint", "prd-trace", "prd-check", "standards-1", "test-unit", "test-integration", "test-go-unit",
+         "test-go-integration"],
+        {
+            "jobs.standards-1.steps.2.run": "sh ci/install-go.sh",
+            "jobs.standards-1.steps.3.run": "go version",
+            "jobs.standards-1.steps.4.run": "sh ci/install-wasm.sh",
+            "jobs.standards-1.steps.5.run": "python --version",
+            "jobs.standards-1.steps.6.run": GOVET_JOB,
+            "jobs.test-unit.steps.2.run": "python --version",
+            "jobs.test-unit.steps.3.run": "pytest tests/unit",
+            "jobs.test-go-unit.steps.2.run": "sh ci/install-go.sh",
+            "jobs.test-go-unit.steps.3.run": "go version",
+            "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders",
+            "jobs.test-go-unit.steps.5.run": "go test -C go ./...",
+        },
+        {
+            "jobs.standards-1.steps": 7,
+            "jobs.test-unit.steps": 4,
+            "jobs.test-go-unit.steps": 6,
+            "jobs.prd-lint.steps": 4,
+        })
+
+
+# -- T-114.15 --
+
+def _setup_114_15(tmp: Path) -> None:
+    for name in "ab":
+        N0E(tmp / name)
+        STD(tmp / name, GO_ROWS)
+    write(_orders(tmp / "b") / "stacks" / ".DS_Store", "")
+
+
+@given(_setup_114_15)
+def test_no_stacks_folder_leaves_the_standards_jobs_without_a_setup(built):
+    """@prd T-114.15"""
+    for name in "ab":
+        for command in (CI_GITHUB, CI_GITLAB):
+            result = run(built, built / name, command)
+            assert result.exit == 0, (name, command, result)
+    github = lines_before(_t_117_1_lines(), "  test-unit:",
+                          GH("standards-1", [GOFMT_JOB]) + GH("standards-2", [GOVET_JOB]))
+    gitlab = lines_before(_t_116_1_lines(), "test-unit:",
+                          GL("standards-1", [GOFMT_JOB]) + GL("standards-2", [GOVET_JOB]))
+    for name in "ab":
+        _assert_lines(built / name / GITHUB, github)
+        _assert_lines(built / name / GITLAB, gitlab)
+
+
+# -- T-116.6 and T-117.5 --
+
+@given(_setup_go_standards)
+def test_gitlab_standards_jobs_hold_the_stacks_setup(built):
+    """@prd T-116.6"""
+    result = run(built, built, CI_GITLAB)
+    assert result.exit == 0, result
+    setup = '    - "go version"'
+    _assert_lines(
+        built / GITLAB,
+        GL_HEAD + GL("prd-lint", LINT_CMDS)
+        + _deep(GL("prd-trace", [f"sh .prd-toolkit/prd trace docs/prd/orders --range {GL_RANGE}"]))
+        + _deep(GL("prd-check", [f"sh .prd-toolkit/prd change check docs/prd/orders {GL_RANGE}"]))
+        + _gl_setup(GL("standards-1", [GOFMT_JOB]), setup)
+        + _gl_setup(GL("standards-2", [GOVET_JOB]), setup)
+        + GL("test-unit", ["pytest tests/unit"])
+        + GL("test-integration", ["pytest tests/integration"])
+        + _gl_setup(GL("test-go-unit", [GO_BUILD, "go test -C go ./..."]), setup)
+        + _gl_setup(GL("test-go-integration", [GO_BUILD, "pytest tests/integration --stack go"]), setup)[:-1])
+
+
+@given(_setup_go_standards)
+def test_github_standards_jobs_hold_the_stacks_setup(built):
+    """@prd T-117.5"""
+    result = run(built, built, CI_GITHUB)
+    assert result.exit == 0, result
+    _assert_lines(
+        built / GITHUB,
+        GH_HEAD + GH("prd-lint", LINT_CMDS)
+        + GH("prd-trace", [f"sh .prd-toolkit/prd trace docs/prd/orders --range {GH_RANGE}"])
+        + GH("prd-check", [f"sh .prd-toolkit/prd change check docs/prd/orders {GH_RANGE}"])
+        + GH("standards-1", ["go version", GOFMT_JOB])
+        + GH("standards-2", ["go version", GOVET_JOB])
         + GH("test-unit", ["pytest tests/unit"])
         + GH("test-integration", ["pytest tests/integration"])
         + GH("test-go-unit", ["go version", GO_BUILD, "go test -C go ./..."])
