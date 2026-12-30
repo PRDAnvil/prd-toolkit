@@ -306,25 +306,25 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-146 | Check an entry's Confirmed and Reopened lines | verified | features/lint-registries.md |  |
 | FR-147 | Check Detected and Recurrence of on an entry with Confirmed | verified | features/lint-registries.md |  |
 | FR-148 | Describe each rule of the area | live | features/lint-registries.md | 9.4.0 |
-| FR-149 | Require a test case for every live acceptance criterion | approved | features/lint-testcases.md |  |
-| FR-150 | Tie each Tests line to its test-cases file | approved | features/lint-testcases.md |  |
-| FR-151 | Check the Gate column of the Levels table | approved | features/lint-testcases.md |  |
-| FR-152 | Report a build command that would collect deploy-gate tests | approved | features/lint-testcases.md |  |
-| FR-153 | Name a Levels row in each test case | approved | features/lint-testcases.md |  |
-| FR-154 | Require a case's scalar elements and a known target kind | approved | features/lint-testcases.md |  |
-| FR-155 | Require preconditions, input and expect in their forms | approved | features/lint-testcases.md |  |
-| FR-156 | Give an acceptance case its steps and sign-off | approved | features/lint-testcases.md |  |
-| FR-157 | Check a judged case's rubric, threshold, runs and output | approved | features/lint-testcases.md |  |
-| FR-158 | Warn when a judged threshold below 1.0 needs every rubric item | approved | features/lint-testcases.md |  |
-| FR-159 | Point each case's ac at its own requirement | approved | features/lint-testcases.md |  |
-| FR-160 | Resolve each case's preconditions and input file | approved | features/lint-testcases.md |  |
-| FR-161 | Resolve each case's error codes, environment and identity | approved | features/lint-testcases.md |  |
-| FR-162 | Resolve each case's refs entries | approved | features/lint-testcases.md |  |
-| FR-163 | Tie a known-failing case to an open entry and its symptom | approved | features/lint-testcases.md |  |
-| FR-164 | Resolve each case's target in the contracts | approved | features/lint-testcases.md |  |
-| FR-165 | Prove every denial with a test case | approved | features/lint-testcases.md |  |
-| FR-166 | Keep real-looking personal data out of classified fixture columns | approved | features/lint-testcases.md |  |
-| FR-167 | Keep real-looking personal data out of inline test input | approved | features/lint-testcases.md |  |
+| FR-149 | Require a test case for every live acceptance criterion | verified | features/lint-testcases.md |  |
+| FR-150 | Tie each Tests line to its test-cases file | verified | features/lint-testcases.md |  |
+| FR-151 | Check the Gate column of the Levels table | verified | features/lint-testcases.md |  |
+| FR-152 | Report a build command that would collect deploy-gate tests | verified | features/lint-testcases.md |  |
+| FR-153 | Name a Levels row in each test case | verified | features/lint-testcases.md |  |
+| FR-154 | Require a case's scalar elements and a known target kind | verified | features/lint-testcases.md |  |
+| FR-155 | Require preconditions, input and expect in their forms | verified | features/lint-testcases.md |  |
+| FR-156 | Give an acceptance case its steps and sign-off | verified | features/lint-testcases.md |  |
+| FR-157 | Check a judged case's rubric, threshold, runs and output | verified | features/lint-testcases.md |  |
+| FR-158 | Warn when a judged threshold below 1.0 needs every rubric item | verified | features/lint-testcases.md |  |
+| FR-159 | Point each case's ac at its own requirement | verified | features/lint-testcases.md |  |
+| FR-160 | Resolve each case's preconditions and input file | verified | features/lint-testcases.md |  |
+| FR-161 | Resolve each case's error codes, environment and identity | verified | features/lint-testcases.md |  |
+| FR-162 | Resolve each case's refs entries | verified | features/lint-testcases.md |  |
+| FR-163 | Tie a known-failing case to an open entry and its symptom | verified | features/lint-testcases.md |  |
+| FR-164 | Resolve each case's target in the contracts | verified | features/lint-testcases.md |  |
+| FR-165 | Prove every denial with a test case | verified | features/lint-testcases.md |  |
+| FR-166 | Keep real-looking personal data out of classified fixture columns | verified | features/lint-testcases.md |  |
+| FR-167 | Keep real-looking personal data out of inline test input | verified | features/lint-testcases.md |  |
 | FR-168 | Tell real-looking personal data from synthetic | verified | features/lint-testcases.md |  |
 | FR-169 | Describe each rule of the area | live | features/lint-testcases.md | 9.5.0 |
 | FR-170 | Check each OpenAPI operation's PRD fields | verified | features/lint-contracts.md |  |
@@ -631,20 +631,20 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
 | FR-485 | The page chrome follows the PRD's language | verified | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
-| FR-494 | Load a pack manifest: its keys, its identity and its YAML | approved | features/packs.md |  |
-| FR-495 | A pack manifest's value shapes | approved | features/packs.md |  |
-| FR-496 | A pack manifest's file references | approved | features/packs.md |  |
-| FR-497 | A pack's toolkit range, and the built-in validator | approved | features/packs.md |  |
-| FR-498 | Resolve a named pack where its source says | approved | features/packs.md |  |
-| FR-499 | A repository's vendored packs come first | approved | features/packs.md |  |
-| FR-500 | The pack-resolves rule | approved | features/packs.md |  |
+| FR-494 | Load a pack manifest: its keys, its identity and its YAML | verified | features/packs.md |  |
+| FR-495 | A pack manifest's value shapes | verified | features/packs.md |  |
+| FR-496 | A pack manifest's file references | verified | features/packs.md |  |
+| FR-497 | A pack's toolkit range, and the built-in validator | verified | features/packs.md |  |
+| FR-498 | Resolve a named pack where its source says | verified | features/packs.md |  |
+| FR-499 | A repository's vendored packs come first | verified | features/packs.md |  |
+| FR-500 | The pack-resolves rule | verified | features/packs.md |  |
 | FR-501 | An area's target profile | live | features/packs.md | 26.2.0 |
 | FR-502 | Read the installed-plugins file | live | features/packs.md | 26.2.0 |
-| FR-503 | List each pack once, and pass over one that cannot be read | approved | features/packs.md |  |
+| FR-503 | List each pack once, and pass over one that cannot be read | verified | features/packs.md |  |
 | FR-504 | Expand `${PACK}` in a pack's command | live | features/packs.md | 26.2.0 |
-| FR-505 | Name a pack's platform words: platform-word | approved | features/packs.md |  |
+| FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
-| FR-507 | Report a language table that cannot be used | approved | features/packs.md |  |
+| FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 | FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
 | FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
