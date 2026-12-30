@@ -283,7 +283,10 @@ skill loaded in all five. Round 3 ($8.31, on `9c649080`): nine of nine. The tabl
 `895b644f`, after the sample PRD's last change): nine of nine, and no report names a departure from the procedure.
 
 The runs read `commands/prd-build.md` as 0.8.60 ships it ("With no IDs, ask"): the command's own text is a PRD change
-of the area `commands` (FR-288), built after this.
+of the area `commands` (FR-288), built after this. With it built (`013151c7`), the three cases scored 1.00 nine times of
+nine ($8.49). The records and no-IDs runs invoked `/prd-toolkit:prd-build` with `--stack sh`, the no-IDs runs with no
+ID: "With `--stack` and no IDs, the IDs are the ones `prd stacks behind <prd folder> <stack> --area <area>` prints, as
+step 1 of the procedure says: ask nothing." The misread runs never invoked the command.
 
 ### Text added
 

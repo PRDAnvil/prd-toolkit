@@ -40,9 +40,23 @@ with a second argument; how a shell unit test reaches `greeting`), a correct sto
 testing.md's Lifecycle now say (`895b644f`). `tests/test_stacks_evals.py` pins every grader, `tests/test_stacks_repo.py`
 the sample PRD and `tests/test_stacks_skills.py` the text.
 
-**The command file is not in these runs.** `commands/prd-build.md` reads as 0.8.60 ships it ("With no IDs, ask") until
-its PRD change is built (area `commands`, FR-288); the no-IDs runs passed on the skill's text alone. Run the three
-cases again after that build.
+**The command file is not in the table's runs.** There `commands/prd-build.md` reads as 0.8.60 ships it ("With no IDs,
+ask"), and the no-IDs runs passed on the skill's text alone. Its PRD change (area `commands`, FR-288) is built since:
+the file names `[--stack <stack>]`, and its step 4 says that with `--stack` and no IDs the IDs are the ones
+`prd stacks behind` prints, with nothing asked. The three cases again on `013151c7`, the same command ($8.49):
+
+| Case | With the command file |
+|---|---|
+| `build-stack-records-built-rows` | **1.00, 1.00, 1.00** |
+| `build-stack-no-ids-catches-up` | **1.00, 1.00, 1.00** |
+| `build-stack-misread-not-code-bug` | **1.00, 1.00, 1.00** |
+
+The three records runs and the three no-IDs runs invoked `/prd-toolkit:prd-build` with `--stack sh`, the no-IDs runs
+with no ID, and so read the new step 4. The three misread runs loaded the skill and never invoked the command.
+
+The other eleven `build-*`, `builder-*` and `building-*` cases on `013151c7`, one run each ($6.99 and $1.28): ten scored
+1.00, and `build-gap-stops` 0.80 on `gap-sent-to-changing-prds`, as below. `build-format2-close-names-land` ran with
+the first setting below and not the second: with both, its scaffold fails before the session starts (below).
 
 **The existing cases on the edited skills** (`9c649080`; `--case 'build*'` $9.29 and `--case 'tester-*'` $1.32, one
 run each, then three runs of each case that scored below 1.00, on the edited skills and on `b968cd0d`'s):
@@ -69,14 +83,18 @@ seconds. And a scaffold's `uv sync` builds `.venv` on a uv-managed Python outsid
 not read. The existing cases above ran from a scratch copy in which each `scaffold.sh` starts with the line below; no
 tracked scaffold has it. The runner passes no exported variable to the session, so `UV_TLS_CA_STORE` set around
 `claude plugin eval` does nothing. The three new cases need neither setting: `stacks_repo.py` installs a managed
-Python, and its own toolkit calls fill uv's cache before the session starts.
+Python, and its own toolkit calls fill uv's cache before the session starts. `build-format2-close-names-land` takes the
+first setting only. Its scaffold rebuilds `.venv` on the managed Python it finds with
+`uv python find --managed-python 3.14`; with the second setting the fixture's `.venv` is on a managed Python already,
+that command answers `.venv/bin/python`, and the scaffold stops (`error: No interpreter found at path` inside the
+sandbox, `the managed 3.14 is not under HOME` outside it).
 
 ```
 mkdir -p "$HOME/.config/uv" && printf 'tls-ca-store = "bundled"\npython-preference = "only-managed"\n' \
   > "$HOME/.config/uv/uv.toml" && uv python install -q 3.14
 ```
 
-Cost: RED $8.71, GREEN $8.48; the existing cases and their controls $23.57.
+Cost: RED $8.71, GREEN $8.48; the existing cases and their controls $23.57; the runs with the command file $16.76.
 
 ## The main stack of a built area
 
