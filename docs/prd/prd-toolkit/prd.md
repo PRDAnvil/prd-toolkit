@@ -185,10 +185,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
 | FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
-| FR-033 | Print the index | approved | features/help.md |  |
-| FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
-| FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
-| FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
+| FR-033 | Print the index | verified | features/help.md |  |
+| FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
+| FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
+| FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
 | FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
@@ -209,8 +209,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
 | FR-054 | The next source and practice ID | verified | features/practices.md |  |
-| FR-055 | The Practices part of the implement context pack | approved | features/practices.md |  |
-| FR-056 | A pack's sources | approved | features/practices.md |  |
+| FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
+| FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
 | FR-057 | Compare two PRDs, as text | verified | features/pack-authoring.md |  |
@@ -221,16 +221,16 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-062 | A gate's areas | verified | features/card-context.md |  |
 | FR-063 | The URL: line of an error entry | verified | features/card-context.md |  |
 | FR-064 | Write an entry's URL with prd error | verified | features/card-context.md |  |
-| FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
+| FR-065 | The url part of a Target: line | verified | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
-| FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
+| FR-072 | The context pack prints an area's notes | verified | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
-| FR-074 | The build check calls a changed file a tester's test only under a test root | approved | features/tester-paths.md |  |
+| FR-074 | The build check calls a changed file a tester's test only under a test root | verified | features/tester-paths.md |  |
 | UJ-07 | Anyone with the repository sees whether the commit an entry names fixed it | verified | features/error-replay.md |  |
 | FR-075 | The One test column of the Levels table | verified | features/error-replay.md |  |
 | FR-076 | Replay an entry resolved with a T-id | verified | features/error-replay.md |  |
@@ -510,10 +510,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
-| FR-354 | The brief file's front matter and sections | approved | features/briefs.md |  |
-| FR-355 | Every claim carries its IDs, and every cited ID exists | approved | features/briefs.md |  |
-| FR-356 | Figures carry their query and time, and questions their marker | approved | features/briefs.md |  |
-| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | approved | features/briefs.md |  |
+| FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
+| FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
+| FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
+| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
 | FR-358 | Check one brief and report what is stale, jargon or unchecked | verified | features/briefs.md |  |
 | FR-359 | Scope prints what a brief may say, from every member | verified | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |
@@ -704,24 +704,24 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
-| FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
-| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
-| FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | verified | features/stacks.md |  |
+| FR-570 | An area's main stack, and a stack that has no file | verified | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
+| FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
-| FR-574 | A stack file's Built table | approved | features/stacks.md |  |
+| FR-574 | A stack file's Built table | verified | features/stacks.md |  |
 | FR-575 | A requirement's digest | verified | features/stacks.md |  |
 | FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
 | FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
-| FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
+| FR-578 | The Variants table of operations.md | verified | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
 | FR-581 | The context pack for a stack | verified | features/stacks.md |  |
-| FR-582 | A stack file's Levels table | approved | features/stacks.md |  |
-| FR-583 | The Profile lines a build in a stack reads | approved | features/stacks.md |  |
+| FR-582 | A stack file's Levels table | verified | features/stacks.md |  |
+| FR-583 | The Profile lines a build in a stack reads | verified | features/stacks.md |  |
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
-| FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
-| FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
+| FR-585 | The stacks key of a test case | verified | features/stacks.md |  |
+| FR-586 | A stack's levels and the test cases that apply to it | verified | features/stacks.md |  |
 | FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
 | FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
 | FR-589 | The tools of a stack that are missing | verified | features/stacks.md |  |

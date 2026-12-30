@@ -71,7 +71,7 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -103,8 +103,8 @@ Tests: T-569.1 [integration], T-569.2 [integration], T-569.3 [integration], T-56
 Traces: cli:prd_lint; FR-020; FR-568; `prdlint/model.py`
 
 ### FR-570 An area's main stack, and a stack that has no file
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:99 @1cda3a5f
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:131 @30801400
 Acceptance (EARS):
 - AC-570.1 Where a features file's `Target:` line holds the part `stack <stack>`, `<stack>` a stack name, in the
   place AC-065.1 gives it, the PRD loader shall take that stack as the main stack of the file's area; an area whose
@@ -120,8 +120,8 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:98 @f50b6a65
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:106 @30801400
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
   command shall report `stacks` at `stacks/<name>`, line 0, with
@@ -152,8 +152,8 @@ Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-57
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:283 @1cda3a5f
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:436 @30801400
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
   `| Deliverable | Step | Output | Runs on |`, or holds no table, the lint command shall report `stacks` at the
@@ -211,8 +211,8 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024; FR-587
 
 ### FR-574 A stack file's Built table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:330 @1cda3a5f
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:477 @30801400
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
   `| ID | Status | Digest | Commit |`, or holds no table, the lint command shall report `stacks` at the header
@@ -334,8 +334,8 @@ Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-57
 Traces: cli:prd_status; FR-223; FR-041; FR-576
 
 ### FR-578 The Variants table of operations.md
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:516 @98ac373b
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:866 @30801400
 Acceptance (EARS):
 - AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
   `| Variant | Stack | Deliverables | Needs |`, or holds no table, the lint command shall report `stacks` at the
@@ -466,8 +466,8 @@ Tests: T-581.1 [integration], T-581.2 [integration], T-581.3 [integration], T-58
 Traces: cli:prd_context; FR-204; FR-205; FR-208; FR-215; FR-221; FR-570; FR-573; FR-576
 
 ### FR-582 A stack file's Levels table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:383 @ec75a9dd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:380 @30801400
 Acceptance (EARS):
 - AC-582.1 If the stack file of the project's main stack holds a `## Levels` section, the lint command shall report
   `stacks` at that heading line with `Levels: <stack> is the project's main stack; its levels are testing.md's`,
@@ -505,8 +505,8 @@ Tests: T-582.1 [integration], T-582.2 [integration], T-582.3 [integration], T-58
 Traces: cli:prd_lint; FR-571; FR-075; FR-016; FR-570
 
 ### FR-583 The Profile lines a build in a stack reads
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:340 @ec75a9dd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:337 @30801400
 Acceptance (EARS):
 - AC-583.1 If the text of a stack file's `Build` line is not one simple command in backticks, the lint command
   shall report `stacks` at that line with `Profile: Build: must be one simple command in backticks; got '<text>'`.
@@ -572,8 +572,8 @@ Tests: T-584.1 [unit], T-584.2 [unit], T-584.3 [unit], T-584.4 [unit]  (test-cas
 Traces: FR-570; FR-573; FR-582; FR-583; `prdlint/stacks.py`
 
 ### FR-585 The stacks key of a test case
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:579 @ec75a9dd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:571 @30801400
 Acceptance (EARS):
 - AC-585.1 If a test case holds the key `stacks` and the PRD has no stacks folder, the lint command shall report
   `stacks` at the key's line in the test-cases file with `<T-id>: stacks: needs a stacks/ folder`, and shall give
@@ -595,8 +595,8 @@ Tests: T-585.1 [integration], T-585.2 [integration], T-585.3 [integration], T-58
 Traces: cli:prd_lint; FR-584; FR-569; FR-011
 
 ### FR-586 A stack's levels and the test cases that apply to it
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:620 @ec75a9dd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:612 @30801400
 Acceptance (EARS):
 - AC-586.1 If a test case applies to a stack that has levels, its `level` is `unit` or a level whose Gate in
   `testing.md` is `build`, and the stack's levels do not hold that level, the lint command shall report `stacks`
