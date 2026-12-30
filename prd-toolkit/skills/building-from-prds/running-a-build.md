@@ -57,8 +57,10 @@ no `verified`. A failing test reported outside a build (a test that cites a T-id
 requirement fails against the code, "the tester's test is wrong, fix it") runs step 1, then step
 2's snapshot before any dispatch (Never skipped, on this route too: a round without its `-before`
 files fails), then enters at step 6: reconcile it by quote and route it; the first builder round it
-dispatches is followed by steps 4 and 5, as on every route. Never fix the code or the test
-yourself, and never let your own test run stand in for the tester's suite.
+dispatches is followed by steps 4 and 5, as on every route. On this route a block may also read
+`verified`: its requirement was built and checked, and a test of it fails now. In a second stack
+its Built row then reads `verified` already, and step 8 says what the close records. Never fix the
+code or the test yourself, and never let your own test run stand in for the tester's suite.
 
 Both agents must be in the Agent tool's list: `prd-toolkit:prd-builder` and
 `prd-toolkit:prd-tester`. When either is missing, or you cannot dispatch subagents, report the
@@ -314,8 +316,9 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
      that adds or corrects a test case, then a build with --stack`.
 
    In a second stack, each block's `Status:` in the pack must read `approved`, or `built` when a
-   stopped build resumes. The main stack's own status does not matter: a second stack may build a
-   requirement before the main stack has.
+   stopped build resumes, or `verified` on the route of a failing test reported outside a build.
+   The main stack's own status does not matter: a second stack may build a requirement before the
+   main stack has.
 2. **Snapshot**, as `dispatching.md` step 2: a new `<SNAP>` directory outside the repository and
    the five commands into `-before` files, each its own call, with its check that the harness
    caches are git-ignored. A build has no dry-run directory. Never skipped: without the
@@ -641,13 +644,17 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
 
    | The failing test | How you know | Its `Misread:` line |
    |---|---|---|
-   | names a file of one stack's build, where its test case names the subject | the test holds a path of one stack's code, and the case's `target:` names the subject | `Misread: <T-id>: "<the case's target: line>"; the test names <path>, a file of the <failing stack> build` |
+   | names a file of one stack's build, where its test case names the subject | the test holds a path of one stack's code, and the case's `target:` names the subject | `Misread: <T-id>: "<the case's target: line>"; the test names <path>, a file of the <named stack> build` |
    | ran for a stack its case is not in force for | the `cases` command below does not print its T-id for `<failing stack>` | `Misread: <T-id>: "<the case's stacks: line>"; the test ran for <failing stack>, where its case is not in force` (a case with no `stacks:` line: `Misread: <T-id>: not in force for <failing stack>`) |
    | fails in one stack and passes in another, and the case's `expect` holds for both builds | the two commands' results, and an assertion that asks more than the `expect` entry | the `ac:` line and the `expect` entry, as on any misread |
 
    `<failing stack>` is the stack of the command that printed the failure: the project's main
    stack for a testing.md command, else the stack whose file gives the command. It is often not
-   `<stack>`, the build's stack. Before you classify the failure of a test under testing.md's
+   `<stack>`, the build's stack. `<named stack>`, in the first form, is the stack whose build
+   `<path>` is part of: the stack whose `Subject:` line, Boundary or `Build:` command holds it. It
+   is often not `<failing stack>`: a test that names a file of the python build fails in the run
+   for sh, and its line ends `a file of the python build`. The first form's quote is the case's
+   `target:` line and nothing more. Before you classify the failure of a test under testing.md's
    test roots (a shared test), run, as its own call:
 
    ```bash
@@ -694,15 +701,29 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
 
    **In a stack.** Run the stack's `Build:` command first, when it has one (step 5), then every
    build-gate command of the pack's Levels part. When a tester round of this build added or
-   changed a test under testing.md's test roots (a shared test), also run the non-unit build-gate
-   commands of every other stack that builds the area, each its own call, after that stack's own
-   `Build:` command: testing.md's commands for the project's main stack, the `## Levels` of its
-   stack file for any other. The other stacks are the area's main stack and each stack whose
-   `## Areas` table lists the area (Grep `^\| <area> \|` with the path `docs/prd/<slug>/stacks/`).
-   The harness skips there each test of a requirement that stack has not built or is behind on. A
-   failure there goes to step 6, first against its three stack misreads. When the test is right and
-   the other stack's code is wrong, this build does not fix it: stop, and report the test, the
-   stack and the quote. The fix is that stack's own build.
+   changed a test under testing.md's test roots (a shared test), also take every other stack that
+   builds the area: the area's main stack and each stack whose `## Areas` table lists the area
+   (Grep `^\| <area> \|` with the path `docs/prd/<slug>/stacks/`). For each, first run, as its
+   own call:
+
+   ```bash
+   <scripts>/prd stacks cases docs/prd/<slug> <other stack>; echo "prd-stacks-exit=$?"
+   ```
+
+   When it prints no T-id, nothing is in force for that stack: it has built none of the PRD's
+   requirements, or is behind on each, so the harness would skip every shared test there, and its
+   `Build:` command may have no code to build. Run no command of that stack, its `Build:` command
+   included, and name the stack in the report as not run, with that reason. The `cases` output
+   decides it, whatever the tree holds.
+
+   When it prints a T-id, run that stack's `Build:` command, when it has one, and then its non-unit
+   build-gate commands, each its own call: testing.md's commands for the project's main stack, the
+   `## Levels` of its stack file for any other. The harness skips there each test of a requirement
+   that stack has not built or is behind on. A `Build:` command of another stack that exits other
+   than `0` stops the build as step 5 says, and the report names the stack: that stack's code is
+   its own build's to fix. A failure of a test there goes to step 6, first against its three stack
+   misreads. When the test is right and the other stack's code is wrong, this build does not fix
+   it: stop, and report the test, the stack and the quote. The fix is that stack's own build.
 
    Then:
 
@@ -796,6 +817,15 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    the commit, whose subject is then `docs(prd): <IDs> built in <stack>`. A block whose conditions
    do not hold stays `built`, as step 3 recorded it, and there is nothing to write for it. The
    report names the stack and gives each block's status in it.
+
+   A block whose row already read `verified` at step 1 and that no builder round of this build
+   merged gets no record: a test of it failed, and a tester round alone corrected the test. Its
+   row stands as the build that earned it wrote it: status, digest and commit. When that holds for
+   every block, the close is the lint and the trace alone: no `record`, no `git add` and no commit,
+   and the tester round's own commit is the build's one commit. A `prd-trace-exit=` other than `0`
+   there stops the build as above, with the `record` command at `--status built`. A block that a
+   builder round of this build merged was recorded `built` in step 3, and is recorded `verified`
+   as above.
 
    A merged round's branch is already deleted (step 3); a failed round's branch stays. Report to the
    user: the build branch, each block's status, each T-id's result, every reconcile record and every

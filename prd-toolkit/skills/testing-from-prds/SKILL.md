@@ -165,7 +165,8 @@ same requirements built in more than one language, each build tested by the same
   output does not hold.
 - **A `Misread:` line about a stack.** Two forms change no expected value. `<failing stack>` is
   the stack whose run the test failed in; it may differ from your prompt's `Stack:`.
-  `Misread: <T-id>: "<the case's target: line>"; the test names <path>, a file of the <failing stack> build`:
+  `<named stack>` is the stack whose build that file is part of; it may differ from both.
+  `Misread: <T-id>: "<the case's target: line>"; the test names <path>, a file of the <named stack> build`:
   change that one test so it reaches the subject through the helper.
   `Misread: <T-id>: "<the case's stacks: line>"; the test ran for <failing stack>, where its case is not in force`
   (or `Misread: <T-id>: not in force for <failing stack>`): change that one test so the Harness's

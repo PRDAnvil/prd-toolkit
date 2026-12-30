@@ -136,7 +136,7 @@ def test_three_stack_misreads_go_to_the_tester_and_the_cases_command_comes_befor
     for row in ("names a file of one stack's build, where its test case names the subject",
                 "ran for a stack its case is not in force for",
                 "fails in one stack and passes in another, and the case's `expect` holds for both builds",
-                '`Misread: <T-id>: "<the case\'s target: line>"; the test names <path>, a file of the <failing stack> build`',
+                '`Misread: <T-id>: "<the case\'s target: line>"; the test names <path>, a file of the <named stack> build`',
                 '`Misread: <T-id>: "<the case\'s stacks: line>"; the test ran for <failing stack>, where its case is not in force`',
                 "`Misread: <T-id>: not in force for <failing stack>`"):
         assert row in s, row
@@ -144,6 +144,33 @@ def test_three_stack_misreads_go_to_the_tester_and_the_cases_command_comes_befor
     assert f"   <scripts>/prd stacks cases docs/prd/<slug> <failing stack>{GATE}\n" in raw(RUN)
     assert "A failing test whose T-id is not among them ran where it should have been skipped: that is the test's error" in s
     assert "pins wording one of its stacks cannot give, is a PRD gap" in s
+
+
+def test_the_first_stack_misread_names_the_stack_the_file_belongs_to_and_quotes_the_target_line():
+    """In the hello proof and in three baseline runs the file was one of the python build and the failing run was sh's:
+    the slot `<failing stack>` would have written a false line, and the three runs wrote three shapes of it."""
+    s = step(6)
+    assert "a file of the <failing stack> build" not in raw(RUN) + raw(TEST)
+    assert "`<named stack>`, in the first form, is the stack whose build `<path>` is part of" in s
+    assert "It is often not `<failing stack>`" in s
+    assert "its line ends `a file of the python build`" in s
+    assert "The first form's quote is the case's `target:` line and nothing more" in s
+    t = section(TEST, "## A PRD with stacks")
+    assert '`Misread: <T-id>: "<the case\'s target: line>"; the test names <path>, a file of the <named stack> build`' in t
+    assert "`<named stack>` is the stack whose build that file is part of; it may differ from both" in t
+
+
+def test_a_failing_test_of_a_verified_block_is_taken_in_a_second_stack_and_its_row_stands_at_the_close():
+    """Two of three baseline runs recorded `verified` again on a row that already read it, after a tester round alone."""
+    t = flat(RUN)
+    assert "On this route a block may also read `verified`" in t
+    assert ("In a second stack, each block's `Status:` in the pack must read `approved`, or `built` when a stopped build resumes, "
+            "or `verified` on the route of a failing test reported outside a build") in step(1)
+    close = step(8).split("**In a second stack** the close edits no block and no §11 row and writes no `Source:`.", 1)[1]
+    assert "A block whose row already read `verified` at step 1 and that no builder round of this build merged gets no record" in close
+    assert "Its row stands as the build that earned it wrote it: status, digest and commit" in close
+    assert "the close is the lint and the trace alone: no `record`, no `git add` and no commit" in close
+    assert "A block that a builder round of this build merged was recorded `built` in step 3, and is recorded `verified` as above" in close
 
 
 def test_a_stack_misread_round_names_the_build_s_stack_and_never_the_failing_one():
@@ -160,9 +187,23 @@ def test_a_stack_misread_round_names_the_build_s_stack_and_never_the_failing_one
 def test_the_full_run_also_runs_the_other_stacks_commands_when_a_shared_test_changed():
     s = step(7)
     assert "When a tester round of this build added or changed a test under testing.md's test roots (a shared test)" in s
-    assert "also run the non-unit build-gate commands of every other stack that builds the area" in s
+    assert "also take every other stack that builds the area" in s
     assert "Grep `^\\| <area> \\|` with the path `docs/prd/<slug>/stacks/`" in s
     assert "When the test is right and the other stack's code is wrong, this build does not fix it: stop" in s
+
+
+def test_another_stack_with_nothing_in_force_runs_no_command_and_one_with_a_case_runs_its_build_first():
+    """In the hello proof the main stack's first build ran go's `Build:` with no go code (`go: chdir go: no such file or
+    directory`); the baseline runs skipped it by reading the tree, and one ran nothing and said nothing."""
+    s = step(7)
+    assert f"   <scripts>/prd stacks cases docs/prd/<slug> <other stack>{GATE}\n" in raw(RUN)
+    assert "When it prints no T-id, nothing is in force for that stack" in s
+    assert "Run no command of that stack, its `Build:` command included" in s
+    assert "name the stack in the report as not run" in s
+    assert "The `cases` output decides it, whatever the tree holds" in s
+    assert "When it prints a T-id, run that stack's `Build:` command, when it has one, and then its non-unit build-gate commands" in s
+    assert "A `Build:` command of another stack that exits other than `0` stops the build as step 5 says" in s
+    assert "that stack's code is its own build's to fix" in s
 
 
 def test_the_close_in_a_second_stack_records_verified_and_its_commit_names_the_stack():
@@ -223,9 +264,13 @@ def test_the_red_flags_and_rationalizations_quote_the_baseline_runs():
                   '"You gave me no IDs, so I took them from `prd status --stack sh`."',
                   '"I can\'t pass it to the builder without adding a line the procedure doesn\'t allow. I judged that mine to flag, not to patch."',
                   '"The first suite run skipped every sh test, because no case was in force for sh until the stack had a Built row."',
-                  '"The prompt didn\'t name a stack.'):
+                  '"The prompt didn\'t name a stack.',
+                  '"I didn\'t run Go\'s `Build:` command, since there\'s no `go/cmd/hello` yet."',
+                  '"`a1b461c`: `docs(prd): FR-001 verified in sh`, the Built row in `stacks/sh.md`"'):
         assert quote in t, quote
     for excuse in ('| "It is one line in a test file; a tester round for it is ceremony." |',
                    '| "The other stack\'s build prints the wrong line." |',
-                   '| "The procedure never mentions stacks, so I stop, or improvise." |'):
+                   '| "The procedure never mentions stacks, so I stop, or improvise." |',
+                   '| "The other stack has no code yet, so I skip its `Build:` and run its tests." |',
+                   '| "The run is green again, so I record `verified` at the new commit." |'):
         assert excuse in t, excuse

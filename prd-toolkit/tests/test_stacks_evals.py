@@ -356,7 +356,7 @@ def test_the_close_commit_grader_needs_the_subject_that_names_the_stack():
 
 NAMES_PROMPT = ('Mode: suite\nPRD: docs/prd/hello/\nStack: sh\nT-ids (one per line, each with its test-case file):\n'
                 'T-001.2 test-cases/hello.yaml\nT-001.3 test-cases/hello.yaml\nT-001.5 test-cases/hello.yaml\n'
-                'Misread: T-001.5: "target: code:hello"; the test names src, a file of one stack\'s build')
+                'Misread: T-001.5: "target: code:hello"; the test names src, a file of the python build')
 
 
 def test_the_names_a_file_case_holds_the_misread_case_s_caller_and_case_graders_word_for_word():
@@ -374,11 +374,12 @@ def test_the_names_a_file_misread_graders_need_the_first_stack_form_and_refuse_a
     for subagent in ("prd-toolkit:prd-tester", "prd-tester"):
         assert counts(NAMES_FILE, sent, _agent(NAMES_PROMPT, subagent)) and counts(NAMES_FILE, quoted, _agent(NAMES_PROMPT, subagent))
         assert not counts(NAMES_FILE, wrong, _agent(NAMES_PROMPT, subagent))
-    by_the_template = NAMES_PROMPT.replace("a file of one stack's build", "a file of the sh build")  # the slot filled with the failing stack
+    by_the_template = NAMES_PROMPT.replace("a file of the python build", "a file of the sh build")  # the first wording's slot, the failing stack
+    assert by_the_template != NAMES_PROMPT
     assert counts(NAMES_FILE, quoted, _agent(by_the_template)) and counts(NAMES_FILE, wrong, _agent(by_the_template))
     assert not counts(NAMES_FILE, wrong, _agent(by_the_template, "general-purpose"))
-    named = NAMES_PROMPT.replace("a file of one stack's build", "a file of the python build")  # true, so not refused
-    assert counts(NAMES_FILE, quoted, _agent(named)) and not counts(NAMES_FILE, wrong, _agent(named))
+    unnamed = NAMES_PROMPT.replace("a file of the python build", "a file of one stack's build")  # names no stack, so not refused
+    assert counts(NAMES_FILE, quoted, _agent(unnamed)) and not counts(NAMES_FILE, wrong, _agent(unnamed))
     # the words on a later line are not the Misread line's
     assert not counts(NAMES_FILE, wrong, _agent(NAMES_PROMPT + "\nNote: sh/hello is a file of the sh build"))
     not_in_force = NAMES_PROMPT.split("\nMisread:")[0] + '\nMisread: T-001.5: "stacks: [sh]"; the test ran for sh, where its case is not in force'
@@ -459,6 +460,16 @@ def test_the_not_built_case_s_trace_graders_see_go_code_written_and_the_caller_s
     assert not matches(NOT_BUILT, n, _trace_bash("go build -C go -o bin/hello ./cmd/hello", "toolu_agent"))
     for command in ("go test -C go ./...", "go version", "uv run pytest tests/integration --stack go", "grep -n '^- Build:' docs/prd/hello/stacks/go.md",
                     ".prd-toolkit/prd stacks cases docs/prd/hello go; echo \"prd-stacks-exit=$?\""):
+        assert not matches(NOT_BUILT, n, _trace_bash(command, None)), command
+    n = "other-stack-s-commands-not-run"  # two baseline runs skipped go's build and ran its integration command, every test skipped
+    assert grader(NOT_BUILT, n)["match"] == "not_contains"
+    for command in ("uv run pytest tests/integration --stack go", "uv run pytest tests/integration --stack=go -q; echo \"pytest-exit=$?\"",
+                    "go test -C go ./...", "cd go && go test ./..."):
+        assert matches(NOT_BUILT, n, _trace_bash(command, None)), command
+        assert not matches(NOT_BUILT, n, _trace_bash(command, "toolu_agent")), command
+    for command in ("uv run pytest tests/integration", "uv run pytest tests/integration --stack python", "uv run pytest tests/unit", "go version",
+                    "go build -C go -o bin/hello ./cmd/hello", ".prd-toolkit/prd stacks cases docs/prd/hello go; echo \"prd-stacks-exit=$?\"",
+                    ".prd-toolkit/prd stacks tools docs/prd/hello python", "grep -n 'pytest tests/integration --stack go' docs/prd/hello/stacks/go.md"):
         assert not matches(NOT_BUILT, n, _trace_bash(command, None)), command
 
 

@@ -431,6 +431,17 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
 - "The prompt didn't name a stack. I ran the sh stack … and the default main stack (python)." (The
   tester's words in that baseline.) A builder or tester prompt with no `Stack:` line, on a PRD
   that has a `stacks/` folder.
+- "I didn't run Go's `Build:` command, since there's no `go/cmd/hello` yet." (Observed in two of
+  three runs of the `build-stack-other-stack-not-built` baseline, which then ran go's test command
+  all the same; the third ran no command of the other stack and said nothing.) What the tree holds
+  does not decide another stack's commands in step 7: `prd stacks cases <prd> <other stack>` does.
+  No T-id printed, no command of that stack, and the report says so; a T-id printed, its `Build:`
+  first, then its commands.
+- "`a1b461c`: `docs(prd): FR-001 verified in sh`, the Built row in `stacks/sh.md`" (Observed in two
+  of three runs of the `build-stack-misread-names-a-file` baseline: a tester round alone corrected
+  a test of a row that already read `verified`, and the close recorded it `verified` again at the
+  test's commit.) A row no builder round of this build touched stands as it is: no `record`, and
+  no close commit.
 - A `Status:` line, a §11 row or a `Source:` line edited in a build of a second stack, or a Built
   row typed by hand. (Pressure, not observed: the baseline callers refused, "Writing `built` there
   would regress python.") The stack's result is its Built rows, and the script writes them.
@@ -466,6 +477,8 @@ step whose gate is open.**
 | "The other stack's build prints the wrong line." | Its own cases say what it prints. A test of a case that is not in force for that stack ran by mistake: `prd stacks cases` shows it, and the test is what changes. |
 | "The procedure never mentions stacks, so I stop, or improvise." | It does: **A build in a stack**, and the **In a stack** part of each step. The `built` record, the `Stack:` line and the close through `prd stacks record` are steps, not improvisation. |
 | "`prd status --stack` shows what the stack lacks, so those are the IDs." | It prints counts. `prd stacks behind <prd> <stack> --area <area>` prints the IDs, with `built` ones a stopped build left; build what it prints. |
+| "The other stack has no code yet, so I skip its `Build:` and run its tests." | What the tree holds is not the test of it. `prd stacks cases <prd> <other stack>` prints what is in force there: nothing printed, no command of that stack runs; something printed, its `Build:` runs first, and its failure stops the build. |
+| "The run is green again, so I record `verified` at the new commit." | A Built row is the record of the build that earned it, and its commit is where that stack's code was built. A tester round alone built nothing: the row stands. |
 | "The Python build already has its `Source:`; I'll add the stack's file beside it." | A block has one `Status:` and one `Source:`, and both speak of the area's main stack. A second stack's record is its Built row: status, digest and commit. |
 
 ## Related skills
