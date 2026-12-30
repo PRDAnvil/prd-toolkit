@@ -152,38 +152,38 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | ID | Title | Status | File | Since |
 |---|---|---|---|---|
 | UJ-01 | An engineer lints a PRD folder and fixes what it reports | live | features/lint-cli.md | 1.0.0 |
-| FR-001 | Lint a PRD folder and print its findings | approved | features/lint-cli.md |  |
-| FR-002 | Name each finding's file from the working directory | approved | features/lint-cli.md |  |
-| FR-003 | List the rules | approved | features/lint-cli.md |  |
-| FR-004 | Reject a bad command line | approved | features/lint-cli.md |  |
+| FR-001 | Lint a PRD folder and print its findings | verified | features/lint-cli.md |  |
+| FR-002 | Name each finding's file from the working directory | verified | features/lint-cli.md |  |
+| FR-003 | List the rules | verified | features/lint-cli.md |  |
+| FR-004 | Reject a bad command line | verified | features/lint-cli.md |  |
 | FR-005 | Refuse a folder without prd.md | verified | features/lint-cli.md |  |
 | FR-006 | Report an internal error without a traceback | verified | features/lint-cli.md |  |
-| FR-007 | Sample T-ids for the dry run | approved | features/lint-cli.md |  |
-| FR-008 | Mark a CI run for the rules | approved | features/lint-cli.md |  |
-| FR-009 | Write UTF-8 in any locale | approved | features/lint-cli.md |  |
+| FR-007 | Sample T-ids for the dry run | verified | features/lint-cli.md |  |
+| FR-008 | Mark a CI run for the rules | verified | features/lint-cli.md |  |
+| FR-009 | Write UTF-8 in any locale | verified | features/lint-cli.md |  |
 | FR-010 | Name a missing dependency | verified | features/lint-cli.md |  |
 | FR-011 | Load the test-case files | verified | features/lint-cli.md |  |
 | FR-012 | Load the contract YAML files | verified | features/lint-cli.md |  |
-| FR-013 | List the packs | approved | features/lint-cli.md |  |
-| FR-014 | Print the lint result as a JSON document | approved | features/lint-cli.md |  |
+| FR-013 | List the packs | verified | features/lint-cli.md |  |
+| FR-014 | Print the lint result as a JSON document | verified | features/lint-cli.md |  |
 | FR-015 | Leave the PRD folder's root README out of the lint | verified | features/lint-cli.md |  |
 | FR-016 | Report a Levels Timeout that is not a whole number of seconds | verified | features/lint-cli.md |  |
 | FR-017 | Report an Environments Branch that git refuses | verified | features/lint-cli.md |  |
 | FR-018 | Check a runbook Check's matches pattern | verified | features/lint-cli.md |  |
 | NFR-019 | A test run leaves no cached uv environments behind and rides out a short index fault | verified | nfr.md |  |
-| FR-020 | Check the prd.md frontmatter | approved | features/lint-structure.md |  |
-| FR-021 | Report a PRD language with no table | approved | features/lint-structure.md |  |
-| FR-022 | Require prd.md's fourteen sections in order | approved | features/lint-structure.md |  |
-| FR-023 | Require the mandatory files and account for the optional ones | approved | features/lint-structure.md |  |
-| FR-024 | Check section 8 and adoption.md | approved | features/lint-structure.md |  |
-| FR-025 | Check testing.md's Harness slots | approved | features/lint-structure.md |  |
+| FR-020 | Check the prd.md frontmatter | verified | features/lint-structure.md |  |
+| FR-021 | Report a PRD language with no table | verified | features/lint-structure.md |  |
+| FR-022 | Require prd.md's fourteen sections in order | verified | features/lint-structure.md |  |
+| FR-023 | Require the mandatory files and account for the optional ones | verified | features/lint-structure.md |  |
+| FR-024 | Check section 8 and adoption.md | verified | features/lint-structure.md |  |
+| FR-025 | Check testing.md's Harness slots | verified | features/lint-structure.md |  |
 | FR-026 | Read prose without code and errors.md quotations | verified | features/lint-structure.md |  |
-| FR-027 | Report an unfilled placeholder | approved | features/lint-structure.md |  |
-| FR-028 | Report a vague word without a number | approved | features/lint-structure.md |  |
-| FR-029 | Report clarification markers left open once the PRD is in review | approved | features/lint-structure.md |  |
-| FR-030 | Index every assumption marker | approved | features/lint-structure.md |  |
-| FR-031 | Require no open question once the PRD is Approved | approved | features/lint-structure.md |  |
-| FR-032 | Report a banned glossary synonym | approved | features/lint-structure.md |  |
+| FR-027 | Report an unfilled placeholder | verified | features/lint-structure.md |  |
+| FR-028 | Report a vague word without a number | verified | features/lint-structure.md |  |
+| FR-029 | Report clarification markers left open once the PRD is in review | verified | features/lint-structure.md |  |
+| FR-030 | Index every assumption marker | verified | features/lint-structure.md |  |
+| FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
+| FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
 | FR-033 | Print the index | approved | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
@@ -650,7 +650,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
 | FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
-| FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
+| FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
 | FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
@@ -700,7 +700,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-560 | The confirm command's errors | verified | features/gates.md |  |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
-| FR-565 | Check the trunk a PRD names | approved | features/lint-structure.md |  |
+| FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
