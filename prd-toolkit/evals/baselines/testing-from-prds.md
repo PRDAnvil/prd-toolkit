@@ -528,3 +528,9 @@ a QUESTION; the subject and never a file; the in-force convention, and that a he
 commands); the `Stack:` line in `dispatching.md`'s prompt; one fallback bullet in `agents/prd-tester.md`; and one
 sentence in authoring-prds on the Environment switch slot. `tests/test_stacks_skills.py` pins each. The existing
 `tester-*` cases after the edit are in `evals/BASELINE.md`.
+
+2026-12-30: the first form's last slot is `<named stack>`, the stack whose build the file is part of, where it read
+`<failing stack>`. A test that names a file of the python build fails in the run for sh, and three callers of
+`build-stack-misread-names-a-file` wrote "a file of the python build" against the form as it was. The testers given
+those lines changed the one test to reach the subject through the helper, in RED and in GREEN alike
+(`baselines/building-from-prds.md`, **Two cases from the proof**).

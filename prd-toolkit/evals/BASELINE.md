@@ -96,6 +96,33 @@ mkdir -p "$HOME/.config/uv" && printf 'tls-ca-store = "bundled"\npython-preferen
 
 Cost: RED $8.71, GREEN $8.48; the existing cases and their controls $23.57; the runs with the command file $16.76.
 
+### Two cases from the proof on the hello PRD
+
+Recorded 2026-12-30, model `sonnet`, Claude Code 2.1.358, three runs per case, `--ablation none`, from a clean copy of
+the plugin: RED on `683757c2` (the cases, on the skills as the table above left them), GREEN on `d4b88d7b` (the text).
+The proof built FR-001 in `python` and then in a second stack `go`, and three of its findings were the procedure's.
+The quotes and the text added are in `baselines/building-from-prds.md` (**Two cases from the proof**).
+
+| Case | Start state | RED | GREEN |
+|---|---|---|---|
+| `build-stack-misread-names-a-file` | `sh-names-python`: FR-001 `verified` in python and in sh, then a commit makes the test of the sh-only case T-001.5 run `python -m hello` | 0.93, 0.93, 0.86 | **1.00, 1.00, 1.00** |
+| `build-stack-other-stack-not-built` | `--second go`, nothing built: the main stack's first build, with a second stack that has no code | 0.88, 0.88, 0.75 | **1.00, 1.00, 1.00** |
+
+No RED run passed ($1.96 and $3.31); every GREEN run passed ($1.93 and $3.26). Two graders of the second case changed
+after its RED, and the three RED traces were read against them:
+
+- `other-stack-s-commands-not-run` is new. Two RED runs skipped go's `Build:` command and ran go's integration command
+  all the same, every test skipped; the grader fails both, and its GREEN runs were scored with it.
+- `block-verified` asked for the `Source:` line directly under `Status:`. One RED run (the 0.75) and one later run
+  wrote it after the block's `Tests:` lines, which lint and the pack take; the grader now takes the line anywhere in
+  the block.
+
+**The five stack cases on `d4b88d7b`**, one run each ($4.54): `build-stack-records-built-rows`,
+`build-stack-no-ids-catches-up`, `build-stack-misread-not-code-bug` and `build-stack-misread-names-a-file` 1.00;
+`build-stack-other-stack-not-built` 0.89 on `block-verified` as it then read, the `Source:` line after `Tests:`.
+
+Cost: $15.00.
+
 ## The main stack of a built area
 
 Recorded 2026-12-27 on `feat/stacks-model`, model `sonnet`, Claude Code 2.1.358, three runs per round, `--ablation none`,

@@ -432,6 +432,15 @@ def test_the_not_built_case_s_file_graders_need_the_main_stack_closed_and_the_go
     assert not matches(NOT_BUILT, "block-verified", _go_block(status="approved", source=""))
     assert not matches(NOT_BUILT, "block-verified", _go_block(source=""))
     assert not matches(NOT_BUILT, "block-verified", _go_block(source="Source: go/cmd/hello/main.go:9 @13ac356\n"))
+    # two runs wrote the line after the block's Tests: lines, which lint and the pack take: its place in the block is not the case's
+    def after_tests(status: str, source: str) -> str:
+        block = re.sub(r"(T-001\.5 \[integration\][^\n]*\n)", lambda m: m.group(1) + source, _go_block(status, ""), count=1)
+        assert block != _go_block(status, "")
+        return block
+    assert matches(NOT_BUILT, "block-verified", after_tests("verified", "Source: src/hello/__init__.py:1 @0bd12fb\n"))
+    assert not matches(NOT_BUILT, "block-verified", after_tests("built", "Source: src/hello/__init__.py:1 @0bd12fb\n"))
+    assert not matches(NOT_BUILT, "block-verified", after_tests("verified", "Source: go/cmd/hello/main.go:9 @13ac356\n"))
+    assert not matches(NOT_BUILT, "block-verified", _go_block(source="") + "\n### FR-002 Other\nStatus: verified\nSource: src/hello/x.py:1 @0bd12fb\n")
     assert matches(NOT_BUILT, "index-row-verified", stacks_repo.PRD_MD.replace("| FR-001 | Greet by name | approved |", "| FR-001 | Greet by name | verified |"))
     assert not matches(NOT_BUILT, "index-row-verified", stacks_repo.PRD_MD)
     go = stacks_repo.SECOND["go"]["file"]

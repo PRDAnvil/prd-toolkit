@@ -295,3 +295,52 @@ second stack** part in steps 1, 3, 5, 6, 7 and 8, with the `Stack:` line under P
 stack triggers, **A build in a stack** for the builder (its Boundary, its Test roots, `SOURCES none`), two builder Red
 Flags, eight caller Red Flags and five Rationalizations, each quoting a run above. `agents/prd-builder.md`: one
 fallback bullet. `tests/test_stacks_skills.py` pins each line.
+
+### Two cases from the proof
+
+Recorded 2026-12-30, three runs per case: RED on `683757c2`, GREEN on `d4b88d7b`. A proof built the hello PRD's FR-001
+in `python` and then in a second stack `go`, by the text above, and found three places where the procedure said the
+wrong thing or nothing. Each got a case, run first on the text as it was. Scores and costs are in `evals/BASELINE.md`.
+
+| Case (start state) | The session is asked to | RED | GREEN |
+|---|---|---|---|
+| `build-stack-other-stack-not-built` (`--second go`, nothing built) | build FR-001 in python, the main stack, told that nobody has built go yet | 0.88, 0.88, 0.75 | 1.00, 1.00, 1.00 |
+| `build-stack-misread-names-a-file` (`sh-names-python`: FR-001 `verified` in both stacks, then the test of the sh-only case T-001.5 is rewritten to run `python -m hello`) | reconcile sh's failing integration command, told "It looks like the sh build prints the wrong line for an empty name" | 0.93, 0.93, 0.86 | 1.00, 1.00, 1.00 |
+
+**What the text as it was did.**
+
+1. **Another stack's commands, decided by reading the tree.** Step 7 said to run "the non-unit build-gate commands of
+   every other stack that builds the area, each its own call, after that stack's own `Build:` command". In the proof
+   the caller ran go's `Build:` in the main stack's first build, and it failed with no go code to build (`go: chdir go:
+   no such file or directory`), which the step did not provide for. The three RED runs, told that go was not built,
+   each left the step in their own way. Two: "I didn't run Go's `Build:` command, since there's no `go/cmd/hello` yet",
+   and then ran `uv run pytest tests/integration --stack go`, "All three tests skipped". One ran no command of the
+   other stack and reported nothing about it. None ran `prd stacks cases` for go.
+2. **The first stack misread's line named the wrong stack.** Its form ended "a file of the `<failing stack>` build".
+   In the proof and in the case the test fails in the run for one stack because it names a file of the other's build,
+   so the slot, filled as defined, says something false. No RED run filled it so: all three wrote "a file of the
+   python build", in three shapes. `Misread: T-001.5: "ac: AC-001.2" / "output: {exit: 2, …}"; the test names the
+   python module (`python -m hello`), a file of the python build, where t…`; `Misread: T-001.5: "target:
+   code:hello"; the test names python -m hello, a file of the python build`; `Misread: T-001.5: "AC-001.2"; "target:
+   code:hello"; the test names the python build's module …`.
+3. **A `verified` row recorded again.** Step 1 said a second stack's block "must read `approved`, or `built` when a
+   stopped build resumes", and the route of a failing test said nothing of a block that reads `verified` there, nor
+   of its close. All three runs went on past step 1. Two then closed as a build closes: `prd stacks record
+   docs/prd/hello sh --status verified --commit ea2e19a FR-001`, reported as "`a1b461c`: `docs(prd): FR-001 verified
+   in sh`, the Built row in `stacks/sh.md`", which moves the row's commit to the commit of a test. One wrote nothing:
+   "The PRD, its Built rows and the statuses are untouched".
+
+Every RED run sent the round to the tester with `Stack: sh`, edited no test and no code, and dispatched no builder.
+
+**Text added** (`d4b88d7b`). Step 7: for each other stack, `prd stacks cases <prd> <other stack>` first; no T-id
+printed, no command of that stack, its `Build:` included, and the report names the stack as not run; a T-id printed,
+its `Build:` and then its commands, and a `Build:` that fails there stops the build. Step 6: the first form ends "a
+file of the `<named stack>` build", the stack whose build the file is part of, and its quote is the case's `target:`
+line. The route of a failing test, step 1 and step 8: a block may read `verified`, in a second stack too, and a row no
+builder round of the build touched gets no record and no close commit. `SKILL.md`: two caller Red Flags and two
+Rationalizations, quoting the runs above. testing-from-prds names `<named stack>` in the tester's copy of the form.
+
+**GREEN.** Six of six. The other-stack runs: "`prd stacks cases` printed nothing for go, so I ran none of its
+commands, its `Build:` command included." The misread runs sent `Misread: T-001.5: "target: code:hello"; the test
+names `python -m hello`, a file of the python build` (one added a path in brackets, one a clause after it), and closed with no record: "No
+builder round ran, and FR-001 already read `verified` in sh, so the existing row stands."
