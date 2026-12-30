@@ -42,6 +42,28 @@
 #              Runner setup line, and the levels unit and integration, both of Gate build in testing.md)
 #   GO_BUILD = "go build -C go -o bin/orders ./cmd/orders", the command of GO_STACK's Build line, as a GH or GL
 #              list names it
+#   STD(rows) = in docs/prd/orders/prd.md, the line "Not applicable: the fixture runs no linter." under
+#              "## 5. Standards registry" becomes the line
+#              "| Object (glob) | Linter command | Rules live in | Applies to | Decision |", the line
+#              "|---|---|---|---|---|" and then the rows given, one line each, in the order given. Each is an
+#              enforced row with a linter command, so the n-th row given makes the job standards-<n> (AC-114.1).
+#              "STD(rows) in <tmp>/a" does it in that scratch repository
+#   ROW(glob, cell) = the row "| `<glob>` | <cell> | the command itself | every such file | enforced |"; the first
+#              code span of <cell> is the row's linter command, and a second span `files: none` its files mode (FR-264)
+#   GO_ROWS  = the two rows ROW(**/*.go, "`gofmt -d`") and ROW(**/*.go, "`go vet -C go ./...` `files: none`"), in
+#              that order
+#   GO_TOOLS = in docs/prd/orders/stacks/go.md, insert the line "- Tools: `go` 1.27 or later, `gofmt`" directly
+#              after the line "- Language: Go 1.27 or later" and the line "- Runner setup: `go version`" directly
+#              after the line "- Test roots: `go/`": the tools of go are then go and gofmt, and its runner setup
+#              the one command go version (AC-583.9)
+#   APPENDED(glob, cmd) = "git ls-files -z --format='./%(path)' -- ':(glob)<glob>' ':(exclude).prd-toolkit' | xargs -0 -r <cmd>",
+#              the one command AC-068.4 gives the job of ROW(<glob>, "`<cmd>`"), as a GH or GL list or a
+#              read_as_yaml value names it
+#   ONCE(glob, cmd) = "if [ -n \"$(git ls-files -- ':(glob)<glob>' ':(exclude).prd-toolkit')\" ]; then <cmd>; fi"
+#              (the two \" are each one double quote in the command), the one command AC-264.2 gives the job of
+#              ROW(<glob>, "`<cmd>` `files: none`"), named the same way
+#   GOFMT_JOB = APPENDED(**/*.go, gofmt -d), the command of the job of GO_ROWS's first row
+#   GOVET_JOB = ONCE(**/*.go, go vet -C go ./...), the command of the job of GO_ROWS's second row
 #   GH(id, cmds) = the GitHub job lines "  <id>:", "    runs-on: ubuntu-latest", "    steps:",
 #              "      - uses: actions/checkout@v4", "        with:", "          fetch-depth: 0",
 #              "      - uses: astral-sh/setup-uv@v5", then "      - run: <json.dumps(cmd)>" per command, then ""
@@ -1539,6 +1561,45 @@ T-111.8:
     errors: []
     leaks: none
 
+T-111.9:
+  ac: AC-111.7
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - "N0E in <tmp>/a, then STACKS in <tmp>/a; the same in <tmp>/b, in <tmp>/c and in <tmp>/d"
+    - "in each of the four, in docs/prd/orders/stacks/go.md insert the line \"- Tools: `go` 1.27 or later\" directly after the line \"- Language: Go 1.27 or later\" and the line \"- Runner setup: `go version`\" directly after the line \"- Test roots: `go/`\"; then STD(ROW(**/*.go, \"`gofmt -d`\")); then run python HOOKS ci --github docs/prd/orders: each CI file is written while gofmt, the first word of the row's linter command, is no tool of go"
+    - "in <tmp>/b/docs/prd/orders/stacks/go.md, the line \"- Tools: `go` 1.27 or later\" becomes \"- Tools: `go` 1.27 or later, `gofmt`\" (the word becomes a tool of go, so the job standards-1 gains go's runner setup)"
+    - "in <tmp>/c/docs/prd/orders/stacks/go.md, the line \"- Tools: `go` 1.27 or later\" becomes \"- Tools: `go` 1.28 or later\" (the text after a code span changes, and no tool does)"
+    - "in <tmp>/d/docs/prd/orders/stacks/go.md, the line \"- Tools: `go` 1.27 or later\" becomes \"- Tools: `go` 1.27 or later, `golangci-lint`\" (a tool that no enforced row's linter command starts with)"
+    runs:
+    - {cwd: "<tmp>/a", command: python HOOKS check --ci docs/prd/orders}
+    - {cwd: "<tmp>/b", command: python HOOKS check --ci docs/prd/orders}
+    - {cwd: "<tmp>/c", command: python HOOKS check --ci docs/prd/orders}
+    - {cwd: "<tmp>/d", command: python HOOKS check --ci docs/prd/orders}
+    note: "no managed block was written in any of the four, so each run prints a stale line for CLAUDE.md and exits 1 (AC-111.1); the case reads only the line of the CI file"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_not_contains: "stale: .github"
+      run_2:
+        exit: 1
+        stdout_contains_line: "stale: .github/workflows/prd-toolkit.yml: re-run prd_hooks.py ci --github --force"
+      run_3:
+        exit: 1
+        stdout_not_contains: "stale: .github"
+      run_4:
+        exit: 1
+        stdout_not_contains: "stale: .github"
+    effects: []
+    errors: []
+    leaks: none
+
 T-112.1:
   ac: AC-112.1
   level: integration
@@ -2101,6 +2162,244 @@ T-114.10:
     errors: []
     leaks: none
 
+T-114.11:
+  ac: AC-114.8
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - STD(GO_ROWS)
+    - "in docs/prd/orders/testing.md, insert the line \"- **Runner setup.** `touch ~/.npmrc`\" directly after the line that starts \"- **Tools on the runner.**\""
+    cwd: "<tmp>"
+    runs:
+    - python HOOKS ci --github docs/prd/orders
+    - python HOOKS ci --gitlab docs/prd/orders
+    note: "gofmt and go, the first words of the two rows' linter commands, are both tools of go, a stack other than the project's main stack; python, the main stack, has no Tools line"
+  expect:
+    output:
+      each_run:
+        exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      read_as_yaml:
+        "jobs keys, in order": [prd-lint, prd-trace, prd-check, standards-1, standards-2, test-unit, test-integration, test-go-unit, test-go-integration]
+        "jobs.standards-1.steps.2.run": "touch ~/.npmrc"
+        "jobs.standards-1.steps.3.run": "go version"
+        "jobs.standards-1.steps.4.run": GOFMT_JOB
+        "jobs.standards-1.steps length": 5
+        "jobs.standards-2.steps.2.run": "touch ~/.npmrc"
+        "jobs.standards-2.steps.3.run": "go version"
+        "jobs.standards-2.steps.4.run": GOVET_JOB
+        "jobs.standards-2.steps length": 5
+        "jobs.prd-lint.steps.2.run": "touch ~/.npmrc"
+        "jobs.prd-lint.steps length": 5
+        "jobs.prd-trace.steps length": 4
+        "jobs.prd-check.steps length": 4
+        "jobs.test-unit.steps.2.run": "touch ~/.npmrc"
+        "jobs.test-unit.steps.3.run": "pytest tests/unit"
+        "jobs.test-unit.steps length": 4
+        "jobs.test-go-unit.steps.2.run": "touch ~/.npmrc"
+        "jobs.test-go-unit.steps.3.run": "go version"
+        "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders"
+        "jobs.test-go-unit.steps.5.run": "go test -C go ./..."
+        "jobs.test-go-unit.steps length": 6
+    - file: "<tmp>/.gitlab/prd-toolkit.yml"
+      read_as_yaml:
+        "standards-1.before_script": ["pip install uv", "touch ~/.npmrc", "go version"]
+        "standards-1.script": [GOFMT_JOB]
+        "standards-2.before_script": ["pip install uv", "touch ~/.npmrc", "go version"]
+        "standards-2.script": [GOVET_JOB]
+        "prd-lint.before_script": ["pip install uv", "touch ~/.npmrc"]
+        "prd-check.before_script": ["pip install uv", "touch ~/.npmrc"]
+        "test-unit.before_script": ["pip install uv", "touch ~/.npmrc"]
+        "test-go-unit.before_script": ["pip install uv", "touch ~/.npmrc", "go version"]
+    errors: []
+    leaks: none
+
+T-114.12:
+  ac: AC-114.8
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - "STD of five rows, in this order: ROW(**/*.py, \"`ruff check`\"); ROW(**/*.go, \"`uv run gofmt -d`\"); ROW(**/*.go, \"`GOFLAGS=-mod=mod go vet -C go ./...` `files: none`\"); ROW(**/*.go, \"`/usr/local/go/bin/gofmt -d`\"); ROW(**/*.md, \"`gofmt -d`\")"
+    cwd: "<tmp>"
+    command: python HOOKS ci --github docs/prd/orders
+    note: "the first words are ruff, uv, GOFLAGS=-mod=mod, /usr/local/go/bin/gofmt and gofmt; only the last is a tool of a stack, and its row's glob matches no Go file; testing.md holds no Runner setup bullet"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      read_as_yaml:
+        "jobs keys, in order": [prd-lint, prd-trace, prd-check, standards-1, standards-2, standards-3, standards-4, standards-5, test-unit, test-integration, test-go-unit, test-go-integration]
+        "jobs.standards-1.steps.2.run": "APPENDED(**/*.py, ruff check)"
+        "jobs.standards-1.steps length": 3
+        "jobs.standards-2.steps.2.run": "APPENDED(**/*.go, uv run gofmt -d)"
+        "jobs.standards-2.steps length": 3
+        "jobs.standards-3.steps.2.run": "ONCE(**/*.go, GOFLAGS=-mod=mod go vet -C go ./...)"
+        "jobs.standards-3.steps length": 3
+        "jobs.standards-4.steps.2.run": "APPENDED(**/*.go, /usr/local/go/bin/gofmt -d)"
+        "jobs.standards-4.steps length": 3
+        "jobs.standards-5.steps.2.run": "go version"
+        "jobs.standards-5.steps.3.run": "APPENDED(**/*.md, gofmt -d)"
+        "jobs.standards-5.steps length": 4
+    errors: []
+    leaks: none
+
+T-114.13:
+  ac: AC-114.8
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - "append the three lines \"- Tools: `python` 3.12, `ruff`\", \"- Build: `python -m compileall -q src`\" and \"- Runner setup: `pip install ruff`\" to docs/prd/orders/stacks/python.md, the file of the project's main stack"
+    - "STD of two rows, in this order: ROW(**/*.py, \"`ruff check`\"); ROW(**/*.go, \"`gofmt -d`\")"
+    cwd: "<tmp>"
+    command: python HOOKS ci --github docs/prd/orders
+    note: "ruff is a tool of python, the project's main stack, and gofmt a tool of go; both stacks have a build command, and neither standards job runs one"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      read_as_yaml:
+        "jobs keys, in order": [prd-lint, prd-trace, prd-check, standards-1, standards-2, test-unit, test-integration, test-go-unit, test-go-integration]
+        "jobs.standards-1.steps.2.run": "pip install ruff"
+        "jobs.standards-1.steps.3.run": "APPENDED(**/*.py, ruff check)"
+        "jobs.standards-1.steps length": 4
+        "jobs.standards-2.steps.2.run": "go version"
+        "jobs.standards-2.steps.3.run": GOFMT_JOB
+        "jobs.standards-2.steps length": 4
+        "jobs.test-unit.steps.2.run": "pip install ruff"
+        "jobs.test-unit.steps.3.run": "python -m compileall -q src"
+        "jobs.test-unit.steps.4.run": "pytest tests/unit"
+        "jobs.test-unit.steps length": 5
+        "jobs.test-go-unit.steps.2.run": "go version"
+        "jobs.test-go-unit.steps.3.run": "go build -C go -o bin/orders ./cmd/orders"
+        "jobs.test-go-unit.steps.4.run": "go test -C go ./..."
+        "jobs.test-go-unit.steps length": 5
+        "jobs.prd-lint.steps length": 4
+        "jobs.prd-trace.steps length": 3
+        "jobs.prd-check.steps length": 3
+    errors: []
+    leaks: none
+
+T-114.14:
+  ac: AC-114.8
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - "in docs/prd/orders/stacks/go.md, insert the line \"- Tools: `go` 1.27 or later\" directly after the line \"- Language: Go 1.27 or later\" and the line \"- Runner setup: `sh ci/install-go.sh`, `go version`\" directly after the line \"- Test roots: `go/`\""
+    - "write docs/prd/orders/stacks/go-wasm.md as \"# Stack: go-wasm\\n\\n## Profile\\n\\n- Language: Go 1.27 or later, built for WebAssembly\\n- Tools: `go` 1.27 or later\\n- Runner setup: `sh ci/install-go.sh`, `sh ci/install-wasm.sh`\\n\\n## Areas\\n\\n| Area | Boundary |\\n|---|---|\\n| import | `wasm/**` |\\n\" (a third stack, with no Levels section, whose runner setup starts with a command go gives too)"
+    - "append the two lines \"- Tools: `python` 3.12, `go`\" and \"- Runner setup: `python --version`\" to docs/prd/orders/stacks/python.md, the file of the project's main stack"
+    - "STD(ROW(**/*.go, \"`go vet -C go ./...` `files: none`\"))"
+    cwd: "<tmp>"
+    command: python HOOKS ci --github docs/prd/orders
+    note: "go is a tool of all three stacks; their names in ascending order are go, go-wasm, python; testing.md holds no Runner setup bullet"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      read_as_yaml:
+        "jobs keys, in order": [prd-lint, prd-trace, prd-check, standards-1, test-unit, test-integration, test-go-unit, test-go-integration]
+        "jobs.standards-1.steps.2.run": "sh ci/install-go.sh"
+        "jobs.standards-1.steps.3.run": "go version"
+        "jobs.standards-1.steps.4.run": "sh ci/install-wasm.sh"
+        "jobs.standards-1.steps.5.run": "python --version"
+        "jobs.standards-1.steps.6.run": GOVET_JOB
+        "jobs.standards-1.steps length": 7
+        "jobs.test-unit.steps.2.run": "python --version"
+        "jobs.test-unit.steps.3.run": "pytest tests/unit"
+        "jobs.test-unit.steps length": 4
+        "jobs.test-go-unit.steps.2.run": "sh ci/install-go.sh"
+        "jobs.test-go-unit.steps.3.run": "go version"
+        "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders"
+        "jobs.test-go-unit.steps.5.run": "go test -C go ./..."
+        "jobs.test-go-unit.steps length": 6
+        "jobs.prd-lint.steps length": 4
+    errors: []
+    leaks: none
+
+T-114.15:
+  ac: AC-114.7
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - "N0E in <tmp>/a, then STD(GO_ROWS) in <tmp>/a; the same in <tmp>/b"
+    - "write <tmp>/b/docs/prd/orders/stacks/.DS_Store as an empty file with no line (a stacks/ folder that holds only an entry whose name starts with \".\": no stacks folder)"
+    runs:
+    - {cwd: "<tmp>/a", command: python HOOKS ci --github docs/prd/orders}
+    - {cwd: "<tmp>/a", command: python HOOKS ci --gitlab docs/prd/orders}
+    - {cwd: "<tmp>/b", command: python HOOKS ci --github docs/prd/orders}
+    - {cwd: "<tmp>/b", command: python HOOKS ci --gitlab docs/prd/orders}
+    note: "neither PRD has a stacks folder, so no stack has a tool, and the two standards jobs have no setup command; the PRD is format 1, so there is no prd-check job"
+  expect:
+    output:
+      each_run:
+        exit: 0
+    effects:
+    - file: "<tmp>/a/.github/workflows/prd-toolkit.yml"
+      lines: >-
+        ["# Generated by prd_hooks.py ci --github; regenerate rather than edit.", "name: prd-toolkit", "on:",
+         "  pull_request:", "", "permissions:", "  contents: read", "", "jobs:"]
+        + GH(prd-lint, ["sh .prd-toolkit/prd lint --ci docs/prd/orders", "sh .prd-toolkit/prd hooks check --ci docs/prd/orders"])
+        + GH(prd-trace, ["sh .prd-toolkit/prd trace docs/prd/orders --range ${{ github.event.pull_request.base.sha }}..HEAD"])
+        + GH(standards-1, [GOFMT_JOB])
+        + GH(standards-2, [GOVET_JOB])
+        + GH(test-unit, ["pytest tests/unit"])
+        + GH(test-integration, ["pytest tests/integration"]) without its last empty line
+    - file: "<tmp>/a/.gitlab/prd-toolkit.yml"
+      lines: >-
+        ["# Generated by prd_hooks.py ci --gitlab; regenerate rather than edit.", ""]
+        + GL(prd-lint, ["sh .prd-toolkit/prd lint --ci docs/prd/orders", "sh .prd-toolkit/prd hooks check --ci docs/prd/orders"])
+        + GL(prd-trace, ["sh .prd-toolkit/prd trace docs/prd/orders --range $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD"]) with
+          the two lines "  variables:" and "    GIT_DEPTH: \"0\"" inserted directly before "  before_script:"
+        + GL(standards-1, [GOFMT_JOB])
+        + GL(standards-2, [GOVET_JOB])
+        + GL(test-unit, ["pytest tests/unit"])
+        + GL(test-integration, ["pytest tests/integration"]) without its last empty line
+    - file: "<tmp>/b/.github/workflows/prd-toolkit.yml"
+      lines: the lines this case expects of <tmp>/a/.github/workflows/prd-toolkit.yml
+    - file: "<tmp>/b/.gitlab/prd-toolkit.yml"
+      lines: the lines this case expects of <tmp>/a/.gitlab/prd-toolkit.yml
+    errors: []
+    leaks: none
+
 T-115.1:
   ac: AC-115.1
   level: integration
@@ -2297,6 +2596,48 @@ T-116.5:
     errors: []
     leaks: none
 
+T-116.6:
+  ac: AC-116.3
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - STD(GO_ROWS)
+    cwd: "<tmp>"
+    command: python HOOKS ci --gitlab docs/prd/orders
+    note: "testing.md holds no Runner setup bullet, so the two standards jobs, whose rows' first words gofmt and go are tools of go (AC-114.8), and the two jobs of go are the only jobs with a setup command"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.gitlab/prd-toolkit.yml"
+      lines: >-
+        ["# Generated by prd_hooks.py ci --gitlab; regenerate rather than edit.", ""]
+        + GL(prd-lint, ["sh .prd-toolkit/prd lint --ci docs/prd/orders", "sh .prd-toolkit/prd hooks check --ci docs/prd/orders"])
+        + GL(prd-trace, ["sh .prd-toolkit/prd trace docs/prd/orders --range $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD"]) with
+          the two lines "  variables:" and "    GIT_DEPTH: \"0\"" inserted directly before "  before_script:"
+        + GL(prd-check, ["sh .prd-toolkit/prd change check docs/prd/orders $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD"]) with
+          the two lines "  variables:" and "    GIT_DEPTH: \"0\"" inserted directly before "  before_script:"
+        + GL(standards-1, [GOFMT_JOB]) with the line '    - "go version"' inserted directly after its
+          '    - "pip install uv"' line
+        + GL(standards-2, [GOVET_JOB]) with the line '    - "go version"' inserted directly after its
+          '    - "pip install uv"' line
+        + GL(test-unit, ["pytest tests/unit"])
+        + GL(test-integration, ["pytest tests/integration"])
+        + GL(test-go-unit, [GO_BUILD, "go test -C go ./..."]) with the line '    - "go version"' inserted directly after
+          its '    - "pip install uv"' line
+        + GL(test-go-integration, [GO_BUILD, "pytest tests/integration --stack go"]) with the line '    - "go version"'
+          inserted directly after its '    - "pip install uv"' line, without its last empty line
+    errors: []
+    leaks: none
+
 T-117.1:
   ac: AC-117.1
   level: integration
@@ -2410,6 +2751,43 @@ T-117.4:
         + GH(prd-lint, ["sh .prd-toolkit/prd lint --ci docs/prd/orders", "sh .prd-toolkit/prd hooks check --ci docs/prd/orders"])
         + GH(prd-trace, ["sh .prd-toolkit/prd trace docs/prd/orders --range ${{ github.event.pull_request.base.sha }}..HEAD"])
         + GH(prd-check, ["sh .prd-toolkit/prd change check docs/prd/orders ${{ github.event.pull_request.base.sha }}..HEAD"])
+        + GH(test-unit, ["pytest tests/unit"])
+        + GH(test-integration, ["pytest tests/integration"])
+        + GH(test-go-unit, ["go version", GO_BUILD, "go test -C go ./..."])
+        + GH(test-go-integration, ["go version", GO_BUILD, "pytest tests/integration --stack go"]) without its last empty line
+    errors: []
+    leaks: none
+
+T-117.5:
+  ac: AC-117.3
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - STD(GO_ROWS)
+    cwd: "<tmp>"
+    command: python HOOKS ci --github docs/prd/orders
+    note: "testing.md holds no Runner setup bullet, so the two standards jobs, whose rows' first words gofmt and go are tools of go (AC-114.8), and the two jobs of go are the only jobs with a setup command; on GitHub a setup command is a run line like any command, so it is written first in GH's list"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      lines: >-
+        ["# Generated by prd_hooks.py ci --github; regenerate rather than edit.", "name: prd-toolkit", "on:",
+         "  pull_request:", "", "permissions:", "  contents: read", "", "jobs:"]
+        + GH(prd-lint, ["sh .prd-toolkit/prd lint --ci docs/prd/orders", "sh .prd-toolkit/prd hooks check --ci docs/prd/orders"])
+        + GH(prd-trace, ["sh .prd-toolkit/prd trace docs/prd/orders --range ${{ github.event.pull_request.base.sha }}..HEAD"])
+        + GH(prd-check, ["sh .prd-toolkit/prd change check docs/prd/orders ${{ github.event.pull_request.base.sha }}..HEAD"])
+        + GH(standards-1, ["go version", GOFMT_JOB])
+        + GH(standards-2, ["go version", GOVET_JOB])
         + GH(test-unit, ["pytest tests/unit"])
         + GH(test-integration, ["pytest tests/integration"])
         + GH(test-go-unit, ["go version", GO_BUILD, "go test -C go ./..."])

@@ -19,9 +19,10 @@ Words used below:
 - **The hook line** for a hook is the one sh line FR-102 prints and FR-103 describes.
 - What install writes where `core.hooksPath` is set belongs to FR-070 (area hook-shims). What the shim templates do
   when git runs them belongs to FR-096 (area trace). The command of a `standards-<n>` job belongs to FR-068 (area
-  standards-run).
+  standards-run); its setup commands are this area's (AC-114.3, AC-114.8).
 - A **stack**, a PRD that **has a stacks folder**, a stack the PRD **configures**, the **project's main stack**, and
-  a stack's **levels**, **build command** and **runner setup** are the stacks area's (FR-569, AC-582.8, AC-583.9).
+  a stack's **levels**, **tools**, **build command** and **runner setup** are the stacks area's (FR-569, AC-582.8,
+  AC-583.9).
 
 ### FR-097 Refuse a malformed hooks command line
 Status: approved
@@ -317,7 +318,7 @@ Tests: T-110.1 [integration], T-110.2 [integration], T-110.3 [integration]  (tes
 Traces: cli:prd_hooks
 
 ### FR-111 Check reports stale managed blocks and CI files
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:375 @b300e4e0
   prd-toolkit/scripts/prd_hooks.py:55 @b300e4e0
 Acceptance (EARS):
@@ -336,12 +337,13 @@ Acceptance (EARS):
   `stale: <file>: re-run prd_hooks.py ci --<forge> --force` for each CI file present that differs from what `ci`
   would write now.
 - AC-111.7 When a CI file is present that `ci` wrote before a change to a stack file, and that change alters a job of
-  AC-114.5 or a command or a setup command that AC-114.6 gives a job, `check --ci` shall print AC-068.5's line for
-  that file and exit 1: what `ci` would write now follows the stack files. Where the change to the stack file alters
-  no such job and no such command, `check --ci` shall print no such line for that file.
+  AC-114.5, a command or a setup command that AC-114.6 gives a job, or a setup command that AC-114.8 gives a job,
+  `check --ci` shall print AC-068.5's line for that file and exit 1: what `ci` would write now follows the stack
+  files. Where the change to the stack file alters no such job and no such command, `check --ci` shall print no
+  such line for that file.
 Errors: -
-Edge cases: a broken marker in `check --ci` is a stale line and exit 1, never exit 2 → AC-111.2; a row added to a stack file's Levels table, and a `Build` or `Runner setup` line added to, changed in or taken out of its Profile, make the CI file stale → AC-111.7; a changed `Language` or `Subject` line alters no job, so the file stays current → AC-111.7; `install` (AC-105.1), `check` without `--ci` (AC-111.6) and `prd change approve` (AC-263.6) compare a CI file with what `ci` would write now too, so each follows the stack files the same way, and `approve` rewrites a CI file a stack file's change made stale → AC-111.7
-Tests: T-111.1 [integration], T-111.2 [integration], T-111.3 [integration], T-111.4 [integration], T-111.5 [integration], T-111.6 [integration], T-111.7 [integration], T-111.8 [integration]  (test-cases/hooks-install.yaml)
+Edge cases: a broken marker in `check --ci` is a stale line and exit 1, never exit 2 → AC-111.2; a row added to a stack file's Levels table, and a `Build` or `Runner setup` line added to, changed in or taken out of its Profile, make the CI file stale → AC-111.7; a changed `Language` or `Subject` line alters no job, so the file stays current → AC-111.7; a word added to a stack file's `Tools` line that is the first word of an enforced row's linter command makes the CI file stale when that stack has a runner setup, since the row's `standards-<n>` job gains it (AC-114.8) → AC-111.7; a `Tools` line whose change moves no tool, such as a version after a code span, and a tool that no enforced row's linter command starts with, alter no job, so the file stays current → AC-111.7; `install` (AC-105.1), `check` without `--ci` (AC-111.6) and `prd change approve` (AC-263.6) compare a CI file with what `ci` would write now too, so each follows the stack files the same way, and `approve` rewrites a CI file a stack file's change made stale → AC-111.7
+Tests: T-111.1 [integration], T-111.2 [integration], T-111.3 [integration], T-111.4 [integration], T-111.5 [integration], T-111.6 [integration], T-111.7 [integration], T-111.8 [integration], T-111.9 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks; FR-068; FR-114
 
 ### FR-112 Uninstall removes only the toolkit's own hooks
@@ -385,7 +387,7 @@ Tests: T-113.1 [integration], T-113.2 [integration], T-113.3 [integration], T-11
 Traces: cli:prd_hooks; FR-068
 
 ### FR-114 The merge-gate jobs
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:578 @42df7227
   prd-toolkit/scripts/prdlint/hooks.py:552 @afddace9
 Acceptance (EARS):
@@ -421,13 +423,23 @@ Acceptance (EARS):
 - AC-114.6 Where the PRD configures the project's main stack, each `test-<level>` job of AC-114.1 shall run that
   stack's build command (AC-583.9), when it has one, directly before the level's command, and its setup commands
   shall be those of AC-114.3 and then the commands of that stack's runner setup (AC-583.9), in order. No other job
-  shall run that build command or that runner setup: not `prd-lint`, `prd-trace`, `prd-check`, a `standards-<n>`
-  job, a job of AC-114.5 or a manual job (FR-115).
-- AC-114.7 Where the PRD has no stacks folder, the CI file shall hold no job of AC-114.5 and no command of AC-114.6:
-  `ci` shall write, byte for byte, the CI file that FR-113 to FR-118 give without those two.
+  shall run that build command: not `prd-lint`, `prd-trace`, `prd-check`, a `standards-<n>` job, a job of AC-114.5
+  or a manual job (FR-115). No other job shall run that runner setup, except a `standards-<n>` job that AC-114.8
+  gives it.
+- AC-114.7 Where the PRD has no stacks folder, the CI file shall hold no job of AC-114.5, no command of AC-114.6
+  and no setup command of AC-114.8: `ci` shall write, byte for byte, the CI file that FR-113 to FR-118 give without
+  those three.
+- AC-114.8 Where the PRD has a stacks folder, the setup commands of each `standards-<n>` job shall be those of
+  AC-114.3 and then the commands of the runner setup (AC-583.9) of each stack the PRD configures whose tools
+  (AC-583.9) hold the first word of the row's linter command (FR-068), the stacks in ascending order of their names
+  as AC-114.5 compares them and each stack's commands in order, with a command that is given more than once
+  written once, at its first place. The first word is the first of the linter command's words, words being split at
+  white space, and it is in a stack's tools when it equals one of them, character by character. The project's main
+  stack is such a stack like any other. Where no stack's tools hold that word, the job's setup commands shall be
+  those of AC-114.3 alone. No `standards-<n>` job shall run a stack's build command.
 Errors: -
-Edge cases: a deploy-gate level gets no merge-gate job → AC-114.1; a level whose Harness command cell has no backticked command gets no job → AC-114.1; two `Runner setup` bullets give their setup commands in bullet order → AC-114.3; the slot is not one of the fifteen lint checks, so lint reports nothing for it (AC-025.4) → AC-114.3; a commit of the ID ledger carries `[skip ci]` and the merge-gate jobs run only for a pull or merge request, so a claim starts no job → AC-114.4; `prd-check` fetches the ID ledger itself (AC-516.7), so the job needs no fetch step → AC-114.4; a stack whose file holds no `## Levels` section, a level whose `testing.md` row has the Gate `deploy` and a level whose command gives the finding of AC-582.5 get no job → AC-114.5; a level of a stack gets its job whether or not `testing.md` gives that level a Harness command of its own → AC-114.5; the project's main stack gets no job of AC-114.5, whatever its file holds: its jobs are the `test-<level>` jobs → AC-114.5, AC-114.6; where the PRD has a stacks folder and no project's main stack (AC-569.3, AC-569.5), every stack it configures is other than the project's main stack, and AC-114.6 gives no job a command → AC-114.5; a stack named `unit` with a level `x` beside a `testing.md` level `unit-x` gives the name `test-unit-x` twice, and the stack's job, the later one, gains `-2` → AC-114.5; a manual `test-deploy-<env>` job runs no build command, since it tests a deployed environment → AC-114.6; a stack that is behind on a requirement does not fail its job for that: the project's own harness skips the tests that are not in force for the stack (FR-591), and no job of `ci` checks that it does; `ci` reads the stack files as the library gives them and reports nothing lint reports; a `stacks/` folder that holds only entries whose name starts with `.` is no stacks folder → AC-114.7
-Tests: T-114.1 [integration], T-114.2 [integration], T-114.3 [integration], T-114.4 [integration], T-114.5 [integration], T-114.6 [integration], T-114.7 [integration], T-114.8 [integration], T-114.9 [integration], T-114.10 [integration]  (test-cases/hooks-install.yaml)
+Edge cases: a deploy-gate level gets no merge-gate job → AC-114.1; a level whose Harness command cell has no backticked command gets no job → AC-114.1; two `Runner setup` bullets give their setup commands in bullet order → AC-114.3; the slot is not one of the fifteen lint checks, so lint reports nothing for it (AC-025.4) → AC-114.3; a commit of the ID ledger carries `[skip ci]` and the merge-gate jobs run only for a pull or merge request, so a claim starts no job → AC-114.4; `prd-check` fetches the ID ledger itself (AC-516.7), so the job needs no fetch step → AC-114.4; a stack whose file holds no `## Levels` section, a level whose `testing.md` row has the Gate `deploy` and a level whose command gives the finding of AC-582.5 get no job → AC-114.5; a level of a stack gets its job whether or not `testing.md` gives that level a Harness command of its own → AC-114.5; the project's main stack gets no job of AC-114.5, whatever its file holds: its jobs are the `test-<level>` jobs → AC-114.5, AC-114.6; where the PRD has a stacks folder and no project's main stack (AC-569.3, AC-569.5), every stack it configures is other than the project's main stack, and AC-114.6 gives no job a command → AC-114.5; a stack named `unit` with a level `x` beside a `testing.md` level `unit-x` gives the name `test-unit-x` twice, and the stack's job, the later one, gains `-2` → AC-114.5; a manual `test-deploy-<env>` job runs no build command, since it tests a deployed environment → AC-114.6; the rows `gofmt -d` and `go vet -C go ./...` both take the runner setup of a stack whose `Tools` line reads `` `go` 1.27 or later, `gofmt` ``, so a linter that only that line's install puts on the runner is there when its job runs → AC-114.8; the word is taken as it is written: `uv run ruff check` names `uv`, `GOFLAGS=-mod=mod go vet ./...` names `GOFLAGS=-mod=mod` and `/usr/local/go/bin/gofmt -d` names that path, so a row run through a wrapper, behind an environment assignment or by a path takes a stack's runner setup only when a stack's `Tools` line names that same word → AC-114.8; a row's glob plays no part: it says which files are checked, not which program checks them → AC-114.8; a stack that gets no job of AC-114.5, one with no `## Levels` section included, still gives its runner setup, and a stack with no `Runner setup` line gives no command → AC-114.8; two stacks whose tools both hold the word give their commands in the order of the stack names, the project's main stack in its place by name, and a command both give is written once, where the first of them gives it; the commands of AC-114.3 are not counted there, so one that a stack gives too is written in both places, as in that stack's own jobs → AC-114.8; `prd-lint`, `prd-trace`, `prd-check` and a manual job take no stack's runner setup → AC-114.6, AC-114.8; a stack that is behind on a requirement does not fail its job for that: the project's own harness skips the tests that are not in force for the stack (FR-591), and no job of `ci` checks that it does; `ci` reads the stack files as the library gives them and reports nothing lint reports; a `stacks/` folder that holds only entries whose name starts with `.` is no stacks folder → AC-114.7
+Tests: T-114.1 [integration], T-114.2 [integration], T-114.3 [integration], T-114.4 [integration], T-114.5 [integration], T-114.6 [integration], T-114.7 [integration], T-114.8 [integration], T-114.9 [integration], T-114.10 [integration], T-114.11 [integration], T-114.12 [integration], T-114.13 [integration], T-114.14 [integration], T-114.15 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks; FR-068; FR-569; FR-582; FR-583
 
 ### FR-115 The manual drift and deploy-test jobs
@@ -448,7 +460,7 @@ Tests: T-115.1 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-116 The GitLab include file
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:646 @42df7227
 Acceptance (EARS):
 - AC-116.1 When `ci --gitlab` writes `.gitlab/prd-toolkit.yml`, the file shall start with the line
@@ -463,16 +475,16 @@ Acceptance (EARS):
   The file ends with one newline.
 - AC-116.2 When the GitLab file holds a manual job, that job's rules shall be the two lines `    - when: manual` and
   `  allow_failure: true` in place of the `- if:` line, and its other lines shall be as AC-116.1 says.
-- AC-116.3 When a job has setup commands (AC-114.3, and AC-114.5 and AC-114.6 for a stack's jobs), that job of the
-  GitLab file shall hold, directly after its `    - "pip install uv"` line, one `    - <setup command>` line per
+- AC-116.3 When a job has setup commands (AC-114.3, AC-114.5 and AC-114.6 for a stack's jobs, and AC-114.8 for a
+  `standards-<n>` job), that job of the GitLab file shall hold, directly after its `    - "pip install uv"` line, one `    - <setup command>` line per
   setup command of the job, in their order, `<setup command>` a JSON string, and its other lines shall be as
   AC-116.1 and AC-116.2 say.
 Errors: -
-Tests: T-116.1 [integration], T-116.2 [integration], T-116.3 [integration], T-116.4 [integration], T-116.5 [integration]  (test-cases/hooks-install.yaml)
+Tests: T-116.1 [integration], T-116.2 [integration], T-116.3 [integration], T-116.4 [integration], T-116.5 [integration], T-116.6 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-117 The GitHub workflow file
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hooks.py:662 @42df7227
 Acceptance (EARS):
 - AC-117.1 When `ci --github` writes `.github/workflows/prd-toolkit.yml` with no manual job, the file shall hold:
@@ -488,12 +500,12 @@ Acceptance (EARS):
   AC-118.1's line shall follow the first line when it applies, and each job shall have, directly after its `<id>:`
   line, `    if: "github.event_name == 'workflow_dispatch'"` for a manual job and
   `    if: "github.event_name == 'pull_request'"` for a merge-gate job.
-- AC-117.3 When a job has setup commands (AC-114.3, and AC-114.5 and AC-114.6 for a stack's jobs), that job of the
-  GitHub file shall hold, directly after its `      - uses: astral-sh/setup-uv@v5` line, one
+- AC-117.3 When a job has setup commands (AC-114.3, AC-114.5 and AC-114.6 for a stack's jobs, and AC-114.8 for a
+  `standards-<n>` job), that job of the GitHub file shall hold, directly after its `      - uses: astral-sh/setup-uv@v5` line, one
   `      - run: <setup command>` line per setup command of the job, in their order, `<setup command>` a JSON string,
   and its other lines shall be as AC-117.1 and AC-117.2 say.
 Errors: -
-Tests: T-117.1 [integration], T-117.2 [integration], T-117.3 [integration], T-117.4 [integration]  (test-cases/hooks-install.yaml)
+Tests: T-117.1 [integration], T-117.2 [integration], T-117.3 [integration], T-117.4 [integration], T-117.5 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-118 The CI file names the secrets the manual jobs may need
