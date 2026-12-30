@@ -268,13 +268,13 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-108 | Check compares the vendored copy with the plugin | approved | features/hooks-install.md |  |
 | FR-109 | Check reports a stale hook | approved | features/hooks-install.md |  |
 | FR-110 | Check reports a stale vendored pack | approved | features/hooks-install.md |  |
-| FR-111 | Check reports stale managed blocks and CI files | approved | features/hooks-install.md |  |
+| FR-111 | Check reports stale managed blocks and CI files | verified | features/hooks-install.md |  |
 | FR-112 | Uninstall removes only the toolkit's own hooks | approved | features/hooks-install.md |  |
 | FR-113 | CI writes the include file and refuses to overwrite a different one | approved | features/hooks-install.md |  |
-| FR-114 | The merge-gate jobs | approved | features/hooks-install.md |  |
+| FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
 | FR-115 | The manual drift and deploy-test jobs | approved | features/hooks-install.md |  |
-| FR-116 | The GitLab include file | approved | features/hooks-install.md |  |
-| FR-117 | The GitHub workflow file | approved | features/hooks-install.md |  |
+| FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
+| FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
 | FR-118 | The CI file names the secrets the manual jobs may need | approved | features/hooks-install.md |  |
 | FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
 | FR-120 | The dispatcher's help and version | verified | features/hooks-install.md |  |
