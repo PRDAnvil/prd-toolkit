@@ -57,9 +57,12 @@ no `verified`. A failing test reported outside a build (a test that cites a T-id
 requirement fails against the code, "the tester's test is wrong, fix it") runs step 1, then step
 2's snapshot before any dispatch (Never skipped, on this route too: a round without its `-before`
 files fails), then enters at step 6: reconcile it by quote and route it; the first builder round it
-dispatches is followed by steps 4 and 5, as on every route. On this route a block may also read
-`verified`: its requirement was built and checked, and a test of it fails now. In a second stack
-its Built row then reads `verified` already, and step 8 says what the close records. Never fix the
+dispatches is followed by steps 4 and 5, as on every route. In a PRD that has a `stacks/` folder, a
+block on this route may also read `verified` (in a second stack, its Built row reads so): its
+requirement was built and checked, and a test of it fails now in one stack's run. Only a test
+misread is corrected here, by a tester round alone, and step 8 says what the close records. A
+failure classed a code bug in a `verified` requirement is not this build's to fix, in a second
+stack either: stop, and send it to `/prd-toolkit:prd-error`. Never fix the
 code or the test yourself, and never let your own test run stand in for the tester's suite.
 
 Both agents must be in the Agent tool's list: `prd-toolkit:prd-builder` and
@@ -681,6 +684,11 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    Misread: <T-id>: "<the case's stacks: line>"; the test ran for <failing stack>, where its case is not in force
    ```
 
+   A RESULTS line `<T-id>: fail: skipped for stack <stack>` is no failure to classify: the test did
+   not run. The requirement is not recorded `built` in the stack, or the round's `Stack:` line named
+   another stack: record it or correct the line, and dispatch the suite again. It is no reconcile
+   record.
+
    A test case that itself names a file of one stack, or pins wording one of its stacks cannot
    give, is a PRD gap: the build stops, and `/prd-toolkit:prd-change` splits the case into a shared
    case and stack-only cases.
@@ -703,8 +711,23 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    build-gate command of the pack's Levels part. When a tester round of this build added or
    changed a test under testing.md's test roots (a shared test), also take every other stack that
    builds the area: the area's main stack and each stack whose `## Areas` table lists the area
-   (Grep `^\| <area> \|` with the path `docs/prd/<slug>/stacks/`). For each, first run, as its
-   own call:
+   (Grep `^\| <area> \|` with the path `docs/prd/<slug>/stacks/`).
+
+   The area's main stack, when it is not the build's stack, comes first, and `cases` cannot answer
+   for it: it prints the main stack's T-ids whatever its blocks' status. Run, as its own call, with
+   the stack the area's `Target:` line names, else section 1's `- Main stack:` line:
+
+   ```bash
+   <scripts>/prd stacks behind docs/prd/<slug> <main stack> --area <area>; echo "prd-stacks-exit=$?"
+   ```
+
+   When it prints an ID of this build, the main stack has not built that requirement, or is behind
+   on it, and its code cannot pass the tests this build's tester round wrote. Run no command of the
+   main stack, its `Build:` command included, and name it in the report as not run, with that
+   reason. The shared tests run against the main stack in its own build. When it prints no ID of
+   this build, go on with `cases` for the main stack as for any other.
+
+   For each other stack, and for the main stack that is not behind, first run, as its own call:
 
    ```bash
    <scripts>/prd stacks cases docs/prd/<slug> <other stack>; echo "prd-stacks-exit=$?"
@@ -757,6 +780,12 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    `/prd-toolkit:prd-deploy`. Change only the status word; keep any `(since X.Y.Z)` and the index
    row's Since cell as they are. Edit nothing else in the PRD, except the entry a stop records and,
    on `--fixes`, the removals of steps 4 and 5, already committed.
+
+   On the route of a failing test, a block that read `verified` at step 1 and that no builder round
+   of this build merged keeps its `Status:` line, its §11 row and its `Source:` line: a tester round
+   alone corrected its test. When that holds for every block, the close is the lint and the trace
+   alone, with nothing to add and no close commit: the tester round's own commit is the build's one
+   commit.
 
    Run `git rev-parse --short HEAD` as its own call, after the last merge: the `<HEAD short sha>`
    below. From each block's line in the latest round's `<SNAP>/sources-<n>.txt` that names it (the

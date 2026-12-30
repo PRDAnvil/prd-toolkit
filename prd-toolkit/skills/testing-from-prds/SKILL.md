@@ -162,7 +162,9 @@ same requirements built in more than one language, each build tested by the same
   helper the Harness names does not exist yet, you write it, as any helper: it takes the stack
   as the Harness says (a runner option, and the default), runs
   `.prd-toolkit/prd stacks cases <prd dir> <stack>`, and skips each test whose cited T-id that
-  output does not hold.
+  output does not hold. A `cases` call that exits other than `0` fails the run: the helper never
+  reads it as nothing in force. In a suite, a dispatched T-id whose test the harness skipped has
+  not passed: its line is `<T-id>: fail: skipped for stack <stack>`, never `pass`.
 - **A `Misread:` line about a stack.** Two forms change no expected value. `<failing stack>` is
   the stack whose run the test failed in; it may differ from your prompt's `Stack:`.
   `<named stack>` is the stack whose build that file is part of; it may differ from both.

@@ -163,7 +163,16 @@ def test_the_first_stack_misread_names_the_stack_the_file_belongs_to_and_quotes_
 def test_a_failing_test_of_a_verified_block_is_taken_in_a_second_stack_and_its_row_stands_at_the_close():
     """Two of three baseline runs recorded `verified` again on a row that already read it, after a tester round alone."""
     t = flat(RUN)
-    assert "On this route a block may also read `verified`" in t
+    # the final review: the sentence held for every PRD and for any class of failure
+    assert "On this route a block may also read `verified`" not in t
+    assert "In a PRD that has a `stacks/` folder, a block on this route may also read `verified`" in t
+    assert "Only a test misread is corrected here, by a tester round alone, and step 8 says what the close records" in t
+    assert ("A failure classed a code bug in a `verified` requirement is not this build's to fix, in a second stack either: "
+            "stop, and send it to `/prd-toolkit:prd-error`") in t
+    main = step(8).split("**In a second stack** the close edits no block and no §11 row and writes no `Source:`.", 1)[0]
+    assert ("On the route of a failing test, a block that read `verified` at step 1 and that no builder round of this build "
+            "merged keeps its `Status:` line, its §11 row and its `Source:` line") in main
+    assert "the close is the lint and the trace alone, with nothing to add and no close commit" in main
     assert ("In a second stack, each block's `Status:` in the pack must read `approved`, or `built` when a stopped build resumes, "
             "or `verified` on the route of a failing test reported outside a build") in step(1)
     close = step(8).split("**In a second stack** the close edits no block and no §11 row and writes no `Source:`.", 1)[1]
@@ -204,6 +213,39 @@ def test_another_stack_with_nothing_in_force_runs_no_command_and_one_with_a_case
     assert "When it prints a T-id, run that stack's `Build:` command, when it has one, and then its non-unit build-gate commands" in s
     assert "A `Build:` command of another stack that exits other than `0` stops the build as step 5 says" in s
     assert "that stack's code is its own build's to fix" in s
+
+
+def test_the_main_stack_s_commands_hang_on_behind_when_a_second_stack_builds_first():
+    """The final review's mirror of the not-built case: `prd stacks cases` prints an area's main stack's T-ids whatever
+    its blocks' status, so three baseline runs of `build-stack-main-stack-not-built` ran python's integration command
+    with no python code, saw the shared tests fail and stopped with the sh row at `built`."""
+    s = step(7)
+    assert f"   <scripts>/prd stacks behind docs/prd/<slug> <main stack> --area <area>{GATE}\n" in raw(RUN)
+    assert ("The area's main stack, when it is not the build's stack, comes first, and `cases` cannot answer for it: it "
+            "prints the main stack's T-ids whatever its blocks' status") in s
+    assert "When it prints an ID of this build, the main stack has not built that requirement, or is behind on it" in s
+    assert "Run no command of the main stack, its `Build:` command included" in s
+    assert "The shared tests run against the main stack in its own build" in s
+    assert "When it prints no ID of this build, go on with `cases` for the main stack as for any other" in s
+    b = flat(BUILD)
+    assert ('"`prd stacks cases docs/prd/hello python` prints T-001.1 to T-001.4, so those tests are in force for the python '
+            'stack."') in b
+    assert "`prd stacks behind <prd> <main stack> --area <area>` says whether the main stack has built them" in b
+
+
+def test_a_skipped_test_is_no_pass_and_a_failed_cases_call_fails_the_run():
+    """The final review: a tester gave a T-id `pass` for a test the harness had skipped (Task 7's record), and a helper
+    that reads a failed `cases` call as nothing in force skips every test and the run is green."""
+    s = section(TEST, "## A PRD with stacks")
+    assert "A `cases` call that exits other than `0` fails the run: the helper never reads it as nothing in force" in s
+    assert ("In a suite, a dispatched T-id whose test the harness skipped has not passed: its line is "
+            "`<T-id>: fail: skipped for stack <stack>`, never `pass`") in s
+    agent = flat(TESTER)
+    assert "and fails the run when that command exits other than `0`" in agent
+    assert "A dispatched T-id whose test the harness skipped is `fail: skipped for stack <stack>`, never `pass`" in agent
+    assert "and a `cases` call that exits other than `0` fails the run" in flat(AUTHOR)
+    assert ("A RESULTS line `<T-id>: fail: skipped for stack <stack>` is no failure to classify: the test did not run. "
+            "The requirement is not recorded `built` in the stack, or the round's `Stack:` line named another stack") in step(6)
 
 
 def test_the_close_in_a_second_stack_records_verified_and_its_commit_names_the_stack():

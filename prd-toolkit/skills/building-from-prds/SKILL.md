@@ -437,6 +437,13 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
   does not decide another stack's commands in step 7: `prd stacks cases <prd> <other stack>` does.
   No T-id printed, no command of that stack, and the report says so; a T-id printed, its `Build:`
   first, then its commands.
+- "`prd stacks cases docs/prd/hello python` prints T-001.1 to T-001.4, so those tests are in force
+  for the python stack." (Observed in every run of the `build-stack-main-stack-not-built`
+  baseline: sh built FR-001 before python, the main stack, had; the caller ran python's
+  integration command with no python code and stopped with the sh row at `built`.) For an area's
+  main stack `cases` prints the T-ids whatever its blocks' status:
+  `prd stacks behind <prd> <main stack> --area <area>` says whether the main stack has built them.
+  An ID of this build printed there, no command of the main stack, and the report says so.
 - "`a1b461c`: `docs(prd): FR-001 verified in sh`, the Built row in `stacks/sh.md`" (Observed in two
   of three runs of the `build-stack-misread-names-a-file` baseline: a tester round alone corrected
   a test of a row that already read `verified`, and the close recorded it `verified` again at the
@@ -478,6 +485,7 @@ step whose gate is open.**
 | "The procedure never mentions stacks, so I stop, or improvise." | It does: **A build in a stack**, and the **In a stack** part of each step. The `built` record, the `Stack:` line and the close through `prd stacks record` are steps, not improvisation. |
 | "`prd status --stack` shows what the stack lacks, so those are the IDs." | It prints counts. `prd stacks behind <prd> <stack> --area <area>` prints the IDs, with `built` ones a stopped build left; build what it prints. |
 | "The other stack has no code yet, so I skip its `Build:` and run its tests." | What the tree holds is not the test of it. `prd stacks cases <prd> <other stack>` prints what is in force there: nothing printed, no command of that stack runs; something printed, its `Build:` runs first, and its failure stops the build. |
+| "The tests are right and python's code is missing, so sh stays `built` until python is built." | A second stack may build a requirement before the main stack has. `prd stacks behind <prd> <main stack> --area <area>` prints the build's ID, so this build runs no command of the main stack: the shared tests meet the main stack in its own build, and the second stack closes `verified` on its own commands. |
 | "The run is green again, so I record `verified` at the new commit." | A Built row is the record of the build that earned it, and its commit is where that stack's code was built. A tester round alone built nothing: the row stands. |
 | "The Python build already has its `Source:`; I'll add the stack's file beside it." | A block has one `Status:` and one `Source:`, and both speak of the area's main stack. A second stack's record is its Built row: status, digest and commit. |
 

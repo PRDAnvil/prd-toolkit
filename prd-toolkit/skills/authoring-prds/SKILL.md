@@ -152,7 +152,7 @@ report each finding, and return to the phase it belongs to. Never commit an `App
   For a PRD that has a `stacks/` folder, the Environment switch slot also says how a run names
   its stack and which stack is the default, and states the in-force convention: the harness skips
   a test that cites a T-id which `prd stacks cases <prd dir> <stack>` does not print for that
-  stack.
+  stack, and a `cases` call that exits other than `0` fails the run.
 - **Levels:** fill each row's harness command and environment, and in a clarify round ask the
   user which Gate (`build` or `deploy`) each level runs at; never keep the template's Gate
   silently. `build` runs in every build and in merge CI; `deploy` runs against a deployed

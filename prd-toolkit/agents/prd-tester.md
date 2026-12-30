@@ -30,7 +30,8 @@ these rules:
   convention the Harness states: write each test so it applies (the citation in Layout's form),
   never a `skip` of your own. A helper you write for it runs
   `.prd-toolkit/prd stacks cases <prd dir> <stack>` and skips each test whose T-id that does not
-  print.
+  print, and fails the run when that command exits other than `0`. A dispatched T-id whose test
+  the harness skipped is `fail: skipped for stack <stack>`, never `pass`.
 - Every expected value comes from the PRD. Never change one to make a test pass, except on a `Misread:` line in a suite prompt
   (`Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"`): change that one
   test, only to match the quote. Otherwise report `fail`.
