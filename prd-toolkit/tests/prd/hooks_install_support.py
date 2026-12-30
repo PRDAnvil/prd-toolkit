@@ -48,7 +48,7 @@ __all__ = [
     "insert_after_line_starting",
     "write_empty_no_git", "check_outside_git", "tree", "files_outside_pycache", "in_relative_order",
     "hi_tmp", "built", "given", "DEPLOY_OPS", "DEPLOY", "GH", "GL", "replace_line", "yaml_at", "file_lines",
-    "write_exec", "FIXTURES", "FORMAT2", "lines_before",
+    "write_exec", "FIXTURES", "FORMAT2", "lines_before", "PY_STACK", "GO_STACK", "GO_BUILD", "STACKS",
 ]
 
 
@@ -144,6 +144,30 @@ def FORMAT2(repo: Path) -> None:
     """In <repo>/docs/prd/orders/prd.md, insert the line "format: 2" directly after the line "version: 1.0.0"
     (T-114.4, T-116.4), or end the test as an error when there is not exactly one such line."""
     insert_after(repo / ORDERS_REL / "prd.md", "version: 1.0.0", "format: 2")
+
+
+# The header's PY_STACK, GO_STACK and GO_BUILD: each wrapped comment line continues the string.
+PY_STACK = (
+    "# Stack: python\n\n## Profile\n\n- Language: Python 3.12\n"
+    "- Subject: the importer `importer.import_file`\n"
+)
+GO_STACK = (
+    "# Stack: go\n\n## Profile\n\n- Language: Go 1.27 or later\n- Subject: the command `go/bin/orders`\n"
+    "- Build: `go build -C go -o bin/orders ./cmd/orders`\n- Test roots: `go/`\n\n## Levels\n\n"
+    "| Level | Harness command |\n|---|---|\n| unit | `go test -C go ./...` |\n"
+    "| integration | `pytest tests/integration --stack go` |\n\n## Areas\n\n| Area | Boundary |\n|---|---|\n"
+    "| import | `go/**` |\n"
+)
+GO_BUILD = "go build -C go -o bin/orders ./cmd/orders"
+
+
+def STACKS(repo: Path) -> None:
+    """After N0E: make orders a format-3 PRD whose main stack is python, and write the stack files python and go."""
+    orders = repo / ORDERS_REL
+    insert_after(orders / "prd.md", "version: 1.0.0", "format: 3")
+    insert_after(orders / "prd.md", "- Language: Python 3.12", "- Main stack: python")
+    write(orders / "stacks" / "python.md", PY_STACK)
+    write(orders / "stacks" / "go.md", GO_STACK)
 
 
 def lines_before(lines: list[str], anchor: str, new: list[str]) -> list[str]:
