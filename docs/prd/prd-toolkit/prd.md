@@ -224,9 +224,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
-| FR-068 | A standards row is never run on the vendored copy | approved | features/standards-run.md |  |
+| FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
-| FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | approved | features/hook-shims.md |  |
+| FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
@@ -254,28 +254,28 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-094 | The pre-commit hook runs each enforced standards row | live | features/trace.md | 9.1.0 |
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
-| FR-097 | Refuse a malformed hooks command line | approved | features/hooks-install.md |  |
-| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
-| FR-099 | Install vendors the PRD's packs and records where each came from | approved | features/hooks-install.md |  |
-| FR-100 | Install adds the judge record and the review verdict to .gitignore | approved | features/hooks-install.md |  |
-| FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
-| FR-102 | Install leaves a user's own hook alone and prints the line to add | approved | features/hooks-install.md |  |
-| FR-103 | The hook line runs the vendored launcher or skips a branch without it | approved | features/hooks-install.md |  |
-| FR-104 | Install refreshes the managed blocks and refuses a broken marker | approved | features/hooks-install.md |  |
-| FR-105 | Install names a stale CI file and never rewrites it | approved | features/hooks-install.md |  |
+| FR-097 | Refuse a malformed hooks command line | verified | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
+| FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
+| FR-100 | Install adds the judge record and the review verdict to .gitignore | verified | features/hooks-install.md |  |
+| FR-101 | Install writes the hook shims where core.hooksPath is not set | verified | features/hooks-install.md |  |
+| FR-102 | Install leaves a user's own hook alone and prints the line to add | verified | features/hooks-install.md |  |
+| FR-103 | The hook line runs the vendored launcher or skips a branch without it | verified | features/hooks-install.md |  |
+| FR-104 | Install refreshes the managed blocks and refuses a broken marker | verified | features/hooks-install.md |  |
+| FR-105 | Install names a stale CI file and never rewrites it | verified | features/hooks-install.md |  |
 | FR-106 | Install from the vendored copy writes the hooks only | live | features/hooks-install.md | 9.2.0 |
-| FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | approved | features/hooks-install.md |  |
-| FR-108 | Check compares the vendored copy with the plugin | approved | features/hooks-install.md |  |
-| FR-109 | Check reports a stale hook | approved | features/hooks-install.md |  |
-| FR-110 | Check reports a stale vendored pack | approved | features/hooks-install.md |  |
+| FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | verified | features/hooks-install.md |  |
+| FR-108 | Check compares the vendored copy with the plugin | verified | features/hooks-install.md |  |
+| FR-109 | Check reports a stale hook | verified | features/hooks-install.md |  |
+| FR-110 | Check reports a stale vendored pack | verified | features/hooks-install.md |  |
 | FR-111 | Check reports stale managed blocks and CI files | verified | features/hooks-install.md |  |
-| FR-112 | Uninstall removes only the toolkit's own hooks | approved | features/hooks-install.md |  |
-| FR-113 | CI writes the include file and refuses to overwrite a different one | approved | features/hooks-install.md |  |
+| FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
+| FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
 | FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
-| FR-115 | The manual drift and deploy-test jobs | approved | features/hooks-install.md |  |
+| FR-115 | The manual drift and deploy-test jobs | verified | features/hooks-install.md |  |
 | FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
 | FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
-| FR-118 | The CI file names the secrets the manual jobs may need | approved | features/hooks-install.md |  |
+| FR-118 | The CI file names the secrets the manual jobs may need | verified | features/hooks-install.md |  |
 | FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
 | FR-120 | The dispatcher's help and version | verified | features/hooks-install.md |  |
 | FR-121 | Check the form of every ID | verified | features/lint-ids.md |  |
@@ -604,10 +604,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-457 | Close a change set | live | features/links.md | 20.5.0 |
 | FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.5.0 |
 | FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.5.0 |
-| FR-460 | The links-format lint rule | approved | features/links.md |  |
-| FR-461 | The upstream-refs lint rule | approved | features/links.md |  |
-| FR-462 | The snapshot-cited lint rule | approved | features/links.md |  |
-| FR-463 | The change-sets lint rule | approved | features/links.md |  |
+| FR-460 | The links-format lint rule | verified | features/links.md |  |
+| FR-461 | The upstream-refs lint rule | verified | features/links.md |  |
+| FR-462 | The snapshot-cited lint rule | verified | features/links.md |  |
+| FR-463 | The change-sets lint rule | verified | features/links.md |  |
 | FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
 | FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
 | FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
