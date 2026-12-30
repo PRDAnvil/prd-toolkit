@@ -353,7 +353,8 @@ has no stacks folder no stack builds an area.
   lint accepts any other key of that form. A line that does not start with `- ` is prose. A build in the
   stack reads five of them:
   - `Tools`: the first word of each code span names a program the stack's build needs. Lint checks
-    nothing in this line.
+    nothing in this line. In the generated CI file, a `standards-<n>` job whose linter command starts
+    with one of these words runs the stack's `Runner setup` commands first.
   - `Subject`: what a test runs to reach this stack's build of an area, in prose. A stack that has a
     level other than `unit` needs the line, and then the file of the project's main stack needs one too:
     shared tests run against either build.

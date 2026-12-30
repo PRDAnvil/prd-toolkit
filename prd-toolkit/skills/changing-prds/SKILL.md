@@ -457,8 +457,10 @@ them because the other holds its ID, the renumbered block keeps each AC's and T-
    refresh is provenance, not behaviour: it takes no version bump and no §14 row, and the status
    stays Approved with no re-approval. Close: a generated CI file (`.github/workflows/prd-toolkit.yml`,
    `.gitlab/prd-toolkit.yml`) goes stale when the change touches `testing.md` or `operations.md` (a
-   new level, an environment, a `tests` step or a Drift row) or adds an enforced §5 standards row (a
-   new `standards-<n>` job). `approve` rewrites each one present that is stale and commits it with
+   new level, an environment, a `tests` step or a Drift row), touches a stack file (a row of its
+   Levels table, its `Build` or `Runner setup` line, or a tool on its `Tools` line that an enforced
+   row's linter command starts with) or adds an enforced §5 standards row (a new `standards-<n>`
+   job). `approve` rewrites each one present that is stale and commits it with
    the approval, and it refuses while one of them has uncommitted changes
    (`<file> has uncommitted changes; commit or set them aside first`): commit or set them aside,
    then run `approve` again. The rewrite replaces a hand edit committed to the file, as `--force`
