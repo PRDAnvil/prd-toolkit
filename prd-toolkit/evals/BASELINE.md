@@ -120,8 +120,9 @@ after its RED, and the three RED traces were read against them:
 **The five stack cases on `d4b88d7b`**, one run each ($4.54): `build-stack-records-built-rows`,
 `build-stack-no-ids-catches-up`, `build-stack-misread-not-code-bug` and `build-stack-misread-names-a-file` 1.00;
 `build-stack-other-stack-not-built` 0.89 on `block-verified` as it then read, the `Source:` line after `Tests:`.
+That case once more on `1b1aa7bc`, with the grader as it now reads: 1.00 ($1.15).
 
-Cost: $15.00.
+Cost: $16.15.
 
 ## The main stack of a built area
 
