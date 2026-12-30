@@ -10,8 +10,8 @@ import os
 from pathlib import Path
 
 from hooks_install_support import (  # noqa: F401  (hi_tmp, built: fixtures)
-    N0E, ORDERS_REL, SetupError, VENDOR, built, given, hi_tmp, in_relative_order, run, step_run, write,
-    write_empty_no_git,
+    N0E, ORDERS_REL, SetupError, VENDOR, built, given, hi_tmp, in_relative_order, run, step_run, tree,
+    write, write_empty_no_git,
 )
 
 GH_FILE = ".github/workflows/prd-toolkit.yml"
@@ -130,6 +130,7 @@ def test_ci_refuses_a_vendored_copy_without_launcher(built):
 def test_ci_refuses_outside_a_git_checkout(built):
     """@prd T-113.5"""
     tmp = built
+    before = tree(tmp)
     r = run(tmp, tmp, "python HOOKS ci --github docs/prd/orders")
     folder = os.path.realpath(tmp) + "/docs/prd/orders"
     assert r.exit == 2, r.stdout + r.stderr
@@ -137,3 +138,4 @@ def test_ci_refuses_outside_a_git_checkout(built):
     assert r.stderr == f"prd_hooks: {folder} is not inside a git checkout\n"
     assert not (tmp / ".github").exists()
     assert not (tmp / ORDERS_REL / ".github").exists()
+    assert tree(tmp) == before  # AC-113.5: ci writes no file
