@@ -615,7 +615,9 @@ def ci_jobs(prd, prd_rel: str) -> list[CiJob]:
             continue
         for level, row in (stack.levels or {}).items():
             if row.command is not None and gate_of(prd, level) == "build":
-                out.append(CiJob(f"test-{name}-{level}", [*_build(stack), row.command], setup=tuple(stack.runner_setup)))
+                # the command runs the stack's build command and the level's own when the job runs (FR-599)
+                out.append(CiJob(f"test-{name}-{level}", [f"sh {VENDOR_DIR}/prd stacks test {q} {name} {shlex.quote(level)}"],
+                                 setup=tuple(stack.runner_setup)))
     setup = runner_setup(prd)
     return _dedupe([replace(j, setup=setup + j.setup) for j in out])  # testing.md's commands, then the stack's
 
