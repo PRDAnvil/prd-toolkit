@@ -378,11 +378,12 @@ has no stacks folder no stack builds an area.
   once in the table. Step is one backticked command, or `none`. Output is one backticked path or glob.
   Runs on is prose and is not checked. A file with no `## Deliverables` section has one deliverable,
   `code`, with no step.
-- **Areas.** One row per area the stack is a second language for, under the header `| Area | Boundary |`.
-  Area is `nfr` or an area of the PRD (`features/<area>.md`), once in the table. An area whose main stack
-  is this stack has no row: its code is under its `adoption.md` Boundary. Boundary is one or more
-  backticked globs, comma-separated. Trace compares it with the area's `adoption.md` Boundary (see What
-  trace and the commit rule read).
+- **Areas.** One row per area the stack is a second language for, or gives a Boundary to (below), under
+  the header `| Area | Boundary |`. Area is `nfr` or an area of the PRD (`features/<area>.md`), once in the
+  table. An area whose main stack is this stack has a row only when the PRD has no `adoption.md` and the
+  stack is not the project's main stack; that row gives the area's Boundary and nothing else. Boundary is
+  one or more backticked globs, comma-separated. Trace compares it with the area's `adoption.md` Boundary
+  (see What trace and the commit rule read).
 - **Built.** One row per requirement the stack has built, under the header
   `| ID | Status | Digest | Commit |`. ID is a UJ, FR or NFR of an area the Areas table lists, once in
   the table. Status is `built`, `verified` or `live`; a requirement of a listed area with no row is
