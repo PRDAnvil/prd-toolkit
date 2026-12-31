@@ -793,7 +793,14 @@ pack has no Practices part. The empty file is `templates/prd/practices.md`.
 ```
 
 Each table is the first pipe table under its level-2 heading, `## Sources` or `## Practices`; a
-heading or a table that is missing reads as no rows of that kind. The header row is not checked: the
+heading or a table that is missing reads as no rows of that kind.
+
+The Practices table may have a sixth column, headed `Stack`, which counts only in a PRD with a stacks
+folder: the one stack the practice is for. Empty, `-` or no column means every stack. A `code` practice
+that names a stack enters every implement pack for that stack, whether or not a file matches its glob,
+with its glob after its source; it enters no pack for another stack.
+
+The header row is not checked: the
 cells are read by position, in the orders above, so keep the columns in that order. A row is split as
 a section 5 row is (a `|` inside backticks does not end a cell), each cell is stripped, a missing cell
 reads as empty, and the cells after the last column are ignored. Backticks are removed from a
