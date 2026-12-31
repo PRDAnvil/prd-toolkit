@@ -3184,3 +3184,25 @@ Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/
 Diagnosis: not reproduced: `pytest prd-toolkit/tests/test_deploy.py -k test_a_levels_timeout_applies_to_that_level_only` printed `1 passed` in each of five runs right after the failure. The failure was no assertion: the operating system refused to start the interpreter of the test environment (`OSError: [Errno 22] Invalid argument`), which hundreds of other tests of the same run started. The commit it ran on changes help texts alone. The disk was 99% full and the load average 13 at the time; no run shows that either caused it. A second failure with the same error in a full unit run would reproduce it: record then the free disk space, the load and which test started the process
 Resolution: -
 Recurrence of: -
+
+### E-222 through the launcher, prd stacks tools and prd stacks test use the toolkit's own Python in place of the project's
+Detected: 2026-12-31, final review of the 0.8.62 branch
+Classification: unclassified
+Touches: FR-589, FR-599, FR-069
+Evidence: A project whose own python prints 2.7.1, with a second stack whose file holds the line
+    - Tools: `python --version` 3.0 or later, `openapi-spec-validator`, `gh --version` 99 or later
+  Through the launcher (macOS, at d566bdc8):
+    $ prd-toolkit/scripts/prd stacks tools docs/prd/hello sh
+    (prints nothing, exit 0)
+  The same command run as a script of its own:
+    $ uv run --script prd-toolkit/scripts/prd_stacks.py tools docs/prd/hello sh
+    old: python 2.7.1, needs 3.0
+    missing: openapi-spec-validator
+  The stack's build command, `python build`, through the launcher:
+    $ prd-toolkit/scripts/prd stacks test docs/prd/hello sh unit
+    $ python build
+    python: can't open file '<repo>/build': [Errno 2] No such file or directory
+    (the toolkit's python; the project's prints Python 2.7.1)
+Diagnosis: -
+Resolution: -
+Recurrence of: -
