@@ -528,6 +528,7 @@
     - "Each ID is `P-` and two digits, once in the table."
     - "Source is an `S-nn` of the Sources table that is approved, or proposed while the PRD is not Approved."
     - "Applies to is `code` or `prd`; a code practice has a glob in Object (glob)."
+    - "Stack is an optional sixth column, read only in a PRD with a stacks folder: one configured stack, or empty or `-` for every stack."
   checked_by: [practices]
   see: practices.md
 
