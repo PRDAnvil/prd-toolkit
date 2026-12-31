@@ -75,7 +75,7 @@ Acceptance (EARS):
   once per path, and exit 1. Where the PRD folder is the repository root, every changed path lies inside it,
   `.prd-toolkit/` paths included, and gets this line.
 - AC-190.2 When the range changes no path in the PRD folder, none under `.prd-toolkit/` and no tester's test
-  (FR-074), and AC-595.1 gives no line, the check shall print nothing and exit 0.
+  (FR-074), and neither AC-595.1 nor AC-595.6 gives a line, the check shall print nothing and exit 0.
 Errors: -
 Edge cases: the PRD folder at the repository root: every change is the builder editing it → AC-190.1; a file moved out of the PRD folder is reported by its old path → AC-190.1; a file moved into it by its new path → AC-190.1; the lines come in the order git lists the paths, and before every `.prd-toolkit/` line → AC-190.1, AC-191.1
 Tests: T-190.1 [integration], T-190.2 [integration], T-190.3 [integration]  (test-cases/build-check.yaml)
@@ -238,21 +238,21 @@ Tests: T-198.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-595 Hold a round built in a second stack to that stack's Boundary and test roots
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/buildcheck.py:128 @965ee199
 Acceptance (EARS):
 - AC-595.1 When `--diff <base>..<head>` is given with `--stack <stack>` and `--area <area>`, and `<area>` is a
   listed area or a born area of the stack file of `<stack>` (the stacks area's terms, FR-573), the check shall print on stdout
   `<path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots`, once for each
-  changed path (AC-190.1) that meets all four of these: no glob of the Boundary cell of `<area>`'s row in the
+  changed path (AC-190.1) that AC-595.6 does not report and that meets all four of these: no glob of the Boundary cell of `<area>`'s row in the
   Areas table of `stacks/<stack>.md` matches it; it neither equals the path of a test root of the stack
   (`stacks.roots`, AC-584.4) nor is inside one; it neither equals the PRD folder nor lies inside it; and it does
   not lie under `.prd-toolkit/`. It shall exit 1 when it prints such a line. A glob matches as a Boundary glob
   does (FR-090), against the whole path from the repository root; the path of a test root, and one path being
   inside another, are the stacks area's terms (FR-583). The check shall make every other check of `--diff`, and
   of `--sources`, as without `--stack` and `--area`.
-- AC-595.2 The lines of AC-595.1 shall come in the order git lists the paths, after every line of FR-074 and
-  FR-190 and before every `.prd-toolkit/` line (FR-191, FR-192).
+- AC-595.2 The lines of AC-595.1 and AC-595.6 shall come together in the order git lists the paths, after every
+  line of FR-074 and FR-190 and before every `.prd-toolkit/` line (FR-191, FR-192).
 - AC-595.3 When `--diff` is given with `--stack <stack>` and `--area <area>`, and `<stack>` is the main stack of
   `<area>` (AC-570.1) and `<area>` is no born area of that stack's file, the check shall print and exit as without
   `--stack` and `--area`.
@@ -270,7 +270,14 @@ Acceptance (EARS):
   `prd_build_check: stack '<stack>' neither is the main stack of area '<area>' nor lists it`. In each of the
   three it shall print nothing on stdout and exit 2, after the PRD folder is loaded (FR-188) and before the
   range is read (FR-189).
+- AC-595.6 When `--diff`, `--stack` and `--area` are given as AC-595.1 says, the check shall print on stdout, in
+  place of AC-595.1's line, `<path>: a build in stack <stack> for area <area> may not edit the Boundary of area <other>`,
+  once for each changed path (AC-190.1) that meets all three of these: no glob of the Boundary cell of `<area>`'s row
+  matches it; a glob of the Boundary cell of the row of another listed area or born area of the same Areas table
+  matches it, `<other>` being the area of the first such row in the table's order; and it neither equals nor lies
+  inside the PRD folder, nor lies under `.prd-toolkit/`. It shall print the line for a path inside a test root of the
+  stack as for any other path, and exit 1 when it prints one. A glob matches as AC-595.1 says.
 Errors: -
-Edge cases: a Go round that also edits a Python file of the area's main stack, or a `Makefile` at the repository root, is reported for that file → AC-595.1; for a listed area, a PRD with no `adoption.md` and one with it give the same lines, since the check reads the stack file's row and never the adoption map's → AC-595.1; an area born in Go, in a PRD with no `adoption.md`, is held to the Boundary its row in `stacks/go.md` gives → AC-595.1; with an `adoption.md`, or with no such row, it is no born area → AC-595.3; `go/cmd/other/main.go` matches no glob `go/cmd/orders/**`, and `go/testsuite/x.go` is not inside the test root `go/tests/` → AC-595.1; a file moved into the Boundary from outside it is reported by its old path → AC-595.1; a tester's test the round edits gets FR-074's line and this block's → AC-595.2; the build of any other area's main stack is held by the checks `--diff` makes without `--stack`: its Boundary is the adoption map's, which the commit rule holds (FR-090) → AC-595.3; `--stack go --area import` with no `--diff`, `--results` or `--stale` gets AC-186.1's line → AC-595.4; a PRD folder with no stacks folder configures no stack, so every `--stack` value is refused → AC-595.5; with a range that is no range and a stack the PRD does not configure, the stack's line is printed → AC-595.5
-Tests: T-595.1 [integration], T-595.2 [integration], T-595.3 [integration], T-595.4 [integration], T-595.5 [integration], T-595.6 [integration], T-595.7 [integration], T-595.8 [integration], T-595.9 [integration], T-595.10 [integration], T-595.11 [integration], T-595.12 [integration], T-595.13 [integration]  (test-cases/build-check.yaml)
+Edge cases: in a stack whose tests lie beside its code, so that its test root `go/` holds all of it, a round of one area that edits another area's code or unit test is reported for that file → AC-595.6; a file under a test root that is in no row's Boundary gets no line → AC-595.1; a path that a glob of the round's own row and a glob of another row both match gets no line → AC-595.6; the help catalogue's text on `prd_build_check.stack_files` says when each of the two lines is printed → AC-595.6; a Go round that also edits a Python file of the area's main stack, or a `Makefile` at the repository root, is reported for that file → AC-595.1; for a listed area, a PRD with no `adoption.md` and one with it give the same lines, since the check reads the stack file's row and never the adoption map's → AC-595.1; an area born in Go, in a PRD with no `adoption.md`, is held to the Boundary its row in `stacks/go.md` gives → AC-595.1; with an `adoption.md`, or with no such row, it is no born area → AC-595.3; `go/cmd/other/main.go` matches no glob `go/cmd/orders/**`, and `go/testsuite/x.go` is not inside the test root `go/tests/` → AC-595.1; a file moved into the Boundary from outside it is reported by its old path → AC-595.1; a tester's test the round edits gets FR-074's line and this block's → AC-595.2; the build of any other area's main stack is held by the checks `--diff` makes without `--stack`: its Boundary is the adoption map's, which the commit rule holds (FR-090) → AC-595.3; `--stack go --area import` with no `--diff`, `--results` or `--stale` gets AC-186.1's line → AC-595.4; a PRD folder with no stacks folder configures no stack, so every `--stack` value is refused → AC-595.5; with a range that is no range and a stack the PRD does not configure, the stack's line is printed → AC-595.5
+Tests: T-595.1 [integration], T-595.2 [integration], T-595.3 [integration], T-595.4 [integration], T-595.5 [integration], T-595.6 [integration], T-595.7 [integration], T-595.8 [integration], T-595.9 [integration], T-595.10 [integration], T-595.11 [integration], T-595.12 [integration], T-595.13 [integration], T-595.14 [integration], T-595.17 [integration], T-595.18 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check; FR-074; FR-090; FR-570; FR-573; FR-583; FR-584
