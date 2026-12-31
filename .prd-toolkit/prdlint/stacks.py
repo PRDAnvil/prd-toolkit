@@ -7,16 +7,16 @@ variants the PRD offers, the rows of the Variants table of `operations.md`, and 
 block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which stacks build an area,
 with which test commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a
 stack (FR-585), and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
-`missing_tools`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the stacks command
-(FR-589 to FR-592)."""
+`missing_tools`, `tool_problems`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the
+stacks command (FR-589 to FR-592)."""
 import hashlib
 import os
 import re
 import shlex
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import projectrun
 from .findings import Finding
 from .markdown import strip_code
 from .model import STACK_NAME, Prd, ReqBlock, TestCase
@@ -48,6 +48,8 @@ _FILE = re.compile(r"([a-z][a-z0-9-]*)\.md")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 _PROFILE_LINE = re.compile(r"^- ([A-Z][^:]*): (.*)$")  # AC-571.6: `- <Key>: <text>`
 _CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backticks on one line
+_NEEDED = re.compile(r" +([0-9]+(?:\.[0-9]+)*) or later(?![^\W_])")  # after a checked tool's closing backtick (FR-589)
+_VERSIONS = (re.compile(rb"(?<![0-9])[0-9]+(?:\.[0-9]+)+"), re.compile(rb"[0-9]+"))  # AC-589.5: a run with a dot first
 _GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
 _DIGEST = re.compile(r"[0-9a-f]{12}")
 _WHOLE = re.compile(r"[0-9]+")  # a whole number written in digits alone (AC-582.6)
@@ -73,6 +75,14 @@ class BuiltRow:
 
 
 @dataclass
+class Tool:
+    """One code span of a Tools line that holds a word."""
+    program: str  # its first word
+    text: str  # the text between the backticks
+    needs: str | None  # the version a checked tool needs; None for a span checked for its program alone (AC-589.3)
+
+
+@dataclass
 class Level:
     """One level of a stack: a row of its Levels table that names a level of testing.md, once (AC-582.8)."""
     command: str | None  # the text between the backticks of its Harness command cell; None when AC-582.5 reports it
@@ -90,6 +100,7 @@ class Stack:
     built: dict[str, BuiltRow] = field(default_factory=dict)  # requirement ID -> its Built row
     levels: dict[str, Level] | None = None  # AC-582.8: None with no Levels section, in the table's order otherwise
     tools: list[str] = field(default_factory=list)  # AC-583.9: the first word of each code span of the Tools line
+    tool_spans: list[Tool] = field(default_factory=list)  # the same code spans, each with the version it needs
     subject: str | None = None  # the text of the Subject line
     build: str | None = None  # the command of a Build line that gives no finding
     test_roots: list[str] | None = None  # the entries of the Test roots line, as written; None with no readable line
@@ -264,6 +275,18 @@ def _span(cell: str) -> str | None:
     return m.group(1) if m else None
 
 
+def _tools(text: str) -> list[Tool]:
+    """The tools of a Tools line's text, in its order. A span is a checked tool when it holds two or more words and
+    `<version> or later` follows its closing backtick."""
+    out = []
+    for span in _CODE_SPAN.finditer(text):
+        words = span.group(1).split()
+        if words:
+            needed = _NEEDED.match(text, span.end()) if len(words) > 1 else None
+            out.append(Tool(words[0], span.group(1), needed.group(1) if needed else None))
+    return out
+
+
 class _Reader:
     """One stack file, read into a Stack, with its findings."""
 
@@ -340,7 +363,8 @@ class _Reader:
         """The Profile lines a build in the stack reads, each the first line of its key, with their findings
         (FR-583): Tools, Subject, Build, Test roots and Runner setup."""
         stack, profile, at = self.stack, self.stack.profile, self.profile_lines
-        stack.tools = [span.split()[0] for span in _CODE_SPAN.findall(profile.get("Tools", "")) if span.split()]
+        stack.tool_spans = _tools(profile.get("Tools", ""))
+        stack.tools = [tool.program for tool in stack.tool_spans]
         stack.subject = profile.get("Subject")
         text = profile.get("Build")
         if text is not None:
@@ -979,12 +1003,59 @@ def blockers(prd: Prd, variant: Variant) -> list[tuple[str, str]]:
 
 
 def missing_tools(prd: Prd, stack: str) -> list[str]:
-    """The tools of a stack that are not on the PATH, in the order of its `Tools` line and each program once
-    (AC-589.2); none for a stack the PRD does not configure. A program is on the PATH when `shutil.which` finds it
-    in the environment of the call; no version is read or compared."""
+    """The tools of a stack that are not on the PATH of the project's environment, in the order of its `Tools` line
+    and each program once (AC-589.2); none for a stack the PRD does not configure. No version is read."""
     found = load(prd)[0].get(stack)
+    env = projectrun.environment()
     tools = found.tools if found is not None else []
-    return [tool for tool in dict.fromkeys(tools) if shutil.which(tool) is None]
+    return [tool for tool in dict.fromkeys(tools) if projectrun.find(tool, env) is None]
+
+
+def tool_problems(prd: Prd, stack: str, repo_root: Path) -> list[str]:
+    """The line of each tool of a stack that is missing, too old or of a version that cannot be read, in the order of
+    its `Tools` line and each line once (AC-589.7); none for a stack the PRD does not configure. A checked tool whose
+    program is on the PATH is run, from `repo_root` and in the project's environment."""
+    found = load(prd)[0].get(stack)
+    env = projectrun.environment()
+    lines = [_tool_problem(tool, repo_root, env) for tool in (found.tool_spans if found is not None else [])]
+    return list(dict.fromkeys(line for line in lines if line is not None))
+
+
+def _tool_problem(tool: Tool, repo_root: Path, env: dict[str, str]) -> str | None:
+    """The line AC-589.1 prints for one code span of a Tools line; None when it gives none."""
+    if projectrun.find(tool.program, env) is None:
+        return f"missing: {tool.program}"
+    if tool.needs is None:  # AC-589.3
+        return None
+    words = simple_command(f"`{tool.text}`")
+    printed = projectrun.output(words, repo_root, env) if words is not None else None
+    version = _version(*printed) if printed is not None else None
+    if version is None:  # AC-589.4
+        return f"unknown: {tool.program}, needs {tool.needs}"
+    if _parts(version) < _parts(tool.needs):
+        return f"old: {tool.program} {version}, needs {tool.needs}"
+    return None
+
+
+def _version(out: bytes, err: bytes) -> str | None:
+    """The version a tool printed: in its standard output, and in its standard error only when that holds no digit
+    (AC-589.5); None when neither holds one."""
+    for text in (out, err):
+        for pattern in _VERSIONS:
+            m = pattern.search(text)
+            if m:
+                return m.group().decode("ascii")
+    return None
+
+
+def _parts(version: str) -> list[tuple[int, str]]:
+    """A version as a key that compares part by part, each as a whole number of any length, and a missing part as 0:
+    a part is its digits' count and its digits without leading zeros (int() refuses a very long text), and the zero
+    parts at the end are left out."""
+    parts = [(len(digits), digits) for digits in (part.lstrip("0") for part in version.split("."))]
+    while parts and parts[-1] == (0, ""):
+        parts.pop()
+    return parts
 
 
 def status_word(block: ReqBlock) -> str:

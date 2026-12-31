@@ -1,4 +1,5 @@
 """The stacks library (prdlint/stacks.py): the project's main stack, an area's main stack, and what a stack file holds."""
+import os
 import re
 from pathlib import Path
 
@@ -523,6 +524,23 @@ def test_missing_tools_lists_each_tool_that_is_not_on_the_path_once_in_the_tools
     assert stacks.missing_tools(prd, "go") == ["no-such-program-xyz", "no-such-program-abc"]  # git is on the PATH
     assert stacks.missing_tools(prd, "python") == []  # its file holds no Tools line
     assert stacks.missing_tools(prd, "rust") == []  # no stack of the PRD
+
+
+def test_tool_problems_gives_the_lines_of_the_missing_and_the_old_tools_in_the_tools_lines_order(tmp_path, monkeypatch):
+    """@prd T-589.14"""
+    texts = _texts()
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    _set_line(folder / "stacks/go.md", 6, "- Tools: `go` 1.27 or later, `gofmt`", [texts["l_tools_mixed"]])
+    for name, key in (("jdk", "sh_jdk"), ("go", "sh_go_old")):
+        _write(tmp_path / "tools" / name, texts[key])
+        (tmp_path / "tools" / name).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'tools'}{os.pathsep}{os.environ['PATH']}")
+    prd = model.load(folder)
+
+    assert stacks.tool_problems(prd, "go", tmp_path) == [
+        "missing: no-such-program-xyz", "old: go 1.25.4, needs 1.27"]  # jdk's 21 is new enough for 17
+    assert stacks.tool_problems(prd, "python", tmp_path) == []  # its file holds no Tools line
+    assert stacks.tool_problems(prd, "rust", tmp_path) == []  # no stack of the PRD
 
 
 def test_to_build_lists_the_blocks_a_stack_has_still_to_build_area_by_area(tmp_path):

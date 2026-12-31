@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6.0", "sqlglot>=25", "openapi-spec-validator>=0.7"]
 # ///
-"""The books of a build in a stack: tools, behind, cases, record, digest. Exit 0 done, 1 a missing tool or a refusal, 2 usage, no prd.md, no stacks/ folder, an unknown stack or a --commit that is no SHA."""
+"""The books of a build in a stack: tools, behind, cases, record, digest. Exit 0 done, 1 a tool that is missing, old or unknown, or a refusal, 2 usage, no prd.md, no stacks/ folder, an unknown stack or a --commit that is no SHA."""
 import argparse
 import re
 import sys
@@ -32,7 +32,7 @@ def _parser() -> argparse.ArgumentParser:
         c.add_argument("stack", help="a stack the PRD configures")
         return c
 
-    cmd("tools", "print missing: <program> for each tool of the stack's Tools line that is not on the PATH")
+    cmd("tools", "print a line for each tool of the stack's Tools line that is missing:, old: or unknown: (its version cannot be read)")
     c = cmd("behind", "print <ID> <area> <state> for each requirement the stack has still to build")
     c.add_argument("--area", metavar="AREA", help="the requirements of that area alone, an area the stack builds")
     cmd("cases", "print the T-id of each test case in force for the stack")
@@ -53,9 +53,9 @@ def _refuse(message: str, code: int) -> int:
 
 
 def _tools(prd: model.Prd, args: argparse.Namespace) -> int:
-    missing = stacks.missing_tools(prd, args.stack)  # AC-589.1
-    sys.stdout.write("".join(f"missing: {program}\n" for program in missing))
-    return 1 if missing else 0
+    problems = stacks.tool_problems(prd, args.stack, model.repo_root(Path(prd.root)))  # AC-589.1
+    sys.stdout.write("".join(f"{line}\n" for line in problems))
+    return 1 if problems else 0
 
 
 def _behind(prd: model.Prd, args: argparse.Namespace) -> int:
