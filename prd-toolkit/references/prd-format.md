@@ -426,6 +426,9 @@ Trace reads citations under the test roots of `testing.md` and of every stack fi
 has built a requirement, a unit case is cited under that stack's own test roots, and a case of any other
 level under any root.
 
+A stack's test root that is, holds or lies inside the PRD folder or `.prd-toolkit/` is a trace finding,
+and trace takes no citation from it.
+
 The commit rule covers a stack file's Boundary for an adopted area, as it covers the area's own, that of
 its `adoption.md` row.
 
