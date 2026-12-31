@@ -305,7 +305,7 @@ One bullet line in `## 1. Metadata & stack` names the project's main stack:
 ## Profile
 
 - Language: Go 1.27 or later
-- Tools: `go` 1.27 or later, `gofmt`
+- Tools: `go version` 1.27 or later, `gofmt`
 - Subject: the command `go/bin/orders`
 - Build: `go build -C go -o bin/orders ./cmd/orders`
 - Test roots: `go/`
@@ -350,11 +350,15 @@ has no stacks folder no stack builds an area.
   of `A` to `Z` and holds no `:`, the text is not empty, and a key appears once. `- Language: <text>` is
   required. The keys are
   `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`;
-  lint accepts any other key of that form. A line that does not start with `- ` is prose. A build in the
-  stack reads five of them:
+  lint accepts any other key of that form. A Profile line with any other key is a **setting**, a value the
+  stack's code must hold, such as ``- Module path: `example/hello`, in `go/go.mod` ``. A line that does not
+  start with `- ` is prose. A build in the stack reads five of the named keys:
   - `Tools`: the first word of each code span names a program the stack's build needs. Lint checks
     nothing in this line. In the generated CI file, a `standards-<n>` job whose linter command starts
-    with one of these words runs the stack's `Runner setup` commands first.
+    with one of these words runs the stack's `Runner setup` commands first. A code span of two or more
+    words with `<version> or later` after it has its version checked: `prd stacks tools` runs the span and
+    reports a version that is lower or that it cannot read. `` `go` 1.27 or later `` checks that `go` is
+    there and reads no version.
   - `Subject`: what a test runs to reach this stack's build of an area, in prose. A stack that has a
     level other than `unit` needs the line, and then the file of the project's main stack needs one too:
     shared tests run against either build.
