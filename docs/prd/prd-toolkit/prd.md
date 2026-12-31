@@ -239,15 +239,15 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-079 | The replay leaves nothing behind and writes nothing | verified | features/error-replay.md |  |
 | FR-080 | Resolve a fix outside every adopted Boundary with a red run | verified | features/error-replay.md |  |
 | FR-081 | Check a red run, and the older forms as before | verified | features/error-replay.md |  |
-| FR-082 | Report a test that cites a T-id no live requirement owns | verified | features/trace.md |  |
-| FR-083 | Read citations under the test roots | verified | features/trace.md |  |
+| FR-082 | Report a test that cites a T-id no live requirement owns | approved | features/trace.md |  |
+| FR-083 | Read citations under the test roots | approved | features/trace.md |  |
 | FR-084 | Report a T-id that no test cites | verified | features/trace.md |  |
 | FR-085 | Report a status that claims a test nothing cites | verified | features/trace.md |  |
 | FR-086 | Report known-failing cases and tags that disagree | live | features/trace.md | 9.1.0 |
-| FR-087 | Print the trace findings and exit by them | verified | features/trace.md |  |
-| FR-088 | Print the trace result as a JSON document | verified | features/trace.md |  |
-| FR-089 | Refuse a trace it cannot run | verified | features/trace.md |  |
-| FR-090 | Check each commit of a range against the commit rule | verified | features/trace.md |  |
+| FR-087 | Print the trace findings and exit by them | approved | features/trace.md |  |
+| FR-088 | Print the trace result as a JSON document | approved | features/trace.md |  |
+| FR-089 | Refuse a trace it cannot run | approved | features/trace.md |  |
+| FR-090 | Check each commit of a range against the commit rule | approved | features/trace.md |  |
 | FR-091 | Judge a commit message's Refs: trailers | live | features/trace.md | 9.1.0 |
 | FR-092 | Judge a commit message's Change-set: trailers | live | features/trace.md | 9.1.0 |
 | FR-093 | The commit-msg hook refuses a message the commit rule rejects | verified | features/trace.md |  |
@@ -462,7 +462,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -722,7 +722,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
 | FR-585 | The stacks key of a test case | verified | features/stacks.md |  |
 | FR-586 | A stack's levels and the test cases that apply to it | verified | features/stacks.md |  |
-| FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
+| FR-587 | Report a tracked file inside a stack's Boundary and its area's | approved | features/trace.md |  |
 | FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
 | FR-589 | The tools of a stack that are missing | verified | features/stacks.md |  |
 | FR-590 | The requirements a stack has still to build | verified | features/stacks.md |  |
@@ -732,6 +732,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
+| FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | approved | features/trace.md |  |
 
 ## 12. Assumptions index
 
@@ -908,3 +909,4 @@ None.
 | 62.0.0 | CH-043 | 2026-12-29 | the prd-build command takes --stack: its argument line names the IDs as optional and the option --stack before --fixes, with --stack and no IDs the IDs are the ones prd stacks behind prints for the area, and it asks only with no IDs and no --stack (FR-288); the help catalogue names the options --stack and --area in the usage of its build-check entry and an unknown area or stack in its exit code 2 text (AC-037.12); the header of the commands test cases says what the key body_starts_with means, a gap the dry run found; issue #219; dry run T-288.1, T-288.4, T-288.8, T-037.12, 0 open questions, 0 dismissed by quote | FR-037, FR-288, AC-037.12, AC-288.1, AC-288.4, AC-288.8, T-037.12, T-288.1, T-288.4, T-288.8 |
 | 63.0.0 | CH-044 | 2026-12-29 | CI jobs per stack (issue #219, piece 2): the generated CI file gains one job `test-<stack>-<level>` per build-gate level of each stack with a Levels table other than the main stack of the project, in stack-name order, which runs the setup commands of testing.md, then the Runner setup commands of the stack, then its Build command when it has one, then the command of the level (AC-114.5); the `test-<level>` jobs run the Build command and the Runner setup commands of the main stack of the project when its file holds them (AC-114.6); a PRD with no stacks folder gets the same CI file byte for byte (AC-114.7); a change to a stack file that alters a job makes the CI file stale for check --ci (AC-111.7); the GitLab and GitHub forms take the setup commands of each job (AC-116.3, AC-117.3); contracts/cli.yaml prd_hooks names the new job, so every block it cites returns to approved; major because the prd_hooks contract item changes what the `test-<level>` jobs run; dry run T-111.8, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.10, T-116.5, T-117.4, 0 open questions, 0 dismissed by quote | FR-068, FR-070, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, AC-111.7, AC-114.1, AC-114.5, AC-114.6, AC-114.7, AC-116.3, AC-117.3, T-111.8, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.10, T-116.5, T-117.4 |
 | 64.0.0 | CH-045 | 2026-12-30 | a `standards-<n>` job of the generated CI file takes the runner setup of each stack whose Tools line names the first word of the linter command of its row, the stacks in name order and a command written once, and runs no Build command of a stack (hooks-install AC-114.8; AC-114.6 no longer keeps the runner setup of the main stack from a standards job, and AC-114.7 names the new setup commands); a change to a Tools line that alters such a job makes the CI file stale (AC-111.7); AC-116.3 and AC-117.3 name the setup commands of a standards job; contracts/cli.yaml prd_hooks ci_jobs.runner_setup says the same; major because AC-114.6 and the prd_hooks contract item change what a standards job runs for a PRD with stack files, while a PRD with no stacks folder gets the file it got; issue #219; dry run T-111.9, T-114.11, T-114.12, T-114.13, T-114.14, T-114.15, T-116.6, T-117.5, 0 open questions, 1 dismissed by quote | FR-068, FR-070, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, AC-111.7, AC-114.6, AC-114.7, AC-114.8, AC-116.3, AC-117.3, T-111.9, T-114.11, T-114.12, T-114.13, T-114.14, T-114.15, T-116.6, T-117.5 |
+| (major) | CH-046 | 2026-12-30 | prd trace reports a stack test root that is, holds or lies inside the PRD folder or .prd-toolkit/ as stack-test-root and takes no citation from it (issue #219, piece 3); prd-format.md states it (AC-305.18); dry run T-305.18, T-597.1, T-597.2, T-597.3, T-597.4, T-597.5, T-597.6, T-597.7, T-597.8, 0 open questions, 0 dismissed by quote; T-597.9 unit, not sampled | FR-082, FR-083, FR-087, FR-088, FR-089, FR-090, FR-305, FR-587, FR-597, AC-083.6, AC-305.18, AC-597.1, AC-597.2, AC-597.3, T-305.18, T-597.1, T-597.2, T-597.3, T-597.4, T-597.5, T-597.6, T-597.7, T-597.8, T-597.9 |

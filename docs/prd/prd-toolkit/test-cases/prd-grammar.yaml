@@ -716,6 +716,20 @@ T-305.17:
     effects: []
     errors: []
     leaks: none
+T-305.18:
+  ac: AC-305.18
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["A stack's test root that is, holds or lies inside the PRD folder or `.prd-toolkit/` is a trace finding, and trace takes no citation from it"]
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

@@ -762,7 +762,7 @@ prd_trace:
     "--interface": "print the interface number 1; the folder is not read (FR-088)"
     "-h, --help": "print the help"
   output:
-    finding: "stdout: <path>:<line>: <rule>: <message>, the rule one of t-implemented, test-cites-live, commit-refs, status-current, known-failing-tags and stack-boundary (FR-082 to FR-087, FR-090, FR-587)"
+    finding: "stdout: <path>:<line>: <rule>: <message>, the rule one of t-implemented, test-cites-live, commit-refs, status-current, known-failing-tags, stack-boundary and stack-test-root (FR-082 to FR-087, FR-090, FR-587, FR-597)"
     json_document: 'stdout, --json: one line, {"interface": 1, "kind": "trace", "prd", "version", "dir", "errors", "warnings", "findings": [{"file", "line", "rule", "severity", "message"}]} (FR-088)'
     json_error: 'stdout, --json on exit 2: {"interface": 1, "kind": "trace", "error": <message>} (FR-088)'
     interface: "stdout, --interface: 1 (FR-088)"
