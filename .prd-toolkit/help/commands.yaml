@@ -776,6 +776,8 @@ commands:
       "-h, --help": *help_arg
     outputs:
       missing: From tools, one program of the stack's Tools line that is not on PATH. Install it before the build starts.
+      old: From tools, one program whose version is lower than the one the stack's Tools line needs, with the version found and the version needed. Update it before the build starts.
+      unknown: From tools, one program whose version could not be read, with the version needed. The command in the Tools line is not one simple command, did not start, failed, ran longer than 10 seconds or printed no digit. Run it yourself, then correct the program or the line.
       to_build: From behind, one requirement the stack has still to build, its ID, its area and its state. The state is `not built` when the stack never built it, `behind` when the stack built an older text of it, and `built` when it is built there and not yet verified.
       in_force: From cases, the ID of one test case in force for the stack. A case is in force when it applies to the stack and its requirement is in an area whose main stack this is, or is built, verified or live in the stack.
       recorded: From record, one requirement whose row was written into the Built table of the stack's file, with the status and the digest the row holds.
@@ -792,8 +794,8 @@ commands:
       no_stacks_folder: The PRD has no `stacks/` folder, so it configures no stack and there is nothing to report or record.
       unknown_stack: The stack is not one this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
     exit_codes:
-      0: Tools found every tool, behind or cases printed its lines or had none to print, record wrote its rows, or digest printed the digest. Also --help.
-      1: Tools printed at least one missing program, or behind, record or digest refused with a line on stderr. Record wrote nothing.
+      0: Tools found every tool, each checked one new enough, behind or cases printed its lines or had none to print, record wrote its rows, or digest printed the digest. Also --help.
+      1: Tools printed at least one program that is missing, old or unknown, or behind, record or digest refused with a line on stderr. Record wrote nothing.
       2: It could not run, from a usage error, a folder with no prd.md, a PRD with no stacks folder, a stack the PRD does not configure, or a --commit value that is not a SHA. Read the stderr line.
 
   - command: judge
