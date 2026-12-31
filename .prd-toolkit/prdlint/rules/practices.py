@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterator
 
 from .. import practices as record
+from .. import stacks
 from ..findings import Finding
 from ..model import Prd
 from ..registry import rule
@@ -34,7 +35,7 @@ def _citable(decision: str, approved: bool) -> bool:
     return decision == "approved" or (decision == "proposed" and not approved)
 
 
-@rule("practices", description="Checks practices.md and the sources section 5 names: each source ID is S- and two digits and each practice ID P- and two digits, once in its table; each source's Decision is approved, declined or proposed (no longer proposed once the PRD is Approved) and its Read a date YYYY-MM-DD; each practice names an approved source of the Sources table and applies to code or prd, a code practice with a glob in Object (glob); and each S-nn a section 5 row's Rules live in cell names is an approved source. Fix the cell the message names, or add or approve the source in the Sources table.")
+@rule("practices", description="Checks practices.md and the sources section 5 names: each source ID is S- and two digits and each practice ID P- and two digits, once in its table; each source's Decision is approved, declined or proposed (no longer proposed once the PRD is Approved) and its Read a date YYYY-MM-DD; each practice names an approved source of the Sources table and applies to code or prd, a code practice with a glob in Object (glob), and a stack it names is one of the PRD's; and each S-nn a section 5 row's Rules live in cell names is an approved source. Fix the cell the message names, or add or approve the source in the Sources table.")
 def practices(prd: Prd) -> Iterator[Finding]:
     if record.FILE not in prd.docs:
         return
@@ -63,6 +64,7 @@ def practices(prd: Prd) -> Iterator[Finding]:
     by_id: dict[str, record.Source] = {}
     for s in rec.sources:
         by_id.setdefault(s.id, s)  # the first row of the Sources table with the ID
+    configured = stacks.configured(prd)
     seen: dict[str, int] = {}
     for p in rec.practices:
         if not _PRACTICE_ID.fullmatch(p.id):
@@ -80,6 +82,8 @@ def practices(prd: Prd) -> Iterator[Finding]:
             yield at(p.line, f"practice {p.id}: Applies to '{p.applies_to}' is not code or prd")
         if p.applies_to == "code" and p.glob in ("", "-"):
             yield at(p.line, f"practice {p.id}: a code practice needs a glob in Object (glob)")
+        if p.stack is not None and p.stack not in configured:
+            yield at(p.line, f"practice {p.id}: Stack '{p.stack}' is not a stack of this PRD")
 
     for r in _registry_rows(prd, 5):
         rules_live_in = r.cells[2] if len(r.cells) > 2 else ""

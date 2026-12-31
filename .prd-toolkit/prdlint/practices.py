@@ -3,13 +3,15 @@
 It reads and never checks: what each cell must be is the lint rule `practices`'s to report (FR-049)."""
 from dataclasses import dataclass, field
 
-from .markdown import Row, sections, tables
+from . import stacks
+from .markdown import Row, Table, sections, tables
 from .model import Prd
 from .trace import glob_re
 
 FILE = "practices.md"  # directly in the PRD folder; one in a subfolder is not the record (AC-048.1)
 SOURCES = "Sources"
 PRACTICES = "Practices"
+STACK = "Stack"  # the header of the Practices table's sixth column, in a PRD with a stacks folder (AC-048.4)
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,7 @@ class Practice:
     applies_to: str
     practice: str
     line: int
+    stack: str | None = None  # the stack the practice names, as written; None when it names none (AC-048.4)
 
 
 @dataclass
@@ -39,11 +42,11 @@ class Record:
     practices: list[Practice] = field(default_factory=list)
 
 
-def _rows(text: str, heading: str) -> list[Row]:
-    """The rows of the first pipe table under the level-2 heading `## <heading>`; none when either is missing."""
+def _table(text: str, heading: str) -> Table:
+    """The first pipe table under the level-2 heading `## <heading>`; one with no cell and no row when either is missing."""
     sec = next((s for s in sections(text, 2) if s.number is None and s.title == heading), None)
     found = tables(sec.body) if sec else []
-    return found[0].rows if found else []
+    return found[0] if found else Table([], [])
 
 
 def _cells(row: Row, count: int) -> list[str]:
@@ -56,18 +59,26 @@ def _bare(cell: str) -> str:
     return cell.replace("`", "")
 
 
+def _has_stack_column(prd: Prd, header: list[str]) -> bool:
+    """Does the sixth cell of the Practices table's rows name a stack: a PRD with a stacks folder, `Stack` its header?"""
+    return len(header) > 5 and header[5].strip() == STACK and stacks.has_folder(prd)
+
+
 def load(prd: Prd) -> Record:
     """The sources and practices of the PRD folder's practices.md, in file order; an empty record without it."""
     text = prd.docs.get(FILE)
     record = Record()
     if text is None:
         return record
-    for r in _rows(text, SOURCES):
+    for r in _table(text, SOURCES).rows:
         sid, title, location, covers, read, decision = _cells(r, 6)
         record.sources.append(Source(_bare(sid), title, _bare(location), covers, _bare(read), _bare(decision), r.line))
-    for r in _rows(text, PRACTICES):
-        pid, source, glob, applies_to, practice = _cells(r, 5)
-        record.practices.append(Practice(_bare(pid), _bare(source), _bare(glob), _bare(applies_to), practice, r.line))
+    table = _table(text, PRACTICES)
+    stacked = _has_stack_column(prd, table.header)
+    for r in table.rows:
+        pid, source, glob, applies_to, practice, stack = _cells(r, 6)
+        named = _bare(stack) if stacked and _bare(stack) not in ("", "-") else None
+        record.practices.append(Practice(_bare(pid), _bare(source), _bare(glob), _bare(applies_to), practice, r.line, named))
     return record
 
 
@@ -85,7 +96,9 @@ def source_line(s: Source) -> str:
 
 
 def practice_line(p: Practice) -> str:
-    return f"{p.id} ({p.source}, {p.applies_to}, {p.glob}): {p.practice}"
+    """A practice's line, with the stack it names after its glob (AC-050.1, AC-050.3)."""
+    named = "" if p.stack is None else f", {p.stack}"
+    return f"{p.id} ({p.source}, {p.applies_to}, {p.glob}{named}): {p.practice}"
 
 
 def source_dict(s: Source) -> dict:
@@ -93,6 +106,7 @@ def source_dict(s: Source) -> dict:
             "decision": s.decision, "line": s.line}
 
 
-def practice_dict(p: Practice) -> dict:
+def practice_dict(p: Practice, stacked: bool) -> dict:
+    """A practice's JSON object; `stacked`, whether the PRD has a stacks folder, adds the key `stack` (AC-051.5)."""
     return {"id": p.id, "source": p.source, "glob": p.glob, "applies_to": p.applies_to, "practice": p.practice,
-            "line": p.line}
+            "line": p.line, **({"stack": p.stack} if stacked else {})}

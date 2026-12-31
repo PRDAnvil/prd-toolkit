@@ -501,14 +501,20 @@ def _area_paths(prd: Prd, area: str, root: Path, stack: str | None = None) -> li
 
 
 def _practices(prd: Prd, area: str, root: Path, stack: str | None = None) -> list[Item]:
-    """The `code` practices whose glob matches a path of the area (AC-055.1), in a pack whose stack is `stack`; no
-    part without practices.md."""
+    """The `code` practices that name no stack and whose glob matches a path of the area (AC-055.1) and, in a pack
+    whose stack is `stack`, those that name it, whatever their glob (AC-055.7); no part without practices.md."""
     from . import practices
 
     if practices.FILE not in prd.docs:
         return []
-    hits = practices.matching(practices.load(prd).practices, _area_paths(prd, area, root, stack))
-    items = [Item("Practices", p.id, practices.FILE, p.line, f"{p.id} ({p.source}): {p.practice}") for p in hits]
+    found = practices.load(prd).practices
+    general = {p.line for p in practices.matching([p for p in found if p.stack is None], _area_paths(prd, area, root, stack))}
+    items = []
+    for p in found:
+        if p.line in general:
+            items.append(Item("Practices", p.id, practices.FILE, p.line, f"{p.id} ({p.source}): {p.practice}"))
+        elif p.stack is not None and p.stack == stack and p.applies_to == "code":
+            items.append(Item("Practices", p.id, practices.FILE, p.line, f"{p.id} ({p.source}, `{p.glob}`): {p.practice}"))
     return items or [_none("Practices", practices.FILE)]
 
 
