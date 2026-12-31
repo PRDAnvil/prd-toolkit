@@ -18,7 +18,8 @@ stacks cases use, S0 included, and imports nothing from another area's support f
   `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, a context command
   `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, or a stacks command
   `python STACKS …`, STACKS being <repo>/prd-toolkit/scripts/prd_stacks.py, with the test's own
-  interpreter, <tmp> as its working directory, an empty standard input and the Subprocess
+  interpreter, <tmp> (or the folder under it the case's `cwd` names) as its working directory, an
+  empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
   in <tmp> with that environment, exits other than 0, unless the case's setup holds GI.
@@ -183,14 +184,22 @@ class Case:
             raise ValueError(f"not a context command: {command!r}")
         return self._run([sys.executable, str(CTX), *words[2:]])
 
-    def stacks(self, command: str, *, env: dict[str, str] | None = None, timeout: float | None = None) -> Result:
+    def stacks(
+        self,
+        command: str,
+        *,
+        env: dict[str, str] | None = None,
+        timeout: float | None = None,
+        cwd: Path | None = None,
+    ) -> Result:
         """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms. `env` is
         the case's own `env:` (with the run's own added), for this run alone; `timeout` is how many
-        seconds the test waits for the run to end, RUN_TIMEOUT when the PRD names none."""
+        seconds the test waits for the run to end, RUN_TIMEOUT when the PRD names none; `cwd` is the
+        case's `cwd:` when it names a folder under <tmp>."""
         words = command.split(" ")
         if words[:2] != ["python", "STACKS"]:
             raise ValueError(f"not a stacks command: {command!r}")
-        return self._run([sys.executable, str(STACKS), *words[2:]], env=env, timeout=timeout)
+        return self._run([sys.executable, str(STACKS), *words[2:]], env=env, timeout=timeout, cwd=cwd)
 
     @property
     def tools(self) -> Path:
@@ -220,11 +229,16 @@ class Case:
         }
 
     def _run(
-        self, argv: list[str], *, env: dict[str, str] | None = None, timeout: float | None = None
+        self,
+        argv: list[str],
+        *,
+        env: dict[str, str] | None = None,
+        timeout: float | None = None,
+        cwd: Path | None = None,
     ) -> Result:
         proc = subprocess.run(
             argv,
-            cwd=self.tmp,
+            cwd=self.tmp if cwd is None else cwd,
             env={**subprocess_env(), **(env or {})},
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -749,6 +763,13 @@ def practices_line(key: str):
 # features/api.md as S0 wrote it and line 12 after TG, so the new line is line 13.
 SR = insert_after(
     "features/api.md", 10, "Source: src/orders/api.py:1 @4b57c73b", becomes=13, was=LIVE
+)
+
+
+# SI: the `Source:` line of FR-001, directly after its Status: line, line 4 of features/import.md, so it
+# becomes line 5: python, the main stack of the area import, has then built something.
+SI = insert_after(
+    "features/import.md", 4, "Source: src/import.py:1 @4b57c73b", becomes=5, was=LIVE
 )
 
 
