@@ -3181,6 +3181,6 @@ Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/
   E   OSError: [Errno 22] Invalid argument: '<repo>/prd-toolkit/.venv/bin/python'
   When it failed: load average 13 (5 and 15 minutes), system disk 99% full, 15 GiB free.
   The test alone, five runs right after: 5 passed. The same suite passed twice in the hour before (4447 passed, 1 skipped).
-Diagnosis: -
+Diagnosis: not reproduced: `pytest prd-toolkit/tests/test_deploy.py -k test_a_levels_timeout_applies_to_that_level_only` printed `1 passed` in each of five runs right after the failure. The failure was no assertion: the operating system refused to start the interpreter of the test environment (`OSError: [Errno 22] Invalid argument`), which hundreds of other tests of the same run started. The commit it ran on changes help texts alone. The disk was 99% full and the load average 13 at the time; no run shows that either caused it. A second failure with the same error in a full unit run would reproduce it: record then the free disk space, the load and which test started the process
 Resolution: -
 Recurrence of: -
