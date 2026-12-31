@@ -334,6 +334,50 @@ def PK3(tmp: Path) -> None:
     ])
 
 
+def _insert_after(path: Path, lineno: int, before: str, new: list[str]) -> None:
+    """Insert the lines `new` directly after line `lineno`, which must equal `before`."""
+    lines = _lines(path)
+    if lines[lineno - 1] != before:
+        raise SetupError(f"{path.name}:{lineno} is {lines[lineno - 1]!r}, not {before!r}")
+    lines[lineno:lineno] = new
+    _store(path, lines)
+
+
+def _append_text(path: Path, text: str, last_line_starts: str) -> None:
+    """Append `text` to a file that ends in a newline and whose last line starts with `last_line_starts`."""
+    now = path.read_bytes().decode("utf-8")
+    if not now.endswith("\n") or not now.splitlines()[-1].startswith(last_line_starts):
+        raise SetupError(f"{path.name} does not end in a line that starts {last_line_starts!r}")
+    if not text.endswith("\n"):
+        raise SetupError(f"the text to append to {path.name} does not end in a newline")
+    path.write_bytes((now + text).encode("utf-8"))
+
+
+def PG(tmp: Path) -> None:
+    texts = fixture("practices/texts.yaml")
+    prd_md = orders(tmp) / "prd.md"
+    _insert_after(prd_md, 2, "prd: orders", ["format: 3"])
+    language = "- Language: Python 3.12"
+    lines = _lines(prd_md)
+    if lines.count(language) != 1:
+        raise SetupError(f"prd.md holds the line {language!r} {lines.count(language)} times, not once")
+    _insert_after(prd_md, lines.index(language) + 1, language, ["- Main stack: python"])
+    write_text(orders(tmp) / "stacks" / "python.md", texts["stack_python"])
+    write_text(orders(tmp) / "stacks" / "go.md", texts["stack_go"])
+    _append_text(_pmd(tmp), texts["go_rows"], "| P-03 |")
+    write_lines(Path(tmp) / "go/orders/import.go", ["package orders"])
+    write_lines(Path(tmp) / "go/tests/import_test.go", ["package tests"])
+    write_lines(Path(tmp) / "go/reports/print.go", ["package reports"])
+
+
+def PGT(tmp: Path) -> None:
+    _insert_after(orders(tmp) / "features" / "reports.md", 2, "", ["Target: stack go", ""])
+
+
+def PGR(tmp: Path) -> None:
+    _append_text(orders(tmp) / "stacks" / "go.md", fixture("practices/texts.yaml")["l_go_reports"], "| import |")
+
+
 def setup(tmp: Path, *steps) -> None:
     """Run the named steps in order."""
     for step in steps:
