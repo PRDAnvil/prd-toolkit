@@ -115,6 +115,8 @@ def test_the_round_s_check_takes_the_stack_and_the_area():
             '--sources <SNAP>/sources-<n>.txt; echo "prd-build-check-exit=$?"\n') in t
     s = step(3)
     assert "      <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots\n" in t
+    assert "      <path>: a build in stack <stack> for area <area> may not edit the Boundary of area <other>\n" in t
+    assert "even when it lies under a Test root" in " ".join(t.split())
     # a second stack's check has its own line, with no --sources (a run on the first wording passed `--sources /dev/null`)
     assert ('      <scripts>/prd build-check docs/prd/<slug> --diff <base>..prd-round/<area>-<n> --stack <stack> --area <area>; '
             'echo "prd-build-check-exit=$?"\n') in t

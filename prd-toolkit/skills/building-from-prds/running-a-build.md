@@ -391,6 +391,13 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
       <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots
       ```
 
+      It also fails a path in the Boundary of another area of the stack file, even when it lies
+      under a Test root (Go keeps its tests beside its code), and names that area:
+
+      ```
+      <path>: a build in stack <stack> for area <area> may not edit the Boundary of area <other>
+      ```
+
       A SOURCES line a second-stack builder gives all the same is not used, and no `Source:` line
       is written from it.
 
