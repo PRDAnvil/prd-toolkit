@@ -73,6 +73,18 @@ def test_stacks_behind_prints_fr_001_for_the_second_stack(sh_repo):
     assert (r.returncode, r.stdout) == (0, "FR-001 hello not built\n"), r.stdout + r.stderr
 
 
+def test_a_build_in_python_or_sh_may_start_and_one_in_go_waits_for_its_practices(sh_repo, tmp_path):
+    for stack in ("python", "sh"):
+        r = _tool(sh_repo, "prd_stacks.py", "ready", PRD, stack, "--area", "hello")
+        assert (r.returncode, r.stdout) == (0, ""), stack + r.stdout + r.stderr
+    go_repo = tmp_path / "hello"
+    r = _scaffold(go_repo, "--second", "go")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = _tool(go_repo, "prd_stacks.py", "ready", PRD, "go", "--area", "hello")
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert r.stdout.startswith("refused: stack go has no approved practices; ")
+
+
 def test_ac_001_2_has_a_shared_case_and_one_case_for_each_stack(sh_repo):
     cases = (sh_repo / PRD / "test-cases/hello.yaml").read_text(encoding="utf-8")
     assert "T-001.3:\n  ac: AC-001.2\n  level: integration\n" in cases

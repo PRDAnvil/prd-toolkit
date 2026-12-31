@@ -11,7 +11,8 @@ builds the area `hello` too, with its own Levels and an Areas row:
 sh   (the default) a POSIX shell build under `sh/`. It needs nothing installed, so an eval runs anywhere.
      Its unit level runs `sh/tests/run`, which this script writes: it runs every `sh/tests/test_*.sh`.
 go   a Go build under `go/`. This script writes no Go file and no `go.mod`: Go code is written only
-     after the PRD holds Go's best practices.
+     after the PRD holds Go's best practices, so `prd stacks ready` refuses a build in it. The stack
+     files of `python` and `sh` record that they have none, and a build in either may start.
 
 AC-001.2 (an empty name, or none) states the line each stack prints, and has three cases: T-001.3 is
 shared, T-001.4 pins the main stack's line (`stacks: [python]`) and T-001.5 the second stack's. A case
@@ -73,6 +74,7 @@ SECOND = {
 - Tools: `sh`
 - Subject: the command `sh sh/hello`
 - Test roots: `sh/tests/`
+- Practices: none (a sample project for the evals)
 
 ## Levels
 
@@ -132,6 +134,7 @@ PYTHON_STACK = """# Stack: python
 - Language: Python 3.12
 - Tools: `uv`
 - Subject: the command `python -m hello`
+- Practices: none (a sample project for the evals)
 """
 
 PYPROJECT = """[project]
