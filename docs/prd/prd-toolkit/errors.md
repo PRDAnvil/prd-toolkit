@@ -3158,3 +3158,13 @@ Explanation: I asked the replay to prove the fix of E-215, which turns git maint
 Diagnosis: Root cause: AC-076.1 runs each cited file `on the tree of <sha>^ and then on the tree of <sha>, each in a clone of that tree with the roots of the proof commit`. The fix of E-215, 76edbc84, changes only prd-toolkit/tests/conftest.py, under a test root and citing no T-id; the proof commit, 88404d8b, holds it, and `_replace_roots` puts it on 76edbc84^ too, so both runs hold the fix. AC-076.1 leaves out only files that cite other T-ids and that the tree under test does not hold (E-186), so conftest.py stays. Run: `prd error replay docs/prd/prd-toolkit E-215`; expected of a proven fix `E-215: T-567.1 fails on 76edbc84^ and passes on 76edbc84`; printed `E-215: T-567.1 passes on 76edbc84^; 76edbc84 did not turn it green`, exit 1. By hand in a clone of 78b0892f (76edbc84^), `uv run --project prd-toolkit pytest -q -n 2 prd-toolkit/tests/prd/test_nfr_git_maintenance.py`: with only that test file of 88404d8b, `1 failed`, on `git maintenance run --auto --quiet --detach`; with conftest.py of 76edbc84 too, `1 passed`. No other resolve form fits: `--test-correction` takes only an invalid requirement, `--red-run` only a code bug, and E-215 is a spec gap. E-008, a spec gap fixed in the same file, was resolved with T-019.2 and no recorded replay.
 Resolution: T-076.26 [integration], PRD CH-025, fixed in 77908d116177b6a985ec662a3726719e37cd11ef
 Recurrence of: E-186
+
+### E-220 The help on a stack file's Areas table still says its Boundary may not overlap the `adoption.md` Boundary, a rule CH-038 removed
+Detected: 2026-12-30, builder report, round stacks-1 of CH-047
+Classification: unclassified
+Touches: FR-037, FR-573
+Evidence: Builder's report of round stacks-1 (CH-047), on references/help/fields.yaml, the Areas table entry:
+  "Its next rule still says a Boundary glob may not overlap the adoption.md Boundary, the check removed as AC-573.6 in CH-038."
+Diagnosis: -
+Resolution: -
+Recurrence of: -
