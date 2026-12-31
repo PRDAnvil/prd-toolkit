@@ -695,6 +695,63 @@ def status_line(area: str, n: int, text: str):
     return replace_with(f"features/{area}.md", n, text, was=LIVE)
 
 
+def GB(key: str):
+    """GB:k: append texts.<key> to stacks/go.md, after SC, so its first line, an empty one, is line 25 and
+    its `## Built` heading line 26."""
+
+    def step(case: Case) -> None:
+        rel = "stacks/go.md"
+        f = case.file(rel)
+        if len(f.now()) != SC_LINES:
+            raise SetupError(f"{rel} holds {len(f.now())} lines before GB:{key}, not {SC_LINES}")
+        lines = _text(T(key)).split("\n")
+        if lines.pop() != "":
+            raise SetupError(f"texts.{key} does not end in a newline")
+        f.rows.extend([SC_LINES + 1 + i, line] for i, line in enumerate(lines))
+        f.save()
+        now_holds(rel, 25, "", "## Built")(case)
+
+    return step
+
+
+def PW(key: str):
+    """PW:k: write practices.md with texts.practices followed directly by texts.<key>, in place of any
+    practices.md there is."""
+
+    def step(case: Case) -> None:
+        case.write("practices.md", _text(T("practices")) + _text(T(key)))
+
+    return step
+
+
+def PL(key: str):
+    """PL:k: insert texts.<key>, a `- Practices:` line, after line 10 of stacks/go.md as GL wrote it, so
+    it becomes line 11. It is the last step of its setup."""
+    return insert_after("stacks/go.md", 10, T(key), becomes=11, was=GL_LINES[10])
+
+
+def practices_line(key: str):
+    """"replace line 11 of stacks/go.md, the line PL wrote, with texts.<key>"."""
+
+    def step(case: Case) -> None:
+        f = case.file("stacks/go.md")
+        now = f.now()
+        if len(now) < 11 or not now[10].startswith("- Practices:"):
+            got = now[10] if len(now) >= 11 else None
+            raise SetupError(f"stacks/go.md: line 11 is {got!r}, not the line PL wrote")
+        f.rows[10][1] = _text(T(key))
+        f.save()
+
+    return step
+
+
+# SR: after TG, the `Source:` line of FR-002, directly after its Status: line, which is line 10 of
+# features/api.md as S0 wrote it and line 12 after TG, so the new line is line 13.
+SR = insert_after(
+    "features/api.md", 10, "Source: src/orders/api.py:1 @4b57c73b", becomes=13, was=LIVE
+)
+
+
 def delete_file(rel: str):
     """"delete the file F"."""
 
