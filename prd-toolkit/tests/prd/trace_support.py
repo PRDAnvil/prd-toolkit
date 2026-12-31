@@ -3,7 +3,7 @@
 Everything here comes from docs/prd/prd-toolkit/testing.md and test-cases/trace.yaml: the scratch repository the
 steps build in a test's tmp_path (step N0E borrowed from status_next_support, as Borrowed steps and helpers says),
 the trace steps (TB, TU, TC9, TS:x, TL:x, TD, TA:x, TE, TEC, TK:x, TX, TM:t, TR:r, TV, SH:h,p, T256, and the stack
-steps KS, KB:k, KL, KG, KC:k, KA:g, which write the texts of fixture trace/texts; TV borrows
+steps KS, KB:k, KL, KG, KC:k, KA:g, KR:r, which write the texts of fixture trace/texts; TV borrows
 load_vendored from lint_cli_support), the Subprocess environment minus GIT_DIR,
 GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, the way a CLI script runs (`python <repo>/prd-toolkit/scripts/
 <script>` with the test's own interpreter), and the assertion keys the trace cases use.
@@ -315,10 +315,11 @@ def SH(tmp: Path, value: str) -> None:
     os.chmod(path, 0o755)
 
 
-# -- KS, KB, KL, KG, KC and KA (testing.md, Setup steps: the stack steps of the trace steps) --
+# -- KS, KB, KL, KG, KC, KA and KR (testing.md, Setup steps: the stack steps of the trace steps) --
 
 TEXTS_FIXTURE = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures" / "trace" / "texts.yaml"
-GO_AREAS_LINE = 20  # stacks/go.md: the Areas row of import
+GO_ROOTS_LINE = 7  # stacks/go.md: the Test roots line
+GO_AREAS_LINE = 20 # stacks/go.md: the Areas row of import
 GO_BUILT_LINE = 26  # stacks/go.md: the Built row of FR-001
 
 
@@ -382,9 +383,15 @@ def KA(tmp: Path, g: str) -> None:
     replace_line(orders(tmp) / "stacks/go.md", GO_AREAS_LINE, f"| import | {g} |", old=_go_line(GO_AREAS_LINE))
 
 
+def KR(tmp: Path, r: str) -> None:
+    """`r` is the text after `- Test roots: `, its backticks included."""
+    replace_line(orders(tmp) / "stacks/go.md", GO_ROOTS_LINE, f"- Test roots: {r}", old="- Test roots: `go/`")
+
+
 _PLAIN = {"N0E": N0E, "TB": TB, "TU": TU, "TC9": TC9, "TD": TD, "TE": TE, "TEC": TEC, "TX": TX, "T256": T256,
           "TV": TV, "KS": KS, "KL": KL, "KG": KG}
-_WITH_VALUE = {"TS": TS, "TL": TL, "TA": TA, "TK": TK, "TM": TM, "SH": SH, "KB": KB, "KC": KC, "KA": KA}
+_WITH_VALUE = {"TS": TS, "TL": TL, "TA": TA, "TK": TK, "TM": TM, "SH": SH, "KB": KB, "KC": KC, "KA": KA,
+               "KR": KR}
 
 
 def apply(tmp: Path, step: str | Callable[[Path], None]) -> None:
