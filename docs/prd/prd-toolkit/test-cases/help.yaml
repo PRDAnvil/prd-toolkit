@@ -968,6 +968,27 @@ T-037.12:
     errors: []
     leaks: none
 
+T-037.13:
+  ac: AC-037.13
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `entries` list, the `rules` list of the entry with the key table.stack_areas holds exactly one item that starts with `Boundary is`"
+        - "that item equals, character for character: Boundary is one or more backticked globs, comma-separated. A glob may overlap one of the area's `adoption.md` Boundary, but `prd trace` reports a tracked file inside both."
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration
