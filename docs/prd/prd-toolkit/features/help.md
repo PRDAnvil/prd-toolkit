@@ -183,8 +183,8 @@ Tests: T-036.1 [integration], T-036.2 [integration], T-036.3 [integration], T-03
 Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-037 The catalogue it reads, and what the shipped one covers
-Status: approved
-Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @965ee199
+Status: verified
+Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @4afe5046
 Acceptance (EARS):
 - AC-037.1 While the setting `PRD_HELP_DIR` is set and not empty, the help command shall read
   the catalogue from the folder that value names, the files `fields.yaml`, `commands.yaml` and

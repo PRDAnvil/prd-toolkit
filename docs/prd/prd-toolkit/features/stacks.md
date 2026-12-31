@@ -757,8 +757,8 @@ Tests: T-593.1 [integration], T-593.2 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-575; FR-588
 
 ### FR-594 What a pack gives for its stack: test cases, levels and Boundary
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:597 @965ee199
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:603 @4afe5046
 Acceptance (EARS):
 - AC-594.1 The context command shall take as the pack's stack of an area pack the value of `--stack` when it is
   given (FR-581) and otherwise, in a PRD that has a stacks folder, the main stack of the area that `--area` names

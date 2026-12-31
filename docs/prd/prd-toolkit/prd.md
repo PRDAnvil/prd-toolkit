@@ -190,7 +190,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -203,14 +203,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
 | FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
-| FR-048 | Read the sources and practices of practices.md | approved | features/practices.md |  |
-| FR-049 | The lint rule practices | approved | features/practices.md |  |
-| FR-050 | List the sources and practices | approved | features/practices.md |  |
-| FR-051 | Print the record as one JSON document | approved | features/practices.md |  |
-| FR-052 | Refuse what it cannot read | approved | features/practices.md |  |
+| FR-048 | Read the sources and practices of practices.md | verified | features/practices.md |  |
+| FR-049 | The lint rule practices | verified | features/practices.md |  |
+| FR-050 | List the sources and practices | verified | features/practices.md |  |
+| FR-051 | Print the record as one JSON document | verified | features/practices.md |  |
+| FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
 | FR-054 | The next source and practice ID | verified | features/practices.md |  |
-| FR-055 | The Practices part of the implement context pack | approved | features/practices.md |  |
+| FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
 | FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
@@ -362,7 +362,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-201 | Requests the context command refuses | approved | features/context.md |  |
 | FR-202 | The JSON error document of the context command | approved | features/context.md |  |
 | FR-203 | The repository pack | approved | features/context.md |  |
-| FR-204 | The Header part of an area pack | approved | features/context.md |  |
+| FR-204 | The Header part of an area pack | verified | features/context.md |  |
 | FR-205 | The Stack part | verified | features/context.md |  |
 | FR-206 | Which blocks an area pack selects | approved | features/context.md |  |
 | FR-207 | An errors.md entry in --req | approved | features/context.md |  |
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -730,7 +730,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
 | FR-592 | Record what a stack has built | verified | features/stacks.md |  |
 | FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
-| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | approved | features/stacks.md |  |
+| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
 | FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | verified | features/trace.md |  |

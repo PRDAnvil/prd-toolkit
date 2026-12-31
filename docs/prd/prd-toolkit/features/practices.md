@@ -31,8 +31,8 @@ Flow: 1. take each new ID from `prd change ids next docs/prd/<slug> S` or `… P
 Traces: FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056
 
 ### FR-048 Read the sources and practices of practices.md
-Status: approved
-Source: prd-toolkit/scripts/prdlint/practices.py:1 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prdlint/practices.py:1 @4afe5046
 Acceptance (EARS):
 - AC-048.1 If the PRD folder holds no regular file named exactly `practices.md` directly in it, the
   practices loader shall return no source and no practice, and shall not read a `practices.md` in a
@@ -61,8 +61,8 @@ Tests: T-048.1 [integration], T-048.2 [integration], T-048.3 [integration], T-04
 Traces: UJ-04; cli:prd_practices; `prdlint/practices.py`; FR-569
 
 ### FR-049 The lint rule practices
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/practices.py:1 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/practices.py:1 @4afe5046
 Flow: 1. load the folder → 2. read `practices.md` with the practices loader (FR-048)
       → 3. check each source row, each practice row and each section 5 row → 4. report each fault at its row's line
 Acceptance (EARS):
@@ -113,8 +113,8 @@ Tests: T-049.1 [integration], T-049.2 [integration], T-049.3 [integration], T-04
 Traces: UJ-04; cli:prd_lint; `prdlint/rules/practices.py`
 
 ### FR-050 List the sources and practices
-Status: approved
-Source: prd-toolkit/scripts/prd_practices.py:47 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prd_practices.py:47 @4afe5046
 Acceptance (EARS):
 - AC-050.1 When run on a PRD folder with no option, the practices command shall print one line per
   source, in the Sources table's order, `<id> (<decision>, read <read>): <title>, <location>; covers <covers>`,
@@ -137,8 +137,8 @@ Tests: T-050.1 [integration], T-050.2 [integration], T-050.3 [integration], T-05
 Traces: UJ-04; cli:prd_practices; `prdlint/trace.py` glob_re (the section 5 glob matching)
 
 ### FR-051 Print the record as one JSON document
-Status: approved
-Source: prd-toolkit/scripts/prd_practices.py:34 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prd_practices.py:34 @4afe5046
 Acceptance (EARS):
 - AC-051.1 When run with `--json`, the practices command shall print on stdout one JSON object on one
   line, ending in a newline, and nothing else,
@@ -166,8 +166,8 @@ Tests: T-051.1 [integration], T-051.2 [integration], T-051.3 [integration], T-05
 Traces: UJ-04; cli:prd_practices; `prdlint/interface.py`
 
 ### FR-052 Refuse what it cannot read
-Status: approved
-Source: prd-toolkit/scripts/prd_practices.py:39 @5d03191
+Status: verified
+Source: prd-toolkit/scripts/prd_practices.py:39 @4afe5046
 Acceptance (EARS):
 - AC-052.1 If the folder argument names no directory, or a directory with no regular file named exactly
   `prd.md`, the practices command shall print one stderr line, `prd_practices: ` followed by the text
@@ -236,8 +236,8 @@ Tests: T-054.1 [integration], T-054.2 [integration], T-054.3 [integration], T-05
 Traces: UJ-04; cli:prd_change; `prdlint/change.py` next_id
 
 ### FR-055 The Practices part of the implement context pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:17 @965ee199
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:17 @4afe5046
 Acceptance (EARS):
 - AC-055.1 When run with `--for implement` and an area on a PRD folder that holds `practices.md`, the
   context command shall print a part `Practices`
