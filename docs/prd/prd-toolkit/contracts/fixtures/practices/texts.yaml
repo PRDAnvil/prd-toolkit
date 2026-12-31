@@ -5,6 +5,9 @@
 # no Practice cell (line 16).
 # stack_python and stack_go: the stack files step PG writes; go lists the area import alone. go_rows: four rows step PG
 # adds to the Practices table. l_go_reports: the Areas row of the area reports, which step PGR adds to stacks/go.md.
+# stacked: a practices.md with a sixth column, Stack, which step PS writes: `-` (line 14), `python` (line 15), a prd
+# practice that names go (line 16), an empty Stack cell (line 17), python on a glob of Go files (line 18), a backticked
+# go on a file no step writes (line 19) and a row with no sixth cell (line 20).
 format: |
   # Practices
 
@@ -56,3 +59,24 @@ go_rows: |
   | P-07 | S-01 | `go/reports/*.go` | code | Each report type has a String method. |
 l_go_reports: |
   | reports | `go/reports/**` |
+stacked: |
+  # Practices
+
+  ## Sources
+
+  | ID | Title | Location | Covers | Read | Decision |
+  |---|---|---|---|---|---|
+  | S-01 | Python style guide | https://example.com/python-style | Python | 2026-11-01 | approved |
+  | S-02 | Team notes — imports | `docs/notes/imports.md` | the importer | 2026-11-02 | declined |
+
+  ## Practices
+
+  | ID | Source | Object (glob) | Applies to | Practice | Stack |
+  |---|---|---|---|---|---|
+  | P-01 | S-01 | `src/**/*.py` | code | Each public function has a docstring. | - |
+  | P-02 | S-01 | `tests/*.py` | code | Each test names the case it proves in its docstring. | python |
+  | P-03 | S-01 | - | prd | Each acceptance criterion names one observable result. | go |
+  | P-04 | S-01 | `go/orders/*.go` | code | Each exported function of the importer has a comment. |  |
+  | P-05 | S-01 | `go/tests/*.go` | code | Each generated Go test names its generator. | python |
+  | P-06 | S-01 | `go/go.mod` | code | The module path is example/orders. | `go` |
+  | P-07 | S-01 | `go/*.md` | code | Each note is dated. |

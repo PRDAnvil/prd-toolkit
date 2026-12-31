@@ -118,7 +118,7 @@ Tests: T-203.1 [integration], T-203.2 [integration], T-203.3 [integration]  (tes
 Traces: cli:prd_context
 
 ### FR-204 The Header part of an area pack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:313 @965ee199
   prd-toolkit/scripts/prdlint/context.py:317 @b5016672
 Acceptance (EARS):

@@ -10,7 +10,8 @@ date its content was read, `YYYY-MM-DD`) and Decision (`approved`, `declined` or
 `## Practices` has the columns ID (`P-nn`: `P-` and two digits, never reused), Source (the `S-nn` it was
 taken from), Object (glob) (the files it applies to, in backticks, a glob as a section 5 row's; `-` for
 a practice about the PRD itself), Applies to (`code` or `prd`) and Practice (one sentence a reader can
-answer yes or no to). A rule a linter can check is a section 5 row instead, which names its source by
+answer yes or no to), and in a PRD with a stacks folder it may have a sixth, Stack (the one stack the practice is
+for; empty or `-` for every stack). A rule a linter can check is a section 5 row instead, which names its source by
 writing the `S-nn` in its Rules live in cell. The loader is `prd-toolkit/scripts/prdlint/practices.py`,
 the lint rule `prdlint/rules/practices.py`, and the command `prd-toolkit/scripts/prd_practices.py`, run
 through the launcher as `prd practices`. The same build makes the edits this area needs in
@@ -30,7 +31,7 @@ Flow: 1. take each new ID from `prd change ids next docs/prd/<slug> S` or `… P
 Traces: FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056
 
 ### FR-048 Read the sources and practices of practices.md
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/practices.py:1 @5d03191
 Acceptance (EARS):
 - AC-048.1 If the PRD folder holds no regular file named exactly `practices.md` directly in it, the
@@ -41,21 +42,26 @@ Acceptance (EARS):
   practices the rows of the first pipe table in the section under the level-2 heading `## Practices`,
   each row after the table's separator line, in file order and with its line number in the file;
   where a heading or its table is missing it shall read no row of that kind, and it shall not check a
-  table's header row.
+  table's header row, of which it reads the one cell AC-048.4 names.
 - AC-048.3 The practices loader shall read a row's cells by position, a source's as ID, Title, Location,
   Covers, Read and Decision and a practice's as ID, Source, Object (glob), Applies to and Practice,
   splitting the row as section 5's rows are split (a `|` inside backticks does not end a cell); it
   shall remove each cell's surrounding whitespace, read a missing cell as the empty string, ignore every
-  cell after the last of its kind, and remove every backtick from a source's ID, Location, Read and
+  cell after the last of its kind but the one AC-048.4 reads, and remove every backtick from a source's ID, Location, Read and
   Decision cells and from a practice's ID, Source, Object (glob) and Applies to cells, keeping the
   Title, Covers and Practice cells as written.
+- AC-048.4 When the PRD has a stacks folder (the stacks area's term, FR-569) and the sixth cell of the Practices
+  table's header row, its surrounding whitespace removed, is `Stack`, the practices loader shall read the sixth cell
+  of each practice's row as its Stack, with the cell's surrounding whitespace and every backtick removed; the
+  practice **names a stack** when that text is neither empty nor `-`. In any other PRD, and with any other sixth
+  header cell or none, no practice names a stack.
 Errors: -
-Edge cases: what each value must be (the ID forms, the Decision values, the date, `code` or `prd`, a glob for a `code` practice) is the lint rule's to report, never the loader's: the loader reads a malformed cell as written → FR-049; a `practices.md` that is not a regular file is reported by the loader as any `.md` entry is (AC-006.3) and holds no row → AC-048.1; a `practices.md` that is not valid UTF-8 is an internal error, as any `.md` file of the folder is (AC-006.1) → AC-052.3; the rules that read every Markdown file of the folder (`placeholder`, `vague-word`, `markers-open`, `assumption-indexed`) read `practices.md` as they read it before this area
-Tests: T-048.1 [integration], T-048.2 [integration], T-048.3 [integration]  (test-cases/practices.yaml)
-Traces: UJ-04; cli:prd_practices; `prdlint/practices.py`
+Edge cases: a Stack cell that names no stack of the PRD is read as written, and the practice names that text → AC-049.11; a five-column table in a PRD with a stacks folder holds only practices that name no stack → AC-048.4; what each value must be (the ID forms, the Decision values, the date, `code` or `prd`, a glob for a `code` practice) is the lint rule's to report, never the loader's: the loader reads a malformed cell as written → FR-049; a `practices.md` that is not a regular file is reported by the loader as any `.md` entry is (AC-006.3) and holds no row → AC-048.1; a `practices.md` that is not valid UTF-8 is an internal error, as any `.md` file of the folder is (AC-006.1) → AC-052.3; the rules that read every Markdown file of the folder (`placeholder`, `vague-word`, `markers-open`, `assumption-indexed`) read `practices.md` as they read it before this area
+Tests: T-048.1 [integration], T-048.2 [integration], T-048.3 [integration], T-048.4 [integration], T-048.5 [integration]  (test-cases/practices.yaml)
+Traces: UJ-04; cli:prd_practices; `prdlint/practices.py`; FR-569
 
 ### FR-049 The lint rule practices
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/practices.py:1 @5d03191
 Flow: 1. load the folder → 2. read `practices.md` with the practices loader (FR-048)
       → 3. check each source row, each practice row and each section 5 row → 4. report each fault at its row's line
@@ -96,21 +102,24 @@ Acceptance (EARS):
   Decision is not `approved`, except a `proposed` source while the PRD's `status` is not `Approved`.
 - AC-049.10 The lint command shall register the rule `practices` with the severity `error`, and shall
   report no `practices` finding for a PRD folder that holds no `practices.md`, whatever its section 5
-  rows name, nor for a row that passes the checks of AC-049.1 to AC-049.9, whether or not a `code`
+  rows name, nor for a row that passes the checks of AC-049.1 to AC-049.9 and AC-049.11, whether or not a `code`
   practice's glob matches any file.
+- AC-049.11 When a practice names a stack (AC-048.4) that the PRD does not configure (the stacks area's term), the lint
+  command shall report `practices` at the practice's row with
+  `practice <id>: Stack '<stack>' is not a stack of this PRD`.
 Errors: -
-Edge cases: the checks of one row are reported in the order of the criteria, which lint's sort by file, line and rule keeps → AC-001.3; a malformed ID is still checked by the other criteria under the ID as written → AC-049.1; a practice whose source is `proposed` passes while the PRD is Draft or In review, so one change can propose a source and its practices together, and on an Approved PRD the source fails AC-049.4 and each practice that cites it AC-049.5; a glob that matches no file is not a fault, since a spec-first area's files do not exist yet and section 5 does not check its globs either → AC-049.10; a `prd` practice's Object (glob) is not checked (it is `-` by convention), nor is an empty Practice cell, nor is a Location read or fetched; no check prints a traceback: a malformed row is a finding → AC-049.1 to AC-049.9; the rule's description is the help catalogue's to print (FR-038)
-Tests: T-049.1 [integration], T-049.2 [integration], T-049.3 [integration], T-049.4 [integration], T-049.5 [integration], T-049.6 [integration], T-049.7 [integration], T-049.8 [integration], T-049.9 [integration], T-049.10 [integration], T-049.11 [integration], T-049.12 [integration], T-049.13 [integration], T-049.14 [integration]  (test-cases/practices.yaml)
+Edge cases: a `prd` practice's Stack is checked as a `code` one's is → AC-049.11; the checks of one row are reported in the order of the criteria, which lint's sort by file, line and rule keeps → AC-001.3; a malformed ID is still checked by the other criteria under the ID as written → AC-049.1; a practice whose source is `proposed` passes while the PRD is Draft or In review, so one change can propose a source and its practices together, and on an Approved PRD the source fails AC-049.4 and each practice that cites it AC-049.5; a glob that matches no file is not a fault, since a spec-first area's files do not exist yet and section 5 does not check its globs either → AC-049.10; a `prd` practice's Object (glob) is not checked (it is `-` by convention), nor is an empty Practice cell, nor is a Location read or fetched; no check prints a traceback: a malformed row is a finding → AC-049.1 to AC-049.9; the rule's description is the help catalogue's to print (FR-038)
+Tests: T-049.1 [integration], T-049.2 [integration], T-049.3 [integration], T-049.4 [integration], T-049.5 [integration], T-049.6 [integration], T-049.7 [integration], T-049.8 [integration], T-049.9 [integration], T-049.10 [integration], T-049.11 [integration], T-049.12 [integration], T-049.13 [integration], T-049.14 [integration], T-049.15 [integration], T-049.16 [integration], T-049.17 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_lint; `prdlint/rules/practices.py`
 
 ### FR-050 List the sources and practices
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_practices.py:47 @5d03191
 Acceptance (EARS):
 - AC-050.1 When run on a PRD folder with no option, the practices command shall print one line per
   source, in the Sources table's order, `<id> (<decision>, read <read>): <title>, <location>; covers <covers>`,
   then one line per practice, in the Practices table's order,
-  `<id> (<source>, <applies to>, <glob>): <practice>`, each value as the practices loader reads it
+  `<id> (<source>, <applies to>, <glob>): <practice>` or the line AC-050.3 gives, each value as the practices loader reads it
   (FR-048), and shall exit 0 with nothing on stderr; with no source and no practice it shall print
   nothing.
 - AC-050.2 When run with `--paths` and one or more paths, the practices command shall print, in the form
@@ -120,13 +129,15 @@ Acceptance (EARS):
   the whole path, as written, against the glob read as a pattern in which `**/` stands for zero or more
   folders, `**` for any characters, `*` for any characters but `/`, `?` for one character but `/`, and
   every other character for itself, case included.
+- AC-050.3 When a practice names a stack (AC-048.4), the practices command shall print it, wherever AC-050.1 or
+  AC-050.2 prints it, as the line `<id> (<source>, <applies to>, <glob>, <stack>): <practice>`.
 Errors: -
-Edge cases: every row is listed, a declined source and a row lint reports included, since listing is not checking → AC-050.1; a path is compared as written, relative to the repository root as a section 5 glob is, so `./src/a.py` and `src/a.py` are different paths → AC-050.2; a `prd` practice is never printed with `--paths`, whatever its glob → AC-050.2; `--paths` takes every argument after it, so the folder comes first (`prd practices docs/prd/<slug> --paths src/a.py`)
-Tests: T-050.1 [integration], T-050.2 [integration], T-050.3 [integration]  (test-cases/practices.yaml)
+Edge cases: `--paths` chooses by glob alone, whatever stack a practice names, since a path has no stack → AC-050.2; every row is listed, a declined source and a row lint reports included, since listing is not checking → AC-050.1; a path is compared as written, relative to the repository root as a section 5 glob is, so `./src/a.py` and `src/a.py` are different paths → AC-050.2; a `prd` practice is never printed with `--paths`, whatever its glob → AC-050.2; `--paths` takes every argument after it, so the folder comes first (`prd practices docs/prd/<slug> --paths src/a.py`)
+Tests: T-050.1 [integration], T-050.2 [integration], T-050.3 [integration], T-050.4 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_practices; `prdlint/trace.py` glob_re (the section 5 glob matching)
 
 ### FR-051 Print the record as one JSON document
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_practices.py:34 @5d03191
 Acceptance (EARS):
 - AC-051.1 When run with `--json`, the practices command shall print on stdout one JSON object on one
@@ -146,13 +157,16 @@ Acceptance (EARS):
 - AC-051.4 When run with `--interface`, the practices command shall print `1` on one stdout line and exit
   0, whatever other arguments are given, no folder included, without reading the folder and without
   checking a `--json=<N>`.
+- AC-051.5 While the PRD has a stacks folder, the practices command shall give each `<practice>` of the AC-051.1
+  document one more key, `stack`, directly after `line`: the stack the practice names (AC-048.4) as a string, or
+  `null` when it names none. In any other PRD the objects have the keys of AC-051.1 and no other.
 Errors: -
 Edge cases: a value is a string even when it reads as a date (`"read": "2026-11-01"`), and a `prd` practice's glob is the string `-` → AC-051.1; the interface number is 1, as for every interface script, and the document is new, so no existing document changes
-Tests: T-051.1 [integration], T-051.2 [integration], T-051.3 [integration], T-051.4 [integration]  (test-cases/practices.yaml)
+Tests: T-051.1 [integration], T-051.2 [integration], T-051.3 [integration], T-051.4 [integration], T-051.5 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_practices; `prdlint/interface.py`
 
 ### FR-052 Refuse what it cannot read
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_practices.py:39 @5d03191
 Acceptance (EARS):
 - AC-052.1 If the folder argument names no directory, or a directory with no regular file named exactly
@@ -222,13 +236,13 @@ Tests: T-054.1 [integration], T-054.2 [integration], T-054.3 [integration], T-05
 Traces: UJ-04; cli:prd_change; `prdlint/change.py` next_id
 
 ### FR-055 The Practices part of the implement context pack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:17 @965ee199
 Acceptance (EARS):
 - AC-055.1 When run with `--for implement` and an area on a PRD folder that holds `practices.md`, the
   context command shall print a part `Practices`
-  directly after the `Code` part and before the `Levels` part, holding one item per practice whose
-  Applies to is `code` and whose Object (glob) matches one or more paths of the area (AC-055.2), in the
+  directly after the `Code` part and before the `Levels` part, holding one item per practice that
+  names no stack (AC-048.4), whose Applies to is `code` and whose Object (glob) matches one or more paths of the area (AC-055.2), in the
   Practices table's order, each item the one line `<id> (<source>): <practice>` with the values the
   practices loader reads (FR-048); in the text pack the items are separated by one empty line, as every
   part's items are.
@@ -239,7 +253,7 @@ Acceptance (EARS):
   command prints outside the PRD folder and outside `.prd-toolkit/`; a glob matching a path as AC-050.2
   gives.
 - AC-055.3 When run with `--for implement` on a PRD folder that holds `practices.md` and no practice
-  meets AC-055.1, the context command shall print the Practices part with the one item `None.`.
+  meets AC-055.1 or AC-055.7, the context command shall print the Practices part with the one item `None.`.
 - AC-055.4 When run without `--for implement`, or on a PRD folder that holds no `practices.md`, the
   context command shall print no Practices part and print the pack as it does without this area, byte
   for byte; and with `--for implement` on a PRD folder that holds `practices.md` it shall print every
@@ -256,9 +270,14 @@ Acceptance (EARS):
   test root of that stack (`stacks.roots`, AC-584.4), and each glob of that cell that holds no `*` and no `?`,
   taken as a path; a glob matching a path as AC-050.2 gives, and one path being inside another as the stacks area
   gives it (FR-583).
+- AC-055.7 When the pack has a pack's stack (AC-594.1), the Practices part shall also hold one item for each practice
+  whose Applies to is `code` and that names that stack (AC-048.4), whether or not its Object (glob) matches a path, at
+  the practice's place in the Practices table's order, the item being the one line
+  ``<id> (<source>, `<glob>`): <practice>``. The part shall hold no practice that names another stack, nor, in a pack
+  with no pack's stack, any practice that names one.
 Errors: -
-Edge cases: a `prd` practice never enters the pack: it is for the PRD's review → AC-055.1; the part matches files as section 5 does, so a practice and a standards row with the same glob apply to the same files → AC-055.2; a file the build will create under a wildcard Boundary glob is not a path until it exists, so a Boundary that names the file itself brings it in → AC-055.2; an area with no row in an existing `adoption.md` has no paths, unless AC-055.6 covers the pack → AC-055.3; a pack for a second stack holds the practices of the files that stack's build may change, not those of the area's `adoption.md` Boundary → AC-055.6; a pack for the main stack of an area in a PRD with an `adoption.md` reads that map's row alone, and none of the stack's test roots → AC-055.2; an area whose main stack is not the project's, with no `adoption.md` and no row in its stack's file, has the paths of AC-055.2 → AC-055.2; a test root is a directory, so it is no path of its own: only the files in it are → AC-055.6; the pack takes no list of a round's files: the area's Boundary stands for the files a round may change → AC-055.2; only the asked area's paths count, not those of a block pulled in through Traces; a PRD with no `practices.md` gets no Practices part, so its pack is what it was before this area → AC-055.4; the part reads no lint result, so a practice lint reports still appears until the row is fixed; the decide pack, the repo pack and the status report are unchanged → AC-055.4
-Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-055.4 [integration], T-055.5 [integration], T-055.6 [integration], T-055.7 [integration], T-055.8 [integration], T-055.9 [integration], T-055.10 [integration]  (test-cases/practices.yaml)
+Edge cases: a practice that names a stack gives its glob because the file it governs may not exist yet, and the builder may be the one who writes it → AC-055.7; a practice whose Stack is no stack of the PRD is in no pack, and lint reports it → AC-055.7, AC-049.11; a `prd` practice never enters the pack: it is for the PRD's review → AC-055.1; the part matches files as section 5 does, so a practice and a standards row with the same glob apply to the same files → AC-055.2; a file the build will create under a wildcard Boundary glob is not a path until it exists, so a Boundary that names the file itself brings it in → AC-055.2; an area with no row in an existing `adoption.md` has no paths, unless AC-055.6 covers the pack → AC-055.3; a pack for a second stack holds the practices of the files that stack's build may change, not those of the area's `adoption.md` Boundary → AC-055.6; a pack for the main stack of an area in a PRD with an `adoption.md` reads that map's row alone, and none of the stack's test roots → AC-055.2; an area whose main stack is not the project's, with no `adoption.md` and no row in its stack's file, has the paths of AC-055.2 → AC-055.2; a test root is a directory, so it is no path of its own: only the files in it are → AC-055.6; the pack takes no list of a round's files: the area's Boundary stands for the files a round may change → AC-055.2; only the asked area's paths count, not those of a block pulled in through Traces; a PRD with no `practices.md` gets no Practices part, so its pack is what it was before this area → AC-055.4; the part reads no lint result, so a practice lint reports still appears until the row is fixed; the decide pack, the repo pack and the status report are unchanged → AC-055.4
+Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-055.4 [integration], T-055.5 [integration], T-055.6 [integration], T-055.7 [integration], T-055.8 [integration], T-055.9 [integration], T-055.10 [integration], T-055.11 [integration], T-055.12 [integration], T-055.13 [integration], T-055.14 [integration], T-055.15 [integration], T-055.16 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_context; `prdlint/context.py` PARTS; FR-573; FR-584; FR-594
 
 ### FR-056 A pack's sources

@@ -190,7 +190,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -203,14 +203,14 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
 | FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
-| FR-048 | Read the sources and practices of practices.md | verified | features/practices.md |  |
-| FR-049 | The lint rule practices | verified | features/practices.md |  |
-| FR-050 | List the sources and practices | verified | features/practices.md |  |
-| FR-051 | Print the record as one JSON document | verified | features/practices.md |  |
-| FR-052 | Refuse what it cannot read | verified | features/practices.md |  |
+| FR-048 | Read the sources and practices of practices.md | approved | features/practices.md |  |
+| FR-049 | The lint rule practices | approved | features/practices.md |  |
+| FR-050 | List the sources and practices | approved | features/practices.md |  |
+| FR-051 | Print the record as one JSON document | approved | features/practices.md |  |
+| FR-052 | Refuse what it cannot read | approved | features/practices.md |  |
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
 | FR-054 | The next source and practice ID | verified | features/practices.md |  |
-| FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
+| FR-055 | The Practices part of the implement context pack | approved | features/practices.md |  |
 | FR-056 | A pack's sources | verified | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
@@ -362,7 +362,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-201 | Requests the context command refuses | approved | features/context.md |  |
 | FR-202 | The JSON error document of the context command | approved | features/context.md |  |
 | FR-203 | The repository pack | approved | features/context.md |  |
-| FR-204 | The Header part of an area pack | verified | features/context.md |  |
+| FR-204 | The Header part of an area pack | approved | features/context.md |  |
 | FR-205 | The Stack part | verified | features/context.md |  |
 | FR-206 | Which blocks an area pack selects | approved | features/context.md |  |
 | FR-207 | An errors.md entry in --req | approved | features/context.md |  |
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -730,7 +730,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
 | FR-592 | Record what a stack has built | verified | features/stacks.md |  |
 | FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
-| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
+| FR-594 | What a pack gives for its stack: test cases, levels and Boundary | approved | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
 | FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | verified | features/trace.md |  |
@@ -913,3 +913,4 @@ None.
 | (major) | CH-046 | 2026-12-30 | prd trace reports a stack test root that is, holds or lies inside the PRD folder or .prd-toolkit/ as stack-test-root and takes no citation from it (issue #219, piece 3); prd-format.md states it (AC-305.18); dry run T-305.18, T-597.1, T-597.2, T-597.3, T-597.4, T-597.5, T-597.6, T-597.7, T-597.8, 0 open questions, 0 dismissed by quote; T-597.9 unit, not sampled | FR-082, FR-083, FR-087, FR-088, FR-089, FR-090, FR-305, FR-587, FR-597, AC-083.6, AC-305.18, AC-597.1, AC-597.2, AC-597.3, T-305.18, T-597.1, T-597.2, T-597.3, T-597.4, T-597.5, T-597.6, T-597.7, T-597.8, T-597.9 |
 | (major) | CH-047 | 2026-12-30 | an area born in a second stack: in a PRD with no adoption.md, a stack other than the main one may give the Boundary of an area whose main stack it is, and build-check and the context pack read it; the Practices part of a pack for a second stack reads that stack's Boundary and test roots (issue #219, piece 3); dry run T-055.7, T-055.8, T-055.9, T-055.10, T-305.19, T-573.3, T-573.10, T-573.11, T-573.12, T-574.9, T-577.12, T-594.12, T-594.13, T-595.12, T-595.13, 0 open questions, 0 dismissed by quote; T-584.5 unit, not sampled | FR-055, FR-072, FR-074, FR-186, FR-187, FR-188, FR-189, FR-190, FR-191, FR-192, FR-193, FR-194, FR-195, FR-196, FR-197, FR-198, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-305, FR-573, FR-574, FR-577, FR-581, FR-584, FR-594, FR-595, AC-055.2, AC-055.6, AC-204.1, AC-305.19, AC-573.3, AC-573.7, AC-584.5, AC-594.4, AC-595.1, AC-595.3, T-055.7, T-055.8, T-055.9, T-055.10, T-305.19, T-573.3, T-573.10, T-573.11, T-573.12, T-574.9, T-577.12, T-584.5, T-594.12, T-594.13, T-595.12, T-595.13 |
 | (minor) | CH-048 | 2026-12-30 | the shipped help on a stack file's Areas table says what lint and trace do when its Boundary overlaps the adoption.md one (AC-037.13), in place of the rule CH-038 removed; fixes E-220; dry run T-037.13, 0 open questions, 0 dismissed by quote | FR-037, AC-037.13, T-037.13 |
+| (minor) | CH-049 | 2026-12-30 | a practice may name its stack: in a PRD with a stacks folder the Practices table takes a sixth column, Stack, and the implement pack for a stack prints each code practice that names it, with its glob, and none that names another; lint checks the name, and prd practices prints it (issue #219, piece 3); dry run T-037.14, T-048.4, T-048.5, T-049.15, T-049.16, T-049.17, T-050.4, T-051.5, T-055.11, T-055.12, T-055.13, T-055.14, T-055.15, T-055.16, T-305.20, 0 open questions, 0 dismissed by quote | FR-037, FR-048, FR-049, FR-050, FR-051, FR-052, FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-305, FR-581, FR-594, AC-037.14, AC-048.2, AC-048.3, AC-048.4, AC-049.10, AC-049.11, AC-050.1, AC-050.3, AC-051.5, AC-055.1, AC-055.3, AC-055.7, AC-305.20, T-037.14, T-048.4, T-048.5, T-049.15, T-049.16, T-049.17, T-050.4, T-051.5, T-055.11, T-055.12, T-055.13, T-055.14, T-055.15, T-055.16, T-305.20 |

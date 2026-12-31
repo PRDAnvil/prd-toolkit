@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @965ee199
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -288,10 +288,12 @@ Acceptance (EARS):
   stack's test root (FR-597): ``A stack's test root that is, holds or lies inside the PRD folder or `.prd-toolkit/` is a trace finding, and trace takes no citation from it``.
 - AC-305.19 The file prd-format.md shall hold, with white space normalized, in the section `Stacks`, this text on a
   stack file's Areas table (FR-573): ``An area whose main stack is this stack has a row only when the PRD has no `adoption.md` and the stack is not the project's main stack; that row gives the area's Boundary and nothing else``.
+- AC-305.20 The file prd-format.md shall hold, with white space normalized, in the section `practices.md`, these two
+  texts on the Stack column (FR-048, FR-055): ``The Practices table may have a sixth column, headed `Stack`, which counts only in a PRD with a stacks folder: the one stack the practice is for. Empty, `-` or no column means every stack.`` and ``A `code` practice that names a stack enters every implement pack for that stack, whether or not a file matches its glob, with its glob after its source; it enters no pack for another stack.``
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration], T-305.13 [integration], T-305.14 [integration], T-305.15 [integration], T-305.16 [integration], T-305.17 [integration], T-305.18 [integration], T-305.19 [integration]  (test-cases/prd-grammar.yaml)
-Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-575; FR-576; FR-578; FR-579; FR-582; FR-584; FR-585; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565; FR-083; FR-084; FR-090; FR-587; FR-597
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration], T-305.13 [integration], T-305.14 [integration], T-305.15 [integration], T-305.16 [integration], T-305.17 [integration], T-305.18 [integration], T-305.19 [integration], T-305.20 [integration]  (test-cases/prd-grammar.yaml)
+Traces: `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-575; FR-576; FR-578; FR-579; FR-582; FR-584; FR-585; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565; FR-083; FR-084; FR-090; FR-587; FR-597; FR-048; FR-055
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

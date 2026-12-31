@@ -989,6 +989,27 @@ T-037.13:
     errors: []
     leaks: none
 
+T-037.14:
+  ac: AC-037.14
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `entries` list, the `rules` list of the entry with the key table.practices holds exactly one item that starts with `Stack is`"
+        - "that item equals, character for character: Stack is an optional sixth column, read only in a PRD with a stacks folder: one configured stack, or empty or `-` for every stack."
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

@@ -1138,3 +1138,18 @@ T-312.6:
     effects: []
     errors: []
     leaks: none
+
+T-305.20:
+  ac: AC-305.20
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["The Practices table may have a sixth column, headed `Stack`, which counts only in a PRD with a stacks folder: the one stack the practice is for. Empty, `-` or no column means every stack.", "A `code` practice that names a stack enters every implement pack for that stack, whether or not a file matches its glob, with its glob after its source; it enters no pack for another stack."]
+    effects: []
+    errors: []
+    leaks: none

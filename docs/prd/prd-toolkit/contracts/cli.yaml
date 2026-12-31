@@ -353,8 +353,8 @@ prd_practices:
     "-h, --help": "print the help to stdout"
   output:
     source_line: "stdout: <id> (<decision>, read <read>): <title>, <location>; covers <covers>, one line per source in the table's order (FR-050)"
-    practice_line: "stdout: <id> (<source>, <applies to>, <glob>): <practice>, one line per practice in the table's order, after the source lines; with --paths, only the matching code practices and no source line (FR-050)"
-    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "practices", "sources": [{"id", "title", "location", "covers", "read", "decision", "line"}], "practices": [{"id", "source", "glob", "applies_to", "practice", "line"}]}; each value a string but line, a number (FR-051)'
+    practice_line: "stdout: <id> (<source>, <applies to>, <glob>): <practice>, one line per practice in the table's order, after the source lines; with --paths, only the matching code practices and no source line; a practice that names a stack has , <stack> after its glob (FR-050)"
+    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "practices", "sources": [{"id", "title", "location", "covers", "read", "decision", "line"}], "practices": [{"id", "source", "glob", "applies_to", "practice", "line"}]}; each value a string but line, a number; in a PRD with a stacks folder each practice has one more key, stack, last: a string or null (FR-051)'
     json_error: 'stdout, --json on exit 2: one line, {"interface": 1, "kind": "practices", "error": <message>} (FR-052)'
     interface: "stdout, --interface: 1 (FR-051)"
     not_a_prd: "stderr: prd_practices: <resolved folder>: no prd.md, optionally followed by ; found <name>; the file name is lowercase prd.md (FR-052)"
@@ -373,6 +373,7 @@ prd_practices:
     practice_source: "practices.md: practice <id>: source '<source>' is not in the Sources table | practice <id>: source <source> is '<decision>', not approved (FR-049)"
     applies_to: "practices.md: practice <id>: Applies to '<value>' is not code or prd (FR-049)"
     code_glob: "practices.md: practice <id>: a code practice needs a glob in Object (glob) (FR-049)"
+    practice_stack: "practices.md: practice <id>: Stack '<stack>' is not a stack of this PRD (FR-049)"
     read_date: "practices.md: source <id>: Read '<read>' is not a date YYYY-MM-DD (FR-049)"
     standards_source: "prd.md: standards row names <S-id>, which is not in practices.md | standards row names <S-id>, which is '<decision>' in practices.md, not approved (FR-049)"
   exit_codes:
@@ -1026,7 +1027,7 @@ prd_launcher:
 prd_context:
   invocation: "uv run --script prd-toolkit/scripts/prd_context.py [--area AREA] [--req ID[,ID...]] [--stack STACK] [--for {decide,implement}] [--context N] [--json] [--interface] [prd_dir]; through the launcher, prd context"
   implement_parts: "Header, Stack, Glossary, Requirements, Code, Practices, Levels, Harness defaults, Rubric conventions, Cited, Upstream contracts, Known defects, Open questions, History; a part with nothing to hold is left out or holds None. as before; Practices only when the PRD folder holds practices.md, holding None. when no code practice matches, and with no practices.md the pack is unchanged (FR-055)"
-  practices_item: "text: <id> (<source>): <practice>, one item per matching code practice; JSON: a parts entry {\"title\": \"Practices\", \"id\", \"file\": \"practices.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null} (FR-055)"
+  practices_item: "text: <id> (<source>): <practice>, one item per matching code practice that names no stack, and <id> (<source>, `<glob>`): <practice>, one per code practice that names the pack's stack; JSON: a parts entry {\"title\": \"Practices\", \"id\", \"file\": \"practices.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null} (FR-055)"
   json_document: 'stdout, --json: one line, {"interface": 1, "kind": "context", "prd", "mode", "area", "ids", "parts": [<part entry>, …]}, the parts in the text pack''s order (FR-055); with --stack, "stack" directly after "area" (FR-581)'
   area_notes_part: "with --area, in either mode: the part Area notes, directly before Requirements, when the area's features file holds area notes (features/context-notes.md); text: ## Area notes, an empty line, the notes' lines, an empty line; JSON: a parts entry {\"title\": \"Area notes\", \"id\": null, \"file\": \"features/<area>.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null}; with no area notes the pack is as before (FR-072)"
   arguments:
