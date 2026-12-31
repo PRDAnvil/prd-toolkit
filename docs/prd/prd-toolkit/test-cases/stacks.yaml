@@ -94,6 +94,15 @@
 #        directory of the virtual environment that runs the tests (Path(sys.prefix) / "bin"), the one whose interpreter
 #        runs STACKS: a case's `env:` writes a PATH as its entries joined by `:`. A case that names TKBIN needs
 #        sys.prefix to differ from sys.base_prefix; when they are equal the test ends as an error.
+#   PW:k = write practices.md with texts.practices followed directly by texts.k, its row or rows, in place of any
+#        practices.md there is. The sources are S-01 (approved), S-02 (proposed) and S-03 (declined).
+#   PL:k = insert texts.k, a `- Practices:` line, after line 10 of stacks/go.md as GL wrote it (`- Runner setup:`), so
+#        it becomes line 11, the last line of the Profile section, and every later line is one line lower. PL is the
+#        last step of a setup that holds it.
+#   SR = after TG, insert the line `Source: src/orders/api.py:1 @4b57c73b` directly after the Status: line of FR-002 in
+#        features/api.md, which TG left at line 12, so it becomes line 13. No other block of S0 has a Source: line.
+#   A run written `{before: [<steps>], command: …}` does those steps first, on the folder as the run before it left
+#        it, and then runs its command.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
 #   file written "with the one line X" holds X and a newline, one written "as the lines …" holds each of them and a
 #   newline, and one written "with texts.<key>" holds that string, which ends in a newline already. A step that writes
@@ -113,7 +122,7 @@
 #   ledger to read on a format-2 or format-3 folder.
 #   stdout_lines_any_order_exact, stdout_not_contains, stdout_json, stdout_json_at, stdout_json_keys_at, relations,
 #   pack_part_titles and pack_part_lines are the Harness's (Assertions). A case with `runs:` runs each command on its
-#   own, in order, in the one folder its setup built.
+#   own, in order, in the one folder its setup built; `run_N` is the Nth run, counted from 1.
 #   A case's `note:` says what its state holds or why its expectation is what it is, for the reader; it asserts nothing.
 T-569.1:
   ac: AC-569.1
@@ -3101,6 +3110,49 @@ T-583.12:
     effects: []
     errors: []
     leaks: none
+T-583.13:
+  ac: AC-583.10
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PL:l_practices_bare"]
+    cwd: <tmp>
+    runs:
+      - python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+      - {before: ["replace line 11 of stacks/go.md, the line PL wrote, with texts.l_practices_empty"], command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders}
+      - {before: ["replace line 11 of stacks/go.md, the line PL wrote, with texts.l_practices_yes"], command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders}
+      - {before: ["replace line 11 of stacks/go.md, the line PL wrote, with texts.l_practices_more"], command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders}
+      - {before: ["replace line 11 of stacks/go.md, the line PL wrote, with texts.l_practices_spike"], command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders}
+    note: "four texts lint reports, then one it accepts"
+  expect:
+    output: 
+      run_1: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:11: stacks: Profile: Practices: must be 'none (<reason>)'; got 'none'"], stderr: ""}
+      run_2: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:11: stacks: Profile: Practices: must be 'none (<reason>)'; got 'none ()'"], stderr: ""}
+      run_3: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:11: stacks: Profile: Practices: must be 'none (<reason>)'; got 'yes'"], stderr: ""}
+      run_4: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:11: stacks: Profile: Practices: must be 'none (<reason>)'; got 'none (a spike) for now'"], stderr: ""}
+      run_5: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-583.14:
+  ac: AC-583.11
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folders of T-583.13's five runs, in order: stacks/go.md with, as line 11, texts.l_practices_bare, l_practices_empty, l_practices_yes, l_practices_more and l_practices_spike"
+    call: "for each folder, with prd the model the lint command loads for it: stacks.load(prd)[0], and the `no_practices` of its stacks go and python"
+  expect:
+    output:
+      returns: "go: None, None, None, None and `a throwaway spike`, in that order; python: None each time"
+    effects: []
+    errors: []
+    leaks: none
 T-584.1:
   ac: AC-584.1
   level: unit
@@ -3464,6 +3516,79 @@ T-588.4:
       each_run: {exit: 2, stdout: "", stderr: "prd_stacks: stack 'rust' is not a stack of this PRD\n"}
     effects:
       - "after the last run, every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other file"
+    errors: []
+    leaks: none
+T-588.5:
+  ac: AC-588.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go
+      - python STACKS ready docs/prd/orders --area import
+      - python STACKS ready docs/prd/orders go --area import --status built
+    note: "no --area, no stack, and an option ready does not take"
+  expect:
+    output: 
+      each_run: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_stacks.py"}
+    effects:
+      - "after the last run, every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other file"
+    errors: []
+    leaks: none
+T-588.6:
+  ac: AC-588.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0, "delete the file prd.md"]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders python --area import
+    note: "the folder of T-588.2"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_stacks: RTMP/docs/prd/orders: no prd.md\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-588.7:
+  ac: AC-588.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [S0]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders python --area import
+    note: "the folder of T-588.3"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_stacks: RTMP/docs/prd/orders: no stacks/ folder\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-588.8:
+  ac: AC-588.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders rust --area import
+    note: "the folder configures go and python, and no stack rust"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_stacks: stack 'rust' is not a stack of this PRD\n"}
+    effects: []
     errors: []
     leaks: none
 T-589.1:
@@ -4458,6 +4583,252 @@ T-594.13:
       each_run: {exit: 0, stderr: ""}
       relations:
         - "in each run exactly one stdout line starts `Area: `, and it is `Area: api (adopted; Boundary: src/orders/api/**)`"
+    effects: []
+    errors: []
+    leaks: none
+T-598.1:
+  ac: AC-598.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders go --area import
+    note: "go has built nothing, and the PRD has no practices.md"
+  expect:
+    output: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects:
+      - "after the last run, every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other file"
+    errors: []
+    leaks: none
+T-598.2:
+  ac: AC-598.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PW:p_go"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - python STACKS ready docs/prd/orders go --area api
+    note: "P-01 is a code practice that names go, from S-01, which is approved"
+  expect:
+    output: 
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "after the last run, every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other file"
+    errors: []
+    leaks: none
+T-598.3:
+  ac: AC-598.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PW:p_proposed"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - {before: ["PW:p_declined"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["PW:p_unlisted"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["PW:p_prd"], command: python STACKS ready docs/prd/orders go --area import}
+    note: "the one practice that names go is from a proposed source, a declined source and a source the table does not hold, and then applies to the PRD and not to code"
+  expect:
+    output: 
+      each_run: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.4:
+  ac: AC-598.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PW:p_two"]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders go --area import
+    note: "one practice names python and the other no stack"
+  expect:
+    output: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.5:
+  ac: AC-598.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PL:l_practices_spike"]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders go --area import
+    note: "no practices.md, and the owner's line with a reason"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.6:
+  ac: AC-598.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PL:l_practices_bare"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - {before: ["replace line 11 of stacks/go.md, the line PL wrote, with texts.l_practices_empty"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["replace line 11 of stacks/go.md, the line PL wrote, with texts.l_practices_yes"], command: python STACKS ready docs/prd/orders go --area import}
+    note: "three Practices lines that give no reason in the one form"
+  expect:
+    output: 
+      each_run: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.7:
+  ac: AC-598.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one"]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders go --area import
+    note: "go has one Built row, FR-001 at built, and no practices"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.8:
+  ac: AC-598.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_stale"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - {before: ["replace line 4 of features/import.md with `Status: removed (since 1.1.0)`"], command: python STACKS ready docs/prd/orders go --area import}
+    note: "FR-001's row says verified with a Digest that is not its digest, so go is behind and has still built; then FR-001 is removed, and its row no longer counts"
+  expect:
+    output: 
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.9:
+  ac: AC-598.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders python --area import
+    note: "python is the main stack of every area, and no block has a Source: line"
+  expect:
+    output: {exit: 1, stdout: "refused: stack python has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/python.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.10:
+  ac: AC-598.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, SR]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area api
+      - python STACKS ready docs/prd/orders python --area import
+    note: "go is the main stack of api, whose FR-002 has a Source: line; python is the main stack of import and of nfr, where no block has one"
+  expect:
+    output: 
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 1, stdout: "refused: stack python has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/python.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.11:
+  ac: AC-598.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, SR, "replace line 12 of features/api.md, the Status: line of FR-002, with `Status: removed (since 1.1.0)`"]
+    cwd: <tmp>
+    command: python STACKS ready docs/prd/orders go --area api
+    note: "the one block of go's area with a Source: line is removed"
+  expect:
+    output: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-598.12:
+  ac: AC-598.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "PW:p_go"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area nfr
+      - python STACKS ready docs/prd/orders go --area billing
+    note: "nfr is an area of the PRD that go does not build, and billing is no area of the PRD"
+  expect:
+    output: 
+      run_1: {exit: 2, stdout: "", stderr: "prd_stacks: stack go does not build the area nfr\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_stacks: stack go does not build the area billing\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-598.13:
+  ac: AC-598.2
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "three folders: A, the setup SC; B, the setup SC and GB:built_one; C, the setup SC and PW:p_go"
+    call: "with prd the model the lint command loads for each folder: stacks.not_ready(prd, 'go', 'import') and stacks.has_built(prd, 'go') for A, B and C; and stacks.has_built(prd, 'rust') for A"
+  expect:
+    output:
+      returns: "A: a list of the one text `stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md`, and False. B: [] and True. C: [] and False. rust: False, and no call raises"
     effects: []
     errors: []
     leaks: none

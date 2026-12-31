@@ -261,6 +261,57 @@ sh_venv: |
 sh_here: |
   #!/bin/sh
   if [ -f prd.md ]; then echo 2.0; elif [ -d docs/prd/orders ]; then echo 3.0; else echo 1.0; fi
+l_practices_spike: '- Practices: none (a throwaway spike)'
+l_practices_bare: '- Practices: none'
+l_practices_empty: '- Practices: none ()'
+l_practices_yes: '- Practices: yes'
+l_practices_more: '- Practices: none (a spike) for now'
+practices: |
+  # Practices
+
+  ## Sources
+
+  | ID | Title | Location | Covers | Read | Decision |
+  |---|---|---|---|---|---|
+  | S-01 | Go style guide | https://example.com/go-style | Go | 2026-11-01 | approved |
+  | S-02 | Go test guide | https://example.com/go-tests | Go tests | 2026-11-01 | proposed |
+  | S-03 | Old Go notes | https://example.com/go-notes | Go | 2026-11-01 | declined |
+
+  ## Practices
+
+  | ID | Source | Object (glob) | Applies to | Practice | Stack |
+  |---|---|---|---|---|---|
+p_go: |
+  | P-01 | S-01 | `go/**` | code | Each exported function has a comment. | go |
+p_proposed: |
+  | P-01 | S-02 | `go/**` | code | Each exported function has a comment. | go |
+p_declined: |
+  | P-01 | S-03 | `go/**` | code | Each exported function has a comment. | go |
+p_unlisted: |
+  | P-01 | S-09 | `go/**` | code | Each exported function has a comment. | go |
+p_prd: |
+  | P-01 | S-01 | - | prd | Each exported function has a comment. | go |
+p_python: |
+  | P-01 | S-01 | `src/**` | code | Each exported function has a comment. | python |
+p_any: |
+  | P-01 | S-01 | `go/**` | code | Each exported function has a comment. | - |
+p_two: |
+  | P-01 | S-01 | `src/**` | code | Each public function has a docstring. | python |
+  | P-02 | S-01 | `go/**` | code | Each exported function has a comment. | - |
+built_one: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | built | 2f0f47ea780c | 4b57c73b |
+built_stale: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 9c1e04a77b2f | 4b57c73b |
 l_built_3stale: '| FR-003 | built | 9c1e04a77b2f | 4b57c73b |'
 l_built_short: '| ID | Status | Commit |'
 built_mix: |

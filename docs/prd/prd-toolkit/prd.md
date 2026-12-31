@@ -4,7 +4,7 @@ format: 2
 version: 64.0.0
 status: Approved
 owner: Ivan Histand
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 <!-- Format: references/prd-format.md, "prd.md sections". -->
@@ -153,44 +153,44 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | ID | Title | Status | File | Since |
 |---|---|---|---|---|
 | UJ-01 | An engineer lints a PRD folder and fixes what it reports | live | features/lint-cli.md | 1.0.0 |
-| FR-001 | Lint a PRD folder and print its findings | verified | features/lint-cli.md |  |
-| FR-002 | Name each finding's file from the working directory | verified | features/lint-cli.md |  |
-| FR-003 | List the rules | verified | features/lint-cli.md |  |
-| FR-004 | Reject a bad command line | verified | features/lint-cli.md |  |
+| FR-001 | Lint a PRD folder and print its findings | approved | features/lint-cli.md |  |
+| FR-002 | Name each finding's file from the working directory | approved | features/lint-cli.md |  |
+| FR-003 | List the rules | approved | features/lint-cli.md |  |
+| FR-004 | Reject a bad command line | approved | features/lint-cli.md |  |
 | FR-005 | Refuse a folder without prd.md | verified | features/lint-cli.md |  |
 | FR-006 | Report an internal error without a traceback | verified | features/lint-cli.md |  |
-| FR-007 | Sample T-ids for the dry run | verified | features/lint-cli.md |  |
-| FR-008 | Mark a CI run for the rules | verified | features/lint-cli.md |  |
-| FR-009 | Write UTF-8 in any locale | verified | features/lint-cli.md |  |
+| FR-007 | Sample T-ids for the dry run | approved | features/lint-cli.md |  |
+| FR-008 | Mark a CI run for the rules | approved | features/lint-cli.md |  |
+| FR-009 | Write UTF-8 in any locale | approved | features/lint-cli.md |  |
 | FR-010 | Name a missing dependency | verified | features/lint-cli.md |  |
 | FR-011 | Load the test-case files | verified | features/lint-cli.md |  |
 | FR-012 | Load the contract YAML files | verified | features/lint-cli.md |  |
-| FR-013 | List the packs | verified | features/lint-cli.md |  |
-| FR-014 | Print the lint result as a JSON document | verified | features/lint-cli.md |  |
+| FR-013 | List the packs | approved | features/lint-cli.md |  |
+| FR-014 | Print the lint result as a JSON document | approved | features/lint-cli.md |  |
 | FR-015 | Leave the PRD folder's root README out of the lint | verified | features/lint-cli.md |  |
 | FR-016 | Report a Levels Timeout that is not a whole number of seconds | verified | features/lint-cli.md |  |
 | FR-017 | Report an Environments Branch that git refuses | verified | features/lint-cli.md |  |
 | FR-018 | Check a runbook Check's matches pattern | verified | features/lint-cli.md |  |
 | NFR-019 | A test run leaves no cached uv environments behind and rides out a short index fault | verified | nfr.md |  |
-| FR-020 | Check the prd.md frontmatter | verified | features/lint-structure.md |  |
-| FR-021 | Report a PRD language with no table | verified | features/lint-structure.md |  |
-| FR-022 | Require prd.md's fourteen sections in order | verified | features/lint-structure.md |  |
-| FR-023 | Require the mandatory files and account for the optional ones | verified | features/lint-structure.md |  |
-| FR-024 | Check section 8 and adoption.md | verified | features/lint-structure.md |  |
-| FR-025 | Check testing.md's Harness slots | verified | features/lint-structure.md |  |
+| FR-020 | Check the prd.md frontmatter | approved | features/lint-structure.md |  |
+| FR-021 | Report a PRD language with no table | approved | features/lint-structure.md |  |
+| FR-022 | Require prd.md's fourteen sections in order | approved | features/lint-structure.md |  |
+| FR-023 | Require the mandatory files and account for the optional ones | approved | features/lint-structure.md |  |
+| FR-024 | Check section 8 and adoption.md | approved | features/lint-structure.md |  |
+| FR-025 | Check testing.md's Harness slots | approved | features/lint-structure.md |  |
 | FR-026 | Read prose without code and errors.md quotations | verified | features/lint-structure.md |  |
-| FR-027 | Report an unfilled placeholder | verified | features/lint-structure.md |  |
-| FR-028 | Report a vague word without a number | verified | features/lint-structure.md |  |
-| FR-029 | Report clarification markers left open once the PRD is in review | verified | features/lint-structure.md |  |
-| FR-030 | Index every assumption marker | verified | features/lint-structure.md |  |
-| FR-031 | Require no open question once the PRD is Approved | verified | features/lint-structure.md |  |
-| FR-032 | Report a banned glossary synonym | verified | features/lint-structure.md |  |
+| FR-027 | Report an unfilled placeholder | approved | features/lint-structure.md |  |
+| FR-028 | Report a vague word without a number | approved | features/lint-structure.md |  |
+| FR-029 | Report clarification markers left open once the PRD is in review | approved | features/lint-structure.md |  |
+| FR-030 | Index every assumption marker | approved | features/lint-structure.md |  |
+| FR-031 | Require no open question once the PRD is Approved | approved | features/lint-structure.md |  |
+| FR-032 | Report a banned glossary synonym | approved | features/lint-structure.md |  |
 | UJ-02 | A person or a program asks what a command, a field or a lint finding means | verified | features/help.md |  |
 | FR-033 | Print the index | verified | features/help.md |  |
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -211,7 +211,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-053 | The launcher and a vendored copy answer the same | verified | features/practices.md |  |
 | FR-054 | The next source and practice ID | verified | features/practices.md |  |
 | FR-055 | The Practices part of the implement context pack | verified | features/practices.md |  |
-| FR-056 | A pack's sources | verified | features/practices.md |  |
+| FR-056 | A pack's sources | approved | features/practices.md |  |
 | UJ-05 | An owner with two adopted PRDs of one kind gets a pack from what they share | verified | features/pack-authoring.md |  |
 | UJ-06 | An owner reading a card sees which area it is for and can open the thing it is about | verified | features/card-context.md |  |
 | FR-057 | Compare two PRDs, as text | verified | features/pack-authoring.md |  |
@@ -222,7 +222,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-062 | A gate's areas | verified | features/card-context.md |  |
 | FR-063 | The URL: line of an error entry | verified | features/card-context.md |  |
 | FR-064 | Write an entry's URL with prd error | verified | features/card-context.md |  |
-| FR-065 | The url part of a Target: line | verified | features/card-context.md |  |
+| FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
@@ -290,60 +290,60 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-129 | Give every FR and NFR a live acceptance criterion | live | features/lint-ids.md | 9.3.0 |
 | FR-130 | Write each live AC in an EARS pattern | live | features/lint-ids.md | 9.3.0 |
 | FR-131 | Give every NFR a measurable bound | live | features/lint-ids.md | 9.3.0 |
-| FR-132 | Check the Decision of each registry row | verified | features/lint-registries.md |  |
-| FR-133 | Check an enforced standard's linter command | verified | features/lint-registries.md |  |
-| FR-134 | Require a required skill to be installed | verified | features/lint-registries.md |  |
-| FR-135 | Number the runbook's steps and give each its actor and environment | verified | features/lint-registries.md |  |
-| FR-136 | Give a human step Do and Check only | verified | features/lint-registries.md |  |
-| FR-137 | Check an agent step's Run, Check and Rollback | verified | features/lint-registries.md |  |
-| FR-138 | Check the form of a runbook tests step | verified | features/lint-registries.md |  |
-| FR-139 | Keep the Environments tables in step and mark production | verified | features/lint-registries.md |  |
-| FR-140 | Name a known environment on each step, Deployed row and Drift row | verified | features/lint-registries.md |  |
-| FR-141 | Put a human step at or just before each production environment's first step | verified | features/lint-registries.md |  |
-| FR-142 | Run only deploy-gate levels that have a Harness command | verified | features/lint-registries.md |  |
-| FR-143 | Check each Drift row's Check | verified | features/lint-registries.md |  |
-| FR-144 | Number errors.md entries from E-001 upward | verified | features/lint-registries.md |  |
-| FR-145 | Check an entry's Classification and Evidence | verified | features/lint-registries.md |  |
-| FR-146 | Check an entry's Confirmed and Reopened lines | verified | features/lint-registries.md |  |
-| FR-147 | Check Detected and Recurrence of on an entry with Confirmed | verified | features/lint-registries.md |  |
+| FR-132 | Check the Decision of each registry row | approved | features/lint-registries.md |  |
+| FR-133 | Check an enforced standard's linter command | approved | features/lint-registries.md |  |
+| FR-134 | Require a required skill to be installed | approved | features/lint-registries.md |  |
+| FR-135 | Number the runbook's steps and give each its actor and environment | approved | features/lint-registries.md |  |
+| FR-136 | Give a human step Do and Check only | approved | features/lint-registries.md |  |
+| FR-137 | Check an agent step's Run, Check and Rollback | approved | features/lint-registries.md |  |
+| FR-138 | Check the form of a runbook tests step | approved | features/lint-registries.md |  |
+| FR-139 | Keep the Environments tables in step and mark production | approved | features/lint-registries.md |  |
+| FR-140 | Name a known environment on each step, Deployed row and Drift row | approved | features/lint-registries.md |  |
+| FR-141 | Put a human step at or just before each production environment's first step | approved | features/lint-registries.md |  |
+| FR-142 | Run only deploy-gate levels that have a Harness command | approved | features/lint-registries.md |  |
+| FR-143 | Check each Drift row's Check | approved | features/lint-registries.md |  |
+| FR-144 | Number errors.md entries from E-001 upward | approved | features/lint-registries.md |  |
+| FR-145 | Check an entry's Classification and Evidence | approved | features/lint-registries.md |  |
+| FR-146 | Check an entry's Confirmed and Reopened lines | approved | features/lint-registries.md |  |
+| FR-147 | Check Detected and Recurrence of on an entry with Confirmed | approved | features/lint-registries.md |  |
 | FR-148 | Describe each rule of the area | live | features/lint-registries.md | 9.4.0 |
-| FR-149 | Require a test case for every live acceptance criterion | verified | features/lint-testcases.md |  |
-| FR-150 | Tie each Tests line to its test-cases file | verified | features/lint-testcases.md |  |
-| FR-151 | Check the Gate column of the Levels table | verified | features/lint-testcases.md |  |
-| FR-152 | Report a build command that would collect deploy-gate tests | verified | features/lint-testcases.md |  |
-| FR-153 | Name a Levels row in each test case | verified | features/lint-testcases.md |  |
-| FR-154 | Require a case's scalar elements and a known target kind | verified | features/lint-testcases.md |  |
-| FR-155 | Require preconditions, input and expect in their forms | verified | features/lint-testcases.md |  |
-| FR-156 | Give an acceptance case its steps and sign-off | verified | features/lint-testcases.md |  |
-| FR-157 | Check a judged case's rubric, threshold, runs and output | verified | features/lint-testcases.md |  |
-| FR-158 | Warn when a judged threshold below 1.0 needs every rubric item | verified | features/lint-testcases.md |  |
-| FR-159 | Point each case's ac at its own requirement | verified | features/lint-testcases.md |  |
-| FR-160 | Resolve each case's preconditions and input file | verified | features/lint-testcases.md |  |
-| FR-161 | Resolve each case's error codes, environment and identity | verified | features/lint-testcases.md |  |
-| FR-162 | Resolve each case's refs entries | verified | features/lint-testcases.md |  |
-| FR-163 | Tie a known-failing case to an open entry and its symptom | verified | features/lint-testcases.md |  |
-| FR-164 | Resolve each case's target in the contracts | verified | features/lint-testcases.md |  |
-| FR-165 | Prove every denial with a test case | verified | features/lint-testcases.md |  |
-| FR-166 | Keep real-looking personal data out of classified fixture columns | verified | features/lint-testcases.md |  |
-| FR-167 | Keep real-looking personal data out of inline test input | verified | features/lint-testcases.md |  |
+| FR-149 | Require a test case for every live acceptance criterion | approved | features/lint-testcases.md |  |
+| FR-150 | Tie each Tests line to its test-cases file | approved | features/lint-testcases.md |  |
+| FR-151 | Check the Gate column of the Levels table | approved | features/lint-testcases.md |  |
+| FR-152 | Report a build command that would collect deploy-gate tests | approved | features/lint-testcases.md |  |
+| FR-153 | Name a Levels row in each test case | approved | features/lint-testcases.md |  |
+| FR-154 | Require a case's scalar elements and a known target kind | approved | features/lint-testcases.md |  |
+| FR-155 | Require preconditions, input and expect in their forms | approved | features/lint-testcases.md |  |
+| FR-156 | Give an acceptance case its steps and sign-off | approved | features/lint-testcases.md |  |
+| FR-157 | Check a judged case's rubric, threshold, runs and output | approved | features/lint-testcases.md |  |
+| FR-158 | Warn when a judged threshold below 1.0 needs every rubric item | approved | features/lint-testcases.md |  |
+| FR-159 | Point each case's ac at its own requirement | approved | features/lint-testcases.md |  |
+| FR-160 | Resolve each case's preconditions and input file | approved | features/lint-testcases.md |  |
+| FR-161 | Resolve each case's error codes, environment and identity | approved | features/lint-testcases.md |  |
+| FR-162 | Resolve each case's refs entries | approved | features/lint-testcases.md |  |
+| FR-163 | Tie a known-failing case to an open entry and its symptom | approved | features/lint-testcases.md |  |
+| FR-164 | Resolve each case's target in the contracts | approved | features/lint-testcases.md |  |
+| FR-165 | Prove every denial with a test case | approved | features/lint-testcases.md |  |
+| FR-166 | Keep real-looking personal data out of classified fixture columns | approved | features/lint-testcases.md |  |
+| FR-167 | Keep real-looking personal data out of inline test input | approved | features/lint-testcases.md |  |
 | FR-168 | Tell real-looking personal data from synthetic | verified | features/lint-testcases.md |  |
 | FR-169 | Describe each rule of the area | live | features/lint-testcases.md | 9.5.0 |
-| FR-170 | Check each OpenAPI operation's PRD fields | verified | features/lint-contracts.md |  |
-| FR-171 | Require a content example on each OpenAPI response | verified | features/lint-contracts.md |  |
-| FR-172 | Require the asyncapi key of asyncapi.yaml | verified | features/lint-contracts.md |  |
-| FR-173 | Require the five field lines of each event in events.md | verified | features/lint-contracts.md |  |
-| FR-174 | Check that schema.sql parses and describes every table and column | verified | features/lint-contracts.md |  |
-| FR-175 | Check each code of the error catalogue | verified | features/lint-contracts.md |  |
-| FR-176 | Check the roles and operations of permissions.yaml | verified | features/lint-contracts.md |  |
-| FR-177 | Check the row rules of permissions.yaml | verified | features/lint-contracts.md |  |
-| FR-178 | Check the settings of config.yaml | verified | features/lint-contracts.md |  |
-| FR-179 | Check the tables and masking of data-classification.yaml | verified | features/lint-contracts.md |  |
-| FR-180 | Check the shape of each dependency file | verified | features/lint-contracts.md |  |
-| FR-181 | Resolve each section 7 custom type to its files and validator | verified | features/lint-contracts.md |  |
-| FR-182 | Run each custom type's validator and report its failure | verified | features/lint-contracts.md |  |
-| FR-183 | Check each backticked table.column against schema.sql | verified | features/lint-contracts.md |  |
-| FR-184 | Report a cited error code the catalogue lacks | verified | features/lint-contracts.md |  |
-| FR-185 | Report a catalogued error code cited nowhere | verified | features/lint-contracts.md |  |
+| FR-170 | Check each OpenAPI operation's PRD fields | approved | features/lint-contracts.md |  |
+| FR-171 | Require a content example on each OpenAPI response | approved | features/lint-contracts.md |  |
+| FR-172 | Require the asyncapi key of asyncapi.yaml | approved | features/lint-contracts.md |  |
+| FR-173 | Require the five field lines of each event in events.md | approved | features/lint-contracts.md |  |
+| FR-174 | Check that schema.sql parses and describes every table and column | approved | features/lint-contracts.md |  |
+| FR-175 | Check each code of the error catalogue | approved | features/lint-contracts.md |  |
+| FR-176 | Check the roles and operations of permissions.yaml | approved | features/lint-contracts.md |  |
+| FR-177 | Check the row rules of permissions.yaml | approved | features/lint-contracts.md |  |
+| FR-178 | Check the settings of config.yaml | approved | features/lint-contracts.md |  |
+| FR-179 | Check the tables and masking of data-classification.yaml | approved | features/lint-contracts.md |  |
+| FR-180 | Check the shape of each dependency file | approved | features/lint-contracts.md |  |
+| FR-181 | Resolve each section 7 custom type to its files and validator | approved | features/lint-contracts.md |  |
+| FR-182 | Run each custom type's validator and report its failure | approved | features/lint-contracts.md |  |
+| FR-183 | Check each backticked table.column against schema.sql | approved | features/lint-contracts.md |  |
+| FR-184 | Report a cited error code the catalogue lacks | approved | features/lint-contracts.md |  |
+| FR-185 | Report a catalogued error code cited nowhere | approved | features/lint-contracts.md |  |
 | FR-186 | Refuse a call that does not name exactly one check | approved | features/build-check.md |  |
 | FR-187 | Check the three packages before anything else | approved | features/build-check.md |  |
 | FR-188 | Stop on a PRD folder that cannot be loaded | approved | features/build-check.md |  |
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -511,10 +511,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-350 | Check that a commit that changes code cites only a confirmed entry | live | features/errors.md | 20.1.0 |
 | FR-351 | Check a resolution added in the range: the fix with a T-id and the environment run | verified | features/errors.md |  |
 | FR-352 | What every run of the error command prints when it cannot start | live | features/errors.md | 20.1.0 |
-| FR-354 | The brief file's front matter and sections | verified | features/briefs.md |  |
-| FR-355 | Every claim carries its IDs, and every cited ID exists | verified | features/briefs.md |  |
-| FR-356 | Figures carry their query and time, and questions their marker | verified | features/briefs.md |  |
-| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | verified | features/briefs.md |  |
+| FR-354 | The brief file's front matter and sections | approved | features/briefs.md |  |
+| FR-355 | Every claim carries its IDs, and every cited ID exists | approved | features/briefs.md |  |
+| FR-356 | Figures carry their query and time, and questions their marker | approved | features/briefs.md |  |
+| FR-357 | Pack blocks are closed, flat, the area's own and self-contained | approved | features/briefs.md |  |
 | FR-358 | Check one brief and report what is stale, jargon or unchecked | verified | features/briefs.md |  |
 | FR-359 | Scope prints what a brief may say, from every member | verified | features/briefs.md |  |
 | FR-360 | A brief's state is the least advanced of what it cites | verified | features/briefs.md |  |
@@ -605,10 +605,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-457 | Close a change set | live | features/links.md | 20.5.0 |
 | FR-458 | Keep free text on one line and today's date settable | live | features/links.md | 20.5.0 |
 | FR-459 | Collect a PRD's citations of upstream items | live | features/links.md | 20.5.0 |
-| FR-460 | The links-format lint rule | verified | features/links.md |  |
-| FR-461 | The upstream-refs lint rule | verified | features/links.md |  |
-| FR-462 | The snapshot-cited lint rule | verified | features/links.md |  |
-| FR-463 | The change-sets lint rule | verified | features/links.md |  |
+| FR-460 | The links-format lint rule | approved | features/links.md |  |
+| FR-461 | The upstream-refs lint rule | approved | features/links.md |  |
+| FR-462 | The snapshot-cited lint rule | approved | features/links.md |  |
+| FR-463 | The change-sets lint rule | approved | features/links.md |  |
 | FR-464 | The publish command takes the render subcommand, a PRD folder and --out | live | features/publish.md | 26.1.0 |
 | FR-465 | Render stops on a folder it cannot load as a PRD | live | features/publish.md | 26.1.0 |
 | FR-466 | Render refuses an --out inside the PRD folder | live | features/publish.md | 26.1.0 |
@@ -632,26 +632,26 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-484 | The SVG check admits only a self-contained numbered drawing | live | features/publish.md | 26.1.0 |
 | FR-485 | The page chrome follows the PRD's language | verified | features/publish.md |  |
 | FR-486 | The publish requirements file lists the script's dependencies | live | features/publish.md | 26.1.0 |
-| FR-494 | Load a pack manifest: its keys, its identity and its YAML | verified | features/packs.md |  |
-| FR-495 | A pack manifest's value shapes | verified | features/packs.md |  |
-| FR-496 | A pack manifest's file references | verified | features/packs.md |  |
-| FR-497 | A pack's toolkit range, and the built-in validator | verified | features/packs.md |  |
-| FR-498 | Resolve a named pack where its source says | verified | features/packs.md |  |
-| FR-499 | A repository's vendored packs come first | verified | features/packs.md |  |
-| FR-500 | The pack-resolves rule | verified | features/packs.md |  |
+| FR-494 | Load a pack manifest: its keys, its identity and its YAML | approved | features/packs.md |  |
+| FR-495 | A pack manifest's value shapes | approved | features/packs.md |  |
+| FR-496 | A pack manifest's file references | approved | features/packs.md |  |
+| FR-497 | A pack's toolkit range, and the built-in validator | approved | features/packs.md |  |
+| FR-498 | Resolve a named pack where its source says | approved | features/packs.md |  |
+| FR-499 | A repository's vendored packs come first | approved | features/packs.md |  |
+| FR-500 | The pack-resolves rule | approved | features/packs.md |  |
 | FR-501 | An area's target profile | live | features/packs.md | 26.2.0 |
 | FR-502 | Read the installed-plugins file | live | features/packs.md | 26.2.0 |
-| FR-503 | List each pack once, and pass over one that cannot be read | verified | features/packs.md |  |
+| FR-503 | List each pack once, and pass over one that cannot be read | approved | features/packs.md |  |
 | FR-504 | Expand `${PACK}` in a pack's command | live | features/packs.md | 26.2.0 |
-| FR-505 | Name a pack's platform words: platform-word | verified | features/packs.md |  |
+| FR-505 | Name a pack's platform words: platform-word | approved | features/packs.md |  |
 | FR-506 | Choose the PRD's language table | verified | features/packs.md |  |
-| FR-507 | Report a language table that cannot be used | verified | features/packs.md |  |
+| FR-507 | Report a language table that cannot be used | approved | features/packs.md |  |
 | FR-508 | Resolve, replay and check a corrected test case proven by one run | verified | features/error-replay.md |  |
 | FR-509 | Claim IDs on the ID ledger | verified | features/change.md |  |
 | FR-510 | Publish a claim on the remote's ledger or the local one | verified | features/change.md |  |
 | FR-511 | Refuse a claim the shared ledger cannot take | verified | features/change.md |  |
 | FR-512 | Seed the ID ledger file of a PRD folder | verified | features/change.md |  |
-| FR-513 | Warn of an ID the ID ledger never claimed | verified | features/lint-ids.md |  |
+| FR-513 | Warn of an ID the ID ledger never claimed | approved | features/lint-ids.md |  |
 | FR-514 | Record a change on a format-2 PRD under a change number | verified | features/change.md |  |
 | FR-515 | Land a change: merge the trunk and write its version | verified | features/change.md |  |
 | FR-516 | Check a range of a format-2 PRD before it merges | verified | features/change.md |  |
@@ -701,39 +701,40 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-560 | The confirm command's errors | verified | features/gates.md |  |
 | FR-561 | Note a renumbered block in the changelog row | verified | features/change.md |  |
 | FR-562 | Keep a README on the ID ledger | verified | features/change.md |  |
-| FR-565 | Check the trunk a PRD names | verified | features/lint-structure.md |  |
+| FR-565 | Check the trunk a PRD names | approved | features/lint-structure.md |  |
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | verified | features/stacks.md |  |
-| FR-570 | An area's main stack, and a stack that has no file | verified | features/stacks.md |  |
-| FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
-| FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
-| FR-573 | A stack file's Areas table | verified | features/stacks.md |  |
-| FR-574 | A stack file's Built table | verified | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
+| FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
+| FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
+| FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
+| FR-574 | A stack file's Built table | approved | features/stacks.md |  |
 | FR-575 | A requirement's digest | verified | features/stacks.md |  |
 | FR-576 | A requirement's status in a stack | verified | features/stacks.md |  |
 | FR-577 | The Stacks part of the status report | verified | features/stacks.md |  |
-| FR-578 | The Variants table of operations.md | verified | features/stacks.md |  |
+| FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
 | FR-581 | The context pack for a stack | approved | features/stacks.md |  |
-| FR-582 | A stack file's Levels table | verified | features/stacks.md |  |
-| FR-583 | The Profile lines a build in a stack reads | verified | features/stacks.md |  |
+| FR-582 | A stack file's Levels table | approved | features/stacks.md |  |
+| FR-583 | The Profile lines a build in a stack reads | approved | features/stacks.md |  |
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
-| FR-585 | The stacks key of a test case | verified | features/stacks.md |  |
-| FR-586 | A stack's levels and the test cases that apply to it | verified | features/stacks.md |  |
+| FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
+| FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
 | FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
-| FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
-| FR-589 | The tools of a stack that are missing or too old | verified | features/stacks.md |  |
-| FR-590 | The requirements a stack has still to build | verified | features/stacks.md |  |
-| FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
-| FR-592 | Record what a stack has built | verified | features/stacks.md |  |
-| FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
+| FR-588 | The stacks command: what it takes and what it refuses | approved | features/stacks.md |  |
+| FR-589 | The tools of a stack that are missing or too old | approved | features/stacks.md |  |
+| FR-590 | The requirements a stack has still to build | approved | features/stacks.md |  |
+| FR-591 | The test cases in force for a stack | approved | features/stacks.md |  |
+| FR-592 | Record what a stack has built | approved | features/stacks.md |  |
+| FR-593 | Print a requirement's digest in a stack | approved | features/stacks.md |  |
 | FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
 | FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | verified | features/trace.md |  |
+| FR-598 | Practices before code: whether a build in a stack may start | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -915,3 +916,4 @@ None.
 | (minor) | CH-048 | 2026-12-30 | the shipped help on a stack file's Areas table says what lint and trace do when its Boundary overlaps the adoption.md one (AC-037.13), in place of the rule CH-038 removed; fixes E-220; dry run T-037.13, 0 open questions, 0 dismissed by quote | FR-037, AC-037.13, T-037.13 |
 | (minor) | CH-049 | 2026-12-30 | a practice may name its stack: in a PRD with a stacks folder the Practices table takes a sixth column, Stack, and the implement pack for a stack prints each code practice that names it, with its glob, and none that names another; lint checks the name, and prd practices prints it (issue #219, piece 3); dry run T-037.14, T-048.4, T-048.5, T-049.15, T-049.16, T-049.17, T-050.4, T-051.5, T-055.11, T-055.12, T-055.13, T-055.14, T-055.15, T-055.16, T-305.20, 0 open questions, 0 dismissed by quote | FR-037, FR-048, FR-049, FR-050, FR-051, FR-052, FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-305, FR-581, FR-594, AC-037.14, AC-048.2, AC-048.3, AC-048.4, AC-049.10, AC-049.11, AC-050.1, AC-050.3, AC-051.5, AC-055.1, AC-055.3, AC-055.7, AC-305.20, T-037.14, T-048.4, T-048.5, T-049.15, T-049.16, T-049.17, T-050.4, T-051.5, T-055.11, T-055.12, T-055.13, T-055.14, T-055.15, T-055.16, T-305.20 |
 | (major) | CH-050 | 2026-12-30 | prd stacks tools checks versions: a Tools span such as go version followed by 1.27 or later is run and reported as old or unknown when its version is lower or cannot be read, and programs are looked for and run without the toolkit's own Python environment; the format reference says how to write a checked tool and that any other Profile line is a setting (issue #219, piece 3); dry run T-037.15, T-114.16, T-305.21, T-589.5, T-589.6, T-589.7, T-589.8, T-589.9, T-589.10, T-589.11, T-589.12, T-589.13, 0 open questions, 0 dismissed by quote | FR-037, FR-114, FR-305, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, AC-037.15, AC-305.21, AC-589.1, AC-589.2, AC-589.3, AC-589.4, AC-589.5, AC-589.6, AC-589.7, T-037.15, T-114.16, T-305.21, T-589.5, T-589.6, T-589.7, T-589.8, T-589.9, T-589.10, T-589.11, T-589.12, T-589.13, T-589.14 |
+| (major) | CH-051 | 2026-12-31 | prd stacks ready says whether a build in a stack may start: refused while the stack has built nothing, no code practice from an approved source names it and its Profile has no Practices line with a reason; lint checks that a Practices line reads none and a reason in brackets, so any other text there is now a finding; the format reference and the help say so (issue #219, piece 3); dry run T-037.16, T-305.12, T-305.22, T-583.13, T-588.5, T-588.6, T-588.7, T-588.8, T-598.1, T-598.2, T-598.3, T-598.4, T-598.5, T-598.6, T-598.7, T-598.8, T-598.9, T-598.10, T-598.11, T-598.12, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-037, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-578, FR-582, FR-583, FR-585, FR-586, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, FR-598, AC-037.16, AC-305.12, AC-305.22, AC-583.10, AC-583.11, AC-588.1, AC-598.1, AC-598.2, AC-598.3, AC-598.4, T-037.16, T-305.12, T-305.22, T-583.13, T-583.14, T-588.5, T-588.6, T-588.7, T-588.8, T-598.1, T-598.2, T-598.3, T-598.4, T-598.5, T-598.6, T-598.7, T-598.8, T-598.9, T-598.10, T-598.11, T-598.12, T-598.13 |

@@ -641,7 +641,7 @@ T-305.12:
   input: {read: REF(prd-format.md)}
   expect:
     output:
-      holds_flat: ['A PRD that has a `stacks/` folder is format 3', 'stacks/<stack>.md optional: one file per stack', '# Stack: <stack>', '- Main stack: <stack>', '## Profile', '## Deliverables', '## Areas', '## Built', '| Deliverable | Step | Output | Runs on |', '| Area | Boundary |', '| ID | Status | Digest | Commit |', '`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`', 'the rule `stacks`', '`stack <stack>`', 'Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order']
+      holds_flat: ['A PRD that has a `stacks/` folder is format 3', 'stacks/<stack>.md optional: one file per stack', '# Stack: <stack>', '- Main stack: <stack>', '## Profile', '## Deliverables', '## Areas', '## Built', '| Deliverable | Step | Output | Runs on |', '| Area | Boundary |', '| ID | Status | Digest | Commit |', '`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and `Practices`', 'the rule `stacks`', '`stack <stack>`', 'Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order']
     effects: []
     errors: []
     leaks: none
@@ -1166,6 +1166,20 @@ T-305.21:
     output:
       holds_flat: ["- Tools: `go version` 1.27 or later, `gofmt`", "A code span of two or more words with `<version> or later` after it has its version checked: `prd stacks tools` runs the span and reports a version that is lower or that it cannot read", "`` `go` 1.27 or later `` checks that `go` is there and reads no version", "A Profile line with any other key is a **setting**, a value the stack's code must hold, such as ``- Module path: `example/hello`, in `go/go.mod` ``"]
       lacks_flat: ["- Tools: `go` 1.27 or later"]
+    effects: []
+    errors: []
+    leaks: none
+T-305.22:
+  ac: AC-305.22
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["`Practices`: only `none (<reason>)`, the owner's decision that this stack's code needs no practices", "A stack that has built nothing may start a build only when a `code` practice from an approved source names it, or its Profile holds the line `- Practices: none (<reason>)`: `prd stacks ready <prd_dir> <stack> --area <area>` prints a `refused:` line and exits 1 when neither holds"]
     effects: []
     errors: []
     leaks: none
