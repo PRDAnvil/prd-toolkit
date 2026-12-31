@@ -527,8 +527,8 @@ Tests: T-582.1 [integration], T-582.2 [integration], T-582.3 [integration], T-58
 Traces: cli:prd_lint; FR-571; FR-075; FR-016; FR-570
 
 ### FR-583 The Profile lines a build in a stack reads
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:337 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:364 @05f88dd5
 Acceptance (EARS):
 - AC-583.1 If the text of a stack file's `Build` line is not one simple command in backticks, the lint command
   shall report `stacks` at that line with `Profile: Build: must be one simple command in backticks; got '<text>'`.
@@ -646,8 +646,8 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: approved
-Source: prd-toolkit/scripts/prd_stacks.py:24 @d8c44850
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:24 @05f88dd5
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
   `record`, `digest` and `ready`, without `<prd_dir>` or without `<stack>`, with an option its command does not take, as `ready` without
@@ -666,8 +666,8 @@ Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-58
 Traces: cli:prd_stacks; FR-569; FR-119; FR-098
 
 ### FR-589 The tools of a stack that are missing or too old
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1014 @d8c44850
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1023 @05f88dd5
 Acceptance (EARS):
 - AC-589.1 When `prd_stacks.py tools <prd_dir> <stack>` runs, the stacks command shall print on stdout
   `missing: <program>` for each of the stack's tools (AC-583.9) that is not on the PATH, and the lines AC-589.4 and
@@ -703,8 +703,8 @@ Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-58
 Traces: cli:prd_stacks; FR-583; FR-588; FR-075
 
 ### FR-590 The requirements a stack has still to build
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1066 @d8c44850
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1075 @05f88dd5
 Acceptance (EARS):
 - AC-590.1 The library shall take a UJ, FR or NFR block of a listed area of a stack's file as **to build** in that
   stack when the block's Status word is `approved`, `built`, `verified` or `live` and its status in the stack
@@ -729,8 +729,8 @@ Tests: T-590.1 [integration], T-590.2 [integration], T-590.3 [integration], T-59
 Traces: cli:prd_stacks; FR-576; FR-570; FR-573; FR-588
 
 ### FR-591 The test cases in force for a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1097 @d8c44850
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1137 @05f88dd5
 Acceptance (EARS):
 - AC-591.1 The library shall take a test case as **in force** for a stack when it applies to the stack (AC-585.5),
   a UJ, FR or NFR block lists its T-id among the T-ids of its `Tests:` line (AC-575.2), and either the stack is the
@@ -747,8 +747,8 @@ Tests: T-591.1 [integration], T-591.2 [integration], T-591.3 [integration], T-59
 Traces: cli:prd_stacks; FR-585; FR-576; FR-570; FR-588
 
 ### FR-592 Record what a stack has built
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1116 @d8c44850
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1156 @05f88dd5
 Acceptance (EARS):
 - AC-592.1 The library shall answer `stacks.record(prd_dir, prd, stack, status, commit, ids)`, `prd_dir` the PRD
   folder, with a list of refusals, one for each ID of `ids` that it refuses, in their order and each ID once:
@@ -785,8 +785,8 @@ Tests: T-592.1 [integration], T-592.2 [integration], T-592.3 [integration], T-59
 Traces: cli:prd_stacks; FR-574; FR-575; FR-576; FR-588
 
 ### FR-593 Print a requirement's digest in a stack
-Status: approved
-Source: prd-toolkit/scripts/prd_stacks.py:88 @d8c44850
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:90 @05f88dd5
 Acceptance (EARS):
 - AC-593.1 When `prd_stacks.py digest <prd_dir> <stack> <ID>` runs and a UJ, FR or NFR block has the ID, the stacks
   command shall print on stdout the block's digest in the stack (AC-575.4), its 12 characters on one line, and
@@ -836,7 +836,8 @@ Tests: T-594.1 [integration], T-594.2 [integration], T-594.3 [integration], T-59
 Traces: cli:prd_context; FR-204; FR-208; FR-218; FR-221; FR-570; FR-573; FR-575; FR-581; FR-584
 
 ### FR-598 Practices before code: whether a build in a stack may start
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1106 @05f88dd5
 Acceptance (EARS):
 - AC-598.1 The library shall answer `stacks.has_built(prd, stack)` with `True` when the stack has built something, and
   with `False` when it has not or the PRD does not configure it.
