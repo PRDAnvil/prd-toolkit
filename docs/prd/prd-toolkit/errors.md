@@ -3170,3 +3170,17 @@ Explanation: Two things were run in a scratch copy: the help for a stack file's 
 Diagnosis: The Areas entry (`table.stack_areas`) of `references/help/fields.yaml`, written in f3d99c04, states the check of AC-573.6; CH-038 (40b1d340) removed that check and the text stayed. Run at 6f9039b0 in a scratch clone: `prd help --key table.stack_areas` printed `Boundary is one or more backticked globs, comma-separated, none of which overlaps a glob of the area's adoption.md Boundary.`; `prd lint` on fixture lint-cli/orders with `go/cmd/orders/**` for import in stacks/go.md and `go/**` in adoption.md was expected to print nothing and printed nothing, exit `0`. FR-573: "lint compares no Boundary cell with `adoption.md`". AC-037.6 asks only that the entry exists and names the rule `stacks`; no AC, contract or test case covers what its rules say.
 Resolution: T-037.13 [integration], PRD CH-048, fixed in e0152c2028551b1d0d2e0b58aca32e9f7378a2f5
 Recurrence of: -
+
+### E-221 one unit test failed once: macOS refused to start the Python interpreter with `Errno 22`
+Detected: 2026-12-31, failing test tests/test_deploy.py::test_a_levels_timeout_applies_to_that_level_only, in a full unit run
+Classification: unclassified
+Evidence: uv run --directory prd-toolkit pytest -q -n auto tests --ignore tests/prd   (macOS, Python 3.14, at c026f98d)
+  1 failed, 4446 passed, 1 skipped
+  FAILED tests/test_deploy.py::test_a_levels_timeout_applies_to_that_level_only
+  subprocess.py:1990: raise child_exception_type(errno_num, err_msg, err_filename)
+  E   OSError: [Errno 22] Invalid argument: '<repo>/prd-toolkit/.venv/bin/python'
+  When it failed: load average 13 (5 and 15 minutes), system disk 99% full, 15 GiB free.
+  The test alone, five runs right after: 5 passed. The same suite passed twice in the hour before (4447 passed, 1 skipped).
+Diagnosis: -
+Resolution: -
+Recurrence of: -
