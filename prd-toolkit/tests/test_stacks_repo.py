@@ -86,6 +86,14 @@ def test_a_build_in_python_or_sh_may_start_and_one_in_go_waits_for_its_practices
     assert r.stdout.startswith("refused: stack go has no approved practices; ")
 
 
+def test_go_s_tools_line_checks_the_version_it_names(tmp_path):
+    """A one-word span (`go` 1.27 or later) reads as a floor and is checked for presence alone."""
+    repo = tmp_path / "hello"
+    r = _scaffold(repo, "--second", "go")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "- Tools: `go version` 1.27 or later, `gofmt`\n" in (repo / PRD / "stacks/go.md").read_text(encoding="utf-8")
+
+
 def test_ac_001_2_has_a_shared_case_and_one_case_for_each_stack(sh_repo):
     cases = (sh_repo / PRD / "test-cases/hello.yaml").read_text(encoding="utf-8")
     assert "T-001.3:\n  ac: AC-001.2\n  level: integration\n" in cases

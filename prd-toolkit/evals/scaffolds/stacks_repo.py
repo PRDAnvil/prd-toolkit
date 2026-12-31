@@ -118,7 +118,7 @@ SECOND = {
 ## Profile
 
 - Language: Go 1.27 or later
-- Tools: `go` 1.27 or later, `gofmt`
+- Tools: `go version` 1.27 or later, `gofmt`
 - Subject: the command `go/bin/hello`
 - Build: `go build -C go -o bin/hello ./cmd/hello`
 - Test roots: `go/`
