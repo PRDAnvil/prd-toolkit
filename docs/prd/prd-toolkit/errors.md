@@ -3161,10 +3161,11 @@ Recurrence of: E-186
 
 ### E-220 The help on a stack file's Areas table still says its Boundary may not overlap the `adoption.md` Boundary, a rule CH-038 removed
 Detected: 2026-12-30, builder report, round stacks-1 of CH-047
-Classification: unclassified
+Classification: spec gap
 Touches: FR-037, FR-573
 Evidence: Builder's report of round stacks-1 (CH-047), on references/help/fields.yaml, the Areas table entry:
   "Its next rule still says a Boundary glob may not overlap the adoption.md Boundary, the check removed as AC-573.6 in CH-038."
-Diagnosis: -
+Explanation: Two things were run in a scratch copy: the help for a stack file's Areas table, and lint on a sample PRD whose stack file and adoption map give one area overlapping Boundaries. The help said the two may not overlap; lint reported nothing. The PRD is on lint's side: "lint compares no Boundary cell with `adoption.md`". It never says what the help must tell about that table, only that the help has an entry for it. So this is a spec gap and not a code bug: no line of the PRD is broken by the wrong text, and that is how it went unnoticed when the rule was removed.
+Diagnosis: The Areas entry (`table.stack_areas`) of `references/help/fields.yaml`, written in f3d99c04, states the check of AC-573.6; CH-038 (40b1d340) removed that check and the text stayed. Run at 6f9039b0 in a scratch clone: `prd help --key table.stack_areas` printed `Boundary is one or more backticked globs, comma-separated, none of which overlaps a glob of the area's adoption.md Boundary.`; `prd lint` on fixture lint-cli/orders with `go/cmd/orders/**` for import in stacks/go.md and `go/**` in adoption.md was expected to print nothing and printed nothing, exit `0`. FR-573: "lint compares no Boundary cell with `adoption.md`". AC-037.6 asks only that the entry exists and names the rule `stacks`; no AC, contract or test case covers what its rules say.
 Resolution: -
 Recurrence of: -
