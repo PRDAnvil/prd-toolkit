@@ -540,7 +540,8 @@
     - "`<stack>` is the stack's name: a lowercase letter, then lowercase letters, digits or hyphens. Any other entry of `stacks/` whose name does not start with `.` is a finding."
     - "A PRD that has a `stacks/` folder holds `format: 3` in its frontmatter and one `- Main stack: <stack>` line in section 1."
     - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only `## Profile` is required."
-    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`."
+    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and `Practices`."
+    - "`Practices` holds only `none (<reason>)`, the owner's decision that this stack's code needs no practices."
     - "Any other Profile key is a setting, a value the stack's code must hold."
     - "An area's main stack is the `stack <stack>` part of its `Target:` line, else the stack of the Main stack line. Each stack named needs its file."
   checked_by: [stacks]

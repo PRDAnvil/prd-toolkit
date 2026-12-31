@@ -240,6 +240,8 @@ stacks:
       fix: "A stack file holds `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once. Rename or remove the section, or move its lines under one of the five."
     - message: "Profile needs a '- Language: <text>' line"
       fix: "Add a `## Profile` section with a `- Language: <text>` line, such as `- Language: Go 1.27 or later`."
+    - message: "Profile: Practices: must be 'none (<reason>)'; got '<text>'"
+      fix: "Write `- Practices: none (<reason>)`, with the owner's reason in the brackets, when the stack's code needs no practices. Otherwise delete the line and record the stack's practices in practices.md with `/prd-toolkit:prd-practices`."
     - message: "deliverable <name>: Step must be one backticked command or none; got '<cell>'"
       fix: "Put the whole command in one pair of backticks, with a `|` inside it written `\\|`, or write `none` for a deliverable no command makes."
     - message: "area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row"
