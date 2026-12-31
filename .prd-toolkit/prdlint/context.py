@@ -320,14 +320,16 @@ def _header(prd: Prd, area: str | None, mode: str, display: str, body: list[Item
             size += f"; features/{area}.md {feature.stat().st_size:,}"
         row = next((r for r in prd.adoption or [] if r.area == area), None)
         state = f"{row.state}; Boundary: {', '.join(row.boundary)}" if row and row.boundary else (row.state if row else "-")
-        if stack is not None and stacks.main_stack(prd, area) != stack:
-            # AC-594.4: the area's state, and the Boundary of the stack file's Areas row for the area
-            globs = stacks.load(prd)[0][stack].boundary_spans.get(area, [])
+        main = stacks.main_stack(prd, area)
+        own = stacks.load(prd)[0].get(stack if stack is not None else main)  # the file of the pack's stack
+        if own is not None and area in own.boundary_spans:
+            # AC-594.4: a listed or a born area of that file: the area's state, and the Boundary of its Areas row there
+            globs = own.boundary_spans[area]
             state = (row.state if row else "-") + (f"; Boundary: {', '.join(globs)}" if globs else "")
         lines.append(f"Area: {area} ({state})")
         lines.append(_profile_text(prd, area))
         if stack is not None:  # AC-581.1: between the profile line and the size line
-            lines.append(f"Stack: {stack} (main)" if stacks.main_stack(prd, area) == stack else f"Stack: {stack}")
+            lines.append(f"Stack: {stack} (main)" if main == stack else f"Stack: {stack}")
     return Item("Header", None, "prd.md", None, "\n".join(lines + [size]))
 
 

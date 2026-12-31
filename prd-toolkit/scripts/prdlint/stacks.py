@@ -4,10 +4,11 @@ A stack is a name and a file; this library knows the name of no language. `proje
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Levels,
 Deliverables, Areas and Built tables, with the findings the lint rule `stacks` reports for them. `variants` gives the
 variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that
-block one (FR-578, FR-579). `builds`, `builders`, `commands` and `roots` say which stacks build an area and with
-which test commands and test roots (FR-584), `applies` whether a test case applies to a stack (FR-585), and
-`case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586). `missing_tools`,
-`to_build`, `in_force` and `record` keep the books of a build in a stack, for the stacks command (FR-589 to FR-592)."""
+block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which stacks build an area,
+with which test commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a
+stack (FR-585), and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
+`missing_tools`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the stacks command
+(FR-589 to FR-592)."""
 import hashlib
 import os
 import re
@@ -95,7 +96,8 @@ class Stack:
     runner_setup: list[str] = field(default_factory=list)  # the commands of a Runner setup line that gives no finding
     profile_line: int | None = None  # the line of the `## Profile` heading; None when the file holds no such section
     levels_line: int | None = None  # the header line of the Levels table its levels are read from; None with none
-    boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed area -> its Boundary cell's code spans
+    boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed or born area -> its cell's code spans
+    born: dict[str, list[str]] = field(default_factory=dict)  # born area -> its Boundary globs; never in `areas`
 
 
 def is_name(text: str) -> bool:
@@ -465,11 +467,12 @@ class _Reader:
             if twice:
                 self.report(n, f"area '{area}' appears twice")  # AC-573.4
                 continue
-            if main_stack(prd, area) == stack.name:  # AC-573.3
+            main = main_stack(prd, area) == stack.name
+            if main and (prd.adoption is not None or stack.name == project_main(prd)):  # AC-573.3
                 self.report(n, f"area '{area}' has {stack.name} as its main stack; its Boundary is its adoption.md row")
                 continue
             globs = _CODE_SPAN.findall(boundary) if _GLOBS.fullmatch(boundary) else []
-            stack.areas[area] = globs  # a listed area
+            (stack.born if main else stack.areas)[area] = globs  # a born area (AC-573.7), else a listed area
             stack.boundary_spans[area] = _CODE_SPAN.findall(boundary)  # AC-594.4: every code span, in the cell's order
             if not globs:  # AC-573.5; lint compares no Boundary cell with adoption.md
                 self.report(n, f"area {area}: Boundary must be one or more backticked globs, comma-separated; got '{boundary}'")
@@ -566,6 +569,22 @@ def roots(prd: Prd, stack: str) -> list[str]:
         return testing_roots(prd)
     other = load(prd)[0].get(stack)
     return list(other.test_roots or []) if other is not None else []
+
+
+def boundary(prd: Prd, stack: str, area: str) -> list[str] | None:
+    """The globs of an area's Boundary in a stack the PRD configures (AC-584.5): those of the area's row in the Areas
+    table of the stack's file for a listed or a born area of it, none for a cell AC-573.5 reports; else, when the
+    stack is the area's main stack, those of the area's adoption.md row. None in every other case."""
+    own = load(prd)[0].get(stack)
+    if own is None:
+        return None
+    for rows in (own.areas, own.born):
+        if area in rows:
+            return list(rows[area])
+    if main_stack(prd, area) != stack:
+        return None
+    row = next((r for r in prd.adoption or [] if r.area == area), None)
+    return list(row.boundary) if row is not None else None
 
 
 def case_area(case: TestCase) -> str:

@@ -558,12 +558,12 @@
 
 - key: table.stack_areas
   name: Areas table of a stack file
-  what: "The table under `## Areas` in a stack file, one row per area the stack is a second language for: Area and Boundary."
+  what: "The table under `## Areas` in a stack file, one row per area the stack is a second language for, and one for an area born in the stack: Area and Boundary."
   why: "It says which areas are also built in this stack and where that code lives, apart from the code of each area's main stack."
   rules:
     - "The header is `| Area | Boundary |`."
     - "Area is `nfr` or the name of a features file, `features/<area>.md`, once in the table."
-    - "An area whose main stack is this stack has no row: its Boundary is its `adoption.md` row."
+    - "An area whose main stack is this stack may have a row only when the PRD folder holds no `adoption.md` and this stack is not the project's main stack: the row then gives the area's Boundary. With an `adoption.md`, its Boundary is its row there."
     - "Boundary is one or more backticked globs, comma-separated, none of which overlaps a glob of the area's `adoption.md` Boundary. Two globs overlap when the text of one before its first `*`, `?` or `[` starts with that text of the other."
   checked_by: [stacks]
   see: Stacks

@@ -461,6 +461,27 @@ def test_roots_gives_a_stack_its_test_roots(tmp_path):
     assert stacks.roots(second, "go") == []
 
 
+def test_boundary_gives_the_globs_of_an_area_in_a_stack(tmp_path):
+    """@prd T-584.5"""
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    _append(folder / "stacks/go.md", _texts()["l_api"] + "\n")
+    api = folder / "features/api.md"
+    lines = api.read_text(encoding="utf-8").split("\n")
+    _write(api, "\n".join(lines[:2] + ["Target: stack go", ""] + lines[2:]))
+    pairs = [("go", "import"), ("go", "api"), ("python", "import"), ("rust", "import")]
+
+    prd = model.load(folder)  # no adoption.md: api is a born area of stacks/go.md
+    assert [stacks.boundary(prd, stack, area) for stack, area in pairs] == [
+        ["go/cmd/orders/**", "go/internal/**"], ["go/internal/api/**"], None, None]
+
+    _edit(folder / "prd.md", "Not applicable: new project.\n", "See adoption.md.\n")
+    _write(folder / "adoption.md",
+           f"# Adoption map\n\n| Area | State | Boundary |\n|---|---|---|\n{_texts()['a_api']}\n")
+    prd = model.load(folder)  # with an adoption.md api is no born area: its row there gives its Boundary
+    assert [stacks.boundary(prd, stack, area) for stack, area in pairs] == [
+        ["go/cmd/orders/**", "go/internal/**"], ["src/orders/api/**"], None, None]
+
+
 def test_applies_says_whether_a_test_case_applies_to_a_stack(tmp_path):
     """@prd T-585.7"""
     folder = _leveled(tmp_path / "docs/prd/orders")
