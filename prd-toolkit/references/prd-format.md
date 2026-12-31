@@ -435,6 +435,13 @@ names it, or its Profile holds the line `- Practices: none (<reason>)`:
 `prd stacks ready <prd_dir> <stack> --area <area>` prints a `refused:` line and exits 1 when neither
 holds. The Stack column of `practices.md` names the stack a practice is for (see practices.md).
 
+### A stack's CI jobs
+
+In the generated CI file, each level of a stack other than the project's main stack whose `testing.md`
+row has the Gate `build` gets the job `test-<stack>-<level>`, which runs
+`prd stacks test <prd_dir> <stack> <level>`: the stack's `Build` command, when it has one, and then the
+level's Harness command. For a stack that has built nothing it runs neither and passes.
+
 ### What trace and the commit rule read
 
 Trace reads citations under the test roots of `testing.md` and of every stack file. For each stack that
