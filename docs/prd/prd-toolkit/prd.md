@@ -451,7 +451,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-290 | The prd-deploy command reads the deploy procedure first and passes --until or a run id | live | features/commands.md | 14.1.0 |
 | FR-291 | The prd-error command reads the error procedure first and enters an entry by its state | live | features/commands.md | 14.1.0 |
 | FR-292 | The prd-publish command loads publishing-prds first and keeps the page out of the PRD folder and git | live | features/commands.md | 14.1.0 |
-| FR-293 | The prd-practices command reads the practices procedure first and installs nothing before approval | approved | features/commands.md |  |
+| FR-293 | The prd-practices command reads the practices procedure first and installs nothing before approval | verified | features/commands.md |  |
 | FR-294 | The prd-pack command reads the pack procedure first and takes two PRD folders | live | features/commands.md | 14.1.0 |
 | FR-295 | The PRD template folder holds nineteen tracked files | live | features/prd-grammar.md | 14.2.0 |
 | FR-296 | The template's prd.md frontmatter and its four fill slots | live | features/prd-grammar.md | 14.2.0 |

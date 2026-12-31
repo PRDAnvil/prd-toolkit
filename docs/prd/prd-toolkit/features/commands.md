@@ -266,8 +266,8 @@ Tests: T-292.1 [integration], T-292.2 [integration], T-292.3 [integration], T-29
 Traces: `code:prd-toolkit/commands/prd-publish.md`; `cli:prd_publish`
 
 ### FR-293 The prd-practices command reads the practices procedure first and installs nothing before approval
-Status: approved
-Source: prd-toolkit/commands/prd-practices.md:7 @2b082aa
+Status: verified
+Source: prd-toolkit/commands/prd-practices.md:7 @1a71e083
 Acceptance (EARS):
 - AC-293.1 The prd-practices command file's body's first line shall name the arguments as `[<PRD folder>] [<what to source>]` before `$ARGUMENTS`.
 - AC-293.2 When the prd-practices command runs, its first step shall tell the agent to invoke the
