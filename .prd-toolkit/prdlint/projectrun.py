@@ -1,4 +1,4 @@
-"""Finding and running a project's own programs (FR-589): in the environment the command runs in, less what the
+"""Finding and running a project's own programs (FR-589, FR-599): in the environment the command runs in, less what the
 toolkit's own Python environment adds to it, so that a program only the toolkit holds is not taken for the project's."""
 import os
 import shutil
@@ -55,6 +55,22 @@ def output(words: list[str], cwd: Path, env: dict[str, str]) -> tuple[bytes, byt
         _end(proc)
         raise
     return (out, err) if proc.returncode == 0 else None
+
+
+def run(words: list[str], repo_root: Path) -> int | None:
+    """The exit code of a command run with no shell from the repository root, in the project's environment and with
+    this process's own standard input, output and error; 128 plus the signal's number when a signal ended it, None
+    when it cannot start (AC-599.9). A program written with a `/` is looked for from the repository root."""
+    env = environment()
+    root = os.path.abspath(repo_root)
+    found = find(os.path.join(root, words[0]) if os.path.dirname(words[0]) else words[0], env)
+    if found is None:
+        return None
+    try:
+        code = subprocess.call(words, executable=os.path.abspath(found), cwd=root, env=env)
+    except (OSError, ValueError):  # ValueError: a word no program can be given, such as one with a NUL
+        return None
+    return 128 - code if code < 0 else code
 
 
 def _end(proc: subprocess.Popen) -> None:
