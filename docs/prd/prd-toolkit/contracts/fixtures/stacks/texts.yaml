@@ -312,6 +312,26 @@ built_stale: |
   | ID | Status | Digest | Commit |
   |---|---|---|---|
   | FR-001 | verified | 9c1e04a77b2f | 4b57c73b |
+l_build_missing: '- Build: `no-such-program-xyz --all`'
+l_build_broken: '- Build: `broken --all`'
+l_build_here: '- Build: `tools/here build`'
+l_build_local: '- Build: `build-here --all`'
+l_lv_python: '| integration | `python -m orders_tests` |'
+l_tm_compound: '| unit | `cd api && pytest tests/unit` | local | build |'
+sh_args: |
+  #!/bin/sh
+  echo "$(basename "$0") $* in $(pwd -P)"
+sh_exit3: |
+  #!/bin/sh
+  echo 'build failed' >&2
+  exit 3
+sh_exit1: |
+  #!/bin/sh
+  echo '1 failed'
+  exit 1
+sh_killed: |
+  #!/bin/sh
+  kill -TERM $$
 l_built_3stale: '| FR-003 | built | 9c1e04a77b2f | 4b57c73b |'
 l_built_short: '| ID | Status | Commit |'
 built_mix: |

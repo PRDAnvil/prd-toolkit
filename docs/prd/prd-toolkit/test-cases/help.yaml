@@ -1053,6 +1053,27 @@ T-037.16:
     errors: []
     leaks: none
 
+T-037.17:
+  ac: AC-037.17
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `commands` list, the entry whose `command` is `stacks` has a `usage` that holds the text `test <prd folder> <stack> <level>`, an `arguments` object with the key level, and an `outputs` object with the keys nothing_built, running, cannot_start, no_level_command and not_simple, each of these six with a value that is a string of one or more characters"
+        - "in the `exit_codes` object of that entry, the value of the key 1 holds the text `the exit code of the command that failed`, and the value of the key 127 is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

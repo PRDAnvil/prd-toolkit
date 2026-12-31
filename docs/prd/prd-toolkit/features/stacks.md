@@ -20,8 +20,9 @@ test cases must cover for a stack that has levels (FR-586).
 The stacks command (`prd-toolkit/scripts/prd_stacks.py`, through the launcher `prd stacks`) keeps the books of a
 build in a stack, so that no agent works out a digest or types a Built row. It names the tools a stack lacks or has
 too old, finding and running a project's programs through `prd-toolkit/scripts/prdlint/projectrun.py` (FR-589), the requirements a stack has still to build (FR-590) and the test cases in force for it (FR-591), writes
-Built rows (FR-592), prints a digest (FR-593) and says whether a build may start (FR-598); FR-588 states what its
-six commands take and refuse.
+Built rows (FR-592), prints a digest (FR-593), says whether a build may start (FR-598) and runs a stack's tests at one level
+(FR-599), which is what a CI job of a second stack calls (AC-114.5); FR-588 states what its seven commands take and
+refuse.
 
 Words used below.
 
@@ -646,12 +647,12 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:24 @05f88dd5
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
-  `record`, `digest` and `ready`, without `<prd_dir>` or without `<stack>`, with an option its command does not take, as `ready` without
-  `--area`, as `record` without `--status`, with a `--status` value other than `built` and `verified`, without `--commit` or
+  `record`, `digest`, `ready` and `test`, without `<prd_dir>` or without `<stack>`, with an option its command does not take, as `ready` without
+  `--area`, as `test` without a level or with more than one, as `record` without `--status`, with a `--status` value other than `built` and `verified`, without `--commit` or
   without an ID, or as `digest` with no ID or with more than one, it shall print argparse's usage text on stderr,
   its first line starting `usage: prd_stacks.py`, print nothing on stdout, write no file and exit 2.
 - AC-588.2 If `<prd_dir>` holds no `prd.md`, the stacks command shall print the refusal line
@@ -661,12 +662,12 @@ Acceptance (EARS):
 - AC-588.4 If `<stack>` is not a stack the PRD configures, the stacks command shall print the refusal line
   `prd_stacks: stack '<stack>' is not a stack of this PRD`, print nothing on stdout, write no file and exit 2.
 Errors: -
-Edge cases: the checks run in the order AC-588.1, AC-588.2, AC-588.3, AC-588.4, and the first that holds ends the run → AC-588.2; what one command checks (FR-589 to FR-593, FR-598) comes after all four; `-h` and `--help` print argparse's help on stdout and exit 0, as for every script; the launcher runs the command as `prd stacks` (AC-119.1) and install vendors its script (AC-098.1), so a build and a CI job of a target repository run `.prd-toolkit/prd stacks`; the command names no language: a stack is a name and a file; a `<stack>` that is no stack name in form is no stack the PRD configures → AC-588.4; a main stack that the PRD names and gives no file is not configured (AC-570.2), so the command refuses it → AC-588.4; `--status live` is a usage error: deploy in a second stack is not built yet → AC-588.1
-Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-588.4 [integration], T-588.5 [integration], T-588.6 [integration], T-588.7 [integration], T-588.8 [integration]  (test-cases/stacks.yaml)
+Edge cases: the checks run in the order AC-588.1, AC-588.2, AC-588.3, AC-588.4, and the first that holds ends the run → AC-588.2; what one command checks (FR-589 to FR-593, FR-598, FR-599) comes after all four; `-h` and `--help` print argparse's help on stdout and exit 0, as for every script; the launcher runs the command as `prd stacks` (AC-119.1) and install vendors its script (AC-098.1), so a build and a CI job of a target repository run `.prd-toolkit/prd stacks`; the command names no language: a stack is a name and a file; a `<stack>` that is no stack name in form is no stack the PRD configures → AC-588.4; a main stack that the PRD names and gives no file is not configured (AC-570.2), so the command refuses it → AC-588.4; `--status live` is a usage error: deploy in a second stack is not built yet → AC-588.1
+Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-588.4 [integration], T-588.5 [integration], T-588.6 [integration], T-588.7 [integration], T-588.8 [integration], T-588.9 [integration], T-588.10 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-569; FR-119; FR-098
 
 ### FR-589 The tools of a stack that are missing or too old
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1023 @05f88dd5
 Acceptance (EARS):
 - AC-589.1 When `prd_stacks.py tools <prd_dir> <stack>` runs, the stacks command shall print on stdout
@@ -703,7 +704,7 @@ Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-58
 Traces: cli:prd_stacks; FR-583; FR-588; FR-075
 
 ### FR-590 The requirements a stack has still to build
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1075 @05f88dd5
 Acceptance (EARS):
 - AC-590.1 The library shall take a UJ, FR or NFR block of a listed area of a stack's file as **to build** in that
@@ -729,7 +730,7 @@ Tests: T-590.1 [integration], T-590.2 [integration], T-590.3 [integration], T-59
 Traces: cli:prd_stacks; FR-576; FR-570; FR-573; FR-588
 
 ### FR-591 The test cases in force for a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1137 @05f88dd5
 Acceptance (EARS):
 - AC-591.1 The library shall take a test case as **in force** for a stack when it applies to the stack (AC-585.5),
@@ -747,7 +748,7 @@ Tests: T-591.1 [integration], T-591.2 [integration], T-591.3 [integration], T-59
 Traces: cli:prd_stacks; FR-585; FR-576; FR-570; FR-588
 
 ### FR-592 Record what a stack has built
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1156 @05f88dd5
 Acceptance (EARS):
 - AC-592.1 The library shall answer `stacks.record(prd_dir, prd, stack, status, commit, ids)`, `prd_dir` the PRD
@@ -785,7 +786,7 @@ Tests: T-592.1 [integration], T-592.2 [integration], T-592.3 [integration], T-59
 Traces: cli:prd_stacks; FR-574; FR-575; FR-576; FR-588
 
 ### FR-593 Print a requirement's digest in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:90 @05f88dd5
 Acceptance (EARS):
 - AC-593.1 When `prd_stacks.py digest <prd_dir> <stack> <ID>` runs and a UJ, FR or NFR block has the ID, the stacks
@@ -836,7 +837,7 @@ Tests: T-594.1 [integration], T-594.2 [integration], T-594.3 [integration], T-59
 Traces: cli:prd_context; FR-204; FR-208; FR-218; FR-221; FR-570; FR-573; FR-575; FR-581; FR-584
 
 ### FR-598 Practices before code: whether a build in a stack may start
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1106 @05f88dd5
 Acceptance (EARS):
 - AC-598.1 The library shall answer `stacks.has_built(prd, stack)` with `True` when the stack has built something, and
@@ -858,3 +859,38 @@ Errors: -
 Edge cases: exit 1 says that a build may not start, so an area the stack does not build exits 2 here and 1 from `behind` (AC-590.5) → AC-598.4; an area name that is no area of the PRD is an area the stack does not build → AC-598.4; the area is checked and does not change today's one reason, so a stack that has built one area may start another → AC-598.2; the check holds for a main stack as for any other: one that has code but no `Source:` line yet reads as having built nothing, and one adopted from code, whose `as-built` blocks have `Source:` lines, has built → AC-598.1; the Built row of a removed requirement stands for no code, so it does not count → AC-598.1; a practice that names no stack does not count, since it may say nothing about this language, and neither does one that names another stack or whose Applies to is `prd` → AC-598.2; a practice that names the stack counts whether or not its glob matches a file → AC-598.2; a source that is `proposed` or `declined`, or that the Sources table does not hold, approves nothing → AC-598.2; a PRD with no `practices.md` has no practice → AC-598.2; a `Practices` line that lint reports lifts nothing → AC-598.2; the command does not run lint, reads the working tree and changes no file
 Tests: T-598.1 [integration], T-598.2 [integration], T-598.3 [integration], T-598.4 [integration], T-598.5 [integration], T-598.6 [integration], T-598.7 [integration], T-598.8 [integration], T-598.9 [integration], T-598.10 [integration], T-598.11 [integration], T-598.12 [integration], T-598.13 [unit]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-048; FR-049; FR-576; FR-583; FR-584; FR-588; FR-590
+
+### FR-599 Run a level's tests in a stack
+Status: approved
+Acceptance (EARS):
+- AC-599.1 While the stack has built nothing and neither AC-599.7 nor AC-599.8 holds, when
+  `prd_stacks.py test <prd_dir> <stack> <level>` runs, the stacks command shall print on stdout the one line
+  `<stack> has built nothing yet; no test to run`, start no command of the project and exit 0.
+- AC-599.2 While the stack has built something and neither AC-599.7 nor AC-599.8 holds, when
+  `prd_stacks.py test <prd_dir> <stack> <level>` runs, the stacks command shall run the stack's build command
+  (AC-583.9), when it has one, and then the level's Harness command (AC-584.3), the second only when the first
+  exited 0, and shall exit 0 when each command it ran exited 0.
+- AC-599.3 The stacks command shall run each of these commands as one simple command: the words of its text, with no
+  shell, the repository root (AC-589.4) as the working directory, the project's environment, and the standard input,
+  standard output and standard error of the stacks command itself. It shall look for a program whose first word holds
+  a `/` from the repository root, and for any other on the PATH of the project's environment.
+- AC-599.4 The stacks command shall print on stdout, before it starts a command and ahead of all that the command
+  prints, the line `$ <command>`, `<command>` its text as the stack file or `testing.md` holds it.
+- AC-599.5 If a command it ran does not exit 0, the stacks command shall exit with that command's exit code, or with
+  128 plus the signal's number when a signal ended it.
+- AC-599.6 If a command cannot start, because its program is not found or the operating system refuses it, the stacks
+  command shall print the refusal line `prd_stacks: cannot start <command>` and exit 127.
+- AC-599.7 If the stack has no Harness command for `<level>` (AC-584.3), the stacks command shall print the refusal
+  line `prd_stacks: stack <stack> has no Harness command for the level <level>`, print nothing on stdout, start no
+  command of the project and exit 2.
+- AC-599.8 If the level's Harness command, read as the text of a cell that holds it alone in backticks, is not one
+  simple command, the stacks command shall print the refusal line
+  `prd_stacks: the Harness command of the level <level> is not one simple command: <command>`, print nothing on
+  stdout, start no command of the project and exit 2.
+- AC-599.9 The library shall answer `projectrun.run(words, repo_root)`, which runs one command as AC-599.3 says with
+  `repo_root` as the repository root, with the command's exit code, with 128 plus the signal's number when a signal
+  ended it, and with `None` when it cannot start; it prints nothing of its own.
+Errors: -
+Edge cases: AC-599.7 is checked before AC-599.8, and both before AC-599.1, so a CI job that names a wrong level fails from its first run, not from the stack's first build → AC-599.7; a level that `testing.md` has and the stack's own Levels table does not is a level the stack has no command for → AC-599.7; a stack file's own commands are one simple command or none (AC-582.5, AC-583.1), so only a command of `testing.md`, which the project's main stack runs, can meet AC-599.8: such as `cd api && pytest` → AC-599.8; a stack that is only behind has built, so its tests run, and the project's own harness skips the tests not in force for it (FR-591) → AC-599.2; the check for something built is made each time the command runs, so the first build changes what a CI job does and not the CI file → AC-599.1; the project's main stack runs as any other: its levels and commands are `testing.md`'s, and one whose blocks have no `Source:` line reads as having built nothing → AC-599.1, AC-599.2; the command makes no use of a level's Gate or Environment, or of its Timeout: it sets no time limit, and CI has its own → AC-599.2; a `python` in a command is the project's and never the toolkit's own → AC-599.3; a stack that needs a shell names a script that has a `#!` line, such as `ci/test.sh` → AC-599.3; a script with no `#!` line, one that is not executable and a program not on the PATH cannot start → AC-599.6; a command that starts and itself exits 127 gets no refusal line, and one that itself exits 2 is told from a refusal the same way → AC-599.5; the command itself writes no file, whatever the commands it runs do
+Tests: T-599.1 [integration], T-599.2 [integration], T-599.3 [integration], T-599.4 [integration], T-599.5 [integration], T-599.6 [integration], T-599.7 [integration], T-599.8 [integration], T-599.9 [integration], T-599.10 [integration], T-599.11 [integration], T-599.12 [integration], T-599.13 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-075; FR-114; FR-583; FR-584; FR-588; FR-589; FR-598

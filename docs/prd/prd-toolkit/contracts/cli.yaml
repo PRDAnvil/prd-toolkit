@@ -878,7 +878,7 @@ prd_hooks:
     prd-lint: "sh .prd-toolkit/prd lint --ci <q>; sh .prd-toolkit/prd hooks check --ci <q>; with links.md, sh .prd-toolkit/prd links check --ci <q> (FR-114)"
     prd-trace: "sh .prd-toolkit/prd trace <q> --range <range>; range $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD on GitLab, ${{ github.event.pull_request.base.sha }}..HEAD on GitHub (FR-114, FR-116, FR-117)"
     test-<level>: "the build-gate level's Harness command, after the Build command of the project's main stack when its stack file has one (FR-114)"
-    test-<stack>-<level>: "for each stack with a Levels table other than the project's main stack, in stack-name order, one per build-gate level of that table: the stack's Build command when it has one, then the level's command (FR-114)"
+    test-<stack>-<level>: "for each stack with a Levels table other than the project's main stack, in stack-name order, one per build-gate level of that table: sh .prd-toolkit/prd stacks test <q> <stack> <level>, which runs the stack's Build command and the level's command when the job runs (FR-114, FR-599)"
     drift-<env>: "manual: sh .prd-toolkit/prd drift <q> --env <env> (FR-115)"
     test-deploy-<env>: "manual: export PRD_ENV=<env> TEST_ENV=<env>; <harness command>, one per level (FR-115)"
     secrets_line: "line 2 with a manual job and named secrets: # Manual jobs may need these secrets (operations.md Secrets): <names> (FR-118)"
@@ -1108,14 +1108,15 @@ prd_trd:
     1: "an --out path refused (FR-267)"
     2: "no prd.md, no git work tree, no commit, an --out file that cannot be written, or a usage error (FR-267)"
 prd_stacks:
-  # The stacks command (area stacks): the books of a build in a stack (FR-588 to FR-593) and whether one may start (FR-598).
-  invocation: "uv run --script prd-toolkit/scripts/prd_stacks.py tools <prd_dir> <stack> | behind <prd_dir> <stack> [--area AREA] | cases <prd_dir> <stack> | record <prd_dir> <stack> --status built|verified --commit SHA <ID>... | digest <prd_dir> <stack> <ID> | ready <prd_dir> <stack> --area AREA; through the launcher, prd stacks"
+  # The stacks command (area stacks): the books of a build in a stack (FR-588 to FR-593) whether one may start (FR-598), and the run of a level's tests (FR-599).
+  invocation: "uv run --script prd-toolkit/scripts/prd_stacks.py tools <prd_dir> <stack> | behind <prd_dir> <stack> [--area AREA] | cases <prd_dir> <stack> | record <prd_dir> <stack> --status built|verified --commit SHA <ID>... | digest <prd_dir> <stack> <ID> | ready <prd_dir> <stack> --area AREA | test <prd_dir> <stack> <level>; through the launcher, prd stacks"
   arguments:
     prd_dir: "the PRD folder, one that has a stacks/ folder (FR-588)"
     stack: "a stack the PRD configures (FR-588)"
     --area: "behind, as --area AREA: the requirements of that area alone, an area the stack builds (FR-590); ready, required: the area a build is to start in, one the stack builds (FR-598)"
     --status: "record, as --status built or --status verified: the Status cell of the rows it writes (FR-592)"
     --commit: "record, as --commit SHA: the Commit cell of the rows it writes, 7 to 40 hexadecimal digits (FR-592)"
+    level: "test: a level the stack has a Harness command for (FR-599)"
     ID: "record: one or more UJ, FR or NFR IDs; digest: exactly one (FR-592, FR-593)"
     "-h, --help": "print the help to stdout"
   output:
@@ -1127,6 +1128,11 @@ prd_stacks:
     recorded: "stdout, record: recorded <ID> <status> <digest>, one line per ID (FR-592)"
     digest: "stdout, digest: the 12 hexadecimal digits of the requirement's digest in the stack (FR-593)"
     refused: "stdout, ready: refused: <reason>, one line per reason why a build may not start (FR-598)"
+    nothing_built: "stdout, test: <stack> has built nothing yet; no test to run (FR-599)"
+    running: "stdout, test: $ <command>, before each command it starts (FR-599)"
+    cannot_start: "stderr, exit 127, test: prd_stacks: cannot start <command> (FR-599)"
+    no_level_command: "stderr, exit 2, test: prd_stacks: stack <stack> has no Harness command for the level <level> (FR-599)"
+    not_simple: "stderr, exit 2, test: prd_stacks: the Harness command of the level <level> is not one simple command: <command> (FR-599)"
     area_not_built: "stderr, exit 1 from behind, exit 2 from ready: prd_stacks: stack <stack> does not build the area <area> (FR-590, FR-598)"
     not_a_requirement: "stderr, exit 1, record and digest: prd_stacks: <ID> is not a requirement of this PRD (FR-592, FR-593)"
     not_recorded: "stderr, exit 1, record: prd_stacks: <ID>: a removed block is not recorded, or prd_stacks: <ID>: an as-built block is not recorded (FR-592)"
@@ -1139,9 +1145,10 @@ prd_stacks:
     no_stacks_folder: "stderr, exit 2: prd_stacks: <resolved folder>: no stacks/ folder (FR-588)"
     unknown_stack: "stderr, exit 2: prd_stacks: stack '<stack>' is not a stack of this PRD (FR-588)"
   exit_codes:
-    0: "tools found every tool, each checked one new enough; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; ready printed no line; --help"
-    1: "tools printed a missing:, old: or unknown: line; ready printed a refused: line; behind, record or digest refused (FR-589, FR-590, FR-592, FR-593, FR-598)"
-    2: "usage, no prd.md, no stacks/ folder, a stack the PRD does not configure, a --commit that is no SHA, or from ready an area the stack does not build (FR-588, FR-592, FR-598)"
+    0: "tools found every tool, each checked one new enough; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; ready printed no line; test ran nothing for a stack that has built nothing, or each command it ran exited 0; --help"
+    1: "tools printed a missing:, old: or unknown: line; ready printed a refused: line; behind, record or digest refused; test exits with the exit code of the command that failed, whatever it is, or 128 plus the signal's number (FR-589, FR-590, FR-592, FR-593, FR-598, FR-599)"
+    2: "usage, no prd.md, no stacks/ folder, a stack the PRD does not configure, a --commit that is no SHA, from ready an area the stack does not build, or from test a level the stack has no simple command for (FR-588, FR-592, FR-598, FR-599)"
+    127: "test: a command could not start (FR-599)"
 prd_edit_hook:
   # The Claude Code plugin hook in two tiers, prd-toolkit/scripts/prd_edit_hook.py, run from the plugin only (edit-hook, FR-278 to FR-280).
   invocation: "python3 prd-toolkit/scripts/prd_edit_hook.py post|stop, with Claude Code's hook input, one JSON object, on stdin; wired in prd-toolkit/hooks/hooks.json as PostToolUse (matcher Edit|Write|MultiEdit|NotebookEdit, timeout 5) and Stop (timeout 60) (FR-280)"

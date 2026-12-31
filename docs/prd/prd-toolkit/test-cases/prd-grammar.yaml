@@ -1183,3 +1183,17 @@ T-305.22:
     effects: []
     errors: []
     leaks: none
+T-305.23:
+  ac: AC-305.23
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["In the generated CI file, each level of a stack other than the project's main stack whose `testing.md` row has the Gate `build` gets the job `test-<stack>-<level>`, which runs `prd stacks test <prd_dir> <stack> <level>`: the stack's `Build` command, when it has one, and then the level's Harness command. For a stack that has built nothing it runs neither and passes."]
+    effects: []
+    errors: []
+    leaks: none

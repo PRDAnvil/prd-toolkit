@@ -15,7 +15,7 @@ stated here. `<hooks>` below is the hooks folder as `git rev-parse --git-path ho
 value of `core.hooksPath`.
 
 ### FR-070 Install rewrites the toolkit's own hooks where core.hooksPath is set
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/hookshims.py:6 @92d60fe
 Acceptance (EARS):
 - AC-070.1 When `prd_hooks.py install <prd_dir>` runs where `core.hooksPath` is set, for each of `commit-msg` and

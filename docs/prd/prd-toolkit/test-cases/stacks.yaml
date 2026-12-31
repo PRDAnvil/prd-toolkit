@@ -101,6 +101,9 @@
 #        last step of a setup that holds it.
 #   SR = after TG, insert the line `Source: src/orders/api.py:1 @4b57c73b` directly after the Status: line of FR-002 in
 #        features/api.md, which TG left at line 12, so it becomes line 13. No other block of S0 has a Source: line.
+#   SI = insert the line `Source: src/import.py:1 @4b57c73b` directly after line 4 of features/import.md, the Status: line
+#        of FR-001, so it becomes line 5: python, the main stack of the area import, has then built something. SI is the
+#        last step of a setup that holds it, save GI.
 #   A run written `{before: [<steps>], command: …}` does those steps first, on the folder as the run before it left
 #        it, and then runs its command.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
@@ -3591,6 +3594,45 @@ T-588.8:
     effects: []
     errors: []
     leaks: none
+T-588.9:
+  ac: AC-588.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    runs:
+      - python STACKS test docs/prd/orders go
+      - python STACKS test docs/prd/orders go unit integration
+      - python STACKS test docs/prd/orders go unit --area import
+    note: "no level, two levels, and an option test does not take"
+  expect:
+    output: 
+      each_run: {exit: 2, stdout: "", stderr_first_line_starts: "usage: prd_stacks.py"}
+    effects:
+      - "after the last run, every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other file"
+    errors: []
+    leaks: none
+T-588.10:
+  ac: AC-588.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    command: python STACKS test docs/prd/orders rust unit
+    note: "the folder configures go and python, and no stack rust"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_stacks: stack 'rust' is not a stack of this PRD\n"}
+    effects: []
+    errors: []
+    leaks: none
 T-589.1:
   ac: AC-589.1
   level: integration
@@ -4829,6 +4871,262 @@ T-598.13:
   expect:
     output:
       returns: "A: a list of the one text `stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md`, and False. B: [] and True. C: [] and False. rust: False, and no call raises"
+    effects: []
+    errors: []
+    leaks: none
+T-599.1:
+  ac: AC-599.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "SH:go:sh_touch", "SH:pytest:sh_touch"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - python STACKS test docs/prd/orders go unit
+      - python STACKS test docs/prd/orders go integration
+    note: "go has built nothing; its programs would leave a file beside themselves"
+  expect:
+    output: 
+      each_run: {exit: 0, stdout: "go has built nothing yet; no test to run\n", stderr: ""}
+    effects:
+      - "after the last run, every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other file"
+    errors: []
+    leaks: none
+T-599.2:
+  ac: AC-599.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "SH:go:sh_args", "SH:pytest:sh_args", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - python STACKS test docs/prd/orders go unit
+      - python STACKS test docs/prd/orders go integration
+    note: "go has one Built row; each program prints its own name, its arguments and its working directory, and each `$ ` line comes before what its command prints (AC-599.4)"
+  expect:
+    output: 
+      run_1: {exit: 0, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ go test -C go ./...\ngo test -C go ./... in RTMP\n", stderr: ""}
+      run_2: {exit: 0, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ pytest tests/integration --stack go\npytest tests/integration --stack go in RTMP\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.3:
+  ac: AC-599.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "SH:go:sh_exit3", "SH:pytest:sh_touch", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS test docs/prd/orders go integration
+    note: "the build command fails, so the level's command does not run"
+  expect:
+    output: {exit: 3, stdout: "$ go build -C go -o bin/orders ./cmd/orders\n", stderr: "build failed\n"}
+    effects:
+      - "<tmp>/tools/pytest.ran does not exist"
+    errors: []
+    leaks: none
+T-599.4:
+  ac: AC-599.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "SH:go:sh_args", "SH:pytest:sh_exit1", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS test docs/prd/orders go integration
+    note: "the level's command fails"
+  expect:
+    output: {exit: 1, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ pytest tests/integration --stack go\n1 failed\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.5:
+  ac: AC-599.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "SH:go:sh_args", "SH:pytest:sh_killed", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS test docs/prd/orders go integration
+    note: "the level's command ends itself with SIGTERM, the signal 15"
+  expect:
+    output: {exit: 143, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ pytest tests/integration --stack go\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.6:
+  ac: AC-599.6
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "replace line 8 of stacks/go.md, its Build line, with texts.l_build_missing", "SH:go:sh_touch", "write <tmp>/tools/broken with the one line `no program` and give it the mode 0o755", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - python STACKS test docs/prd/orders go unit
+      - {before: ["replace line 8 of stacks/go.md, its Build line, with texts.l_build_broken"], command: python STACKS test docs/prd/orders go unit}
+    note: "a program that is nowhere, then one the operating system cannot start, since it has no `#!` line"
+  expect:
+    output: 
+      run_1: {exit: 127, stdout: "$ no-such-program-xyz --all\n", stderr: "prd_stacks: cannot start no-such-program-xyz --all\n"}
+      run_2: {exit: 127, stdout: "$ broken --all\n", stderr: "prd_stacks: cannot start broken --all\n"}
+    effects:
+      - "<tmp>/tools/go.ran does not exist"
+    errors: []
+    leaks: none
+T-599.7:
+  ac: AC-599.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "delete line 8 of stacks/go.md, its Build line", "SH:go:sh_args", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS test docs/prd/orders go unit
+    note: "a stack with nothing to build runs the level's command alone"
+  expect:
+    output: {exit: 0, stdout: "$ go test -C go ./...\ngo test -C go ./... in RTMP\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.8:
+  ac: AC-599.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "replace line 17 of stacks/go.md, the row of integration, with texts.l_lv_python", "SH:go:sh_args", "SH:python:sh_args", GI]
+    cwd: <tmp>
+    env: {PATH: "TKBIN:TOOLS:PATH0"}
+    command: python STACKS test docs/prd/orders go integration
+    note: "the toolkit's own python comes first on the PATH, and the project's python is the one that runs"
+  expect:
+    output: {exit: 0, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ python -m orders_tests\npython -m orders_tests in RTMP\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.9:
+  ac: AC-599.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "replace line 8 of stacks/go.md, its Build line, with texts.l_build_here", "SH:here:sh_args", "SH:go:sh_args", GI]
+    cwd: <tmp>/docs
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS test prd/orders go unit
+    note: "run from the folder docs: the build program is written with a `/`, and is found from the repository root"
+  expect:
+    output: {exit: 0, stdout: "$ tools/here build\nhere build in RTMP\n$ go test -C go ./...\ngo test -C go ./... in RTMP\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.10:
+  ac: AC-599.7
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC]
+    cwd: <tmp>
+    runs:
+      - python STACKS test docs/prd/orders go component
+      - python STACKS test docs/prd/orders go nosuch
+      - python STACKS test docs/prd/orders python nosuch
+      - {before: ["GB:built_one"], command: python STACKS test docs/prd/orders go component}
+    note: "component is a level of testing.md that go's Levels table does not have, and nosuch a level of neither; go has built nothing in the first three runs, and the level is checked first"
+  expect:
+    output: 
+      run_1: {exit: 2, stdout: "", stderr: "prd_stacks: stack go has no Harness command for the level component\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd_stacks: stack go has no Harness command for the level nosuch\n"}
+      run_3: {exit: 2, stdout: "", stderr: "prd_stacks: stack python has no Harness command for the level nosuch\n"}
+      run_4: {exit: 2, stdout: "", stderr: "prd_stacks: stack go has no Harness command for the level component\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-599.11:
+  ac: AC-599.8
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "replace line 7 of testing.md, the row of unit, with texts.l_tm_compound", SI]
+    cwd: <tmp>
+    command: python STACKS test docs/prd/orders python unit
+    note: "python is the project's main stack, whose levels are testing.md's"
+  expect:
+    output: {exit: 2, stdout: "", stderr: "prd_stacks: the Harness command of the level unit is not one simple command: cd api && pytest tests/unit\n"}
+    effects: []
+    errors: []
+    leaks: none
+T-599.12:
+  ac: AC-599.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "insert texts.l_build_local after line 6 of stacks/python.md, its Subject line, so it becomes line 7", "SH:build-here:sh_args", "SH:pytest:sh_args", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - python STACKS test docs/prd/orders python unit
+      - {before: ["SI"], command: python STACKS test docs/prd/orders python unit}
+    note: "the project's main stack, first with no Source: line in its areas and then with one; GI is done before the first run"
+  expect:
+    output: 
+      run_1: {exit: 0, stdout: "python has built nothing yet; no test to run\n", stderr: ""}
+      run_2: {exit: 0, stdout: "$ build-here --all\nbuild-here --all in RTMP\n$ pytest tests/unit\npytest tests/unit in RTMP\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.13:
+  ac: AC-599.9
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/projectrun.py"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    folder: "a folder R that holds an executable file `here` with the two lines `#!/bin/sh` and `exit 0`; the test's own working directory is another folder"
+    call: "projectrun.run(words, R) for words, in order: [sh, -c, 'exit 0'], [sh, -c, 'exit 3'], [sh, -c, 'kill -TERM $$'], [./here] and [no-such-program-xyz]"
+  expect:
+    output:
+      returns: "0, 3, 143, 0 and None, in that order"
     effects: []
     errors: []
     leaks: none

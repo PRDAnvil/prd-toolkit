@@ -190,7 +190,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -225,9 +225,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-065 | The url part of a Target: line | approved | features/card-context.md |  |
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
-| FR-068 | A standards row is never run on the vendored copy | verified | features/standards-run.md |  |
+| FR-068 | A standards row is never run on the vendored copy | approved | features/standards-run.md |  |
 | FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
-| FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | verified | features/hook-shims.md |  |
+| FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | approved | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
 | FR-073 | The deploy and review eval scaffolds build their start states | verified | features/eval-scaffolds.md |  |
@@ -255,28 +255,28 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-094 | The pre-commit hook runs each enforced standards row | live | features/trace.md | 9.1.0 |
 | FR-095 | The git hook command refuses what it cannot run, and finds the work tree | live | features/trace.md | 9.1.0 |
 | FR-096 | The hook shims skip a branch without the vendored copy | live | features/trace.md | 9.1.0 |
-| FR-097 | Refuse a malformed hooks command line | verified | features/hooks-install.md |  |
-| FR-098 | Install writes the vendored copy of the toolkit's files | verified | features/hooks-install.md |  |
-| FR-099 | Install vendors the PRD's packs and records where each came from | verified | features/hooks-install.md |  |
-| FR-100 | Install adds the judge record and the review verdict to .gitignore | verified | features/hooks-install.md |  |
-| FR-101 | Install writes the hook shims where core.hooksPath is not set | verified | features/hooks-install.md |  |
-| FR-102 | Install leaves a user's own hook alone and prints the line to add | verified | features/hooks-install.md |  |
-| FR-103 | The hook line runs the vendored launcher or skips a branch without it | verified | features/hooks-install.md |  |
-| FR-104 | Install refreshes the managed blocks and refuses a broken marker | verified | features/hooks-install.md |  |
-| FR-105 | Install names a stale CI file and never rewrites it | verified | features/hooks-install.md |  |
+| FR-097 | Refuse a malformed hooks command line | approved | features/hooks-install.md |  |
+| FR-098 | Install writes the vendored copy of the toolkit's files | approved | features/hooks-install.md |  |
+| FR-099 | Install vendors the PRD's packs and records where each came from | approved | features/hooks-install.md |  |
+| FR-100 | Install adds the judge record and the review verdict to .gitignore | approved | features/hooks-install.md |  |
+| FR-101 | Install writes the hook shims where core.hooksPath is not set | approved | features/hooks-install.md |  |
+| FR-102 | Install leaves a user's own hook alone and prints the line to add | approved | features/hooks-install.md |  |
+| FR-103 | The hook line runs the vendored launcher or skips a branch without it | approved | features/hooks-install.md |  |
+| FR-104 | Install refreshes the managed blocks and refuses a broken marker | approved | features/hooks-install.md |  |
+| FR-105 | Install names a stale CI file and never rewrites it | approved | features/hooks-install.md |  |
 | FR-106 | Install from the vendored copy writes the hooks only | live | features/hooks-install.md | 9.2.0 |
-| FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | verified | features/hooks-install.md |  |
-| FR-108 | Check compares the vendored copy with the plugin | verified | features/hooks-install.md |  |
-| FR-109 | Check reports a stale hook | verified | features/hooks-install.md |  |
-| FR-110 | Check reports a stale vendored pack | verified | features/hooks-install.md |  |
-| FR-111 | Check reports stale managed blocks and CI files | verified | features/hooks-install.md |  |
-| FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
-| FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
-| FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
-| FR-115 | The manual drift and deploy-test jobs | verified | features/hooks-install.md |  |
-| FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
-| FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
-| FR-118 | The CI file names the secrets the manual jobs may need | verified | features/hooks-install.md |  |
+| FR-107 | Vendor refreshes .prd-toolkit/ and writes nothing else | approved | features/hooks-install.md |  |
+| FR-108 | Check compares the vendored copy with the plugin | approved | features/hooks-install.md |  |
+| FR-109 | Check reports a stale hook | approved | features/hooks-install.md |  |
+| FR-110 | Check reports a stale vendored pack | approved | features/hooks-install.md |  |
+| FR-111 | Check reports stale managed blocks and CI files | approved | features/hooks-install.md |  |
+| FR-112 | Uninstall removes only the toolkit's own hooks | approved | features/hooks-install.md |  |
+| FR-113 | CI writes the include file and refuses to overwrite a different one | approved | features/hooks-install.md |  |
+| FR-114 | The merge-gate jobs | approved | features/hooks-install.md |  |
+| FR-115 | The manual drift and deploy-test jobs | approved | features/hooks-install.md |  |
+| FR-116 | The GitLab include file | approved | features/hooks-install.md |  |
+| FR-117 | The GitHub workflow file | approved | features/hooks-install.md |  |
+| FR-118 | The CI file names the secrets the manual jobs may need | approved | features/hooks-install.md |  |
 | FR-119 | The dispatcher runs one script by its command name | verified | features/hooks-install.md |  |
 | FR-120 | The dispatcher's help and version | verified | features/hooks-install.md |  |
 | FR-121 | Check the form of every ID | verified | features/lint-ids.md |  |
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -724,17 +724,18 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
 | FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
 | FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
-| FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
-| FR-589 | The tools of a stack that are missing or too old | verified | features/stacks.md |  |
-| FR-590 | The requirements a stack has still to build | verified | features/stacks.md |  |
-| FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
-| FR-592 | Record what a stack has built | verified | features/stacks.md |  |
-| FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
+| FR-588 | The stacks command: what it takes and what it refuses | approved | features/stacks.md |  |
+| FR-589 | The tools of a stack that are missing or too old | approved | features/stacks.md |  |
+| FR-590 | The requirements a stack has still to build | approved | features/stacks.md |  |
+| FR-591 | The test cases in force for a stack | approved | features/stacks.md |  |
+| FR-592 | Record what a stack has built | approved | features/stacks.md |  |
+| FR-593 | Print a requirement's digest in a stack | approved | features/stacks.md |  |
 | FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
 | FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | verified | features/trace.md |  |
-| FR-598 | Practices before code: whether a build in a stack may start | verified | features/stacks.md |  |
+| FR-598 | Practices before code: whether a build in a stack may start | approved | features/stacks.md |  |
+| FR-599 | Run a level's tests in a stack | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -917,3 +918,4 @@ None.
 | (minor) | CH-049 | 2026-12-30 | a practice may name its stack: in a PRD with a stacks folder the Practices table takes a sixth column, Stack, and the implement pack for a stack prints each code practice that names it, with its glob, and none that names another; lint checks the name, and prd practices prints it (issue #219, piece 3); dry run T-037.14, T-048.4, T-048.5, T-049.15, T-049.16, T-049.17, T-050.4, T-051.5, T-055.11, T-055.12, T-055.13, T-055.14, T-055.15, T-055.16, T-305.20, 0 open questions, 0 dismissed by quote | FR-037, FR-048, FR-049, FR-050, FR-051, FR-052, FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-206, FR-207, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-305, FR-581, FR-594, AC-037.14, AC-048.2, AC-048.3, AC-048.4, AC-049.10, AC-049.11, AC-050.1, AC-050.3, AC-051.5, AC-055.1, AC-055.3, AC-055.7, AC-305.20, T-037.14, T-048.4, T-048.5, T-049.15, T-049.16, T-049.17, T-050.4, T-051.5, T-055.11, T-055.12, T-055.13, T-055.14, T-055.15, T-055.16, T-305.20 |
 | (major) | CH-050 | 2026-12-30 | prd stacks tools checks versions: a Tools span such as go version followed by 1.27 or later is run and reported as old or unknown when its version is lower or cannot be read, and programs are looked for and run without the toolkit's own Python environment; the format reference says how to write a checked tool and that any other Profile line is a setting (issue #219, piece 3); dry run T-037.15, T-114.16, T-305.21, T-589.5, T-589.6, T-589.7, T-589.8, T-589.9, T-589.10, T-589.11, T-589.12, T-589.13, 0 open questions, 0 dismissed by quote | FR-037, FR-114, FR-305, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, AC-037.15, AC-305.21, AC-589.1, AC-589.2, AC-589.3, AC-589.4, AC-589.5, AC-589.6, AC-589.7, T-037.15, T-114.16, T-305.21, T-589.5, T-589.6, T-589.7, T-589.8, T-589.9, T-589.10, T-589.11, T-589.12, T-589.13, T-589.14 |
 | (major) | CH-051 | 2026-12-31 | prd stacks ready says whether a build in a stack may start: refused while the stack has built nothing, no code practice from an approved source names it and its Profile has no Practices line with a reason; lint checks that a Practices line reads none and a reason in brackets, so any other text there is now a finding; the format reference and the help say so (issue #219, piece 3); dry run T-037.16, T-305.12, T-305.22, T-583.13, T-588.5, T-588.6, T-588.7, T-588.8, T-598.1, T-598.2, T-598.3, T-598.4, T-598.5, T-598.6, T-598.7, T-598.8, T-598.9, T-598.10, T-598.11, T-598.12, 0 open questions, 0 dismissed by quote | FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-013, FR-014, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-037, FR-056, FR-065, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-140, FR-141, FR-142, FR-143, FR-144, FR-145, FR-146, FR-147, FR-149, FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165, FR-166, FR-167, FR-170, FR-171, FR-172, FR-173, FR-174, FR-175, FR-176, FR-177, FR-178, FR-179, FR-180, FR-181, FR-182, FR-183, FR-184, FR-185, FR-305, FR-354, FR-355, FR-356, FR-357, FR-460, FR-461, FR-462, FR-463, FR-494, FR-495, FR-496, FR-497, FR-498, FR-499, FR-500, FR-503, FR-505, FR-507, FR-513, FR-565, FR-569, FR-570, FR-571, FR-572, FR-573, FR-574, FR-578, FR-582, FR-583, FR-585, FR-586, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, FR-598, AC-037.16, AC-305.12, AC-305.22, AC-583.10, AC-583.11, AC-588.1, AC-598.1, AC-598.2, AC-598.3, AC-598.4, T-037.16, T-305.12, T-305.22, T-583.13, T-583.14, T-588.5, T-588.6, T-588.7, T-588.8, T-598.1, T-598.2, T-598.3, T-598.4, T-598.5, T-598.6, T-598.7, T-598.8, T-598.9, T-598.10, T-598.11, T-598.12, T-598.13 |
+| (major) | CH-052 | 2026-12-31 | prd stacks test runs the tests of a stack at one level: its Build command and then the Harness command of the level, from the repository root, without a shell and without the Python environment of the toolkit, and exits with the code of the command that failed; for a stack that has built nothing it prints one line and exits 0 (stacks FR-599, AC-588.1); each test-(stack)-(level) job of the generated CI file runs that one command in place of the two (hooks-install AC-114.5), so a new stack file can merge before its first build, and a changed Build line or level command of a second stack no longer makes the CI file stale (AC-111.7); the jobs of the main stack and the CI file of a PRD with no stacks folder do not change; the help catalogue and the format reference say so (AC-037.17, AC-305.23); major because the CI jobs of a PRD with a second stack change; issue #219; dry run T-037.17, T-111.10, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.11, T-114.13, T-114.14, T-116.5, T-116.6, T-117.4, T-117.5, T-305.23, T-588.9, T-588.10, T-599.1, T-599.2, T-599.3, T-599.4, T-599.5, T-599.6, T-599.7, T-599.8, T-599.9, T-599.10, T-599.11, T-599.12, 0 open questions, 0 dismissed by quote | FR-037, FR-068, FR-070, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, FR-305, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, FR-598, FR-599, AC-037.17, AC-114.5, AC-305.23, AC-588.1, AC-599.1, AC-599.2, AC-599.3, AC-599.4, AC-599.5, AC-599.6, AC-599.7, AC-599.8, AC-599.9, T-037.17, T-111.10, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.11, T-114.13, T-114.14, T-116.5, T-116.6, T-117.4, T-117.5, T-305.23, T-588.9, T-588.10, T-599.1, T-599.2, T-599.3, T-599.4, T-599.5, T-599.6, T-599.7, T-599.8, T-599.9, T-599.10, T-599.11, T-599.12, T-599.13 |
