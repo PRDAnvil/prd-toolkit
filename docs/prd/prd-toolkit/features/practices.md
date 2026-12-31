@@ -222,7 +222,7 @@ Tests: T-054.1 [integration], T-054.2 [integration], T-054.3 [integration], T-05
 Traces: UJ-04; cli:prd_change; `prdlint/change.py` next_id
 
 ### FR-055 The Practices part of the implement context pack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:17 @689f4f5e
 Acceptance (EARS):
 - AC-055.1 When run with `--for implement` and an area on a PRD folder that holds `practices.md`, the
@@ -232,7 +232,7 @@ Acceptance (EARS):
   Practices table's order, each item the one line `<id> (<source>): <practice>` with the values the
   practices loader reads (FR-048); in the text pack the items are separated by one empty line, as every
   part's items are.
-- AC-055.2 The context command shall take as the paths of an area each path that
+- AC-055.2 The context command shall take as the paths of an area, except in a pack that AC-055.6 covers, each path that
   `git ls-files --cached --others --exclude-standard`, run at the repository root, prints and that a
   glob of the area's Boundary cell in `adoption.md` matches, and each glob of that cell that holds no
   `*` and no `?`, taken as a path; and, when the PRD folder holds no `adoption.md`, each path that
@@ -250,10 +250,16 @@ Acceptance (EARS):
   `{"title": "Practices", "id": <id>, "file": "practices.md", "line": <the row's line>, "text": <the item's line>, "stale": false, "counted": true, "moved": null}`,
   and the `None.` item as
   `{"title": "Practices", "id": null, "file": "practices.md", "line": null, "text": "None.", "stale": false, "counted": true, "moved": null}`.
+- AC-055.6 When the area is a listed area or a born area (the stacks area's terms, FR-573) of the stack file of the
+  pack's stack (AC-594.1), the context command shall take as the paths of the area each path that the command of
+  AC-055.2 prints and that a glob of the Boundary cell of the area's row in that file matches, or that is inside a
+  test root of that stack (`stacks.roots`, AC-584.4), and each glob of that cell that holds no `*` and no `?`,
+  taken as a path; a glob matching a path as AC-050.2 gives, and one path being inside another as the stacks area
+  gives it (FR-583).
 Errors: -
-Edge cases: a `prd` practice never enters the pack: it is for the PRD's review → AC-055.1; the part matches files as section 5 does, so a practice and a standards row with the same glob apply to the same files → AC-055.2; a file the build will create under a wildcard Boundary glob is not a path until it exists, so a Boundary that names the file itself brings it in → AC-055.2; an area with no row in an existing `adoption.md` has no paths → AC-055.3; the pack takes no list of a round's files: the area's Boundary stands for the files a round may change → AC-055.2; only the asked area's paths count, not those of a block pulled in through Traces; a PRD with no `practices.md` gets no Practices part, so its pack is what it was before this area → AC-055.4; the part reads no lint result, so a practice lint reports still appears until the row is fixed; the decide pack, the repo pack and the status report are unchanged → AC-055.4
-Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-055.4 [integration], T-055.5 [integration], T-055.6 [integration]  (test-cases/practices.yaml)
-Traces: UJ-04; cli:prd_context; `prdlint/context.py` PARTS
+Edge cases: a `prd` practice never enters the pack: it is for the PRD's review → AC-055.1; the part matches files as section 5 does, so a practice and a standards row with the same glob apply to the same files → AC-055.2; a file the build will create under a wildcard Boundary glob is not a path until it exists, so a Boundary that names the file itself brings it in → AC-055.2; an area with no row in an existing `adoption.md` has no paths, unless AC-055.6 covers the pack → AC-055.3; a pack for a second stack holds the practices of the files that stack's build may change, not those of the area's `adoption.md` Boundary → AC-055.6; a pack for the main stack of an area in a PRD with an `adoption.md` reads that map's row alone, and none of the stack's test roots → AC-055.2; an area whose main stack is not the project's, with no `adoption.md` and no row in its stack's file, has the paths of AC-055.2 → AC-055.2; a test root is a directory, so it is no path of its own: only the files in it are → AC-055.6; the pack takes no list of a round's files: the area's Boundary stands for the files a round may change → AC-055.2; only the asked area's paths count, not those of a block pulled in through Traces; a PRD with no `practices.md` gets no Practices part, so its pack is what it was before this area → AC-055.4; the part reads no lint result, so a practice lint reports still appears until the row is fixed; the decide pack, the repo pack and the status report are unchanged → AC-055.4
+Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-055.4 [integration], T-055.5 [integration], T-055.6 [integration], T-055.7 [integration], T-055.8 [integration], T-055.9 [integration], T-055.10 [integration]  (test-cases/practices.yaml)
+Traces: UJ-04; cli:prd_context; `prdlint/context.py` PARTS; FR-573; FR-584; FR-594
 
 ### FR-056 A pack's sources
 Status: verified

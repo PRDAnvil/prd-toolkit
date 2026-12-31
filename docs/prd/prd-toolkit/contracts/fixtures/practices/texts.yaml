@@ -3,6 +3,8 @@
 # loader reads them: a renamed header row (line 5), backticked and padded cells (line 7), a seventh cell (line 8),
 # backticked Source and Applies to cells and a Practice cell with a `|` inside backticks (line 14), and a row with
 # no Practice cell (line 16).
+# stack_python and stack_go: the stack files step PG writes; go lists the area import alone. go_rows: four rows step PG
+# adds to the Practices table. l_go_reports: the Areas row of the area reports, which step PGR adds to stacks/go.md.
 format: |
   # Practices
 
@@ -20,3 +22,37 @@ format: |
   | P-01 | `S-01` | `src/**/*.py` | `code` | Each public function has a docstring; `pydoc a | less` shows it. |
   | P-02 | S-01 | `tests/*.py` | code | Each test names the case it proves in its docstring. |
   | P-03 | S-01 | - | prd |
+stack_python: |
+  # Stack: python
+
+  ## Profile
+
+  - Language: Python 3.12
+  - Subject: the importer and the report command
+stack_go: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Subject: the command `go/bin/orders`
+  - Test roots: `go/tests/`
+
+  ## Levels
+
+  | Level | Harness command |
+  |---|---|
+  | unit | `go test -C go ./...` |
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | import | `go/orders/**`, `go/NOTES.md` |
+go_rows: |
+  | P-04 | S-01 | `go/orders/*.go` | code | Each exported function of the importer has a comment. |
+  | P-05 | S-01 | `go/tests/*.go` | code | Each Go test is table-driven. |
+  | P-06 | S-01 | `go/*.md` | code | Each note is dated. |
+  | P-07 | S-01 | `go/reports/*.go` | code | Each report type has a String method. |
+l_go_reports: |
+  | reports | `go/reports/**` |

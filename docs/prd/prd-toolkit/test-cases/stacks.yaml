@@ -87,7 +87,8 @@
 #        `|---|---|---|` and texts.k.
 #   TG = insert the line `Target: stack go` and then an empty line after line 2 of features/api.md, so the `Target:`
 #        line is line 3 and every later line of features/api.md is two lines lower than S0 wrote it: go is then the
-#        main stack of the area api, and python stays the project's main stack.
+#        main stack of the area api, and python stays the project's main stack. After SC and TG, with no AM step, api is
+#        a born area of stacks/go.md, whose line 24 is its row, and import a listed area.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
 #   file written "with the one line X" holds X and a newline, one written "as the lines …" holds each of them and a
 #   newline, and one written "with texts.<key>" holds that string, which ends in a newline already. A step that writes
@@ -712,10 +713,10 @@ T-573.3:
   identity: none
   preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
   input:
-    setup: [ST, "insert the line `Target: stack go` and then an empty line after line 2 of features/import.md, so the `Target:` line is line 3"]
+    setup: [ST, "AM:a_apart", "insert the line `Target: stack go` and then an empty line after line 2 of features/import.md, so the `Target:` line is line 3"]
     cwd: <tmp>
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
-    note: "import is not a listed area, so the Built row of FR-001 is reported too (AC-574.2)"
+    note: "the PRD has an adoption.md, so import may have no row in the file of its main stack; it is not a listed area, so the Built row of FR-001 is reported too (AC-574.2)"
   expect:
     output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:19: stacks: area 'import' has go as its main stack; its Boundary is its adoption.md row", "docs/prd/orders/stacks/go.md:25: stacks: 'FR-001' is not a requirement of an area this stack lists"], stderr: ""}
     effects: []
@@ -784,6 +785,56 @@ T-573.9:
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
   expect:
     output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-573.10:
+  ac: AC-573.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the folder holds no adoption.md; go, which is not the project's main stack, is the main stack of api, and stacks/go.md gives api a row"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-573.11:
+  ac: AC-573.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "append to stacks/python.md these six lines, so they are its lines 7 to 12: an empty line, `## Areas`, an empty line, `| Area | Boundary |`, `|---|---|` and `| import | `src/orders/**` |`"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the folder holds no adoption.md, but python is the project's main stack"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/python.md:12: stacks: area 'import' has python as its main stack; its Boundary is its adoption.md row"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-573.12:
+  ac: AC-573.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "replace line 24 of stacks/go.md with `| api | go/internal/api/** |`, whose Boundary cell holds no backtick", "append texts.l_api to stacks/go.md, so it is line 25"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:24: stacks: area api: Boundary must be one or more backticked globs, comma-separated; got 'go/internal/api/**'", "docs/prd/orders/stacks/go.md:25: stacks: area 'api' appears twice"], stderr: ""}
     effects: []
     errors: []
     leaks: none
@@ -916,6 +967,23 @@ T-574.8:
     note: "other rules report the removed block's test cases, so the exit code and the other lines are not asserted"
   expect:
     output: {stdout_not_contains: ": stacks: ", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-574.9:
+  ac: AC-574.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:built_mix"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "import is a listed area, so the row of FR-001 is fine; FR-002 and FR-003 are requirements of api, a born area"
+  expect:
+    output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:31: stacks: 'FR-002' is not a requirement of an area this stack lists", "docs/prd/orders/stacks/go.md:32: stacks: 'FR-003' is not a requirement of an area this stack lists"], stderr: ""}
     effects: []
     errors: []
     leaks: none
@@ -1527,6 +1595,29 @@ T-577.11:
     note: "the stack files in the order of their names, ada before go; ada's areas in the order of its rows, import before api; api holds UJ-01, FR-002 and FR-003, none with a Built row in ada"
   expect:
     output: {exit: 0, stderr: "", pack_part_lines: {"Stacks": ["## Stacks", "", "ada import: live 0, verified 0, built 0, approved 1, behind 0", "ada api: live 0, verified 0, built 0, approved 3, behind 0", "go import: live 0, verified 1, built 0, approved 0, behind 0"]}}
+    effects: []
+    errors: []
+    leaks: none
+T-577.12:
+  ac: AC-577.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG]
+    cwd: <tmp>
+    runs:
+      - python STATUS docs/prd/orders
+      - python STATUS --json --stack go docs/prd/orders
+    note: "api is a born area of stacks/go.md, so its row gives no line, no item and no key; import is a listed area with no Built row"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1: {pack_part_lines: {"Stacks": ["## Stacks", "", "go import: live 0, verified 0, built 0, approved 1, behind 0"]}}
+      run_2:
+        stdout_json: {"interface": 1, "kind": "status", "prd": "orders", "version": "1.0.0", "items": [{"part": "Stacks", "id": "go/import", "text": "go import: live 0, verified 0, built 0, approved 1, behind 0"}], "stacks": {"go": {"import": {"live": 0, "verified": 0, "built": 0, "approved": 1, "behind": []}}}}
     effects: []
     errors: []
     leaks: none
@@ -3068,6 +3159,22 @@ T-584.4:
     effects: []
     errors: []
     leaks: none
+T-584.5:
+  ac: AC-584.5
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "first the folder of T-573.10: the folder of T-583.10 (fixture lint-cli/orders with `format: 3` in its frontmatter, `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels), with texts.l_api added as the last line of stacks/go.md and the line `Target: stack go`, then an empty line, after line 2 of features/api.md; then the same folder with step AM:a_api done too, so it holds an adoption.md with a row for api alone"
+    call: "with prd the model the lint command loads for the folder: in each folder stacks.boundary(prd, stack, area) for (stack, area) each of (go, import), (go, api), (python, import) and (rust, import)"
+  expect:
+    output:
+      returns: "in the first folder: the list `go/cmd/orders/**`, `go/internal/**`; the list of the one entry `go/internal/api/**`; None; None. In the second folder: the list `go/cmd/orders/**`, `go/internal/**`; the list of the one entry `src/orders/api/**`, since with an adoption.md api is no born area; None; None"
+    effects: []
+    errors: []
+    leaks: none
 T-585.1:
   ac: AC-585.1
   level: integration
@@ -4108,6 +4215,53 @@ T-594.11:
   expect:
     output:
       returns: "the first call returns the pack's items, of which the Requirements item of FR-001 holds the line `Not for stack go: T-001.5` and no line that holds `T-001.5 [`; the second returns the pack's items, of which the Requirements item of FR-001 holds the line `Not for stack python: T-001.6` and no line that holds `T-001.6 [`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.12:
+  ac: AC-594.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go"
+      - "python CTX docs/prd/orders --area api"
+      - "python CTX docs/prd/orders --area import --stack go"
+    note: "the folder holds no adoption.md; api is a born area of stacks/go.md and import a listed area"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "exactly one line of run_1's stdout starts `Area: `, and it is `Area: api (-; Boundary: go/internal/api/**)`; the stdout also holds the line `Stack: go (main)`"
+        - "exactly one line of run_2's stdout starts `Area: `, and it is `Area: api (-; Boundary: go/internal/api/**)`; no line of that stdout starts `Stack: `"
+        - "exactly one line of run_3's stdout starts `Area: `, and it is `Area: import (-; Boundary: go/cmd/orders/**, go/internal/**)`"
+    effects: []
+    errors: []
+    leaks: none
+T-594.13:
+  ac: AC-594.4
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "AM:a_api"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go"
+      - "python CTX docs/prd/orders --area api"
+    note: "with an adoption.md api is no born area: lint reports its row in stacks/go.md (AC-573.3), and the context command, which does not lint, reads the adoption.md row"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "in each run exactly one stdout line starts `Area: `, and it is `Area: api (adopted; Boundary: src/orders/api/**)`"
     effects: []
     errors: []
     leaks: none

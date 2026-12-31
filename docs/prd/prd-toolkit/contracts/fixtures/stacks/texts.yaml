@@ -197,6 +197,7 @@ case_rust: |
         - "orders: 1 row inserted, order_key = K-3001"
       errors: []
       leaks: none
+l_reports: '| reports | `go/reports/**` |'
 l_api: '| api | `go/internal/api/**` |'
 l_tools_here: '- Tools: `git` 2.40 or later, `git --version`'
 l_tools_gone: '- Tools: `git`, `no-such-program-xyz` 1.0, `no-such-program-abc --version`, `no-such-program-xyz`'

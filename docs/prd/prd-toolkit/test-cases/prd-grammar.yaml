@@ -730,6 +730,20 @@ T-305.18:
     effects: []
     errors: []
     leaks: none
+T-305.19:
+  ac: AC-305.19
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["An area whose main stack is this stack has a row only when the PRD has no `adoption.md` and the stack is not the project's main stack; that row gives the area's Boundary and nothing else"]
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

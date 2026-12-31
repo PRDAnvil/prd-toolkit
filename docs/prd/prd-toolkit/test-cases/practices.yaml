@@ -1164,6 +1164,109 @@ T-055.6:
     errors: []
     leaks: none
 
+T-055.7:
+  ac: AC-055.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --stack go --for implement
+    note: "import is a listed area of stacks/go.md: its Boundary there matches go/orders/import.go (P-04) and names go/NOTES.md, which does not exist yet (P-06); go/tests/import_test.go is inside go's test root (P-05); src/orders/importer.py and tests/test_import.py, of its adoption.md Boundary, are no paths of this pack"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-04 (S-01): Each exported function of the importer has a comment.", "", "P-05 (S-01): Each Go test is table-driven.", "", "P-06 (S-01): Each note is dated.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.8:
+  ac: AC-055.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PA1, PG, PGT, PGR]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area reports --for implement
+      - python CONTEXT docs/prd/orders --area reports --stack go --for implement
+    note: "no adoption.md: reports is a born area of stacks/go.md, whose Boundary there matches go/reports/print.go (P-07); go/tests/import_test.go is inside go's test root (P-05)"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-05 (S-01): Each Go test is table-driven.", "", "P-07 (S-01): Each report type has a String method.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.9:
+  ac: AC-055.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --for implement
+      - python CONTEXT docs/prd/orders --area import --stack python --for implement
+    note: "python is the main stack of import: the paths are those of its adoption.md Boundary, as in T-055.1"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-02 (S-01): Each test names the case it proves in its docstring.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.10:
+  ac: AC-055.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PA1, PG, PGT]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area reports --for implement
+      - python CONTEXT docs/prd/orders --area import --for implement
+    note: "no adoption.md, go the main stack of reports with no row for it in stacks/go.md, and python that of import: the paths are every file git lists outside the PRD folder, src/orders/importer.py, docs/reports/monthly.md, go/orders/import.go, go/tests/import_test.go and go/reports/print.go"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-04 (S-01): Each exported function of the importer has a comment.", "", "P-05 (S-01): Each Go test is table-driven.", "", "P-07 (S-01): Each report type has a String method.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
 T-056.1:
   ac: AC-056.1
   level: integration
