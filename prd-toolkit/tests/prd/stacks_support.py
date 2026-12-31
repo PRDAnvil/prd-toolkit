@@ -183,12 +183,28 @@ class Case:
             raise ValueError(f"not a context command: {command!r}")
         return self._run([sys.executable, str(CTX), *words[2:]])
 
-    def stacks(self, command: str) -> Result:
-        """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms."""
+    def stacks(self, command: str, *, env: dict[str, str] | None = None, timeout: float | None = None) -> Result:
+        """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms. `env` is
+        the case's own `env:` (with the run's own added), for this run alone; `timeout` is how many
+        seconds the test waits for the run to end, RUN_TIMEOUT when the PRD names none."""
         words = command.split(" ")
         if words[:2] != ["python", "STACKS"]:
             raise ValueError(f"not a stacks command: {command!r}")
-        return self._run([sys.executable, str(STACKS), *words[2:]])
+        return self._run([sys.executable, str(STACKS), *words[2:]], env=env, timeout=timeout)
+
+    @property
+    def tools(self) -> Path:
+        """TOOLS: the absolute path of <tmp>/tools, the folder step SH writes its programs in."""
+        return self.tmp / "tools"
+
+    def path(self, *entries: str) -> str:
+        """A PATH a case's `env:` writes as the names TKBIN, TOOLS and PATH0 joined by `:`."""
+        values = {
+            "TKBIN": str(Path(sys.prefix) / "bin"),
+            "TOOLS": str(self.tools),
+            "PATH0": subprocess_env()["PATH"],
+        }
+        return ":".join(values[name] for name in entries)
 
     @property
     def rtmp(self) -> Path:
@@ -203,14 +219,16 @@ class Case:
             if path.is_file()
         }
 
-    def _run(self, argv: list[str]) -> Result:
+    def _run(
+        self, argv: list[str], *, env: dict[str, str] | None = None, timeout: float | None = None
+    ) -> Result:
         proc = subprocess.run(
             argv,
             cwd=self.tmp,
-            env=subprocess_env(),
+            env={**subprocess_env(), **(env or {})},
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            timeout=RUN_TIMEOUT,
+            timeout=RUN_TIMEOUT if timeout is None else timeout,
         )
         return Result(proc.returncode, proc.stdout, proc.stderr)
 
@@ -687,6 +705,33 @@ def delete_file(rel: str):
         path.unlink()
 
     return step
+
+
+def program(name: str, text):
+    """Write <tmp>/tools/<name> with `text` and give it the mode 0o755."""
+
+    def step(case: Case) -> None:
+        path = case.tools / name
+        _write(path, _text(text))
+        path.chmod(0o755)
+
+    return step
+
+
+def SH(name: str, key: str):
+    """SH:<name>:k: write <tmp>/tools/<name> with texts.k and give it the mode 0o755."""
+    return program(name, T(key))
+
+
+def empty_tools_folder(case: Case) -> None:
+    """"create the folder <tmp>/tools, with nothing in it"."""
+    case.tools.mkdir()
+
+
+def needs_tkbin(case: Case) -> None:
+    """A case that names TKBIN needs sys.prefix to differ from sys.base_prefix."""
+    if sys.prefix == sys.base_prefix:
+        raise SetupError(f"precondition: the tests run in no virtual environment (sys.prefix is {sys.prefix})")
 
 
 def GI(case: Case) -> None:
