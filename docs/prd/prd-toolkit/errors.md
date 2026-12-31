@@ -3162,6 +3162,7 @@ Recurrence of: E-186
 ### E-220 The help on a stack file's Areas table still says its Boundary may not overlap the `adoption.md` Boundary, a rule CH-038 removed
 Detected: 2026-12-30, builder report, round stacks-1 of CH-047
 Classification: spec gap
+Confirmed: 2026-12-30, "yes"
 Touches: FR-037, FR-573
 Evidence: Builder's report of round stacks-1 (CH-047), on references/help/fields.yaml, the Areas table entry:
   "Its next rule still says a Boundary glob may not overlap the adoption.md Boundary, the check removed as AC-573.6 in CH-038."
