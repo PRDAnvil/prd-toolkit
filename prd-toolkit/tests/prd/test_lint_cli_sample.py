@@ -59,9 +59,12 @@ def test_t007_4_no_non_unit_case(tmp_path, monkeypatch):
 def test_t007_5_no_level_or_uppercase_level_not_sampled(tmp_path, monkeypatch):
     """@prd T-007.5"""
     root = s0(tmp_path, monkeypatch)
-    (root / "test-cases" / "odd.yaml").write_bytes(b"T-009.1: plain text\nT-009.2: {level: Unit}\n")
+    # T-009.1 loads with no level; T-009.2's level is not lowercase.
+    odd = root / "test-cases" / "odd.yaml"
+    odd.write_bytes(b"T-009.1: plain text\nT-009.2: {level: Unit}\n")
     r = run(["--sample-tids", "99", "docs/prd/orders"], cwd=tmp_path)
-    assert r.exit == 0
-    assert r.stderr == ""
+    assert r.exit == 0, r.stderr
+    assert r.stderr_bytes == b""
+    for tid in ("T-009.1", "T-009.2"):
+        assert not any(tid in line for line in r.stdout_lines), r.stdout
     assert sorted(r.stdout_lines) == sorted(NINE), r.stdout
-    assert not any("T-009.1" in line or "T-009.2" in line for line in r.stdout_lines), r.stdout

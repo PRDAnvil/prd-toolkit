@@ -4,7 +4,7 @@
 Reads the hook JSON on stdin. Exit 0 allows the call; exit 2 blocks it with one stderr line.
 Acts only when agent_type is `prd-tester` or ends with `:prd-tester`; every other session exits 0
 before any filesystem or git work. For the tester it never fails open: any error blocks.
-Standard library only; it parses testing.md itself and does not import prdlint.
+Standard library only; it parses testing.md and the stack files itself and does not import prdlint.
 """
 from __future__ import annotations
 
@@ -218,6 +218,7 @@ class Context:
             self.problems.append("no docs/prd/*/ folder")
             return
         self.prd_roots = prds
+        stack_harness: list[tuple[list[str], str]] = []
         for r in prds:
             name = r.name
             try:
@@ -244,6 +245,27 @@ class Context:
                     valid = True
             if valid:
                 self.harness += parse_harness_levels(text)
+                # FR-596: the Levels commands of each stack file, and nothing else of the file. A level's argument
+                # form is testing.md's alone (AC-596.2), so a stack file's command takes `path`.
+                stack_harness += [(toks, "path") for toks in self._stack_commands(r)]
+        # After every testing.md command: a command testing.md also gives keeps the form testing.md gives it.
+        self.harness += stack_harness
+
+    @staticmethod
+    def _stack_commands(prd: Path) -> list[list[str]]:
+        """AC-596.1: the harness commands of each file directly in the PRD folder's `stacks` folder whose name ends
+        in `.md`. A file that cannot be read, or is not UTF-8 text, gives none and is no problem (AC-596.3)."""
+        commands: list[list[str]] = []
+        # the exact name, as for prd.md: a Stacks folder is no stacks folder, even where the filesystem ignores case
+        for folder in (p for p in prd.iterdir() if p.name == "stacks" and p.is_dir()):
+            for f in sorted(folder.iterdir()):
+                if not f.name.endswith(".md"):
+                    continue
+                try:
+                    commands += parse_harness_commands(f.read_text(encoding="utf-8"))
+                except (OSError, UnicodeDecodeError):
+                    continue
+        return commands
 
     @property
     def degraded(self) -> bool:
@@ -475,12 +497,14 @@ def _check_segment(ctx: Context, masked: list[str], hint: str) -> None:
         i += 1
     if args and args[0] in SHELLS:
         raise ctx.deny("run", f"{args[0]} is not an allowed command{hint}")
-    for h, form in ctx.harness:
-        if args[: len(h)] == h:
-            denied = _check_harness_args(ctx, margs[len(h):], _harness_base(ctx, h), form == "name")
-            if denied:
-                raise Block(denied)
-            return
+    # AC-335.8: of the harness commands the segment starts with, the one with the most words decides, and no other
+    started = [(h, form) for h, form in ctx.harness if args[: len(h)] == h]
+    if started:
+        h, form = max(started, key=lambda c: len(c[0]))
+        denied = _check_harness_args(ctx, margs[len(h):], _harness_base(ctx, h), form == "name")
+        if denied:
+            raise Block(denied)
+        return
     if args and args[0] == "grep":
         _check_grep(ctx, margs[1:])
         return

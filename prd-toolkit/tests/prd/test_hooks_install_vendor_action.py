@@ -9,7 +9,7 @@ from pathlib import Path
 
 from hooks_install_support import (
     N0E, ORDERS_REL, V, VENDOR, built, files_outside_pycache, given, hi_tmp, insert_after, run,
-    write_empty_no_git,
+    tree, write_empty_no_git,
 )
 
 __all__ = ["built", "hi_tmp"]  # pytest fixtures, imported for use
@@ -98,9 +98,11 @@ def _setup_no_git(tmp: Path) -> None:
 def test_vendor_refuses_outside_a_git_checkout(built):
     """@prd T-107.5"""
     tmp = built
+    before = tree(tmp)
     r = run(tmp, tmp, VENDOR_CMD)
     assert r.exit == 2, r
     assert r.stdout == ""
     assert r.stderr == f"prd_hooks: {os.path.realpath(tmp)}/{ORDERS_REL} is not inside a git checkout\n"
     assert not (tmp / ".prd-toolkit").exists()
     assert not (tmp / ORDERS_REL / ".prd-toolkit").exists()
+    assert tree(tmp) == before  # AC-107.4: vendor writes no file

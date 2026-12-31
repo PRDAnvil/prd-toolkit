@@ -268,6 +268,22 @@ class Guard:
                 ("| judged | `pytest tests/judged` | local | build |",
                  "| judged | `pytest tests/judged` | local | build | path |", None),
             ])
+        elif step == "GK":
+            _write(t / "docs" / "prd" / "orders" / "stacks" / "go.md",
+                   "# Stack: go", "", "## Levels", "", "| Level | Harness command |", "|---|---|",
+                   "| unit | `go test -C go ./...` |", "| integration | `pytest tests/integration --stack go` |")
+        elif step == "GKB":  # after GK, which its case names before it
+            stacks = t / "docs" / "prd" / "orders" / "stacks"
+            if not (stacks / "go.md").is_file():
+                raise SetupError("GKB runs after GK: no stacks/go.md")
+            (stacks / "bad.md").write_bytes(b"\xff\n")
+            (stacks / "dir.md").mkdir()
+        elif step == "GK2":
+            self.step("GH")
+            _write(t / "docs" / "prd" / "billing" / "stacks" / "rust.md",
+                   "## Levels", "", "| Level | Harness command |", "|---|---|", "| unit | `cargo test` |")
+        elif step == "GJ":
+            _replace(self.testing_md, "`pytest tests/judged`", "`pytest tests/integration --stack go`")
         else:
             raise SetupError(f"unknown setup step {step!r}")
 

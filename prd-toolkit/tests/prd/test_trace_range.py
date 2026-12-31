@@ -5,9 +5,8 @@ the trace steps).
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
-
-import pytest
 
 from trace_support import (
     TA, given_steps, git, git_out, orders, replace_in_line, run_trace, write_lines,
@@ -190,12 +189,7 @@ def test_range_change_set_without_record(scratch):
     assert r.stderr == ""
 
 
-# -- T-090.9 (known-failing E-040, with a symptom) --
-
-class KnownFailureE040(Exception):
-    """The symptom T-090.9 names: exit 1, stderr empty, and stdout exactly one line, the expected line of the newest
-    commit (<sha8_b>, src/b.py), so no line holds <sha8_a>."""
-
+# -- T-090.9 --
 
 def commit_a(tmp: Path) -> None:
     write_lines(tmp / "src/a.py", ["x = 1"])
@@ -214,14 +208,13 @@ def test_range_sha256_checks_every_commit(scratch):
     """@prd T-090.9"""
     sha8_a = CAPTURED[scratch]["sha8_a"]
     sha8_b = CAPTURED[scratch]["sha8_b"]
+    # The case's note: git rev-parse HEAD prints 64 hex digits in this repository.
+    assert re.fullmatch(r"[0-9a-f]{64}", git_out(scratch, "rev-parse", "HEAD").strip())
     r = run_trace(scratch, "docs/prd/orders", "--range", "HEAD~2..HEAD")
-    line_a = boundary_line(sha8_a, "src/a.py", NO_REFS)
-    line_b = boundary_line(sha8_b, "src/b.py", NO_REFS)
-    lines = r.stdout.splitlines()
-    # The symptom, and only it, is the known failure (E-040).
-    if r.exit == 1 and r.stderr == "" and lines == [line_b] and not any(sha8_a in line for line in lines):
-        raise KnownFailureE040(f"stdout is only the line of the newest commit {sha8_b}: {r.stdout!r}")
     assert r.exit == 1, (r.exit, r.stdout, r.stderr)
     # stdout_lines_any_order_exact: the same lines as the list, in any order, and nothing else.
-    assert sorted(lines) == sorted([line_a, line_b]), r.stdout
+    assert sorted(r.stdout.splitlines()) == sorted([
+        boundary_line(sha8_a, "src/a.py", NO_REFS),
+        boundary_line(sha8_b, "src/b.py", NO_REFS),
+    ]), r.stdout
     assert r.stderr == ""

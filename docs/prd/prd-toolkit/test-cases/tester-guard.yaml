@@ -1864,3 +1864,201 @@ T-337.1:
     effects: []
     errors: []
     leaks: none
+T-335.9:
+  ac: AC-335.8
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GK]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack go"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack go tests/test_orders.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack rust"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration"}}}
+    note: "testing.md gives `pytest tests/integration` and stacks/go.md gives `pytest tests/integration --stack go`: runs 1 and 2 start with both and are checked against the longer one; run 3 starts with the shorter one alone, so `rust` is a path word"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: rust is not under a test root)\n"}
+      run_4: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-335.10:
+  ac: AC-335.8
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GJ]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack go"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack go src/app.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration"}}}
+    note: "no stacks folder: after GJ both commands are rows of testing.md"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: src/app.py is not under a test root)\n"}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-596.1:
+  ac: AC-596.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GK]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "go test -C go ./..."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "go test -C go ./... -v"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "go build ./..."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "go test ./..."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
+    note: "`go test -C go ./...` is the unit row of stacks/go.md; `go build ./...` and `go test ./...` are rows of no file; testing.md keeps its own commands"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: go build ./... is not an allowed command)\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: go test ./... is not an allowed command)\n"}
+      run_5: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-596.2:
+  ac: AC-596.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "go test -C go ./..."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
+    note: "the repository has no stacks folder: the guard allows what it allowed before"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: go test -C go ./... is not an allowed command)\n"}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-596.3:
+  ac: AC-596.1
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GK2]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "cargo test"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "python3 tools/run.py"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/unit"}}}
+    note: "the PRD folder billing yields no test root, so neither its testing.md nor its stacks/rust.md gives a harness command"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "prd-tester may only run under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md has no `Test roots:` entries) (prd_tester_guard: cargo test is not an allowed command)\n"}
+      run_2: {exit: 2, stdout: "", stderr: "prd-tester may only run under: <scratch>, <tmp>/tests (testing.md is missing or has no Test roots: billing/testing.md has no `Test roots:` entries) (prd_tester_guard: python3 tools/run.py is not an allowed command)\n"}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-596.4:
+  ac: AC-596.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GK]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Write, tool_input: {file_path: go/internal/x_test.go, content: "x\n"}}}
+      - {stdin: {tool_name: Edit, tool_input: {file_path: go/internal/x_test.go, old_string: a, new_string: b}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: go/internal/x_test.go}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "go test -C go ./... go/internal/x_test.go"}}}
+      - {stdin: {tool_name: Read, tool_input: {file_path: docs/prd/orders/stacks/go.md}}}
+    note: "no file go/internal/x_test.go exists; go/ is no root of the guard, whatever a stack file names; the stack file lies in the PRD folder, a read root"
+  expect:
+    output:
+      run_1: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_2: {exit: 2, stdout: "", stderr: "<WRITE>\n"}
+      run_3: {exit: 2, stdout: "", stderr: "<READ>\n"}
+      run_4: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: go/internal/x_test.go is not under a test root)\n"}
+      run_5: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-596.5:
+  ac: AC-596.2
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GN, GK]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration test_orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack go test_orders"}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "pytest tests/integration --stack go tests/test_orders.py"}}}
+    note: "after GN the level integration of testing.md has the argument form name; tests/test_orders.py is a file of the fixture; run 2 is checked against the command of stacks/go.md alone (AC-335.8), which has no argument form"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr: "<WRITE> (prd_tester_guard: test_orders is not under a test root)\n"}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-596.6:
+  ac: AC-596.3
+  level: integration
+  target: cli:prd_tester_guard
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  input:
+    setup: [N0, GK, GKB]
+    cwd: <tmp>
+    command: GUARD
+    runs:
+      - {stdin: {tool_name: Bash, tool_input: {command: "go test -C go ./..."}}}
+      - {stdin: {tool_name: Bash, tool_input: {command: "go build ./..."}}}
+    note: "stacks/bad.md is not UTF-8 text and stacks/dir.md is a folder: neither gives a command or a problem, and stacks/go.md keeps its commands"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 2, stdout: "", stderr: "<RUN> (prd_tester_guard: go build ./... is not an allowed command)\n"}
+    effects: []
+    errors: []
+    leaks: none

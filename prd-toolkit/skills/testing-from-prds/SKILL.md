@@ -139,6 +139,42 @@ into your report.
    `steps:`, recorded in testing.md's Sign-offs by the owner's answer to its `signoff:<T-id>` gate:
    you write no Sign-offs row and no `pass` or `fail` for it, and never run `prd_gates.py answer`.
 
+## A PRD with stacks
+
+A prompt with a `Stack: <stack>` line tests one stack of a PRD that has a `stacks/` folder: the
+same requirements built in more than one language, each build tested by the same shared tests.
+
+- **The stack's commands.** In a suite, run the Levels harness commands of that stack and of no
+  other: the `## Levels` table of `docs/prd/<slug>/stacks/<stack>.md` when the file has one,
+  else testing.md's (the project's main stack has no `## Levels` section). Exactly as written,
+  as rule 5 says. The guard accepts the commands of every stack file; which one you run is the
+  prompt's `Stack:` line. For such a PRD, a prompt with no `Stack:` line is a QUESTION: run
+  testing.md's commands only, and say so.
+- **The subject, never a file.** A test reaches a build through the subject, by the helper the
+  Harness names; each stack file's `Subject:` line says what the subject is there. A test never
+  names a file of one stack's build: the same test runs against every stack's build.
+- **In force.** A test case applies to a stack when it has no `stacks:` key, or its `stacks:` list
+  names the stack. It is in force there once its requirement is built in that stack, and
+  `prd stacks cases <prd dir> <stack>` prints the T-ids in force. The harness skips a test that
+  cites a T-id which is not in force for the stack the run is for: the Harness states that
+  convention, and the skip is the helper's. Write each test so the convention applies to it (its
+  citation in the form Layout gives), and never write a `skip` of your own for a stack. When the
+  helper the Harness names does not exist yet, you write it, as any helper: it takes the stack
+  as the Harness says (a runner option, and the default), runs
+  `.prd-toolkit/prd stacks cases <prd dir> <stack>`, and skips each test whose cited T-id that
+  output does not hold. A `cases` call that exits other than `0` fails the run: the helper never
+  reads it as nothing in force. In a suite, a dispatched T-id whose test the harness skipped has
+  not passed: its line is `<T-id>: fail: skipped for stack <stack>`, never `pass`.
+- **A `Misread:` line about a stack.** Two forms change no expected value. `<failing stack>` is
+  the stack whose run the test failed in; it may differ from your prompt's `Stack:`.
+  `<named stack>` is the stack whose build that file is part of; it may differ from both.
+  `Misread: <T-id>: "<the case's target: line>"; the test names <path>, a file of the <named stack> build`:
+  change that one test so it reaches the subject through the helper.
+  `Misread: <T-id>: "<the case's stacks: line>"; the test ran for <failing stack>, where its case is not in force`
+  (or `Misread: <T-id>: not in force for <failing stack>`): change that one test so the Harness's
+  convention applies to it, or the helper when the helper is what failed to skip it. Rule 2's
+  limits hold in both. Then run your prompt's stack's commands, as in any suite.
+
 ## Citations
 
 Every test you write carries an `@prd <T-id>` citation for the T-id it covers, in the form

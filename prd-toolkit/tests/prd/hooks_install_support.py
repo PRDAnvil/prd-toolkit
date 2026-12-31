@@ -48,7 +48,8 @@ __all__ = [
     "insert_after_line_starting",
     "write_empty_no_git", "check_outside_git", "tree", "files_outside_pycache", "in_relative_order",
     "hi_tmp", "built", "given", "DEPLOY_OPS", "DEPLOY", "GH", "GL", "replace_line", "yaml_at", "file_lines",
-    "write_exec", "FIXTURES", "FORMAT2", "lines_before",
+    "write_exec", "FIXTURES", "FORMAT2", "lines_before", "PY_STACK", "GO_STACK", "GO_BUILD", "STACKS",
+    "STD", "ROW", "GO_ROWS", "GO_TOOLS", "APPENDED", "ONCE", "GOFMT_JOB", "GOVET_JOB",
 ]
 
 
@@ -144,6 +145,67 @@ def FORMAT2(repo: Path) -> None:
     """In <repo>/docs/prd/orders/prd.md, insert the line "format: 2" directly after the line "version: 1.0.0"
     (T-114.4, T-116.4), or end the test as an error when there is not exactly one such line."""
     insert_after(repo / ORDERS_REL / "prd.md", "version: 1.0.0", "format: 2")
+
+
+# The header's PY_STACK, GO_STACK and GO_BUILD: each wrapped comment line continues the string.
+PY_STACK = (
+    "# Stack: python\n\n## Profile\n\n- Language: Python 3.12\n"
+    "- Subject: the importer `importer.import_file`\n"
+)
+GO_STACK = (
+    "# Stack: go\n\n## Profile\n\n- Language: Go 1.27 or later\n- Subject: the command `go/bin/orders`\n"
+    "- Build: `go build -C go -o bin/orders ./cmd/orders`\n- Test roots: `go/`\n\n## Levels\n\n"
+    "| Level | Harness command |\n|---|---|\n| unit | `go test -C go ./...` |\n"
+    "| integration | `pytest tests/integration --stack go` |\n\n## Areas\n\n| Area | Boundary |\n|---|---|\n"
+    "| import | `go/**` |\n"
+)
+GO_BUILD = "go build -C go -o bin/orders ./cmd/orders"
+
+
+def STACKS(repo: Path) -> None:
+    """After N0E: make orders a format-3 PRD whose main stack is python, and write the stack files python and go."""
+    orders = repo / ORDERS_REL
+    insert_after(orders / "prd.md", "version: 1.0.0", "format: 3")
+    insert_after(orders / "prd.md", "- Language: Python 3.12", "- Main stack: python")
+    write(orders / "stacks" / "python.md", PY_STACK)
+    write(orders / "stacks" / "go.md", GO_STACK)
+
+
+def ROW(glob: str, cell: str) -> str:
+    """The header's ROW(glob, cell): one enforced row of the Standards registry."""
+    return f"| `{glob}` | {cell} | the command itself | every such file | enforced |"
+
+
+def STD(repo: Path, rows: list[str]) -> None:
+    """The header's STD(rows): orders' Standards registry becomes a table of `rows`, in the order given."""
+    replace_line(repo / ORDERS_REL / "prd.md", "Not applicable: the fixture runs no linter.",
+                 ["| Object (glob) | Linter command | Rules live in | Applies to | Decision |", "|---|---|---|---|---|",
+                  *rows])
+
+
+GO_ROWS = [ROW("**/*.go", "`gofmt -d`"), ROW("**/*.go", "`go vet -C go ./...` `files: none`")]
+
+
+def GO_TOOLS(repo: Path) -> None:
+    """The header's GO_TOOLS: the stack go gains the tools go and gofmt, and the runner setup `go version`."""
+    go = repo / ORDERS_REL / "stacks" / "go.md"
+    insert_after(go, "- Language: Go 1.27 or later", "- Tools: `go` 1.27 or later, `gofmt`")
+    insert_after(go, "- Test roots: `go/`", "- Runner setup: `go version`")
+
+
+def APPENDED(glob: str, cmd: str) -> str:
+    """The header's APPENDED(glob, cmd): the command of a standards job whose row's files are appended (AC-068.4)."""
+    return (f"git ls-files -z --format='./%(path)' -- ':(glob){glob}' ':(exclude).prd-toolkit'"
+            f" | xargs -0 -r {cmd}")
+
+
+def ONCE(glob: str, cmd: str) -> str:
+    """The header's ONCE(glob, cmd): the command of a standards job whose row holds `files: none` (AC-264.2)."""
+    return f"if [ -n \"$(git ls-files -- ':(glob){glob}' ':(exclude).prd-toolkit')\" ]; then {cmd}; fi"
+
+
+GOFMT_JOB = APPENDED("**/*.go", "gofmt -d")
+GOVET_JOB = ONCE("**/*.go", "go vet -C go ./...")
 
 
 def lines_before(lines: list[str], anchor: str, new: list[str]) -> list[str]:

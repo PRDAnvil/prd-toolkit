@@ -152,6 +152,9 @@ def test_changing_prds_close_reruns_ci():
     text = flat(SKILL)
     assert "touches `testing.md` or `operations.md`" in text
     assert "adds an enforced §5 standards row (a new `standards-<n>` job)" in text
+    # since 0.8.61 a stack file's lines make jobs too (hooks-install AC-111.7)
+    assert ("touches a stack file (a row of its Levels table, its `Build` or `Runner setup` line, or a tool on its "
+            "`Tools` line that an enforced row's linter command starts with)") in text
     # since 0.8.23 approve rewrites a stale CI file and refuses one with uncommitted changes (AC-263.6, AC-262.11)
     assert "`approve` rewrites each one present that is stale and commits it with the approval" in text
     assert "`<file> has uncommitted changes; commit or set them aside first`" in text

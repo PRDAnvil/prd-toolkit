@@ -87,8 +87,11 @@ and is never resolved with `resolve --trace`: the tests it removes cite live T-i
 before and after it and there is no failure for a replay to prove.
 
 **A revised block** (FR-259, FR-260, FR-262, FR-516). A change that revises a block (the text of one of its ACs, a
-new or removed AC, a new, changed or removed test case under it, or a changed or removed contract item that cites
-it) sends the block back to `approved`, so that a build takes it to `built` and `verified` again. AC-259.11 is the
+new or removed AC, a new, changed or removed test case under it that applies to its area's main stack before or
+after the change, or a changed or removed contract item that cites it) sends the block back to `approved`, so that
+a build takes it to `built` and `verified` again. A test case of another stack alone (AC-259.12) revises no block:
+the block's `Status:` line states its status in its area's main stack (FR-570), whose tests the case is no part
+of, and the stack the case names goes behind by its digest (FR-575, FR-576). AC-259.11 is the
 one definition: `bump` reports a revised block still `built`, `verified` or `live`, `record` (AC-260.11) and
 `approve` (AC-262.12) refuse it, and `check` (AC-516.9) reports it over a range. None of them writes `approved`:
 the agent edits the `Status:` line and runs the command again. A contract item counts whole, so a change to the
@@ -105,7 +108,9 @@ makes none of them:
   revised block goes to `approved`, and that `bump`, `record`, `approve` and `check` hold the change to it; step 3
   says a `revised-status` line from `bump` is answered by setting that block's `Status:` to `approved` and running
   `bump` again, and names `record`'s refusal; the Red Flags and Common Rationalizations name a revised block left
-  `built`, `verified` or `live`.
+  `built`, `verified` or `live`. Step 2's words on a revised block say that a test case counts only when it applies
+  to its area's main stack before or after the change, and the Version rule's table holds the row of AC-259.12,
+  directly after the row `any other new test case under an unchanged AC`.
 - `skills/changing-prds/reviewing-a-change.md`: a `revised-status` line from `bump` is a blocker,
   `revised-status: <ID> is still <status>`.
 
@@ -259,21 +264,30 @@ Acceptance (EARS):
 - AC-259.11 When a block that is in the base and in the working tree has the status `built`, `verified` or `live`
   in the working tree (`live (since X.Y.Z)` included), and the change command reports for it an AC whose text
   changed (AC-259.3's `needs judgment` item), a new AC (AC-259.1), a removed AC (AC-259.2), a new, changed or
-  removed test case under it (AC-259.4, AC-259.5, AC-259.9), or a changed or removed contract item (AC-259.4) that
+  removed test case under it (AC-259.4, AC-259.5, AC-259.9) that is no case of AC-259.12, or a changed or removed
+  contract item (AC-259.4) that
   cites it as AC-260.2 reads the item, the change command shall print, after the items and before the `level`
   line, one line `revised-status <ID> <file>:<line> revised and still <status>; set its Status: to approved` for
   each such block, a revised block, at its `Status:` line in the working tree, `<status>` the first word of that
   line's value, ordered by file and line; with `--json`, the document shall also hold `revised`, a list of
   `{"id", "file", "line", "status"}` in that order, empty when there is none; and the level and the exit shall be
   what the items alone give.
+- AC-259.12 When a test case under a block that is in the base and in the working tree is new, changed or removed,
+  would get the item of AC-259.4, AC-259.5 or AC-259.9, and applies to its block's main stack neither in the base
+  nor in the working tree, the change command shall report it, in place of that item and with that item's ID, file
+  and line, `patch` with the reason
+  `a test case that applies to its area's main stack neither before nor after the change`, and the case shall
+  revise no block (AC-259.11). A case applies to its block's main stack in the base, or in the working tree, when
+  that tree holds the case and either gives the block's area no main stack (FR-570) or holds the case with no
+  `stacks` key, with a `stacks` value that is no list, or with a list that holds the name of that main stack.
 Errors: -
-Edge cases: an open entry whose `Touches:` names the requirement makes a new case `patch` even without `known-failing:`, as intended (the owner's answer to Q-54) → AC-259.5; a test case with no `ac:` is read as testing `AC-<nnn>.0` of its T-id's requirement → AC-259.4, AC-259.5; a test case of a new or removed block gets its own item with AC-259.1's or AC-259.2's level and reason, never AC-259.4's or AC-259.5's → AC-259.1, AC-259.2; an AC reworded only in case, punctuation or white space, a changed title, `Flow:` or `Edge cases:`, and a moved `Status:` line revise no block, and a block at `approved` or `as-built` is never a revised block (E-193) → AC-259.11; a regression patch's new test case revises its block, which returns to `approved` as the changing-prds skill already says → AC-259.11
-Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-259.4 [integration], T-259.5 [integration], T-259.6 [integration], T-259.7 [integration], T-259.8 [integration], T-259.9 [integration], T-259.10 [integration], T-259.11 [integration], T-259.12 [integration], T-259.13 [integration], T-259.14 [integration], T-259.15 [integration]  (test-cases/change.yaml)
-Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES
+Edge cases: an open entry whose `Touches:` names the requirement makes a new case `patch` even without `known-failing:`, as intended (the owner's answer to Q-54) → AC-259.5; a test case with no `ac:` is read as testing `AC-<nnn>.0` of its T-id's requirement → AC-259.4, AC-259.5; a test case of a new or removed block gets its own item with AC-259.1's or AC-259.2's level and reason, never AC-259.4's or AC-259.5's → AC-259.1, AC-259.2; an AC reworded only in case, punctuation or white space, a changed title, `Flow:` or `Edge cases:`, and a moved `Status:` line revise no block, and a block at `approved` or `as-built` is never a revised block (E-193) → AC-259.11; a regression patch's new test case revises its block, which returns to `approved` as the changing-prds skill already says → AC-259.11; a case that gains or loses its `stacks` key, or whose list gains or loses the main stack's name, applies to the main stack in one of the two trees, so it keeps the item of AC-259.4 and revises its block → AC-259.12; a test case of a new or removed block, or of a new AC, keeps the item of AC-259.1 or AC-259.2 → AC-259.12; an area with no main stack, as every area of a PRD with no `- Main stack:` line and no `Target:` stack, has no case of AC-259.12, so a PRD without stacks is read as before → AC-259.12; the row of AC-259.12 stands in `BUMP_RULES` directly after `any other new test case under an unchanged AC` → AC-259.12
+Tests: T-259.1 [integration], T-259.2 [integration], T-259.3 [integration], T-259.4 [integration], T-259.5 [integration], T-259.6 [integration], T-259.7 [integration], T-259.8 [integration], T-259.9 [integration], T-259.10 [integration], T-259.11 [integration], T-259.12 [integration], T-259.13 [integration], T-259.14 [integration], T-259.15 [integration], T-259.16 [integration], T-259.17 [integration], T-259.18 [integration], T-259.19 [integration], T-259.20 [integration], T-259.21 [integration]  (test-cases/change.yaml)
+Traces: cli:prd_change; `prdlint/change.py` BUMP_RULES; FR-570; FR-585
 
 ### FR-260 Record a change in the version, §14 and §11
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:902 @ec2b79e1
+Source: prd-toolkit/scripts/prdlint/change.py:930 @3d283693
 Acceptance (EARS):
 - AC-260.1 When `prd change record <prd_dir> --base <ref> --bump <level> --change <text>` is run on a
   format-1 PRD and no check of AC-260.5 refuses it, the change command shall write into `prd.md` the frontmatter
@@ -319,7 +333,7 @@ Acceptance (EARS):
   the blocks and their `<status>` as AC-259.11 orders and gives them, and exit 1.
 Errors: -
 Edge cases: a missing base is FR-258's usage error, prefixed `bump:` (the owner's answer to Q-53) → AC-258.3; a rerun at the same version is AC-260.4's, at another version AC-260.10's → AC-260.4, AC-260.10; a base `prd.md` with no frontmatter version prints `record: the base prd.md has no frontmatter version` and exits 2 → AC-260.1; a working frontmatter with no `version:` or `updated:` line is refused `prd.md frontmatter has no <key>:` → AC-260.8; a refused record on a format-2 PRD leaves the ID ledger as it was, so no change number is spent on it (E-193) → AC-260.11
-Tests: T-260.1 [integration], T-260.2 [integration], T-260.3 [integration], T-260.4 [integration], T-260.5 [integration], T-260.6 [integration], T-260.7 [integration], T-260.8 [integration], T-260.9 [integration], T-260.10 [integration], T-260.11 [integration], T-260.12 [integration], T-260.13 [integration]  (test-cases/change.yaml)
+Tests: T-260.1 [integration], T-260.2 [integration], T-260.3 [integration], T-260.4 [integration], T-260.5 [integration], T-260.6 [integration], T-260.7 [integration], T-260.8 [integration], T-260.9 [integration], T-260.10 [integration], T-260.11 [integration], T-260.12 [integration], T-260.13 [integration], T-260.14 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change
 
 ### FR-261 Move a PRD to a new version of its pack
@@ -720,7 +734,7 @@ Traces: cli:prd_change; FR-510; FR-511; FR-514; FR-401; FR-420
 
 ### FR-516 Check a range of a format-2 PRD before it merges
 Status: verified
-Source: prd-toolkit/scripts/prdlint/change.py:1952 @ec2b79e1
+Source: prd-toolkit/scripts/prdlint/change.py:1980 @3d283693
 Flow: 1. read the PRD folder at both ends of the range → 2. read the ID ledger, failing closed → 3. report each
       finding of AC-516.2 to AC-516.6
 Acceptance (EARS):
@@ -783,7 +797,7 @@ AC-516.2; a branch that approves a change and then builds it reads `approved` at
 blocks its own build took back to `verified` are no finding (E-193) → AC-516.9; a block that read `approved` in the
 range and was revised again after it was built is not reported here, a known limit, and `record` and `approve`
 refuse that later change → AC-516.9
-Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration], T-516.11 [integration], T-516.12 [integration], T-516.13 [integration], T-516.14 [integration]  (test-cases/change.yaml)
+Tests: T-516.1 [integration], T-516.2 [integration], T-516.3 [integration], T-516.4 [integration], T-516.5 [integration], T-516.6 [integration], T-516.7 [integration], T-516.8 [integration], T-516.9 [integration], T-516.10 [integration], T-516.11 [integration], T-516.12 [integration], T-516.13 [integration], T-516.14 [integration], T-516.15 [integration]  (test-cases/change.yaml)
 Traces: cli:prd_change; FR-510; FR-511; FR-513
 
 ### FR-517 Move a format-1 PRD to format 2

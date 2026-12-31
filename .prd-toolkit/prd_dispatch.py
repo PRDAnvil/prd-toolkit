@@ -12,8 +12,8 @@ from pathlib import Path
 
 _NAMES = (
     "block", "brief", "build-check", "change", "confirm", "context", "deploy", "drift", "error", "gates",
-    "git-hook", "help", "hooks", "judge", "links", "lint", "pack", "practices", "publish", "status", "trace",
-    "trd",
+    "git-hook", "help", "hooks", "judge", "links", "lint", "pack", "practices", "publish", "stacks", "status",
+    "trace", "trd",
 )
 COMMANDS = {name: f"prd_{name.replace('-', '_')}.py" for name in _NAMES}
 PLUGIN_ONLY = ("brief", "publish")  # commands whose script install never vendors (AC-119.4)

@@ -147,7 +147,7 @@ Traces: `code:prd-toolkit/commands/prd-change.md`
 Status: verified
 Source: prd-toolkit/commands/prd-build.md:7 @2b082aa
 Acceptance (EARS):
-- AC-288.1 The prd-build command file's body's first line shall name the arguments as `<area> <IDs> [--fixes E-nnn]` before `$ARGUMENTS`.
+- AC-288.1 The prd-build command file's body's first line shall name the arguments as `<area> [IDs] [--stack <stack>] [--fixes E-nnn]` before `$ARGUMENTS`.
 - AC-288.2 When the prd-build command runs, its first step shall tell the agent, before anything else, to Read
   `${CLAUDE_PLUGIN_ROOT}/skills/building-from-prds/running-a-build.md` whole (no offset, no limit), and to run no test,
   read no code and dispatch no agent before it.
@@ -158,7 +158,7 @@ Acceptance (EARS):
   prd-context command does: a token that starts with `UJ-`, `FR-`, `NFR-`, `AC-`, `T-` or `E-` is an ID and the first
   other token is the area, an AC or T-id maps to its FR and an `E-nnn` passes as it is; to join the IDs with commas for
   `--req` (as `--req FR-006,FR-001`), never space-separated, a space-separated list being a usage error (exit 2); and,
-  with no IDs, to ask, a build never guessing its scope.
+  with no IDs and no `--stack`, to ask, a build never guessing its scope.
 - AC-288.5 When the prd-build command runs with `--fixes E-nnn`, its instructions shall tell the agent that it builds the
   fix for a confirmed entry, that the `E-nnn` also goes to `--req`, and that step 1 of the procedure runs
   `prd_error.py list` with `--open` and refuses unless the entry is `confirmed`.
@@ -168,9 +168,13 @@ Acceptance (EARS):
 - AC-288.7 When the prd-build command is given IDs and no area, its instructions shall tell the agent to find each ID's
   area from the `features/<area>.md` file that holds the ID's `### <ID>` heading, or to ask; and shall not name the
   repo pack as that source (E-097).
+- AC-288.8 When the prd-build command runs with `--stack <stack>`, its instructions shall tell the agent that the token
+  after `--stack` is the stack, never an ID or the area; that the build is of that one stack of a PRD that has a
+  `stacks/` folder; and that, with no IDs, the IDs are the ones `prd stacks behind <prd folder> <stack> --area <area>`
+  prints, as step 1 of the procedure says, with nothing asked.
 Errors: -
-Edge cases: the procedure's own steps and refusal text are the building-from-prds area
-Tests: T-288.1 [integration], T-288.2 [integration], T-288.3 [integration], T-288.4 [integration], T-288.5 [integration], T-288.6 [integration], T-288.7 [integration]  (test-cases/commands.yaml)
+Edge cases: the procedure's own steps and refusal text are the building-from-prds area; which stacks a PRD configures, what `prd stacks behind` prints and what the procedure does when it prints nothing are the procedure's and the stacks area's → AC-288.8
+Tests: T-288.1 [integration], T-288.2 [integration], T-288.3 [integration], T-288.4 [integration], T-288.5 [integration], T-288.6 [integration], T-288.7 [integration], T-288.8 [integration]  (test-cases/commands.yaml)
 Traces: `code:prd-toolkit/commands/prd-build.md`; FR-284
 
 ### FR-289 The prd-change-set command reads the change-set procedure first and enters a record by its Status

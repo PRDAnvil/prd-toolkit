@@ -210,6 +210,7 @@ script's own (`change.BUMP_RULES`; a test holds the two equal, row for row):
 | a changed test case under a changed AC | major |
 | a new test case under an unchanged AC that cites an open errors.md entry | patch |
 | any other new test case under an unchanged AC | needs judgment |
+| a test case that applies to its area's main stack neither before nor after the change | patch |
 | a changed version on a `Pack:` or `Target: pack` line, the pack's name and source unchanged | patch |
 | a moved block `Status:` value | patch |
 | any other changed file in the PRD folder | needs judgment |
@@ -307,7 +308,12 @@ them because the other holds its ID, the renumbered block keeps each AC's and T-
    requirements go to `approved` in the block's `Status:` line; `record` (step 3) writes the §11
    index from it. **A revised block** is one whose change edits the text of one of its ACs, adds or
    removes an AC, adds, changes or removes a test case under it, or changes or removes a contract
-   item that cites it (a contract item counts whole, so every block it cites is revised). Its code and
+   item that cites it (a contract item counts whole, so every block it cites is revised). A test case
+   counts only when it applies to its area's main stack before or after the change: where the area has
+   a main stack, a case whose `stacks:` list does not name that stack, in the base and in the working
+   tree alike, revises no block. Leave that block's `Status:` as it is: `bump` reports the case
+   `patch`, and the stack the case names goes behind by its digest. A case with no `stacks:` key, or
+   one that gains or loses the main stack's name, counts. A revised block's code and
    tests were checked against the old text, so it goes to `approved` whatever its status, even when
    the owner asks to keep `built`, `verified` or `live`: say in one line that a revised block returns
    to `approved` so a build checks it again, and make the change with it. `bump`, `record`, `approve`
@@ -451,8 +457,10 @@ them because the other holds its ID, the renumbered block keeps each AC's and T-
    refresh is provenance, not behaviour: it takes no version bump and no §14 row, and the status
    stays Approved with no re-approval. Close: a generated CI file (`.github/workflows/prd-toolkit.yml`,
    `.gitlab/prd-toolkit.yml`) goes stale when the change touches `testing.md` or `operations.md` (a
-   new level, an environment, a `tests` step or a Drift row) or adds an enforced §5 standards row (a
-   new `standards-<n>` job). `approve` rewrites each one present that is stale and commits it with
+   new level, an environment, a `tests` step or a Drift row), touches a stack file (a row of its
+   Levels table, its `Build` or `Runner setup` line, or a tool on its `Tools` line that an enforced
+   row's linter command starts with) or adds an enforced §5 standards row (a new `standards-<n>`
+   job). `approve` rewrites each one present that is stale and commits it with
    the approval, and it refuses while one of them has uncommitted changes
    (`<file> has uncommitted changes; commit or set them aside first`): commit or set them aside,
    then run `approve` again. The rewrite replaces a hand edit committed to the file, as `--force`

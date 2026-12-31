@@ -53,5 +53,8 @@ def test_t325_8_vendored_copy_as_test_root(guard):
 
 @case("T-325.9")
 def test_t325_9_testing_md_not_utf8(guard):
-    """@prd T-325.9"""
+    """@prd T-325.9
+
+    AC-325.6: with a testing.md that is not UTF-8, the PRD folder stays readable, and a write under tests/ is
+    refused with the problem `orders/testing.md is not UTF-8` and no folder to write under."""
     guard.check()

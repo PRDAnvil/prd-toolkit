@@ -641,7 +641,7 @@ T-305.12:
   input: {read: REF(prd-format.md)}
   expect:
     output:
-      holds_flat: ['A PRD that has a `stacks/` folder is format 3', 'stacks/<stack>.md optional: one file per stack', '# Stack: <stack>', '- Main stack: <stack>', '## Profile', '## Deliverables', '## Areas', '## Built', '| Deliverable | Step | Output | Runs on |', '| Area | Boundary |', '| ID | Status | Digest | Commit |', '`Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries`', 'the rule `stacks`', '`stack <stack>`', 'Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order']
+      holds_flat: ['A PRD that has a `stacks/` folder is format 3', 'stacks/<stack>.md optional: one file per stack', '# Stack: <stack>', '- Main stack: <stack>', '## Profile', '## Deliverables', '## Areas', '## Built', '| Deliverable | Step | Output | Runs on |', '| Area | Boundary |', '| ID | Status | Digest | Commit |', '`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`', 'the rule `stacks`', '`stack <stack>`', 'Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order']
     effects: []
     errors: []
     leaks: none
@@ -670,6 +670,49 @@ T-305.14:
   expect:
     output:
       holds_flat: ['A PRD that has no stacks folder has no variant, and its Variants section is prose']
+    effects: []
+    errors: []
+    leaks: none
+T-305.15:
+  ac: AC-305.15
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['## Levels', '| Level | Harness command |', 'A stack builds an area when it is the area''s main stack or its Areas table lists the area', 'The file of the project''s main stack has no `## Levels` section: its levels are those of `testing.md`', '`stacks:` (optional) lists the stacks the case applies to']
+    effects: []
+    errors: []
+    leaks: none
+T-305.16:
+  ac: AC-305.16
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['A test case whose `stacks:` key does not name a stack is left out of the digest in that stack', 'so a case added for one stack leaves the others where they are']
+    effects: []
+    errors: []
+    leaks: none
+T-305.17:
+  ac: AC-305.17
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ['Trace reads citations under the test roots of `testing.md` and of every stack file', "a unit case is cited under that stack's own test roots, and a case of any other level under any root", "The commit rule covers a stack file's Boundary for an adopted area", "A tracked file inside both a stack's Boundary for an area and the area's own is a trace finding"]
+      lacks_flat: ['overlaps its adoption.md Boundary']
     effects: []
     errors: []
     leaks: none

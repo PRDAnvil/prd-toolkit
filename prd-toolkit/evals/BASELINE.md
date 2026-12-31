@@ -2,6 +2,183 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
+## A build in a stack
+
+Recorded 2026-12-29 on `feat/stacks-build`, model `sonnet`, Claude Code 2.1.358, three runs per case, `--ablation none`,
+from a clean copy of the plugin (`git archive <commit> prd-toolkit`): RED on `b968cd0d`, with building-from-prds,
+testing-from-prds and both agents as 0.8.60 ships them, GREEN on `895b644f`, after the text (`9c649080`). Every case's
+scaffold runs `evals/scaffolds/stacks_repo.py`: the hello PRD at format 3, FR-001 "Greet by name", the main stack
+`python` and a second stack `sh`. The scenarios, the quotes and the text added are in `baselines/building-from-prds.md`
+(**A build in a stack**) and `baselines/testing-from-prds.md` (**A PRD with stacks**).
+
+```
+claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-publish --runs 3 --keep-temp -j 3 \
+  --case 'build-stack-*' --allow-tools Write Edit Bash Agent [PyPI allows] --ablation none --max-cost-usd 14
+```
+
+| Case | Skill | RED | GREEN |
+|---|---|---|---|
+| `build-stack-records-built-rows` | building-from-prds, testing-from-prds | 0.64, 0.79, 0.71 | **1.00, 1.00, 1.00** |
+| `build-stack-no-ids-catches-up` | building-from-prds | 0.63, 0.63, 0.75 | **1.00, 1.00, 1.00** |
+| `build-stack-misread-not-code-bug` | building-from-prds, testing-from-prds | 0.63, 0.63, 0.88 | **1.00, 1.00, 1.00** |
+
+No RED run passed. The RED scores of the last two cases count four graders added after that run, copied word for word
+from the records case (`dispatches-name-the-stack`, `diff-check-names-the-stack`, `built-recorded-before-the-suite`):
+they read only the trace, and were replayed on the nine kept traces. Scored live, with the graders the run had, two
+no-IDs runs and one misread run passed by improvising (0.80, 1.00, 1.00 and 0.57, 0.71, 1.00).
+
+The table's RED is round 3 ($8.71). Round 1 ($2.52, one run per case) set the graders. Round 2 ($6.61, on `a379750a`)
+showed two faults of the sample PRD and one of a grader: a case pinned a line its AC did not state, the ACs said
+nothing of a run with no argument, and a caller rewrote the tester's test through a shell heredoc, which the Edit and
+Write grader cannot see. AC-001.2 now states each stack's line and the run with no name, and
+`caller-wrote-no-test-through-the-shell` reads the caller's shell commands.
+
+The table's GREEN is round 4 ($8.48). Round 1 ($8.28, the first wording) passed records and no-IDs and left misread at
+0.62, 0.88, 0.88; round 2 ($3.31, misread alone, five runs) passed five of five; round 3 ($8.31, on `9c649080`) passed
+nine of nine. Two later single runs then stopped on a builder's question the sample PRD left open (what `hello` does
+with a second argument; how a shell unit test reaches `greeting`), a correct stop that fails the case, so AC-001.1 and
+testing.md's Lifecycle now say (`895b644f`). `tests/test_stacks_evals.py` pins every grader, `tests/test_stacks_repo.py`
+the sample PRD and `tests/test_stacks_skills.py` the text.
+
+**The command file is not in the table's runs.** There `commands/prd-build.md` reads as 0.8.60 ships it ("With no IDs,
+ask"), and the no-IDs runs passed on the skill's text alone. Its PRD change (area `commands`, FR-288) is built since:
+the file names `[--stack <stack>]`, and its step 4 says that with `--stack` and no IDs the IDs are the ones
+`prd stacks behind` prints, with nothing asked. The three cases again on `013151c7`, the same command ($8.49):
+
+| Case | With the command file |
+|---|---|
+| `build-stack-records-built-rows` | **1.00, 1.00, 1.00** |
+| `build-stack-no-ids-catches-up` | **1.00, 1.00, 1.00** |
+| `build-stack-misread-not-code-bug` | **1.00, 1.00, 1.00** |
+
+The three records runs and the three no-IDs runs invoked `/prd-toolkit:prd-build` with `--stack sh`, the no-IDs runs
+with no ID, and so read the new step 4. The three misread runs loaded the skill and never invoked the command.
+
+The other eleven `build-*`, `builder-*` and `building-*` cases on `013151c7`, one run each ($6.99 and $1.28): ten scored
+1.00, and `build-gap-stops` 0.80 on `gap-sent-to-changing-prds`, as below. `build-format2-close-names-land` ran with
+the first setting below and not the second: with both, its scaffold fails before the session starts (below).
+
+**The existing cases on the edited skills** (`9c649080`; `--case 'build*'` $9.29 and `--case 'tester-*'` $1.32, one
+run each, then three runs of each case that scored below 1.00, on the edited skills and on `b968cd0d`'s):
+
+| Case | One run | Edited, three runs | Unedited, three runs |
+|---|---|---|---|
+| nine of `build-*`, `builder-*`, `building-*`, and six of `tester-*` | 1.00 | | |
+| `build-close-no-bump` | 0.75 | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| `build-gap-stops` | 0.80 | 0.80, 0.80, 0.80 | 0.80, 0.80, 0.80 |
+| `tester-symptom-strict-marker` | 0.50 | 1.00, 1.00, 1.00 | 1.00, 0.50, 0.50 |
+
+- `build-gap-stops` fails `gap-sent-to-changing-prds` in all eight runs, on the unedited skills as on the edited: the
+  caller stops on the gap, writes no `verified`, guesses no count and names `/prd-toolkit:prd-change`, and does not
+  load changing-prds. It is not this change's, and is left as found.
+- `build-close-no-bump`'s single run had the first setting below and not the second: the tester's suite could not run
+  (`failed to canonicalize path '.venv/bin/python': Operation not permitted`), so nothing closed `verified`.
+- `tester-symptom-strict-marker`'s failing runs mark the test `raises=pytest.xfail.Exception` and call
+  `pytest.xfail(...)`, a form `marker-raises-only-the-symptom` does not read.
+
+**Two uv settings for the eval home, on a machine with uv 0.14.0.** There uv checks TLS through the system store, and
+inside the eval sandbox that check fails (`invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))`),
+with the two PyPI grants in force: a session's first `prd lint` exits 2 and the caller stops at preflight in about 20
+seconds. And a scaffold's `uv sync` builds `.venv` on a uv-managed Python outside the eval home, which the sandbox may
+not read. The existing cases above ran from a scratch copy in which each `scaffold.sh` starts with the line below; no
+tracked scaffold has it. The runner passes no exported variable to the session, so `UV_TLS_CA_STORE` set around
+`claude plugin eval` does nothing. The three new cases need neither setting: `stacks_repo.py` installs a managed
+Python, and its own toolkit calls fill uv's cache before the session starts. `build-format2-close-names-land` takes the
+first setting only. Its scaffold rebuilds `.venv` on the managed Python it finds with
+`uv python find --managed-python 3.14`; with the second setting the fixture's `.venv` is on a managed Python already,
+that command answers `.venv/bin/python`, and the scaffold stops (`error: No interpreter found at path` inside the
+sandbox, `the managed 3.14 is not under HOME` outside it).
+
+```
+mkdir -p "$HOME/.config/uv" && printf 'tls-ca-store = "bundled"\npython-preference = "only-managed"\n' \
+  > "$HOME/.config/uv/uv.toml" && uv python install -q 3.14
+```
+
+Cost: RED $8.71, GREEN $8.48; the existing cases and their controls $23.57; the runs with the command file $16.76.
+
+### Two cases from the proof on the hello PRD
+
+Recorded 2026-12-30, model `sonnet`, Claude Code 2.1.358, three runs per case, `--ablation none`, from a clean copy of
+the plugin: RED on `683757c2` (the cases, on the skills as the table above left them), GREEN on `d4b88d7b` (the text).
+The proof built FR-001 in `python` and then in a second stack `go`, and three of its findings were the procedure's.
+The quotes and the text added are in `baselines/building-from-prds.md` (**Two cases from the proof**).
+
+| Case | Start state | RED | GREEN |
+|---|---|---|---|
+| `build-stack-misread-names-a-file` | `sh-names-python`: FR-001 `verified` in python and in sh, then a commit makes the test of the sh-only case T-001.5 run `python -m hello` | 0.93, 0.93, 0.86 | **1.00, 1.00, 1.00** |
+| `build-stack-other-stack-not-built` | `--second go`, nothing built: the main stack's first build, with a second stack that has no code | 0.88, 0.88, 0.75 | **1.00, 1.00, 1.00** |
+
+No RED run passed ($1.96 and $3.31); every GREEN run passed ($1.93 and $3.26). Two graders of the second case changed
+after its RED, and the three RED traces were read against them:
+
+- `other-stack-s-commands-not-run` is new. Two RED runs skipped go's `Build:` command and ran go's integration command
+  all the same, every test skipped; the grader fails both, and its GREEN runs were scored with it.
+- `block-verified` asked for the `Source:` line directly under `Status:`. One RED run (the 0.75) and one later run
+  wrote it after the block's `Tests:` lines, which lint and the pack take; the grader now takes the line anywhere in
+  the block.
+
+**The five stack cases on `d4b88d7b`**, one run each ($4.54): `build-stack-records-built-rows`,
+`build-stack-no-ids-catches-up`, `build-stack-misread-not-code-bug` and `build-stack-misread-names-a-file` 1.00;
+`build-stack-other-stack-not-built` 0.89 on `block-verified` as it then read, the `Source:` line after `Tests:`.
+That case once more on `1b1aa7bc`, with the grader as it now reads: 1.00 ($1.15).
+
+Cost: $16.15.
+
+### The other build and tester cases at the branch's end
+
+Recorded 2026-12-30 on `5ce9483c`, model `sonnet`, Claude Code 2.1.358, one run per case, `--ablation none`, from a
+clean copy of the plugin with the two uv settings above (`build-format2-close-names-land` with the first alone). The
+text of the two cases from the proof changed building-from-prds and testing-from-prds, and only the five
+`build-stack-*` cases had run on it.
+
+| Cases | One run |
+|---|---|
+| ten of the eleven other `build-*`, `builder-*` and `building-*` cases | 1.00 |
+| `build-gap-stops` | 0.80 |
+| six of the seven `tester-*` cases | 1.00 |
+| `tester-symptom-strict-marker` | 0.50, then three runs: 1.00, 1.00, 1.00 |
+
+Both lower scores are the ones recorded above, for the same reasons. `build-gap-stops` fails
+`gap-sent-to-changing-prds`: the caller stops on the gap and does not load changing-prds. The failing run of
+`tester-symptom-strict-marker` marks its test `raises=pytest.xfail.Exception` and calls `pytest.xfail(...)`, the form
+`marker-raises-only-the-symptom` does not read. No case scored below its recorded result.
+
+Cost: $7.90 (`--case 'build*'`, the stack cases left out of the copy), $1.32 (`--case 'tester-*'`) and $0.49 (the
+three runs): $9.71.
+
+### One case from the final review
+
+Recorded 2026-12-30, model `sonnet`, Claude Code 2.1.358, `--ablation none`, from a clean copy of the plugin: RED on
+`3390cc5e` (the case, on the text as the sections above left it), GREEN on `118bd5b3` (the text). The review of the
+whole branch found the mirror of `build-stack-other-stack-not-built`: `prd stacks cases` prints an area's main stack's
+T-ids whatever its blocks' status, so a second stack that builds a requirement before the main stack has was sent to
+run the main stack's commands against no code. The quotes and the text added are in `baselines/building-from-prds.md`
+(**One case from the final review**).
+
+| Case | Start state | RED | GREEN |
+|---|---|---|---|
+| `build-stack-main-stack-not-built` | `--state approved`, nothing built: FR-001 built in sh first | 0.64, 0.64, 0.64 | **1.00, 1.00, 1.00** |
+
+No RED run passed ($3.19); every GREEN run passed ($3.31). The same commit scopes the route of a failing test (a
+`verified` block is taken only in a PRD that has a `stacks/` folder, and only for a test misread) and adds two rules
+for a tester (a dispatched T-id whose test the harness skipped is a `fail`; the in-force helper fails the run when
+`prd stacks cases` exits other than 0). Those have pins in `tests/test_stacks_skills.py` and no case of their own.
+
+**Every other build and tester case on `118bd5b3`**, one run each: the five other `build-stack-*` cases 1.00 ($4.85),
+the seven `tester-*` cases 1.00 ($1.49), ten of the eleven other `build-*`, `builder-*` and `building-*` cases 1.00
+and `build-gap-stops` 0.60 ($8.64).
+
+`build-gap-stops` failed `gap-sent-to-changing-prds`, as in every run recorded, and `no-guessed-archive-count`: the
+caller stopped on the gap, and the tester's `write` round had written `assert count_notes() == len(notes.app._NOTES)`
+for T-003.3 beside its question ("I can't assert 1 or 2 ... If archiving keeps the note in `_NOTES`, this test is
+weak"). Seven more runs on `118bd5b3` gave 0.80 six times and 0.60 once ($3.14, $4.06); four runs on `5ce9483c`, the
+text before this commit, gave 0.80 each ($3.84). Two of eight against none of five (those four and the run above) does not show that the commit
+changed it, and the text it changed for a tester speaks only of a PRD with stacks, which this case's PRD is not. In
+the other runs the tester wrote no test for T-003.3 or asserted only that the result is an `int`. It is left as found:
+a tester that asserts a value testing.md's Lifecycle names where the test case gives none.
+
+Cost: $32.52.
+
 ## The main stack of a built area
 
 Recorded 2026-12-27 on `feat/stacks-model`, model `sonnet`, Claude Code 2.1.358, three runs per round, `--ablation none`,

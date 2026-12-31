@@ -105,6 +105,19 @@ def _block_text(prd: Prd, b: ReqBlock, area: str, label: bool = True, other: "st
     return _trim([heading] + [t for _, t in lines])
 
 
+def _tests_for(prd: Prd, b: ReqBlock, text: str, stack: str) -> str:
+    """A block's item for a pack whose stack is `stack` (AC-594.2): when that stack leaves out T-ids of the block,
+    its Tests field holds no entry of theirs, as the block's digest in the stack reads it, and one line after the
+    field names them; else the item as it is."""
+    lines = text.split("\n")
+    tests = stacks.tests_in(prd, b, lines, stack)
+    if tests is None or not tests[4]:
+        return text
+    at, end, field, _, left = tests
+    lines[at:end] = field + [f"Not for stack {stack}: {', '.join(left)}"]
+    return "\n".join(lines)
+
+
 def _areas_known(prd: Prd) -> list[str]:
     known = [r.area for r in prd.adoption or []]
     return known + [m.group(1) for rel in prd.docs if (m := _FEATURE.fullmatch(rel)) and m.group(1) not in known]
@@ -307,6 +320,10 @@ def _header(prd: Prd, area: str | None, mode: str, display: str, body: list[Item
             size += f"; features/{area}.md {feature.stat().st_size:,}"
         row = next((r for r in prd.adoption or [] if r.area == area), None)
         state = f"{row.state}; Boundary: {', '.join(row.boundary)}" if row and row.boundary else (row.state if row else "-")
+        if stack is not None and stacks.main_stack(prd, area) != stack:
+            # AC-594.4: the area's state, and the Boundary of the stack file's Areas row for the area
+            globs = stacks.load(prd)[0][stack].boundary_spans.get(area, [])
+            state = (row.state if row else "-") + (f"; Boundary: {', '.join(globs)}" if globs else "")
         lines.append(f"Area: {area} ({state})")
         lines.append(_profile_text(prd, area))
         if stack is not None:  # AC-581.1: between the profile line and the size line
@@ -497,6 +514,31 @@ def _levels(prd: Prd) -> list[Item]:
     return [Item("Levels", None, "testing.md", first - 2, text)]
 
 
+def _stack_levels(prd: Prd, stack: str) -> list[Item]:
+    """The Levels part of a pack whose stack is not the project's main stack (AC-594.3): one row for each level the
+    stack gives a command, with the Environment and the Gate of that level's first row in the Levels table of
+    testing.md, `-` for a column that table does not hold; or the one `None:` item when the stack gives none."""
+    file = f"{stacks.DIR}/{stack}.md"
+    commands = stacks.commands(prd, stack)
+    if not commands:
+        return [Item("Levels", None, file, None, f"None: stack {stack} has no level with a command.")]
+    levels = next((s for s in sections(prd.docs.get("testing.md", "")) if s.title.strip().lower() == "levels"), None)
+    table = next(iter(tables(levels.body)), None) if levels else None  # the table of AC-218.1
+    header = [h.strip().strip("`").lower() for h in table.header] if table else []
+
+    def cell(level: str, column: str) -> str:
+        row = next((r for r in table.rows if r.cells and r.cells[0].strip("`") == level), None) if table else None
+        if row is None or column not in header:
+            return "-"
+        at = header.index(column)
+        return row.cells[at].strip() if at < len(row.cells) else ""  # a row with fewer cells has an empty one
+
+    rows = [f"| {level} | `{command}` | {cell(level, 'environment')} | {cell(level, 'gate')} |"
+            for level, command in commands.items()]
+    text = "\n".join(["| Level | Harness command | Environment | Gate |", "|---|---|---|---|"] + rows)
+    return [Item("Levels", None, file, stacks.load(prd)[0][stack].levels_line, text)]
+
+
 def _in_git_work_tree(path: Path) -> bool:
     r = _git(path, "rev-parse", "--is-inside-work-tree")
     return r is not None and r.returncode == 0 and r.stdout.strip() == "true"
@@ -541,10 +583,16 @@ def build_pack(prd: Prd, area: str | None, req: list[str] | None, mode: str = "d
     own = "\n".join(_block_text(prd, b, area, label=False) for b in blocks)  # FR-209: never the (area: …) label
     ids = {b.id for b in blocks}
     shown = texts if other is None else [_block_text(prd, b, area, other=other) for b in blocks]  # AC-581.3, AC-581.4
+    # AC-594.1: the pack's stack is --stack's, else the area's main stack in a PRD that has a stacks folder
+    of = stack if stack is not None else (stacks.main_stack(prd, area) if stacks.has_folder(prd) else None)
+    if of is not None:
+        shown = [_tests_for(prd, b, t, of) for b, t in zip(blocks, shown)]  # AC-594.2
     requirements = [Item("Requirements", b.id, b.file, b.line, t) for b, t in zip(blocks, shown)]
     patterns = [_word(i) for i in sorted(ids | {ac.id for b in blocks for ac in b.acs})] + [_word(area)]
     code = _code(blocks, area, repo_root or prd.root, context, asked) if other is None else []  # AC-581.4: no Code part
-    implement = (code + _practices(prd, area, repo_root or prd.root) + _levels(prd) + _harness(prd, area) + _rubrics(prd, area)) if mode == "implement" else []
+    own_levels = of is not None and of != stacks.project_main(prd)  # AC-594.3: the levels of the pack's stack
+    implement = (code + _practices(prd, area, repo_root or prd.root) + (_stack_levels(prd, of) if own_levels else _levels(prd))
+                 + _harness(prd, area) + _rubrics(prd, area)) if mode == "implement" else []
     from . import contextnotes
     notes = contextnotes.part(prd, area)  # FR-072: directly before Requirements, none without area notes
     body = (_stack(prd, stack) + _glossary(prd, own) + notes + (requirements or [_none("Requirements", f"features/{area}.md")])

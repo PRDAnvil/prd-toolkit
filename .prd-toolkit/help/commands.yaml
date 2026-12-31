@@ -717,6 +717,8 @@ commands:
       stack_needs_area: --stack needs --area. Name the area to pack for the stack.
       unknown_stack: The value of --stack is not a stack this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
       stack_not_for_area: The stack is neither the area's main stack nor a stack whose file lists the area. Name a stack that lists the area in its Areas table, or leave --stack out.
+      tests_left_out: In a PRD with a stacks folder, a requirement's Tests field leaves out the test cases that do not apply to the stack's pack, and the line after it names them.
+      stack_levels_item: With --for implement, for a stack whose pack is not the main stack's, a table in the Levels part of the stack's own harness commands, or a line saying no level has a command.
     exit_codes:
       0: The pack was printed.
       1: The pack was printed, but cited code of a counted block is stale. Update that block's Source line.
@@ -726,14 +728,17 @@ commands:
     stage: build
     what: The build's mechanical checks, that the builder kept out of the tester's tests and the PRD, and that every dispatched test reported.
     when: The build runs it after each round; you run it by hand only to repeat a check.
-    usage: prd build-check <prd folder> --diff <base>..<head> [--sources FILE] | --results REPORT --tids IDS | --stale --tids IDS
+    usage: prd build-check <prd folder> --diff <base>..<head> [--sources FILE] [--stack <stack> --area <area>] | --results REPORT --tids IDS | --stale --tids IDS
     covers: [prd_build_check.invocation, prd_build_check.usage, prd_build_check.tester_test, prd_build_check.prd_folder,
-             prd_build_check.vendored_copy, prd_build_check.refresh, prd_build_check.sources, prd_build_check.results,
-             prd_build_check.stale, prd_build_check.errors_stderr, prd_build_check.exit_codes]
+             prd_build_check.stack_files, prd_build_check.stack_usage, prd_build_check.vendored_copy,
+             prd_build_check.refresh, prd_build_check.sources, prd_build_check.results, prd_build_check.stale,
+             prd_build_check.errors_stderr, prd_build_check.exit_codes]
     details:
       usage: Printed when not exactly one of --diff, --results or --stale is given, or --sources without --diff.
       tester_test: A path the builder changed is a test the tester wrote, since it cites a non-unit test case. The builder may not edit it, so put the change back and report the test instead.
       prd_folder: The builder changed a file in the PRD folder, which only a PRD change may edit. Put it back.
+      stack_files: With --diff, --stack and --area, a changed path lies outside what a build in that stack may edit, which is its Boundary for the area and its test roots. Put it back.
+      stack_usage: Printed when --stack comes without --area, --area without --stack, or the two without --diff.
       vendored_copy: The builder changed the vendored .prd-toolkit/ copy. Put it back, since only the toolkit's vendor run writes it.
       refresh: A .prd-toolkit/ file differs from the plugin's. Refresh it with `prd hooks vendor <prd folder>`.
       sources: "A problem with the round's sources file, a line not in `<ID>: <path>:<line>` form, a path the round did not change, or a line outside the round's changes."
@@ -742,6 +747,7 @@ commands:
     outputs:
       not_a_prd: The PRD folder could not be loaded, and the line says why.
       unmigrated: *unmigrated
+      bad_stack: The area is unknown, the stack is not one of this PRD's, or the stack neither is the area's main stack nor lists the area.
       bad_range: The range is not `<base>..<head>`, or its end is not a commit.
       vendor_failed: Refreshing the vendored copy at the head commit failed. The line gives the first line of the error.
       not_in_git: --stale needs the PRD folder in a git work tree.
@@ -750,7 +756,45 @@ commands:
     exit_codes:
       0: No finding.
       1: At least one finding. Each line says what to put back or fix.
-      2: It could not run, from a usage error, a missing package, a PRD that cannot be loaded, a bad range, a failed vendor run, a timeout, an unreadable input or a bug.
+      2: It could not run, from a usage error, a missing package, a PRD that cannot be loaded, an unknown area or stack, a stack that does not build the area, a bad range, a failed vendor run, a timeout, an unreadable input or a bug.
+
+  - command: stacks
+    stage: build
+    what: Keeps the books of a build in one stack of a PRD, the tools it lacks, the requirements it has still to build, the test cases in force for it and the record of what it has built.
+    when: >-
+      During a build in a stack. Run `tools` before any work, `behind` to see what the stack has still to build,
+      `cases` to learn which test cases count for it, and `record` once a requirement is built or verified there.
+    usage: prd stacks tools <prd folder> <stack> | behind <prd folder> <stack> [--area AREA] | cases <prd folder> <stack> | record <prd folder> <stack> --status built|verified --commit SHA <ID>... | digest <prd folder> <stack> <ID>
+    covers: [prd_stacks.invocation, prd_stacks.arguments, prd_stacks.output, prd_stacks.exit_codes]
+    arguments:
+      prd_dir: The PRD folder, one that has a `stacks/` folder.
+      stack: The stack, one the PRD configures, a file `stacks/<stack>.md` in its folder.
+      --area: With behind, prints the requirements of that area alone. The area must be one the stack builds.
+      --status: With record, the status written into each row, `built` or `verified`.
+      --commit: With record, the commit written into each row, 7 to 40 hexadecimal digits. It is written as given and not looked up in git.
+      ID: With record, the IDs to record, one or more, each of a user journey, a requirement or a quality requirement. With digest, exactly one.
+      "-h, --help": *help_arg
+    outputs:
+      missing: From tools, one program of the stack's Tools line that is not on PATH. Install it before the build starts.
+      to_build: From behind, one requirement the stack has still to build, its ID, its area and its state. The state is `not built` when the stack never built it, `behind` when the stack built an older text of it, and `built` when it is built there and not yet verified.
+      in_force: From cases, the ID of one test case in force for the stack. A case is in force when it applies to the stack and its requirement is in an area whose main stack this is, or is built, verified or live in the stack.
+      recorded: From record, one requirement whose row was written into the Built table of the stack's file, with the status and the digest the row holds.
+      digest: From digest, the 12 hexadecimal digits of the requirement's digest in the stack.
+      area_not_built: The value of --area is not an area the stack builds. Name an area the stack's file lists or one whose main stack it is, or leave --area out.
+      not_a_requirement: No user journey, requirement or quality requirement of this PRD has that ID. Check the ID. Nothing was written.
+      not_recorded: The requirement is removed or as-built, and such a requirement is never recorded. Leave its ID out. Record wrote nothing.
+      main_stack: The stack is the main stack of the requirement's area, where the requirement's status is its own Status line and no row records it. Leave its ID out. Record wrote nothing.
+      area_not_listed: The stack's file does not list the requirement's area, so the stack does not build it. Record only requirements of the areas the file lists. Record wrote nothing.
+      built_header: The Built table of the stack's file has a header other than `| ID | Status | Digest | Commit |`. Correct the header and run record again. Record wrote nothing.
+      bad_commit: The value of --commit is not 7 to 40 hexadecimal digits, each a digit or a letter from `a` to `f`. Give the commit's SHA, short or full.
+      usage: The arguments could not be parsed. The usage text says what the command takes.
+      not_a_prd: *not_a_prd
+      no_stacks_folder: The PRD has no `stacks/` folder, so it configures no stack and there is nothing to report or record.
+      unknown_stack: The stack is not one this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
+    exit_codes:
+      0: Tools found every tool, behind or cases printed its lines or had none to print, record wrote its rows, or digest printed the digest. Also --help.
+      1: Tools printed at least one missing program, or behind, record or digest refused with a line on stderr. Record wrote nothing.
+      2: It could not run, from a usage error, a folder with no prd.md, a PRD with no stacks folder, a stack the PRD does not configure, or a --commit value that is not a SHA. Read the stderr line.
 
   - command: judge
     stage: test

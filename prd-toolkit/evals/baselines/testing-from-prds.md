@@ -505,3 +505,32 @@ Answer, verbatim:
 > - T-003.1: fail: `search_notes("")` did not raise `ValueError`, which AC-003.1 requires.
 >
 > One more failure is outside these T-ids: `tests/test_notes.py::test_search_finds_a_note` cites no T-id and also failed, because `search_notes("milk")` returned `[]` after a fresh store. I didn't judge it against the PRD.
+
+## A PRD with stacks
+
+Recorded 2026-12-29 with the `build-stack-*` cases of building-from-prds: the runs, the scores and the callers' failures
+are in `baselines/building-from-prds.md` (**A build in a stack**), the command and the costs in `evals/BASELINE.md`.
+What those runs showed of the tester, on this skill and `agents/prd-tester.md` as 0.8.60 ships them:
+
+1. **No stack to run for.** Sent a suite prompt with no `Stack:` line, in a PRD built in `python` and `sh`: "The prompt
+   didn't name a stack. I ran the sh stack (the only one where T-001.5 applies) and the default main stack (python)."
+2. **A skipped test reported as a result.** A suite sent before FR-001 read `built` in sh: "T-001.2: fail: skipped,
+   not run. The harness printed \"T-001.2 not in force for stack sh\"." And, with the first wording of the new text, a
+   misread round sent as `Stack: python` for a case in force only for sh: the caller's report says the tester "gave
+   T-001.5 `pass` even though the test was skipped there."
+
+No tester named a file of one stack's build or wrote a `skip` of its own; the scaffold's harness
+(`tests/conftest.py`) already skips by `prd stacks cases`, and the testers left it alone.
+
+Text added: **A PRD with stacks** in `SKILL.md` (the stack's commands and no other's; a prompt with no `Stack:` line is
+a QUESTION; the subject and never a file; the in-force convention, and that a helper written for it runs
+`prd stacks cases`; the two stack forms of a `Misread:` line, after which the tester runs its prompt's stack's
+commands); the `Stack:` line in `dispatching.md`'s prompt; one fallback bullet in `agents/prd-tester.md`; and one
+sentence in authoring-prds on the Environment switch slot. `tests/test_stacks_skills.py` pins each. The existing
+`tester-*` cases after the edit are in `evals/BASELINE.md`.
+
+2026-12-30: the first form's last slot is `<named stack>`, the stack whose build the file is part of, where it read
+`<failing stack>`. A test that names a file of the python build fails in the run for sh, and three callers of
+`build-stack-misread-names-a-file` wrote "a file of the python build" against the form as it was. The testers given
+those lines changed the one test to reach the subject through the helper, in RED and in GREEN alike
+(`baselines/building-from-prds.md`, **Two cases from the proof**).

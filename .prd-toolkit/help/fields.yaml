@@ -538,8 +538,8 @@
   rules:
     - "`<stack>` is the stack's name: a lowercase letter, then lowercase letters, digits or hyphens. Any other entry of `stacks/` whose name does not start with `.` is a finding."
     - "A PRD that has a `stacks/` folder holds `format: 3` in its frontmatter and one `- Main stack: <stack>` line in section 1."
-    - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only `## Profile` is required."
-    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Code`, `Unit tests`, `Standards` and `Libraries`."
+    - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only `## Profile` is required."
+    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`."
     - "An area's main stack is the `stack <stack>` part of its `Target:` line, else the stack of the Main stack line. Each stack named needs its file."
   checked_by: [stacks]
   see: Stacks
@@ -594,3 +594,30 @@
     - "A variant uses its own stack for an area whose main stack that is, for an area its stack file lists and for an area with no main stack, and the area's main stack for every other area. A variant is releasable when no requirement blocks it."
   checked_by: [stacks]
   see: operations.md
+
+- key: table.stack_levels
+  name: Levels table of a stack file
+  what: "The table under `## Levels` in a stack file, one row per level the stack's tests run at: Level, Harness command and an optional Timeout."
+  why: "A second stack has its own build, so the tests of an area it builds need their own commands. The table names the command that runs each level against this stack's build, while a level's Environment and Gate stay those of `testing.md`."
+  rules:
+    - "The header is `| Level | Harness command |` or `| Level | Harness command | Timeout |`."
+    - "Level is a level of the Levels table of `testing.md`, once in the table."
+    - "Harness command is one simple command in backticks. At a level other than `unit` it is not the command `testing.md` gives that level, which tests the build of the project's main stack."
+    - "Timeout is empty or a whole number of seconds of at least 1."
+    - "The file of the project's main stack has no `## Levels` section: its levels are those of `testing.md`."
+    - "A stack that has a level other than `unit` needs a `- Subject: <text>` line in its Profile, and so does the file of the project's main stack. A stack that has the level `unit` needs a `- Test roots: <directories>` line."
+    - "A test case that applies to the stack at `unit` or a build-gate level needs a row for that level."
+  checked_by: [stacks]
+  see: Stacks
+
+- key: case.stacks
+  name: Stacks
+  what: "The optional `stacks:` key of a test case: the stacks the case applies to."
+  why: "Two builds of one requirement may differ in a detail, such as the wording of a message. A case with no `stacks:` key states what holds for every build, and a case that names a stack states what holds for that one."
+  rules:
+    - "A list of one or more stack names, such as `stacks: [go]`, in a PRD that has a `stacks/` folder."
+    - "Each name is a stack the PRD configures that builds the case's area, the name of its test-cases file without `.yaml`."
+    - "A case with no `stacks:` key applies to every stack that builds its area."
+    - "Where a stack has levels, each acceptance criterion that test cases name needs one that applies to that stack."
+  checked_by: [stacks]
+  see: Test cases

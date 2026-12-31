@@ -15,8 +15,9 @@ stacks cases use, S0 included, and imports nothing from another area's support f
 - A setup step that cannot be done raises SetupError inside the `stacks_case` fixture, so the test
   ends as an error, not a failure.
 - Every run is `python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders`, a status command
-  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, or a context command
-  `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, with the test's own
+  `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, a context command
+  `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, or a stacks command
+  `python STACKS …`, STACKS being <repo>/prd-toolkit/scripts/prd_stacks.py, with the test's own
   interpreter, <tmp> as its working directory, an empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
@@ -41,6 +42,7 @@ FIXTURES = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures"
 LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
 STATUS = REPO / "prd-toolkit" / "scripts" / "prd_status.py"
 CTX = REPO / "prd-toolkit" / "scripts" / "prd_context.py"
+STACKS = REPO / "prd-toolkit" / "scripts" / "prd_stacks.py"
 ORDERS ="docs/prd/orders"
 
 # testing.md, Harness, Subprocess environment: the runner's environment minus these, and minus the
@@ -181,6 +183,26 @@ class Case:
             raise ValueError(f"not a context command: {command!r}")
         return self._run([sys.executable, str(CTX), *words[2:]])
 
+    def stacks(self, command: str) -> Result:
+        """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms."""
+        words = command.split(" ")
+        if words[:2] != ["python", "STACKS"]:
+            raise ValueError(f"not a stacks command: {command!r}")
+        return self._run([sys.executable, str(STACKS), *words[2:]])
+
+    @property
+    def rtmp(self) -> Path:
+        """RTMP: <tmp> resolved with its symbolic links followed."""
+        return self.tmp.resolve()
+
+    def snapshot(self) -> dict[str, bytes]:
+        """The bytes of every file under <tmp>, by its path relative to <tmp>."""
+        return {
+            path.relative_to(self.tmp).as_posix(): path.read_bytes()
+            for path in self.tmp.rglob("*")
+            if path.is_file()
+        }
+
     def _run(self, argv: list[str]) -> Result:
         proc = subprocess.run(
             argv,
@@ -207,12 +229,15 @@ def S0(case: Case) -> None:
     case.monkeypatch.setenv("PRD_PLUGINS_FILE", str(plugins))
 
 
-def insert_after(rel: str, n: int, *lines, becomes: int | None = None):
+def insert_after(rel: str, n: int, *lines, becomes: int | None = None, was: str | None = None):
     """"insert X after line N of F": X directly after that line, every other line kept. `becomes` is
-    the line the step says the first inserted line becomes."""
+    the line the step says the first inserted line becomes; `was` is the text line N holds, when the
+    step says what it holds."""
 
     def step(case: Case) -> None:
         f = case.file(rel)
+        if was is not None:
+            _require_was(f, n, was)
         i = f.index(n)
         new = [_text(line) for line in lines]
         f.rows[i + 1:i + 1] = [[None, line] for line in new]
@@ -283,6 +308,17 @@ def delete_lines(rel: str, first: int, *was, then: str):
         if len(now) < first or now[first - 1] != then:
             got = now[first - 1] if len(now) >= first else None
             raise SetupError(f"{rel}: line {first} is {got!r}, not {then!r}")
+
+    return step
+
+
+def now_holds(rel: str, first: int, *lines: str):
+    """The state a step says it leaves: F's lines from line `first` on are now `lines`. It edits nothing."""
+
+    def step(case: Case) -> None:
+        got = case.file(rel).now()[first - 1:first - 1 + len(lines)]
+        if got != list(lines):
+            raise SetupError(f"{rel}: the lines from line {first} are {got!r}, not {list(lines)!r}")
 
     return step
 
@@ -408,6 +444,158 @@ BM = replace_with("stacks/go.md", 25, T("l_built_missing"), was=GO_BUILT_ROW)
 AD = write_text("stacks/ada.md", "ada")
 # BB: the same step as BN, with the row whose Status is `built`.
 BB = replace_with("stacks/go.md", 25, T("l_built_built"), was=GO_BUILT_ROW)
+# BG: the same step, with the row whose Digest is FR-001's digest in go once T5 and CG are done.
+BG = replace_with("stacks/go.md", 25, T("l_built_go5"), was=GO_BUILT_ROW)
+
+# T5: line 16 of features/import.md, the Tests: line of FR-001, names T-001.5 as well.
+IMPORT_TESTS_LINE = (
+    "Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance]"
+    "  (test-cases/import.yaml)"
+)
+T5 = replace_with("features/import.md", 16, T("l_tests_5"), was=IMPORT_TESTS_LINE)
+
+# T6: the same line names T-001.5 and T-001.6.
+T6 = replace_with("features/import.md", 16, T("l_tests_6"), was=IMPORT_TESTS_LINE)
+
+
+def T6W(case: Case) -> None:
+    """Replace line 16 of features/import.md with the two lines of texts.l_tests_6_two, so they are its
+    lines 16 and 17 and its `Traces:` line is line 18."""
+    rel = "features/import.md"
+    lines = _text(T("l_tests_6_two")).split("\n")
+    if lines.pop() != "" or len(lines) != 2:
+        raise SetupError("texts.l_tests_6_two is not two lines, each ending in a newline")
+    replace_with(rel, 16, *lines, was=IMPORT_TESTS_LINE)(case)
+    now = case.file(rel).now()
+    if not now[15].endswith("T-001.5 [integration],"):
+        raise SetupError(f"{rel}: line 16 is {now[15]!r} after T6W")
+    if now[16] != "  T-001.6 [integration]  (test-cases/import.yaml)":
+        raise SetupError(f"{rel}: line 17 is {now[16]!r} after T6W")
+    if len(now) < 18 or not now[17].startswith("Traces:"):
+        raise SetupError(f"{rel}: line 18 is not the `Traces:` line after T6W")
+
+
+# CP, CG and CR: the test case T-001.5 appended to test-cases/import.yaml, which S0 wrote with 71
+# lines: an empty line and 17 lines, lines 72 to 89 of the file.
+IMPORT_CASES_LINES = 71
+CASE_5_LINES = 18
+CASE_5_OUTPUT = "    output: {status: ok, inserted: 1, skipped: 0}"
+
+
+def _case_5(key: str, stack: str):
+    """Append texts.<key>. Each line it adds keeps its line number, since a later step names line 85
+    of test-cases/import.yaml as this step wrote it."""
+
+    def step(case: Case) -> None:
+        rel = "test-cases/import.yaml"
+        f = case.file(rel)
+        if len(f.now()) != IMPORT_CASES_LINES:
+            raise SetupError(f"{rel} holds {len(f.now())} lines before {key}, not {IMPORT_CASES_LINES}")
+        text = _text(T(key))
+        lines = text.split("\n")
+        if lines.pop() != "" or len(lines) != CASE_5_LINES:
+            raise SetupError(f"texts.{key} is not {CASE_5_LINES} lines, each ending in a newline")
+        f.rows.extend([IMPORT_CASES_LINES + 1 + i, line] for i, line in enumerate(lines))
+        f.save()
+        for n, was in ((72, ""), (73, "T-001.5:"), (75, f"  stacks: [{stack}]"), (85, CASE_5_OUTPUT)):
+            _require_was(f, n, was)
+
+    return step
+
+
+CP = _case_5("case_python", "python")
+CG = _case_5("case_go", "go")
+CR = _case_5("case_rust", "rust")
+
+
+def CG6(case: Case) -> None:
+    """Append texts.case_go6, the test case T-001.6, to test-cases/import.yaml after CP: an empty line and
+    17 lines, lines 90 to 107 of the file."""
+    rel = "test-cases/import.yaml"
+    f = case.file(rel)
+    before = IMPORT_CASES_LINES + CASE_5_LINES
+    if len(f.now()) != before:
+        raise SetupError(f"{rel} holds {len(f.now())} lines before CG6, not {before}")
+    lines = _text(T("case_go6")).split("\n")
+    if lines.pop() != "":
+        raise SetupError("texts.case_go6 does not end in a newline")
+    f.rows.extend([before + 1 + i, line] for i, line in enumerate(lines))
+    f.save()
+    if len(f.now()) != 107:
+        raise SetupError(f"{rel} holds {len(f.now())} lines after CG6, not 107")
+    for n, was in ((90, ""), (91, "T-001.6:"), (93, "  stacks: [go]")):
+        _require_was(f, n, was)
+
+
+def AM(key: str):
+    """AM:k: replace the line `Not applicable: new project.` of prd.md, line 84 as S0 wrote it, with
+    `See adoption.md.`, and write adoption.md with the one row texts.<key>."""
+
+    def step(case: Case) -> None:
+        replace_with("prd.md", 84, "See adoption.md.", was="Not applicable: new project.")(case)
+        write_lines(
+            "adoption.md",
+            "# Adoption map", "", "| Area | State | Boundary |", "|---|---|---|", T(key),
+        )(case)
+
+    return step
+
+
+# TG: the `Target:` line that makes go the main stack of the area api, line 3 of features/api.md, and an
+# empty line after it.
+TG = insert_after("features/api.md", 2, "Target: stack go", "", becomes=3, was="")
+
+# PS, GL and SL = S0, F3, MS, PS, GL, in that order. In a case whose setup holds SL or GL, "line N of
+# stacks/go.md" is line N of texts.go_levels, as GL wrote it; GL_LINES holds the lines the header (or
+# a case) says stand there, and a step that names one passes it as `was`.
+PS = write_text("stacks/python.md", "python_subject")
+GL_LINES = {
+    3: "## Profile",
+    6: "- Tools: `go` 1.27 or later, `gofmt`",
+    7: "- Subject: the command `go/bin/orders`",
+    8: "- Build: `go build -C go -o bin/orders ./cmd/orders`",
+    9: "- Test roots: `go/`",
+    10: "- Runner setup: `go version`",
+    12: "## Levels",
+    14: "| Level | Harness command |",
+    15: "|---|---|",
+    16: "| unit | `go test -C go ./...` |",
+    17: "| integration | `pytest tests/integration --stack go` |",
+    19: "## Areas",
+}
+
+
+def GL(case: Case) -> None:
+    """Write stacks/go.md with texts.go_levels, whose lines GL_LINES names stand where the header says."""
+    write_text("stacks/go.md", "go_levels")(case)
+    f = case.file("stacks/go.md")
+    for n, text in GL_LINES.items():
+        _require_was(f, n, text)
+
+
+SL = (S0, F3, MS(16), PS, GL)
+
+
+def go_line(n: int, text):
+    """"replace line N of stacks/go.md with X", in a case whose setup holds SL or GL."""
+    return replace_with("stacks/go.md", n, text, was=GL_LINES[n])
+
+
+# The `ac:` lines the header names: line 2, 20 and 37 of test-cases/import.yaml (T-001.1, T-001.2 and
+# T-001.3) and line 2 of test-cases/api.yaml (T-002.1).
+AC_LINES = {
+    ("import", 2): "  ac: AC-001.1",
+    ("import", 20): "  ac: AC-001.2",
+    ("import", 37): "  ac: AC-001.3",
+    ("api", 2): "  ac: AC-002.1",
+}
+
+
+def stacks_key(area: str, n: int, line: str, *, becomes: int):
+    """"insert the line X after line N of test-cases/<area>.yaml (the `ac:` line of …), so it becomes
+    line M"."""
+    return insert_after(f"test-cases/{area}.yaml", n, line, becomes=becomes, was=AC_LINES[area, n])
+
 
 # VA: the seven lines it appends to operations.md, which S0 wrote with 47 lines, so they are its lines
 # 48 to 54.
@@ -431,6 +619,74 @@ def VA(case: Case) -> None:
         raise SetupError(f"operations.md holds {len(f.now())} lines before VA, not {OPERATIONS_LINES}")
     f.rows.extend([OPERATIONS_LINES + 1 + i, line] for i, line in enumerate(VA_LINES))
     f.save()
+
+
+# GA: the Areas row of api, put after line 23 of stacks/go.md (the Areas row of import), the file's
+# last line as GL wrote it. SC = SL, GA, in that order.
+GO_IMPORT_ROW = "| import | `go/cmd/orders/**`, `go/internal/**` |"
+SC_LINES = 24
+
+
+def GA(case: Case) -> None:
+    """Insert texts.l_api after line 23 of stacks/go.md, so it becomes line 24 and the last line."""
+    insert_after("stacks/go.md", 23, T("l_api"), becomes=SC_LINES, was=GO_IMPORT_ROW)(case)
+    now = case.file("stacks/go.md").now()
+    if len(now) != SC_LINES or "## Built" in now:
+        raise SetupError(f"stacks/go.md holds {len(now)} lines after GA, not {SC_LINES} with no `## Built`")
+
+
+SC = (*SL, GA)
+
+# GB:built_mix: the lines the header says stand in stacks/go.md after SC and this step, 32 lines in all.
+BUILT_MIX_LINES = {
+    25: "",
+    26: "## Built",
+    27: "",
+    28: "| ID | Status | Digest | Commit |",
+    29: "|---|---|---|---|",
+    30: "| FR-001 | verified | 2f0f47ea780c | 4b57c73b |",
+    31: "| FR-002 | verified | 9c1e04a77b2f | 4b57c73b |",
+    32: "| FR-003 | built | 088a758b78c4 | 4b57c73b |",
+}
+
+
+def GB_built_mix(case: Case) -> None:
+    """Append texts.built_mix to stacks/go.md, after SC. Each line it adds keeps its line number (25 to
+    32), since a later step names line 28 or line 32 of the file as this step wrote it."""
+    rel = "stacks/go.md"
+    f = case.file(rel)
+    if len(f.now()) != SC_LINES:
+        raise SetupError(f"{rel} holds {len(f.now())} lines before GB:built_mix, not {SC_LINES}")
+    lines = _text(T("built_mix")).split("\n")
+    if lines.pop() != "":
+        raise SetupError("texts.built_mix does not end in a newline")
+    f.rows.extend([SC_LINES + 1 + i, line] for i, line in enumerate(lines))
+    f.save()
+    now_holds(rel, 25, *BUILT_MIX_LINES.values())(case)
+    if len(f.now()) != 32:
+        raise SetupError(f"{rel} holds {len(f.now())} lines after GB:built_mix, not 32")
+
+
+# The Status: lines the header names: line 4 of features/import.md (FR-001), and lines 4, 10 and 22 of
+# features/api.md (UJ-01, FR-002 and FR-003). Every block of the fixture is live.
+LIVE = "Status: live (since 1.0.0)"
+
+
+def status_line(area: str, n: int, text: str):
+    """"replace line N of features/<area>.md with `Status: …`"."""
+    return replace_with(f"features/{area}.md", n, text, was=LIVE)
+
+
+def delete_file(rel: str):
+    """"delete the file F"."""
+
+    def step(case: Case) -> None:
+        path = case.root / rel
+        if not path.is_file():
+            raise SetupError(f"{rel} is missing")
+        path.unlink()
+
+    return step
 
 
 def GI(case: Case) -> None:
@@ -522,6 +778,28 @@ def check(
             assert s not in r.stdout, f"stdout holds {s!r}" + _show(r)
     if stderr is not None:
         assert r.stderr_bytes == stderr.encode("utf-8"), f"stderr is not {stderr!r}" + _show(r)
+
+
+def check_files_unchanged(case: Case, before: dict[str, bytes], *, but: str | None = None) -> None:
+    """The effect "every file under <tmp> holds the bytes the setup wrote, and <tmp> holds no other
+    file": `before` is the snapshot taken once the setup was done. The bytes of the file `but`, when
+    it is given, are not compared."""
+    after = case.snapshot()
+    assert sorted(after) == sorted(before), f"files under <tmp>: {sorted(after)}, not {sorted(before)}"
+    changed = [rel for rel in before if rel != but and after[rel] != before[rel]]
+    assert not changed, f"files whose bytes changed: {changed}"
+
+
+def check_only_go_file_changed(case: Case, before: dict[str, bytes], expected: bytes) -> None:
+    """stacks/go.md holds the bytes `expected`, and no other file under <tmp> changed since the snapshot
+    `before` was taken."""
+    rel = f"{ORDERS}/stacks/go.md"
+    check_files_unchanged(case, before, but=rel)
+    got = (case.tmp / rel).read_bytes()
+    assert got == expected, (
+        f"stacks/go.md is not as expected\nexpected:\n{expected.decode('utf-8')}\n"
+        f"got:\n{got.decode('utf-8', errors='replace')}"
+    )
 
 
 def part_titles(r: Result) -> list[str]:

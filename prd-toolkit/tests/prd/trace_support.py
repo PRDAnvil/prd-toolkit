@@ -2,7 +2,8 @@
 
 Everything here comes from docs/prd/prd-toolkit/testing.md and test-cases/trace.yaml: the scratch repository the
 steps build in a test's tmp_path (step N0E borrowed from status_next_support, as Borrowed steps and helpers says),
-the trace steps (TB, TU, TC9, TS:x, TL:x, TD, TA:x, TE, TEC, TK:x, TX, TM:t, TR:r, TV, SH:h,p, T256; TV borrows
+the trace steps (TB, TU, TC9, TS:x, TL:x, TD, TA:x, TE, TEC, TK:x, TX, TM:t, TR:r, TV, SH:h,p, T256, and the stack
+steps KS, KB:k, KL, KG, KC:k, KA:g, which write the texts of fixture trace/texts; TV borrows
 load_vendored from lint_cli_support), the Subprocess environment minus GIT_DIR,
 GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, the way a CLI script runs (`python <repo>/prd-toolkit/scripts/
 <script>` with the test's own interpreter), and the assertion keys the trace cases use.
@@ -314,9 +315,76 @@ def SH(tmp: Path, value: str) -> None:
     os.chmod(path, 0o755)
 
 
+# -- KS, KB, KL, KG, KC and KA (testing.md, Setup steps: the stack steps of the trace steps) --
+
+TEXTS_FIXTURE = REPO / "docs" / "prd" / "prd-toolkit" / "contracts" / "fixtures" / "trace" / "texts.yaml"
+GO_AREAS_LINE = 20  # stacks/go.md: the Areas row of import
+GO_BUILT_LINE = 26  # stacks/go.md: the Built row of FR-001
+
+
+def stack_text(key: str) -> str:
+    """texts.<key> of fixture trace/texts."""
+    texts = yaml.safe_load(TEXTS_FIXTURE.read_text(encoding="utf-8"))
+    if key not in texts:
+        raise SetupError(f"{TEXTS_FIXTURE}: has no key {key!r}")
+    return texts[key]
+
+
+def go_cite(tid: str) -> str:
+    """The Go comment line `// @prd <tid>`, built from parts."""
+    return "// " + AT_PRD + " " + tid
+
+
+def write_go_test(tmp: Path, tid: str) -> None:
+    """Write <tmp>/go/import_test.go with the lines `package orders` and the Go comment that cites `tid`."""
+    write_lines(tmp / "go/import_test.go", ["package orders", go_cite(tid)])
+
+
+def KS(tmp: Path) -> None:
+    prd = orders(tmp) / "prd.md"
+    insert_after(prd, 2, ["format: 3"])
+    language = "- Language: Python 3.12"
+    lines = _read(prd)
+    if lines.count(language) != 1:
+        raise SetupError(f"{prd}: holds the line {language!r} {lines.count(language)} times, not once")
+    insert_after(prd, lines.index(language) + 1, ["- Main stack: python"])
+    folder = orders(tmp) / "stacks"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ("python", "go"):
+        (folder / f"{name}.md").write_bytes(stack_text(name).encode("utf-8"))
+
+
+def _go_line(n: int) -> str:
+    return stack_text("go").split("\n")[n - 1]
+
+
+def KB(tmp: Path, k: str) -> None:
+    replace_line(orders(tmp) / "stacks/go.md", GO_BUILT_LINE, stack_text(k), old=_go_line(GO_BUILT_LINE))
+
+
+def KL(tmp: Path) -> None:
+    TL(tmp, "unit")
+    replace_line(orders(tmp) / "test-cases/import.yaml", 3, "  level: unit", old="  level: integration")
+
+
+def KG(tmp: Path) -> None:
+    write_go_test(tmp, "T-001.1")
+
+
+def KC(tmp: Path, k: str) -> None:
+    replace_line(orders(tmp) / "features/import.md", 8, stack_text(f"l_tests_{k}"))
+    cases = orders(tmp) / "test-cases/import.yaml"
+    cases.write_bytes(cases.read_bytes() + stack_text(f"case_{k}").encode("utf-8"))
+
+
+def KA(tmp: Path, g: str) -> None:
+    """`g` is the Boundary cell's text, its backticks included."""
+    replace_line(orders(tmp) / "stacks/go.md", GO_AREAS_LINE, f"| import | {g} |", old=_go_line(GO_AREAS_LINE))
+
+
 _PLAIN = {"N0E": N0E, "TB": TB, "TU": TU, "TC9": TC9, "TD": TD, "TE": TE, "TEC": TEC, "TX": TX, "T256": T256,
-          "TV": TV}
-_WITH_VALUE = {"TS": TS, "TL": TL, "TA": TA, "TK": TK, "TM": TM, "SH": SH}
+          "TV": TV, "KS": KS, "KL": KL, "KG": KG}
+_WITH_VALUE = {"TS": TS, "TL": TL, "TA": TA, "TK": TK, "TM": TM, "SH": SH, "KB": KB, "KC": KC, "KA": KA}
 
 
 def apply(tmp: Path, step: str | Callable[[Path], None]) -> None:

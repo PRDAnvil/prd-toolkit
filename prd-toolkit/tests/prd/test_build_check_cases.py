@@ -493,3 +493,140 @@ def test_unreadable_input(scratch):
     _each(results, 2, stdout="")
     for i, r in enumerate(results, 1):
         assert_single_line_starts(r.stderr, "prd_build_check: internal error: ", f"run {i}: stderr")
+
+
+# -- FR-595 --
+
+DIFF = "python CHECK docs/prd/orders --diff base..HEAD"
+DIFF_GO_IMPORT = DIFF + " --stack go --area import"
+
+
+def _outside(path: str) -> str:
+    return f"{path}: a build in stack go may edit only its Boundary for area import and its test roots"
+
+
+@given_steps("TP0", "BK", "BG1")
+def test_stack_round_inside_boundary(scratch):
+    """@prd T-595.1"""
+    results = [run(scratch, DIFF_GO_IMPORT), run(scratch, DIFF)]
+    _each(results, 0, stdout="", stderr="")
+
+
+@given_steps("TP0", "BK", "BG1", "BD2")
+def test_stack_round_edits_main_stack_file(scratch):
+    """@prd T-595.2"""
+    r1 = run(scratch, DIFF_GO_IMPORT)
+    r2 = run(scratch, DIFF)
+    _each([r1], 1, stderr="")
+    assert r1.stdout.splitlines() == [_outside("src/app.py")], r1.stdout
+    assert (r2.exit, r2.stdout, r2.stderr) == (0, "", ""), f"run 2: {r2!r}"
+
+
+@given_steps("TP0", "BK", "BG1", "BG2")
+def test_stack_round_edits_root_makefile(scratch):
+    """@prd T-595.3"""
+    r = run(scratch, DIFF_GO_IMPORT)
+    _each([r], 1, stderr="")
+    assert r.stdout.splitlines() == [_outside("Makefile")], r.stdout
+
+
+@given_steps("TP0", "BK", "BKA", "BG1", "BD2", "BG2")
+def test_stack_round_ignores_adoption_map(scratch):
+    """@prd T-595.4"""
+    r = run(scratch, DIFF_GO_IMPORT)
+    _each([r], 1, stderr="")
+    assert r.stdout.splitlines() == [_outside("Makefile"), _outside("src/app.py")], r.stdout
+
+
+@given_steps("TP0", "BK", "BKR", "BG1", "BG4")
+def test_stack_round_near_roots_and_globs(scratch):
+    """@prd T-595.5"""
+    r = run(scratch, DIFF_GO_IMPORT)
+    _each([r], 1, stderr="")
+    assert r.stdout.splitlines() == [
+        _outside("go/cmd/other/main.go"),
+        _outside("go/testsuite/x.go"),
+        _outside("go/tools/gen.go"),
+    ], r.stdout
+
+
+@given_steps("TP0", "BK", "BG1", "BG3")
+def test_stack_round_moves_file_in(scratch):
+    """@prd T-595.6"""
+    r = run(scratch, DIFF_GO_IMPORT)
+    _each([r], 1, stderr="")
+    assert r.stdout.splitlines() == [_outside("src/app.py")], r.stdout
+
+
+@given_steps("TP0", "BK", "BG5", "BV1", "BG2")
+def test_stack_lines_order(scratch):
+    """@prd T-595.7"""
+    r = run(scratch, DIFF_GO_IMPORT)
+    _each([r], 1, stderr="")
+    assert r.stdout.splitlines() == [
+        PRD_FOLDER_LINE,
+        "tests/test_orders.py cites T-001.1, T-002.1, T-003.1, T-004.1, T-005.1, T-005.2, T-006.1, T-007.1, "
+        "a tester's test: the builder may not edit it",
+        _outside("Makefile"),
+        _outside("tests/test_orders.py"),
+        VENDORED_EXTRA,
+    ], r.stdout
+
+
+@given_steps("TP0", "BK", "BKT", "BG1", "BD2", "BG2")
+def test_main_stack_of_the_area(scratch):
+    """@prd T-595.8"""
+    r1 = run(scratch, DIFF + " --stack python --area import")
+    r2 = run(scratch, DIFF + " --stack go --area reports")
+    r3 = run(scratch, DIFF_GO_IMPORT)
+    _each([r1, r2], 0, stdout="", stderr="")
+    assert (r3.exit, r3.stderr) == (1, ""), f"run 3: {r3!r}"
+    assert r3.stdout.splitlines() == [_outside("Makefile"), _outside("src/app.py")], f"run 3: {r3.stdout}"
+
+
+@given_steps("N0")
+def test_stack_and_area_usage(scratch):
+    """@prd T-595.9"""
+    cases = [
+        (DIFF + " --stack go", "prd_build_check: --stack needs --area"),
+        (DIFF + " --area import", "prd_build_check: --area needs --stack"),
+        ("python CHECK docs/prd/orders --stale --tids T-001.1 --stack go --area import",
+         "prd_build_check: --stack and --area go with --diff"),
+        ("python CHECK docs/prd/orders --results report.md --tids T-001.1 --stack go",
+         "prd_build_check: --stack needs --area"),
+        (DIFF + ' --stack "" --area import', "prd_build_check: --area needs --stack"),
+        ("python CHECK docs/prd/orders --stack go --area import", USAGE_LAST),
+    ]
+    results = [run(scratch, c) for c, _ in cases]
+    _each(results, 2, stdout="")
+    for i, (r, (_, line)) in enumerate(zip(results, cases), 1):
+        assert_first_line_starts(r.stderr, "usage: prd_build_check.py", f"run {i}: stderr")
+        assert_last_line(r.stderr, line, f"run {i}: stderr")
+
+
+@given_steps("TP0", "BK")
+def test_stack_and_area_refusals(scratch):
+    """@prd T-595.10"""
+    cases = [
+        (DIFF + " --stack go --area nope", "prd_build_check: unknown area 'nope'"),
+        (DIFF + " --stack rust --area import", "prd_build_check: stack 'rust' is not a stack of this PRD"),
+        (DIFF + " --stack go --area reports",
+         "prd_build_check: stack 'go' neither is the main stack of area 'reports' nor lists it"),
+        ("python CHECK docs/prd/orders --diff base --stack rust --area import",
+         "prd_build_check: stack 'rust' is not a stack of this PRD"),
+        (DIFF + " --stack rust --area nope", "prd_build_check: unknown area 'nope'"),
+    ]
+    results = [run(scratch, c) for c, _ in cases]
+    _each(results, 2, stdout="")
+    for i, (r, (_, line)) in enumerate(zip(results, cases), 1):
+        assert r.stderr.splitlines() == [line], f"run {i}: {r.stderr}"
+
+
+@given_steps("TP0", "BD2")
+def test_stack_without_stacks_folder(scratch):
+    """@prd T-595.11"""
+    r1 = run(scratch, DIFF)
+    r2 = run(scratch, DIFF + " --stack python --area import")
+    assert (r1.exit, r1.stdout, r1.stderr) == (0, "", ""), f"run 1: {r1!r}"
+    assert (r2.exit, r2.stdout) == (2, ""), f"run 2: {r2!r}"
+    assert r2.stderr.splitlines() == ["prd_build_check: stack 'python' is not a stack of this PRD"], r2.stderr

@@ -6,8 +6,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from hooks_install_support import (
     N0E, ORDERS_REL, built, files_outside_pycache, given, hi_tmp, run, step_run, write_exec,
 )
@@ -15,10 +13,6 @@ from hooks_install_support import (
 __all__ = ["built", "hi_tmp"]  # pytest fixtures, imported for use
 
 UNINSTALL = f"python HOOKS uninstall {ORDERS_REL}"
-
-
-class KnownFailure(Exception):
-    """The known failure of a case's `symptom:` was seen (raised for a strict xfail with raises=KnownFailure)."""
 
 
 def _setup_112_1(tmp: Path) -> None:
@@ -61,9 +55,6 @@ def test_uninstall_where_hooks_path_is_set(built):
     tmp = built
     hooks = tmp / ".git" / "hooks"
     r = run(tmp, tmp, UNINSTALL)
-    if (r.stdout.splitlines() == ["core.hooksPath is set to .git/hooks; removed nothing"]
-            and (hooks / "commit-msg").exists() and (hooks / "pre-commit").exists()):
-        raise KnownFailure("E-044: core.hooksPath is set to .git/hooks; removed nothing")
     assert r.exit == 0, r
     assert r.stderr == ""
     assert r.stdout.splitlines() == ["removed .git/hooks/commit-msg", "removed .git/hooks/pre-commit"], r.stdout

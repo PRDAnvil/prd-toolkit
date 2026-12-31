@@ -7,6 +7,13 @@
 # l_built_built hold the digest (FR-575) of FR-001 as fixture lint-cli/orders writes it, and l_built_missing its digest once the
 # Tests: line of FR-001 also names T-001.9. An edit to FR-001 or its test cases in that fixture changes them:
 # the generator of test-cases/stacks.yaml works them out again.
+# python_subject: python with a Subject line. go_levels: a stack with a Levels table and every Profile line a build
+# reads (FR-582, FR-583), listing the area import and holding no Built table. The l_lv_, l_py_, l_build_ and l_roots_
+# keys are single lines a case puts into a stack file written with one of those two.
+# l_tests_5: the Tests: line of FR-001 of fixture lint-cli/orders with T-001.5 as its last entry. case_python, case_go
+# and case_rust: an empty line and the test case T-001.5, a case of AC-001.1 whose stacks: key names python, go or
+# rust alone; a case appends one of them to test-cases/import.yaml. l_built_go5 holds the digest of FR-001 in go
+# (AC-575.4) once the Tests: line is l_tests_5 and the file holds case_go.
 l_bad_name: '| Binary Linux | none | `go/dist/orders` | Linux on Intel |'
 l_twice: '| binary-linux-amd64 | none | `go/dist/orders2` | Linux on Intel |'
 l_step_bare: '| binary-linux-amd64 | go build ./cmd/orders | `go/dist/orders` | Linux on Intel |'
@@ -88,3 +95,151 @@ ada: |
   |---|---|
   | import | `ada/import/**` |
   | api | `ada/api/**` |
+l_py_unit: '| unit | `pytest tests/unit` |'
+l_lv_perf: '| performance | `pytest tests/perf --stack go` |'
+l_lv_unit2: '| unit | `go test -C go ./internal/...` |'
+l_lv_env: '| unit | `GOFLAGS=-count=1 go test -C go ./...` |'
+l_lv_and: '| integration | `go vet -C go ./... && pytest tests/integration --stack go` |'
+l_lv_t_ok: '| unit | `go test -C go ./...` | 120 |'
+l_lv_t_bad: '| integration | `pytest tests/integration --stack go` | 2m |'
+l_lv_t_empty: '| integration | `pytest tests/integration --stack go` | |'
+l_lv_same: '| integration | `pytest tests/integration` |'
+l_build_two: '- Build: `go generate -C go ./...` and `go build -C go -o bin/orders ./cmd/orders`'
+l_roots_out: '- Test roots: `.`, `/opt/go`, `go/../lib`'
+l_roots_overlap: '- Test roots: `tests/`, `./tests/unit/go/`, `gotests/`'
+python_subject: |
+  # Stack: python
+
+  ## Profile
+
+  - Language: Python 3.12
+  - Subject: the import job `import_orders`, and the API at the Base URL of the environment
+go_levels: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Tools: `go` 1.27 or later, `gofmt`
+  - Subject: the command `go/bin/orders`
+  - Build: `go build -C go -o bin/orders ./cmd/orders`
+  - Test roots: `go/`
+  - Runner setup: `go version`
+
+  ## Levels
+
+  | Level | Harness command |
+  |---|---|
+  | unit | `go test -C go ./...` |
+  | integration | `pytest tests/integration --stack go` |
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | import | `go/cmd/orders/**`, `go/internal/**` |
+l_tests_5: 'Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.5 [integration]  (test-cases/import.yaml)'
+l_built_go5: '| FR-001 | verified | 6e76a33774c8 | 4b57c73b |'
+case_python: |
+
+  T-001.5:
+    ac: AC-001.1
+    stacks: [python]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3001, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3001"
+      errors: []
+      leaks: none
+case_go: |
+
+  T-001.5:
+    ac: AC-001.1
+    stacks: [go]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3001, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3001"
+      errors: []
+      leaks: none
+case_rust: |
+
+  T-001.5:
+    ac: AC-001.1
+    stacks: [rust]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3001, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3001"
+      errors: []
+      leaks: none
+l_api: '| api | `go/internal/api/**` |'
+l_tools_here: '- Tools: `git` 2.40 or later, `git --version`'
+l_tools_gone: '- Tools: `git`, `no-such-program-xyz` 1.0, `no-such-program-abc --version`, `no-such-program-xyz`'
+l_built_3stale: '| FR-003 | built | 9c1e04a77b2f | 4b57c73b |'
+l_built_short: '| ID | Status | Commit |'
+built_mix: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 2f0f47ea780c | 4b57c73b |
+  | FR-002 | verified | 9c1e04a77b2f | 4b57c73b |
+  | FR-003 | built | 088a758b78c4 | 4b57c73b |
+built_new: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | FR-001 | verified | 2f0f47ea780c | 4b57c73b |
+  | FR-002 | verified | 2a91efdc1115 | 4b57c73b |
+l_tests_6: 'Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.5 [integration], T-001.6 [integration]  (test-cases/import.yaml)'
+l_tests_6_two: |
+  Tests: T-001.1 [integration], T-001.2 [integration], T-001.3 [unit], T-001.4 [acceptance], T-001.5 [integration],
+    T-001.6 [integration]  (test-cases/import.yaml)
+case_go6: |
+
+  T-001.6:
+    ac: AC-001.1
+    stacks: [go]
+    level: integration
+    target: job:import_orders
+    environment: ci
+    identity: none
+    preconditions: [customers/two_customers, mock:geocoder]
+    input:
+      rows:
+        - {order_key: K-3002, customer_id: 2, status: open, sales_rep_name: rep-b}
+    expect:
+      output: {status: ok, inserted: 1, skipped: 0}
+      effects:
+        - "orders: 1 row inserted, order_key = K-3002"
+      errors: []
+      leaks: none
+a_api: '| api | adopted | `src/orders/api/**` |'

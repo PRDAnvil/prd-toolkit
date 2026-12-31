@@ -61,6 +61,32 @@
 #   BT8  in docs/prd/orders/test-cases/import.yaml, the line `T-001.1:` becomes `T-001.9:`; nothing is committed
 #   BT9  BT1; in docs/prd/orders/test-cases/import.yaml, the line `  input: {rows: ["K-2"]}` (two spaces before
 #        `input:`) becomes `  input: {rows: ["K-9"]}`; nothing is committed
+#   BK   in docs/prd/orders/prd.md, insert the line `format: 3` directly after line 2 (`prd: orders`) and the line
+#        `- Main stack: python` directly after the line `- Language: Python 3.12`; write
+#        docs/prd/orders/stacks/python.md with texts.python_subject and docs/prd/orders/stacks/go.md with
+#        texts.go_levels, texts.<key> being the string under <key> in fixture stacks/texts
+#        (contracts/fixtures/stacks/texts.yaml, read with yaml.safe_load), written byte for byte as UTF-8, each
+#        ending in a newline already; commit `stacks`; run `git tag -f base`. After BK python is the project's
+#        main stack and the main stack of the areas import and reports; go lists the area import alone, with the
+#        Boundary `go/cmd/orders/**`, `go/internal/**`; go's one test root is `go/`; and the folder has no
+#        adoption.md.
+#   BKR  in docs/prd/orders/stacks/go.md, the line ``- Test roots: `go/` `` becomes ``- Test roots: `go/tests/` ``;
+#        commit `a narrower test root`; run `git tag -f base`
+#   BKT  in docs/prd/orders/features/reports.md, insert the line `Target: stack go` and then an empty line directly
+#        after line 2, which is empty, so the `Target:` line is line 3; commit `reports in go`; run
+#        `git tag -f base`. go is then the main stack of the area reports, and python stays that of the area import.
+#   BKA  in docs/prd/orders/prd.md, the line `Not applicable: new project.` under `## 8. Adoption map` becomes
+#        `See adoption.md.`; write docs/prd/orders/adoption.md with the five lines `# Adoption map`, an empty line,
+#        `| Area | State | Boundary |`, `|---|---|---|` and `` | import | adopted | `src/**` | ``; commit
+#        `an adoption map`; run `git tag -f base`
+#   BG1  write go/cmd/orders/main.go with the line `package main` and go/internal/x_test.go with the line
+#        `package internal`; commit `a go round`
+#   BG2  write Makefile with the line `all:`; commit `a makefile`
+#   BG3  run `git mv src/app.py go/internal/app.go`; commit `move into go`
+#   BG4  write go/cmd/other/main.go with the line `package main`, go/tests/x_test.go with `package tests`,
+#        go/testsuite/x.go with `package testsuite` and go/tools/gen.go with `package tools`; commit
+#        `around the roots`
+#   BG5  append `y = 2` to tests/test_orders.py; commit `edit a test`
 
 T-186.1:
   ac: AC-186.1
@@ -1099,6 +1125,321 @@ T-198.1:
         exit: 2
         stdout: ""
         stderr_single_line_starts: "prd_build_check: internal error: "
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.1:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BG1]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    - python CHECK docs/prd/orders --diff base..HEAD
+    note: "BG1 adds go/cmd/orders/main.go and go/internal/x_test.go: a glob of go's Boundary for the area import matches each, and each lies in go's test root go/"
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.2:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BG1, BD2]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    - python CHECK docs/prd/orders --diff base..HEAD
+    note: "BD2 edits src/app.py, a file of the area's main stack; without --stack the round gives no line, as before"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+        - "src/app.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.3:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BG1, BG2]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "a Makefile at the repository root lies in no Boundary glob of go's row and in no test root of go"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout_exact_lines:
+        - "Makefile: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.4:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKA, BG1, BD2, BG2]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "the rounds of T-595.2 and T-595.3 together, on a folder that has an adoption.md whose row gives the area import the Boundary src/**: the lines are those the same round gives without one (T-595.8, run 3)"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout_exact_lines:
+        - "Makefile: a build in stack go may edit only its Boundary for area import and its test roots"
+        - "src/app.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.5:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKR, BG1, BG4]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "after BKR go's one test root is go/tests/: go/cmd/orders/main.go and go/internal/x_test.go match a Boundary glob, go/tests/x_test.go lies in the test root, and the three other new files do neither"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout_exact_lines:
+        - "go/cmd/other/main.go: a build in stack go may edit only its Boundary for area import and its test roots"
+        - "go/testsuite/x.go: a build in stack go may edit only its Boundary for area import and its test roots"
+        - "go/tools/gen.go: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.6:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BG1, BG3]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "git names the move as a rename of src/app.py to go/internal/app.go: the new path matches go/internal/**, the old one matches no glob"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout_exact_lines:
+        - "src/app.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.7:
+  ac: AC-595.2
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BG5, BV1, BG2]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "the repository holds no plugin directory; docs/prd/orders/notes.txt and .prd-toolkit/extra.txt get no line of this block; tests/test_orders.py, a tester's test under the test root tests/ of testing.md, gets FR-074's line and this block's"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout_exact_lines:
+        - "docs/prd/orders/notes.txt: the builder may not edit the PRD folder"
+        - "tests/test_orders.py cites T-001.1, T-002.1, T-003.1, T-004.1, T-005.1, T-005.2, T-006.1, T-007.1, a tester's test: the builder may not edit it"
+        - "Makefile: a build in stack go may edit only its Boundary for area import and its test roots"
+        - "tests/test_orders.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        - ".prd-toolkit/extra.txt: the builder may not edit the vendored .prd-toolkit/ copy"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.8:
+  ac: AC-595.3
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKT, BG1, BD2, BG2]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack python --area import
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area reports
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "python is the main stack of the area import and, after BKT, go that of the area reports: runs 1 and 2 print what --diff alone prints for this round, nothing; in run 3 go lists the area import and is not its main stack"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3:
+        exit: 1
+        stdout_exact_lines:
+        - "Makefile: a build in stack go may edit only its Boundary for area import and its test roots"
+        - "src/app.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.9:
+  ac: AC-595.4
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go
+    - python CHECK docs/prd/orders --diff base..HEAD --area import
+    - python CHECK docs/prd/orders --stale --tids T-001.1 --stack go --area import
+    - python CHECK docs/prd/orders --results report.md --tids T-001.1 --stack go
+    - python CHECK docs/prd/orders --diff base..HEAD --stack "" --area import
+    - python CHECK docs/prd/orders --stack go --area import
+    note: "N0 makes no commit and writes no stacks folder, and no file report.md exists: each refusal comes before the PRD folder is read; run 4 lacks --area and --diff, and the first line that holds is printed; run 6 names no check, so AC-186.1 refuses it"
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+        stderr_first_line_starts: "usage: prd_build_check.py"
+      run_1:
+        stderr_last_line: "prd_build_check: --stack needs --area"
+      run_2:
+        stderr_last_line: "prd_build_check: --area needs --stack"
+      run_3:
+        stderr_last_line: "prd_build_check: --stack and --area go with --diff"
+      run_4:
+        stderr_last_line: "prd_build_check: --stack needs --area"
+      run_5:
+        stderr_last_line: "prd_build_check: --area needs --stack"
+      run_6:
+        stderr_last_line: "prd_build_check: give exactly one of --diff, --results (with --tids) or --stale (with --tids); --sources goes with --diff"
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.10:
+  ac: AC-595.5
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area nope
+    - python CHECK docs/prd/orders --diff base..HEAD --stack rust --area import
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area reports
+    - python CHECK docs/prd/orders --diff base --stack rust --area import
+    - python CHECK docs/prd/orders --diff base..HEAD --stack rust --area nope
+    note: "python is the main stack of the area reports and go's file lists the area import alone; run 4's range `base` is no range, and the stack's line is printed, not FR-189's"
+  expect:
+    output:
+      each_run:
+        exit: 2
+        stdout: ""
+      run_1:
+        stderr_exact_lines: ["prd_build_check: unknown area 'nope'"]
+      run_2:
+        stderr_exact_lines: ["prd_build_check: stack 'rust' is not a stack of this PRD"]
+      run_3:
+        stderr_exact_lines: ["prd_build_check: stack 'go' neither is the main stack of area 'reports' nor lists it"]
+      run_4:
+        stderr_exact_lines: ["prd_build_check: stack 'rust' is not a stack of this PRD"]
+      run_5:
+        stderr_exact_lines: ["prd_build_check: unknown area 'nope'"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.11:
+  ac: AC-595.5
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BD2]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD
+    - python CHECK docs/prd/orders --diff base..HEAD --stack python --area import
+    note: "the folder has no stacks folder, so it configures no stack"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2:
+        exit: 2
+        stdout: ""
+        stderr_exact_lines: ["prd_build_check: stack 'python' is not a stack of this PRD"]
     effects: []
     errors: []
     leaks: none
