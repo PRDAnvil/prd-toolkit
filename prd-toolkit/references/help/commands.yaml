@@ -760,12 +760,12 @@ commands:
 
   - command: stacks
     stage: build
-    what: Keeps the books of a build in one stack of a PRD, the tools it lacks, the requirements it has still to build, the test cases in force for it and the record of what it has built, and says whether a build in it may start.
+    what: Keeps the books of a build in one stack of a PRD, the tools it lacks, the requirements it has still to build, the test cases in force for it and the record of what it has built, says whether a build in it may start, and runs its tests at one level.
     when: >-
       During a build in a stack. Run `ready` and `tools` before any work, `behind` to see what the stack has still
       to build, `cases` to learn which test cases count for it, and `record` once a requirement is built or
-      verified there.
-    usage: prd stacks tools <prd folder> <stack> | behind <prd folder> <stack> [--area AREA] | cases <prd folder> <stack> | record <prd folder> <stack> --status built|verified --commit SHA <ID>... | digest <prd folder> <stack> <ID> | ready <prd folder> <stack> --area AREA
+      verified there. Run `test` for the tests of one level, as the stack's CI jobs do.
+    usage: prd stacks tools <prd folder> <stack> | behind <prd folder> <stack> [--area AREA] | cases <prd folder> <stack> | record <prd folder> <stack> --status built|verified --commit SHA <ID>... | digest <prd folder> <stack> <ID> | ready <prd folder> <stack> --area AREA | test <prd folder> <stack> <level>
     covers: [prd_stacks.invocation, prd_stacks.arguments, prd_stacks.output, prd_stacks.exit_codes]
     arguments:
       prd_dir: The PRD folder, one that has a `stacks/` folder.
@@ -773,6 +773,7 @@ commands:
       --area: With behind, prints the requirements of that area alone. With ready, required, the area the build is to start in. The area must be one the stack builds.
       --status: With record, the status written into each row, `built` or `verified`.
       --commit: With record, the commit written into each row, 7 to 40 hexadecimal digits. It is written as given and not looked up in git.
+      level: With test, the level whose tests to run, one the stack has a Harness command for.
       ID: With record, the IDs to record, one or more, each of a user journey, a requirement or a quality requirement. With digest, exactly one.
       "-h, --help": *help_arg
     outputs:
@@ -784,6 +785,11 @@ commands:
       recorded: From record, one requirement whose row was written into the Built table of the stack's file, with the status and the digest the row holds.
       digest: From digest, the 12 hexadecimal digits of the requirement's digest in the stack.
       refused: From ready, one reason why a build in the stack may not start. The stack has built nothing, no code practice from an approved source names it, and its Profile has no `Practices` line with a reason. Run `/prd-toolkit:prd-practices` for the stack, or record the owner's reason to have none as `none (<reason>)` on that line.
+      nothing_built: From test, the stack has built nothing yet, so there is no test to run. No command was started, and the exit code is 0.
+      running: From test, one command it is about to start, after a dollar sign. The stack's Build command comes first, when it has one, then the level's Harness command. What the command prints follows the line.
+      cannot_start: From test, the command could not start, because its program was not found or the system refused to run it. Install the program, or make the script executable and give it a `#!` line.
+      no_level_command: The stack has no Harness command for that level. Check the level's name against the stack's levels, or add the command. No command was started.
+      not_simple: The level's Harness command needs a shell, and test runs one simple command without one. Put the steps in a script and name the script as the command. No command was started.
       area_not_built: The value of --area is not an area the stack builds. Name an area the stack's file lists or one whose main stack it is. With behind, --area may also be left out.
       not_a_requirement: No user journey, requirement or quality requirement of this PRD has that ID. Check the ID. Nothing was written.
       not_recorded: The requirement is removed or as-built, and such a requirement is never recorded. Leave its ID out. Record wrote nothing.
@@ -796,9 +802,10 @@ commands:
       no_stacks_folder: The PRD has no `stacks/` folder, so it configures no stack and there is nothing to report or record.
       unknown_stack: The stack is not one this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
     exit_codes:
-      0: Tools found every tool, each checked one new enough, behind or cases printed its lines or had none to print, record wrote its rows, digest printed the digest, or ready found no reason against the build and printed nothing. Also --help.
-      1: Tools printed at least one program that is missing, old or unknown, ready printed at least one reason why the build may not start, or behind, record or digest refused with a line on stderr. Record wrote nothing.
-      2: It could not run, from a usage error, a folder with no prd.md, a PRD with no stacks folder, a stack the PRD does not configure, a --commit value that is not a SHA, or, from ready, an area the stack does not build. Read the stderr line.
+      0: Tools found every tool, each checked one new enough, behind or cases printed its lines or had none to print, record wrote its rows, digest printed the digest, ready found no reason against the build and printed nothing, or test ran commands that all exited 0 or found that the stack has built nothing. Also --help.
+      1: Tools printed at least one program that is missing, old or unknown, ready printed at least one reason why the build may not start, or behind, record or digest refused with a line on stderr. Record wrote nothing. Test exits with the exit code of the command that failed, whatever it is, or with 128 plus the signal's number when a signal ended it.
+      2: It could not run, from a usage error, a folder with no prd.md, a PRD with no stacks folder, a stack the PRD does not configure, a --commit value that is not a SHA, from ready, an area the stack does not build, or, from test, a level the stack has no simple command for. Read the stderr line.
+      127: Test could not start a command. The stderr line names it.
 
   - command: judge
     stage: test
