@@ -298,10 +298,12 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
    user nothing: the stack's own list is the scope. With none printed, report
    `<stack> is up to date for <area>` and stop: there is nothing to build. The IDs never come from
    `prd status`, from a read of the stack file or from a guess. In place of the pack command
-   above, run these two, the pack with the stack and then the stack's tools check:
+   above, run these three, for the main stack too: the pack with the stack, whether a build in the
+   stack may start, and the stack's tools check:
 
    ```bash
    <scripts>/prd context docs/prd/<slug> --area <area> --req <IDs> --for implement --stack <stack>; echo "prd-context-exit=$?"
+   <scripts>/prd stacks ready docs/prd/<slug> <stack> --area <area>; echo "prd-stacks-exit=$?"
    <scripts>/prd stacks tools docs/prd/<slug> <stack>; echo "prd-stacks-exit=$?"
    ```
 
@@ -312,6 +314,13 @@ tree, or a branch off the default branch, in step 1) and resumes the build at st
      `behind` prints `stack <stack> does not build the area <area>`;
    - the pack's Levels part reads `None: stack <stack> has no level with a command.`: a stack
      that is not the project's main stack and has no `## Levels` section cannot be built;
+   - `ready` exits other than `0`. On `1`, each `refused: <reason>` line is a reason no build in the
+     stack may start, and it names what to run: best practices come before a stack's first code.
+     The report gives each line verbatim and offers both ways on, which are the owner's to choose:
+     `/prd-toolkit:prd-practices <stack>`, or a `/prd-toolkit:prd-change` that records
+     `- Practices: none (<reason>)` in `stacks/<stack>.md`. A request to skip the practices, or to
+     just build, is no recorded reason: the build is still refused, and you never write that line
+     yourself;
    - `tools` exits other than `0`: each `missing: <program>` line names a program of the stack's
      `Tools:` line that is not on the PATH;
    - the build has `--fixes E-nnn` and the pack's Header says `Stack: <stack>` with no `(main)`:

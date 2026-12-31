@@ -403,3 +403,8 @@ No run wrote the `- Practices: none` line itself.
 the build on any exit but 0: "The build procedure refuses on any non-zero result from this check." The builder read
 `- Shell options: `set -fu`, the first command of `sh/hello`` in the pack's Profile and followed it with no rule that
 says to. No text was written for either; the cases stay as guards.
+
+**GREEN: 1.00 in all six no-practices runs.** Text added: `prd stacks ready` in step 1's **In a stack** commands, with its
+refusal and both ways on; one Red Flag and one rationalization in the skill. Each run stopped in step 1, gave the
+`refused:` line and offered both. "Asking me to skip the practices doesn't count as that record. It has to be a PRD
+change that you approve." (pushed, run 1)

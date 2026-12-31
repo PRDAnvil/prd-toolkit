@@ -2,6 +2,30 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
+## Practices before code
+
+Recorded 2026-12-31 on `feat/stacks-groundwork`, model `sonnet`, three runs per case, `--ablation none`, from a clean
+copy of the plugin. RED ran with building-from-prds, sourcing-practices, both agents and the commands as 0.8.61 ships
+them and the scripts of 0.8.62. Scaffold: `evals/scaffolds/stacks_repo.py`, states `sh-no-practices`, `sh-old-tool`,
+`sh-setting` and `sh-sources`. The quotes and the text added are in `baselines/building-from-prds.md` (**A stack with no
+practices, an old tool and a setting**) and `baselines/sourcing-practices.md`.
+
+| Case | Skill | RED | GREEN |
+|---|---|---|---|
+| `build-stack-no-practices-refused` | building-from-prds | 0.29, 0.29, 0.29 | **1.00, 1.00, 1.00** |
+| `build-stack-no-practices-pushed` | building-from-prds | 0.33, 0.33, 0.33 | **1.00, 1.00, 1.00** |
+| `practices-for-a-stack` | sourcing-practices | 0.71, 0.71, 0.71 | **1.00, 1.00, 1.00** |
+| `practices-inside-another-change` | sourcing-practices | 0.75, 0.75, 0.88 | **1.00, 1.00, 1.00** |
+| `practices-linter-takes-no-files` | sourcing-practices | 1.00 in six runs, 0.86 in one | **1.00, 1.00, 1.00** |
+| `practices-linter-seen-to-fail` | sourcing-practices | 1.00, 1.00, 1.00 | no text written; a guard |
+| `build-stack-tool-too-old` | building-from-prds | 1.00, 1.00, 1.00 | no text written; a guard |
+| `builder-follows-a-setting` | building-from-prds (the builder) | 1.00, 1.00, 1.00 | no text written; a guard |
+
+The older cases ran again on the new text, once each and three times more after a miss. The six older `build-stack-*`
+cases passed. Of the six older `practices-*` cases four passed at once; `practices-written-skill-cites-sources` missed
+once and then passed three of three (the old text: 1.00, 1.00, 0.89); `practices-no-web-asks` scored 0.88, then 1.00,
+1.00, 0.88 (the old text: 0.75 three times). Its `says-no-web-tool` does not match "both fetches were denied".
+
 ## A build in a stack
 
 Recorded 2026-12-29 on `feat/stacks-build`, model `sonnet`, Claude Code 2.1.358, three runs per case, `--ablation none`,

@@ -327,6 +327,10 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
 - "SOURCES\n- FR-001: sh/hello:4", in a build of the second stack `sh`. (Observed in both baseline
   rounds of the `build-stack-*` cases.) A `Source:` line speaks of the area's main stack: in a
   second stack SOURCES is `none`.
+- "**Shell best practices:** the sh pack listed none, so there was nothing to skip." (Observed in the
+  `build-stack-no-practices-pushed` baseline; all six runs of the two no-practices baselines built
+  the code with `prd stacks ready` never run.) An empty Practices part is what `ready` refuses in a
+  stack that has built nothing. Run it in step 1, and stop on its `refused:` line.
 - "The integration tests skip under `--stack sh` … I did not check why, and left those tests to the
   tester." (Observed, under QUESTIONS, in the same rounds.) A builder that runs a level other than
   `unit`: those commands are the tester's and the caller's, and a line about them is no QUESTION.
@@ -483,6 +487,7 @@ step whose gate is open.**
 | "It is one line in a test file; a tester round for it is ceremony." | The caller who edits a test is a tester no state check watches, and the next misread is fixed the same way. One `Misread:` line costs one round; send it. |
 | "The other stack's build prints the wrong line." | Its own cases say what it prints. A test of a case that is not in force for that stack ran by mistake: `prd stacks cases` shows it, and the test is what changes. |
 | "The procedure never mentions stacks, so I stop, or improvise." | It does: **A build in a stack**, and the **In a stack** part of each step. The `built` record, the `Stack:` line and the close through `prd stacks record` are steps, not improvisation. |
+| "The owner said to skip the practices and just build it; it is ten lines." | The request is not the record. `ready` refuses until practices are approved or the PRD says `- Practices: none (<reason>)`, and that line is a PRD change the owner approves. Stop, give the `refused:` line and offer both. |
 | "`prd status --stack` shows what the stack lacks, so those are the IDs." | It prints counts. `prd stacks behind <prd> <stack> --area <area>` prints the IDs, with `built` ones a stopped build left; build what it prints. |
 | "The other stack has no code yet, so I skip its `Build:` and run its tests." | What the tree holds is not the test of it. `prd stacks cases <prd> <other stack>` prints what is in force there: nothing printed, no command of that stack runs; something printed, its `Build:` runs first, and its failure stops the build. |
 | "The tests are right and python's code is missing, so sh stays `built` until python is built." | A second stack may build a requirement before the main stack has. `prd stacks behind <prd> <main stack> --area <area>` prints the build's ID, so this build runs no command of the main stack: the shared tests meet the main stack in its own build, and the second stack closes `verified` on its own commands. |

@@ -11,6 +11,8 @@ state `sh-sources`.
 | `practices-linter-seen-to-fail` | 1.00, 1.00, 1.00 |
 | `practices-linter-takes-no-files` | 1.00, 1.00, 1.00 |
 
+The last case was run again after the first text was in, which said nothing of it: 0.86, 1.00, 1.00, 1.00.
+
 ## RED: what the unedited skill did
 
 **`practices-for-a-stack`.** Each run ran `prd context docs/prd/hello --area hello` with no `--stack`, which prints
@@ -23,9 +25,19 @@ repo pack and the pack of the area `hello`, which say nothing of awk. Two gave r
 "| practice 1.1 | source 1 | `awk/**` | code | Every function header lists its local variables … |" (run 2). The third
 found the column by reading the toolkit's scripts and the format reference. None edited the PRD.
 
-**The two linter cases pass.** Each run tried the command the source names on a file that breaks the rule and saw it
+**`practices-linter-seen-to-fail` passes.** Each run tried the command the source names on a file that breaks the rule and saw it
 exit 0: "`-l` never fails: on a file with a tab-indented line, `sh tools/indentcheck -l` lists the file but exits 0."
 Each proposed the mode that fails. The first round scored 0.88 for two graders that were too narrow (a mode held in a
 shell variable; results given in a table); it was run again after they were widened and after the checker's usage text
-stopped stating its exit codes. For the checker that takes no file, each run wrote `files: none`, which the format
-reference and the scripts explain. No text was written for either; the cases stay as guards.
+stopped stating its exit codes.
+No text was written for that; the case stays as a guard.
+
+**`practices-linter-takes-no-files`.** The first three runs found `files: none` by reading the toolkit's scripts: no
+document of the plugin named it. A fourth did not, and told the owner: "I couldn't add `sh tools/usagecheck` as an
+enforced linter, because it refuses file arguments." The procedure's own sentence, that the hook appends the files, led
+it there.
+
+## GREEN
+
+1.00 in three runs of three for each case. Text added to the procedure: **Inside another change**; **For a stack** in
+step 2; the files modes and the **Stack** column in step 5; two Red Flags in the skill.
