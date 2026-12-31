@@ -27,7 +27,8 @@ def test_prd_format_states_the_stacks_folder():
                 "| Deliverable | Step | Output | Runs on |",
                 "| Area | Boundary |",
                 "| ID | Status | Digest | Commit |",
-                "`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`",
+                "`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` "
+                "and `Practices`",
                 "the rule `stacks`",
                 "`stack <stack>`",
                 "Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language "
