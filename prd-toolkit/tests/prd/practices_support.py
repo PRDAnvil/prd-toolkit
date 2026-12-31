@@ -182,9 +182,10 @@ def edit_cell(path: Path, lineno: int, column: int, before: str, after: str) -> 
 
 
 # Cell positions: a source row is ID, Title, Location, Covers, Read, Decision; a practice row is ID, Source,
-# Object (glob), Applies to, Practice; a section 5 row is Object (glob), Linter command, Rules live in, ...
+# Object (glob), Applies to, Practice and, in texts.stacked, Stack; a section 5 row is Object (glob),
+# Linter command, Rules live in, ...
 S_ID, S_READ, S_DECISION = 1, 5, 6
-P_ID, P_SOURCE, P_GLOB, P_APPLIES = 1, 2, 3, 4
+P_ID, P_SOURCE, P_GLOB, P_APPLIES, P_STACK = 1, 2, 3, 4, 6
 STD_RULES = 3
 
 
@@ -376,6 +377,42 @@ def PGT(tmp: Path) -> None:
 
 def PGR(tmp: Path) -> None:
     _append_text(orders(tmp) / "stacks" / "go.md", fixture("practices/texts.yaml")["l_go_reports"], "| import |")
+
+
+def PGL(tmp: Path) -> None:
+    path = orders(tmp) / "stacks" / "go.md"
+    unit = "| unit | `go test -C go ./...` |"
+    lines = _lines(path)
+    if lines.count(unit) != 1:
+        raise SetupError(f"go.md holds the line {unit!r} {lines.count(unit)} times, not once")
+    _insert_after(path, lines.index(unit) + 1, unit, ["| integration | `go test -C go ./tests/...` |"])
+
+
+def PS(tmp: Path) -> None:
+    write_text(_pmd(tmp), fixture("practices/texts.yaml")["stacked"])
+
+
+def PSR(tmp: Path) -> None:
+    """Line 17's Stack cell, two spaces between its last two `|`, becomes `rust` between those two spaces."""
+    lines = _lines(_pmd(tmp))
+    line = lines[16]
+    if not line.startswith("| P-04 |") or not line.endswith("|  |"):
+        raise SetupError(f"practices.md:17 is {line!r}, not the row of P-04 with an empty Stack cell")
+    lines[16] = line[: -len("  |")] + " rust |"
+    _store(_pmd(tmp), lines)
+
+
+def PSH(tmp: Path) -> None:
+    edit_cell(_pmd(tmp), 12, P_STACK, "Stack", "Notes")
+
+
+def PSN(tmp: Path) -> None:
+    lines = _lines(_pmd(tmp))
+    for lineno, pid in ((20, "P-07"), (19, "P-06"), (17, "P-04")):
+        if not lines[lineno - 1].startswith(f"| {pid} |"):
+            raise SetupError(f"practices.md:{lineno} is {lines[lineno - 1]!r}, not the row of {pid}")
+        del lines[lineno - 1]
+    _store(_pmd(tmp), lines)
 
 
 def setup(tmp: Path, *steps) -> None:
