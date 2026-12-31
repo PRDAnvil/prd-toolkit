@@ -8,7 +8,7 @@ block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `bound
 with which test commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a
 stack (FR-585), and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
 `missing_tools`, `tool_problems`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the
-stacks command (FR-589 to FR-592)."""
+stacks command (FR-589 to FR-592); `has_built` and `not_ready` say whether a build in a stack may start (FR-598)."""
 import hashlib
 import os
 import re
@@ -51,6 +51,7 @@ _CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backt
 _NEEDED = re.compile(r" +([0-9]+(?:\.[0-9]+)*) or later(?![^\W_])")  # after a checked tool's closing backtick (FR-589)
 _VERSIONS = (re.compile(rb"(?<![0-9])[0-9]+(?:\.[0-9]+)+"), re.compile(rb"[0-9]+"))  # AC-589.5: a run with a dot first
 _GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
+_NO_PRACTICES = re.compile(r"none \((.*\S.*)\)")  # AC-583.10: `none (<reason>)`, with a reason that is not blank
 _DIGEST = re.compile(r"[0-9a-f]{12}")
 _WHOLE = re.compile(r"[0-9]+")  # a whole number written in digits alone (AC-582.6)
 _TID = re.compile(r"T-\d+\.\d+")
@@ -105,6 +106,7 @@ class Stack:
     build: str | None = None  # the command of a Build line that gives no finding
     test_roots: list[str] | None = None  # the entries of the Test roots line, as written; None with no readable line
     runner_setup: list[str] = field(default_factory=list)  # the commands of a Runner setup line that gives no finding
+    no_practices: str | None = None  # AC-583.11: the reason of a Practices line that gives no finding
     profile_line: int | None = None  # the line of the `## Profile` heading; None when the file holds no such section
     levels_line: int | None = None  # the header line of the Levels table its levels are read from; None with none
     boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed or born area -> its cell's code spans
@@ -361,7 +363,7 @@ class _Reader:
 
     def _build_lines(self) -> None:
         """The Profile lines a build in the stack reads, each the first line of its key, with their findings
-        (FR-583): Tools, Subject, Build, Test roots and Runner setup."""
+        (FR-583): Tools, Subject, Build, Test roots, Runner setup and Practices."""
         stack, profile, at = self.stack, self.stack.profile, self.profile_lines
         stack.tool_spans = _tools(profile.get("Tools", ""))
         stack.tools = [tool.program for tool in stack.tool_spans]
@@ -386,6 +388,13 @@ class _Reader:
                                                 f"comma-separated; got '{text}'")
             else:
                 stack.runner_setup = _CODE_SPAN.findall(text)
+        text = profile.get("Practices")
+        if text is not None:
+            m = _NO_PRACTICES.fullmatch(text)
+            if m is None:  # AC-583.10
+                self.report(at["Practices"], f"Profile: Practices: must be 'none (<reason>)'; got '{text}'")
+            else:
+                stack.no_practices = m.group(1).strip()
 
     def _test_roots(self, line: int, entries: list[str]) -> list[str]:
         """The entries of a Test roots line that name a directory inside the repository, as they are written and in
@@ -1092,6 +1101,37 @@ def to_build(prd: Prd, stack: str, area: str | None = None) -> list[tuple[str, s
         if state is not None:
             out.append((block.id, its, state))
     return out
+
+
+def _has_built(prd: Prd, found: dict[str, Stack], stack: str) -> bool:
+    if stack not in found:
+        return False
+    return any(block.id in found[stack].built or (main_stack(prd, area_of(block)) == stack and bool(block.source))
+               for block in prd.blocks if status_word(block) != "removed")
+
+
+def has_built(prd: Prd, stack: str) -> bool:
+    """Has the stack built something: does its Built table hold a row for a block that is not removed, or does such a
+    block of an area whose main stack it is have a `Source:` line with text (AC-598.1)? False for a stack the PRD does
+    not configure."""
+    return _has_built(prd, load(prd)[0], stack)
+
+
+def not_ready(prd: Prd, stack: str, area: str) -> list[str]:
+    """The reasons why a build of the area in the stack may not start; none when it may (AC-598.2). The one reason
+    today is the stack's and the same for every area: it has built nothing, no `code` practice from an approved source
+    names it and its Profile gives no reason to have none."""
+    from . import practices  # here, not at the top: practices imports this module
+
+    found, _ = load(prd)
+    if _has_built(prd, found, stack) or (stack in found and found[stack].no_practices is not None):
+        return []
+    record = practices.load(prd)
+    approved = {source.id for source in record.sources if source.decision == "approved"}
+    if any(p.applies_to == "code" and p.stack == stack and p.source in approved for p in record.practices):
+        return []
+    return [f"stack {stack} has no approved practices; run /prd-toolkit:prd-practices for it, "
+            f"or record '- Practices: none (<reason>)' in {DIR}/{stack}.md"]
 
 
 def in_force(prd: Prd, stack: str) -> list[str]:

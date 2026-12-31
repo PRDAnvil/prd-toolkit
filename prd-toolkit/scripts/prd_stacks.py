@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6.0", "sqlglot>=25", "openapi-spec-validator>=0.7"]
 # ///
-"""The books of a build in a stack: tools, behind, cases, record, digest. Exit 0 done, 1 a tool that is missing, old or unknown, or a refusal, 2 usage, no prd.md, no stacks/ folder, an unknown stack or a --commit that is no SHA."""
+"""The books of a build in a stack: tools, behind, cases, record, digest, ready. Exit 0 done, 1 a tool that is missing, old or unknown, a build that may not start, or a refusal, 2 usage, no prd.md, no stacks/ folder, an unknown stack, a --commit that is no SHA or, from ready, an area the stack does not build."""
 import argparse
 import re
 import sys
@@ -24,7 +24,7 @@ COMMIT = re.compile(r"[0-9a-f]{7,40}")  # AC-592.7: 7 to 40 characters, each a d
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="prd_stacks.py", allow_abbrev=False,
                                 description="Keep the books of a build in a stack of a PRD.")
-    sub = p.add_subparsers(dest="cmd", metavar="{tools,behind,cases,record,digest}", required=True)
+    sub = p.add_subparsers(dest="cmd", metavar="{tools,behind,cases,record,digest,ready}", required=True)
 
     def cmd(name: str, text: str) -> argparse.ArgumentParser:
         c = sub.add_parser(name, allow_abbrev=False, help=text, description=text)
@@ -43,6 +43,8 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("ids", nargs="+", metavar="ID", help="one or more UJ, FR or NFR IDs")
     c = cmd("digest", "print a requirement's digest in the stack")
     c.add_argument("id", metavar="ID", help="one UJ, FR or NFR ID")
+    c = cmd("ready", "print a refused: line for each reason why a build of an area in the stack may not start")
+    c.add_argument("--area", metavar="AREA", required=True, help="the area the build is to start in, one the stack builds")
     return p
 
 
@@ -93,7 +95,16 @@ def _digest(prd: model.Prd, args: argparse.Namespace) -> int:
     return 0
 
 
-COMMANDS = {"tools": _tools, "behind": _behind, "cases": _cases, "record": _record, "digest": _digest}
+def _ready(prd: model.Prd, args: argparse.Namespace) -> int:
+    if not stacks.builds(prd, args.stack, args.area):  # AC-598.4
+        return _refuse(f"stack {args.stack} does not build the area {args.area}", 2)
+    reasons = stacks.not_ready(prd, args.stack, args.area)  # AC-598.3
+    sys.stdout.write("".join(f"refused: {reason}\n" for reason in reasons))
+    return 1 if reasons else 0
+
+
+COMMANDS = {"tools": _tools, "behind": _behind, "cases": _cases, "record": _record, "digest": _digest,
+            "ready": _ready}
 
 
 def main(argv: list[str]) -> int:

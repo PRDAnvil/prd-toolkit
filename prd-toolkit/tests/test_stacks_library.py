@@ -407,6 +407,18 @@ def test_load_gives_a_stack_the_profile_lines_a_build_reads(tmp_path):
     assert python.runner_setup == []
 
 
+def test_load_gives_a_stack_the_reason_of_its_practices_line_and_none_for_a_line_lint_reports(tmp_path):
+    """@prd T-583.14"""
+    texts, got = _texts(), []
+    for key in ("l_practices_bare", "l_practices_empty", "l_practices_yes", "l_practices_more", "l_practices_spike"):
+        folder = _two_areas(tmp_path / key / "docs/prd/orders")
+        setup = "- Runner setup: `go version`"
+        _set_line(folder / "stacks/go.md", 10, setup, [setup, texts[key]])
+        found, _ = stacks.load(model.load(folder))
+        got.append((found["go"].no_practices, found["python"].no_practices))
+    assert got == [(None, None), (None, None), (None, None), (None, None), ("a throwaway spike", None)]
+
+
 def test_builds_says_whether_a_stack_builds_an_area(tmp_path):
     """@prd T-584.1"""
     prd = model.load(_leveled(tmp_path / "first/docs/prd/orders"))
@@ -541,6 +553,24 @@ def test_tool_problems_gives_the_lines_of_the_missing_and_the_old_tools_in_the_t
         "missing: no-such-program-xyz", "old: go 1.25.4, needs 1.27"]  # jdk's 21 is new enough for 17
     assert stacks.tool_problems(prd, "python", tmp_path) == []  # its file holds no Tools line
     assert stacks.tool_problems(prd, "rust", tmp_path) == []  # no stack of the PRD
+
+
+def test_not_ready_gives_the_reason_a_build_may_not_start_until_the_stack_has_built_or_has_a_practice(tmp_path):
+    """@prd T-598.13"""
+    texts = _texts()
+    bare = _two_areas(tmp_path / "bare/docs/prd/orders")
+    built = _two_areas(tmp_path / "built/docs/prd/orders")
+    _append(built / "stacks/go.md", texts["built_one"])
+    practiced = _two_areas(tmp_path / "practiced/docs/prd/orders")
+    _write(practiced / "practices.md", texts["practices"] + texts["p_go"])
+
+    prds = [model.load(folder) for folder in (bare, built, practiced)]
+    assert [(stacks.not_ready(prd, "go", "import"), stacks.has_built(prd, "go")) for prd in prds] == [
+        (["stack go has no approved practices; run /prd-toolkit:prd-practices for it, "
+          "or record '- Practices: none (<reason>)' in stacks/go.md"], False),
+        ([], True),
+        ([], False)]
+    assert stacks.has_built(prds[0], "rust") is False  # no stack of the PRD
 
 
 def test_to_build_lists_the_blocks_a_stack_has_still_to_build_area_by_area(tmp_path):
