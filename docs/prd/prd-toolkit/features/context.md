@@ -118,8 +118,8 @@ Tests: T-203.1 [integration], T-203.2 [integration], T-203.3 [integration]  (tes
 Traces: cli:prd_context
 
 ### FR-204 The Header part of an area pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:313 @4ede5b85
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:313 @965ee199
   prd-toolkit/scripts/prdlint/context.py:317 @b5016672
 Acceptance (EARS):
 - AC-204.1 When run with `--area`, the context command shall print the Header part as the four lines

@@ -186,8 +186,8 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:448 @9ff54d5d
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:458 @965ee199
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
   no table, the lint command shall report `stacks` at the header line, or at the section's heading line when it
@@ -219,8 +219,8 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024; FR-587
 
 ### FR-574 A stack file's Built table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:477 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:480 @965ee199
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
   `| ID | Status | Digest | Commit |`, or holds no table, the lint command shall report `stacks` at the header
@@ -306,8 +306,8 @@ Tests: T-576.1 [integration], T-576.2 [integration], T-576.3 [integration], T-57
 Traces: cli:prd_status; FR-573; FR-574; FR-575
 
 ### FR-577 The Stacks part of the status report
-Status: approved
-Source: prd-toolkit/scripts/prdlint/status.py:182 @0769bad1
+Status: verified
+Source: prd-toolkit/scripts/prdlint/status.py:182 @965ee199
 Acceptance (EARS):
 - AC-577.1 When the PRD has a stacks folder and `--stack` is not given, the status command shall print, after the
   Matrix part and one empty line, the part `Stacks`: the line `## Stacks`, one empty line, and one line for each
@@ -556,8 +556,8 @@ Tests: T-583.1 [integration], T-583.2 [integration], T-583.3 [integration], T-58
 Traces: cli:prd_lint; FR-571; FR-582; FR-075
 
 ### FR-584 The stacks that build an area, and a stack's commands and test roots
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:534 @ec75a9dd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:529 @965ee199
 Acceptance (EARS):
 - AC-584.1 The library shall answer `stacks.builds(prd, stack, area)` with `True` when the stack is the area's main
   stack or the stack's file lists the area, and with `False` otherwise, a stack the PRD does not configure and a
@@ -757,8 +757,8 @@ Tests: T-593.1 [integration], T-593.2 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-575; FR-588
 
 ### FR-594 What a pack gives for its stack: test cases, levels and Boundary
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:586 @7927463c
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:597 @965ee199
 Acceptance (EARS):
 - AC-594.1 The context command shall take as the pack's stack of an area pack the value of `--stack` when it is
   given (FR-581) and otherwise, in a PRD that has a stacks folder, the main stack of the area that `--area` names

@@ -238,8 +238,8 @@ Tests: T-198.1 [integration]  (test-cases/build-check.yaml)
 Traces: cli:prd_build_check
 
 ### FR-595 Hold a round built in a second stack to that stack's Boundary and test roots
-Status: approved
-Source: prd-toolkit/scripts/prdlint/buildcheck.py:128 @cd02b3e5
+Status: verified
+Source: prd-toolkit/scripts/prdlint/buildcheck.py:128 @965ee199
 Acceptance (EARS):
 - AC-595.1 When `--diff <base>..<head>` is given with `--stack <stack>` and `--area <area>`, and `<area>` is a
   listed area or a born area of the stack file of `<stack>` (the stacks area's terms, FR-573), the check shall print on stdout
