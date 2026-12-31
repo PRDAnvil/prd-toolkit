@@ -3187,7 +3187,7 @@ Recurrence of: -
 
 ### E-222 through the launcher, prd stacks tools and prd stacks test use the toolkit's own Python in place of the project's
 Detected: 2026-12-31, final review of the 0.8.62 branch
-Classification: unclassified
+Classification: invalid requirement
 Touches: FR-589, FR-599, FR-069
 Evidence: A project whose own python prints 2.7.1, with a second stack whose file holds the line
     - Tools: `python --version` 3.0 or later, `openapi-spec-validator`, `gh --version` 99 or later
@@ -3203,6 +3203,7 @@ Evidence: A project whose own python prints 2.7.1, with a second stack whose fil
     $ python build
     python: can't open file '<repo>/build': [Errno 2] No such file or directory
     (the toolkit's python; the project's prints Python 2.7.1)
-Diagnosis: -
+Explanation: I ran the two commands the way a user and the CI jobs run them, in a small project whose own Python says it is version 2.7.1 and whose second stack needs Python 3.0 or later and a tool only the toolkit has. The tools check printed nothing and passed, and the test command ran the build with the toolkit's Python. The PRD says both use the project's environment, and explains that as the search path with one folder of the toolkit's own taken off. The code takes off exactly that one folder. But the program that starts the toolkit puts three folders in front of the project's, so two stay. This is an invalid requirement and not a code bug, because the code does what the PRD's definition says and the definition is wrong; and it is not a spec gap, because the PRD does say what the environment is.
+Diagnosis: The launcher execs `uv run --no-project --with-requirements <req> python …`, and uv puts three directories before the PATH it was given: the `bin` of `sys.prefix`, the `bin` of the environment that holds the requirements, and the `bin` of the base interpreter; it also replaces an activated `VIRTUAL_ENV`. The area notes of stacks.md define the project's environment as "the environment the command runs in, less each entry of PATH that names the `bin` directory of the toolkit's own Python environment", one virtual environment (`sys.prefix`), and `projectrun.environment()` does that, so AC-589.6 and AC-599.3 cannot hold through the launcher. Run: `prd stacks tools docs/prd/hello sh` through the launcher, the project's python printing 2.7.1; expected `old: python 2.7.1, needs 3.0` and `missing: openapi-spec-validator`; printed nothing, exit 0. Run: `uv run --script prd_stacks.py tools docs/prd/hello sh`; printed the two expected lines. With a Homebrew base interpreter and a gh on the PATH that prints 99.1, the launcher's run printed `old: gh 2.108.0, needs 99`: every program beside the base interpreter is shadowed too. The test cases start the script with `python STACKS` and put one directory, TKBIN, on the PATH, so none meets it.
 Resolution: -
 Recurrence of: -
