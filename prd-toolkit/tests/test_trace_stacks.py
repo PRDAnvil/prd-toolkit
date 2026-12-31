@@ -41,9 +41,9 @@ def _insert_after(path: Path, old: str, new: str) -> None:
 
 
 def _two_stacks(tmp: Path) -> Path:
-    """The scratch repository of steps N0E, KS, KL, KB:l_built_unit and KG (testing.md, Setup steps): the orders PRD
+    """The scratch repository of steps N0E, KS, KL and KB:l_built_unit (testing.md, Setup steps): the orders PRD
     of fixture status-next/empty with python as its main stack and go as a second one whose test root is `go/`;
-    T-001.1 is a unit case, which tests/test_orders.py and go/import_test.go each cite on their line 2."""
+    T-001.1 is a unit case, which tests/test_orders.py cites on its line 2."""
     texts = _fixture("trace/texts")
     for rel, text in _fixture("status-next/empty").items():  # N0E
         _write(tmp / rel, text)
@@ -58,14 +58,38 @@ def _two_stacks(tmp: Path) -> Path:
               "Tests: T-001.1 [unit]  (test-cases/import.yaml)")  # KL: TL:unit
     _set_line(folder / "test-cases/import.yaml", 3, "  level: integration", "  level: unit")
     _set_line(folder / "stacks/go.md", 26, "| FR-001 | verified | 1aa52525ed0b | 4b57c73b |", texts["l_built_unit"])  # KB
-    _write(tmp / "go/import_test.go", f"package orders\n// {CITE} T-001.1\n")  # KG
     return folder
+
+
+def _go_test(path: Path) -> None:
+    """A test of the go stack, which cites T-001.1 on its line 2."""
+    _write(path, f"package orders\n// {CITE} T-001.1\n")
+
+
+def _go_roots(folder: Path, roots: str) -> None:
+    """Step KR: the Test roots line of the go stack's file reads `roots`."""
+    _set_line(folder / "stacks/go.md", 7, "- Test roots: `go/`", f"- Test roots: {roots}")
 
 
 def test_citations_in_gives_the_citations_under_one_stacks_own_roots(tmp_path):
     """@prd T-083.10"""
-    prd = model.load(_two_stacks(tmp_path))
+    folder = _two_stacks(tmp_path)
+    _go_test(tmp_path / "go/import_test.go")  # KG
+    prd = model.load(folder)
 
     assert trace.citations_in(prd, tmp_path, "python") == {"T-001.1": [("tests/test_orders.py", 2)]}
     assert trace.citations_in(prd, tmp_path, "go") == {"T-001.1": [("go/import_test.go", 2)]}
     assert trace.citations_in(prd, tmp_path, "rust") == {}  # the PRD configures no stack rust
+
+
+def test_citations_in_reads_no_test_root_that_holds_the_prd_folder(tmp_path):
+    """@prd T-597.9"""
+    folder = _two_stacks(tmp_path / "two")  # the scratch repository of T-597.3
+    assert f"{CITE} T-001.1" in (folder / "testing.md").read_text(encoding="utf-8")  # what `docs/` would give
+    _go_roots(folder, "`docs/`, `go/tests/`")
+    _go_test(tmp_path / "two/go/tests/import_test.go")
+    assert trace.citations_in(model.load(folder), tmp_path / "two", "go") == {"T-001.1": [("go/tests/import_test.go", 2)]}
+
+    folder = _two_stacks(tmp_path / "one")  # the scratch repository of T-597.4
+    _go_roots(folder, "`docs/`")
+    assert trace.citations_in(model.load(folder), tmp_path / "one", "go") == {}
