@@ -349,10 +349,11 @@ has no stacks folder no stack builds an area.
 - **Profile.** Each line that starts with `- ` is `- <Key>: <text>`: the key starts with a capital letter
   of `A` to `Z` and holds no `:`, the text is not empty, and a key appears once. `- Language: <text>` is
   required. The keys are
-  `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`;
-  lint accepts any other key of that form. A Profile line with any other key is a **setting**, a value the
-  stack's code must hold, such as ``- Module path: `example/hello`, in `go/go.mod` ``. A line that does not
-  start with `- ` is prose. A build in the stack reads five of the named keys:
+  `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and
+  `Practices`; lint accepts any other key of that form. A Profile line with any other key is a
+  **setting**, a value the stack's code must hold, such as
+  ``- Module path: `example/hello`, in `go/go.mod` ``. A line that does not start with `- ` is prose. A
+  build in the stack reads six of the named keys:
   - `Tools`: the first word of each code span names a program the stack's build needs. Lint checks
     nothing in this line. In the generated CI file, a `standards-<n>` job whose linter command starts
     with one of these words runs the stack's `Runner setup` commands first. A code span of two or more
@@ -368,6 +369,8 @@ has no stacks folder no stack builds an area.
     Each is inside the repository (not `.`, no leading `/`, no `..` part), and none equals, is inside
     or holds a test root of `testing.md`. A stack that has the level `unit` needs the line.
   - `Runner setup`: one or more backticked commands, comma-separated.
+  - `Practices`: only `none (<reason>)`, the owner's decision that this stack's code needs no practices
+    (see Practices before code).
 - **Levels.** One row per level the stack's tests run at, under the header
   `| Level | Harness command |` or `| Level | Harness command | Timeout |`. Level is a level of the
   Levels table of `testing.md`, once in the table; its Environment and Gate are those of its
@@ -425,6 +428,13 @@ reads `approved` and is not behind, and one whose `Status:` line says `removed` 
 that no longer matches is no lint finding. `prd status` prints, in its Stacks part, one line per stack and
 listed area with these counts, and `prd status --stack <stack>` prints one stack's lines alone.
 
+### Practices before code
+
+A stack that has built nothing may start a build only when a `code` practice from an approved source
+names it, or its Profile holds the line `- Practices: none (<reason>)`:
+`prd stacks ready <prd_dir> <stack> --area <area>` prints a `refused:` line and exits 1 when neither
+holds. The Stack column of `practices.md` names the stack a practice is for (see practices.md).
+
 ### What trace and the commit rule read
 
 Trace reads citations under the test roots of `testing.md` and of every stack file. For each stack that
@@ -461,6 +471,7 @@ a stack file is reported at line 0:
   `Profile: Test roots: '<entry>' is not a directory inside the repository`,
   `Profile: Test roots: '<entry>' overlaps testing.md's test root '<root>'`,
   `Profile: Runner setup: must be one or more backticked commands, comma-separated; got '<text>'`,
+  `Profile: Practices: must be 'none (<reason>)'; got '<text>'`,
   `Profile needs a '- Subject: <text>' line: shared tests run against this stack's build` and
   `Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place`
 - on its Levels section and table:
