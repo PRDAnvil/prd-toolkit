@@ -428,6 +428,33 @@ def test_check_ci_follows_a_tool_that_a_standards_row_starts_with(built):
     assert "stale: .github" not in results["d"].stdout
 
 
+# -- T-111.10 --
+
+def _setup_111_10(tmp: Path) -> None:
+    for name in "abcd":
+        _repo_with_stacks(tmp / name)
+    for name in "abcd":
+        step_run(tmp, tmp / name, CI_GITHUB)
+    replace_line(_stack(tmp / "a", "go"), "- Build: `go build -C go -o bin/orders ./cmd/orders`",
+                 ["- Build: `go build -C go -trimpath -o bin/orders ./cmd/orders`"])
+    replace_line(_stack(tmp / "b", "go"), GO_UNIT_ROW, ["| unit | `go test -C go -race ./...` |"])
+    insert_after(_stack(tmp / "c", "go"), GO_TEST_ROOTS, "- Runner setup: `go version`")
+    replace_line(tmp / "d" / GITHUB, '      - run: "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"',
+                 ['      - run: "go build -C go -o bin/orders ./cmd/orders"', '      - run: "go test -C go ./..."'])
+
+
+@given(_setup_111_10)
+def test_check_ci_ignores_a_second_stacks_build_and_level_commands(built):
+    """@prd T-111.10"""
+    results = {name: run(built, built / name, CHECK_CI) for name in "abcd"}
+    for name, result in results.items():
+        assert result.exit == 1, (name, result)
+    assert "stale: .github" not in results["a"].stdout
+    assert "stale: .github" not in results["b"].stdout
+    assert STALE_GITHUB in results["c"].stdout.splitlines()
+    assert STALE_GITHUB in results["d"].stdout.splitlines()
+
+
 # -- T-114.11 --
 
 def _setup_go_standards(tmp: Path) -> None:
