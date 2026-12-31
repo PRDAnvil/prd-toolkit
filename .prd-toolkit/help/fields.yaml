@@ -564,7 +564,7 @@
     - "The header is `| Area | Boundary |`."
     - "Area is `nfr` or the name of a features file, `features/<area>.md`, once in the table."
     - "An area whose main stack is this stack may have a row only when the PRD folder holds no `adoption.md` and this stack is not the project's main stack: the row then gives the area's Boundary. With an `adoption.md`, its Boundary is its row there."
-    - "Boundary is one or more backticked globs, comma-separated, none of which overlaps a glob of the area's `adoption.md` Boundary. Two globs overlap when the text of one before its first `*`, `?` or `[` starts with that text of the other."
+    - "Boundary is one or more backticked globs, comma-separated. A glob may overlap one of the area's `adoption.md` Boundary, but `prd trace` reports a tracked file inside both."
   checked_by: [stacks]
   see: Stacks
 
