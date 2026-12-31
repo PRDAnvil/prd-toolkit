@@ -737,7 +737,7 @@ commands:
       usage: Printed when not exactly one of --diff, --results or --stale is given, or --sources without --diff.
       tester_test: A path the builder changed is a test the tester wrote, since it cites a non-unit test case. The builder may not edit it, so put the change back and report the test instead.
       prd_folder: The builder changed a file in the PRD folder, which only a PRD change may edit. Put it back.
-      stack_files: With --diff, --stack and --area, a changed path lies outside what a build in that stack may edit, which is its Boundary for the area and its test roots. Put it back.
+      stack_files: With --diff, --stack and --area, a changed path lies outside what a build in that stack may edit. One line is for a path in no area's Boundary in the stack file and in none of the stack's test roots. The other is for a path in the Boundary of another area of that file, even inside a test root, and it names that area. Neither is printed for a path in the Boundary of the area being built. Put the path back.
       stack_usage: Printed when --stack comes without --area, --area without --stack, or the two without --diff.
       vendored_copy: The builder changed the vendored .prd-toolkit/ copy. Put it back, since only the toolkit's vendor run writes it.
       refresh: A .prd-toolkit/ file differs from the plugin's. Refresh it with `prd hooks vendor <prd folder>`.

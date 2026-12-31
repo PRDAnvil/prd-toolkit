@@ -132,11 +132,12 @@ class BadStack(Exception):
 @dataclass
 class StackRule:
     """What a round built in a stack may edit for a listed or a born area of its file, beside the PRD's own checks
-    (AC-595.1)."""
+    (AC-595.1, AC-595.6)."""
     stack: str
     area: str
     globs: list[str]  # the globs of the Boundary cell of the area's row in the Areas table of the stack's file
     roots: list[str]  # the path of each test root of the stack
+    others: dict[str, list[str]]  # every other listed or born area of that table -> its row's globs, in the table's order
 
 
 def stack_rule(prd: Prd, stack: str, area: str) -> StackRule | None:
@@ -155,7 +156,9 @@ def stack_rule(prd: Prd, stack: str, area: str) -> StackRule | None:
         if main:
             return None
         raise BadStack(f"stack '{stack}' neither is the main stack of area '{area}' nor lists it")
-    return StackRule(stack, area, rows[area], [stacks.root_path(root) for root in stacks.roots(prd, stack)])
+    every = own.areas | own.born
+    others = {other: every[other] for other in own.boundary_spans if other != area}  # its keys are in the table's order
+    return StackRule(stack, area, rows[area], [stacks.root_path(root) for root in stacks.roots(prd, stack)], others)
 
 
 def diff_findings(prd: Prd, repo_root: Path, rng: str, rule: StackRule | None = None) -> list[str]:
@@ -180,15 +183,21 @@ def diff_findings(prd: Prd, repo_root: Path, rng: str, rule: StackRule | None = 
     findings: list[str] = []
     vendored: list[str] = []
     boundary = [glob_re(glob) for glob in rule.globs] if rule is not None else []
+    others = {area: [glob_re(glob) for glob in globs] for area, globs in rule.others.items()} if rule is not None else {}
     outside: list[str] = []  # AC-595.2: after every line of FR-074 and FR-190, before every .prd-toolkit/ line
     for path in dict.fromkeys(paths):
         if prefix == "." or path == prefix or path.startswith(prefix + "/"):
             findings.append(f"{path}: the builder may not edit the PRD folder")
             continue
-        if (rule is not None and not path.startswith(".prd-toolkit/") and not lies_under(path, rule.roots)
-                and not any(rx.match(path) for rx in boundary)):  # AC-595.1
-            outside.append(f"{path}: a build in stack {rule.stack} may edit only its Boundary for area {rule.area} "
-                           "and its test roots")
+        if (rule is not None and not path.startswith(".prd-toolkit/")
+                and not any(rx.match(path) for rx in boundary)):
+            other = next((area for area, globs in others.items() if any(rx.match(path) for rx in globs)), None)
+            if other is not None:  # AC-595.6: in a test root of the stack or not
+                outside.append(f"{path}: a build in stack {rule.stack} for area {rule.area} may not edit the Boundary "
+                               f"of area {other}")
+            elif not lies_under(path, rule.roots):  # AC-595.1
+                outside.append(f"{path}: a build in stack {rule.stack} may edit only its Boundary for area {rule.area} "
+                               "and its test roots")
         if path == ".prd-toolkit" or path.startswith(".prd-toolkit/"):
             vendored.append(path)
             continue
