@@ -206,8 +206,8 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: approved
-Source: prd-toolkit/references/prd-format.md:7 @4afe5046
+Status: verified
+Source: prd-toolkit/references/prd-format.md:7 @d8c44850
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
   Tasks, prd.md frontmatter, prd.md sections, Target profiles, Stacks, Language tables, Lint output, Requirement blocks, Test

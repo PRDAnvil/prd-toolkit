@@ -190,7 +190,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | verified | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | verified | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | verified | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -272,7 +272,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-111 | Check reports stale managed blocks and CI files | verified | features/hooks-install.md |  |
 | FR-112 | Uninstall removes only the toolkit's own hooks | verified | features/hooks-install.md |  |
 | FR-113 | CI writes the include file and refuses to overwrite a different one | verified | features/hooks-install.md |  |
-| FR-114 | The merge-gate jobs | approved | features/hooks-install.md |  |
+| FR-114 | The merge-gate jobs | verified | features/hooks-install.md |  |
 | FR-115 | The manual drift and deploy-test jobs | verified | features/hooks-install.md |  |
 | FR-116 | The GitLab include file | verified | features/hooks-install.md |  |
 | FR-117 | The GitHub workflow file | verified | features/hooks-install.md |  |
@@ -463,7 +463,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -724,12 +724,12 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-585 | The stacks key of a test case | verified | features/stacks.md |  |
 | FR-586 | A stack's levels and the test cases that apply to it | verified | features/stacks.md |  |
 | FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
-| FR-588 | The stacks command: what it takes and what it refuses | approved | features/stacks.md |  |
-| FR-589 | The tools of a stack that are missing or too old | approved | features/stacks.md |  |
-| FR-590 | The requirements a stack has still to build | approved | features/stacks.md |  |
-| FR-591 | The test cases in force for a stack | approved | features/stacks.md |  |
-| FR-592 | Record what a stack has built | approved | features/stacks.md |  |
-| FR-593 | Print a requirement's digest in a stack | approved | features/stacks.md |  |
+| FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
+| FR-589 | The tools of a stack that are missing or too old | verified | features/stacks.md |  |
+| FR-590 | The requirements a stack has still to build | verified | features/stacks.md |  |
+| FR-591 | The test cases in force for a stack | verified | features/stacks.md |  |
+| FR-592 | Record what a stack has built | verified | features/stacks.md |  |
+| FR-593 | Print a requirement's digest in a stack | verified | features/stacks.md |  |
 | FR-594 | What a pack gives for its stack: test cases, levels and Boundary | verified | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |

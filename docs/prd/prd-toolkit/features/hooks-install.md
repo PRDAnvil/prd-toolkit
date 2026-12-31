@@ -387,8 +387,8 @@ Tests: T-113.1 [integration], T-113.2 [integration], T-113.3 [integration], T-11
 Traces: cli:prd_hooks; FR-068
 
 ### FR-114 The merge-gate jobs
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:585 @89f0bf7e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:585 @d8c44850
   prd-toolkit/scripts/prdlint/hooks.py:552 @afddace9
 Acceptance (EARS):
 - AC-114.1 When `ci` writes a CI file, the file shall hold these merge-gate jobs, in this order:
