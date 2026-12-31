@@ -647,8 +647,8 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: approved
-Source: prd-toolkit/scripts/prd_stacks.py:24 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:24 @2cb596cd
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
   `record`, `digest`, `ready` and `test`, without `<prd_dir>` or without `<stack>`, with an option its command does not take, as `ready` without
@@ -861,7 +861,8 @@ Tests: T-598.1 [integration], T-598.2 [integration], T-598.3 [integration], T-59
 Traces: cli:prd_stacks; FR-048; FR-049; FR-576; FR-583; FR-584; FR-588; FR-590
 
 ### FR-599 Run a level's tests in a stack
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:108 @2cb596cd
 Acceptance (EARS):
 - AC-599.1 While the stack has built nothing and neither AC-599.7 nor AC-599.8 holds, when
   `prd_stacks.py test <prd_dir> <stack> <level>` runs, the stacks command shall print on stdout the one line
