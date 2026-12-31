@@ -1153,3 +1153,19 @@ T-305.20:
     effects: []
     errors: []
     leaks: none
+
+T-305.21:
+  ac: AC-305.21
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["- Tools: `go version` 1.27 or later, `gofmt`", "A code span of two or more words with `<version> or later` after it has its version checked: `prd stacks tools` runs the span and reports a version that is lower or that it cannot read", "`` `go` 1.27 or later `` checks that `go` is there and reads no version", "A Profile line with any other key is a **setting**, a value the stack's code must hold, such as ``- Module path: `example/hello`, in `go/go.mod` ``"]
+      lacks_flat: ["- Tools: `go` 1.27 or later"]
+    effects: []
+    errors: []
+    leaks: none

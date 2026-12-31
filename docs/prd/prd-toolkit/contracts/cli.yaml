@@ -1119,7 +1119,9 @@ prd_stacks:
     ID: "record: one or more UJ, FR or NFR IDs; digest: exactly one (FR-592, FR-593)"
     "-h, --help": "print the help to stdout"
   output:
-    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH (FR-589)"
+    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH, the toolkit's own Python environment left out (FR-589)"
+    old: "stdout, tools: old: <program> <version found>, needs <version>, one line per checked tool whose version is lower (FR-589)"
+    unknown: "stdout, tools: unknown: <program>, needs <version>, one line per checked tool whose version cannot be read (FR-589)"
     to_build: "stdout, behind: <ID> <area> <state>, <state> one of not built, behind and built (FR-590)"
     in_force: "stdout, cases: <T-id>, one line per test case in force for the stack (FR-591)"
     recorded: "stdout, record: recorded <ID> <status> <digest>, one line per ID (FR-592)"
@@ -1136,8 +1138,8 @@ prd_stacks:
     no_stacks_folder: "stderr, exit 2: prd_stacks: <resolved folder>: no stacks/ folder (FR-588)"
     unknown_stack: "stderr, exit 2: prd_stacks: stack '<stack>' is not a stack of this PRD (FR-588)"
   exit_codes:
-    0: "tools found every tool; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; --help"
-    1: "tools printed a missing: line; behind, record or digest refused (FR-589, FR-590, FR-592, FR-593)"
+    0: "tools found every tool, each checked one new enough; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; --help"
+    1: "tools printed a missing:, old: or unknown: line; behind, record or digest refused (FR-589, FR-590, FR-592, FR-593)"
     2: "usage, no prd.md, no stacks/ folder, a stack the PRD does not configure, or a --commit that is no SHA (FR-588, FR-592)"
 prd_edit_hook:
   # The Claude Code plugin hook in two tiers, prd-toolkit/scripts/prd_edit_hook.py, run from the plugin only (edit-hook, FR-278 to FR-280).

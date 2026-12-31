@@ -2400,6 +2400,36 @@ T-114.15:
     errors: []
     leaks: none
 
+T-114.16:
+  ac: AC-114.8
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - "in docs/prd/orders/stacks/go.md, replace the line \"- Tools: `go` 1.27 or later, `gofmt`\" with \"- Tools: `go version` 1.27 or later, `gofmt`\""
+    - "STD(ROW(**/*.go, \"`go vet -C go ./...` `files: none`\"))"
+    cwd: "<tmp>"
+    command: python HOOKS ci --github docs/prd/orders
+    note: "the version of go is checked by prd stacks tools; its program is still go"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      read_as_yaml:
+        "jobs.standards-1.steps.2.run": "go version"
+        "jobs.standards-1.steps.3.run": GOVET_JOB
+        "jobs.standards-1.steps length": 4
+    errors: []
+    leaks: none
+
 T-115.1:
   ac: AC-115.1
   level: integration

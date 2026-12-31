@@ -89,6 +89,11 @@
 #        line is line 3 and every later line of features/api.md is two lines lower than S0 wrote it: go is then the
 #        main stack of the area api, and python stays the project's main stack. After SC and TG, with no AM step, api is
 #        a born area of stacks/go.md, whose line 24 is its row, and import a listed area.
+#   SH:<name>:k = write <tmp>/tools/<name> with texts.k and give it the mode 0o755: a program the case's stack names.
+#   TOOLS is the absolute path of <tmp>/tools, PATH0 the PATH of the Subprocess environment, and TKBIN the `bin`
+#        directory of the virtual environment that runs the tests (Path(sys.prefix) / "bin"), the one whose interpreter
+#        runs STACKS: a case's `env:` writes a PATH as its entries joined by `:`. A case that names TKBIN needs
+#        sys.prefix to differ from sys.base_prefix; when they are equal the test ends as an error.
 #   Every line a step writes, inserts, replaces or appends, the last line of its file included, ends in a newline: a
 #   file written "with the one line X" holds X and a newline, one written "as the lines …" holds each of them and a
 #   newline, and one written "with texts.<key>" holds that string, which ends in a newline already. A step that writes
@@ -102,7 +107,8 @@
 #   command, as lint-structure's T-020.18
 #   runs lint, its folder in no git checkout unless its setup holds GI: with
 #   the Subprocess environment (Harness) minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, the test
-#   checking first that `git rev-parse --show-toplevel`, run in <tmp> with that environment, exits other than 0; when it
+#   checking first that `git rev-parse --show-toplevel`, run in <tmp> with that environment less the case's own `env`
+#   (whose PATH may hold no git; a case's `env` is for the commands it runs alone), exits other than 0; when it
 #   exits 0 the precondition does not hold, and that ends the test as an error. So the ID ledger rule (FR-513) has no
 #   ledger to read on a format-2 or format-3 folder.
 #   stdout_lines_any_order_exact, stdout_not_contains, stdout_json, stdout_json_at, stdout_json_keys_at, relations,
@@ -3528,6 +3534,196 @@ T-589.4:
   expect:
     output:
       returns: "['no-such-program-xyz', 'no-such-program-abc'], [] and [], in that order. No call raises"
+    effects: []
+    errors: []
+    leaks: none
+T-589.5:
+  ac: AC-589.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_present", "SH:go:sh_touch", "SH:gofmt:sh_touch"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "no code span is a checked tool: one word; two words with nothing after them; a version with no `or later`; a version that is not digits and dots"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects:
+      - "neither <tmp>/tools/go.ran nor <tmp>/tools/gofmt.ran exists: each script writes the file `<its own path>.ran` when it runs"
+    errors: []
+    leaks: none
+T-589.6:
+  ac: AC-589.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_new", "SH:go:sh_go_new", "SH:jdk:sh_jdk", "SH:exact:sh_exact", "SH:hundred:sh_hundred", "SH:errtool:sh_stderr"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "go1.27.3 for 1.27; 21 for 17, with a date after it; 1.27 for 1.27.0; 1.100 for 1.27; 2.1.0 for 2.1, on standard error, since standard output holds no digit"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-589.7:
+  ac: AC-589.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_old", "SH:go:sh_go_old", "SH:sha256sum:sh_sha"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "the first run of digits sha256sum prints is 256; the first with a dot is 9.4"
+  expect:
+    output: {exit: 1, stdout: "old: go 1.25.4, needs 1.27\nold: sha256sum 9.4, needs 9.5\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-589.8:
+  ac: AC-589.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_unknown", "SH:fails:sh_fails", "SH:silent:sh_silent", "SH:go:sh_touch", "write <tmp>/tools/broken with the one line `no program` and give it the mode 0o755"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "fails prints 1.5 and exits 1; silent prints no digit; `go version && go env` is no simple command; broken has no `#!` line, so the operating system cannot start it"
+  expect:
+    output: {exit: 1, stdout: "unknown: fails, needs 1.0\nunknown: silent, needs 1.0\nunknown: go, needs 1.27\nunknown: broken, needs 1.0\n", stderr: ""}
+    effects:
+      - "<tmp>/tools/go.ran does not exist: a text that is no simple command starts no process"
+    errors: []
+    leaks: none
+T-589.9:
+  ac: AC-589.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_slow", "SH:slow:sh_slow"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "slow reads its standard input to the end, starts `sleep 60` and waits for it"
+  expect:
+    output: {exit: 1, stdout: "unknown: slow, needs 1.0\n", stderr: ""}
+    effects:
+      - "the run ends at least 9 and at most 30 seconds after it starts"
+      - "<tmp>/tools/slow.pids holds two lines, the process ids of the script and of its `sleep 60`; within 5 seconds of the end of the run neither process exists (os.kill(<pid>, 0) raises ProcessLookupError)"
+    errors: []
+    leaks: none
+T-589.10:
+  ac: AC-589.1
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_mixed", "SH:jdk:sh_jdk", "SH:go:sh_go_old"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "a good tool, a missing one named twice, and an old one, in the line's order"
+  expect:
+    output: {exit: 1, stdout: "missing: no-such-program-xyz\nold: go 1.25.4, needs 1.27\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-589.11:
+  ac: AC-589.6
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_python_version", "SH:python:sh_python2"]
+    cwd: <tmp>
+    env: {PATH: "TKBIN:TOOLS:PATH0"}
+    command: python STACKS tools docs/prd/orders go
+    note: "the toolkit's own python comes first on the PATH, and the project's python is the one checked"
+  expect:
+    output: {exit: 1, stdout: "old: python 2.7.18, needs 3.0\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-589.12:
+  ac: AC-589.6
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_python", "create the folder <tmp>/tools, with nothing in it"]
+    cwd: <tmp>
+    env: {PATH: "TKBIN:TOOLS"}
+    command: python STACKS tools docs/prd/orders go
+    note: "the only python on the PATH is the toolkit's own; git is not on it either, so the repository root is the PRD folder, which this case does not read"
+  expect:
+    output: {exit: 1, stdout: "missing: python\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-589.13:
+  ac: AC-589.4
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_venv", "SH:venv:sh_venv", "SH:here:sh_here"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - {env: {VIRTUAL_ENV: "<the text of sys.prefix>"}, command: "python STACKS tools docs/prd/orders go"}
+      - {env: {VIRTUAL_ENV: "<tmp>/other"}, command: "python STACKS tools docs/prd/orders go"}
+      - "python STACKS tools docs/prd/orders go"
+      - "python STACKS tools docs/prd/orders go"
+    note: "venv prints 1.0 when VIRTUAL_ENV is unset or empty and 3.0 when it is set: the toolkit's own is taken off, another's stays. here prints 2.0 when its working directory holds prd.md and 3.0 when it holds docs/prd/orders: <tmp> is in no git checkout until the step before run_4. Between run_2 and run_3 the test replaces line 6 of stacks/go.md with texts.l_tools_here_version, and between run_3 and run_4 it does GI"
+  expect:
+    output: 
+      run_1: {exit: 1, stdout: "old: venv 1.0, needs 2.0\n", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 1, stdout: "old: here 2.0, needs 9.0\n", stderr: ""}
+      run_4: {exit: 1, stdout: "old: here 3.0, needs 9.0\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-589.14:
+  ac: AC-589.7
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-589.10 (the setup SL, with line 6 of stacks/go.md replaced by texts.l_tools_mixed), with <tmp>/tools/jdk and <tmp>/tools/go written from texts.sh_jdk and texts.sh_go_old, each with the mode 0o755, and <tmp>/tools first on this process's PATH"
+    call: "with prd the model the lint command loads for the folder: stacks.tool_problems(prd, 'go', <tmp>), stacks.tool_problems(prd, 'python', <tmp>) and stacks.tool_problems(prd, 'rust', <tmp>), <tmp> a Path"
+  expect:
+    output:
+      returns: "['missing: no-such-program-xyz', 'old: go 1.25.4, needs 1.27'], [] and [], in that order. No call raises"
     effects: []
     errors: []
     leaks: none

@@ -18,8 +18,8 @@ commands and test roots (FR-584), the `stacks:` key that makes a test case one s
 test cases must cover for a stack that has levels (FR-586).
 
 The stacks command (`prd-toolkit/scripts/prd_stacks.py`, through the launcher `prd stacks`) keeps the books of a
-build in a stack, so that no agent works out a digest or types a Built row. It names the tools a stack lacks
-(FR-589), the requirements a stack has still to build (FR-590) and the test cases in force for it (FR-591), writes
+build in a stack, so that no agent works out a digest or types a Built row. It names the tools a stack lacks or has
+too old, finding and running a project's programs through `prd-toolkit/scripts/prdlint/projectrun.py` (FR-589), the requirements a stack has still to build (FR-590) and the test cases in force for it (FR-591), writes
 Built rows (FR-592) and prints a digest (FR-593); FR-588 states what its five commands take and refuse.
 
 Words used below.
@@ -66,6 +66,16 @@ Words used below.
 - The **stacks command** is `prd-toolkit/scripts/prd_stacks.py`. `<prd_dir>` is its PRD folder argument, and the
   **resolved folder** is that path made absolute, with its symbolic links followed. A **refusal line** is one line
   on stderr that starts `prd_stacks: `.
+- A **checked tool** of a stack is a code span of its `Tools` line that holds two or more words, words being split at
+  white space, and whose closing backtick is followed by one or more spaces and then `<version> or later`, with one
+  space before and one after `or`, where the next character, if there is one, is no letter and no digit. `<version>`
+  is one or more digits, or such runs of digits joined by single dots, and is the version the tool **needs**. Its
+  **program** is its first word, as every tool's is (AC-583.9).
+- The **toolkit's own Python environment** is the virtual environment whose interpreter runs the stacks command
+  (`sys.prefix`, when it differs from `sys.base_prefix`): `uv run` puts its executables first on the PATH. The
+  **project's environment** is the environment the command runs in, less each entry of PATH that names the `bin`
+  directory of the toolkit's own Python environment, and less `VIRTUAL_ENV` when its value names that environment,
+  both sides compared with their symbolic links followed.
 - A block's **Status word** is the first word of the text of its `Status:` line: `live` for
   `Status: live (since 1.0.0)`, `removed` for `Status: removed (since 2.0.0)` and `as-built` for `Status: as-built`.
 - A block's **area** is the name of the features file that holds its heading, without `.md`, and `nfr` for a block
@@ -626,7 +636,7 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:24 @47204357
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
@@ -645,23 +655,45 @@ Edge cases: the checks run in the order AC-588.1, AC-588.2, AC-588.3, AC-588.4, 
 Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-588.4 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-569; FR-119; FR-098
 
-### FR-589 The tools of a stack that are missing
-Status: verified
+### FR-589 The tools of a stack that are missing or too old
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:943 @47204357
 Acceptance (EARS):
 - AC-589.1 When `prd_stacks.py tools <prd_dir> <stack>` runs, the stacks command shall print on stdout
-  `missing: <program>` for each of the stack's tools (AC-583.9) that is not on the PATH, in the order of the `Tools`
-  line and each program once, and shall exit 1 when it printed a line and 0 when it printed none. A program is on
-  the PATH when Python's `shutil.which(<program>)` finds it in the environment the command runs in.
-- AC-589.2 The library shall answer `stacks.missing_tools(prd, stack)` with the list of those programs, in that
-  order, and with an empty list for a stack the PRD does not configure.
+  `missing: <program>` for each of the stack's tools (AC-583.9) that is not on the PATH, and the lines AC-589.4 and
+  AC-589.5 give for its checked tools, all in the order of the `Tools` line and no line twice, and shall exit 1
+  when it printed a line and 0 when it printed none. A program is on the PATH when Python's `shutil.which` finds it
+  on the PATH of the project's environment.
+- AC-589.2 The library shall answer `stacks.missing_tools(prd, stack)` with the list of the programs AC-589.1 calls
+  missing, in that order and each once, and with an empty list for a stack the PRD does not configure.
+- AC-589.3 The stacks command shall run the text of each checked tool whose program is on the PATH, and no other code
+  span: a code span of one word, and one that no `<version> or later` follows, is checked for its program alone.
+- AC-589.4 The stacks command shall run a checked tool as one simple command: the words error-replay's definition of a
+  One test cell splits the text into, with no shell, an empty standard input, the repository root as the working
+  directory and the project's environment. The repository root is what `git rev-parse --show-toplevel` prints for the
+  PRD folder, or the PRD folder itself when that fails. If the text is not one simple command by that definition,
+  which starts no process, or if the operating system cannot start the command, it does not end within 10 seconds,
+  it exits other than 0, or neither its standard output nor its standard error holds a digit, the stacks command
+  shall print `unknown: <program>, needs <version>`. When the 10 seconds are up it shall kill the command and every
+  process of the command's process group.
+- AC-589.5 The stacks command shall take as a checked tool's version the first run of digits joined by single dots, one
+  dot or more, that its standard output holds, else the first run of digits there, and shall read its standard
+  error in the same way only when its standard output holds no digit; a digit is one of `0` to `9`, and a byte that
+  is not UTF-8 stops no reading. When that version is lower than the one the tool needs, it shall print
+  `old: <program> <version found>, needs <version>`. Versions are compared part by part from the left, each part as
+  a whole number of any length and a missing part as 0.
+- AC-589.6 The stacks command shall look for and run a stack's tools in the project's environment, so that a tool only
+  the toolkit's own Python environment holds is missing.
+- AC-589.7 The library shall answer `stacks.tool_problems(prd, stack, repo_root)` with the list of the lines AC-589.1
+  prints, in that order and without their line ends, `repo_root` being the working directory of the commands it
+  runs, and with an empty list for a stack the PRD does not configure.
 Errors: -
-Edge cases: a stack whose file holds no `Tools` line, or one with no code span, has no tool, so the command prints nothing and exits 0 → AC-589.1; a tool is the first word of a code span, so `` `go` 1.27 or later `` and `` `go version` `` both name `go`, and no version is read or compared: a check of each tool's version is not built yet → AC-589.1; a program named in two code spans is printed once, at its first place → AC-589.1; the command changes no file; a caller runs it before a build, so that a missing tool stops the build before any work
-Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-589.4 [unit]  (test-cases/stacks.yaml)
-Traces: cli:prd_stacks; FR-583; FR-588
+Edge cases: a stack whose file holds no `Tools` line, or one with no code span, has no tool, so the command prints nothing and exits 0 → AC-589.1; `` `go` 1.27 or later `` and `` `go version` `` with nothing after it both name `go` and check no version, so a stack file written before versions were checked reads as it did → AC-589.3; `` `go version` 1.27 `` and `` `go version` 1.x or later `` name no version to check → AC-589.3; a missing program that two code spans name is printed once, at its first place, and none of its checked tools is run → AC-589.1, AC-589.3; `go1.27.3` holds the version 1.27.3, `sha256sum (GNU coreutils) 9.4` holds 9.4, since a run with a dot comes before the 256, and `openjdk 21 2023-09-19` holds 21 → AC-589.5; 1.100 is higher than 1.27, and 1.27 is as high as 1.27.0 → AC-589.5; `bash`, `sh`, `zsh` and `env` start no simple command by error-replay's definition, so `` `bash --version` 5.0 or later `` prints `unknown:`: name such a program with no version → AC-589.4; a command that leaves a process holding its output open past the limit does not end within it → AC-589.4; a program written with a `/` is looked for from the directory the stacks command runs in, as `shutil.which` does, and the file found there is what runs → AC-589.1; the command itself changes no file, whatever a tool it runs does; a caller runs it before a build, so that a missing tool stops the build before any work
+Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-589.4 [unit], T-589.5 [integration], T-589.6 [integration], T-589.7 [integration], T-589.8 [integration], T-589.9 [integration], T-589.10 [integration], T-589.11 [integration], T-589.12 [integration], T-589.13 [integration], T-589.14 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-583; FR-588; FR-075
 
 ### FR-590 The requirements a stack has still to build
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:957 @47204357
 Acceptance (EARS):
 - AC-590.1 The library shall take a UJ, FR or NFR block of a listed area of a stack's file as **to build** in that
@@ -687,7 +719,7 @@ Tests: T-590.1 [integration], T-590.2 [integration], T-590.3 [integration], T-59
 Traces: cli:prd_stacks; FR-576; FR-570; FR-573; FR-588
 
 ### FR-591 The test cases in force for a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:988 @47204357
 Acceptance (EARS):
 - AC-591.1 The library shall take a test case as **in force** for a stack when it applies to the stack (AC-585.5),
@@ -705,7 +737,7 @@ Tests: T-591.1 [integration], T-591.2 [integration], T-591.3 [integration], T-59
 Traces: cli:prd_stacks; FR-585; FR-576; FR-570; FR-588
 
 ### FR-592 Record what a stack has built
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1007 @47204357
 Acceptance (EARS):
 - AC-592.1 The library shall answer `stacks.record(prd_dir, prd, stack, status, commit, ids)`, `prd_dir` the PRD
@@ -743,7 +775,7 @@ Tests: T-592.1 [integration], T-592.2 [integration], T-592.3 [integration], T-59
 Traces: cli:prd_stacks; FR-574; FR-575; FR-576; FR-588
 
 ### FR-593 Print a requirement's digest in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:88 @47204357
 Acceptance (EARS):
 - AC-593.1 When `prd_stacks.py digest <prd_dir> <stack> <ID>` runs and a UJ, FR or NFR block has the ID, the stacks
