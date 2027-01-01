@@ -14,7 +14,7 @@ from .rules.contracts import _custom_types
 
 yaml = require("yaml", "pyyaml")
 
-PARTS = ("Header", "Stack", "Glossary", "Area notes", "Requirements", "Code", "Practices", "Levels", "Harness defaults", "Rubric conventions", "Cited", "Upstream contracts", "Known defects", "Open questions", "History")
+PARTS = ("Header", "Stack", "Glossary", "Area notes", "Requirements", "Components", "Code", "Practices", "Levels", "Harness defaults", "Rubric conventions", "Cited", "Upstream contracts", "Known defects", "Open questions", "History")
 PARTS_REPO = ("Header", "Stack", "Areas")
 MODES = ("decide", "implement")
 
@@ -118,6 +118,26 @@ def _tests_for(prd: Prd, b: ReqBlock, text: str, stack: str) -> str:
     return "\n".join(lines)
 
 
+def _relied_text(prd: Prd, b: ReqBlock, area: str, own: "stacks.Stack") -> str:
+    """The item of a component's block in the pack of the stack `own` (AC-594.6): the block's item with its status in
+    that stack, and without its Source: and Tests: fields."""
+    lines = _block_text(prd, b, area, other=own).split("\n")
+    tests = stacks.tests_in(prd, b, lines, own.name)
+    if tests is not None:
+        del lines[tests[0]:tests[1]]
+    return _trim(lines)
+
+
+def _components(prd: Prd, area: str, stack: str | None) -> list[Item]:
+    """The Components part: the requirements of each component the area itself relies on in the pack's stack
+    (AC-594.6); none for a pack with no stack and for an area that relies on no component there."""
+    own = stacks.load(prd)[0].get(stack)
+    if own is None:
+        return []
+    return [Item("Components", b.id, b.file, b.line, _relied_text(prd, b, area, own))
+            for component in stacks.relied_on(prd, stack, area) for b in stacks.kept_blocks(prd, component)]
+
+
 def _areas_known(prd: Prd) -> list[str]:
     known = [r.area for r in prd.adoption or []]
     return known + [m.group(1) for rel in prd.docs if (m := _FEATURE.fullmatch(rel)) and m.group(1) not in known]
@@ -170,17 +190,35 @@ def _select(prd: Prd, area: str, req: list[str] | None) -> tuple[list[ReqBlock],
     return [b for b in by_id.values() if b.id in wanted], set(entries), set(roots)
 
 
-def _stack(prd: Prd, stack: str | None = None) -> list[Item]:
+def _components_table(prd: Prd, area: str, stack: str | None) -> list[Item]:
+    """The Stack part's last item: the rows of the Components table of the pack's stack that name the area
+    (AC-594.5); none for a pack with no stack and for a stack whose file holds no Components section."""
+    section = stacks.file_section(prd, stack, "Components") if stack in stacks.configured(prd) else None
+    if section is None:
+        return []
+    line, body = section
+    rows = [body[row.line - line - 1].rstrip() for row in stacks.components_of(prd, stack, area)]
+    header = stacks.COMPONENTS_HEADER
+    table = [f"| {' | '.join(header)} |", "|" + "---|" * len(header)] + rows if rows else ["None for this area."]
+    rel = f"{stacks.DIR}/{stack}.md"
+    return [Item("Stack", None, rel, line, "\n".join([f"### Components ({rel})", ""] + table))]
+
+
+def _stack(prd: Prd, stack: str | None = None, area: str | None = None, of: str | None = None) -> list[Item]:
+    """The Stack part: sections 1 and 4 of prd.md, the Profile of `stack`, which is --stack's, and for an area pack
+    the area's Components rows in `of`, the pack's stack."""
     items = []
     for number in (1, 4):
         s = _section(prd, number)
         if s:
             heading = "#" + _lines(prd, "prd.md")[s.line - 1]  # demoted under the part heading
             items.append(Item("Stack", None, "prd.md", s.line, _trim([heading] + [t for _, t in s.body])))
-    profile = stacks.profile_section(prd, stack) if stack is not None else None
-    if profile is not None:  # AC-581.2: the stack's Profile, the part's last item; none for a file with no Profile
+    profile = stacks.file_section(prd, stack, "Profile") if stack is not None else None
+    if profile is not None:  # AC-581.2: the stack's Profile; none for a file with no Profile
         rel = f"{stacks.DIR}/{stack}.md"
         items.append(Item("Stack", None, rel, profile[0], _trim([f"### Profile ({rel})"] + profile[1])))
+    if area is not None:
+        items += _components_table(prd, area, of)
     return items or [_none("Stack", "prd.md")]
 
 
@@ -608,11 +646,12 @@ def build_pack(prd: Prd, area: str | None, req: list[str] | None, mode: str = "d
     patterns = [_word(i) for i in sorted(ids | {ac.id for b in blocks for ac in b.acs})] + [_word(area)]
     code = _code(blocks, area, repo_root or prd.root, context, asked) if other is None else []  # AC-581.4: no Code part
     own_levels = of is not None and of != stacks.project_main(prd)  # AC-594.3: the levels of the pack's stack
-    implement = (code + _practices(prd, area, repo_root or prd.root, of) + (_stack_levels(prd, of) if own_levels else _levels(prd))
+    implement = (_components(prd, area, of)  # AC-594.6: directly after Requirements
+                 + code + _practices(prd, area, repo_root or prd.root, of) + (_stack_levels(prd, of) if own_levels else _levels(prd))
                  + _harness(prd, area) + _rubrics(prd, area)) if mode == "implement" else []
     from . import contextnotes
     notes = contextnotes.part(prd, area)  # FR-072: directly before Requirements, none without area notes
-    body = (_stack(prd, stack) + _glossary(prd, own) + notes + (requirements or [_none("Requirements", f"features/{area}.md")])
+    body = (_stack(prd, stack, area, of) + _glossary(prd, own) + notes + (requirements or [_none("Requirements", f"features/{area}.md")])
             + implement + _cited(prd, area, blocks, text) + _upstream_contracts(prd, blocks, text) + _defects(prd, ids, entries) + _questions(prd, patterns) + _history(prd, area))
     return [_header(prd, area, mode, display, body, stack)] + body
 

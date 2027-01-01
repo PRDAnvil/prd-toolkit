@@ -1,6 +1,7 @@
 """The stacks library (prdlint/stacks.py): the project's main stack, an area's main stack, and what a stack file holds."""
 import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -614,6 +615,36 @@ def test_not_ready_gives_the_reason_a_build_may_not_start_until_the_stack_has_bu
     assert stacks.has_built(prds[0], "rust") is False  # no stack of the PRD
 
 
+def _with_reader(folder: Path, key: str) -> Path:
+    """`_two_areas`, with the areas reader and lines, whose main stack is go and whose rows end the Areas table of
+    stacks/go.md, and then the Components section texts.<key>, whose first row is line 32."""
+    texts = _texts()
+    _two_areas(folder)
+    _append(folder / "stacks/go.md", f"{texts['l_reader']}\n{texts['l_lines']}\n{texts[key]}")
+    _write(folder / "features/reader.md", texts["reader"])
+    _write(folder / "features/lines.md", texts["lines"])
+    return folder
+
+
+def test_not_ready_gives_a_reason_for_each_component_of_the_area_that_is_not_verified_in_the_stack(tmp_path):
+    """@prd T-598.23"""
+    first = _with_components(tmp_path / "first/docs/prd/orders", "co_clean")
+    _set_line(first / "features/api.md", 24, LIVE, ["Status: built"])  # FR-003, in its area's main stack
+    assert stacks.not_ready(model.load(first), "go", "import") == [
+        "stack go has no approved practices; run /prd-toolkit:prd-practices for it, "
+        "or record '- Practices: none (<reason>)' in stacks/go.md",
+        "area import needs component api in go, not verified: FR-003"]
+
+    # reader's FR-009 is removed and its FR-011 verified; go lists api and has built none of its blocks
+    second = model.load(_with_reader(tmp_path / "second/docs/prd/orders", "co_chain"))
+    assert {area: stacks.not_ready(second, "go", area) for area in ("import", "reader", "lines")} == {
+        "import": ["area import needs component reader in go, not verified: FR-010",
+                   "area import needs component api in go, not verified: UJ-01, FR-002, FR-003"],
+        "reader": ["area reader needs component api in go, not verified: UJ-01, FR-002, FR-003",
+                   "area reader needs component lines in go, not verified: FR-012"],
+        "lines": []}
+
+
 def test_to_build_lists_the_blocks_a_stack_has_still_to_build_area_by_area(tmp_path):
     """@prd T-590.7"""
     folder = _two_areas(tmp_path / "docs/prd/orders")
@@ -687,3 +718,22 @@ def test_build_pack_takes_the_test_cases_its_stack_leaves_out_off_a_blocks_tests
     plain = _requirement(context.build_pack(prd, "import", None), "FR-001")
     assert "Not for stack python: T-001.6" in plain
     assert not any("T-001.6 [" in line for line in plain)
+
+
+def test_build_pack_gives_an_areas_components_and_their_requirements_to_an_implement_pack(tmp_path):
+    """@prd T-594.22"""
+    folder = _with_reader(tmp_path / "docs/prd/orders", "co_reader")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    prd = model.load(folder)
+
+    implement = context.build_pack(prd, "import", None, "implement", stack="go")
+    at = [n for n, item in enumerate(implement) if item.part == "Components"]
+    last = max(n for n, item in enumerate(implement) if item.part == "Requirements")
+    assert at == [last + 1, last + 2]
+    assert [implement[n].id for n in at] == ["FR-010", "FR-011"]
+    table = [item for item in implement if item.part == "Stack"][-1]
+    assert table.text.split("\n")[0] == "### Components (stacks/go.md)"
+
+    decide = context.build_pack(prd, "import", None, stack="go")
+    assert not any(item.part == "Components" for item in decide)
+    assert [item for item in decide if item.part == "Stack"][-1] == table

@@ -4,13 +4,14 @@ FR-601).
 A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Levels,
 Deliverables, Areas, Components and Built tables, with the findings the lint rule `stacks` reports for them.
-`components_of` gives what supplies an area's needs in a stack (FR-601). `variants` gives the variants the PRD
-offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that block one (FR-578,
-FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which stacks build an area, with which test
-commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a stack (FR-585),
-and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
-`missing_tools`, `tool_problems`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the
-stacks command (FR-589 to FR-592); `has_built` and `not_ready` say whether a build in a stack may start (FR-598)."""
+`components_of` gives what supplies an area's needs in a stack (FR-601), and `relied_on` the components among them.
+`variants` gives the variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the
+requirements that block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which
+stacks build an area, with which test commands and test roots and under which globs (FR-584), `applies` whether a
+test case applies to a stack (FR-585), and `case_findings` and `level_findings` give what lint
+reports for the test cases (FR-585, FR-586). `missing_tools`, `tool_problems`, `to_build`, `in_force` and `record`
+keep the books of a build in a stack, for the stacks command (FR-589 to FR-592); `has_built` and `not_ready` say
+whether a build in a stack may start (FR-598)."""
 import hashlib
 import os
 import re
@@ -685,6 +686,17 @@ def components_of(prd: Prd, stack: str, area: str) -> list[Component]:
     return [row for row in (own.components if own is not None else None) or [] if area in row.areas]
 
 
+def relied_on(prd: Prd, stack: str, area: str) -> list[str]:
+    """The components the area itself relies on in a stack, each once, in the order in which the rows of
+    `components_of` first name them."""
+    return list(dict.fromkeys(row.where for row in components_of(prd, stack, area) if row.answer == COMPONENT))
+
+
+def kept_blocks(prd: Prd, area: str) -> list[ReqBlock]:
+    """The blocks of an area that are not removed, in the order of their headings."""
+    return sorted((b for b in prd.blocks if area_of(b) == area and status_word(b) != "removed"), key=lambda b: b.line)
+
+
 def commands(prd: Prd, stack: str) -> dict[str, str]:
     """A stack's Harness command for each of its levels, in table order (AC-584.3): for the project's main stack
     the levels of testing.md that have one; for any other stack the PRD configures, its own levels whose command is
@@ -792,13 +804,13 @@ def level_findings(prd: Prd, found: dict[str, Stack]) -> list[Finding]:
     return findings
 
 
-def profile_section(prd: Prd, name: str) -> tuple[int, list[str]] | None:
-    """The first `## Profile` section of a configured stack's file: the number of its heading line and the lines after
-    it, as written, up to the line before the next level-2 heading line or to the file's end; None when the file
-    holds no such section (AC-581.2)."""
+def file_section(prd: Prd, name: str, title: str) -> tuple[int, list[str]] | None:
+    """The first section of a configured stack's file with that title: the number of its heading line and the lines
+    after it, as written, up to the line before the next level-2 heading line or to the file's end; None when the
+    file holds no such section (AC-581.2, AC-594.5)."""
     rel = f"{DIR}/{name}.md"
     text = prd.docs[rel] if rel in prd.docs else (Path(prd.root) / rel).read_text(encoding="utf-8")
-    section = next((s for s in _level2(_lines(text)) if s.title == "Profile"), None)
+    section = next((s for s in _level2(_lines(text)) if s.title == title), None)
     return None if section is None else (section.line, [ln.text for ln in section.body])
 
 
@@ -1219,12 +1231,17 @@ def has_built(prd: Prd, stack: str) -> bool:
 
 
 def not_ready(prd: Prd, stack: str, area: str) -> list[str]:
-    """The reasons why a build of the area in the stack may not start; none when it may (AC-598.2). The one reason
-    today is the stack's and the same for every area: it has built nothing, no `code` practice from an approved source
-    names it and its Profile gives no reason to have none."""
+    """The reasons why a build of the area in the stack may not start; none when it may (AC-598.2): first the one on
+    the stack's practices, then one for each component the area relies on that is not verified there."""
+    found, _ = load(prd)
+    return _unpracticed(prd, found, stack) + _unverified(prd, found, stack, area)
+
+
+def _unpracticed(prd: Prd, found: dict[str, Stack], stack: str) -> list[str]:
+    """The reason on practices, the same for every area: the stack has built nothing, no `code` practice from an
+    approved source names it and its Profile gives no reason to have none. None when one of the three fails."""
     from . import practices  # here, not at the top: practices imports this module
 
-    found, _ = load(prd)
     if _has_built(prd, found, stack) or (stack in found and found[stack].no_practices is not None):
         return []
     record = practices.load(prd)
@@ -1233,6 +1250,20 @@ def not_ready(prd: Prd, stack: str, area: str) -> list[str]:
         return []
     return [f"stack {stack} has no approved practices; run /prd-toolkit:prd-practices for it, "
             f"or record '- Practices: none (<reason>)' in {DIR}/{stack}.md"]
+
+
+def _unverified(prd: Prd, found: dict[str, Stack], stack: str, area: str) -> list[str]:
+    """One reason for each component the area relies on in the stack that is not verified there (AC-598.5)."""
+    reasons: list[str] = []
+    for component in relied_on(prd, stack, area):
+        main = main_stack(prd, component) == stack
+        blocks = kept_blocks(prd, component)
+        waiting = [b.id for b in blocks
+                   if (status_word(b) if main else status_in(prd, found[stack], b)[0]) not in ("verified", "live")]
+        if waiting or not blocks:
+            reasons.append(f"area {area} needs component {component} in {stack}, not verified: "
+                           f"{', '.join(waiting) or 'it has no requirement yet'}")
+    return reasons
 
 
 def in_force(prd: Prd, stack: str) -> list[str]:
