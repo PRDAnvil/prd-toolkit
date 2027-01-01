@@ -1,5 +1,6 @@
-"""Finding and running a project's own programs (FR-589, FR-599): in the environment the command runs in, less what the
-toolkit's own Python environment adds to it, so that a program only the toolkit holds is not taken for the project's."""
+"""Finding and running a project's own programs (FR-589, FR-599): in the environment the stacks command was called in,
+without what the launcher's `uv run` or the toolkit's own Python environment adds to it, so that a program only the
+toolkit holds is not taken for the project's."""
 import os
 import shutil
 import signal
@@ -12,10 +13,19 @@ _REAP = 5  # seconds to wait for a killed program to be gone
 
 
 def environment() -> dict[str, str]:
-    """The project's environment: os.environ, less each PATH entry that names the `bin` directory of the toolkit's own
-    Python environment and less a VIRTUAL_ENV that names that environment; os.environ as it is when the interpreter
-    runs in no virtual environment. Paths are compared with their symbolic links followed."""
+    """The project's environment. With PRD_CALLER_PATH set, as the launcher sets it (FR-600): os.environ with the PATH and
+    the VIRTUAL_ENV the launcher was called with, and without the two variables that hand them on. Otherwise:
+    os.environ, less each PATH entry that names the `bin` directory of the toolkit's own Python environment and less a
+    VIRTUAL_ENV that names that environment; os.environ as it is when the interpreter runs in no virtual environment.
+    Paths are compared with their symbolic links followed."""
     env = dict(os.environ)
+    caller_path, caller_venv = env.pop("PRD_CALLER_PATH", None), env.pop("PRD_CALLER_VIRTUAL_ENV", None)
+    if caller_path is not None:
+        env["PATH"] = caller_path
+        env.pop("VIRTUAL_ENV", None)
+        if caller_venv:
+            env["VIRTUAL_ENV"] = caller_venv
+        return env
     if sys.prefix == sys.base_prefix:
         return env
     own = os.path.realpath(sys.prefix)
