@@ -2,7 +2,10 @@
 # stands in for uv: it appends each argument it is given, each on its own line, and then the line `--`, to the file
 # the variable UV_STUB_LOG names; called as `uv python find …` it writes the line `uv-stub: find` on stderr, prints
 # the value of UV_STUB_FIND and a newline on stdout when that variable is set and not empty, and exits with the
-# value of UV_STUB_FIND_EXIT (0 when unset); any other call prints nothing and exits 0. pyvenv_cfg: the one line of
+# value of UV_STUB_FIND_EXIT (0 when unset); any other call prints nothing and exits 0. stub_uv_env: an sh
+# program that stands in for uv: called as `uv python find …` it prints nothing and exits 0; at any other call it writes
+# to the file UV_STUB_LOG names, in place of what it held, one line for each of PATH, VIRTUAL_ENV, PRD_CALLER_PATH and
+# PRD_CALLER_VIRTUAL_ENV in that order, `<name>=<value>` or, for one that is not set, `<name> is not set`. pyvenv_cfg: the one line of
 # the pyvenv.cfg of step LV's .venv.
 stub_uv: |
   #!/bin/sh
@@ -14,5 +17,14 @@ stub_uv: |
     exit "${UV_STUB_FIND_EXIT:-0}"
   fi
   exit 0
+stub_uv_env: |
+  #!/bin/sh
+  [ "$1" = python ] && exit 0
+  {
+    echo "PATH=$PATH"
+    if [ -n "${VIRTUAL_ENV+x}" ]; then echo "VIRTUAL_ENV=$VIRTUAL_ENV"; else echo "VIRTUAL_ENV is not set"; fi
+    if [ -n "${PRD_CALLER_PATH+x}" ]; then echo "PRD_CALLER_PATH=$PRD_CALLER_PATH"; else echo "PRD_CALLER_PATH is not set"; fi
+    if [ -n "${PRD_CALLER_VIRTUAL_ENV+x}" ]; then echo "PRD_CALLER_VIRTUAL_ENV=$PRD_CALLER_VIRTUAL_ENV"; else echo "PRD_CALLER_VIRTUAL_ENV is not set"; fi
+  } > "$UV_STUB_LOG"
 pyvenv_cfg: |
   home = /usr/bin

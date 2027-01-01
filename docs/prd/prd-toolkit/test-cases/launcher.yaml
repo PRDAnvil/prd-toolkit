@@ -163,3 +163,68 @@ T-366.2:
     - "<tmp>/lint.log holds exactly the lines: python, find, --system, `>=3.11,<3.15`, --, run, --quiet, --no-project, --project, SCRIPTS, --python, `>=3.11,<3.15`, --with-requirements, SCRIPTS/requirements.txt, python, SCRIPTS/prd_dispatch.py, lint, docs/prd/x, --"
     errors: []
     leaks: none
+
+T-600.1:
+  ac: AC-600.1
+  level: integration
+  target: "cli:prd_launcher"
+  environment: local
+  identity: none
+  preconditions:
+  - launcher/texts
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - LS1
+    cwd: "<tmp>"
+    runs:
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/env1.log", VIRTUAL_ENV: "<tmp>/my env"}
+      command: LAUNCHER stacks tools docs/prd/x go
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/env2.log"}
+      command: LAUNCHER stacks tools docs/prd/x go
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/env3.log", PRD_CALLER_PATH: "/old", PRD_CALLER_VIRTUAL_ENV: "/old/env"}
+      command: LAUNCHER stacks tools docs/prd/x go
+    note: "run_2 and run_3 have no VIRTUAL_ENV; run_3 is called with values of the two variables already set, which the launcher replaces"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "<tmp>/env1.log holds exactly the lines: `PATH=<tmp>/bin:<PATH>`, `VIRTUAL_ENV=<tmp>/my env`, `PRD_CALLER_PATH=<tmp>/bin:<PATH>`, `PRD_CALLER_VIRTUAL_ENV=<tmp>/my env`"
+    - "<tmp>/env2.log and <tmp>/env3.log each hold exactly the lines: `PATH=<tmp>/bin:<PATH>`, `VIRTUAL_ENV is not set`, `PRD_CALLER_PATH=<tmp>/bin:<PATH>`, `PRD_CALLER_VIRTUAL_ENV=`"
+    errors: []
+    leaks: none
+
+T-600.2:
+  ac: AC-600.2
+  level: integration
+  target: "cli:prd_launcher"
+  environment: local
+  identity: none
+  preconditions:
+  - launcher/texts
+  refs:
+  - "testing.md#Setup steps"
+  input:
+    setup:
+    - LS1
+    cwd: "<tmp>"
+    runs:
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/lint.log", VIRTUAL_ENV: "<tmp>/my env"}
+      command: LAUNCHER lint docs/prd/stacks
+    - env: {PATH: "<tmp>/bin:<PATH>", UV_STUB_LOG: "<tmp>/none.log", VIRTUAL_ENV: "<tmp>/my env"}
+      command: LAUNCHER
+    note: "run_1 names stacks in an argument and not as the command; run_2 has no argument"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stdout: ""
+        stderr: ""
+    effects:
+    - "<tmp>/lint.log and <tmp>/none.log each hold exactly the lines: `PATH=<tmp>/bin:<PATH>`, `VIRTUAL_ENV=<tmp>/my env`, `PRD_CALLER_PATH is not set`, `PRD_CALLER_VIRTUAL_ENV is not set`"
+    errors: []
+    leaks: none

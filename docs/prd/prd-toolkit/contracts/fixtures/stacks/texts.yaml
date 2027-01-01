@@ -321,6 +321,9 @@ l_tm_compound: '| unit | `cd api && pytest tests/unit` | local | build |'
 sh_args: |
   #!/bin/sh
   echo "$(basename "$0") $* in $(pwd -P)"
+sh_caller_env: |
+  #!/bin/sh
+  echo "$(basename "$0") $*; VIRTUAL_ENV ${VIRTUAL_ENV-is not set}; PRD_CALLER_PATH ${PRD_CALLER_PATH-is not set}; PRD_CALLER_VIRTUAL_ENV ${PRD_CALLER_VIRTUAL_ENV-is not set}"
 sh_exit3: |
   #!/bin/sh
   echo 'build failed' >&2

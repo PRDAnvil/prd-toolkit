@@ -226,7 +226,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-066 | A gate's URL | verified | features/card-context.md |  |
 | FR-067 | Where the area and the URL show | verified | features/card-context.md |  |
 | FR-068 | A standards row is never run on the vendored copy | approved | features/standards-run.md |  |
-| FR-069 | The launcher runs on a system Python when uv finds one | verified | features/launcher.md |  |
+| FR-069 | The launcher runs on a system Python when uv finds one | approved | features/launcher.md |  |
 | FR-070 | Install rewrites the toolkit's own hooks where core.hooksPath is set | approved | features/hook-shims.md |  |
 | FR-071 | The inbox shows an error entry's card in the first worktree that holds it | verified | features/inbox-cards.md |  |
 | FR-072 | The context pack prints an area's notes | approved | features/context-notes.md |  |
@@ -523,7 +523,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-363 | Collect matches each answer to its question or claim, and drops none | verified | features/briefs.md |  |
 | FR-364 | Collect appends the approved answers to the Answers log | verified | features/briefs.md |  |
 | FR-365 | Lint reads a PRD folder's briefs through the brief rules alone | verified | features/lint-cli.md |  |
-| FR-366 | The launcher gives prd publish and prd brief the publish requirements | verified | features/launcher.md |  |
+| FR-366 | The launcher gives prd publish and prd brief the publish requirements | approved | features/launcher.md |  |
 | FR-367 | The prd-brief command hands the run to briefing-requesters | verified | features/commands.md |  |
 | FR-373 | Print a judged case's verdict | live | features/judge.md | 20.2.0 |
 | FR-374 | Score each run with the quote check | live | features/judge.md | 20.2.0 |
@@ -724,7 +724,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-585 | The stacks key of a test case | approved | features/stacks.md |  |
 | FR-586 | A stack's levels and the test cases that apply to it | approved | features/stacks.md |  |
 | FR-587 | Report a tracked file inside a stack's Boundary and its area's | verified | features/trace.md |  |
-| FR-588 | The stacks command: what it takes and what it refuses | verified | features/stacks.md |  |
+| FR-588 | The stacks command: what it takes and what it refuses | approved | features/stacks.md |  |
 | FR-589 | The tools of a stack that are missing or too old | approved | features/stacks.md |  |
 | FR-590 | The requirements a stack has still to build | approved | features/stacks.md |  |
 | FR-591 | The test cases in force for a stack | approved | features/stacks.md |  |
@@ -735,7 +735,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
 | FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | verified | features/trace.md |  |
 | FR-598 | Practices before code: whether a build in a stack may start | approved | features/stacks.md |  |
-| FR-599 | Run a level's tests in a stack | verified | features/stacks.md |  |
+| FR-599 | Run a level's tests in a stack | approved | features/stacks.md |  |
+| FR-600 | The launcher gives the stacks command the environment it was called with | approved | features/launcher.md |  |
 
 ## 12. Assumptions index
 
@@ -921,3 +922,4 @@ None.
 | (major) | CH-052 | 2026-12-31 | prd stacks test runs the tests of a stack at one level: its Build command and then the Harness command of the level, from the repository root, without a shell and without the Python environment of the toolkit, and exits with the code of the command that failed; for a stack that has built nothing it prints one line and exits 0 (stacks FR-599, AC-588.1); each test-(stack)-(level) job of the generated CI file runs that one command in place of the two (hooks-install AC-114.5), so a new stack file can merge before its first build, and a changed Build line or level command of a second stack no longer makes the CI file stale (AC-111.7); the jobs of the main stack and the CI file of a PRD with no stacks folder do not change; the help catalogue and the format reference say so (AC-037.17, AC-305.23); major because the CI jobs of a PRD with a second stack change; issue #219; dry run T-037.17, T-111.10, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.11, T-114.13, T-114.14, T-116.5, T-116.6, T-117.4, T-117.5, T-305.23, T-588.9, T-588.10, T-599.1, T-599.2, T-599.3, T-599.4, T-599.5, T-599.6, T-599.7, T-599.8, T-599.9, T-599.10, T-599.11, T-599.12, 0 open questions, 0 dismissed by quote | FR-037, FR-068, FR-070, FR-097, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-104, FR-105, FR-107, FR-108, FR-109, FR-110, FR-111, FR-112, FR-113, FR-114, FR-115, FR-116, FR-117, FR-118, FR-305, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, FR-598, FR-599, AC-037.17, AC-114.5, AC-305.23, AC-588.1, AC-599.1, AC-599.2, AC-599.3, AC-599.4, AC-599.5, AC-599.6, AC-599.7, AC-599.8, AC-599.9, T-037.17, T-111.10, T-114.5, T-114.6, T-114.7, T-114.8, T-114.9, T-114.11, T-114.13, T-114.14, T-116.5, T-116.6, T-117.4, T-117.5, T-305.23, T-588.9, T-588.10, T-599.1, T-599.2, T-599.3, T-599.4, T-599.5, T-599.6, T-599.7, T-599.8, T-599.9, T-599.10, T-599.11, T-599.12, T-599.13 |
 | (minor) | CH-053 | 2026-12-31 | the prd-practices command takes a stack of a PRD that has a stacks folder as what to source: the targets are the areas that stack builds, their packs are run for it, and each practice taken names it (AC-293.5; issue #219, piece 3); dry run T-293.5, 0 open questions, 0 dismissed by quote | FR-293, AC-293.5, T-293.5 |
 | (major) | CH-054 | 2026-12-31 | a round built in a second stack may not edit the Boundary of another area of that stack, even where the stack has its test root there (Go keeps its tests beside its code): build-check reports the file and names the area (AC-595.6; issue #219, piece 3); dry run T-595.14, T-595.17, T-595.18, 0 open questions, 0 dismissed by quote | FR-074, FR-186, FR-187, FR-188, FR-189, FR-190, FR-191, FR-192, FR-193, FR-194, FR-195, FR-196, FR-197, FR-198, FR-595, AC-190.2, AC-595.1, AC-595.2, AC-595.6, T-595.14, T-595.17, T-595.18 |
+| (minor) | CH-055 | 2026-12-31 | through the launcher, prd stacks tools and prd stacks test look for and run programs in the environment prd was called in: for stacks the launcher hands on the PATH and VIRTUAL_ENV it was called with (launcher FR-600), and the stacks area defines the environment of the project by them, since uv puts more than one directory of its own in front of the PATH; fixes E-222; dry run T-589.15, T-599.14, T-600.1, T-600.2, 0 open questions, 0 dismissed by quote; T-599.15 unit, not sampled | FR-069, FR-366, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, FR-598, FR-599, FR-600, AC-600.1, AC-600.2, T-589.15, T-599.14, T-599.15, T-600.1, T-600.2 |

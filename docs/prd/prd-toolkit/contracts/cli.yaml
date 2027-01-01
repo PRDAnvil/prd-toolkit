@@ -1015,10 +1015,13 @@ prd_drift:
     1: "at least one finding, no tool error"
     2: "usage, a missing package, a folder that cannot be loaded, an unknown --env, a tool error, an internal error"
 prd_launcher:
-  # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069).
+  # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069, FR-600).
   invocation: "prd-toolkit/scripts/prd <command> [arguments], or .prd-toolkit/prd <command> [arguments]; prd --version prints the toolkit's version"
   find: "first: uv python find --system \">=3.11,<3.15\", its stderr not shown (FR-069)"
   run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11,<3.15 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
+  environment:
+    PRD_CALLER_PATH: "set for the run line when the command is stacks: the PATH the launcher was called with (FR-600)"
+    PRD_CALLER_VIRTUAL_ENV: "set for the run line when the command is stacks: the VIRTUAL_ENV the launcher was called with, empty when it was not set (FR-600)"
   output:
     no_uv: "stderr: prd: uv is not on PATH; install uv"
   exit_codes:
@@ -1119,8 +1122,11 @@ prd_stacks:
     level: "test: a level the stack has a Harness command for (FR-599)"
     ID: "record: one or more UJ, FR or NFR IDs; digest: exactly one (FR-592, FR-593)"
     "-h, --help": "print the help to stdout"
+  environment:
+    PRD_CALLER_PATH: "tools and test: the PATH of the project's environment, as the launcher sets it; not set when the script is run without the launcher (FR-589, FR-599, FR-600)"
+    PRD_CALLER_VIRTUAL_ENV: "tools and test, read when PRD_CALLER_PATH is set: the VIRTUAL_ENV of the project's environment, empty for none (FR-589, FR-599, FR-600)"
   output:
-    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH, the toolkit's own Python environment left out (FR-589)"
+    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH of the project's environment (FR-589)"
     old: "stdout, tools: old: <program> <version found>, needs <version>, one line per checked tool whose version is lower (FR-589)"
     unknown: "stdout, tools: unknown: <program>, needs <version>, one line per checked tool whose version cannot be read (FR-589)"
     to_build: "stdout, behind: <ID> <area> <state>, <state> one of not built, behind and built (FR-590)"

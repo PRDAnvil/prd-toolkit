@@ -74,10 +74,15 @@ Words used below.
   is one or more digits, or such runs of digits joined by single dots, and is the version the tool **needs**. Its
   **program** is its first word, as every tool's is (AC-583.9).
 - The **toolkit's own Python environment** is the virtual environment whose interpreter runs the stacks command
-  (`sys.prefix`, when it differs from `sys.base_prefix`): `uv run` puts its executables first on the PATH. The
-  **project's environment** is the environment the command runs in, less each entry of PATH that names the `bin`
-  directory of the toolkit's own Python environment, and less `VIRTUAL_ENV` when its value names that environment,
-  both sides compared with their symbolic links followed.
+  (`sys.prefix`, when it differs from `sys.base_prefix`).
+- The **project's environment** is the one the stacks command was called in. When `PRD_CALLER_PATH` is set in the
+  environment the command runs in, as the launcher sets it (FR-600), it is that environment with PATH set to the value of
+  `PRD_CALLER_PATH`, with `VIRTUAL_ENV` set to the value of `PRD_CALLER_VIRTUAL_ENV`, or not set when that value is
+  empty or not set, and without `PRD_CALLER_PATH` and `PRD_CALLER_VIRTUAL_ENV`: `uv run`, which the launcher execs, puts
+  more than one directory of its own in front of the PATH (E-222). When `PRD_CALLER_PATH` is not set, as when the
+  script is run without the launcher, it is the environment the command runs in, less each entry of PATH that names
+  the `bin` directory of the toolkit's own Python environment, and less `VIRTUAL_ENV` when its value names that
+  environment, both sides compared with their symbolic links followed.
 - A stack **has built** something when a row of its Built table that the library reads (AC-576.1) is for a block that is
   not removed, or when a block that is not removed, of an area whose main stack the stack is, has a `Source:` line
   with text. A stack that is only behind has still built.
@@ -647,7 +652,7 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:24 @2cb596cd
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
@@ -700,8 +705,8 @@ Acceptance (EARS):
   runs, and with an empty list for a stack the PRD does not configure.
 Errors: -
 Edge cases: a stack whose file holds no `Tools` line, or one with no code span, has no tool, so the command prints nothing and exits 0 → AC-589.1; `` `go` 1.27 or later `` and `` `go version` `` with nothing after it both name `go` and check no version, so a stack file written before versions were checked reads as it did → AC-589.3; `` `go version` 1.27 `` and `` `go version` 1.x or later `` name no version to check → AC-589.3; a missing program that two code spans name is printed once, at its first place, and none of its checked tools is run → AC-589.1, AC-589.3; `go1.27.3` holds the version 1.27.3, `sha256sum (GNU coreutils) 9.4` holds 9.4, since a run with a dot comes before the 256, and `openjdk 21 2023-09-19` holds 21 → AC-589.5; 1.100 is higher than 1.27, and 1.27 is as high as 1.27.0 → AC-589.5; `bash`, `sh`, `zsh` and `env` start no simple command by error-replay's definition, so `` `bash --version` 5.0 or later `` prints `unknown:`: name such a program with no version → AC-589.4; a command that leaves a process holding its output open past the limit does not end within it → AC-589.4; a program written with a `/` is looked for from the directory the stacks command runs in, as `shutil.which` does, and the file found there is what runs → AC-589.1; the command itself changes no file, whatever a tool it runs does; a caller runs it before a build, so that a missing tool stops the build before any work
-Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-589.4 [unit], T-589.5 [integration], T-589.6 [integration], T-589.7 [integration], T-589.8 [integration], T-589.9 [integration], T-589.10 [integration], T-589.11 [integration], T-589.12 [integration], T-589.13 [integration], T-589.14 [unit]  (test-cases/stacks.yaml)
-Traces: cli:prd_stacks; FR-583; FR-588; FR-075
+Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-589.4 [unit], T-589.5 [integration], T-589.6 [integration], T-589.7 [integration], T-589.8 [integration], T-589.9 [integration], T-589.10 [integration], T-589.11 [integration], T-589.12 [integration], T-589.13 [integration], T-589.14 [unit], T-589.15 [integration]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-583; FR-588; FR-075; FR-600; E-222
 
 ### FR-590 The requirements a stack has still to build
 Status: approved
@@ -861,7 +866,7 @@ Tests: T-598.1 [integration], T-598.2 [integration], T-598.3 [integration], T-59
 Traces: cli:prd_stacks; FR-048; FR-049; FR-576; FR-583; FR-584; FR-588; FR-590
 
 ### FR-599 Run a level's tests in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:108 @2cb596cd
 Acceptance (EARS):
 - AC-599.1 While the stack has built nothing and neither AC-599.7 nor AC-599.8 holds, when
@@ -893,5 +898,5 @@ Acceptance (EARS):
   ended it, and with `None` when it cannot start; it prints nothing of its own.
 Errors: -
 Edge cases: AC-599.7 is checked before AC-599.8, and both before AC-599.1, so a CI job that names a wrong level fails from its first run, not from the stack's first build → AC-599.7; a level that `testing.md` has and the stack's own Levels table does not is a level the stack has no command for → AC-599.7; a stack file's own commands are one simple command or none (AC-582.5, AC-583.1), so only a command of `testing.md`, which the project's main stack runs, can meet AC-599.8: such as `cd api && pytest` → AC-599.8; a stack that is only behind has built, so its tests run, and the project's own harness skips the tests not in force for it (FR-591) → AC-599.2; the check for something built is made each time the command runs, so the first build changes what a CI job does and not the CI file → AC-599.1; the project's main stack runs as any other: its levels and commands are `testing.md`'s, and one whose blocks have no `Source:` line reads as having built nothing → AC-599.1, AC-599.2; the command makes no use of a level's Gate or Environment, or of its Timeout: it sets no time limit, and CI has its own → AC-599.2; a `python` in a command is the project's and never the toolkit's own → AC-599.3; a stack that needs a shell names a script that has a `#!` line, such as `ci/test.sh` → AC-599.3; a script with no `#!` line, one that is not executable and a program not on the PATH cannot start → AC-599.6; a command that starts and itself exits 127 gets no refusal line, and one that itself exits 2 is told from a refusal the same way → AC-599.5; the command itself writes no file, whatever the commands it runs do
-Tests: T-599.1 [integration], T-599.2 [integration], T-599.3 [integration], T-599.4 [integration], T-599.5 [integration], T-599.6 [integration], T-599.7 [integration], T-599.8 [integration], T-599.9 [integration], T-599.10 [integration], T-599.11 [integration], T-599.12 [integration], T-599.13 [unit]  (test-cases/stacks.yaml)
-Traces: cli:prd_stacks; FR-075; FR-114; FR-583; FR-584; FR-588; FR-589; FR-598
+Tests: T-599.1 [integration], T-599.2 [integration], T-599.3 [integration], T-599.4 [integration], T-599.5 [integration], T-599.6 [integration], T-599.7 [integration], T-599.8 [integration], T-599.9 [integration], T-599.10 [integration], T-599.11 [integration], T-599.12 [integration], T-599.13 [unit], T-599.14 [integration], T-599.15 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-075; FR-114; FR-583; FR-584; FR-588; FR-589; FR-598; FR-600; E-222

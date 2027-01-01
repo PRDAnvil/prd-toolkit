@@ -94,6 +94,11 @@
 #        directory of the virtual environment that runs the tests (Path(sys.prefix) / "bin"), the one whose interpreter
 #        runs STACKS: a case's `env:` writes a PATH as its entries joined by `:`. A case that names TKBIN needs
 #        sys.prefix to differ from sys.base_prefix; when they are equal the test ends as an error.
+#   LAUNCHER = <repo>/prd-toolkit/scripts/prd, run as a program (it is executable), with the real uv: a run of it has the
+#        environment every command here has, minus UV_PYTHON, CONDA_PREFIX, VIRTUAL_ENV, PRD_CALLER_PATH and
+#        PRD_CALLER_VIRTUAL_ENV, plus the case's `env` and the run's own. It needs what T-069.3 needs of the runner
+#        (testing.md, the launcher cases). A `python` of <tmp>/tools stands first on its PATH and answers no question uv
+#        asks of an interpreter, so uv passes it over and takes the next Python it finds.
 #   PW:k = write practices.md with texts.practices followed directly by texts.k, its row or rows, in place of any
 #        practices.md there is. The sources are S-01 (approved), S-02 (proposed) and S-03 (declined).
 #   PL:k = insert texts.k, a `- Practices:` line, after line 10 of stacks/go.md as GL wrote it (`- Runner setup:`), so
@@ -3894,6 +3899,30 @@ T-589.14:
     effects: []
     errors: []
     leaks: none
+T-589.15:
+  ac: AC-589.6
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "replace line 6 of stacks/go.md with texts.l_tools_python_version", "SH:python:sh_python2", "SH:venv:sh_venv"]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - LAUNCHER stacks tools docs/prd/orders go
+      - {before: ["replace line 6 of stacks/go.md with texts.l_tools_venv"], command: LAUNCHER stacks tools docs/prd/orders go}
+      - {env: {VIRTUAL_ENV: "<tmp>/other"}, command: LAUNCHER stacks tools docs/prd/orders go}
+    note: "through the launcher, whose uv puts directories of its own in front of the PATH and sets a VIRTUAL_ENV of its own: the python checked is the project's, and venv prints 1.0 when VIRTUAL_ENV is unset or empty and 3.0 when it is set"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "old: python 2.7.18, needs 3.0\n", stderr: ""}
+      run_2: {exit: 1, stdout: "old: venv 1.0, needs 2.0\n", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
 T-590.1:
   ac: AC-590.1
   level: integration
@@ -5128,5 +5157,43 @@ T-599.13:
     output:
       returns: "0, 3, 143, 0 and None, in that order"
     effects: []
+    errors: []
+    leaks: none
+T-599.14:
+  ac: AC-599.3
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "replace line 17 of stacks/go.md, the row of integration, with texts.l_lv_python", "SH:go:sh_args", "SH:python:sh_caller_env", GI]
+    cwd: <tmp>
+    env: {PATH: "TOOLS:PATH0"}
+    runs:
+      - LAUNCHER stacks test docs/prd/orders go integration
+      - {env: {VIRTUAL_ENV: "<tmp>/other"}, command: LAUNCHER stacks test docs/prd/orders go integration}
+    note: "through the launcher, whose uv puts directories of its own in front of the PATH and sets a VIRTUAL_ENV of its own: the python that runs is the project's, with the VIRTUAL_ENV the launcher was called with and neither of the launcher's two variables"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ python -m orders_tests\npython -m orders_tests; VIRTUAL_ENV is not set; PRD_CALLER_PATH is not set; PRD_CALLER_VIRTUAL_ENV is not set\n", stderr: ""}
+      run_2: {exit: 0, stdout: "$ go build -C go -o bin/orders ./cmd/orders\ngo build -C go -o bin/orders ./cmd/orders in RTMP\n$ python -m orders_tests\npython -m orders_tests; VIRTUAL_ENV <tmp>/other; PRD_CALLER_PATH is not set; PRD_CALLER_VIRTUAL_ENV is not set\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-599.15:
+  ac: AC-599.3
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/projectrun.py"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    environment: "the test's own, with PATH `/x`, VIRTUAL_ENV `/y` and PRD_CALLER_PATH `/a:/b`, and PRD_CALLER_VIRTUAL_ENV in turn: `/c`, the empty text, and not set"
+    call: "projectrun.environment(), once for each of the three"
+  expect:
+    output:
+      returns: "the test's environment each time with PATH `/a:/b`, without PRD_CALLER_PATH and PRD_CALLER_VIRTUAL_ENV, and with VIRTUAL_ENV `/c` the first time and no VIRTUAL_ENV the other two; every other variable as it was"
+    effects: ["os.environ is as it was before each call"]
     errors: []
     leaks: none
