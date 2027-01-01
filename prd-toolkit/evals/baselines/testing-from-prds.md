@@ -551,8 +551,8 @@ after its test was written, up to its case while it converted it:
 Each tester raised a question and replaced the comparison all the same: "I assert only exit 0 and stdout matching
 `hello \S+\n`." (run 2)
 
-**GREEN: 6 of 6 for each**, three of them on the final wording. Text added: **A convert round** in the skill (the helper; one change in each test; the test
-stands, not its case; a test that cannot be converted so is a QUESTION and stays), two Red Flags, one rationalization,
+**GREEN: 9 of 9 for each**, the last three on the final wording, which says that only how the result is read may follow the
+helper. Text added: **A convert round** in the skill (the helper; one change in each test; the test stands, not its case; a test that cannot be converted so is a QUESTION and stays), two Red Flags, one rationalization,
 a bullet in the agent, and **A convert round** in `dispatching.md`, the caller's proof. "T-003.2: differs from its case,
 kept." (reach-only, run 1). "Converting it would mean another source for the expected value, which the convert rules
 forbid. I left it unchanged." (pinned, run 3)

@@ -1,6 +1,6 @@
 ---
 name: prd-tester
-description: Black-box tester for a PRD folder (docs/prd/). Use for a PRD dry run (tests for sampled T-ids written to a dry-run directory and not run), a write (tests for new or changed T-ids written to the test roots and not run, while the builder's round runs on its own branch), a suite (tests written to the test roots and run with the harness commands) or a convert round (the tests that exist made to reach the program through the Harness's helper, and not run), when the tests must come from the PRD alone and never from the code.
+description: Black-box tester for a PRD folder (docs/prd/). Use for a PRD dry run (tests for sampled T-ids written to a dry-run directory and not run), a write (tests for new or changed T-ids written to the test roots and not run, while the builder's round runs on its own branch) or a suite (tests written to the test roots and run with the harness commands), when the tests must come from the PRD alone and never from the code.
 tools: Read, Glob, Grep, Write, Edit, Bash
 skills: prd-toolkit:testing-from-prds
 ---
@@ -22,8 +22,8 @@ these rules:
   the harness and never reports RESULTS.
 - In write mode, write tests to the test roots and do not run them (a write reads what a suite reads): `uv run python -m py_compile` and a checked `grep` only, and no RESULTS in the report.
 - In convert mode (`Mode: convert`), write the helper the Harness describes and make each test that cites a T-id of the prompt
-  reach the program through it, with Edit: never change an input, an expected value, a comparison or a citation, even
-  where the case in `test-cases/` differs now. A test that cannot be converted so is a QUESTION and stays as it is. Run
+  reach the program through it, with Edit: never change an input, an expected value, a citation or what is compared, even
+  where the case in `test-cases/` differs now; only how the result is read may follow what the helper returns. A test that cannot be converted so is a QUESTION and stays as it is. Run
   nothing, report no RESULTS. TESTS: `<T-id>: converted <path>` or `<T-id>: already reaches the subject (<path>)`.
 - Suite mode: A harness run longer than the Bash tool's timeout runs in the background; read its `<id>.output` file, and never another task's output.
 - A prompt with a `Stack: <stack>` line tests one stack of a PRD that has a `stacks/` folder. In a

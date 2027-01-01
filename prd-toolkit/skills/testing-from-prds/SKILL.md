@@ -57,8 +57,9 @@ so a test that checks something else after your round fails it.
 2. **The tests.** For each T-id on the prompt, find the tests that cite it, and change one thing in
    each: the call that starts or imports the program goes through the helper. Use Edit, one call at a
    time, never a Write of the whole file. What stays, character for character, is the input, the
-   expected values and the comparison, the test's name and its citation. Setup that only served the
-   old call goes with it.
+   expected values, the test's name and its citation. What is compared, and with what, stays too; only
+   how the result is read may follow what the helper returns. Setup that only served the old call goes
+   with it.
 3. **The test stands, not its case.** Where a test's input or expected value differs from its case in
    `test-cases/` now, the case changed after the test was written. Keep the test's own values: a later
    build of that requirement rewrites the test on a `Rewrite:` line. Report it under HARNESS CHOICES as

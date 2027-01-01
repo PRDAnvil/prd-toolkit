@@ -165,23 +165,45 @@ T-ids (one per line, each with its test-case file):
 ```
 
 The tester runs nothing, so the proof that the tests still test the same is yours, in this order. Each
-step must hold before the next, and nothing is committed until all of them do:
+step must hold before the next, and nothing is committed until all of them do.
+
+**The test roots are clean before step 1**: `git status --porcelain --untracked-files=all -- <test root>`,
+its own call for each root, prints nothing. Otherwise stop and show the user what it prints: a failed
+round is put back to the last commit, and that would lose work that is not in it.
+
+**The main stack's build is made again before each run.** When its stack file's Profile has a `- Build:`
+line (Grep `^- Build:` with the path `docs/prd/<slug>/stacks/<the main stack>.md`), run that command,
+exactly as written and as its own call, before the run of step 1, before the run of step 4, after the
+fault of step 5 is planted and after it is taken out. Without it the run tests an older build: the fault
+is not in it, or stays in it. A `Build:` command that exits other than `0` stops the round.
 
 1. **The main stack's full run is green**: every Levels command of testing.md whose gate is `build`.
    Keep each one's output and exit code in `<SNAP>`. A red run stops the round: convert no test that
-   fails.
+   fails. Then Grep `@prd\s+T-` in the test roots and keep the set of T-ids it finds.
 2. **Snapshot** (step 2 above), **dispatch**, and **check the state** (step 4) as for a write.
 3. **Judge the report** as a write's (step 5): no RESULTS, and one TESTS line per T-id. Read
-   `git diff` of the test roots: a changed input, expected value, comparison or citation fails the
-   round, whatever the report says. A T-id whose line is `none` stops it too: that test cannot reach
-   another build until a PRD change says how.
+   `git diff` of the test roots: a changed input, expected value or citation fails the round, whatever
+   the report says, and so does a test that compares less than before, or with something else. A
+   comparison that only reads the result as the helper returns it is the same comparison. A T-id whose
+   line is `none` stops the round too: that test cannot reach another build until a PRD change says how.
 4. **The same run again**, the same commands. It is equal when each has the same exit code, the same
-   counts of passed, failed, skipped and expected failures, and the tests cite the same set of T-ids
-   (Grep `@prd\s+T-` in the test roots before and after). Any difference fails the round.
+   counts of passed, failed, skipped and expected failures, and the tests cite the set of T-ids step 1
+   kept (the same Grep). Any difference fails the round.
 5. **Plant a fault in the main build**: change one value that a converted test checks, in a file under
    the area's Boundary, and run that test's command. It must fail, and for that value: a helper that
    never reaches the program passes step 4 as well. Take the fault out, and check with `git diff` that the
    file is as it was. One fault for each area whose tests were converted.
 
-A failed step goes back to the tester as a new convert round with the same prompt; you edit no test.
-Then commit the test roots, `Refs:` naming the requirements whose tests changed.
+When all five hold, commit the test roots, `Refs:` naming the requirements whose tests changed.
+
+**When a step fails or the round stops, put the test roots back first**, each command its own call. Take
+step 5's fault out if it is planted. Run `git restore -- <test root>` for each root, then the `git status`
+call above, and delete each file it still lists as `??` with its own `rm <path>`: the roots were clean,
+so the round wrote it. The call must then print nothing. Without this the next tester starts from the
+failed round's tests, keeps a value that round changed as the test's own, and reports that the test
+already reaches the subject.
+
+Then dispatch once more with the same prompt, from step 2; you edit no test. A red run in step 1, a
+failed `Build:`, a `none` line or a second round that fails ends the conversion: report the step, its
+output and the tester's QUESTIONS. A path the state check finds changed outside the test roots ends it
+too: report it, and restore nothing there.

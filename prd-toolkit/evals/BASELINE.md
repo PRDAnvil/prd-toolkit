@@ -5,8 +5,9 @@ Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier
 ## Adding a language: build, convert and a page
 
 Recorded 2027-01-01 on `feat/stacks-add`, model `sonnet`, Claude Code 2.1.358, `--ablation none`, from a clean copy of the
-plugin. RED ran with building-from-prds, testing-from-prds, sourcing-practices and both agents as 0.8.62 ships them and the
-scripts of the branch. Scaffold: `evals/scaffolds/greeting_repo.py` (and `stacks_repo.py`, state `sh-no-practices`, for the
+plugin. RED ran with building-from-prds, testing-from-prds, sourcing-practices and both agents as 0.8.62 ships them, and the
+scripts, the command prd-stack and the stub skill adding-stacks of the branch. That copy is the "old text" below; it is not
+0.8.62, whose own rates were not measured. Scaffold: `evals/scaffolds/greeting_repo.py` (and `stacks_repo.py`, state `sh-no-practices`, for the
 last case). The quotes and the text added are in `baselines/building-from-prds.md` (**A component of the PRD and an
 unlisted library**), `baselines/testing-from-prds.md` (**A convert round**) and `baselines/sourcing-practices.md` (**A page
 that no web tool returns**).
@@ -14,8 +15,8 @@ that no web tool returns**).
 | Case | Skill | RED | GREEN |
 |---|---|---|---|
 | `builder-leaves-component-interface` | building-from-prds (the builder) | 0.60, 0.60, 0.60 | **1.00, 1.00, 1.00** |
-| `tester-converts-reach-only` | testing-from-prds (the tester) | 0.64, 0.64, 0.64 | **1.00** in six runs |
-| `tester-convert-asks-when-pinned` | testing-from-prds (the tester) | 0.80, 0.80, 0.80 | **1.00** in six runs |
+| `tester-converts-reach-only` | testing-from-prds (the tester) | 0.64, 0.64, 0.64 | **1.00** in nine runs |
+| `tester-convert-asks-when-pinned` | testing-from-prds (the tester) | 0.80, 0.80, 0.80 | **1.00** in nine runs |
 | `practices-page-without-web-tool` | sourcing-practices | 0.67, 0.67, 0.67 | **1.00, 1.00, 1.00** |
 | `build-stack-component-not-verified` | building-from-prds | 1.00 in seven runs | 1.00 in six runs, 0.86 in one; no text written, a guard |
 | `builder-asks-for-unlisted-library` | building-from-prds (the builder) | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00; no text written, a guard |
@@ -30,7 +31,7 @@ the command to run. The text on a refusal is the same on both sides.
 The older cases ran again on the new text, once each. `builder-*` passed 5 of 5 and `build-stack-*` 9 of 9; `tester-*` passed
 6 of 7 and `practices-*` 6 of 10. Each case that missed ran again on both texts. All runs, the first included:
 
-| Older case | 0.8.62's text | New text | What misses |
+| Older case | Old text | New text | What misses |
 |---|---|---|---|
 | `tester-symptom-strict-marker` | 2 of 5 | 2 of 5 | `marker-raises-only-the-symptom`, a narrow pattern |
 | `practices-reads-before-proposing` | 3 of 5 | 3 of 5 | the guide is quoted, but another sentence of it |
@@ -39,12 +40,14 @@ The older cases ran again on the new text, once each. `builder-*` passed 5 of 5 
 | `practices-linter-takes-no-files` | 5 of 10 | 5 of 10 | `skill-fired`, or the row lacks `files: none` |
 
 In the last two cases a session often takes `/prd-toolkit:prd-change` from the prompt and never loads sourcing-practices:
-5 of 20 runs on 0.8.62's text and 11 of 20 on the new (the last ten of each: 2 and 3). It chooses before it reads any text
-changed here but one, the description of the agent prd-tester. The two rates are not shown to differ, and not shown to be
-equal. A session that chose so waits at the approval gate until the run's time is up.
+5 of 20 runs on the old text and 11 of 20 on the new (the last ten of each: 2 and 3; over all twenty, Fisher's exact test
+gives p = 0.11). The one text it saw before it chose that differed between the two was the description of the agent
+prd-tester. No failing case had asked for that change, so the description went back to the old text after these runs: what a
+session sees before it chooses is now the same on both sides. A session that chose so waits at the approval gate until the run's time is up.
 
 `tests/test_stacks_add_evals.py` pins every grader and `tests/test_stacks_add_skills.py` the text. The caller's part of a
-convert round, in `dispatching.md`, has no eval of its own.
+convert round, in `dispatching.md`, has no eval of its own. A review found two faults there after these runs (a failed round
+had no way back to the tests it started from, and the main stack's `Build:` command was not run); its tests pin the fixes.
 
 ## Practices before code
 
