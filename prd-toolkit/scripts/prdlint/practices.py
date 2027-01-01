@@ -40,6 +40,7 @@ class Practice:
 class Record:
     sources: list[Source] = field(default_factory=list)
     practices: list[Practice] = field(default_factory=list)
+    header: Row = field(default_factory=lambda: Row([], 0))  # the Practices table's header row; no cell without a table
 
 
 def _table(text: str, heading: str) -> Table:
@@ -74,6 +75,7 @@ def load(prd: Prd) -> Record:
         sid, title, location, covers, read, decision = _cells(r, 6)
         record.sources.append(Source(_bare(sid), title, _bare(location), covers, _bare(read), _bare(decision), r.line))
     table = _table(text, PRACTICES)
+    record.header = Row(table.header, table.line)
     stacked = _has_stack_column(prd, table.header)
     for r in table.rows:
         pid, source, glob, applies_to, practice, stack = _cells(r, 6)

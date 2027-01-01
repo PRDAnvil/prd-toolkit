@@ -35,7 +35,12 @@ def _citable(decision: str, approved: bool) -> bool:
     return decision == "approved" or (decision == "proposed" and not approved)
 
 
-@rule("practices", description="Checks practices.md and the sources section 5 names: each source ID is S- and two digits and each practice ID P- and two digits, once in its table; each source's Decision is approved, declined or proposed (no longer proposed once the PRD is Approved) and its Read a date YYYY-MM-DD; each practice names an approved source of the Sources table and applies to code or prd, a code practice with a glob in Object (glob), and a stack it names is one of the PRD's; and each S-nn a section 5 row's Rules live in cell names is an approved source. Fix the cell the message names, or add or approve the source in the Sources table.")
+def _meant_stack(heading: str) -> bool:
+    """A sixth heading that is not `Stack` but differs from it only in case, backticks and white space (AC-049.12)."""
+    return heading != record.STACK and heading.replace("`", "").strip().lower() == record.STACK.lower()
+
+
+@rule("practices", description="Checks practices.md and the sources section 5 names: each source ID is S- and two digits and each practice ID P- and two digits, once in its table; each source's Decision is approved, declined or proposed (no longer proposed once the PRD is Approved) and its Read a date YYYY-MM-DD; each practice names an approved source of the Sources table and applies to code or prd, a code practice with a glob in Object (glob), and a stack it names is one of the PRD's; in a PRD with a stacks/ folder the sixth heading of the Practices table, when it is the word stack, is written Stack; and each S-nn a section 5 row's Rules live in cell names is an approved source. Fix the cell or the heading the message names, or add or approve the source in the Sources table.")
 def practices(prd: Prd) -> Iterator[Finding]:
     if record.FILE not in prd.docs:
         return
@@ -64,6 +69,10 @@ def practices(prd: Prd) -> Iterator[Finding]:
     by_id: dict[str, record.Source] = {}
     for s in rec.sources:
         by_id.setdefault(s.id, s)  # the first row of the Sources table with the ID
+    heading = rec.header.cells[5].strip() if len(rec.header.cells) > 5 else ""
+    if _meant_stack(heading) and stacks.has_folder(prd):
+        yield at(rec.header.line, f"the sixth heading of the Practices table is '{heading}'; "
+                                  f"write {record.STACK}, or no practice names a stack")
     configured = stacks.configured(prd)
     seen: dict[str, int] = {}
     for p in rec.practices:
