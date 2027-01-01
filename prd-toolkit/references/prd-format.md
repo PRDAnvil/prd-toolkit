@@ -408,7 +408,8 @@ has no stacks folder no stack builds an area.
   builds, comma-separated: those whose need it is. An area's name may stand in backticks. A Need may have
   more than one row, each for other areas: it is given once for each area. A component may not rely on
   itself, directly or through others: each area of a component's row relies on that component. The file of
-  the project's main stack may have the section too.
+  the project's main stack may have the section too. A component whose main stack is not the project's
+  main stack takes no part in a deploy, because a deploy ships only the project's main stack today.
 - **Built.** One row per requirement the stack has built, under the header
   `| ID | Status | Digest | Commit |`. ID is a UJ, FR or NFR of an area the Areas table lists, once in
   the table. Status is `built`, `verified` or `live`; a requirement of a listed area with no row is
@@ -452,6 +453,10 @@ A stack that has built nothing may start a build only when a `code` practice fro
 names it, or its Profile holds the line `- Practices: none (<reason>)`:
 `prd stacks ready <prd_dir> <stack> --area <area>` prints a `refused:` line and exits 1 when neither
 holds. The Stack column of `practices.md` names the stack a practice is for (see practices.md).
+
+`prd stacks ready` also refuses while a component the area relies on is not verified in that stack,
+whether or not the stack has built anything: it prints a `refused:` line for each such component and
+exits 1.
 
 ### A stack's CI jobs
 
