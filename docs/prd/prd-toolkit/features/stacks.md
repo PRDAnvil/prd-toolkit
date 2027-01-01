@@ -150,8 +150,8 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:137 @72c0c76e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:138 @02c4fc34
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
   command shall report `stacks` at `stacks/<name>`, line 0, with
@@ -498,8 +498,8 @@ Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-58
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
 ### FR-581 The context pack for a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:579 @6df7dcbd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:617 @02c4fc34
 Acceptance (EARS):
 - AC-581.1 When run with `--area <area>` and `--stack <stack>`, `<stack>` the area's main stack (FR-570) or a stack
   whose file lists the area (FR-573), the context command shall print in the Header part, between the profile line
@@ -858,8 +858,8 @@ Tests: T-593.1 [integration], T-593.2 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-575; FR-588
 
 ### FR-594 What a pack gives for its stack: test cases, levels, Boundary and components
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:603 @4afe5046
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:641 @02c4fc34
 Acceptance (EARS):
 - AC-594.1 The context command shall take as the pack's stack of an area pack the value of `--stack` when it is
   given (FR-581) and otherwise, in a PRD that has a stacks folder, the main stack of the area that `--area` names
@@ -913,8 +913,8 @@ Tests: T-594.1 [integration], T-594.2 [integration], T-594.3 [integration], T-59
 Traces: cli:prd_context; FR-204; FR-208; FR-218; FR-221; FR-570; FR-573; FR-575; FR-576; FR-581; FR-584; FR-601
 
 ### FR-598 Whether a build in a stack may start: its practices and the area's components
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1106 @6df7dcbd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1219 @02c4fc34
 Acceptance (EARS):
 - AC-598.1 The library shall answer `stacks.has_built(prd, stack)` with `True` when the stack has built something, and
   with `False` when it has not or the PRD does not configure it.

@@ -192,7 +192,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -365,7 +365,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-202 | The JSON error document of the context command | approved | features/context.md |  |
 | FR-203 | The repository pack | approved | features/context.md |  |
 | FR-204 | The Header part of an area pack | approved | features/context.md |  |
-| FR-205 | The Stack part | approved | features/context.md |  |
+| FR-205 | The Stack part | verified | features/context.md |  |
 | FR-206 | Which blocks an area pack selects | approved | features/context.md |  |
 | FR-207 | An errors.md entry in --req | approved | features/context.md |  |
 | FR-208 | The Requirements part | verified | features/context.md |  |
@@ -380,8 +380,8 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-217 | The exit code counts the blocks asked for | approved | features/context.md |  |
 | FR-218 | The Levels part of the implement pack | verified | features/context.md |  |
 | FR-219 | The Harness defaults and Rubric conventions parts | approved | features/context.md |  |
-| FR-220 | The parts' order and the text pack | approved | features/context.md |  |
-| FR-221 | The JSON context document | approved | features/context.md |  |
+| FR-220 | The parts' order and the text pack | verified | features/context.md |  |
+| FR-221 | The JSON context document | verified | features/context.md |  |
 | FR-222 | The status command's arguments and refusals | verified | features/status.md |  |
 | FR-223 | The thirteen parts and their layout | verified | features/status.md |  |
 | FR-224 | The Header part | verified | features/status.md |  |
@@ -709,7 +709,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
 | FR-569 | The stacks folder, format 3 and the Main stack line | verified | features/stacks.md |  |
 | FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
-| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
 | FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
 | FR-574 | A stack file's Built table | approved | features/stacks.md |  |
@@ -719,7 +719,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-578 | The Variants table of operations.md | approved | features/stacks.md |  |
 | FR-579 | The stack a variant uses, and what blocks it | verified | features/stacks.md |  |
 | FR-580 | The Variants part of the status report | verified | features/stacks.md |  |
-| FR-581 | The context pack for a stack | approved | features/stacks.md |  |
+| FR-581 | The context pack for a stack | verified | features/stacks.md |  |
 | FR-582 | A stack file's Levels table | approved | features/stacks.md |  |
 | FR-583 | The Profile lines a build in a stack reads | approved | features/stacks.md |  |
 | FR-584 | The stacks that build an area, and a stack's commands and test roots | verified | features/stacks.md |  |
@@ -732,11 +732,11 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-591 | The test cases in force for a stack | approved | features/stacks.md |  |
 | FR-592 | Record what a stack has built | approved | features/stacks.md |  |
 | FR-593 | Print a requirement's digest in a stack | approved | features/stacks.md |  |
-| FR-594 | What a pack gives for its stack: test cases, levels, Boundary and components | approved | features/stacks.md |  |
+| FR-594 | What a pack gives for its stack: test cases, levels, Boundary and components | verified | features/stacks.md |  |
 | FR-595 | Hold a round built in a second stack to that stack's Boundary and test roots | verified | features/build-check.md |  |
 | FR-596 | Take the harness commands of a PRD folder's stack files | verified | features/tester-guard.md |  |
 | FR-597 | Report a stack's test root that meets the PRD folder or the vendored toolkit | verified | features/trace.md |  |
-| FR-598 | Whether a build in a stack may start: its practices and the area's components | approved | features/stacks.md |  |
+| FR-598 | Whether a build in a stack may start: its practices and the area's components | verified | features/stacks.md |  |
 | FR-599 | Run a level's tests in a stack | approved | features/stacks.md |  |
 | FR-600 | The launcher gives the stacks command the environment it was called with | approved | features/launcher.md |  |
 | FR-601 | A stack file's Components table | verified | features/stacks.md |  |

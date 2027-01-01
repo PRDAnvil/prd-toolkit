@@ -143,8 +143,8 @@ Tests: T-204.1 [integration], T-204.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-205 The Stack part
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:160 @4cfa69db
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:207 @02c4fc34
 Acceptance (EARS):
 - AC-205.1 The context command shall print in the Stack part of every pack section 1 and then section 4 of
   `prd.md`, each as one item: its heading line with one more `#` (`### 1. Metadata & stack`), then its body
@@ -407,9 +407,9 @@ Tests: T-219.1 [integration], T-219.2 [integration], T-219.3 [integration]  (tes
 Traces: cli:prd_context; AC-060.7
 
 ### FR-220 The parts' order and the text pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:615 @6df7dcbd
-  prd-toolkit/scripts/prdlint/context.py:555 @b5016672
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:654 @02c4fc34
+  prd-toolkit/scripts/prdlint/context.py:659 @02c4fc34
 Acceptance (EARS):
 - AC-220.1 When run with `--area`, the context command shall print the parts in the order Header, Stack,
   Glossary, Area notes, Requirements, then with `--for implement` only Components, Code, Practices, Levels, Harness
@@ -425,8 +425,8 @@ Tests: T-220.1 [integration], T-220.2 [integration]  (test-cases/context.yaml)
 Traces: cli:prd_context
 
 ### FR-221 The JSON context document
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:630 @6df7dcbd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:669 @02c4fc34
   prd-toolkit/scripts/prd_context.py:71 @4cfa69db
 Acceptance (EARS):
 - AC-221.1 When `--json` is given and the pack is built, the context command shall print one stdout line, a
