@@ -61,7 +61,7 @@ Tests: T-048.1 [integration], T-048.2 [integration], T-048.3 [integration], T-04
 Traces: UJ-04; cli:prd_practices; `prdlint/practices.py`; FR-569
 
 ### FR-049 The lint rule practices
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/rules/practices.py:1 @4afe5046
 Flow: 1. load the folder → 2. read `practices.md` with the practices loader (FR-048)
       → 3. check each source row, each practice row and each section 5 row → 4. report each fault at its row's line

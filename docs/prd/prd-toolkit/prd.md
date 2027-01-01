@@ -192,7 +192,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-034 | Print one entry, one rule or one command as text | approved | features/help.md |  |
 | FR-035 | Print the catalogue as one JSON document | approved | features/help.md |  |
 | FR-036 | Refuse what it cannot answer | approved | features/help.md |  |
-| FR-037 | The catalogue it reads, and what the shipped one covers | approved | features/help.md |  |
+| FR-037 | The catalogue it reads, and what the shipped one covers | verified | features/help.md |  |
 | FR-038 | Every lint rule carries a description | verified | features/help.md |  |
 | FR-039 | A vendored copy answers the same | verified | features/help.md |  |
 | UJ-03 | A person or a program asks what the PRD needs next | verified | features/status-next.md |  |
@@ -206,7 +206,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
 | FR-048 | Read the sources and practices of practices.md | verified | features/practices.md |  |
-| FR-049 | The lint rule practices | approved | features/practices.md |  |
+| FR-049 | The lint rule practices | verified | features/practices.md |  |
 | FR-050 | List the sources and practices | approved | features/practices.md |  |
 | FR-051 | Print the record as one JSON document | approved | features/practices.md |  |
 | FR-052 | Refuse what it cannot read | approved | features/practices.md |  |
@@ -465,7 +465,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-302 | The template's contract files are empty shapes with markers | verified | features/prd-grammar.md |  |
 | FR-303 | The template's features, NFR, test-case and practices files hold no requirement, case or row | live | features/prd-grammar.md | 14.2.0 |
 | FR-304 | Each template file names the reference section it follows | live | features/prd-grammar.md | 14.2.0 |
-| FR-305 | prd-format.md's sections and frontmatter keys | approved | features/prd-grammar.md |  |
+| FR-305 | prd-format.md's sections and frontmatter keys | verified | features/prd-grammar.md |  |
 | FR-306 | prd-format.md names the fourteen sections, the Harness slot order and the harness facts | live | features/prd-grammar.md | 14.2.0 |
 | FR-307 | prd-format.md states the lint output line forms | verified | features/prd-grammar.md |  |
 | FR-308 | contract-types.md's examples are lint-valid and its sections cover each type | verified | features/prd-grammar.md |  |
@@ -707,10 +707,10 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-566 | Recommendations for the items of an area | verified | features/gates.md |  |
 | NFR-567 | A test's commit starts no background git maintenance | verified | nfr.md |  |
 | FR-568 | Read a format-3 PRD as a format-2 PRD | verified | features/change.md |  |
-| FR-569 | The stacks folder, format 3 and the Main stack line | approved | features/stacks.md |  |
+| FR-569 | The stacks folder, format 3 and the Main stack line | verified | features/stacks.md |  |
 | FR-570 | An area's main stack, and a stack that has no file | approved | features/stacks.md |  |
-| FR-571 | A stack file's name, heading, sections and Profile | approved | features/stacks.md |  |
-| FR-572 | A stack file's Deliverables table | approved | features/stacks.md |  |
+| FR-571 | A stack file's name, heading, sections and Profile | verified | features/stacks.md |  |
+| FR-572 | A stack file's Deliverables table | verified | features/stacks.md |  |
 | FR-573 | A stack file's Areas table | approved | features/stacks.md |  |
 | FR-574 | A stack file's Built table | approved | features/stacks.md |  |
 | FR-575 | A requirement's digest | verified | features/stacks.md |  |
@@ -739,7 +739,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-598 | Practices before code: whether a build in a stack may start | verified | features/stacks.md |  |
 | FR-599 | Run a level's tests in a stack | verified | features/stacks.md |  |
 | FR-600 | The launcher gives the stacks command the environment it was called with | verified | features/launcher.md |  |
-| FR-601 | A stack file's Components table | approved | features/stacks.md |  |
+| FR-601 | A stack file's Components table | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
 

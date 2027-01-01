@@ -101,7 +101,7 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: approved
+Status: verified
 Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @6df7dcbd
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
@@ -150,8 +150,8 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:121 @6df7dcbd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:137 @72c0c76e
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
   command shall report `stacks` at `stacks/<name>`, line 0, with
@@ -182,8 +182,8 @@ Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-57
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:471 @6df7dcbd
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:515 @72c0c76e
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
   `| Deliverable | Step | Output | Runs on |`, or holds no table, the lint command shall report `stacks` at the
@@ -269,7 +269,8 @@ Tests: T-574.1 [integration], T-574.2 [integration], T-574.3 [integration], T-57
 Traces: cli:prd_lint; FR-571; FR-573
 
 ### FR-601 A stack file's Components table
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:561 @3ad5f018
 Acceptance (EARS):
 - AC-601.1 If a stack file's `## Components` section holds a table whose header is not
   `| Need | Answer | Where | Areas |`, or holds no table, the lint command shall report `stacks` at the header line,
