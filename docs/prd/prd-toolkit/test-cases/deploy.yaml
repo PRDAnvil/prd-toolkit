@@ -3174,11 +3174,11 @@ T-424.10:
   preconditions: [status-next/base, deploy/texts]
   refs: ["testing.md#Setup steps"]
   input:
-    setup: [DP0, DCG, "DCT:co_reader", "DCS:built", commit `reader built again`, DPR, DLV, "DCS:verified", "DC[ROW(staging), ROW(production)]"]
+    setup: [DP0, DCG, "DCT:co_reader", "DCS:built", commit `reader built again`, DPR, DLV, "DCS:verified (since 1.0.0)", "DC[ROW(staging), ROW(production)]"]
     cwd: "<tmp>"
     runs:
     - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
-    note: "FR-008 was built at the run's HEAD and is verified after the close: one line, neither AC-424.2's nor AC-424.4's"
+    note: "FR-008 was built at the run's HEAD and is verified after the close, with the since its §11 row has: one line, neither AC-424.2's nor AC-424.4's, and none of AC-424.6's"
   expect:
     output:
       run_1:
