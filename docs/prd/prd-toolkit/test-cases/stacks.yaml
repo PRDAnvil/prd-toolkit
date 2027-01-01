@@ -94,6 +94,14 @@
 #        line is line 3 and every later line of features/api.md is two lines lower than S0 wrote it: go is then the
 #        main stack of the area api, and python stays the project's main stack. After SC and TG, with no AM step, api is
 #        a born area of stacks/go.md, whose line 24 is its row, and import a listed area.
+#   RD = SC, and then these three: append the lines texts.l_reader and texts.l_lines to stacks/go.md, so they are its
+#        lines 25 and 26, and write features/reader.md with texts.reader and features/lines.md with texts.lines: go then builds import,
+#        api, reader and lines, and is the main stack of the last two. The Status: line of FR-010 is line 6 of
+#        features/reader.md and that of FR-011 line 25. FR-010 has a Source: line, so go has built something and needs
+#        no practices. After RD and GB:co_reader or GB:co_chain the `## Components` heading is line 28 of stacks/go.md
+#        and the first row line 32.
+#   A3:<word> = replace the Status: lines of UJ-01, FR-002 and FR-003 in features/api.md, its lines 6, 12 and 24 after
+#        TG, with `Status: <word>` each.
 #   SH:<name>:k = write <tmp>/tools/<name> with texts.k and give it the mode 0o755: a program the case's stack names.
 #   TOOLS is the absolute path of <tmp>/tools, PATH0 the PATH of the Subprocess environment, and TKBIN the `bin`
 #        directory of the virtual environment that runs the tests (Path(sys.prefix) / "bin"), the one whose interpreter
@@ -496,7 +504,7 @@ T-571.8:
     setup: [ST, "append to stacks/go.md an empty line, `## Profile`, an empty line and `- Language: Go`, so the second `## Profile` is line 27"]
     cwd: <tmp>
     command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
-    note: "the second Profile section is read as none of the five, so its Language line repeats no key"
+    note: "the second Profile section is read as none of the six, so its Language line repeats no key"
   expect:
     output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:27: stacks: unexpected section '## Profile'"], stderr: ""}
     effects: []
@@ -4967,6 +4975,242 @@ T-594.13:
     effects: []
     errors: []
     leaks: none
+
+T-594.14:
+  ac: AC-594.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_clean"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area api --stack go"
+      - "python CTX docs/prd/orders --area import --stack python"
+    note: "rows 30 to 32 are a standard, a library and a component row for import; the library row names api too; stacks/python.md holds no Components section"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Stack part of run_1 ends with these eight lines and then the part's one closing empty line: an empty line, `### Components (stacks/go.md)`, an empty line, `| Need | Answer | Where | Areas |`, `|---|---|---|---|`, and lines 30, 31 and 32 of stacks/go.md as GB:co_clean wrote them; the line before those eight is ``- Runner setup: `go version` ``"
+        - "the Stack part of run_2 ends with these six lines and then the part's one closing empty line: an empty line, `### Components (stacks/go.md)`, an empty line, `| Need | Answer | Where | Areas |`, `|---|---|---|---|`, and line 31 of stacks/go.md as GB:co_clean wrote it"
+        - "no line of run_3's stdout starts `### Components`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.15:
+  ac: AC-594.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_main"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go"
+      - {before: ["replace line 28 of stacks/go.md, the header line of its Components table, with `| Need | Answer | Where | Areas | Notes |`"], command: "python CTX docs/prd/orders --area import --stack go"}
+    note: "both rows are import's alone; then lint reports the section whole, so no row of it is read"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Stack part of each run ends with these four lines and then the part's one closing empty line: an empty line, `### Components (stacks/go.md)`, an empty line and `None for this area.`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.16:
+  ac: AC-594.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:co_clean"]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api"
+      - "python CTX docs/prd/orders --area api --stack go"
+    note: "go is the main stack of api, so a pack without --stack is go's too"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "the Stack part of each run ends with these six lines and then the part's one closing empty line: an empty line, `### Components (stacks/go.md)`, an empty line, `| Need | Answer | Where | Areas |`, `|---|---|---|---|`, and line 31 of stacks/go.md as GB:co_clean wrote it"
+        - "no line of run_1's stdout starts `### Profile`, and in run_2's stdout the one line that starts `### Profile` stands before the one that starts `### Components`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.17:
+  ac: AC-594.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [RD, "GB:co_reader", GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --for implement"
+      - "python CTX docs/prd/orders --area import --stack go"
+      - "python CTX docs/prd/orders --area import --stack python --for implement"
+    note: "FR-009, between the two, is removed; a pack for go has no Code part, since python is the main stack of import, and the PRD has no practices.md"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      run_1:
+        pack_part_lines:
+          Components:
+          - "## Components"
+          - ""
+          - "### FR-010 Read a mapping (area: reader)"
+          - "Status: approved"
+          - "Acceptance (EARS):"
+          - "- AC-010.1 When `reader.Read` is given a mapping, the reader shall return its keys in the order of the text."
+          - "Errors: -"
+          - "Traces: FR-012"
+          - ""
+          - "### FR-011 Read a list (area: reader)"
+          - "Status: verified"
+          - "Acceptance (EARS):"
+          - "- AC-011.1 When `reader.Read` is given a list, the reader shall return its items in the order of the text."
+          - "Errors: -"
+          - "Traces: -"
+          - ""
+      relations:
+        - "in run_1's stdout the line `## Components` is the next line that starts `## ` after `## Requirements`, and the next one after it is `## Levels`"
+        - "no line of run_2's or of run_3's stdout is `## Components`, and no line of run_3's stdout starts `### Components`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.18:
+  ac: AC-594.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [RD, "GB:co_chain", "GB:built_api", "replace line 15 of features/api.md, `  return the order with its status.`, with `  return the order with its status and its total.`", GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --for implement"
+      - "python CTX docs/prd/orders --area reader --stack go --for implement"
+    note: "go lists api, whose FR-002 is behind there, and is the main stack of reader and lines; import relies on lines through reader alone; run_2 exits 1, since FR-010, a block of its own area, cites a commit the new repository does not hold"
+  expect:
+    output:
+      run_1: {exit: 0, stderr: ""}
+      run_2: {exit: 1, stderr: ""}
+      relations:
+        - "the lines of run_1's Components part that start `### ` are exactly these, in this order: `### FR-010 Read a mapping (area: reader)`, `### FR-011 Read a list (area: reader)`, `### UJ-01 Rep looks up an order (area: api)`, `### FR-002 Get an order (area: api)` and `### FR-003 Delete an order (area: api)`"
+        - "in run_1's Components part the line after each of those five is, in the same order, `Status: approved`, `Status: verified`, `Status: live`, `Status: approved (behind)` and `Status: live`"
+        - "the lines of run_2's Components part that start `### ` are exactly these, in this order: `### UJ-01 Rep looks up an order (area: api)`, `### FR-002 Get an order (area: api)`, `### FR-003 Delete an order (area: api)` and `### FR-012 Split a text into lines (area: lines)`"
+        - "no line of either run's Components part starts `Tests:` or `Source:`, or holds `T-010.2`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.19:
+  ac: AC-594.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:co_clean", GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area api --stack go --for implement"
+      - "python CTX docs/prd/orders --area import --stack go --for implement"
+      - {before: ["A3:removed (since 1.1.0)"], command: "python CTX docs/prd/orders --area import --stack go --for implement"}
+    note: "api relies on a library alone; import relies on api, whose main stack is go; then every block of api is removed"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "run_1's stdout holds the line `### Components (stacks/go.md)` and no line `## Components`"
+        - "the lines of run_2's Components part that start `### ` are exactly these, in this order: `### UJ-01 Rep looks up an order (area: api)`, `### FR-002 Get an order (area: api)` and `### FR-003 Delete an order (area: api)`, each directly followed by the line `Status: live (since 1.0.0)`"
+        - "run_3's stdout holds the line `### Components (stacks/go.md)` and no line `## Components`"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.20:
+  ac: AC-594.7
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [RD, "GB:co_reader", GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack go --for implement --json"
+    note: "FR-010 is on line 5 of features/reader.md and FR-011 on line 24"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "of the entries of run_1's `parts` whose `title` is `Stack`, the last has the `id` null, the `file` `stacks/go.md`, the `line` 28, `stale` false, `counted` true, `moved` null and the `text` `### Components (stacks/go.md)\\n\\n| Need | Answer | Where | Areas |\\n|---|---|---|---|\\n| read YAML | component | reader | import |`, where each `\\n` is a line feed"
+        - "exactly two entries have the `title` `Components`; they are consecutive, directly after the last entry whose `title` is `Requirements`; their `id`s are `FR-010` and `FR-011`, their `line`s 5 and 24, and each has the `file` `features/reader.md`, `stale` false, `counted` true and `moved` null"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.21:
+  ac: AC-594.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, GI]
+    cwd: <tmp>
+    runs:
+      - "python CTX docs/prd/orders --area import --stack python --for implement"
+      - "python CTX docs/prd/orders --area import --for implement"
+      - {before: ["GB:co_clean"], command: "python CTX docs/prd/orders --area import --stack python --for implement"}
+      - "python CTX docs/prd/orders --area import --for implement"
+    note: "a Components section in the file of another stack changes no byte of a pack for python"
+  expect:
+    output:
+      each_run: {exit: 0, stderr: ""}
+      relations:
+        - "run_3's stdout is run_1's, byte for byte, and run_4's is run_2's"
+    effects: []
+    errors: []
+    leaks: none
+
+T-594.22:
+  ac: AC-594.6
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/context.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "the folder of T-594.17, in a git work tree"
+    call: "with prd the model the lint command loads for the folder: context.build_pack(prd, 'import', None, 'implement', stack='go'); then context.build_pack(prd, 'import', None, stack='go')"
+  expect:
+    output:
+      returns: "the items of the first call hold two of the part Components, FR-010's and FR-011's, directly after the last item of the part Requirements, and the last item of its part Stack starts with the line `### Components (stacks/go.md)`; the items of the second call hold none of the part Components, and the last item of its part Stack is that of the first"
+    effects: []
+    errors: []
+    leaks: none
+
 T-598.1:
   ac: AC-598.3
   level: integration
@@ -5213,6 +5457,230 @@ T-598.13:
     effects: []
     errors: []
     leaks: none
+
+T-598.14:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:co_clean", "PW:p_go"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - {before: ["A3:verified"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["A3:built"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["A3:approved"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["replace line 6 of features/api.md as TG left it, the Status: line of UJ-01, with `Status: live (since 1.0.0)`", "replace line 12 of features/api.md as TG left it, the Status: line of FR-002, with `Status: verified`", "replace line 24 of features/api.md as TG left it, the Status: line of FR-003, with `Status: as-built`"], command: python STACKS ready docs/prd/orders go --area import}
+    note: "go is the main stack of api, the component import relies on, so each block's Status: line counts; S0 writes them `live (since 1.0.0)`, and in run_5 two of the three are verified or live"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+      run_3: {exit: 1, stdout: "refused: area import needs component api in go, not verified: UJ-01, FR-002, FR-003\n", stderr: ""}
+      run_4: {exit: 1, stdout: "refused: area import needs component api in go, not verified: UJ-01, FR-002, FR-003\n", stderr: ""}
+      run_5: {exit: 1, stdout: "refused: area import needs component api in go, not verified: FR-003\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.15:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_clean", "GB:built_one"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - python STACKS ready docs/prd/orders go --area api
+    note: "python is the main stack of api, where its blocks are live, and go lists api and has built none of them; api itself needs a library alone"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "refused: area import needs component api in go, not verified: UJ-01, FR-002, FR-003\n", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.16:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_clean", "GB:built_api"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - {before: ["replace line 40 of stacks/go.md, the Built row of FR-003, with `| FR-003 | built | 088a758b78c4 | 4b57c73b |`"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["replace line 15 of features/api.md, `  return the order with its status.`, with `  return the order with its status and its total.`"], command: python STACKS ready docs/prd/orders go --area import}
+    note: "go lists api and has every block of it verified or live; then FR-003 is built there; then the text of FR-002 changes, which puts it behind in go"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 1, stdout: "refused: area import needs component api in go, not verified: FR-003\n", stderr: ""}
+      run_3: {exit: 1, stdout: "refused: area import needs component api in go, not verified: FR-002, FR-003\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.17:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:co_clean", "PW:p_go"]
+    cwd: <tmp>
+    runs:
+      - {before: ["A3:removed (since 1.1.0)"], command: python STACKS ready docs/prd/orders go --area import}
+      - {before: ["write features/api.md as the lines `# API`, an empty line and `Target: stack go`"], command: python STACKS ready docs/prd/orders go --area import}
+    note: "first every block of the component is removed, then its features file holds no block"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "refused: area import needs component api in go, not verified: it has no requirement yet\n", stderr: ""}
+      run_2: {exit: 1, stdout: "refused: area import needs component api in go, not verified: it has no requirement yet\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.18:
+  ac: AC-598.2
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:co_clean", "replace line 24 of features/api.md as TG left it, the Status: line of FR-003, with `Status: built`"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+    note: "no block of go's area has a Source: line and go has no Built row, so go has built nothing; the PRD has no practices.md"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\nrefused: area import needs component api in go, not verified: FR-003\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.19:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [RD, "GB:co_chain"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - python STACKS ready docs/prd/orders go --area reader
+      - python STACKS ready docs/prd/orders go --area lines
+    note: "two rows give import the component reader, whose FR-009 is removed and FR-011 verified; reader relies on lines, which import does not"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "refused: area import needs component reader in go, not verified: FR-010\nrefused: area import needs component api in go, not verified: UJ-01, FR-002, FR-003\n", stderr: ""}
+      run_2: {exit: 1, stdout: "refused: area reader needs component api in go, not verified: UJ-01, FR-002, FR-003\nrefused: area reader needs component lines in go, not verified: FR-012\n", stderr: ""}
+      run_3: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.20:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "GB:co_component"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+      - python STACKS ready docs/prd/orders go --area api
+    note: "the first row names billing, which is no area: lint reports the row and it is not read"
+  expect:
+    output:
+      run_1: {exit: 1, stdout: "refused: area import needs component api in go, not verified: UJ-01, FR-002, FR-003\n", stderr: ""}
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.21:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "GP:co_main", SI]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders python --area import
+      - {before: ["replace line 10 of features/api.md, the Status: line of FR-002, with `Status: built`"], command: python STACKS ready docs/prd/orders python --area import}
+      - python STACKS ready docs/prd/orders go --area import
+    note: "the Components table stands in the file of the project's main stack, and stacks/go.md has none"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+      run_2: {exit: 1, stdout: "refused: area import needs component api in python, not verified: FR-002\n", stderr: ""}
+      run_3: {exit: 1, stdout: "refused: stack go has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/go.md\n", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.22:
+  ac: AC-598.5
+  level: integration
+  target: cli:prd_stacks
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:built_one", "GB:co_fifth"]
+    cwd: <tmp>
+    runs:
+      - python STACKS ready docs/prd/orders go --area import
+    note: "the table's header has a fifth column, so lint reports the section and no row of it is read"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-598.23:
+  ac: AC-598.5
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "two folders: A, the setup of T-598.18; B, the setup of T-598.19"
+    call: "with prd the model the lint command loads for each folder: stacks.not_ready(prd, 'go', 'import') for A; and stacks.not_ready(prd, 'go', area) for the areas import, reader and lines of B"
+  expect:
+    output:
+      returns: "A: a list of two texts, the reason on practices and then `area import needs component api in go, not verified: FR-003`. B: for import, `area import needs component reader in go, not verified: FR-010` and then `area import needs component api in go, not verified: UJ-01, FR-002, FR-003`; for reader, `area reader needs component api in go, not verified: UJ-01, FR-002, FR-003` and then `area reader needs component lines in go, not verified: FR-012`; for lines, []"
+    effects: []
+    errors: []
+    leaks: none
+
 T-599.1:
   ac: AC-599.1
   level: integration

@@ -48,7 +48,7 @@ Tests: T-366.1 [integration], T-366.2 [integration]  (test-cases/launcher.yaml)
 Traces: cli:prd_launcher; FR-069
 
 ### FR-600 The launcher gives the stacks command the environment it was called with
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd:14 @6df7dcbd
 Acceptance (EARS):
 - AC-600.1 When the launcher runs with the command `stacks`, it shall exec the `uv run` line of FR-069 with two

@@ -14,6 +14,10 @@
 # and case_rust: an empty line and the test case T-001.5, a case of AC-001.1 whose stacks: key names python, go or
 # rust alone; a case appends one of them to test-cases/import.yaml. l_built_go5 holds the digest of FR-001 in go
 # (AC-575.4) once the Tests: line is l_tests_5 and the file holds case_go.
+# reader and lines: the features files of two areas whose main stack is go, for which stacks/go.md gets the rows
+# l_reader and l_lines. reader holds FR-010 (`approved`, with a Source: line of two lines and a Tests: line of two),
+# FR-009 (removed) and FR-011 (`verified`), in that order; lines holds FR-012 (`approved`). co_reader and co_chain are
+# Components tables that name them. built_api: a Built table in which every block of the area api is verified or live.
 l_bad_name: '| Binary Linux | none | `go/dist/orders` | Linux on Intel |'
 l_twice: '| binary-linux-amd64 | none | `go/dist/orders2` | Linux on Intel |'
 l_step_bare: '| binary-linux-amd64 | go build ./cmd/orders | `go/dist/orders` | Linux on Intel |'
@@ -492,3 +496,75 @@ co_three: |
   | write HTML | component | nfr | api |
   | send mail | component | import | nfr |
   | parse arguments | standard | `flag` | import |
+l_reader: '| reader | `go/internal/reader/**` |'
+l_lines: '| lines | `go/internal/lines/**` |'
+reader: |
+  # Reader
+
+  Target: stack go
+
+  ### FR-010 Read a mapping
+  Status: approved
+  Source: go/internal/reader/reader.go:1 @4b57c73b
+    go/internal/reader/scan.go:1 @4b57c73b
+  Acceptance (EARS):
+  - AC-010.1 When `reader.Read` is given a mapping, the reader shall return its keys in the order of the text.
+  Errors: -
+  Tests: T-010.1 [integration],
+    T-010.2 [integration]  (test-cases/reader.yaml)
+  Traces: FR-012
+
+  ### FR-009 Read tabs
+  Status: removed (since 1.1.0)
+  Acceptance (EARS):
+  - AC-009.1 When a line starts with a tab, the reader shall read the tab as four spaces.
+  Errors: -
+  Tests: T-009.1 [integration]  (test-cases/reader.yaml)
+  Traces: -
+
+  ### FR-011 Read a list
+  Status: verified
+  Acceptance (EARS):
+  - AC-011.1 When `reader.Read` is given a list, the reader shall return its items in the order of the text.
+  Errors: -
+  Tests: T-011.1 [integration]  (test-cases/reader.yaml)
+  Traces: -
+lines: |
+  # Lines
+
+  Target: stack go
+
+  ### FR-012 Split a text into lines
+  Status: approved
+  Acceptance (EARS):
+  - AC-012.1 When `lines.Split` is given a text, it shall return the text's lines without their line feeds.
+  Errors: -
+  Tests: T-012.1 [integration]  (test-cases/lines.yaml)
+  Traces: -
+co_reader: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | reader | import |
+co_chain: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | reader | import |
+  | send mail | component | api | import, reader |
+  | read dates | component | `reader` | import |
+  | split lines | component | lines | reader |
+  | parse arguments | standard | `flag` | import |
+built_api: |
+
+  ## Built
+
+  | ID | Status | Digest | Commit |
+  |---|---|---|---|
+  | UJ-01 | live | 9ffd424dcfd0 | 4b57c73b |
+  | FR-002 | verified | 2a91efdc1115 | 4b57c73b |
+  | FR-003 | live | 088a758b78c4 | 4b57c73b |

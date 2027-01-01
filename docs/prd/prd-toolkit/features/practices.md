@@ -242,7 +242,7 @@ Tests: T-054.1 [integration], T-054.2 [integration], T-054.3 [integration], T-05
 Traces: UJ-04; cli:prd_change; `prdlint/change.py` next_id
 
 ### FR-055 The Practices part of the implement context pack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:17 @4afe5046
 Acceptance (EARS):
 - AC-055.1 When run with `--for implement` and an area on a PRD folder that holds `practices.md`, the

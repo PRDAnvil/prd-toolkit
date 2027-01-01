@@ -150,7 +150,7 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:137 @72c0c76e
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
@@ -498,15 +498,15 @@ Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-58
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
 ### FR-581 The context pack for a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:579 @6df7dcbd
 Acceptance (EARS):
 - AC-581.1 When run with `--area <area>` and `--stack <stack>`, `<stack>` the area's main stack (FR-570) or a stack
   whose file lists the area (FR-573), the context command shall print in the Header part, between the profile line
   and the size line (AC-204.1), the line `Stack: <stack> (main)` when `<stack>` is the area's main stack, and the
   line `Stack: <stack>` when it is not.
-- AC-581.2 When run as AC-581.1 says, the context command shall print as the last item of the Stack part, after the
-  items of AC-205.1, the line `### Profile (stacks/<stack>.md)` and then the lines of the stack file's first
+- AC-581.2 When run as AC-581.1 says, the context command shall print as one item of the Stack part, after the items
+  of AC-205.1 and before the item of AC-594.5, the line `### Profile (stacks/<stack>.md)` and then the lines of the stack file's first
   `## Profile` section as written, from the line after its heading line up to the line before the next level-2
   heading line, or to the file's end, trailing empty lines removed. It shall print no such item when the file holds
   no `## Profile` section, and the item `None.` only when the part holds no other item.
@@ -539,8 +539,8 @@ Acceptance (EARS):
   and exit 2. It shall make this check directly after the check of AC-581.8.
 - AC-581.10 When `--stack` is not given, the context command shall print the pack of a PRD that has a stacks folder
   with no `Stack:` line in the Header part, no Profile item, every selected block's `Status:` and `Source:` lines
-  as written and, with `--json`, no `stack` key; AC-594.2 and AC-594.3 say what such a pack gives for the main
-  stack of its area.
+  as written and, with `--json`, no `stack` key; AC-594.2, AC-594.3, AC-594.5 and AC-594.6 say what such a pack gives
+  for the main stack of its area.
 Errors: -
 Edge cases: a block of `features/<area>.md` has that area, and a block of `nfr.md` the area `nfr` → AC-581.3; a stack file that lists an area whose main stack it is gets a lint finding (AC-573.3) or gives a born area its Boundary (AC-573.7), and in both cases the context command takes the stack as that area's main stack → AC-581.1; an area whose `Target:` line names `stack go` has the line `Stack: go (main)` → AC-581.1; a stack file with no Profile section gets a lint finding (AC-571.5) and no item here, and a Profile line that AC-571.6 reports is printed as written → AC-581.2; a block that is behind reads `Status: approved (behind)`, and a block with no Built row `Status: approved` → AC-581.3; a block that `--req` or a `Traces:` line pulls in from an area the stack does not list keeps its `Status:` line, which states its status in its own area's main stack (FR-570), and still loses its `Source:` lines, since they cite another stack's code → AC-581.3, AC-581.4; the Harness defaults and Rubric conventions parts of the implement pack are printed as without `--stack`, the Levels part as AC-594.3 says and the Practices part for the paths of AC-055.6 → AC-581.4; `--for implement` needs a git work tree with `--stack` too (AC-201.5) → AC-581.4; a pack with no Code part holds no stale item (FR-217) → AC-581.4; a PRD with no stacks folder configures no stack, so every `--stack` value is refused there → AC-581.8; the checks run in the order AC-201.7, AC-201.3, AC-201.1, AC-201.2, AC-581.7, AC-201.4, AC-581.8, AC-581.9, AC-201.5, AC-201.6 → AC-581.7; with `--json` each of the three refusals prints the error document of AC-202.1 → AC-581.8; `--interface` prints `1` whatever `--stack` holds (AC-200.1); `interface` stays 1, since a key and an item are added and none is removed or renamed → AC-581.6
 Tests: T-581.1 [integration], T-581.2 [integration], T-581.3 [integration], T-581.4 [integration], T-581.5 [integration], T-581.6 [integration], T-581.7 [integration], T-581.8 [integration], T-581.9 [integration], T-581.10 [integration], T-581.11 [integration], T-581.12 [integration], T-581.13 [integration], T-581.14 [integration], T-581.15 [integration], T-581.16 [integration], T-581.17 [integration], T-581.18 [integration], T-581.19 [integration], T-581.20 [integration], T-581.21 [integration], T-581.22 [integration], T-581.23 [integration], T-581.24 [integration], T-581.25 [integration], T-581.26 [integration], T-581.27 [unit], T-581.28 [integration]  (test-cases/stacks.yaml)
@@ -705,7 +705,7 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:24 @6df7dcbd
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
@@ -725,7 +725,7 @@ Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-58
 Traces: cli:prd_stacks; FR-569; FR-119; FR-098
 
 ### FR-589 The tools of a stack that are missing or too old
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1023 @6df7dcbd
 Acceptance (EARS):
 - AC-589.1 When `prd_stacks.py tools <prd_dir> <stack>` runs, the stacks command shall print on stdout
@@ -762,7 +762,7 @@ Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-58
 Traces: cli:prd_stacks; FR-583; FR-588; FR-075; FR-600; E-222
 
 ### FR-590 The requirements a stack has still to build
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1075 @6df7dcbd
 Acceptance (EARS):
 - AC-590.1 The library shall take a UJ, FR or NFR block of a listed area of a stack's file as **to build** in that
@@ -788,7 +788,7 @@ Tests: T-590.1 [integration], T-590.2 [integration], T-590.3 [integration], T-59
 Traces: cli:prd_stacks; FR-576; FR-570; FR-573; FR-588
 
 ### FR-591 The test cases in force for a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1137 @6df7dcbd
 Acceptance (EARS):
 - AC-591.1 The library shall take a test case as **in force** for a stack when it applies to the stack (AC-585.5),
@@ -806,7 +806,7 @@ Tests: T-591.1 [integration], T-591.2 [integration], T-591.3 [integration], T-59
 Traces: cli:prd_stacks; FR-585; FR-576; FR-570; FR-588
 
 ### FR-592 Record what a stack has built
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1156 @6df7dcbd
 Acceptance (EARS):
 - AC-592.1 The library shall answer `stacks.record(prd_dir, prd, stack, status, commit, ids)`, `prd_dir` the PRD
@@ -844,7 +844,7 @@ Tests: T-592.1 [integration], T-592.2 [integration], T-592.3 [integration], T-59
 Traces: cli:prd_stacks; FR-574; FR-575; FR-576; FR-588
 
 ### FR-593 Print a requirement's digest in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:92 @6df7dcbd
 Acceptance (EARS):
 - AC-593.1 When `prd_stacks.py digest <prd_dir> <stack> <ID>` runs and a UJ, FR or NFR block has the ID, the stacks
@@ -857,14 +857,14 @@ Edge cases: the stack need not build the block's area: a digest is defined for e
 Tests: T-593.1 [integration], T-593.2 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_stacks; FR-575; FR-588
 
-### FR-594 What a pack gives for its stack: test cases, levels and Boundary
-Status: verified
+### FR-594 What a pack gives for its stack: test cases, levels, Boundary and components
+Status: approved
 Source: prd-toolkit/scripts/prdlint/context.py:603 @4afe5046
 Acceptance (EARS):
 - AC-594.1 The context command shall take as the pack's stack of an area pack the value of `--stack` when it is
   given (FR-581) and otherwise, in a PRD that has a stacks folder, the main stack of the area that `--area` names
   (AC-570.1). A pack of a PRD that has no stacks folder, and a pack without `--stack` of an area that has no main
-  stack, shall have no pack's stack, and AC-594.2 and AC-594.3 shall change nothing in it.
+  stack, shall have no pack's stack, and AC-594.2, AC-594.3, AC-594.5 and AC-594.6 shall change nothing in it.
 - AC-594.2 When a pack has a pack's stack and that stack leaves out one or more T-ids of a selected block
   (AC-575.4), the context command shall print in that block's item of the Requirements part, in place of the
   lines of the block's Tests field, the lines of that field once the entries of those T-ids are taken off it as
@@ -889,20 +889,39 @@ Acceptance (EARS):
   cell of the first row of the stack file's Areas table (FR-573) whose Area cell is the area, in the cell's order,
   with a comma and a space between each two; and as `<state>` alone when that cell holds no code span. In
   every other pack the Area line shall be the one AC-204.1 gives.
+- AC-594.5 When the file of the pack's stack holds a `## Components` section, the context command shall print as the
+  last item of the Stack part, after the item of AC-581.2 when there is one, the line
+  `### Components (stacks/<stack>.md)`, an empty line and then: when `stacks.components_of` (AC-601.10) gives the area
+  one or more rows of that stack, the line `| Need | Answer | Where | Areas |`, the line `|---|---|---|---|` and each
+  of those rows as the line the file holds, the white space at its end removed, in the table's order; and when it
+  gives none, the line `None for this area.`. When the file holds no such section, it shall print no such item.
+- AC-594.6 When run with `--for implement` for a pack whose area relies on one or more components in the pack's stack
+  by the rows of AC-594.5, the context command shall print directly after the Requirements part a part `Components`,
+  with one item for each block that is not removed of each of those components: the components in the order in which
+  the rows first name them, and a component's blocks in the order of their headings. An item shall be the block's
+  item as AC-208.1 gives it, its area label included, without the lines of the block's Tests field (AC-575.5), its
+  `Source:` line and that line's continuation lines, and, when the pack's stack is not the component's main stack,
+  with the `Status:` line that AC-581.3 gives a block of an area the stack's file lists. When there is no such block,
+  and without `--for implement`, the context command shall print no such part.
+- AC-594.7 When run with `--json`, the context command shall give the entry of the item of AC-594.5 the title `Stack`,
+  the id null, the file `stacks/<stack>.md` and the line of the `## Components` heading line, and each entry of the
+  part of AC-594.6 the title `Components`, the block's ID, its file and its heading line; and all of them `stale`
+  false, `counted` true and `moved` null.
 Errors: -
-Edge cases: the key alone decides what a stack leaves out, so a block that `--req` or a `Traces:` line pulls in from an area the pack's stack does not build loses the same entries, while its `Status:` line stays as AC-581.3 says → AC-594.2; the printed field is the one the block's digest in that stack reads (AC-575.4), so the pack shows what a Built row of the stack stands for → AC-594.2; a field of several lines may print as fewer, since an entry goes with the line break after its comma, or with the comma and the line break before it → AC-594.2; a block all of whose T-ids the stack leaves out keeps its `Tests:` line with no entry on it → AC-594.2; only the block's item in the Requirements part changes: the Glossary, Cited and Known defects parts read the block as written, and an NFR block the Cited part prints is printed as written → AC-594.2; with `--json` the entry's `text` is the item's text, the changed field and the added line included → AC-594.2; a PRD that has a stacks folder and no test case with a `stacks` key prints every Tests field as written, as prd-toolkit 0.8.60 did → AC-594.2; a `stacks` key in a PRD with no stacks folder is lint's finding (AC-585.1) and leaves nothing out of a pack → AC-594.1; without `--stack` the pack keeps the form AC-581.10 gives it, and only its Tests fields, its Levels part and, for a born area, its Area line and its Practices part (AC-055.6) follow the area's main stack → AC-594.1; a pack's stack that is the project's main stack, and a pack with no pack's stack, print the Levels part of AC-218.1 → AC-594.3; an area whose main stack is not the project's main stack, such as one born in a second stack, gets that stack's levels without `--stack` too (AC-584.3) → AC-594.3; a stack file's Levels table holds no Environment and no Gate (FR-582), so they come from `testing.md`, and its Timeout cells are not printed → AC-594.3; a stack with no `## Levels` section, one whose section lint reports whole and a stack the PRD does not configure, which only a `Target:` line can give a pack, have no command → AC-594.3; the Harness defaults and Rubric conventions parts do not follow the stack, and the Practices part follows it by AC-055.6 → AC-594.3; a second stack's row has no state of its own, so the state is the area's → AC-594.4; an area with no `adoption.md` row reads `Area: <area> (-; Boundary: <globs>)` for a second stack, and a born area reads so with `--stack` and without it → AC-594.4; an area whose main stack is not the project's, with no `adoption.md` and no row in its stack's file, reads `Area: <area> (-)` → AC-594.4; AC-581.9 refuses a `--stack` that neither is the area's main stack nor lists the area, so the row of AC-594.4 is there → AC-594.4
-Tests: T-594.1 [integration], T-594.2 [integration], T-594.3 [integration], T-594.4 [integration], T-594.5 [integration], T-594.6 [integration], T-594.7 [integration], T-594.8 [integration], T-594.9 [integration], T-594.10 [integration], T-594.11 [unit], T-594.12 [integration], T-594.13 [integration]  (test-cases/stacks.yaml)
-Traces: cli:prd_context; FR-204; FR-208; FR-218; FR-221; FR-570; FR-573; FR-575; FR-581; FR-584
+Edge cases: the key alone decides what a stack leaves out, so a block that `--req` or a `Traces:` line pulls in from an area the pack's stack does not build loses the same entries, while its `Status:` line stays as AC-581.3 says → AC-594.2; the printed field is the one the block's digest in that stack reads (AC-575.4), so the pack shows what a Built row of the stack stands for → AC-594.2; a field of several lines may print as fewer, since an entry goes with the line break after its comma, or with the comma and the line break before it → AC-594.2; a block all of whose T-ids the stack leaves out keeps its `Tests:` line with no entry on it → AC-594.2; only the block's item in the Requirements part changes: the Glossary, Cited and Known defects parts read the block as written, and an NFR block the Cited part prints is printed as written → AC-594.2; with `--json` the entry's `text` is the item's text, the changed field and the added line included → AC-594.2; a PRD that has a stacks folder and no test case with a `stacks` key prints every Tests field as written, as prd-toolkit 0.8.60 did → AC-594.2; a `stacks` key in a PRD with no stacks folder is lint's finding (AC-585.1) and leaves nothing out of a pack → AC-594.1; without `--stack` the pack keeps the form AC-581.10 gives it, and only its Tests fields, its Levels part and, for a born area, its Area line and its Practices part (AC-055.6) follow the area's main stack → AC-594.1; a pack's stack that is the project's main stack, and a pack with no pack's stack, print the Levels part of AC-218.1 → AC-594.3; an area whose main stack is not the project's main stack, such as one born in a second stack, gets that stack's levels without `--stack` too (AC-584.3) → AC-594.3; a stack file's Levels table holds no Environment and no Gate (FR-582), so they come from `testing.md`, and its Timeout cells are not printed → AC-594.3; a stack with no `## Levels` section, one whose section lint reports whole and a stack the PRD does not configure, which only a `Target:` line can give a pack, have no command → AC-594.3; the Harness defaults and Rubric conventions parts do not follow the stack, and the Practices part follows it by AC-055.6 → AC-594.3; a second stack's row has no state of its own, so the state is the area's → AC-594.4; an area with no `adoption.md` row reads `Area: <area> (-; Boundary: <globs>)` for a second stack, and a born area reads so with `--stack` and without it → AC-594.4; an area whose main stack is not the project's, with no `adoption.md` and no row in its stack's file, reads `Area: <area> (-)` → AC-594.4; AC-581.9 refuses a `--stack` that neither is the area's main stack nor lists the area, so the row of AC-594.4 is there → AC-594.4; a pack without `--stack` holds the Components item and the Components part of its area's main stack, and no Profile item → AC-594.5; a row is printed with the other areas its Areas cell names → AC-594.5; a row that lint reports is not printed, and a section that lint reports whole gives every area `None for this area.` → AC-594.5; a pack for another stack of the same area prints that stack's table, or no item when its file has none → AC-594.5; a `standard` and a `library` row are in the table and bring no block → AC-594.6; what the area's components rely on themselves is not printed: a component's own pack prints it → AC-594.6; a block that the Requirements part holds too, pulled in by `--req` or a `Traces:` line, is printed in both parts → AC-594.6; no other part reads the blocks of the Components part, so the Glossary, Cited and Known defects parts hold nothing for them, and they have no Code item and do not change the exit code (FR-217); the size line counts both items, as it counts every part → AC-594.6
+Tests: T-594.1 [integration], T-594.2 [integration], T-594.3 [integration], T-594.4 [integration], T-594.5 [integration], T-594.6 [integration], T-594.7 [integration], T-594.8 [integration], T-594.9 [integration], T-594.10 [integration], T-594.11 [unit], T-594.12 [integration], T-594.13 [integration], T-594.14 [integration], T-594.15 [integration], T-594.16 [integration], T-594.17 [integration], T-594.18 [integration], T-594.19 [integration], T-594.20 [integration], T-594.21 [integration], T-594.22 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_context; FR-204; FR-208; FR-218; FR-221; FR-570; FR-573; FR-575; FR-576; FR-581; FR-584; FR-601
 
-### FR-598 Practices before code: whether a build in a stack may start
-Status: verified
+### FR-598 Whether a build in a stack may start: its practices and the area's components
+Status: approved
 Source: prd-toolkit/scripts/prdlint/stacks.py:1106 @6df7dcbd
 Acceptance (EARS):
 - AC-598.1 The library shall answer `stacks.has_built(prd, stack)` with `True` when the stack has built something, and
   with `False` when it has not or the PRD does not configure it.
 - AC-598.2 The library shall answer `stacks.not_ready(prd, stack, area)` with the list of the reasons why a build of
-  the area in the stack may not start, each without the word `refused: `, and with an empty list when there is none.
-  There is one reason today, given when all three hold: the stack has built nothing; no practice of `practices.md`
+  the area in the stack may not start, each without the word `refused: `, and with an empty list when there is none:
+  first the reason on practices, when it is given, and then the reasons of AC-598.5. The reason on practices is given
+  when all three hold: the stack has built nothing; no practice of `practices.md`
   whose Applies to is `code` both names the stack (AC-048.4) and names a source of the Sources table whose Decision
   is `approved`; and the stack's `no_practices` (AC-583.11) is `None`. Its text is
   `stack <stack> has no approved practices; run /prd-toolkit:prd-practices for it, or record '- Practices: none (<reason>)' in stacks/<stack>.md`,
@@ -913,13 +932,24 @@ Acceptance (EARS):
   printed none.
 - AC-598.4 If `--area` names an area the stack does not build, the `ready` command shall print the refusal line
   `prd_stacks: stack <stack> does not build the area <area>`, print nothing on stdout and exit 2.
+- AC-598.5 The library shall give in `stacks.not_ready(prd, stack, area)` one reason for each component the area
+  relies on in the stack that is not verified there, in the order in which the rows of
+  `stacks.components_of(prd, stack, area)` (AC-601.10) first name them. A component is verified there when one or
+  more UJ, FR or NFR blocks of its area are not removed and each of those is `verified` or `live` there: by its
+  Status word when the stack is the component's main stack, and by its status in the stack (FR-576) when it is not.
+  The reason's text is
+  `area <area> needs component <component> in <stack>, not verified: <IDs>`, `<IDs>` being the IDs of the component's
+  blocks that are not removed and are neither `verified` nor `live` there, in the order of their headings, with a
+  comma and a space between each two; and
+  `area <area> needs component <component> in <stack>, not verified: it has no requirement yet` when every block of
+  the component is removed or it has none.
 Errors: -
-Edge cases: exit 1 says that a build may not start, so an area the stack does not build exits 2 here and 1 from `behind` (AC-590.5) → AC-598.4; an area name that is no area of the PRD is an area the stack does not build → AC-598.4; the area is checked and does not change today's one reason, so a stack that has built one area may start another → AC-598.2; the check holds for a main stack as for any other: one that has code but no `Source:` line yet reads as having built nothing, and one adopted from code, whose `as-built` blocks have `Source:` lines, has built → AC-598.1; the Built row of a removed requirement stands for no code, so it does not count → AC-598.1; a practice that names no stack does not count, since it may say nothing about this language, and neither does one that names another stack or whose Applies to is `prd` → AC-598.2; a practice that names the stack counts whether or not its glob matches a file → AC-598.2; a source that is `proposed` or `declined`, or that the Sources table does not hold, approves nothing → AC-598.2; a PRD with no `practices.md` has no practice → AC-598.2; a `Practices` line that lint reports lifts nothing → AC-598.2; the command does not run lint, reads the working tree and changes no file
-Tests: T-598.1 [integration], T-598.2 [integration], T-598.3 [integration], T-598.4 [integration], T-598.5 [integration], T-598.6 [integration], T-598.7 [integration], T-598.8 [integration], T-598.9 [integration], T-598.10 [integration], T-598.11 [integration], T-598.12 [integration], T-598.13 [unit]  (test-cases/stacks.yaml)
-Traces: cli:prd_stacks; FR-048; FR-049; FR-576; FR-583; FR-584; FR-588; FR-590
+Edge cases: exit 1 says that a build may not start, so an area the stack does not build exits 2 here and 1 from `behind` (AC-590.5) → AC-598.4; an area name that is no area of the PRD is an area the stack does not build → AC-598.4; the reason on practices is the same for every area, so a stack that has built one area may start another without practices of its own → AC-598.2; a component that the asked area's components rely on, and the asked area does not, gives no reason: it holds up the component's own build → AC-598.5; a component that several rows give the area has one reason → AC-598.5; a component verified in its main stack and not built in this one is not verified here, and one whose requirement changed after it was verified here is not verified again until it is built again (AC-576.2) → AC-598.5; `as-built` is neither `verified` nor `live` → AC-598.5; a row whose Answer is `standard` or `library`, a row that lint reports and a stack file with no Components section give no reason → AC-598.5; the check holds for the Components table of a main stack's file too → AC-598.5; the check holds for a main stack as for any other: one that has code but no `Source:` line yet reads as having built nothing, and one adopted from code, whose `as-built` blocks have `Source:` lines, has built → AC-598.1; the Built row of a removed requirement stands for no code, so it does not count → AC-598.1; a practice that names no stack does not count, since it may say nothing about this language, and neither does one that names another stack or whose Applies to is `prd` → AC-598.2; a practice that names the stack counts whether or not its glob matches a file → AC-598.2; a source that is `proposed` or `declined`, or that the Sources table does not hold, approves nothing → AC-598.2; a PRD with no `practices.md` has no practice → AC-598.2; a `Practices` line that lint reports lifts nothing → AC-598.2; the command does not run lint, reads the working tree and changes no file
+Tests: T-598.1 [integration], T-598.2 [integration], T-598.3 [integration], T-598.4 [integration], T-598.5 [integration], T-598.6 [integration], T-598.7 [integration], T-598.8 [integration], T-598.9 [integration], T-598.10 [integration], T-598.11 [integration], T-598.12 [integration], T-598.13 [unit], T-598.14 [integration], T-598.15 [integration], T-598.16 [integration], T-598.17 [integration], T-598.18 [integration], T-598.19 [integration], T-598.20 [integration], T-598.21 [integration], T-598.22 [integration], T-598.23 [unit]  (test-cases/stacks.yaml)
+Traces: cli:prd_stacks; FR-048; FR-049; FR-576; FR-583; FR-584; FR-588; FR-590; FR-601
 
 ### FR-599 Run a level's tests in a stack
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_stacks.py:108 @6df7dcbd
 Acceptance (EARS):
 - AC-599.1 While the stack has built nothing and neither AC-599.7 nor AC-599.8 holds, when

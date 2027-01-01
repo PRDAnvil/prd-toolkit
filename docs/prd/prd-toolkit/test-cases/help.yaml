@@ -1118,6 +1118,28 @@ T-037.19:
     errors: []
     leaks: none
 
+T-037.20:
+  ac: AC-037.20
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `commands` list, the `outputs` object of the entry whose `command` is `context` has the keys stack_components_item and components_part, each with a value that is a string of one or more characters"
+        - "the `details` object of that entry has the key implement_parts, whose value is a string that holds the text: requirements, components, cited code"
+        - "in the `commands` list, the value of the key refused in the `outputs` object of the entry whose `command` is `stacks` holds the text: Components table"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration

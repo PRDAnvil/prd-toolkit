@@ -183,7 +183,7 @@ Tests: T-036.1 [integration], T-036.2 [integration], T-036.3 [integration], T-03
 Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-037 The catalogue it reads, and what the shipped one covers
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @2cb596cd
 Acceptance (EARS):
 - AC-037.1 While the setting `PRD_HELP_DIR` is set and not empty, the help command shall read
@@ -257,9 +257,12 @@ Acceptance (EARS):
 - AC-037.19 The `rules` list of the shipped `fields.yaml`'s `table.practices` entry shall hold exactly one item that
   holds ``Lint checks no heading but the sixth: in a PRD with a stacks folder, one that reads `stack` in another case, or in backticks, is a finding.``
   and no item that holds `does not check the header row`.
+- AC-037.20 The shipped `commands.yaml` shall give its `context` entry the outputs `stack_components_item` and
+  `components_part`, each with a text of one or more characters, and an `implement_parts` text that holds
+  `requirements, components, cited code`; and its `stacks` entry a `refused` text that holds `Components table`.
 Errors: -
 Edge cases: the `table.stack_areas` text says what lint and trace do with two overlapping Boundaries (AC-573.5, AC-587.1), so a change to either rule changes it too → AC-037.13; every key of `prd_brief` describes all four subcommands, and AC-341.2 reports a key that two entries cover, so `brief` covers them all and its subcommands none → AC-037.5; the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs); the message of AC-601.1 and that of AC-049.12 have no note: that check matches a note only to a whole message it reads, and it splits a message that holds ` | ` and reads none for the rule `practices` → AC-037.18, AC-037.19, AC-341.3
-Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration], T-037.10 [integration], T-037.11 [integration], T-037.12 [integration], T-037.13 [integration], T-037.14 [integration], T-037.15 [integration], T-037.16 [integration], T-037.17 [integration], T-037.18 [integration], T-037.19 [integration]  (test-cases/help.yaml)
+Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration], T-037.10 [integration], T-037.11 [integration], T-037.12 [integration], T-037.13 [integration], T-037.14 [integration], T-037.15 [integration], T-037.16 [integration], T-037.17 [integration], T-037.18 [integration], T-037.19 [integration], T-037.20 [integration]  (test-cases/help.yaml)
 Traces: FR-598; FR-599; FR-601; FR-049; cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml); FR-573; FR-587
 
 ### FR-038 Every lint rule carries a description
