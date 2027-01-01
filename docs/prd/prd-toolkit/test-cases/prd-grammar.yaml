@@ -1226,3 +1226,31 @@ T-305.23:
     effects: []
     errors: []
     leaks: none
+T-305.26:
+  ac: AC-305.26
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["`prd stacks ready` also refuses while a component the area relies on is not verified in that stack, whether or not the stack has built anything: it prints a `refused:` line for each such component and exits 1"]
+    effects: []
+    errors: []
+    leaks: none
+T-305.27:
+  ac: AC-305.27
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["A component whose main stack is not the project's main stack takes no part in a deploy, because a deploy ships only the project's main stack today"]
+    effects: []
+    errors: []
+    leaks: none
