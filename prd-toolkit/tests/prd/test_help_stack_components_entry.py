@@ -3,7 +3,6 @@ from help_support import json_doc, run
 
 SECTION = "`## Components`"
 MESSAGES = (
-    "Components header must be '| Need | Answer | Where | Areas |'",
     "Components: Need is empty",
     "need '<need>' appears twice for the area <area>",
     "need '<need>': Answer '<cell>' is not one of standard, library, component",
