@@ -29,6 +29,7 @@ NAMES = [
     "prd-pack",
     "prd-practices",
     "prd-publish",
+    "prd-stack",
     "prd-status",
 ]
 

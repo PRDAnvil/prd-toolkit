@@ -1,4 +1,4 @@
-"""FR-281: the commands folder holds thirteen command files of one shape (test-cases/commands.yaml)."""
+"""FR-281: the commands folder holds fourteen command files of one shape (test-cases/commands.yaml)."""
 from __future__ import annotations
 
 import subprocess
@@ -6,7 +6,7 @@ import subprocess
 from commands_support import NAMES, REPO, body, cmd, first_line, flat, fm, git_env, missing, present
 
 
-def test_commands_folder_holds_thirteen_tracked_files():
+def test_commands_folder_holds_fourteen_tracked_files():
     """@prd T-281.1"""
     # input.read: the lines `git -C <repo> ls-files prd-toolkit/commands` prints, sorted
     # (testing.md, the commands paragraph: run as the case writes it, with the Subprocess
@@ -35,6 +35,7 @@ def test_commands_folder_holds_thirteen_tracked_files():
         "prd-toolkit/commands/prd-pack.md",
         "prd-toolkit/commands/prd-practices.md",
         "prd-toolkit/commands/prd-publish.md",
+        "prd-toolkit/commands/prd-stack.md",
         "prd-toolkit/commands/prd-status.md",
     ]
     assert read == expected
@@ -75,7 +76,7 @@ def test_commands_body_holds_arguments_once():
 def test_commands_hold_no_bare_command_name_or_script_path():
     """@prd T-281.4"""
     lacks = [
-        r"re:(?<![:A-Za-z0-9_-])/prd-(new|adopt|change-set|change|build|error|deploy|status|context|publish|practices|pack)\b",
+        r"re:(?<![:A-Za-z0-9_-])/prd-(new|adopt|change-set|change|build|error|deploy|status|context|publish|practices|pack|brief|stack)\b",
         "uv run --script",
         "${CLAUDE_PLUGIN_ROOT}/scripts",
     ]
