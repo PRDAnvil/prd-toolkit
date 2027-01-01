@@ -106,6 +106,15 @@ def step(name: str, n: int) -> str:
     return "\n".join(lines[start:end])
 
 
+def only_step(name: str, n: int) -> str:
+    """STEP(<name>, <n>), failing when BODY holds more than one line that starts "<n>. " (testing.md: a repeated
+    step is a test failure)."""
+    count = sum(line.startswith(f"{n}. ") for line in body_lines(name))
+    if count > 1:
+        pytest.fail(f"{name}: BODY has {count} lines that start with {f'{n}. '!r}, not one")
+    return step(name, n)
+
+
 def paragraphs(name: str) -> list[str]:
     """The paragraphs of BODY(<name>): runs of lines between blank (empty or white-space-only) lines."""
     found: list[str] = []
