@@ -766,7 +766,7 @@ commands:
       to build, `cases` to learn which test cases count for it, and `record` once a requirement is built or
       verified there. Run `test` for the tests of one level, as the stack's CI jobs do.
     usage: prd stacks tools <prd folder> <stack> | behind <prd folder> <stack> [--area AREA] | cases <prd folder> <stack> | record <prd folder> <stack> --status built|verified --commit SHA <ID>... | digest <prd folder> <stack> <ID> | ready <prd folder> <stack> --area AREA | test <prd folder> <stack> <level>
-    covers: [prd_stacks.invocation, prd_stacks.arguments, prd_stacks.output, prd_stacks.exit_codes]
+    covers: [prd_stacks.invocation, prd_stacks.arguments, prd_stacks.environment, prd_stacks.output, prd_stacks.exit_codes]
     arguments:
       prd_dir: The PRD folder, one that has a `stacks/` folder.
       stack: The stack, one the PRD configures, a file `stacks/<stack>.md` in its folder.
@@ -776,6 +776,8 @@ commands:
       level: With test, the level whose tests to run, one the stack has a Harness command for.
       ID: With record, the IDs to record, one or more, each of a user journey, a requirement or a quality requirement. With digest, exactly one.
       "-h, --help": *help_arg
+    details:
+      environment: Tools and test look for and run the project's programs with the PATH and VIRTUAL_ENV prd was called with, not the toolkit's own. The launcher hands them on as PRD_CALLER_PATH and PRD_CALLER_VIRTUAL_ENV, so you set neither.
     outputs:
       missing: From tools, one program of the stack's Tools line that is not on PATH. Install it before the build starts.
       old: From tools, one program whose version is lower than the one the stack's Tools line needs, with the version found and the version needed. Update it before the build starts.
@@ -1360,6 +1362,7 @@ commands:
     details:
       find: The launcher first asks uv for a system Python, 3.11 or newer.
       run: It then runs the dispatcher through uv with that Python, or with any Python 3.11 or newer when uv found none.
+      environment: For stacks alone, it also sets PRD_CALLER_PATH and PRD_CALLER_VIRTUAL_ENV to the PATH and VIRTUAL_ENV it was called with, the latter empty when none was set, so that stacks finds the project's programs.
     outputs:
       no_uv: uv is not on PATH, so no command can run. Install uv.
     exit_codes:
