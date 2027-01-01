@@ -607,6 +607,109 @@ T-049.17:
     errors: []
     leaks: none
 
+T-049.18:
+  ac: AC-049.12
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PGL, PS, PSR, PSL]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "no practice names a stack under this heading, so the Stack cell rust gives no finding"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+      run_1:
+        stdout_exact_lines:
+          - "docs/prd/orders/practices.md:12: practices: the sixth heading of the Practices table is 'stack'; write Stack, or no practice names a stack"
+    effects: []
+    errors: []
+    leaks: none
+
+T-049.19:
+  ac: AC-049.12
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PGL, PS, PSU]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "the heading in capitals"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+      run_1:
+        stdout_exact_lines:
+          - "docs/prd/orders/practices.md:12: practices: the sixth heading of the Practices table is 'STACK'; write Stack, or no practice names a stack"
+    effects: []
+    errors: []
+    leaks: none
+
+T-049.20:
+  ac: AC-049.12
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PGL, PS, PSB]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "the heading in backticks, which the message keeps"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+      run_1:
+        stdout_exact_lines:
+          - "docs/prd/orders/practices.md:12: practices: the sixth heading of the Practices table is '`Stack`'; write Stack, or no practice names a stack"
+    effects: []
+    errors: []
+    leaks: none
+
+T-049.21:
+  ac: AC-049.12
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PS, PSL]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "no stacks folder: the sixth column is not read and its heading is not checked"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout: ""
+    effects: []
+    errors: []
+    leaks: none
+
 T-050.1:
   ac: AC-050.1
   level: integration

@@ -35,7 +35,7 @@ Flow: 1. run `prd help` and read the index of commands, entry keys and rule name
 Traces: FR-033, FR-034, FR-035, FR-036
 
 ### FR-033 Print the index
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_help.py:67 @5d9bd782
 Acceptance (EARS):
 - AC-033.1 When run with no option, the help command shall print one line per entry of
@@ -50,7 +50,7 @@ Tests: T-033.1 [integration]  (test-cases/help.yaml)
 Traces: UJ-02; cli:prd_help
 
 ### FR-034 Print one entry, one rule or one command as text
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_help.py:73 @c21535cd
 Acceptance (EARS):
 - AC-034.1 When run with `--key` and the key of a `fields.yaml` entry, the help command shall print,
@@ -84,7 +84,7 @@ Tests: T-034.1 [integration], T-034.2 [integration], T-034.3 [integration], T-03
 Traces: UJ-02; cli:prd_help
 
 ### FR-035 Print the catalogue as one JSON document
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_help.py:36 @c21535cd
 Acceptance (EARS):
 - AC-035.1 When run with `--json`, the help command shall print on stdout one JSON object on one
@@ -121,7 +121,7 @@ Tests: T-035.1 [integration], T-035.2 [integration], T-035.3 [integration], T-03
 Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-036 Refuse what it cannot answer
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/helpcat.py:74 @5d9bd782
 Acceptance (EARS):
 - AC-036.1 If `--key` names no `fields.yaml` entry, the help command shall print the one stderr line
@@ -183,7 +183,7 @@ Tests: T-036.1 [integration], T-036.2 [integration], T-036.3 [integration], T-03
 Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-037 The catalogue it reads, and what the shipped one covers
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @2cb596cd
 Acceptance (EARS):
 - AC-037.1 While the setting `PRD_HELP_DIR` is set and not empty, the help command shall read
@@ -248,10 +248,20 @@ Acceptance (EARS):
   `no_level_command` and `not_simple`, each argument and output with a text of one or more characters, an exit code
   `1` text that holds `the exit code of the command that failed`, and an exit code `127` with a text of one or more
   characters.
+- AC-037.18 The shipped `fields.yaml` shall hold the entry `table.stack_components`, named
+  `Components table of a stack file` and naming the lint rule `stacks` in its `checked_by`; the `rules` list of its
+  `file.stacks` entry shall hold exactly one item that holds `` `## Components` ``; and the shipped `findings.yaml`
+  shall give the rule `stacks` one note for each of the messages of AC-601.1 to AC-601.8, its `message` the message
+  as that criterion writes it, each with a `fix` of one or more characters, and a `fix` that holds
+  `` `## Components` `` for the message `unexpected section '## <title>'`.
+- AC-037.19 The `rules` list of the shipped `fields.yaml`'s `table.practices` entry shall hold exactly one item that
+  holds ``Lint checks no heading but the sixth: in a PRD with a stacks folder, one that reads `stack` in another case, or in backticks, is a finding.``
+  and no item that holds `does not check the header row`; and the shipped `findings.yaml` shall give the rule
+  `practices` exactly one note whose `message` is that of AC-049.12, with a `fix` of one or more characters.
 Errors: -
 Edge cases: the `table.stack_areas` text says what lint and trace do with two overlapping Boundaries (AC-573.5, AC-587.1), so a change to either rule changes it too → AC-037.13; every key of `prd_brief` describes all four subcommands, and AC-341.2 reports a key that two entries cover, so `brief` covers them all and its subcommands none → AC-037.5; the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs)
-Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration], T-037.10 [integration], T-037.11 [integration], T-037.12 [integration], T-037.13 [integration], T-037.14 [integration], T-037.15 [integration], T-037.16 [integration], T-037.17 [integration]  (test-cases/help.yaml)
-Traces: FR-598; FR-599; cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml); FR-573; FR-587
+Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration], T-037.10 [integration], T-037.11 [integration], T-037.12 [integration], T-037.13 [integration], T-037.14 [integration], T-037.15 [integration], T-037.16 [integration], T-037.17 [integration], T-037.18 [integration], T-037.19 [integration]  (test-cases/help.yaml)
+Traces: FR-598; FR-599; FR-601; FR-049; cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml); FR-573; FR-587
 
 ### FR-038 Every lint rule carries a description
 Status: verified

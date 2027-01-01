@@ -73,6 +73,11 @@
 #        The digest of each block as S0 wrote it, in go and in python alike: FR-001 `2f0f47ea780c`, FR-002
 #        `2a91efdc1115`, FR-003 `088a758b78c4`, UJ-01 `9ffd424dcfd0`, NFR-004 `3ffa1b4f19c6`. Line 4 of
 #        features/api.md is the Status: line of UJ-01, line 10 that of FR-002 and line 22 that of FR-003.
+#   GP:k = append texts.k to stacks/python.md, which PS wrote with 6 lines. The texts co_* each start with an empty
+#        line, then `## Components`, an empty line, the header line and the delimiter line, so after SC and GB:k the
+#        heading is line 26 of stacks/go.md, the header line is line 28 and the first row is line 30; after SL and GB:k
+#        the first row is line 29; and after PS and GP:k the heading is line 8 of stacks/python.md and the first row
+#        line 12. After co_no_table the heading stands in the same place and no table follows it.
 #   T6 = replace line 16 of features/import.md with texts.l_tests_6: the line of T5 with `, T-001.6 [integration]`
 #        directly after `T-001.5 [integration]`. T6W = replace that line with the two lines of texts.l_tests_6_two, so
 #        they are lines 16 and 17 of features/import.md and its `Traces:` line is line 18: the first ends
@@ -562,6 +567,23 @@ T-571.12:
     effects: []
     errors: []
     leaks: none
+T-571.13:
+  ac: AC-571.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_clean", "GB:co_component"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the first section ends with line 32, line 33 is empty and the second `## Components` is line 34; its rows, which name billing, are not read"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:34: stacks: unexpected section '## Components'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
 T-572.1:
   ac: AC-572.1
   level: integration
@@ -1007,6 +1029,277 @@ T-574.9:
     note: "import is a listed area, so the row of FR-001 is fine; FR-002 and FR-003 are requirements of api, a born area"
   expect:
     output: {exit: 1, stdout_lines_any_order_exact: ["docs/prd/orders/stacks/go.md:31: stacks: 'FR-002' is not a requirement of an area this stack lists", "docs/prd/orders/stacks/go.md:32: stacks: 'FR-003' is not a requirement of an area this stack lists"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.1:
+  ac: AC-601.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_fifth"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the row below names billing, which is no area: it is not read"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:28: stacks: Components header must be '| Need | Answer | Where | Areas |'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.2:
+  ac: AC-601.1
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_no_table"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:26: stacks: Components header must be '| Need | Answer | Where | Areas |'"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.3:
+  ac: AC-601.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, TG, "GB:co_clean"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "api is a born area of go, and import, which relies on it, a listed one; the third row writes both names in backticks"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.4:
+  ac: AC-601.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_clean"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the component api is a listed area of go, and python, its main stack, builds it too"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.5:
+  ac: AC-601.9
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "GP:co_main"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "python is the project's main stack and builds import and api"
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.6:
+  ac: AC-601.4
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_answer"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:30: stacks: need 'write HTML': Answer 'Library' is not one of standard, library, component"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.7:
+  ac: AC-601.5
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_where"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "a component with no Where gives this finding and not that of AC-601.6"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:30: stacks: need 'parse arguments': Where is empty", "docs/prd/orders/stacks/go.md:31: stacks: need 'read YAML': Where is empty"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.8:
+  ac: AC-601.2
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_need"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "the row's Answer, Where and Areas cells are out of form too, and give no finding"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:30: stacks: Components: Need is empty"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.9:
+  ac: AC-601.3
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_twice"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "lines 30 and 31 give read YAML to import and to api, one each; `Read YAML` on line 32 is another need; line 33 repeats both, and line 34 names import twice"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:33: stacks: need 'read YAML' appears twice for the area api", "docs/prd/orders/stacks/go.md:33: stacks: need 'read YAML' appears twice for the area import", "docs/prd/orders/stacks/go.md:34: stacks: need 'write HTML' appears twice for the area import"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.10:
+  ac: AC-601.6
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "GB:co_component"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "billing is no area of the PRD; api is one, which python builds and go does not list"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:29: stacks: need 'read YAML': component 'billing' is not an area this stack builds", "docs/prd/orders/stacks/go.md:30: stacks: need 'send mail': component 'api' is not an area this stack builds"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.11:
+  ac: AC-601.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "GB:co_areas"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "go lists import alone; line 31 ends its cell with a comma"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:29: stacks: need 'read YAML': Areas is empty", "docs/prd/orders/stacks/go.md:30: stacks: need 'send mail': area 'billing' is not an area this stack builds", "docs/prd/orders/stacks/go.md:30: stacks: need 'send mail': area 'api' is not an area this stack builds", "docs/prd/orders/stacks/go.md:31: stacks: need 'write HTML': area '' is not an area this stack builds"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.12:
+  ac: AC-601.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SL, "GP:co_main_unknown"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "neither name is an area of the PRD, so the project's main stack does not build it"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/python.md:12: stacks: need 'read YAML': component 'billing' is not an area this stack builds", "docs/prd/orders/stacks/python.md:13: stacks: need 'send mail': area 'reports' is not an area this stack builds"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.13:
+  ac: AC-601.8
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_self"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "api relies on import too, which is no circle"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:30: stacks: need 'read YAML': component import relies on itself: import -> import"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.14:
+  ac: AC-601.8
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "GB:co_two"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "lines 30 and 31 name one component for two needs of import, which is no circle"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:32: stacks: need 'parse arguments': component import relies on itself: import -> api -> import"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.15:
+  ac: AC-601.8
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "append the line texts.l_nfr to stacks/go.md, so it is line 25: go then lists nfr too, and the first row of the Components table is line 31", "GB:co_three"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:33: stacks: need 'send mail': component import relies on itself: import -> api -> nfr -> import"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+T-601.16:
+  ac: AC-601.10
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "first the folder of T-601.3: fixture lint-cli/orders with `format: 3` in its frontmatter and `- Main stack: python` in section 1, stacks/python.md holding texts.python_subject and stacks/go.md holding texts.go_levels, then texts.l_api as its last line, then texts.co_clean, with the line `Target: stack go`, then an empty line, after line 2 of features/api.md; then the same folder with texts.co_twice in place of texts.co_clean; then with texts.co_two in its place; then with texts.co_fifth in its place"
+    call: "for each folder, prd the model the lint command loads for it: stacks.load(prd)[0]['go'].components, stacks.load(prd)[0]['python'].components and stacks.components_of(prd, stack, area) for (go, import), (go, api), (go, nfr), (python, import) and (rust, import)"
+  expect:
+    output:
+      first: "go's components are three, in this order, each need, answer, where, areas and line: `parse arguments`, `standard`, the text `flag` with its backticks, [import], 30; `write HTML`, `library`, the cell ``github.com/example/html` v1.4.0` as written, its backticks included, [import, api], 31; `read YAML`, `component`, api with no backtick, [import], 32. python's components are None. components_of gives the three for (go, import), the second alone for (go, api), and an empty list for the other three"
+      second: "go's components are the rows of lines 30, 31 and 32; the rows of lines 33 and 34 give findings and are left out"
+      third: "go's components are the rows of lines 30 and 31; the row of line 32 closes a circle and is left out"
+      fourth: "go's components are an empty list, not None, and components_of gives an empty list for every pair"
     effects: []
     errors: []
     leaks: none

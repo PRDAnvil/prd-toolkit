@@ -744,6 +744,35 @@ T-305.19:
     effects: []
     errors: []
     leaks: none
+T-305.24:
+  ac: AC-305.24
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["## Components", "| Need | Answer | Where | Areas |", "Answer is `standard` (the language's own library), `library` (a named one, with its version) or `component` (an area of this PRD that supplies the need)", "Where is prose for the first two, and for a component the name of an area this stack builds", "A component may not rely on itself, directly or through others"]
+    effects: []
+    errors: []
+    leaks: none
+T-305.25:
+  ac: AC-305.25
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["In a PRD with a stacks folder, a sixth heading that reads `stack` in another case, or in backticks, is a finding. No other heading is checked"]
+      lacks_flat: ["The header row is not checked"]
+    effects: []
+    errors: []
+    leaks: none
 T-306.1:
   ac: AC-306.1
   level: integration

@@ -206,7 +206,7 @@ Tests: T-304.1 [integration], T-304.2 [integration]  (test-cases/prd-grammar.yam
 Traces: `code:prd-toolkit/templates/prd`; FR-305; FR-308
 
 ### FR-305 prd-format.md's sections and frontmatter keys
-Status: verified
+Status: approved
 Source: prd-toolkit/references/prd-format.md:7 @2cb596cd
 Acceptance (EARS):
 - AC-305.1 The file `prd-toolkit/references/prd-format.md` shall hold these level-2 heading lines, in order: Folder,
@@ -305,10 +305,19 @@ Acceptance (EARS):
 - AC-305.23 The file prd-format.md shall hold, with white space normalized, in the section `Stacks`, this text on a
   second stack's CI jobs (FR-114, FR-599):
   ``In the generated CI file, each level of a stack other than the project's main stack whose `testing.md` row has the Gate `build` gets the job `test-<stack>-<level>`, which runs `prd stacks test <prd_dir> <stack> <level>`: the stack's `Build` command, when it has one, and then the level's Harness command. For a stack that has built nothing it runs neither and passes.``
+- AC-305.24 The file prd-format.md shall hold, with white space normalized, in the section `Stacks`, these texts on a
+  stack file's Components table (FR-601): `## Components`, `| Need | Answer | Where | Areas |`,
+  ``Answer is `standard` (the language's own library), `library` (a named one, with its version) or `component` (an area of this PRD that supplies the need)``,
+  `Where is prose for the first two, and for a component the name of an area this stack builds` and
+  `A component may not rely on itself, directly or through others`.
+- AC-305.25 The file prd-format.md shall hold, with white space normalized, in the section `practices.md`, this text
+  on the heading of the Stack column (FR-049):
+  ``In a PRD with a stacks folder, a sixth heading that reads `stack` in another case, or in backticks, is a finding. No other heading is checked``;
+  and it shall not hold the text `The header row is not checked`.
 Errors: -
 Edge cases: lines such as `## Levels` and `## Environments` inside code fences are examples, not headings
-Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration], T-305.13 [integration], T-305.14 [integration], T-305.15 [integration], T-305.16 [integration], T-305.17 [integration], T-305.18 [integration], T-305.19 [integration], T-305.20 [integration], T-305.21 [integration], T-305.22 [integration], T-305.23 [integration]  (test-cases/prd-grammar.yaml)
-Traces: FR-598; FR-599; `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-575; FR-576; FR-578; FR-579; FR-582; FR-584; FR-585; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565; FR-083; FR-084; FR-090; FR-587; FR-597; FR-048; FR-055; FR-589
+Tests: T-305.1 [integration], T-305.2 [integration], T-305.3 [integration], T-305.4 [integration], T-305.5 [integration], T-305.6 [integration], T-305.7 [integration], T-305.8 [integration], T-305.9 [integration], T-305.10 [integration], T-305.11 [integration], T-305.12 [integration], T-305.13 [integration], T-305.14 [integration], T-305.15 [integration], T-305.16 [integration], T-305.17 [integration], T-305.18 [integration], T-305.19 [integration], T-305.20 [integration], T-305.21 [integration], T-305.22 [integration], T-305.23 [integration], T-305.24 [integration], T-305.25 [integration]  (test-cases/prd-grammar.yaml)
+Traces: FR-598; FR-599; `code:prd-toolkit/references/prd-format.md`; FR-296; FR-065; FR-569; FR-571; FR-572; FR-573; FR-574; FR-575; FR-576; FR-578; FR-579; FR-582; FR-584; FR-585; FR-509; FR-512; FR-514; FR-515; FR-516; FR-517; FR-518; FR-519; FR-359; FR-450; FR-453; FR-400; FR-401; FR-420; FR-565; FR-083; FR-084; FR-090; FR-587; FR-597; FR-048; FR-055; FR-589; FR-601; FR-049
 
 ### FR-306 prd-format.md names the fourteen sections, the Harness slot order and the harness facts
 Status: live (since 14.2.0)

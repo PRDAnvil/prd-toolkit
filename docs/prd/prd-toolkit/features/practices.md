@@ -61,7 +61,7 @@ Tests: T-048.1 [integration], T-048.2 [integration], T-048.3 [integration], T-04
 Traces: UJ-04; cli:prd_practices; `prdlint/practices.py`; FR-569
 
 ### FR-049 The lint rule practices
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/practices.py:1 @4afe5046
 Flow: 1. load the folder → 2. read `practices.md` with the practices loader (FR-048)
       → 3. check each source row, each practice row and each section 5 row → 4. report each fault at its row's line
@@ -107,13 +107,19 @@ Acceptance (EARS):
 - AC-049.11 When a practice names a stack (AC-048.4) that the PRD does not configure (the stacks area's term), the lint
   command shall report `practices` at the practice's row with
   `practice <id>: Stack '<stack>' is not a stack of this PRD`.
+- AC-049.12 When the PRD has a stacks folder (the stacks area's term, FR-569) and the sixth cell of the Practices
+  table's header row, its surrounding whitespace removed, is not `Stack` but is equal to `stack` once every backtick
+  and the whitespace around what is left are removed and its letters are written in lower case, the lint command
+  shall report `practices` at the header row with
+  `the sixth heading of the Practices table is '<cell>'; write Stack, or no practice names a stack`, `<cell>` the
+  cell with its surrounding whitespace removed and its backticks kept.
 Errors: -
-Edge cases: a `prd` practice's Stack is checked as a `code` one's is → AC-049.11; the checks of one row are reported in the order of the criteria, which lint's sort by file, line and rule keeps → AC-001.3; a malformed ID is still checked by the other criteria under the ID as written → AC-049.1; a practice whose source is `proposed` passes while the PRD is Draft or In review, so one change can propose a source and its practices together, and on an Approved PRD the source fails AC-049.4 and each practice that cites it AC-049.5; a glob that matches no file is not a fault, since a spec-first area's files do not exist yet and section 5 does not check its globs either → AC-049.10; a `prd` practice's Object (glob) is not checked (it is `-` by convention), nor is an empty Practice cell, nor is a Location read or fetched; no check prints a traceback: a malformed row is a finding → AC-049.1 to AC-049.9; the rule's description is the help catalogue's to print (FR-038)
-Tests: T-049.1 [integration], T-049.2 [integration], T-049.3 [integration], T-049.4 [integration], T-049.5 [integration], T-049.6 [integration], T-049.7 [integration], T-049.8 [integration], T-049.9 [integration], T-049.10 [integration], T-049.11 [integration], T-049.12 [integration], T-049.13 [integration], T-049.14 [integration], T-049.15 [integration], T-049.16 [integration], T-049.17 [integration]  (test-cases/practices.yaml)
+Edge cases: a `prd` practice's Stack is checked as a `code` one's is → AC-049.11; under a heading AC-049.12 reports no practice names a stack (AC-048.4), so no Stack cell is checked and the heading's finding is the only one → AC-049.12; any other sixth heading, such as `Notes`, and any heading in a PRD with no stacks folder, is not checked → AC-049.12; the checks of one row are reported in the order of the criteria, which lint's sort by file, line and rule keeps → AC-001.3; a malformed ID is still checked by the other criteria under the ID as written → AC-049.1; a practice whose source is `proposed` passes while the PRD is Draft or In review, so one change can propose a source and its practices together, and on an Approved PRD the source fails AC-049.4 and each practice that cites it AC-049.5; a glob that matches no file is not a fault, since a spec-first area's files do not exist yet and section 5 does not check its globs either → AC-049.10; a `prd` practice's Object (glob) is not checked (it is `-` by convention), nor is an empty Practice cell, nor is a Location read or fetched; no check prints a traceback: a malformed row is a finding → AC-049.1 to AC-049.9; the rule's description is the help catalogue's to print (FR-038)
+Tests: T-049.1 [integration], T-049.2 [integration], T-049.3 [integration], T-049.4 [integration], T-049.5 [integration], T-049.6 [integration], T-049.7 [integration], T-049.8 [integration], T-049.9 [integration], T-049.10 [integration], T-049.11 [integration], T-049.12 [integration], T-049.13 [integration], T-049.14 [integration], T-049.15 [integration], T-049.16 [integration], T-049.17 [integration], T-049.18 [integration], T-049.19 [integration], T-049.20 [integration], T-049.21 [integration]  (test-cases/practices.yaml)
 Traces: UJ-04; cli:prd_lint; `prdlint/rules/practices.py`
 
 ### FR-050 List the sources and practices
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_practices.py:47 @4afe5046
 Acceptance (EARS):
 - AC-050.1 When run on a PRD folder with no option, the practices command shall print one line per
@@ -137,7 +143,7 @@ Tests: T-050.1 [integration], T-050.2 [integration], T-050.3 [integration], T-05
 Traces: UJ-04; cli:prd_practices; `prdlint/trace.py` glob_re (the section 5 glob matching)
 
 ### FR-051 Print the record as one JSON document
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_practices.py:34 @4afe5046
 Acceptance (EARS):
 - AC-051.1 When run with `--json`, the practices command shall print on stdout one JSON object on one
@@ -166,7 +172,7 @@ Tests: T-051.1 [integration], T-051.2 [integration], T-051.3 [integration], T-05
 Traces: UJ-04; cli:prd_practices; `prdlint/interface.py`
 
 ### FR-052 Refuse what it cannot read
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prd_practices.py:39 @4afe5046
 Acceptance (EARS):
 - AC-052.1 If the folder argument names no directory, or a directory with no regular file named exactly
@@ -281,7 +287,7 @@ Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-05
 Traces: UJ-04; cli:prd_context; `prdlint/context.py` PARTS; FR-573; FR-584; FR-594
 
 ### FR-056 A pack's sources
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/packs.py:21 @6df7dcbd
 Acceptance (EARS):
 - AC-056.1 When a pack's `pack.yaml` holds the key `sources`, a list each of whose items is a mapping whose

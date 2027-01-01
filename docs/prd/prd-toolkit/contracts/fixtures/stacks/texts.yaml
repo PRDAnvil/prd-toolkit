@@ -378,3 +378,117 @@ case_go6: |
       errors: []
       leaks: none
 a_api: '| api | adopted | `src/orders/api/**` |'
+# co_*: a Components section (FR-601), which starts with an empty line; step GB or GP appends one to a stack file.
+co_clean: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | parse arguments | standard | `flag` | import |
+  | write HTML | library | `github.com/example/html` v1.4.0 | import, api |
+  | read YAML | component | `api` | `import` |
+co_fifth: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas | Notes |
+  |---|---|---|---|---|
+  | read YAML | component | billing | import | none |
+co_no_table: |
+
+  ## Components
+
+  None yet.
+co_answer: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | write HTML | Library | `github.com/example/html` v1.4.0 | import |
+co_where: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | parse arguments | standard | | import |
+  | read YAML | component |  | import |
+co_need: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | | Library | | billing |
+co_twice: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | standard | `yaml` | import |
+  | read YAML | standard | `yaml` | api |
+  | Read YAML | standard | `yaml` | import |
+  | read YAML | library | `github.com/example/yaml` v2.0.0 | api, import |
+  | write HTML | standard | `html` | import, import |
+co_component: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | billing | import |
+  | send mail | component | api | import |
+co_areas: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | standard | `yaml` | |
+  | send mail | standard | `net/smtp` | billing, import, api |
+  | write HTML | standard | `html` | import, |
+co_main: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | parse arguments | standard | `argparse` | import |
+  | read YAML | component | api | import |
+co_main_unknown: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | billing | import |
+  | send mail | standard | `smtplib` | reports |
+co_self: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | import | api, import |
+co_two: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | api | import |
+  | write HTML | component | api | import |
+  | parse arguments | component | import | api |
+co_three: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | api | import |
+  | write HTML | component | nfr | api |
+  | send mail | component | import | nfr |
+  | parse arguments | standard | `flag` | import |

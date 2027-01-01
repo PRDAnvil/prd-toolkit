@@ -3,7 +3,7 @@
 # lint-structure: the structure lint rules
 
 ### FR-020 Check the prd.md frontmatter
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:189 @6df7dcbd
 Flow: 1. read the frontmatter the loader parsed → 2. a `format` newer than the toolkit's (above 3) ends the lint with that one finding
       → 3. check `prd`, `version`, `status`, `owner`, `updated`, and `language` and `format` when present
@@ -24,7 +24,7 @@ Tests: T-020.1 [integration], T-020.2 [integration], T-020.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint; `prdlint/markdown.py` frontmatter
 
 ### FR-021 Report a PRD language with no table
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:225 @6df7dcbd
 Acceptance (EARS):
 - AC-021.1 When the frontmatter's `language` value fully matches `[a-z]{2,3}`, neither the toolkit's `references/languages/` nor a pack the PRD names has a table for it, and the toolkit's `en` table loads, the lint command shall report `language-table` at the `language:` line with `language '<code>' has no table`.
@@ -35,7 +35,7 @@ Tests: T-021.1 [integration], T-021.2 [integration]  (test-cases/lint-structure.
 Traces: UJ-01; cli:prd_lint; `prdlint/languages.py` problem
 
 ### FR-022 Require prd.md's fourteen sections in order
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:232 @6df7dcbd
 Acceptance (EARS):
 - AC-022.1 If prd.md has no level-2 heading `## <n>. <title>` for one of the fourteen sections of prd-format.md (`1. Metadata & stack` to `14. Changelog`), the lint command shall report `prd.md:1: sections: missing section '## <n>. <title>'` for each one missing.
@@ -48,7 +48,7 @@ Tests: T-022.1 [integration], T-022.2 [integration], T-022.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint
 
 ### FR-023 Require the mandatory files and account for the optional ones
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:256 @6df7dcbd
 Flow: 1. read section 1's `- Not applicable:` lines → 2. check each mandatory entry → 3. check each optional slot
 Acceptance (EARS):
@@ -62,7 +62,7 @@ Tests: T-023.1 [integration], T-023.2 [integration], T-023.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint
 
 ### FR-024 Check section 8 and adoption.md
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:271 @6df7dcbd
 Acceptance (EARS):
 - AC-024.1 If section 8 of prd.md holds a pipe table, the lint command shall report `sections` at the section 8 heading's line with `section 8: the adoption map moved to adoption.md in prd-toolkit 0.3; move the table there and leave "See adoption.md."`.
@@ -80,7 +80,7 @@ Tests: T-024.1 [integration], T-024.2 [integration], T-024.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint; adoption.md
 
 ### FR-025 Check testing.md's Harness slots
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:303 @6df7dcbd
 Acceptance (EARS):
 - AC-025.1 If testing.md has no level-2 section titled `Harness` (in any case) that holds a slot bullet `- **<Slot>.**`, the lint command shall report `testing.md:1: sections: testing.md has no '## Harness' section with its slots`.
@@ -110,7 +110,7 @@ Tests: T-026.1 [integration], T-026.2 [integration], T-026.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint; `prdlint/markdown.py` strip_code, mask_quoted
 
 ### FR-027 Report an unfilled placeholder
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:353 @6df7dcbd
 Acceptance (EARS):
 - AC-027.1 When a prose line (FR-026) holds `TBD` or `TODO` as a whole word, `???`, one of the template slots `{{project}}`, `{{owner}}`, `{{date}}` and `{{sql_dialect}}`, or text from `<` and a letter to the next `>` with no `<` or `>` between that does not start `<http://` or `<https://`, the lint command shall report `placeholder` at that line with `placeholder '<the first such text on the line>' in prose; if this is literal text, put it in backticks`.
@@ -124,7 +124,7 @@ Tests: T-027.1 [integration], T-027.2 [integration], T-027.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint
 
 ### FR-028 Report a vague word without a number
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:385 @6df7dcbd
 Acceptance (EARS):
 - AC-028.1 When the text of an AC of an FR block that is not removed, its continuation lines joined, holds outside any code span a word of the PRD language table's `vague` list as a whole word in any case, and holds no digit anywhere once every AC, FR, NFR, UJ and T ID is taken out, the lint command shall report `vague-word` at the AC's first line with `'<the first such word, as written>' with no measurable number on the line`.
@@ -137,7 +137,7 @@ Tests: T-028.1 [integration], T-028.2 [integration], T-028.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint; `references/languages/en.yaml` vague
 
 ### FR-029 Report clarification markers left open once the PRD is in review
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:410 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/structure.py:69 @f7e2ef42
 Acceptance (EARS):
@@ -152,7 +152,7 @@ Tests: T-029.1 [integration], T-029.2 [integration], T-029.3 [integration], T-02
 Traces: UJ-01; cli:prd_lint
 
 ### FR-030 Index every assumption marker
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:424 @6df7dcbd
 Acceptance (EARS):
 - AC-030.1 When a line of a scanned file (AC-029.2 to AC-029.4) holds `[ASSUMPTION` as a whole word not followed by a space, `A-` digits and a colon, the lint command shall report `assumption-indexed` at that line with `[ASSUMPTION] marker has no A-nn id`, whatever the PRD's status.
@@ -166,7 +166,7 @@ Tests: T-030.1 [integration], T-030.2 [integration], T-030.3 [integration], T-03
 Traces: UJ-01; cli:prd_lint; prd.md section 12
 
 ### FR-031 Require no open question once the PRD is Approved
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:449 @6df7dcbd
 Acceptance (EARS):
 - AC-031.1 While prd.md's status is `Approved`, the lint command shall report `open-questions-empty` at the first line of section 13's body whose text, stripped, is neither empty nor `None.`, with `section 13 must be 'None.' when the PRD is Approved`, and no finding for any later line.
@@ -178,7 +178,7 @@ Tests: T-031.1 [integration], T-031.2 [integration], T-031.3 [integration]  (tes
 Traces: UJ-01; cli:prd_lint; prd.md section 13
 
 ### FR-032 Report a banned glossary synonym
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:454 @6df7dcbd
 Acceptance (EARS):
 - AC-032.1 When a prose line (FR-026) outside prd.md's section 3 holds a banned synonym of section 3's glossary as a whole word in any case, optionally followed by `s`, the lint command shall report `glossary-synonym` at that line with `'<the text as written>' is a banned synonym; use '<the row's Term cell>'`, once per banned synonym per line, the banned synonyms being the comma-separated parts of the third cell of each section 3 table row with at least three cells, each part trimmed and its backticks removed.
@@ -191,7 +191,7 @@ Tests: T-032.1 [integration], T-032.2 [integration], T-032.3 [integration], T-03
 Traces: UJ-01; cli:prd_lint; prd.md section 3
 
 ### FR-565 Check the trunk a PRD names
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/rules/structure.py:135 @6df7dcbd
 Flow: 1. read the frontmatter's `trunk` value, when it has one → 2. report a value git refuses as a branch name, and `prd-ids`
       → 3. on a format-2 PRD, read the frontmatter of each `prd.md` in a folder beside the PRD folder and report each format-2 one whose trunk differs

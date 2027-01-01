@@ -1074,6 +1074,51 @@ T-037.17:
     errors: []
     leaks: none
 
+T-037.18:
+  ac: AC-037.18
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "the `entries` list holds exactly one entry with the key table.stack_components; its `name` is `Components table of a stack file` and its `checked_by` list holds `stacks`"
+        - "the `rules` list of the entry with the key file.stacks holds exactly one item that holds the text `` `## Components` ``"
+        - "in the `rules` object, the `notes` list of the value of the key stacks holds, for each of these nine messages, exactly one item whose `message` is that text, whole, and the item's `fix` is a string of one or more characters: 1) Components header must be '| Need | Answer | Where | Areas |'; 2) Components: Need is empty; 3) need '<need>' appears twice for the area <area>; 4) need '<need>': Answer '<cell>' is not one of standard, library, component; 5) need '<need>': Where is empty; 6) need '<need>': component '<name>' is not an area this stack builds; 7) need '<need>': Areas is empty; 8) need '<need>': area '<entry>' is not an area this stack builds; 9) need '<need>': component <component> relies on itself: <areas>"
+        - "in that `notes` list, the one item whose `message` is, whole, `unexpected section '## <title>'` has a `fix` that holds the text `` `## Components` ``"
+    effects: []
+    errors: []
+    leaks: none
+
+T-037.19:
+  ac: AC-037.19
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `entries` list, the `rules` list of the entry with the key table.practices holds exactly one item that holds the text: Lint checks no heading but the sixth: in a PRD with a stacks folder, one that reads `stack` in another case, or in backticks, is a finding."
+        - "no item of that `rules` list holds the text `does not check the header row`"
+        - "in the `rules` object, the `notes` list of the value of the key practices holds exactly one item whose `message` is, whole: the sixth heading of the Practices table is '<cell>'; write Stack, or no practice names a stack — and its `fix` is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration
