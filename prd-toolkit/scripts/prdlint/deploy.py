@@ -22,7 +22,7 @@ except ImportError:  # Windows
     fcntl = None
     import msvcrt
 
-from . import registry, trace
+from . import registry, stacks, trace
 from .buildcheck import _resolve, _show
 from .markdown import frontmatter, sections
 from .model import Prd, Step, _errors_ledger, format_at_least_2, gate_of, load, production_envs
@@ -78,8 +78,9 @@ def preflight(prd: Prd, repo_root: Path, until: str | None = None, notes: list[s
         reasons.append("prd_lint has findings")
     if trace.run_trace(prd, repo_root, None):
         reasons.append("prd_trace has findings")
+    undeployed = stacks.undeployed_areas(prd)  # a component born in another stack: no deploy ships its code (FR-602)
     for b in prd.blocks:
-        if b.status == "built":
+        if b.status == "built" and stacks.area_of(b) not in undeployed:
             reasons.append(f"{b.id} is built; its tests have not passed (run /prd-toolkit:prd-build)")
     if prd.links is not None:
         from . import links  # lazy: links imports git machinery a plain deploy does not need
@@ -102,7 +103,7 @@ def preflight(prd: Prd, repo_root: Path, until: str | None = None, notes: list[s
         # trace lets a verified block lack deploy-gate citations, but `live` needs every one: such a run cannot close
         cited = trace.citations(prd, repo_root)
         for b in prd.blocks:
-            if b.status != "verified":
+            if b.status != "verified" or stacks.area_of(b) in undeployed:
                 continue
             for tid, level, _ in b.tests:
                 if tid not in cited and gate_of(prd, level) == "deploy":
@@ -888,6 +889,8 @@ def close_findings(prd: Prd, repo_root: Path, run_id: str, rng: str) -> list[str
             b_prd, h_prd = (load(_tree(repo_root, rev, prefix, Path(tmp) / name)) for rev, name in ((base, "base"), (head, "head")))
         except Exception as e:
             raise BadRange(f"cannot load the PRD at {base[:7]} and {head[:7]}: {e}") from None
+        # from the run's HEAD, whatever the close edits (AC-424.8); read here, while the stacks folder is on disk
+        undeployed = stacks.undeployed_areas(b_prd)
     out: list[str] = []
     version = header.get("version")
     by_hand = header.get("by") == "hand"
@@ -936,16 +939,19 @@ def close_findings(prd: Prd, repo_root: Path, run_id: str, rng: str) -> list[str
     head_blocks = {b.id: b for b in h_prd.blocks}
     for bid, hb in head_blocks.items():
         bb = base_blocks.get(bid)
+        area = stacks.area_of(bb or hb)
         if bb is not None and (bb.status, bb.since) != (hb.status, hb.since):
             if by_hand:
                 out.append(f"{bid}: {BY_HAND_STATUS}")
             elif not prod_finished:
                 out.append(f"{bid}: {hb.status} after a run that did not finish production")
+            elif area in undeployed:
+                out.append(f"{bid}: a component of stack {stacks.main_stack(b_prd, area)} is not deployed; its status may not change")
             elif bb.status != "verified" or hb.status != "live":
                 out.append(f"{bid}: {bb.status} to {hb.status}; only verified to live may change")
             elif hb.since != version:
                 out.append(f"{bid}: since {hb.since}, the run deployed {version}")
-        if prod_finished and hb.status == "verified":
+        if prod_finished and hb.status == "verified" and area not in undeployed:
             out.append(f"{bid}: still verified after a production finish")
     base_idx = {r.id: (r.status, r.since) for r in b_prd.index}
     for r in h_prd.index:

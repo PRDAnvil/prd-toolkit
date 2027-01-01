@@ -115,7 +115,8 @@ step 3 for a finished run they ask you to record.
    ```
 
    Pre-flight refuses unless the tracked tree is clean, `prd_lint` and `prd_trace` exit 0 and no
-   block is `built`. Keep the run id from `run: <id>`. Act on the exit:
+   block is `built`, other than one of a component that is not deployed (step 3 says how to know
+   one). Keep the run id from `run: <id>`. Act on the exit:
 
    - **0, done.** Go to step 3.
    - **1, refused.** Report each `refused:` line and stop. A `built` block goes to
@@ -297,11 +298,18 @@ step 3 for a finished run they ask you to record.
    ```
 
    If a reached environment is a production one (`Production` is `yes` in `## Environments`),
-   move every `verified` block to `live (since <the run's PRD version>)`: the block's
-   `Status: live (since 1.0.0)` and its §11 index row's Status `live` and Since `1.0.0`,
-   together. A `live` block keeps its `since`. A run that did not reach production moves no
-   status: staging passing makes nothing live. A failed run writes the rows of the environments
-   it reached and the errors.md entry, and moves no status unless it reached production.
+   move every `verified` block that is of no undeployed component to
+   `live (since <the run's PRD version>)`: the block's `Status: live (since 1.0.0)` and its §11
+   index row's Status `live` and Since `1.0.0`, together. A `live` block keeps its `since`. A run
+   that did not reach production moves no status: staging passing makes nothing live. A failed run
+   writes the rows of the environments it reached and the errors.md entry, and moves no status
+   unless it reached production.
+
+   A block of an undeployed component keeps its status, `verified` or other, and its index row: no
+   deploy ships its code. An area is an undeployed component when both hold: a `component` row of
+   the Components table of a `stacks/<stack>.md` names the area in its Where cell, and the
+   `Target:` line of the area's features file names a stack other than the one on the
+   `- Main stack:` line of `prd.md`. A PRD with no `stacks/` folder has none.
 
    Deployed rows and status moves are progress, not behaviour: no version bump and no §14 row.
    Leave `version`, `updated` and the PRD status as they are, and edit nothing else. Then, each
@@ -343,11 +351,12 @@ step 3 for a finished run they ask you to record.
    one finding per line: a range that does not start at the run's HEAD, a change outside the
    `## Deployed` rows and `Status:` lines, a row the log does not support, a reached environment
    with no row, a row dated other than the run's date, a status move the run did not earn, a
-   block still `verified` after a production finish, or a failed run with no open unclassified
-   entry; a run of another PRD prints one `refused:` line instead: check the run id. A failing
-   close check is fixed and the check rerun before the report. Fix the PRD files, commit the fix
-   the same way (a new commit, never an amend), and run the check again on the same range. Exit 2
-   is a usage error (a malformed range, a run id with no log): fix the command.
+   block still `verified` after a production finish, a component that is not deployed and whose
+   status moved, or a failed run with no open unclassified entry; a run of another PRD prints one
+   `refused:` line instead: check the run id. A failing close check is fixed and the check rerun
+   before the report. Fix the PRD files, commit the fix the same way (a new commit, never an
+   amend), and run the check again on the same range. Exit 2 is a usage error (a malformed range, a
+   run id with no log): fix the command.
 5. **Report.** The run id; each step's result; every human reply, quoted verbatim; a run left
    stopped at a human step, with its `Do:`; the rollback offered and its result, or that it was
    not run and its command; the Deployed rows written; the IDs moved to `live`; any `E-nnn`

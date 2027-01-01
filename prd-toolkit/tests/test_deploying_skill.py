@@ -537,3 +537,17 @@ def test_085_fix2_the_mid_run_entry_is_the_one_edit_outside_the_close():
             "run is stopped (step 2)") in flat(RUN)
     assert ("**All of these mean: stop, put back what you changed outside the close, except a mid-run "
             "`prd_error.py new` entry, and return to the step") in flat(SKILL)
+
+
+# --- a component born in another stack takes no part in a deploy (the deploy area's notes) ---
+
+def test_an_undeployed_component_takes_no_part_in_a_deploy():
+    two, three, four = step(2), step(3), step(4)
+    assert "no block is `built`, other than one of a component that is not deployed (step 3 says how to know one)" in two
+    assert "move every `verified` block that is of no undeployed component to `live (since <the run's PRD version>)`" in three
+    assert ("A block of an undeployed component keeps its status, `verified` or other, and its index row: no deploy ships "
+            "its code.") in three
+    assert ("An area is an undeployed component when both hold: a `component` row of the Components table of a "
+            "`stacks/<stack>.md` names the area in its Where cell, and the `Target:` line of the area's features file "
+            "names a stack other than the one on the `- Main stack:` line of `prd.md`.") in three
+    assert "a component that is not deployed and whose status moved" in four
