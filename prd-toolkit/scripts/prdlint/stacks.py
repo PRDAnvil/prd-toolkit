@@ -4,7 +4,8 @@ FR-601).
 A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Levels,
 Deliverables, Areas, Components and Built tables, with the findings the lint rule `stacks` reports for them.
-`components_of` gives what supplies an area's needs in a stack (FR-601), and `relied_on` the components among them.
+`components_of` gives what supplies an area's needs in a stack (FR-601), and `relied_on` the components among them;
+`undeployed_areas` gives the components a deploy leaves out (FR-602).
 `variants` gives the variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the
 requirements that block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which
 stacks build an area, with which test commands and test roots and under which globs (FR-584), `applies` whether a
@@ -690,6 +691,14 @@ def relied_on(prd: Prd, stack: str, area: str) -> list[str]:
     """The components the area itself relies on in a stack, each once, in the order in which the rows of
     `components_of` first name them."""
     return list(dict.fromkeys(row.where for row in components_of(prd, stack, area) if row.answer == COMPONENT))
+
+
+def undeployed_areas(prd: Prd) -> set[str]:
+    """The names of the undeployed components (AC-602.1): the areas a `component` row of any configured stack names
+    whose main stack is not the project's main stack."""
+    main = project_main(prd)
+    return {row.where for stack in load(prd)[0].values() for row in stack.components or []
+            if row.answer == COMPONENT and main_stack(prd, row.where) != main}
 
 
 def kept_blocks(prd: Prd, area: str) -> list[ReqBlock]:

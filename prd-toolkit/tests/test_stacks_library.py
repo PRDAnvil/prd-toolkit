@@ -525,11 +525,11 @@ def _two_areas(folder: Path) -> Path:
     return folder
 
 
-def _with_components(folder: Path, key: str) -> Path:
-    """`_two_areas` with the Components section texts.<key> at the end of stacks/go.md, whose first row is line 30, and
-    with go the main stack of the area api, a born area of that file."""
+def _with_components(folder: Path, key: str | None) -> Path:
+    """`_two_areas` with the Components section texts.<key> at the end of stacks/go.md, whose first row is line 30, or
+    with none for no key, and with go the main stack of the area api, a born area of that file."""
     _two_areas(folder)
-    _append(folder / "stacks/go.md", _texts()[key])
+    _append(folder / "stacks/go.md", _texts()[key] if key else "")
     _set_line(folder / "features/api.md", 2, "", ["", "Target: stack go", ""])
     return folder
 
@@ -615,12 +615,12 @@ def test_not_ready_gives_the_reason_a_build_may_not_start_until_the_stack_has_bu
     assert stacks.has_built(prds[0], "rust") is False  # no stack of the PRD
 
 
-def _with_reader(folder: Path, key: str) -> Path:
+def _with_reader(folder: Path, key: str | None) -> Path:
     """`_two_areas`, with the areas reader and lines, whose main stack is go and whose rows end the Areas table of
-    stacks/go.md, and then the Components section texts.<key>, whose first row is line 32."""
+    stacks/go.md, and then the Components section texts.<key>, whose first row is line 32, or none for no key."""
     texts = _texts()
     _two_areas(folder)
-    _append(folder / "stacks/go.md", f"{texts['l_reader']}\n{texts['l_lines']}\n{texts[key]}")
+    _append(folder / "stacks/go.md", f"{texts['l_reader']}\n{texts['l_lines']}\n{texts[key] if key else ''}")
     _write(folder / "features/reader.md", texts["reader"])
     _write(folder / "features/lines.md", texts["lines"])
     return folder
@@ -643,6 +643,28 @@ def test_not_ready_gives_a_reason_for_each_component_of_the_area_that_is_not_ver
         "reader": ["area reader needs component api in go, not verified: UJ-01, FR-002, FR-003",
                    "area reader needs component lines in go, not verified: FR-012"],
         "lines": []}
+
+
+def test_undeployed_areas_are_the_components_whose_main_stack_is_not_the_projects(tmp_path):
+    """@prd T-602.1"""
+    def undeployed(folder: Path) -> set[str]:
+        return stacks.undeployed_areas(model.load(folder))
+
+    assert undeployed(_orders(tmp_path / "a/docs/prd/orders")) == set()  # no stacks folder
+    assert undeployed(_with_components(tmp_path / "b/docs/prd/orders", None)) == set()  # no Components section
+    assert undeployed(_with_components(tmp_path / "c/docs/prd/orders", "co_clean")) == {"api"}
+
+    main = _two_areas(tmp_path / "d/docs/prd/orders")
+    _append(main / "stacks/go.md", _texts()["co_clean"])
+    assert undeployed(main) == set()  # api is a component of go, and its main stack is the project's
+
+    # api, a component too, keeps python; lines is a component that only the component reader relies on
+    assert undeployed(_with_reader(tmp_path / "e/docs/prd/orders", "co_chain")) == {"reader", "lines"}
+
+    python = _with_reader(tmp_path / "f/docs/prd/orders", None)  # python, the project's main stack, has the table
+    _append(python / "stacks/python.md",
+            "\n## Areas\n\n| Area | Boundary |\n|---|---|\n| reader | `src/reader/**` |\n" + _texts()["co_reader"])
+    assert undeployed(python) == {"reader"}
 
 
 def test_to_build_lists_the_blocks_a_stack_has_still_to_build_area_by_area(tmp_path):
