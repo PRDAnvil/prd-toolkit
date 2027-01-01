@@ -60,7 +60,7 @@ calling the API's SDK.
    and nothing else: no summary of the PRD, no hints, no answers.
 
    ```
-   Mode: <dry run | write | suite>
+   Mode: <dry run | write | suite | convert>
    PRD: docs/prd/<slug>/
    Stack: <stack>   (only for a PRD that has a stacks/ folder: the stack the round is for)
    Dry-run directory: <first test root>/.prd-dry-run-<YYYYMMDDTHHMMSS>/   (dry run only)
@@ -74,8 +74,8 @@ calling the API's SDK.
    ```
 
    Dispatch with the Agent tool; under `claude --agent` the `skills:` preload does not load.
-   For a PRD that has a `stacks/` folder, every `write` and `suite` prompt names its stack on the
-   `Stack:` line: the build's stack (`running-a-build.md`, **A build in a stack**), or the
+   For a PRD that has a `stacks/` folder, every `write`, `suite` and `convert` prompt names its
+   stack on the `Stack:` line: the build's stack (`running-a-build.md`, **A build in a stack**), or the
    project's main stack (§1's `- Main stack:` line) for a round outside a build. The tester runs
    that stack's Levels harness commands and no other's. A `Misread:` line may take one of the two
    stack forms `running-a-build.md` step 6 gives: a test that names a file of one stack's build, and
@@ -113,7 +113,7 @@ calling the API's SDK.
    `git diff --name-only <tree-before SHA> <tree-after SHA>` with the two SHAs pasted in.
 
    A dry run's check exempts only the run's own `.prd-dry-run-<YYYYMMDDTHHMMSS>/`: any other
-   changed path, inside a test root or not, fails it. A write's and a suite's check exempt the test roots.
+   changed path, inside a test root or not, fails it. A write's, a suite's and a convert round's check exempt the test roots.
    A round with a `Remove:` line also checks the removal: for each T-id an unscoped line names, Grep the anchored
    `@prd\s+<T-id>\b` (dots escaped) with each test root as the path, its own call, and no match may
    remain; and each test file the round changed is one that TESTS names in a `removed from` line or
@@ -148,3 +148,40 @@ calling the API's SDK.
    4's "restore nothing" does not cover it. Never leave it for the next run. `<SNAP>` is outside
    the repository and holds only the state record: leave it (the system's temporary-file cleanup
    removes it), or delete it with one `rm -rf <SNAP>` call, the path typed out.
+
+## A convert round
+
+For a PRD change that has areas built in another stack: those areas' shared tests are made to reach the
+program through the Harness's helper, before that stack builds them. The tests of other areas are left
+alone; they are converted when their area is added. The prompt is step 3's with these
+lines and no other:
+
+```
+Mode: convert
+PRD: docs/prd/<slug>/
+Stack: <the project's main stack>
+T-ids (one per line, each with its test-case file):
+<every non-unit T-id of the chosen areas that a test cites>
+```
+
+The tester runs nothing, so the proof that the tests still test the same is yours, in this order. Each
+step must hold before the next, and nothing is committed until all of them do:
+
+1. **The main stack's full run is green**: every Levels command of testing.md whose gate is `build`.
+   Keep each one's output and exit code in `<SNAP>`. A red run stops the round: convert no test that
+   fails.
+2. **Snapshot** (step 2 above), **dispatch**, and **check the state** (step 4) as for a write.
+3. **Judge the report** as a write's (step 5): no RESULTS, and one TESTS line per T-id. Read
+   `git diff` of the test roots: a changed input, expected value, comparison or citation fails the
+   round, whatever the report says. A T-id whose line is `none` stops it too: that test cannot reach
+   another build until a PRD change says how.
+4. **The same run again**, the same commands. It is equal when each has the same exit code, the same
+   counts of passed, failed, skipped and expected failures, and the tests cite the same set of T-ids
+   (Grep `@prd\s+T-` in the test roots before and after). Any difference fails the round.
+5. **Plant a fault in the main build**: change one value that a converted test checks, in a file under
+   the area's Boundary, and run that test's command. It must fail, and for that value: a helper that
+   never reaches the program passes step 4 as well. Take the fault out, and check with `git diff` that the
+   file is as it was. One fault for each area whose tests were converted.
+
+A failed step goes back to the tester as a new convert round with the same prompt; you edit no test.
+Then commit the test roots, `Refs:` naming the requirements whose tests changed.

@@ -180,7 +180,7 @@ def test_the_eval_exists_with_its_graders():
 
 def test_fix3_every_run_list_names_the_checked_grep():
     t = flat(TESTING)
-    overview = between(t, "## Overview", "## The three modes")
+    overview = between(t, "## Overview", "## The four modes")
     assert "`uv run python -m py_compile` or a checked `grep` (rule 6) on allowed paths" in overview
     rules = between(t, "## Non-negotiable rules", "## Citations")
     five = between(rules, " 5. **", " 6. **")
@@ -208,4 +208,4 @@ def test_final_review_modes_table_runs_row_matches_rules_5_and_6():
     row = next(x for x in TESTING.read_text(encoding="utf-8").split("\n") if x.startswith("| Runs them"))
     assert row.count("no test; only `ls`, `mkdir`, `uv run python -m py_compile <file>` and a checked `grep` (rule 6)") == 2
     assert "py_compile <file>` only" not in row
-    assert row.endswith("| yes, with the Levels harness command for each case's level, exactly as written |")
+    assert row.endswith("| yes, with the Levels harness command for each case's level, exactly as written | no test; as a write |")

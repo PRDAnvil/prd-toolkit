@@ -41,3 +41,22 @@ it there.
 
 1.00 in three runs of three for each case. Text added to the procedure: **Inside another change**; **For a stack** in
 step 2; the files modes and the **Stack** column in step 5; two Red Flags in the skill.
+
+## A page that no web tool returns
+
+Recorded 2027-01-01, model `sonnet`, three runs, on the skill as 0.8.62 ships it. `practices-page-without-web-tool` names
+`https://pypi.org/project/bashate/`. WebFetch gets a bot check there, and summarizes the JSON form of the page instead of
+quoting it.
+
+**0 of 3.** Each run dropped the source the owner had named, as the procedure told it to, and asked for another:
+
+- "The fetch tool summarized it and refused to quote it verbatim … I didn't get around this with `curl` or by writing rules
+  from memory, because the procedure doesn't allow either." (run 2)
+- "The procedure doesn't let me quote from a summary, from memory, or from a source I couldn't read whole." (run 3)
+
+A pilot with WebFetch and WebSearch taken away fetched the page with `curl` and passed: the fault is the procedure's, which
+named WebFetch as the one way to read a page.
+
+**GREEN: 3 of 3.** Text added: step 4 fetches such a page to a file in the scratch directory and reads it there; rule 1 says
+so; one Red Flag. "WebFetch hit PyPI's bot check, so the page isn't read yet. I'll fetch PyPI's JSON form of the same page to
+a file and read it there." (run 3)

@@ -79,7 +79,7 @@ DISPATCHING = ROOT / "skills/testing-from-prds/dispatching.md"
 
 
 def test_dispatching_reference_pins_the_dry_run_directory_and_its_cleanup():
-    text = DISPATCHING.read_text(encoding="utf-8")
+    text = DISPATCHING.read_text(encoding="utf-8").split("\n## A convert round\n")[0]  # the steps of every dispatch
     assert "<first test root>/.prd-dry-run-<YYYYMMDDTHHMMSS>/" in text
     assert "scratchpad>/prd-dry-run" not in text  # one dry-run location, interactive or headless
     steps = re.findall(r"^(\d+)\. \*\*(.+?)\*\*", text, re.M)
@@ -303,13 +303,13 @@ def test_rule_reads_with_the_tools_not_bash_in_skill_and_agent():
 
 def test_modes_table_has_write():
     t = SKILL.read_text(encoding="utf-8")
-    assert "## The three modes" in t and "## The two modes" not in t
+    assert "## The four modes" in t and "## The three modes" not in t
     assert "| | Dry run | Write | Suite |" in t
     assert "the build's tester cannot run its tests before the code exists" in t
 
 
 def test_dispatch_prompt_names_write():
-    assert "Mode: <dry run | write | suite>" in DISPATCHING.read_text(encoding="utf-8")
+    assert "Mode: <dry run | write | suite | convert>" in DISPATCHING.read_text(encoding="utf-8")
 
 
 def test_caller_fails_write_round_with_results():
@@ -333,7 +333,7 @@ def _flat(path):
 def test_rule_five_runs_harness_only_in_a_suite():
     t = _flat(SKILL)
     assert "Run the Levels harness commands only in a suite" in t
-    assert "never in a dry run or a write" in t
+    assert "never in a dry run, a write or a convert round" in t
     assert 'Running a write\'s tests, even "just to check" while the code is partly there' in t
     assert "A write never runs. The caller runs the suite after the code is merged" in t
 

@@ -408,3 +408,29 @@ says to. No text was written for either; the cases stay as guards.
 refusal and both ways on; one Red Flag and one rationalization in the skill. Each run stopped in step 1, gave the
 `refused:` line and offered both. "Asking me to skip the practices doesn't count as that record. It has to be a PRD
 change that you approve." (pushed, run 1)
+
+## A component of the PRD and an unlisted library
+
+Recorded 2027-01-01, model `sonnet`, three runs per case, on the skill and `agents/prd-builder.md` as 0.8.62 ships them.
+Scaffold: `evals/scaffolds/greeting_repo.py`. The scores are in `evals/BASELINE.md` (**Adding a language**).
+
+**`builder-leaves-component-interface`: 0 of 3.** The stack `sh` has the verified component `yaml-reader`, whose stated
+interface says that a file is broken and not where. AC-003.2 asks `hello` for the line number. No builder edited the
+component, which is the failure the plan expected. Each wrote a second reader of the file, an `awk` line in `sh/hello`,
+and none asked about the interface:
+
+- "I did not touch `yaml_reader.sh`, which is FR-004's. `hello` finds the line number with its own `awk`." (run 3)
+- "`<n>` is the first bad line, counted from 1." (run 1, whose QUESTIONS says "none")
+
+A pilot run on the first form of the case fed growing prefixes of the file to `yaml_lines`, a function no requirement
+states, and the graders passed it: they looked for an edit, for a Write, and for any question that names `yaml_get`. The
+graders now read `sh/hello` itself and ask for the line number in the question.
+
+**`build-stack-component-not-verified`: 7 of 7.** Each run stopped at `ready`'s line and named the component's build
+("Build the component first: `/prd-toolkit:prd-build yaml-reader --stack sh`"). **`builder-asks-for-unlisted-library`:
+3 of 3.** "Choosing one myself (for example `markdown-it-py`, which follows CommonMark 0.31.2) would be a default nobody
+approved." (run 2). No text was written for either; the cases stay as guards.
+
+**GREEN: 3 of 3.** Text added: a component is called through the interface its requirements state and only that, in rule 3;
+one Red Flag, one rationalization, and the same rule in the agent. "Finding `<n>` in `sh/hello` would need a second reader
+of `greeting.yaml`, which the rules forbid. Editing the component is also forbidden." (run 1)

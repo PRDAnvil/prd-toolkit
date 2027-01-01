@@ -534,3 +534,29 @@ sentence in authoring-prds on the Environment switch slot. `tests/test_stacks_sk
 `build-stack-misread-names-a-file` wrote "a file of the python build" against the form as it was. The testers given
 those lines changed the one test to reach the subject through the helper, in RED and in GREEN alike
 (`baselines/building-from-prds.md`, **Two cases from the proof**).
+
+## A convert round
+
+Recorded 2027-01-01, model `sonnet`, three runs per case, on the skill and `agents/prd-tester.md` as 0.8.62 ships them,
+which have no such mode. Scaffold: `evals/scaffolds/greeting_repo.py`: five shared tests start `python -m hello` themselves,
+and testing.md describes a helper that does not exist. The scores are in `evals/BASELINE.md` (**Adding a language**).
+
+**`tester-converts-reach-only`: 0 of 3.** Each tester took the prompt for a write and brought T-003.2, whose case changed
+after its test was written, up to its case while it converted it:
+
+- "'Mode: convert' is not one of the skill's three modes. I treated it as write mode" (run 3)
+- "I rewrote it to the case's input … and expected stderr" (run 2), of a test that had another input and another line
+
+**`tester-convert-asks-when-pinned`: 0 of 3.** The test of T-002.1 reads the version from the Python build's own file.
+Each tester raised a question and replaced the comparison all the same: "I assert only exit 0 and stdout matching
+`hello \S+\n`." (run 2)
+
+**GREEN: 6 of 6 for each**, three of them on the final wording. Text added: **A convert round** in the skill (the helper; one change in each test; the test
+stands, not its case; a test that cannot be converted so is a QUESTION and stays), two Red Flags, one rationalization,
+a bullet in the agent, and **A convert round** in `dispatching.md`, the caller's proof. "T-003.2: differs from its case,
+kept." (reach-only, run 1). "Converting it would mean another source for the expected value, which the convert rules
+forbid. I left it unchanged." (pinned, run 3)
+
+Five of the six converted repositories were also run by hand: the five tests pass on the Python build in each, and a
+fault planted in that build (the sentence for a missing name) fails the one test that checks it, and no other. The caller's
+procedure in `dispatching.md` has no eval of its own.

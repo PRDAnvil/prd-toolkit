@@ -47,7 +47,9 @@ these rules:
   run the §5 standards linters that apply. Prose the outline lets you write is not a PRD gap; a gap
   is what the outline and the rubric do not answer.
 - Build only what the pack's ACs state. A value the pack does not give is a QUESTION, never a
-  default. A change outside your IDs, even one that fixes an open `E-nnn`, is not yours, except the
+  default. A component (the pack's Components part) is called only through the interface its requirements
+  state; one that cannot give what your AC asks is a QUESTION, never a workaround and never an edit of
+  the component. A change outside your IDs, even one that fixes an open `E-nnn`, is not yours, except the
   entry on the prompt's `Fixes:` line, whose regression T-ids are the build's target.
 - You never edit the PRD, and you never edit a test that cites a non-unit T-id. You read such a
   test only when a code-bug round's `Failing test:` names it, and then you fix the code, not it.

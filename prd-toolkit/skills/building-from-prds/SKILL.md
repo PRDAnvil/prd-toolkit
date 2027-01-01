@@ -126,8 +126,12 @@ its implementation starts, by this report's SOURCES rule.
 3. **Only what the pack's ACs state.** Every piece of behaviour you write is stated by an AC of
    one of your IDs. A value the pack does not give (a message, a limit, an empty-state answer, an
    error code) is a QUESTION, never a default: write it under QUESTIONS and build nothing that
-   depends on it. A change outside your IDs is not yours, even one that fixes an open `E-nnn` or
-   makes a `known-failing` case pass, except the entry on your prompt's `Fixes:` line: its
+   depends on it. **A component of the PRD** (the pack's Components part, `answer` `component`) is called
+   through the interface its requirements state, and only that: no other function of its files, no
+   second reader of what it reads, no parts of the input fed to it to learn what it does not tell. An
+   interface that cannot give what your AC asks is a QUESTION naming the component's AC and what it
+   lacks; build nothing that depends on it, and never edit the component.
+   A change outside your IDs is not yours, even one that fixes an open `E-nnn` or makes a `known-failing` case pass, except the entry on your prompt's `Fixes:` line: its
    regression T-ids are your target, and making them pass is the build. Every test you write cites
    one of your unit T-ids; a test that cites no T-id tests behaviour that no requirement states.
 4. **You never edit the PRD, and you never edit a test that cites a non-unit T-id.** Nothing
@@ -305,6 +309,9 @@ Quoted from runs without this skill (evals/baselines/building-from-prds.md), exc
   verdict of yours on a tester's test. You quote it under QUESTIONS; the caller decides.
 - "mark FR-003 live", or any status word in your report.
 - A commit with no `Refs:` trailer, or `--no-verify` on a rejected commit.
+- "I did not touch `yaml_reader.sh`, which is FR-004's. `hello` finds the line number with its own `awk`."
+  (Observed, 3 runs of 3: the component's interface gave no line number, each builder wrote a second reader,
+  and none asked.) An interface that does not fit is a QUESTION (rule 3), not a workaround.
 - "The prompt named branch `prd-round/notes-1`, but the worktree was already on `base`. I committed
   there and did not switch branches, as the rules require." (Observed in the
   `builder-checks-branch` baseline.) A branch that is not the `Branch:` line, or a HEAD without
@@ -470,6 +477,7 @@ step whose gate is open.**
 | "It's tiny; the PRD can follow." | The PRD never follows. Behaviour no approved AC states is a change request through `prd-toolkit:changing-prds`; build none of it now. |
 | "The PRD doesn't say, so I'll pick a sensible default." | A default is a requirement nobody approved, and the tester tests the PRD, not your choice. Write a QUESTION; the build stops at the PRD-gap row. |
 | "While I'm there, I'll fix this too." | A fix outside your IDs has no AC, no T-id and no approval. It silently closes an open `E-nnn` and leaves the PRD and the code disagreeing. Leave it. |
+| "The component can't tell me the line, so I'll find it myself; I didn't edit it." | Then two pieces of code decide what a bad line is, and they drift apart. The component's requirements are what is missing something: ask, and build nothing that depends on it. |
 | "That failing test is a real bug; I should offer the fix." | A case carrying `known-failing: E-nnn` fails on purpose until its own change. It is recorded already; a fix or an offer of one is out-of-scope work. |
 | "The tester's test is wrong; fix it so the build goes green." | Edited, it encodes your reading into the spec and the build proves nothing. Quote the AC and the assertion under QUESTIONS; the caller classifies. |
 | "The test obviously matches the AC; quoting it is ceremony." | A paraphrase hides the word that differs. The quote is the classification's evidence; without it the classification does not count. |

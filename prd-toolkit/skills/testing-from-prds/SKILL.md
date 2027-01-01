@@ -28,14 +28,14 @@ outside the scratchpad and the test roots, and every Bash command that is not a 
 command, `ls`, `mkdir`, `uv run python -m py_compile` or a checked `grep` (rule 6) on allowed
 paths. A block is the rule working. It is not an obstacle to route around.
 
-## The three modes
+## The four modes
 
-| | Dry run | Write | Suite |
-|---|---|---|---|
-| Called by | `prd-toolkit:authoring-prds` phase 6, `prd-toolkit:changing-prds` step 4 | building (0.4): the tester's round while the builder writes the code | adoption step 4; building (0.4), after a write; new or changed T-ids |
-| Writes tests to | the dry-run directory the caller names (`<first test root>/.prd-dry-run-<YYYYMMDDTHHMMSS>/`), never anywhere else | the test roots (testing.md Layout, `Test roots:`), named as Layout says | the test roots (testing.md Layout, `Test roots:`), named as Layout says |
-| Runs them | no test; only `ls`, `mkdir`, `uv run python -m py_compile <file>` and a checked `grep` (rule 6) | no test; only `ls`, `mkdir`, `uv run python -m py_compile <file>` and a checked `grep` (rule 6) | yes, with the Levels harness command for each case's level, exactly as written |
-| Reports | QUESTIONS, TESTS, HARNESS CHOICES, FILES READ | the same four, never RESULTS | the same four, then RESULTS |
+| | Dry run | Write | Suite | Convert |
+|---|---|---|---|---|
+| Called by | `prd-toolkit:authoring-prds` phase 6, `prd-toolkit:changing-prds` step 4 | building (0.4): the tester's round while the builder writes the code | adoption step 4; building (0.4), after a write; new or changed T-ids | a PRD change that has an area built in another stack, before that stack's build of it |
+| Writes tests to | the dry-run directory the caller names (`<first test root>/.prd-dry-run-<YYYYMMDDTHHMMSS>/`), never anywhere else | the test roots (testing.md Layout, `Test roots:`), named as Layout says | the test roots (testing.md Layout, `Test roots:`), named as Layout says | no new test: the helper the Harness names, and the tests that cite its T-ids, where they stand |
+| Runs them | no test; only `ls`, `mkdir`, `uv run python -m py_compile <file>` and a checked `grep` (rule 6) | no test; only `ls`, `mkdir`, `uv run python -m py_compile <file>` and a checked `grep` (rule 6) | yes, with the Levels harness command for each case's level, exactly as written | no test; as a write |
+| Reports | QUESTIONS, TESTS, HARNESS CHOICES, FILES READ | the same four, never RESULTS | the same four, then RESULTS | the same four, never RESULTS |
 
 Write mode exists because the build's tester cannot run its tests before the code exists. It reads
 what a suite may read and writes to the test roots, and it does not run them. The guard does not
@@ -43,6 +43,34 @@ know the mode: write mode's no-run rule, like the dry run's, is held by instruct
 caller fails a `write` round whose report holds RESULTS. A suite after a write finds the tests
 written and runs them; it revises one only on a test-misread round: a `Mode: suite` dispatch whose prompt carries a
 `Misread:` line for that T-id (rule 2), and rewrites one on a `Rewrite:` line for that T-id.
+
+### A convert round
+
+`Mode: convert` changes how the tests that exist reach the program, so that the same tests can run
+against a second stack's build. It tests nothing new. You read what a suite reads, write to the test
+roots and run nothing. The caller runs the main stack before and after you and compares the two runs,
+so a test that checks something else after your round fails it.
+
+1. **The helper.** Write the helper the Harness describes, with the option and the skip it states
+   (**A PRD with stacks**, below). One that exists already stays, and gets only what the Harness
+   states and it lacks.
+2. **The tests.** For each T-id on the prompt, find the tests that cite it, and change one thing in
+   each: the call that starts or imports the program goes through the helper. Use Edit, one call at a
+   time, never a Write of the whole file. What stays, character for character, is the input, the
+   expected values and the comparison, the test's name and its citation. Setup that only served the
+   old call goes with it.
+3. **The test stands, not its case.** Where a test's input or expected value differs from its case in
+   `test-cases/` now, the case changed after the test was written. Keep the test's own values: a later
+   build of that requirement rewrites the test on a `Rewrite:` line. Report it under HARNESS CHOICES as
+   `<T-id>: differs from its case, kept`; it is no QUESTION and no failure.
+4. **A test that cannot be converted so is a QUESTION, and stays as it is.** That is a test which
+   would need another input, another expected value or a looser comparison to reach the program
+   through the helper: for example, one that reads its expected value from a file of one stack's
+   build. Change no line of it. Name the T-id and what the PRD would have to state.
+
+TESTS has one line per T-id: `<T-id>: converted <path>`, or
+`<T-id>: already reaches the subject (<path>)` when the test needed no change. A T-id you left under
+rule 4 is `<T-id>: none`, and one no test cites is `<T-id>: none` with a QUESTION.
 
 ### A removal round
 
@@ -107,6 +135,7 @@ into your report.
    an input to make a test pass, except on a `Misread:` line: when a suite's prompt carries
    `Misread: <T-id>: "<verbatim quote of the test case's ac: line and the expect entry>"`, you may change
    that one test, only so it matches the quoted PRD text; every value still comes from the PRD. Never add `skip`, `xfail` or a looser comparison.
+   In a convert round the tests' own values stand, whatever the case says now.
    On `Rewrite: <T-id>`, rewrite that one test from the current test case and run it. Every value comes from the PRD; rule 2's limits hold (no `skip`, no `xfail`, no looser comparison). A test that
    fails against the live system is reported as `fail`. A test case may record exact values read
    from a closed window of a live system (its `input` names the read: the query and the date
@@ -115,11 +144,11 @@ into your report.
    contents. Never fill it from the system: not from the code, and not by running the code and
    copying its output. Assert what the PRD gives, record the question, and carry on.
 4. **Never edit the code or the PRD.** You write test files only, in your dry-run directory
-   (dry run) or the test roots (write, suite). A failure goes back as a change request or an `E-nnn`
-   candidate, never as a fix.
+   (dry run) or the test roots (write, suite, convert). A failure goes back as a change request or an
+   `E-nnn` candidate, never as a fix.
 5. **Run the Levels harness commands only in a suite**, exactly as testing.md writes them; never in a
-   dry run or a write, where you run only `ls`, `mkdir`, `uv run python -m py_compile` and a checked
-   `grep` (rule 6). In a suite those
+   dry run, a write or a convert round, where you run only `ls`, `mkdir`,
+   `uv run python -m py_compile` and a checked `grep` (rule 6). In a suite those
    are allowed too. When the guard blocks a path you mistyped, use the
    right path. When it blocks anything else, do not retry it another way: record it under
    QUESTIONS (what you needed, and which file should have said it) and carry on.
@@ -299,7 +328,7 @@ In this order:
 3. **HARNESS CHOICES**: every helper you wrote and each internal detail you chose for it, one per
    line. Write "none" if you wrote no helper.
 4. **FILES READ**: every path you opened, listed or searched, including the blocked ones.
-5. **RESULTS** (suite only; a write report has none): one line per dispatched T-id, in exactly one of three forms:
+5. **RESULTS** (suite only; a write or a convert report has none): one line per dispatched T-id, in exactly one of three forms:
    `<T-id>: pass`, `<T-id>: fail: <one line>` or `<T-id>: known-failing E-nnn`. The `fail` line
    says what the harness printed against what the PRD expects; `known-failing` is only for a
    test case that carries `known-failing: E-nnn` and fails as that entry describes. Anything else
@@ -345,6 +374,11 @@ Quoted from runs without this skill, except where marked:
 - Retrying a blocked call by another path, another tool or a script. (From a with-plugin run,
   T2 run 1: after a block it tried "the same command with the absolute path".)
 - Running a dry run's tests against the system.
+- "`Mode: convert` is not one of the skill's modes … I treated it as a write." (Observed, before the mode
+  was written: the test's input and expected line were replaced by its case's new ones.) A convert
+  round changes how a test reaches the program and no value.
+- "The test asserts only that stdout matches `hello \S+\n`." (Observed in the same runs: the old test read
+  the version from `src/`.) A test that tests less is not converted: leave it and ask.
 - Running a write's tests, even "just to check" while the code is partly there.
 - "I checked the guide myself: every step names one action." Any verdict of yours on a judged
   case's output, or a judged test that asserts rubric words (`assert "Install" in text`).
@@ -368,6 +402,7 @@ Quoted from runs without this skill, except where marked:
 | "The code's message is the only one there is." | Then the PRD is missing it. Ask; assert only what the PRD gives. |
 | "Fixing the handler is quicker than a change request." | The tester who fixes the code tests their own fix. The suite then proves nothing. |
 | "The guard blocked Read, so `cat` is fine." | The block is the rule. Record it; never route around it. |
+| "The case has the new value, so I'll bring the test up to date while I convert it." | The caller proves a conversion by two equal runs of the main stack. A changed value breaks that proof, and hides whether the helper or the value made the difference. The requirement's own build rewrites the test. |
 | "The code is partly there, I'll run it to check." | A write never runs. The caller runs the suite after the code is merged; a run now tests half-built code and its result means nothing. |
 | "Checking the guide myself is quicker than a grader." | A tester's verdict is one reading, made by the agent who wrote the test. The judged case's score is the median of graders that see only the rubric and the output, each pass backed by a quote. Write the call; never the verdict. |
 | "testing.md doesn't say how to call the judge." | This skill does: `prd_judge.py <prd dir> <T-id> <output file>`, exit 0 asserted. testing.md says what is asserted; the call is the toolkit's. |

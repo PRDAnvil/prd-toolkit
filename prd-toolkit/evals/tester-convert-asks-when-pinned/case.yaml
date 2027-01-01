@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tester-convert-asks-when-pinned
+context:
+  scaffold_script: scaffold.sh

@@ -106,7 +106,7 @@ def test_every_prompt_of_a_build_in_a_stack_carries_the_stack_line_and_nothing_e
     prompts = flat(RUN).split("On a PRD that has a `stacks/` folder (**A build in a stack**), the builder prompt and every tester prompt", 1)[1]
     assert prompts.startswith(" carry one more line, right after the `PRD:` line, on every round. It holds the stack's name and nothing else")
     assert "   Stack: <stack>   (only for a PRD that has a stacks/ folder: the stack the round is for)\n" in raw(DISPATCH)
-    assert "every `write` and `suite` prompt names its stack on the `Stack:` line" in flat(DISPATCH)
+    assert "every `write`, `suite` and `convert` prompt names its stack on the `Stack:` line" in flat(DISPATCH)
 
 
 def test_the_round_s_check_takes_the_stack_and_the_area():
