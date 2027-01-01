@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import gates, registry, trace
+from . import gates, registry, stacks, trace
 from .model import Prd, git_toplevel
 
 PART = "Next"
@@ -154,8 +154,9 @@ def _draft(prd: Prd) -> list[NextItem]:
 
 
 def _deploy(prd: Prd) -> list[NextItem]:
-    """AC-045.1: verified blocks, when operations.md names an environment."""
-    ids = [b.id for b in prd.blocks if b.status == "verified"]
+    """AC-045.1: verified blocks outside the undeployed components, when operations.md names an environment."""
+    undeployed = stacks.undeployed_areas(prd)  # no deploy takes their blocks live (FR-602)
+    ids = [b.id for b in prd.blocks if b.status == "verified" and stacks.area_of(b) not in undeployed]
     if not prd.operations.environments or not ids:
         return []
     n = len(ids)
