@@ -726,21 +726,22 @@ def status_line(area: str, n: int, text: str):
     return replace_with(f"features/{area}.md", n, text, was=LIVE)
 
 
-def GB(key: str):
-    """GB:k: append texts.<key> to stacks/go.md, after SC, so its first line, an empty one, is line 25 and
-    its `## Built` heading line 26."""
+def GB(key: str, *, heading: int = SC_LINES + 2):
+    """GB:k: append texts.<key> to stacks/go.md. After SC its first line, an empty one, is line 25 and its
+    `## Built` heading line 26; a case that adds lines before it says where the heading stands. Each line
+    it adds keeps its line number, since a later step names one as this step wrote it."""
 
     def step(case: Case) -> None:
         rel = "stacks/go.md"
         f = case.file(rel)
-        if len(f.now()) != SC_LINES:
-            raise SetupError(f"{rel} holds {len(f.now())} lines before GB:{key}, not {SC_LINES}")
+        if len(f.now()) != heading - 2:
+            raise SetupError(f"{rel} holds {len(f.now())} lines before GB:{key}, not {heading - 2}")
         lines = _text(T(key)).split("\n")
         if lines.pop() != "":
             raise SetupError(f"texts.{key} does not end in a newline")
-        f.rows.extend([SC_LINES + 1 + i, line] for i, line in enumerate(lines))
+        f.rows.extend([heading - 1 + i, line] for i, line in enumerate(lines))
         f.save()
-        now_holds(rel, 25, "", "## Built")(case)
+        now_holds(rel, heading - 1, "", "## Built")(case)
 
     return step
 
@@ -773,6 +774,50 @@ def GP(key: str, *, heading: int = 8):
     """GP:k: append texts.<key>, a text co_*, to stacks/python.md, which PS wrote with 6 lines, so its
     `## Components` heading is line 8 unless the case adds lines before it."""
     return _components("stacks/python.md", key, heading)
+
+
+def replace_now(rel: str, n: int, text: str, *, was: str | None = None, starts: str | None = None):
+    """"replace line N of F as <an earlier step> left it with X": the line that is line N of F now, which
+    holds `was`, or starts with `starts`, before the step."""
+
+    def step(case: Case) -> None:
+        f = case.file(rel)
+        now = f.now()
+        got = now[n - 1] if len(now) >= n else None
+        if got is None or (was is not None and got != was) or (starts is not None and not got.startswith(starts)):
+            raise SetupError(f"{rel}: line {n} is {got!r}, not {was if was is not None else starts!r}")
+        f.rows[n - 1][1] = text
+        f.save()
+
+    return step
+
+
+# The Status: lines of UJ-01, FR-002 and FR-003 in features/api.md once TG is done.
+API_STATUS_LINES_AFTER_TG = (6, 12, 24)
+
+
+def A3(word: str):
+    """A3:<word>: after TG, replace the Status: lines of UJ-01, FR-002 and FR-003 in features/api.md with
+    `Status: <word>` each."""
+
+    def step(case: Case) -> None:
+        for n in API_STATUS_LINES_AFTER_TG:
+            replace_now("features/api.md", n, f"Status: {word}", starts="Status: ")(case)
+
+    return step
+
+
+# RD: SC, then the Areas rows of reader and lines, lines 25 and 26 of stacks/go.md, and the features files
+# of the two areas. A Components section that follows has its heading at line 28.
+RD = (
+    *SC,
+    append("stacks/go.md", T("l_reader"), T("l_lines")),
+    now_holds("stacks/go.md", 25, "| reader | `go/internal/reader/**` |", "| lines | `go/internal/lines/**` |"),
+    write_text("features/reader.md", "reader"),
+    write_text("features/lines.md", "lines"),
+    now_holds("features/reader.md", 5, "### FR-010 Read a mapping", "Status: approved"),
+    now_holds("features/reader.md", 24, "### FR-011 Read a list", "Status: verified"),
+)
 
 
 def PW(key: str):
