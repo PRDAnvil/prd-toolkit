@@ -11,13 +11,15 @@ may have no wheels, and builds them from source, which needs a Rust toolchain; a
 they ship wheels for it. Given a range for `--python`, uv inspects
 a `.venv` in the working directory before any other interpreter and stops with an error when it cannot read that
 `.venv`'s interpreter, so no `prd` command runs there (E-022). This area makes the launcher ask uv for a system
-Python first and hand uv that interpreter's path. The launcher is this area's one module; the vendored launcher
+Python first and hand uv that interpreter's path. `uv run` starts that line's Python with directories of its own in
+front of the PATH and a `VIRTUAL_ENV` of its own, so for `prd stacks`, which runs a project's own programs, the launcher
+also hands on the PATH and the `VIRTUAL_ENV` it was called with (FR-600, E-222). The launcher is this area's one module; the vendored launcher
 `.prd-toolkit/prd` is the same file, byte for byte, and the same build refreshes it with
 `prd_hooks.py vendor`, so it behaves the same. No other file changes.
 
 ### FR-069 The launcher runs on a system Python when uv finds one
 Status: verified
-Source: prd-toolkit/scripts/prd:7 @4542366b
+Source: prd-toolkit/scripts/prd:12 @6df7dcbd
 Acceptance (EARS):
 - AC-069.1 When the launcher runs, it shall first run `uv python find --system ">=3.11,<3.15"`, printing nothing
   that command writes on stdout or stderr, and when that command exits 0 and prints a path on stdout, the launcher
@@ -33,7 +35,7 @@ Traces: cli:prd_launcher; E-022; E-202
 
 ### FR-366 The launcher gives prd publish and prd brief the publish requirements
 Status: verified
-Source: prd-toolkit/scripts/prd:6 @51858afb
+Source: prd-toolkit/scripts/prd:7 @6df7dcbd
 Acceptance (EARS):
 - AC-366.1 When the launcher runs with the command `publish` or `brief` and its folder holds the file
   `requirements-publish.txt`, it shall pass `<here>/requirements-publish.txt` as the one value of
@@ -44,3 +46,18 @@ Errors: -
 Edge cases: the vendored launcher's folder holds no `requirements-publish.txt` (AC-098.5), so `.prd-toolkit/prd brief` takes `requirements.txt` and the dispatcher then refuses it (AC-119.4); `prd publish` took `requirements-publish.txt` before this block, which only names it
 Tests: T-366.1 [integration], T-366.2 [integration]  (test-cases/launcher.yaml)
 Traces: cli:prd_launcher; FR-069
+
+### FR-600 The launcher gives the stacks command the environment it was called with
+Status: verified
+Source: prd-toolkit/scripts/prd:14 @6df7dcbd
+Acceptance (EARS):
+- AC-600.1 When the launcher runs with the command `stacks`, it shall exec the `uv run` line of FR-069 with two
+  variables set in its environment: `PRD_CALLER_PATH` to the value of PATH the launcher was called with, and
+  `PRD_CALLER_VIRTUAL_ENV` to the value of `VIRTUAL_ENV` it was called with, or to the empty text when that was not
+  set. It shall change no other variable.
+- AC-600.2 When the launcher runs with any other command, it shall exec that line with the environment it was called
+  with, and set neither variable.
+Errors: -
+Edge cases: the stacks command reads the two variables and hands neither to a program it runs (area stacks, the project's environment), so a project's program that runs `prd stacks` itself gets its own values → AC-600.1; a value of either variable the launcher was called with is replaced for `stacks` → AC-600.1, and for any other command handed on as any variable is → AC-600.2; the vendored launcher is the same file and needs no case of its own
+Tests: T-600.1 [integration], T-600.2 [integration]  (test-cases/launcher.yaml)
+Traces: cli:prd_launcher; FR-069; E-222

@@ -26,7 +26,7 @@ Words used below:
 
 ### FR-097 Refuse a malformed hooks command line
 Status: verified
-Source: prd-toolkit/scripts/prd_hooks.py:21 @07f77b1
+Source: prd-toolkit/scripts/prd_hooks.py:21 @6df7dcbd
 Acceptance (EARS):
 - AC-097.1 If `prd_hooks.py ci` is given both `--gitlab` and `--github`, or neither, the hooks command shall print
   `prd_hooks: ci needs exactly one of --gitlab or --github` on stderr, write no file and exit 2.
@@ -46,7 +46,7 @@ Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:216 @32b17128
+Source: prd-toolkit/scripts/prdlint/hooks.py:216 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
 - AC-098.1 When `prd_hooks.py install <prd_dir>` runs from the plugin in a git checkout that holds the PRD folder,
@@ -92,7 +92,7 @@ Traces: cli:prd_hooks; cli:prd_launcher; FR-069
 
 ### FR-099 Install vendors the PRD's packs and records where each came from
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:111 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:111 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:129 @e8efb118
   prd-toolkit/scripts/prdlint/hooks.py:234 @e8efb118
 Acceptance (EARS):
@@ -118,7 +118,7 @@ Traces: cli:prd_hooks
 
 ### FR-100 Install adds the judge record and the review verdict to .gitignore
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:150 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:150 @6df7dcbd
 Acceptance (EARS):
 - AC-100.1 When install runs from the plugin, it shall append to `.gitignore` at the top each of the lines
   `.prd-judge/` and `.prd-review.json`, in that order, that the file does not already hold as a line with white space
@@ -131,7 +131,7 @@ Traces: cli:prd_hooks
 
 ### FR-101 Install writes the hook shims where core.hooksPath is not set
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:338 @b300e4e0
+Source: prd-toolkit/scripts/prdlint/hooks.py:338 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:348 @b300e4e0
 Acceptance (EARS):
 - AC-101.1 When install runs where `core.hooksPath` is not set, for each of `commit-msg` and `pre-commit`, in that
@@ -151,7 +151,7 @@ Traces: cli:prd_hooks; cli:git_hook_shims; FR-096
 
 ### FR-102 Install leaves a user's own hook alone and prints the line to add
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:299 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:299 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:261 @e8efb118
 Acceptance (EARS):
 - AC-102.1 If install runs where `core.hooksPath` is not set and a hook's file in `<hooks>` exists and is not the
@@ -170,7 +170,7 @@ Traces: cli:prd_hooks
 
 ### FR-103 The hook line runs the vendored launcher or skips a branch without it
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:261 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:261 @6df7dcbd
 Flow: 1. find the top → 2. copy without launcher: skip → 3. copy, launcher and PRD folder present: uv guard, then the launcher → 4. otherwise: skip
 Acceptance (EARS):
 - AC-103.1 When an sh hook that holds the hook line runs in a work tree whose top holds
@@ -195,7 +195,7 @@ Traces: cli:prd_hooks; FR-096
 
 ### FR-104 Install refreshes the managed blocks and refuses a broken marker
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:321 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:321 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:365 @e8efb118
 Acceptance (EARS):
 - AC-104.1 When install runs from the plugin, after the hook lines it shall write the managed blocks that
@@ -212,7 +212,7 @@ Traces: cli:prd_hooks
 
 ### FR-105 Install names a stale CI file and never rewrites it
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:358 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:358 @6df7dcbd
 Acceptance (EARS):
 - AC-105.1 When install runs and `.gitlab/prd-toolkit.yml` or `.github/workflows/prd-toolkit.yml` exists at the top
   with text other than what `prd_hooks.py ci` would write for the PRD now, install shall print, as its last stdout
@@ -237,7 +237,7 @@ Traces: cli:prd_hooks
 
 ### FR-107 Vendor refreshes .prd-toolkit/ and writes nothing else
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:316 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:316 @6df7dcbd
   prd-toolkit/scripts/prd_hooks.py:77 @bcaad32
 Acceptance (EARS):
 - AC-107.1 When `prd_hooks.py vendor <prd_dir>` runs from the plugin in a git checkout, the hooks command shall write
@@ -257,7 +257,7 @@ Traces: cli:prd_hooks
 
 ### FR-108 Check compares the vendored copy with the plugin
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:442 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:442 @6df7dcbd
 Acceptance (EARS):
 - AC-108.1 If `.prd-toolkit/` is absent at the top, `prd_hooks.py check <prd_dir>`, run from the plugin, shall print
   the one line `.prd-toolkit/ is missing; run prd_hooks.py install` and exit 1.
@@ -283,7 +283,7 @@ Traces: cli:prd_hooks
 
 ### FR-109 Check reports a stale hook
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:473 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:473 @6df7dcbd
 Acceptance (EARS):
 - AC-109.1 When check runs and a hook file in `<hooks>` is the toolkit's own and is not the plugin's template for that
   hook filled as AC-101.1 says for some PRD folder path (one and the same path at every `{{prd}}`), check shall print
@@ -300,7 +300,7 @@ Traces: cli:prd_hooks; FR-070
 
 ### FR-110 Check reports a stale vendored pack
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:412 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:412 @6df7dcbd
 Acceptance (EARS):
 - AC-110.1 If a pack of AC-099.1 has no folder `.prd-toolkit/packs/<name>/`, check shall print
   `packs/<name>: missing; source <source> <version>; run prd_hooks.py install`, `<version>` being the version of the
@@ -319,7 +319,7 @@ Traces: cli:prd_hooks
 
 ### FR-111 Check reports stale managed blocks and CI files
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:375 @b300e4e0
+Source: prd-toolkit/scripts/prdlint/hooks.py:375 @2cb596cd
   prd-toolkit/scripts/prd_hooks.py:55 @b300e4e0
 Acceptance (EARS):
 - AC-111.1 When `check` or `check --ci` runs and a managed block file of AC-104.1 is not what `prd_block.py` would
@@ -342,13 +342,13 @@ Acceptance (EARS):
   files. Where the change to the stack file alters no such job and no such command, `check --ci` shall print no
   such line for that file.
 Errors: -
-Edge cases: a broken marker in `check --ci` is a stale line and exit 1, never exit 2 → AC-111.2; a row added to a stack file's Levels table, and a `Build` or `Runner setup` line added to, changed in or taken out of its Profile, make the CI file stale → AC-111.7; a changed `Language` or `Subject` line alters no job, so the file stays current → AC-111.7; a word added to a stack file's `Tools` line that is the first word of an enforced row's linter command makes the CI file stale when that stack has a runner setup, since the row's `standards-<n>` job gains it (AC-114.8) → AC-111.7; a `Tools` line whose change moves no tool, such as a version after a code span, and a tool that no enforced row's linter command starts with, alter no job, so the file stays current → AC-111.7; `install` (AC-105.1), `check` without `--ci` (AC-111.6) and `prd change approve` (AC-263.6) compare a CI file with what `ci` would write now too, so each follows the stack files the same way, and `approve` rewrites a CI file a stack file's change made stale → AC-111.7
-Tests: T-111.1 [integration], T-111.2 [integration], T-111.3 [integration], T-111.4 [integration], T-111.5 [integration], T-111.6 [integration], T-111.7 [integration], T-111.8 [integration], T-111.9 [integration]  (test-cases/hooks-install.yaml)
+Edge cases: a broken marker in `check --ci` is a stale line and exit 1, never exit 2 → AC-111.2; a row added to a stack file's Levels table, a `Runner setup` line added to, changed in or taken out of its Profile, and a `Build` line added to, changed in or taken out of the Profile of the project's main stack make the CI file stale → AC-111.7; a changed `Build` line of any other stack, and a level's command there that becomes another one, alter no job, since `prd stacks test` reads both when the job runs (AC-114.5) → AC-111.7; a CI file that toolkit 0.8.61 or earlier wrote for a PRD with a second stack that has levels holds those two commands themselves, so it is stale → AC-111.7; a changed `Language` or `Subject` line alters no job, so the file stays current → AC-111.7; a word added to a stack file's `Tools` line that is the first word of an enforced row's linter command makes the CI file stale when that stack has a runner setup, since the row's `standards-<n>` job gains it (AC-114.8) → AC-111.7; a `Tools` line whose change moves no tool, such as a version after a code span, and a tool that no enforced row's linter command starts with, alter no job, so the file stays current → AC-111.7; `install` (AC-105.1), `check` without `--ci` (AC-111.6) and `prd change approve` (AC-263.6) compare a CI file with what `ci` would write now too, so each follows the stack files the same way, and `approve` rewrites a CI file a stack file's change made stale → AC-111.7
+Tests: T-111.1 [integration], T-111.2 [integration], T-111.3 [integration], T-111.4 [integration], T-111.5 [integration], T-111.6 [integration], T-111.7 [integration], T-111.8 [integration], T-111.9 [integration], T-111.10 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks; FR-068; FR-114
 
 ### FR-112 Uninstall removes only the toolkit's own hooks
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:499 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:499 @6df7dcbd
 Acceptance (EARS):
 - AC-112.1 When `prd_hooks.py uninstall <prd_dir>` runs where `core.hooksPath` is not set, for each of `commit-msg`
   and `pre-commit`, in that order, whose file in `<hooks>` is the toolkit's own, the hooks command shall delete the file
@@ -363,7 +363,7 @@ Traces: cli:prd_hooks; FR-070
 
 ### FR-113 CI writes the include file and refuses to overwrite a different one
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:689 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:691 @6df7dcbd
   prd-toolkit/scripts/prd_hooks.py:63 @bcaad32
 Acceptance (EARS):
 - AC-113.1 When `prd_hooks.py ci --github <prd_dir>` runs, the hooks command shall write
@@ -388,7 +388,7 @@ Traces: cli:prd_hooks; FR-068
 
 ### FR-114 The merge-gate jobs
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:585 @89f0bf7e
+Source: prd-toolkit/scripts/prdlint/hooks.py:585 @2cb596cd
   prd-toolkit/scripts/prdlint/hooks.py:552 @afddace9
 Acceptance (EARS):
 - AC-114.1 When `ci` writes a CI file, the file shall hold these merge-gate jobs, in this order:
@@ -417,7 +417,9 @@ Acceptance (EARS):
   the stack names (compared character by character by code point, so `go` comes before `go-2` and before `rust`),
   one job `test-<stack>-<level>` for each of the stack's levels (AC-582.8) whose command is not `None` and whose row
   in the Levels table of `testing.md` has the Gate `build`, in the order of the stack's own Levels table. The job's
-  commands shall be the stack's build command (AC-583.9), when it has one, and then the level's command. The job's
+  commands shall be the one command `sh .prd-toolkit/prd stacks test <q> <stack> <level>` (FR-599), `<q>` as
+  AC-114.1 says, `<stack>` the stack's name and `<level>` the level's name written as one POSIX shell word as `<q>`
+  is. That command runs the stack's build command and the level's command when the job runs. The job's
   setup commands shall be those of AC-114.3 and then the commands of the stack's runner setup (AC-583.9), in order.
   The job's name follows AC-114.2, counted after the `test-<level>` jobs.
 - AC-114.6 Where the PRD configures the project's main stack, each `test-<level>` job of AC-114.1 shall run that
@@ -438,13 +440,13 @@ Acceptance (EARS):
   stack is such a stack like any other. Where no stack's tools hold that word, the job's setup commands shall be
   those of AC-114.3 alone. No `standards-<n>` job shall run a stack's build command.
 Errors: -
-Edge cases: a deploy-gate level gets no merge-gate job → AC-114.1; a level whose Harness command cell has no backticked command gets no job → AC-114.1; two `Runner setup` bullets give their setup commands in bullet order → AC-114.3; the slot is not one of the fifteen lint checks, so lint reports nothing for it (AC-025.4) → AC-114.3; a commit of the ID ledger carries `[skip ci]` and the merge-gate jobs run only for a pull or merge request, so a claim starts no job → AC-114.4; `prd-check` fetches the ID ledger itself (AC-516.7), so the job needs no fetch step → AC-114.4; a stack whose file holds no `## Levels` section, a level whose `testing.md` row has the Gate `deploy` and a level whose command gives the finding of AC-582.5 get no job → AC-114.5; a level of a stack gets its job whether or not `testing.md` gives that level a Harness command of its own → AC-114.5; the project's main stack gets no job of AC-114.5, whatever its file holds: its jobs are the `test-<level>` jobs → AC-114.5, AC-114.6; where the PRD has a stacks folder and no project's main stack (AC-569.3, AC-569.5), every stack it configures is other than the project's main stack, and AC-114.6 gives no job a command → AC-114.5; a stack named `unit` with a level `x` beside a `testing.md` level `unit-x` gives the name `test-unit-x` twice, and the stack's job, the later one, gains `-2` → AC-114.5; a manual `test-deploy-<env>` job runs no build command, since it tests a deployed environment → AC-114.6; the rows `gofmt -d` and `go vet -C go ./...` both take the runner setup of a stack whose `Tools` line reads `` `go` 1.27 or later, `gofmt` ``, so a linter that only that line's install puts on the runner is there when its job runs → AC-114.8; the word is taken as it is written: `uv run ruff check` names `uv`, `GOFLAGS=-mod=mod go vet ./...` names `GOFLAGS=-mod=mod` and `/usr/local/go/bin/gofmt -d` names that path, so a row run through a wrapper, behind an environment assignment or by a path takes a stack's runner setup only when a stack's `Tools` line names that same word → AC-114.8; a row's glob plays no part: it says which files are checked, not which program checks them → AC-114.8; a stack that gets no job of AC-114.5, one with no `## Levels` section included, still gives its runner setup, and a stack with no `Runner setup` line gives no command → AC-114.8; two stacks whose tools both hold the word give their commands in the order of the stack names, the project's main stack in its place by name, and a command both give is written once, where the first of them gives it; the commands of AC-114.3 are not counted there, so one that a stack gives too is written in both places, as in that stack's own jobs → AC-114.8; `prd-lint`, `prd-trace`, `prd-check` and a manual job take no stack's runner setup → AC-114.6, AC-114.8; a stack that is behind on a requirement does not fail its job for that: the project's own harness skips the tests that are not in force for the stack (FR-591), and no job of `ci` checks that it does; `ci` reads the stack files as the library gives them and reports nothing lint reports; a `stacks/` folder that holds only entries whose name starts with `.` is no stacks folder → AC-114.7
-Tests: T-114.1 [integration], T-114.2 [integration], T-114.3 [integration], T-114.4 [integration], T-114.5 [integration], T-114.6 [integration], T-114.7 [integration], T-114.8 [integration], T-114.9 [integration], T-114.10 [integration], T-114.11 [integration], T-114.12 [integration], T-114.13 [integration], T-114.14 [integration], T-114.15 [integration]  (test-cases/hooks-install.yaml)
-Traces: cli:prd_hooks; FR-068; FR-569; FR-582; FR-583
+Edge cases: a stack that has built nothing gets its jobs like any other, and they pass: the command prints one line and exits 0 (AC-599.1), so a new stack's file can merge before its first build → AC-114.5; the project's main stack's jobs run their commands themselves, as they did before `prd stacks test` was there → AC-114.6; a stack's tool whose version is checked (FR-589) names the same program as one that is not, so `` `go version` 1.27 or later `` gives a job the runner setup that `` `go` 1.27 or later `` gives it → AC-114.8; a deploy-gate level gets no merge-gate job → AC-114.1; a level whose Harness command cell has no backticked command gets no job → AC-114.1; two `Runner setup` bullets give their setup commands in bullet order → AC-114.3; the slot is not one of the fifteen lint checks, so lint reports nothing for it (AC-025.4) → AC-114.3; a commit of the ID ledger carries `[skip ci]` and the merge-gate jobs run only for a pull or merge request, so a claim starts no job → AC-114.4; `prd-check` fetches the ID ledger itself (AC-516.7), so the job needs no fetch step → AC-114.4; a stack whose file holds no `## Levels` section, a level whose `testing.md` row has the Gate `deploy` and a level whose command gives the finding of AC-582.5 get no job → AC-114.5; a level of a stack gets its job whether or not `testing.md` gives that level a Harness command of its own → AC-114.5; the project's main stack gets no job of AC-114.5, whatever its file holds: its jobs are the `test-<level>` jobs → AC-114.5, AC-114.6; where the PRD has a stacks folder and no project's main stack (AC-569.3, AC-569.5), every stack it configures is other than the project's main stack, and AC-114.6 gives no job a command → AC-114.5; a stack named `unit` with a level `x` beside a `testing.md` level `unit-x` gives the name `test-unit-x` twice, and the stack's job, the later one, gains `-2` → AC-114.5; a manual `test-deploy-<env>` job runs no build command, since it tests a deployed environment → AC-114.6; the rows `gofmt -d` and `go vet -C go ./...` both take the runner setup of a stack whose `Tools` line reads `` `go` 1.27 or later, `gofmt` ``, so a linter that only that line's install puts on the runner is there when its job runs → AC-114.8; the word is taken as it is written: `uv run ruff check` names `uv`, `GOFLAGS=-mod=mod go vet ./...` names `GOFLAGS=-mod=mod` and `/usr/local/go/bin/gofmt -d` names that path, so a row run through a wrapper, behind an environment assignment or by a path takes a stack's runner setup only when a stack's `Tools` line names that same word → AC-114.8; a row's glob plays no part: it says which files are checked, not which program checks them → AC-114.8; a stack that gets no job of AC-114.5, one with no `## Levels` section included, still gives its runner setup, and a stack with no `Runner setup` line gives no command → AC-114.8; two stacks whose tools both hold the word give their commands in the order of the stack names, the project's main stack in its place by name, and a command both give is written once, where the first of them gives it; the commands of AC-114.3 are not counted there, so one that a stack gives too is written in both places, as in that stack's own jobs → AC-114.8; `prd-lint`, `prd-trace`, `prd-check` and a manual job take no stack's runner setup → AC-114.6, AC-114.8; a stack that is behind on a requirement does not fail its job for that: the project's own harness skips the tests that are not in force for the stack (FR-591), and no job of `ci` checks that it does; `ci` reads the stack files as the library gives them and reports nothing lint reports; a `stacks/` folder that holds only entries whose name starts with `.` is no stacks folder → AC-114.7
+Tests: T-114.1 [integration], T-114.2 [integration], T-114.3 [integration], T-114.4 [integration], T-114.5 [integration], T-114.6 [integration], T-114.7 [integration], T-114.8 [integration], T-114.9 [integration], T-114.10 [integration], T-114.11 [integration], T-114.12 [integration], T-114.13 [integration], T-114.14 [integration], T-114.15 [integration], T-114.16 [integration]  (test-cases/hooks-install.yaml)
+Traces: cli:prd_hooks; FR-068; FR-569; FR-582; FR-583; FR-599
 
 ### FR-115 The manual drift and deploy-test jobs
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:623 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:625 @6df7dcbd
 Acceptance (EARS):
 - AC-115.1 When `ci` writes a CI file, the file shall hold, after the merge-gate jobs, these manual jobs:
   - `drift-<env>` for each environment of `operations.md`'s Environments table, in its order, that has a `## Drift`
@@ -461,7 +463,7 @@ Traces: cli:prd_hooks
 
 ### FR-116 The GitLab include file
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:654 @89f0bf7e
+Source: prd-toolkit/scripts/prdlint/hooks.py:656 @2cb596cd
 Acceptance (EARS):
 - AC-116.1 When `ci --gitlab` writes `.gitlab/prd-toolkit.yml`, the file shall start with the line
   `# Generated by prd_hooks.py ci --gitlab; regenerate rather than edit.`, then AC-118.1's line when it applies,
@@ -485,7 +487,7 @@ Traces: cli:prd_hooks
 
 ### FR-117 The GitHub workflow file
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:670 @89f0bf7e
+Source: prd-toolkit/scripts/prdlint/hooks.py:672 @2cb596cd
 Acceptance (EARS):
 - AC-117.1 When `ci --github` writes `.github/workflows/prd-toolkit.yml` with no manual job, the file shall hold:
   - `# Generated by prd_hooks.py ci --github; regenerate rather than edit.`, `name: prd-toolkit`, `on:`,
@@ -510,7 +512,7 @@ Traces: cli:prd_hooks
 
 ### FR-118 The CI file names the secrets the manual jobs may need
 Status: verified
-Source: prd-toolkit/scripts/prdlint/hooks.py:643 @e8efb118
+Source: prd-toolkit/scripts/prdlint/hooks.py:645 @6df7dcbd
 Acceptance (EARS):
 - AC-118.1 When the jobs `ci` writes include a manual job and `operations.md`'s `## Secrets` section names one or more
   secrets, the CI file's second line shall be

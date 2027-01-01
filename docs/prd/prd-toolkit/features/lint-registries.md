@@ -8,7 +8,7 @@ card-context; AC-075.2 and AC-075.4 (the One test cell, the `runbook-tests` desc
 
 ### FR-132 Check the Decision of each registry row
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:84 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:84 @6df7dcbd
 Flow: 1. read every row of every table in section 5, then in section 6 → 2. take the Decision cell (the fifth cell in section 5, the third in section 6), stripped and with its surrounding backticks removed
       → 3. report a value outside the table's set, and a `proposed` row while the PRD is Approved
 Acceptance (EARS):
@@ -24,7 +24,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-133 Check an enforced standard's linter command
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:89 @ae307f1
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:89 @6df7dcbd
 Flow: 1. for a section 5 row whose Decision is `enforced`, take the first backticked span of its Linter command cell → 2. split it into words as a POSIX shell does; the first word is the command
       → 3. report a row with no command, and, outside a CI run, a command that is not on PATH
       → 4. report a files mode (FR-264) that is not one of `appended`, `none` and `changed`
@@ -41,7 +41,7 @@ Traces: UJ-01; cli:prd_lint; setting PRD_LINT_CI (contracts/config.yaml)
 
 ### FR-134 Require a required skill to be installed
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:107 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:107 @6df7dcbd
 Flow: 1. for a section 6 row whose Decision is `required`, outside a CI run, take the Skill cell, stripped and with its surrounding backticks removed
       → 2. `plugin:skill`: look the plugin up in the installed-plugins file; a bare name: look for its SKILL.md under the home folder and the repository root → 3. report a skill not found
 Acceptance (EARS):
@@ -57,7 +57,7 @@ Traces: UJ-01; cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); s
 
 ### FR-135 Number the runbook's steps and give each its actor and environment
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:135 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:135 @6df7dcbd
 Flow: 1. read the runbook steps of operations.md in order → 2. compare each step's number with the one expected → 3. report each repeated label → 4. report a step line without `(actor: …) (env: …)`, and check nothing more on it
 Acceptance (EARS):
 - AC-135.1 If a runbook step's number is not the expected number, the lint command shall report `runbook-steps` at the step's line with `step <n>: expected step <expected>`. The expected number is 1 for the first step, and one more than the previous step's own number for every later step.
@@ -72,7 +72,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook
 
 ### FR-136 Give a human step Do and Check only
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:147 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:147 @6df7dcbd
 Acceptance (EARS):
 - AC-136.1 If a step whose actor is `human` has a `Run:` or a `Rollback:` line, the lint command shall report `runbook-steps` at the `Run:` line, or at the `Rollback:` line when the step has no `Run:`, with `step <n>: a human step takes Do: and Check:, not <labels>`, `<labels>` being `Run:`, `Rollback:` or `Run: or Rollback:`.
 - AC-136.2 If a human step has neither a `Run:` nor a `Rollback:` line and lacks a `Do:` or a `Check:` line, the lint command shall report `runbook-steps` at the step's line with `step <n>: a human step needs Do: and Check:`.
@@ -83,7 +83,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook
 
 ### FR-137 Check an agent step's Run, Check and Rollback
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:154 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:154 @6df7dcbd
 Flow: 1. an agent step: report a `Do:` line → 2. require `Run:`, and its form → 3. a step that is not a tests step: require `Check:`, and its form → 4. check `Rollback:`'s form when present
 Acceptance (EARS):
 - AC-137.1 If a step whose actor is `agent` has a `Do:` line, the lint command shall report `runbook-steps` at the `Do:` line with `step <n>: an agent step takes Run:, Check: and Rollback:, not Do:`.
@@ -100,7 +100,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook
 
 ### FR-138 Check the form of a runbook tests step
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:160 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:160 @6df7dcbd
 Acceptance (EARS):
 - AC-138.1 If an agent step's `Run:` is `tests` followed by white space and a comma-separated list that names no level once each item is stripped, the lint command shall report `runbook-steps` at the `Run:` line with `step <n>: a tests step names no levels`.
 - AC-138.2 If a tests step has a `Check:` line, the lint command shall report `runbook-steps` at the `Check:` line with `step <n>: a tests step has no Check:`.
@@ -113,7 +113,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook
 
 ### FR-139 Keep the Environments tables in step and mark production
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:207 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:207 @6df7dcbd
 Flow: 1. for each operations.md Environments row: check it is a testing.md Environments row and, with a Production column, that its cell is yes or no
       → 2. with at least one row: report a missing Production column, or no row whose Production is yes
 Acceptance (EARS):
@@ -129,7 +129,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Environments; testing.md Environments
 
 ### FR-140 Name a known environment on each step, Deployed row and Drift row
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:221 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:221 @6df7dcbd
 Acceptance (EARS):
 - AC-140.1 If a runbook step's `(env: …)`, a `## Deployed` row's Environment or a `## Drift` row's Environment names an environment that operations.md's Environments table does not hold, the lint command shall report `runbook-env` at that step or row with `<prefix>environment '<env>' is not in operations.md Environments`, followed by ` (did you mean '<name>'?)` when an environment of that table differs from `<env>` only in letter case. `<prefix>` is `step <n>: `, `Deployed row: ` or `Drift row: `.
 - AC-140.2 If that environment is in operations.md's Environments table but not in testing.md's, the lint command shall report `runbook-env` at the step or row with `<prefix>environment '<env>' is not in testing.md Environments`.
@@ -140,7 +140,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook, Deployed and Drift
 
 ### FR-141 Put a human step at or just before each production environment's first step
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:230 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:230 @6df7dcbd
 Acceptance (EARS):
 - AC-141.1 If, for an environment whose Production cell is `yes`, the first runbook step that names it is not a `human` step and the step directly before it is not a `human` step (or there is none), the lint command shall report `production-gate` at that step's line with `step <n> deploys <env> with no human step at or just before it`.
 - AC-141.2 When that first step is a `human` step, or directly follows one, the lint command shall report no `production-gate` finding for the environment.
@@ -151,7 +151,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook
 
 ### FR-142 Run only deploy-gate levels that have a Harness command
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:256 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:256 @6df7dcbd
 Acceptance (EARS):
 - AC-142.1 If a level that a runbook tests step names is not a row of testing.md's Levels table, the lint command shall report `runbook-tests` at the step's `Run:` line with `step <n>: level '<level>' is not in testing.md Levels`.
 - AC-142.2 If the level's Gate is not `deploy`, the lint command shall report `runbook-tests` at the `Run:` line with `step <n>: level '<level>' has Gate <gate>; a tests step runs deploy-gate levels`, `<gate>` being `none` when the Gate is blank or the table has no Gate column.
@@ -164,7 +164,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Runbook; testing.md Levels
 
 ### FR-143 Check each Drift row's Check
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/registries.py:269 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/registries.py:269 @6df7dcbd
 Acceptance (EARS):
 - AC-143.1 If a `## Drift` row's Check cell, stripped and with surrounding backticks removed, is `schema`, the lint command shall report `drift-rows` at the row with `check 'schema' is not version or config`, as AC-143.2 does for any other unknown check; the message names no release.
 - AC-143.2 If the cell is neither `version` nor `config`, the lint command shall report `drift-rows` at the row with `check '<check>' is not version or config`.
@@ -176,7 +176,7 @@ Traces: UJ-01; cli:prd_lint; operations.md Drift; contracts/config.yaml
 
 ### FR-144 Number errors.md entries from E-001 upward
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/errors.py:25 @44064a55
+Source: prd-toolkit/scripts/prdlint/rules/errors.py:25 @6df7dcbd
 Flow: 1. read the entries in file order, keeping the highest number so far → 2. first entry: report the numbers below it → 3. a later entry: report one at or below the highest so far, or the numbers skipped above it
 Acceptance (EARS):
 - AC-144.1 If, on a format-1 PRD, the first entry's number is above 1 and no later entry carries a number below it, the lint command shall report `error-entries` at the entry's heading with `<E-id> is the first entry: <missing> <tail>`.
@@ -195,7 +195,7 @@ Traces: UJ-01; cli:prd_lint; errors.md
 
 ### FR-145 Check an entry's Classification and Evidence
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/errors.py:59 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/errors.py:59 @6df7dcbd
 Acceptance (EARS):
 - AC-145.1 If an entry's `Classification:` value, stripped, is not empty and is none of `code bug`, `spec gap`, `invalid requirement`, `environment`, `standard`, `not a defect` and `unclassified`, the lint command shall report `error-entries` at that line with `<E-id>: Classification: '<value>' is not one of code bug, spec gap, invalid requirement, environment, standard, not a defect, unclassified`.
 - AC-145.2 If an entry's Evidence holds more than 20 lines, the lint command shall report `error-entries` at its `Evidence:` line with `<E-id>: Evidence: is <n> lines; at most 20`. The lines are the text on the `Evidence:` line when it is not empty, plus each following line that starts with two spaces, up to the first line that does not.
@@ -207,7 +207,7 @@ Traces: UJ-01; cli:prd_lint; errors.md
 
 ### FR-146 Check an entry's Confirmed and Reopened lines
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/errors.py:61 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/errors.py:61 @6df7dcbd
 Acceptance (EARS):
 - AC-146.1 If an entry has a `Confirmed:` line whose value, stripped, is not a `YYYY-MM-DD` date, a comma, optional white space and a reply in double quotes that end the value, the lint command shall report `error-entries` at that line with `<E-id>: Confirmed: must be '<YYYY-MM-DD>, "<reply>"'`.
 - AC-146.2 If an entry has a `Confirmed:` line and its `Classification:` value is `unclassified`, empty or absent, the lint command shall report `error-entries` at the `Confirmed:` line with `<E-id>: Confirmed: on an unclassified entry`.
@@ -220,7 +220,7 @@ Traces: UJ-01; cli:prd_lint; errors.md
 
 ### FR-147 Check Detected and Recurrence of on an entry with Confirmed
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/errors.py:56 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/errors.py:56 @6df7dcbd
 Acceptance (EARS):
 - AC-147.1 If an entry that has a `Confirmed:` line has a `Detected:` line whose value does not start with a `YYYY-MM-DD` date, a comma, white space and a character that is not white space, the lint command shall report `error-entries` at the `Detected:` line with `<E-id>: Detected: must be "<YYYY-MM-DD>, <source>"`.
 - AC-147.2 If an entry that has a `Confirmed:` line has a `Recurrence of:` value that is not empty and not `-`, the lint command shall split it on commas, strip each item, and report `error-entries` at the `Recurrence of:` line with `<E-id>: Recurrence of: <item> is not an entry` for each item that is not an entry's ID.

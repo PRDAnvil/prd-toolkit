@@ -737,7 +737,7 @@ commands:
       usage: Printed when not exactly one of --diff, --results or --stale is given, or --sources without --diff.
       tester_test: A path the builder changed is a test the tester wrote, since it cites a non-unit test case. The builder may not edit it, so put the change back and report the test instead.
       prd_folder: The builder changed a file in the PRD folder, which only a PRD change may edit. Put it back.
-      stack_files: With --diff, --stack and --area, a changed path lies outside what a build in that stack may edit, which is its Boundary for the area and its test roots. Put it back.
+      stack_files: With --diff, --stack and --area, a changed path lies outside what a build in that stack may edit. One line is for a path in no area's Boundary in the stack file and in none of the stack's test roots. The other is for a path in the Boundary of another area of that file, even inside a test root, and it names that area. Neither is printed for a path in the Boundary of the area being built. Put the path back.
       stack_usage: Printed when --stack comes without --area, --area without --stack, or the two without --diff.
       vendored_copy: The builder changed the vendored .prd-toolkit/ copy. Put it back, since only the toolkit's vendor run writes it.
       refresh: A .prd-toolkit/ file differs from the plugin's. Refresh it with `prd hooks vendor <prd folder>`.
@@ -760,27 +760,39 @@ commands:
 
   - command: stacks
     stage: build
-    what: Keeps the books of a build in one stack of a PRD, the tools it lacks, the requirements it has still to build, the test cases in force for it and the record of what it has built.
+    what: Keeps the books of a build in one stack of a PRD, the tools it lacks, the requirements it has still to build, the test cases in force for it and the record of what it has built, says whether a build in it may start, and runs its tests at one level.
     when: >-
-      During a build in a stack. Run `tools` before any work, `behind` to see what the stack has still to build,
-      `cases` to learn which test cases count for it, and `record` once a requirement is built or verified there.
-    usage: prd stacks tools <prd folder> <stack> | behind <prd folder> <stack> [--area AREA] | cases <prd folder> <stack> | record <prd folder> <stack> --status built|verified --commit SHA <ID>... | digest <prd folder> <stack> <ID>
-    covers: [prd_stacks.invocation, prd_stacks.arguments, prd_stacks.output, prd_stacks.exit_codes]
+      During a build in a stack. Run `ready` and `tools` before any work, `behind` to see what the stack has still
+      to build, `cases` to learn which test cases count for it, and `record` once a requirement is built or
+      verified there. Run `test` for the tests of one level, as the stack's CI jobs do.
+    usage: prd stacks tools <prd folder> <stack> | behind <prd folder> <stack> [--area AREA] | cases <prd folder> <stack> | record <prd folder> <stack> --status built|verified --commit SHA <ID>... | digest <prd folder> <stack> <ID> | ready <prd folder> <stack> --area AREA | test <prd folder> <stack> <level>
+    covers: [prd_stacks.invocation, prd_stacks.arguments, prd_stacks.environment, prd_stacks.output, prd_stacks.exit_codes]
     arguments:
       prd_dir: The PRD folder, one that has a `stacks/` folder.
       stack: The stack, one the PRD configures, a file `stacks/<stack>.md` in its folder.
-      --area: With behind, prints the requirements of that area alone. The area must be one the stack builds.
+      --area: With behind, prints the requirements of that area alone. With ready, required, the area the build is to start in. The area must be one the stack builds.
       --status: With record, the status written into each row, `built` or `verified`.
       --commit: With record, the commit written into each row, 7 to 40 hexadecimal digits. It is written as given and not looked up in git.
+      level: With test, the level whose tests to run, one the stack has a Harness command for.
       ID: With record, the IDs to record, one or more, each of a user journey, a requirement or a quality requirement. With digest, exactly one.
       "-h, --help": *help_arg
+    details:
+      environment: Tools and test look for and run the project's programs with the PATH and VIRTUAL_ENV prd was called with, not the toolkit's own. The launcher hands them on as PRD_CALLER_PATH and PRD_CALLER_VIRTUAL_ENV, so you set neither.
     outputs:
       missing: From tools, one program of the stack's Tools line that is not on PATH. Install it before the build starts.
+      old: From tools, one program whose version is lower than the one the stack's Tools line needs, with the version found and the version needed. Update it before the build starts.
+      unknown: From tools, one program whose version could not be read, with the version needed. The command in the Tools line is not one simple command, did not start, failed, ran longer than 10 seconds or printed no digit. Run it yourself, then correct the program or the line.
       to_build: From behind, one requirement the stack has still to build, its ID, its area and its state. The state is `not built` when the stack never built it, `behind` when the stack built an older text of it, and `built` when it is built there and not yet verified.
       in_force: From cases, the ID of one test case in force for the stack. A case is in force when it applies to the stack and its requirement is in an area whose main stack this is, or is built, verified or live in the stack.
       recorded: From record, one requirement whose row was written into the Built table of the stack's file, with the status and the digest the row holds.
       digest: From digest, the 12 hexadecimal digits of the requirement's digest in the stack.
-      area_not_built: The value of --area is not an area the stack builds. Name an area the stack's file lists or one whose main stack it is, or leave --area out.
+      refused: From ready, one reason why a build in the stack may not start. The stack has built nothing, no code practice from an approved source names it, and its Profile has no `Practices` line with a reason. Run `/prd-toolkit:prd-practices` for the stack, or record the owner's reason to have none as `none (<reason>)` on that line.
+      nothing_built: From test, the stack has built nothing yet, so there is no test to run. No command was started, and the exit code is 0.
+      running: From test, one command it is about to start, after a dollar sign. The stack's Build command comes first, when it has one, then the level's Harness command. What the command prints follows the line.
+      cannot_start: From test, the command could not start, because its program was not found or the system refused to run it. Install the program, or make the script executable and give it a `#!` line.
+      no_level_command: The stack has no Harness command for that level. Check the level's name against the stack's levels, or add the command. No command was started.
+      not_simple: The level's Harness command needs a shell, and test runs one simple command without one. Put the steps in a script and name the script as the command. No command was started.
+      area_not_built: The value of --area is not an area the stack builds. Name an area the stack's file lists or one whose main stack it is. With behind, --area may also be left out.
       not_a_requirement: No user journey, requirement or quality requirement of this PRD has that ID. Check the ID. Nothing was written.
       not_recorded: The requirement is removed or as-built, and such a requirement is never recorded. Leave its ID out. Record wrote nothing.
       main_stack: The stack is the main stack of the requirement's area, where the requirement's status is its own Status line and no row records it. Leave its ID out. Record wrote nothing.
@@ -792,9 +804,10 @@ commands:
       no_stacks_folder: The PRD has no `stacks/` folder, so it configures no stack and there is nothing to report or record.
       unknown_stack: The stack is not one this PRD configures. A stack is a file `stacks/<stack>.md` in the PRD folder, so check the spelling against the files there.
     exit_codes:
-      0: Tools found every tool, behind or cases printed its lines or had none to print, record wrote its rows, or digest printed the digest. Also --help.
-      1: Tools printed at least one missing program, or behind, record or digest refused with a line on stderr. Record wrote nothing.
-      2: It could not run, from a usage error, a folder with no prd.md, a PRD with no stacks folder, a stack the PRD does not configure, or a --commit value that is not a SHA. Read the stderr line.
+      0: Tools found every tool, each checked one new enough, behind or cases printed its lines or had none to print, record wrote its rows, digest printed the digest, ready found no reason against the build and printed nothing, or test ran commands that all exited 0 or found that the stack has built nothing. Also --help.
+      1: Tools printed at least one program that is missing, old or unknown, ready printed at least one reason why the build may not start, or behind, record or digest refused with a line on stderr. Record wrote nothing. Test exits with the exit code of the command that failed, whatever it is, or with 128 plus the signal's number when a signal ended it.
+      2: It could not run, from a usage error, a folder with no prd.md, a PRD with no stacks folder, a stack the PRD does not configure, a --commit value that is not a SHA, from ready, an area the stack does not build, or, from test, a level the stack has no simple command for. Read the stderr line.
+      127: Test could not start a command. The stderr line names it.
 
   - command: judge
     stage: test
@@ -1349,6 +1362,7 @@ commands:
     details:
       find: The launcher first asks uv for a system Python, 3.11 or newer.
       run: It then runs the dispatcher through uv with that Python, or with any Python 3.11 or newer when uv found none.
+      environment: For stacks alone, it also sets PRD_CALLER_PATH and PRD_CALLER_VIRTUAL_ENV to the PATH and VIRTUAL_ENV it was called with, the latter empty when none was set, so that stacks finds the project's programs.
     outputs:
       no_uv: uv is not on PATH, so no command can run. Install uv.
     exit_codes:

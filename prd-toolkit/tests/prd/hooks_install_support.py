@@ -48,7 +48,7 @@ __all__ = [
     "insert_after_line_starting",
     "write_empty_no_git", "check_outside_git", "tree", "files_outside_pycache", "in_relative_order",
     "hi_tmp", "built", "given", "DEPLOY_OPS", "DEPLOY", "GH", "GL", "replace_line", "yaml_at", "file_lines",
-    "write_exec", "FIXTURES", "FORMAT2", "lines_before", "PY_STACK", "GO_STACK", "GO_BUILD", "STACKS",
+    "write_exec", "FIXTURES", "FORMAT2", "lines_before", "PY_STACK", "GO_STACK", "GO_TEST", "STACKS",
     "STD", "ROW", "GO_ROWS", "GO_TOOLS", "APPENDED", "ONCE", "GOFMT_JOB", "GOVET_JOB",
 ]
 
@@ -147,7 +147,7 @@ def FORMAT2(repo: Path) -> None:
     insert_after(repo / ORDERS_REL / "prd.md", "version: 1.0.0", "format: 2")
 
 
-# The header's PY_STACK, GO_STACK and GO_BUILD: each wrapped comment line continues the string.
+# The header's PY_STACK and GO_STACK: each wrapped comment line continues the string.
 PY_STACK = (
     "# Stack: python\n\n## Profile\n\n- Language: Python 3.12\n"
     "- Subject: the importer `importer.import_file`\n"
@@ -159,7 +159,11 @@ GO_STACK = (
     "| integration | `pytest tests/integration --stack go` |\n\n## Areas\n\n| Area | Boundary |\n|---|---|\n"
     "| import | `go/**` |\n"
 )
-GO_BUILD = "go build -C go -o bin/orders ./cmd/orders"
+
+
+def GO_TEST(level: str) -> str:
+    """The header's GO_TEST(level): the one command AC-114.5 gives the job test-go-<level>."""
+    return f"sh .prd-toolkit/prd stacks test docs/prd/orders go {level}"
 
 
 def STACKS(repo: Path) -> None:

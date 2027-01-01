@@ -447,6 +447,26 @@ def BKA(tmp: Path) -> None:
     _git(tmp, "tag", "-f", "base")
 
 
+def BKB(tmp: Path) -> None:
+    """Append texts.l_reports, a row given without a newline, to stacks/go.md as one line."""
+    row = yaml.safe_load(STACKS_TEXTS.read_text(encoding="utf-8")).get("l_reports")
+    if not isinstance(row, str) or "\n" in row:
+        raise SetupError(f"{STACKS_TEXTS}: l_reports is not one line")
+    go_md = tmp / PRD_DIR / "stacks/go.md"
+    if not go_md.is_file() or not go_md.read_text(encoding="utf-8").splitlines()[-1].startswith("| import |"):
+        raise SetupError(f"{go_md}: its last line is not the Areas row of import")
+    _append(go_md, row)
+    _commit(tmp, "the area born in go")
+    _git(tmp, "tag", "-f", "base")
+
+
+def BG6(tmp: Path) -> None:
+    _write(tmp / "go/reports/print.go", ["package reports"])
+    _write(tmp / "go/tests/x_test.go", ["package tests"])
+    _append(tmp / "src/app.py", "y = 2")
+    _commit(tmp, "a round for reports")
+
+
 def BG1(tmp: Path) -> None:
     _write(tmp / "go/cmd/orders/main.go", ["package main"])
     _write(tmp / "go/internal/x_test.go", ["package internal"])
@@ -502,8 +522,8 @@ STEPS = {
     "BP0": BP0, "BP1": BP1, "BP2": BP2, "BP3": BP3, "BP4": BP4, "BF1": BF1,
     "BS1": BS1, "BS2": BS2, "BS3": BS3, "BU0": BU0, "BU2": BU2,
     "BT1": BT1, "BT2": BT2, "BT3": BT3, "BT4": BT4, "BT5": BT5, "BT6": BT6, "BT7": BT7, "BT8": BT8, "BT9": BT9,
-    "BK": BK, "BKR": BKR, "BKT": BKT, "BKA": BKA,
-    "BG1": BG1, "BG2": BG2, "BG3": BG3, "BG4": BG4, "BG5": BG5,
+    "BK": BK, "BKR": BKR, "BKT": BKT, "BKA": BKA, "BKB": BKB,
+    "BG1": BG1, "BG2": BG2, "BG3": BG3, "BG4": BG4, "BG5": BG5, "BG6": BG6,
     "VENV": VENV, "EMPTY": EMPTY, "BADMD": BADMD,
 }
 

@@ -1,8 +1,15 @@
 #!/bin/sh
 # prd-toolkit launcher: one uv environment per requirements list, not per script path.
-here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 2
+# It builds uv's arguments in the positional parameters: setting a variable would change one of that name the caller exports.
+set -- "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/prd_dispatch.py" "$@"  # the dispatcher, the command
+[ "$1" != /prd_dispatch.py ] || exit 2
 command -v uv >/dev/null 2>&1 || { echo "prd: uv is not on PATH; install uv" >&2; exit 2; }
-req="$here/requirements.txt"
-case "${1-}" in publish|brief) [ -f "$here/requirements-publish.txt" ] && req="$here/requirements-publish.txt" ;; esac
-py=$(uv python find --system ">=3.11,<3.15" 2>/dev/null) && [ -n "$py" ] || py=">=3.11,<3.15"
-exec uv run --quiet --no-project --project "$here" --python "$py" --with-requirements "$req" python "$here/prd_dispatch.py" "$@"
+if { [ "${2-}" = publish ] || [ "${2-}" = brief ]; } && [ -f "${1%/*}/requirements-publish.txt" ]; then
+  set -- --with-requirements "${1%/*}/requirements-publish.txt" python "$@"
+else
+  set -- --with-requirements "${1%/*}/requirements.txt" python "$@"
+fi
+set -- "$(py=$(uv python find --system ">=3.11,<3.15" 2>/dev/null) && [ -n "$py" ] && printf '%s\n' "$py" || echo ">=3.11,<3.15")" "$@"
+# uv run puts directories of its own in front of the PATH and sets its own VIRTUAL_ENV: prd stacks runs a project's programs
+if [ "${6-}" = stacks ]; then export PRD_CALLER_PATH="$PATH" PRD_CALLER_VIRTUAL_ENV="${VIRTUAL_ENV-}"; fi
+exec uv run --quiet --no-project --project "${5%/*}" --python "$@"

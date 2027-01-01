@@ -6,7 +6,8 @@ Trace asks whether the tests keep up with the PRD. `prd_trace.py <prd_dir>` read
 roots and reports a test that cites a T-id no live requirement owns (FR-082), a T-id that no test cites (FR-084),
 a status that claims a test nothing cites (FR-085), and a known-failing case and its tag that disagree (FR-086);
 with `--range` it also checks each commit of a range against the commit rule (FR-090). In a PRD with stacks it also
-reports a tracked file inside both a stack's Boundary for an area and the area's own (FR-587). `prd_git_hook.py` applies
+reports a tracked file inside both a stack's Boundary for an area and the area's own (FR-587), and a stack's test
+root that meets the PRD folder or the vendored toolkit (FR-597). `prd_git_hook.py` applies
 the commit rule to the commit being made, as git's commit-msg hook (FR-093), and runs the enforced section 5
 linters as its pre-commit hook (FR-094); the two files under `prd-toolkit/templates/hooks/` are the shims git
 runs (FR-096). The area is adopted as it was built. Its files are `prd-toolkit/scripts/prd_trace.py`,
@@ -26,12 +27,13 @@ Boundary rows under the commit rule (AC-090.8) and reports a tracked file that l
 for an area and the area's own (FR-587). A stack's **own roots** are: for the project's main stack, the paths of
 AC-083.1 and AC-083.2; for any other stack the PRD configures, the test roots of its file (AC-583.9), and none when
 it has `None`; and none for a stack the PRD does not configure. A file is **under** a root when its path is the
-root's or lies inside it. A stack **leaves out** a T-id as AC-575.4 says, and **builds** an area as AC-584.1 says.
+root's or lies inside it, except that no file is under a root FR-597 reports: such a root is still one the stack has,
+and holds no citation. A stack **leaves out** a T-id as AC-575.4 says, and **builds** an area as AC-584.1 says.
 A PRD with no stacks folder is traced as it was before it could have one.
 
 ### FR-082 Report a test that cites a T-id no live requirement owns
 Status: verified
-Source: prd-toolkit/scripts/prdlint/trace.py:501 @9ff54d5d
+Source: prd-toolkit/scripts/prdlint/trace.py:562 @2788755e
 Acceptance (EARS):
 - AC-082.1 When a file under a test root holds a citation of a T-id that no requirement block's `Tests:` line lists, the trace command shall report the finding `test-cites-live` at that file and line with the message `cites <T-id>, which does not exist in the PRD`, once per citing line.
 - AC-082.2 When a file under a test root holds a citation of a T-id that the `Tests:` line of a `removed` block lists, the trace command shall report `test-cites-live` at that file and line with the message `cites <T-id>, which belongs to removed requirement <ID>`.
@@ -43,7 +45,7 @@ Traces: cli:prd_trace; FR-575; FR-584
 
 ### FR-083 Read citations under the test roots
 Status: verified
-Source: prd-toolkit/scripts/prdlint/trace.py:38 @9ff54d5d
+Source: prd-toolkit/scripts/prdlint/trace.py:37 @2788755e
 Flow: 1. take the Test roots of testing.md's Layout slot, or `tests` when it names none, and the test roots of each stack file → 2. resolve each against the repository root
       → 3. read every file under each root, line by line → 4. collect each `@prd T-nnn.n` match as a citation
 Acceptance (EARS):
@@ -52,7 +54,7 @@ Acceptance (EARS):
 - AC-083.3 If the PRD folder lies in no git checkout, the trace command shall resolve the test roots against the PRD folder.
 - AC-083.4 The trace command shall count as a citation of a T-id only the text `@prd`, one or more white-space characters and the T-id, `T-` with three digits, a dot and one or more digits, ending at a word boundary, all on one line.
 - AC-083.5 The trace command shall read no citation from a file whose path below its test root has a part, a folder's name or the file's own, that starts with `.prd-dry-run-`, from a file whose path has a part named `__pycache__` or `.git`, or from a file that cannot be read as UTF-8 text.
-- AC-083.6 Where the PRD has a stacks folder, the trace command shall also read citations from each test root (AC-583.9) of each stack the PRD configures other than the project's main stack, resolved as AC-083.1 and AC-083.3 say and read as AC-083.4 and AC-083.5 say; a test root that is neither a file nor a folder on disk shall give no citation and no finding.
+- AC-083.6 Where the PRD has a stacks folder, the trace command shall also read citations from each test root (AC-583.9) of each stack the PRD configures other than the project's main stack, resolved as AC-083.1 and AC-083.3 say and read as AC-083.4 and AC-083.5 say, except a test root that FR-597 reports; a test root that is neither a file nor a folder on disk shall give no citation and no finding but FR-597's.
 - AC-083.7 The library shall answer `trace.citations_in(prd, repo_root, <stack>)` with a mapping from each T-id that a file under one of that stack's own roots cites to the list of its citations there, each a pair of the file's path relative to `repo_root` and the number of the citing line, as `trace.citations(prd, repo_root)` gives them for every path the command reads; and with an empty mapping for a stack that has no own root.
 Errors: -
 Edge cases: `@prd T-001.10` cites T-001.10 and not T-001.1 → AC-083.4; `@prd` on one line and the T-id on the next cites nothing → AC-083.4; two roots that overlap read each file once → AC-083.1; a stack file's `Test roots` line that lint reports as malformed gives no root, and an entry lint reports as outside the repository is not read (AC-583.9) → AC-083.6; the `Test roots` line of the file of the project's main stack is not read: that stack's roots are testing.md's → AC-083.6; a root that two stacks name, or that lies inside a test root of testing.md, is read once → AC-083.6
@@ -61,7 +63,7 @@ Traces: cli:prd_trace; testing.md Layout slot `Test roots:`; FR-583; FR-584
 
 ### FR-084 Report a T-id that no test cites
 Status: verified
-Source: prd-toolkit/scripts/prdlint/trace.py:509 @9ff54d5d
+Source: prd-toolkit/scripts/prdlint/trace.py:570 @2788755e
 Acceptance (EARS):
 - AC-084.1 When a block whose status is `built`, `verified` or `as-built` lists in its `Tests:` line a T-id of level `unit`, of a level whose Gate in testing.md Levels is `build`, or of a level with no Gate (no Levels row, no Gate column or a blank cell), and no test cites it, the trace command shall report `t-implemented` at the block's features file and the line of that `Tests:` entry with the message ``<T-id> (<ID>) is cited by no test; add `@prd <T-id>` to the test that proves it``.
 - AC-084.2 When a `live` block lists a T-id of any level that no test cites, the trace command shall report AC-084.1's `t-implemented` finding.
@@ -78,7 +80,7 @@ Traces: cli:prd_trace; testing.md Levels Gate column; FR-575; FR-576; FR-584
 
 ### FR-085 Report a status that claims a test nothing cites
 Status: verified
-Source: prd-toolkit/scripts/prdlint/trace.py:524 @9ff54d5d
+Source: prd-toolkit/scripts/prdlint/trace.py:585 @2788755e
 Acceptance (EARS):
 - AC-085.1 When the trace command reports a `t-implemented` finding for a T-id of a `verified` or `live` block, it shall also report `status-current` at the same file and line with the message `<ID> is <status> but <T-id> has no citing test`.
 - AC-085.2 When the trace command reports a `t-implemented` finding for a `unit` T-id of a `built` block, it shall also report AC-085.1's `status-current` finding.
@@ -92,7 +94,7 @@ Traces: cli:prd_trace; FR-084; FR-576
 
 ### FR-086 Report known-failing cases and tags that disagree
 Status: live (since 9.1.0)
-Source: prd-toolkit/scripts/prdlint/trace.py:306 @a87f336
+Source: prd-toolkit/scripts/prdlint/trace.py:589 @2788755e
 Acceptance (EARS):
 - AC-086.1 When a test case holds `known-failing: <E-id>` and no file under a test root holds, on one line, `@prd`, white space, its T-id, white space, `known-failing`, an optional `:`, white space and that E-id, the trace command shall report `known-failing-tags` at the test-case file and the line of the case's key with the message ``<T-id> is known-failing on <E-id> but no citation is tagged `known-failing <E-id>` ``.
 - AC-086.2 When a file under a test root tags a T-id `known-failing <E-id>` and that T-id's test case exists and is not `known-failing` on that E-id, the trace command shall report `known-failing-tags` at that file and line with the message `tags <T-id> known-failing <E-id>, but its test case is not known-failing on <E-id>`.
@@ -144,7 +146,7 @@ Traces: cli:prd_trace
 
 ### FR-090 Check each commit of a range against the commit rule
 Status: verified
-Source: prd-toolkit/scripts/prdlint/trace.py:546 @9ff54d5d
+Source: prd-toolkit/scripts/prdlint/trace.py:608 @2788755e
 Flow: 1. `git log <range>` with each commit's message and changed paths → 2. per commit, the Boundary as that commit's own tree's adoption map and stack files stood
       → 3. a commit touching the Boundary: its `Refs:` problems (FR-091) → 4. every commit: its `Change-set:` problems (FR-092)
 Acceptance (EARS):
@@ -163,7 +165,7 @@ Traces: cli:prd_trace; FR-091; FR-092; adoption.md; FR-573
 
 ### FR-091 Judge a commit message's Refs: trailers
 Status: live (since 9.1.0)
-Source: prd-toolkit/scripts/prdlint/trace.py:150 @a87f336
+Source: prd-toolkit/scripts/prdlint/trace.py:263 @2788755e
 Acceptance (EARS):
 - AC-091.1 If a commit message holds no line that starts with `Refs:` and has a value after it, white space removed, the commit rule shall give the one problem ``no `Refs:` trailer (`Refs: FR-001`, or `Refs: none (no behaviour change)`)``.
 - AC-091.2 When a `Refs:` line's value, white space trimmed, is exactly `none (no behaviour change)`, the commit rule shall give no problem for that line.
@@ -179,7 +181,7 @@ Traces: cli:prd_git_hook; cli:prd_trace
 
 ### FR-092 Judge a commit message's Change-set: trailers
 Status: live (since 9.1.0)
-Source: prd-toolkit/scripts/prdlint/trace.py:196 @a87f336
+Source: prd-toolkit/scripts/prdlint/trace.py:309 @2788755e
 Acceptance (EARS):
 - AC-092.1 If a line of the message starts with `Change-set:` and its value is not a slug (`[a-z][a-z0-9-]*`), `/CS-` and three digits, with only spaces or tabs around it, the commit rule shall give the problem ``` `Change-set: <value trimmed>` must be <prd>/CS-nnn ```, `<prd>` this PRD's `prd:` value.
 - AC-092.2 If a well-formed value names this PRD and the PRD folder's `changes/` holds no file `CS-nnn.md` of that number, the commit rule shall give the problem `Change-set: <prd>/CS-nnn has no record in changes/`.
@@ -254,7 +256,7 @@ Traces: cli:git_hook_shims; FR-070
 
 ### FR-587 Report a tracked file inside a stack's Boundary and its area's
 Status: verified
-Source: prd-toolkit/scripts/prdlint/trace.py:451 @e3b233c6
+Source: prd-toolkit/scripts/prdlint/trace.py:486 @2788755e
 Acceptance (EARS):
 - AC-587.1 When the PRD folder holds `adoption.md` and one or more files that git tracks match both a glob of the Boundary cell of a listed area's row in a stack file (area `stacks`) and a glob of the Boundary cell of that area's row in `adoption.md`, whatever that row's State, the trace command shall report `stack-boundary` once for that row of the stack file, at the stack file and the row's line, with the message `area <area>: <path> is inside this Boundary and the Boundary of the area's adoption.md row`, `<path>` being the first of those files in the order of their paths as text, followed by ` (and <n> more)` when `<n>`, the number of the others, is 1 or more.
 - AC-587.2 If the PRD folder holds no `adoption.md`, lies in no git checkout, or holds an `adoption.md` with no row for the area, the trace command shall report no `stack-boundary` finding for that area's row.
@@ -262,3 +264,15 @@ Errors: -
 Edge cases: the files git tracks are those `git ls-files` lists at the repository root, so a file that was never added is not counted → AC-587.1; a glob matches as a Boundary glob does (FR-090), against the file's whole path from the repository root → AC-587.1; `src/*.py` in `adoption.md` and `src/*.go` in a stack's row share no file and give no finding, where the lint rule `stacks` reported the pair until AC-573.6 was removed → AC-587.1; the finding is reported with and without `--range`, and FR-087 and FR-088 print it as any finding → AC-587.1; a row whose Boundary cell lint reports (AC-573.5) holds no glob → AC-587.1; with no `adoption.md` an area's own Boundary is every path, and a build in a second stack keeps to its own folder by its own check → AC-587.2; the area `nfr` has a row in `adoption.md` only when the map names it → AC-587.2
 Tests: T-587.1 [integration], T-587.2 [integration], T-587.3 [integration], T-587.4 [integration], T-587.5 [integration]  (test-cases/trace.yaml)
 Traces: cli:prd_trace; FR-573; FR-090; adoption.md
+
+### FR-597 Report a stack's test root that meets the PRD folder or the vendored toolkit
+Status: verified
+Source: prd-toolkit/scripts/prdlint/trace.py:530 @3d86beee
+Acceptance (EARS):
+- AC-597.1 When a test root (AC-583.9) of a stack the PRD configures other than the project's main stack equals, holds or lies inside the PRD folder, or the folder `.prd-toolkit` at the repository root, the trace command shall report `stack-test-root` at that stack's file and the line of its `Test roots` line, once for each such entry and each of the two folders it meets, with the message `Test roots: <entry> <relation> <folder>`, `<entry>` as it is written, `<relation>` being `is`, `holds` or `is inside`, and `<folder>` being `the PRD folder` or `.prd-toolkit/`; the three paths are compared part by part, each resolved from the repository root with its symbolic links followed, the parts of a path that are not on disk kept as written.
+- AC-597.2 The trace command shall take no citation from a test root it reports by AC-597.1, and shall read the stack's other test roots, and the paths of AC-083.1 and AC-083.2, as FR-083 says.
+- AC-597.3 If the PRD folder lies in no git checkout, the trace command shall report no `stack-test-root` finding, and AC-597.2 shall leave out no test root.
+Errors: -
+Edge cases: `docs/` with the PRD at `docs/prd/orders` holds the PRD folder, whose text holds `@prd T-…` as an example, so a sentence would count as a test → AC-597.1; `docs-tests/` beside `docs/` meets neither folder → AC-597.1; a symbolic link to the repository root holds both folders and gives two findings → AC-597.1; `.prd-toolkit/` is reported whether or not the repository has a vendored copy → AC-597.1; a folder that does not exist is reported only when its path would lie inside one of the two → AC-597.1; a stack whose only test root is reported still has an own root, so its `unit` T-ids are asked for there (AC-084.7, AC-084.8), and a test of another stack does not stand in for them → AC-597.2; a file inside a reported root is still read through another root that holds it → AC-597.2; the test roots of testing.md are not checked, so a PRD whose shared tests lie in `docs/` is traced as before → AC-597.1; the `Test roots` line of the main stack's file is not read (AC-083.6), so it gives no finding → AC-597.1; in no git checkout the roots resolve against the PRD folder (AC-083.3) and would all lie inside it → AC-597.3; the finding is reported with and without `--range`, and FR-087 and FR-088 print it as any finding → AC-597.1
+Tests: T-597.1 [integration], T-597.2 [integration], T-597.3 [integration], T-597.4 [integration], T-597.5 [integration], T-597.6 [integration], T-597.7 [integration], T-597.8 [integration], T-597.9 [unit]  (test-cases/trace.yaml)
+Traces: cli:prd_trace; FR-083; FR-084; FR-583

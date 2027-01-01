@@ -558,7 +558,7 @@ Traces: cli:prd_links; cli:prd_lint
 
 ### FR-460 The links-format lint rule
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/links.py:33 @24731a57
+Source: prd-toolkit/scripts/prdlint/rules/links.py:33 @6df7dcbd
 Acceptance (EARS):
 - AC-460.1 Where the PRD has links.md, lint shall report `links.md: missing heading "<h>"` at line 0 for each of `# Links`,
   `## Upstreams` and `## Consumers` it lacks, and, when the Upstreams table's header is not `| Upstream | Location | Version | Commit | Needs |`,
@@ -579,7 +579,7 @@ Traces: cli:prd_lint
 
 ### FR-461 The upstream-refs lint rule
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/links.py:96 @b300e4e0
+Source: prd-toolkit/scripts/prdlint/rules/links.py:96 @6df7dcbd
 Acceptance (EARS):
 - AC-461.1 Where the PRD has links.md, lint shall report `<T-id>: target <target>: kind '<kind>' does not cross repositories`
   at a test case whose target is prefixed and whose kind is `component` or `page`, rule `upstream-refs`.
@@ -595,7 +595,7 @@ Traces: cli:prd_lint
 
 ### FR-462 The snapshot-cited lint rule
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/links.py:137 @b300e4e0
+Source: prd-toolkit/scripts/prdlint/rules/links.py:137 @6df7dcbd
 Acceptance (EARS):
 - AC-462.1 Where the PRD has links.md, lint shall report `contracts/upstream/<f>/: no Upstreams row '<f>'` at
   `contracts/upstream/<f>` line 0 for a snapshot folder no Upstreams row names, rule `snapshot-cited`.
@@ -613,7 +613,7 @@ Traces: cli:prd_lint
 
 ### FR-463 The change-sets lint rule
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/links.py:176 @f5edc52a
+Source: prd-toolkit/scripts/prdlint/rules/links.py:176 @6df7dcbd
 Acceptance (EARS):
 - AC-463.1 Where the PRD has links.md, lint shall report, rule `change-sets`, each fault the record parser finds,
   and `<CS-id>: no Started: line`, `<CS-id>: no Status: line`, `<CS-id>: Status: appears twice` (at the second) and

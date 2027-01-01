@@ -40,8 +40,8 @@
 #              | import | `go/**` |\n"
 #              (each wrapped line of PY_STACK and GO_STACK continues the string; GO_STACK holds a Build line, no
 #              Runner setup line, and the levels unit and integration, both of Gate build in testing.md)
-#   GO_BUILD = "go build -C go -o bin/orders ./cmd/orders", the command of GO_STACK's Build line, as a GH or GL
-#              list names it
+#   GO_TEST(level) = "sh .prd-toolkit/prd stacks test docs/prd/orders go <level>", the one command AC-114.5 gives the
+#              job test-go-<level>, as a GH or GL list names it
 #   STD(rows) = in docs/prd/orders/prd.md, the line "Not applicable: the fixture runs no linter." under
 #              "## 5. Standards registry" becomes the line
 #              "| Object (glob) | Linter command | Rules live in | Applies to | Decision |", the line
@@ -1600,6 +1600,47 @@ T-111.9:
     errors: []
     leaks: none
 
+T-111.10:
+  ac: AC-111.7
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - "N0E in <tmp>/a, then STACKS in <tmp>/a; the same in <tmp>/b, in <tmp>/c and in <tmp>/d"
+    - "in each of the four, run python HOOKS ci --github docs/prd/orders"
+    - "in <tmp>/a/docs/prd/orders/stacks/go.md, the line \"- Build: `go build -C go -o bin/orders ./cmd/orders`\" becomes \"- Build: `go build -C go -trimpath -o bin/orders ./cmd/orders`\" (the Build line of a stack other than the project's main stack)"
+    - "in <tmp>/b/docs/prd/orders/stacks/go.md, the line \"| unit | `go test -C go ./...` |\" becomes \"| unit | `go test -C go -race ./...` |\" (a level's command)"
+    - "in <tmp>/c/docs/prd/orders/stacks/go.md, insert the line \"- Runner setup: `go version`\" directly after the line \"- Test roots: `go/`\""
+    - "in <tmp>/d/.github/workflows/prd-toolkit.yml, replace the line '      - run: \"sh .prd-toolkit/prd stacks test docs/prd/orders go unit\"' with the two lines '      - run: \"go build -C go -o bin/orders ./cmd/orders\"' and '      - run: \"go test -C go ./...\"' (the job as toolkit 0.8.61 wrote it)"
+    runs:
+    - {cwd: "<tmp>/a", command: python HOOKS check --ci docs/prd/orders}
+    - {cwd: "<tmp>/b", command: python HOOKS check --ci docs/prd/orders}
+    - {cwd: "<tmp>/c", command: python HOOKS check --ci docs/prd/orders}
+    - {cwd: "<tmp>/d", command: python HOOKS check --ci docs/prd/orders}
+    note: "no managed block was written in any of the four, so each run prints a stale line for CLAUDE.md and exits 1 (AC-111.1); the case reads only the line of the CI file"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_not_contains: "stale: .github"
+      run_2:
+        exit: 1
+        stdout_not_contains: "stale: .github"
+      run_3:
+        exit: 1
+        stdout_contains_line: "stale: .github/workflows/prd-toolkit.yml: re-run prd_hooks.py ci --github --force"
+      run_4:
+        exit: 1
+        stdout_contains_line: "stale: .github/workflows/prd-toolkit.yml: re-run prd_hooks.py ci --github --force"
+    effects: []
+    errors: []
+    leaks: none
+
+
 T-112.1:
   ac: AC-112.1
   level: integration
@@ -1960,19 +2001,17 @@ T-114.5:
         "jobs.test-unit.steps length": 3
         "jobs.test-integration.steps.2.run": "pytest tests/integration"
         "jobs.test-integration.steps length": 3
-        "jobs.test-go-unit.steps.2.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps.3.run": "go test -C go ./..."
-        "jobs.test-go-unit.steps length": 4
-        "jobs.test-go-integration.steps.2.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-integration.steps.3.run": "pytest tests/integration --stack go"
-        "jobs.test-go-integration.steps length": 4
+        "jobs.test-go-unit.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 3
+        "jobs.test-go-integration.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go integration"
+        "jobs.test-go-integration.steps length": 3
     - file: "<tmp>/b/.github/workflows/prd-toolkit.yml"
       read_as_yaml:
         "jobs keys, in order": [prd-lint, prd-trace, prd-check, test-unit, test-integration, test-ada-unit, test-go-unit, test-go-integration]
-        "jobs.test-ada-unit.steps.2.run": "ada/run-tests"
+        "jobs.test-ada-unit.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders ada unit"
         "jobs.test-ada-unit.steps length": 3
-        "jobs.test-go-unit.steps.2.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps length": 4
+        "jobs.test-go-unit.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 3
     errors: []
     leaks: none
 
@@ -2005,8 +2044,7 @@ T-114.6:
     - file: "<tmp>/b/.github/workflows/prd-toolkit.yml"
       read_as_yaml:
         "jobs keys, in order": [prd-lint, prd-trace, prd-check, test-unit, test-integration, test-go-integration]
-        "jobs.test-go-integration.steps.2.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-integration.steps.3.run": "pytest tests/integration --stack go"
+        "jobs.test-go-integration.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go integration"
     - file: "<tmp>/c/.github/workflows/prd-toolkit.yml"
       read_as_yaml:
         "jobs keys, in order": [prd-lint, prd-trace, prd-check, test-unit, test-integration]
@@ -2039,15 +2077,13 @@ T-114.7:
         "jobs.test-go-unit.steps.2.run": "touch ~/.npmrc"
         "jobs.test-go-unit.steps.3.run": "go version"
         "jobs.test-go-unit.steps.4.run": "go env GOPATH"
-        "jobs.test-go-unit.steps.5.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps.6.run": "go test -C go ./..."
-        "jobs.test-go-unit.steps length": 7
+        "jobs.test-go-unit.steps.5.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 6
         "jobs.test-go-integration.steps.2.run": "touch ~/.npmrc"
         "jobs.test-go-integration.steps.3.run": "go version"
         "jobs.test-go-integration.steps.4.run": "go env GOPATH"
-        "jobs.test-go-integration.steps.5.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-integration.steps.6.run": "pytest tests/integration --stack go"
-        "jobs.test-go-integration.steps length": 7
+        "jobs.test-go-integration.steps.5.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go integration"
+        "jobs.test-go-integration.steps length": 6
         "jobs.test-unit.steps.2.run": "touch ~/.npmrc"
         "jobs.test-unit.steps.3.run": "pytest tests/unit"
         "jobs.test-unit.steps length": 4
@@ -2090,9 +2126,8 @@ T-114.8:
         "jobs.prd-lint.steps length": 4
         "jobs.prd-trace.steps length": 3
         "jobs.prd-check.steps length": 3
-        "jobs.test-go-unit.steps.2.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps.3.run": "go test -C go ./..."
-        "jobs.test-go-unit.steps length": 4
+        "jobs.test-go-unit.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 3
         "jobs.drift-production.steps length": 3
         "jobs.test-deploy-staging.steps.2.run": "export PRD_ENV=staging TEST_ENV=staging; pytest tests/system"
         "jobs.test-deploy-staging.steps length": 3
@@ -2124,7 +2159,7 @@ T-114.9:
         "jobs keys, in order": [prd-lint, prd-trace, prd-check, test-unit-x, test-x, test-unit-x-2]
         "jobs.test-unit-x.steps.2.run": "pytest tests/ux"
         "jobs.test-x.steps.2.run": "pytest tests/x"
-        "jobs.test-unit-x-2.steps.2.run": "pytest tests/x --stack unit"
+        "jobs.test-unit-x-2.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders unit x"
         "jobs.test-unit-x-2.steps length": 3
     errors: []
     leaks: none
@@ -2207,9 +2242,8 @@ T-114.11:
         "jobs.test-unit.steps length": 4
         "jobs.test-go-unit.steps.2.run": "touch ~/.npmrc"
         "jobs.test-go-unit.steps.3.run": "go version"
-        "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps.5.run": "go test -C go ./..."
-        "jobs.test-go-unit.steps length": 6
+        "jobs.test-go-unit.steps.4.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 5
     - file: "<tmp>/.gitlab/prd-toolkit.yml"
       read_as_yaml:
         "standards-1.before_script": ["pip install uv", "touch ~/.npmrc", "go version"]
@@ -2297,9 +2331,8 @@ T-114.13:
         "jobs.test-unit.steps.4.run": "pytest tests/unit"
         "jobs.test-unit.steps length": 5
         "jobs.test-go-unit.steps.2.run": "go version"
-        "jobs.test-go-unit.steps.3.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps.4.run": "go test -C go ./..."
-        "jobs.test-go-unit.steps length": 5
+        "jobs.test-go-unit.steps.3.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 4
         "jobs.prd-lint.steps length": 4
         "jobs.prd-trace.steps length": 3
         "jobs.prd-check.steps length": 3
@@ -2343,9 +2376,8 @@ T-114.14:
         "jobs.test-unit.steps length": 4
         "jobs.test-go-unit.steps.2.run": "sh ci/install-go.sh"
         "jobs.test-go-unit.steps.3.run": "go version"
-        "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders"
-        "jobs.test-go-unit.steps.5.run": "go test -C go ./..."
-        "jobs.test-go-unit.steps length": 6
+        "jobs.test-go-unit.steps.4.run": "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"
+        "jobs.test-go-unit.steps length": 5
         "jobs.prd-lint.steps length": 4
     errors: []
     leaks: none
@@ -2397,6 +2429,36 @@ T-114.15:
       lines: the lines this case expects of <tmp>/a/.github/workflows/prd-toolkit.yml
     - file: "<tmp>/b/.gitlab/prd-toolkit.yml"
       lines: the lines this case expects of <tmp>/a/.gitlab/prd-toolkit.yml
+    errors: []
+    leaks: none
+
+T-114.16:
+  ac: AC-114.8
+  level: integration
+  target: "cli:prd_hooks"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup:
+    - N0E
+    - STACKS
+    - GO_TOOLS
+    - "in docs/prd/orders/stacks/go.md, replace the line \"- Tools: `go` 1.27 or later, `gofmt`\" with \"- Tools: `go version` 1.27 or later, `gofmt`\""
+    - "STD(ROW(**/*.go, \"`go vet -C go ./...` `files: none`\"))"
+    cwd: "<tmp>"
+    command: python HOOKS ci --github docs/prd/orders
+    note: "the version of go is checked by prd stacks tools; its program is still go"
+  expect:
+    output:
+      exit: 0
+    effects:
+    - file: "<tmp>/.github/workflows/prd-toolkit.yml"
+      read_as_yaml:
+        "jobs.standards-1.steps.2.run": "go version"
+        "jobs.standards-1.steps.3.run": GOVET_JOB
+        "jobs.standards-1.steps length": 4
     errors: []
     leaks: none
 
@@ -2589,9 +2651,9 @@ T-116.5:
     - file: "<tmp>/.gitlab/prd-toolkit.yml"
       lines: >-
         the lines T-116.4 expects, with the last empty line of GL(test-integration, ...) kept,
-        + GL(test-go-unit, [GO_BUILD, "go test -C go ./..."]) with the line '    - "go version"' inserted directly after
+        + GL(test-go-unit, [GO_TEST(unit)]) with the line '    - "go version"' inserted directly after
           its '    - "pip install uv"' line
-        + GL(test-go-integration, [GO_BUILD, "pytest tests/integration --stack go"]) with the line '    - "go version"'
+        + GL(test-go-integration, [GO_TEST(integration)]) with the line '    - "go version"'
           inserted directly after its '    - "pip install uv"' line, without its last empty line
     errors: []
     leaks: none
@@ -2631,9 +2693,9 @@ T-116.6:
           '    - "pip install uv"' line
         + GL(test-unit, ["pytest tests/unit"])
         + GL(test-integration, ["pytest tests/integration"])
-        + GL(test-go-unit, [GO_BUILD, "go test -C go ./..."]) with the line '    - "go version"' inserted directly after
+        + GL(test-go-unit, [GO_TEST(unit)]) with the line '    - "go version"' inserted directly after
           its '    - "pip install uv"' line
-        + GL(test-go-integration, [GO_BUILD, "pytest tests/integration --stack go"]) with the line '    - "go version"'
+        + GL(test-go-integration, [GO_TEST(integration)]) with the line '    - "go version"'
           inserted directly after its '    - "pip install uv"' line, without its last empty line
     errors: []
     leaks: none
@@ -2753,8 +2815,8 @@ T-117.4:
         + GH(prd-check, ["sh .prd-toolkit/prd change check docs/prd/orders ${{ github.event.pull_request.base.sha }}..HEAD"])
         + GH(test-unit, ["pytest tests/unit"])
         + GH(test-integration, ["pytest tests/integration"])
-        + GH(test-go-unit, ["go version", GO_BUILD, "go test -C go ./..."])
-        + GH(test-go-integration, ["go version", GO_BUILD, "pytest tests/integration --stack go"]) without its last empty line
+        + GH(test-go-unit, ["go version", GO_TEST(unit)])
+        + GH(test-go-integration, ["go version", GO_TEST(integration)]) without its last empty line
     errors: []
     leaks: none
 
@@ -2790,8 +2852,8 @@ T-117.5:
         + GH(standards-2, ["go version", GOVET_JOB])
         + GH(test-unit, ["pytest tests/unit"])
         + GH(test-integration, ["pytest tests/integration"])
-        + GH(test-go-unit, ["go version", GO_BUILD, "go test -C go ./..."])
-        + GH(test-go-integration, ["go version", GO_BUILD, "pytest tests/integration --stack go"]) without its last empty line
+        + GH(test-go-unit, ["go version", GO_TEST(unit)])
+        + GH(test-go-integration, ["go version", GO_TEST(integration)]) without its last empty line
     errors: []
     leaks: none
 

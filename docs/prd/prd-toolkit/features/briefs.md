@@ -77,7 +77,7 @@ Traces: cli:prd_brief
 
 ### FR-354 The brief file's front matter and sections
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:648 @347032ca
+Source: prd-toolkit/scripts/prdlint/brief.py:648 @6df7dcbd
 Acceptance (EARS):
 - AC-354.1 If a brief file does not start with a line `---`, a YAML mapping and a closing line `---`, the rule
   `brief-front-matter` shall report it at line 1 with `no front matter: start the file with --- and a YAML mapping closed by ---`,
@@ -117,7 +117,7 @@ Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-355 Every claim carries its IDs, and every cited ID exists
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:729 @689f4f5e
+Source: prd-toolkit/scripts/prdlint/brief.py:729 @6df7dcbd
 Acceptance (EARS):
 - AC-355.1 If a paragraph, list item or table row of the sections `## What you'll see`,
   `## How the numbers are decided` or `## What it won't do`, outside a pack block, does not end with a marker, the rule
@@ -143,7 +143,7 @@ Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-356 Figures carry their query and time, and questions their marker
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:774 @10813fb1
+Source: prd-toolkit/scripts/prdlint/brief.py:774 @6df7dcbd
 Acceptance (EARS):
 - AC-356.1 If a `figures` item lacks a `sql` or an `as-of` that is a string, or has an `as-of` that is not an ISO
   8601 date and time (`2026-12-05T15:20:00Z`), the rule `brief-figure` shall report, at the item's first line,
@@ -175,7 +175,7 @@ Traces: cli:prd_brief; cli:prd_lint
 
 ### FR-357 Pack blocks are closed, flat, the area's own and self-contained
 Status: verified
-Source: prd-toolkit/scripts/prdlint/brief.py:223 @689f4f5e
+Source: prd-toolkit/scripts/prdlint/brief.py:223 @6df7dcbd
 Acceptance (EARS):
 - AC-357.1 If a pack block opened by `<!-- pack: <pack> area=<area> -->` has no `<!-- /pack -->` after it, is
   opened inside another pack block, or a `<!-- /pack -->` closes no open block, the rule `brief-pack-block` shall

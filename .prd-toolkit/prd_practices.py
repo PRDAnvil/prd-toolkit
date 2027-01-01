@@ -15,7 +15,7 @@ from prdlint import deps  # noqa: E402
 for _module, _package in (("yaml", "pyyaml"), ("sqlglot", "sqlglot"), ("openapi_spec_validator", "openapi-spec-validator")):
     deps.require(_module, _package)
 
-from prdlint import interface, model, practices  # noqa: E402
+from prdlint import interface, model, practices, stacks  # noqa: E402
 
 KIND = "practices"
 
@@ -67,8 +67,9 @@ def _main(argv: list[str]) -> int:
         return 2
     listed = rec.practices if args.paths is None else practices.matching(rec.practices, args.paths)
     if args.json:
+        stacked = stacks.has_folder(prd)
         sys.stdout.write(interface.dump(KIND, {"sources": [practices.source_dict(s) for s in rec.sources],
-                                               "practices": [practices.practice_dict(p) for p in listed]}))
+                                               "practices": [practices.practice_dict(p, stacked) for p in listed]}))
         return 0
     lines = [practices.source_line(s) for s in rec.sources] if args.paths is None else []
     lines += [practices.practice_line(p) for p in listed]

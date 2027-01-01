@@ -120,6 +120,85 @@ T-048.3:
     errors: []
     leaks: none
 
+T-048.4:
+  ac: AC-048.4
+  level: integration
+  target: cli:prd_practices
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS]
+    cwd: <tmp>
+    runs:
+      - python PRACTICES --json docs/prd/orders
+    note: "`-`, an empty cell and a missing cell name no stack; `` `go` `` is read without its backticks"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout_json_keys_at:
+          practices.0: [id, source, glob, applies_to, practice, line, stack]
+          practices.1: [id, source, glob, applies_to, practice, line, stack]
+        stdout_json:
+          interface: 1
+          kind: practices
+          sources:
+            - {id: S-01, title: Python style guide, location: "https://example.com/python-style", covers: Python, read: "2026-11-01", decision: approved, line: 7}
+            - {id: S-02, title: "Team notes — imports", location: docs/notes/imports.md, covers: the importer, read: "2026-11-02", decision: declined, line: 8}
+          practices:
+            - {id: P-01, source: S-01, glob: "src/**/*.py", applies_to: code, practice: Each public function has a docstring., line: 14, stack: null}
+            - {id: P-02, source: S-01, glob: "tests/*.py", applies_to: code, practice: Each test names the case it proves in its docstring., line: 15, stack: python}
+            - {id: P-03, source: S-01, glob: "-", applies_to: prd, practice: Each acceptance criterion names one observable result., line: 16, stack: go}
+            - {id: P-04, source: S-01, glob: "go/orders/*.go", applies_to: code, practice: Each exported function of the importer has a comment., line: 17, stack: null}
+            - {id: P-05, source: S-01, glob: "go/tests/*.go", applies_to: code, practice: Each generated Go test names its generator., line: 18, stack: python}
+            - {id: P-06, source: S-01, glob: "go/go.mod", applies_to: code, practice: The module path is example/orders., line: 19, stack: go}
+            - {id: P-07, source: S-01, glob: "go/*.md", applies_to: code, practice: Each note is dated., line: 20, stack: null}
+    effects: []
+    errors: []
+    leaks: none
+
+T-048.5:
+  ac: AC-048.4
+  level: integration
+  target: cli:prd_practices
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS, PSH]
+    cwd: <tmp>
+    runs:
+      - python PRACTICES --json docs/prd/orders
+    note: "the sixth header cell is Notes, so no practice names a stack, though the PRD has a stacks folder"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout_json:
+          interface: 1
+          kind: practices
+          sources:
+            - {id: S-01, title: Python style guide, location: "https://example.com/python-style", covers: Python, read: "2026-11-01", decision: approved, line: 7}
+            - {id: S-02, title: "Team notes — imports", location: docs/notes/imports.md, covers: the importer, read: "2026-11-02", decision: declined, line: 8}
+          practices:
+            - {id: P-01, source: S-01, glob: "src/**/*.py", applies_to: code, practice: Each public function has a docstring., line: 14, stack: null}
+            - {id: P-02, source: S-01, glob: "tests/*.py", applies_to: code, practice: Each test names the case it proves in its docstring., line: 15, stack: null}
+            - {id: P-03, source: S-01, glob: "-", applies_to: prd, practice: Each acceptance criterion names one observable result., line: 16, stack: null}
+            - {id: P-04, source: S-01, glob: "go/orders/*.go", applies_to: code, practice: Each exported function of the importer has a comment., line: 17, stack: null}
+            - {id: P-05, source: S-01, glob: "go/tests/*.go", applies_to: code, practice: Each generated Go test names its generator., line: 18, stack: null}
+            - {id: P-06, source: S-01, glob: "go/go.mod", applies_to: code, practice: The module path is example/orders., line: 19, stack: null}
+            - {id: P-07, source: S-01, glob: "go/*.md", applies_to: code, practice: Each note is dated., line: 20, stack: null}
+    effects: []
+    errors: []
+    leaks: none
+
 T-049.1:
   ac: AC-049.1
   level: integration
@@ -452,6 +531,82 @@ T-049.14:
     errors: []
     leaks: none
 
+T-049.15:
+  ac: AC-049.11
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PGL, PS, PSR]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "stacks/ holds python.md and go.md; the rows that name python and go give no finding"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stderr: ""
+      run_1:
+        stdout_exact_lines:
+          - "docs/prd/orders/practices.md:17: practices: practice P-04: Stack 'rust' is not a stack of this PRD"
+    effects: []
+    errors: []
+    leaks: none
+
+T-049.16:
+  ac: AC-049.10
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PS, PSR]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "no stacks folder: the Stack cells rust, python and go are not checked"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-049.17:
+  ac: AC-049.10
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PGL, PS, PSR, PSH]
+    cwd: <tmp>
+    runs:
+      - python LINT docs/prd/orders
+    note: "the sixth column is headed Notes, so its cell rust is not a Stack"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout: ""
+    effects: []
+    errors: []
+    leaks: none
+
 T-050.1:
   ac: AC-050.1
   level: integration
@@ -549,6 +704,46 @@ T-050.3:
         stdout: ""
       run_2:
         stdout_contains_line: "P-01 (S-01, code, lib/**/*.rb): Each public function has a docstring."
+    effects: []
+    errors: []
+    leaks: none
+
+T-050.4:
+  ac: AC-050.3
+  level: integration
+  target: cli:prd_practices
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS]
+    cwd: <tmp>
+    runs:
+      - python PRACTICES docs/prd/orders
+      - python PRACTICES docs/prd/orders --paths go/tests/import_test.go go/go.mod go/NOTES.md
+    note: "--paths chooses by glob alone: P-05 names python and P-06 names go"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout_exact_lines:
+          - "S-01 (approved, read 2026-11-01): Python style guide, https://example.com/python-style; covers Python"
+          - "S-02 (declined, read 2026-11-02): Team notes — imports, docs/notes/imports.md; covers the importer"
+          - "P-01 (S-01, code, src/**/*.py): Each public function has a docstring."
+          - "P-02 (S-01, code, tests/*.py, python): Each test names the case it proves in its docstring."
+          - "P-03 (S-01, prd, -, go): Each acceptance criterion names one observable result."
+          - "P-04 (S-01, code, go/orders/*.go): Each exported function of the importer has a comment."
+          - "P-05 (S-01, code, go/tests/*.go, python): Each generated Go test names its generator."
+          - "P-06 (S-01, code, go/go.mod, go): The module path is example/orders."
+          - "P-07 (S-01, code, go/*.md): Each note is dated."
+      run_2:
+        stdout_exact_lines:
+          - "P-05 (S-01, code, go/tests/*.go, python): Each generated Go test names its generator."
+          - "P-06 (S-01, code, go/go.mod, go): The module path is example/orders."
+          - "P-07 (S-01, code, go/*.md): Each note is dated."
     effects: []
     errors: []
     leaks: none
@@ -663,6 +858,58 @@ T-051.4:
         exit: 0
         stderr: ""
         stdout: "1\n"
+    effects: []
+    errors: []
+    leaks: none
+
+T-051.5:
+  ac: AC-051.5
+  level: integration
+  target: cli:prd_practices
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PS]
+    cwd: <tmp>
+    runs:
+      - python PRACTICES --json docs/prd/orders
+      - python PRACTICES docs/prd/orders
+    note: "no stacks folder: the sixth column is ignored; T-048.4 gives the document with one"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        stdout_json_keys_at:
+          practices.1: [id, source, glob, applies_to, practice, line]
+        stdout_json:
+          interface: 1
+          kind: practices
+          sources:
+            - {id: S-01, title: Python style guide, location: "https://example.com/python-style", covers: Python, read: "2026-11-01", decision: approved, line: 7}
+            - {id: S-02, title: "Team notes — imports", location: docs/notes/imports.md, covers: the importer, read: "2026-11-02", decision: declined, line: 8}
+          practices:
+            - {id: P-01, source: S-01, glob: "src/**/*.py", applies_to: code, practice: Each public function has a docstring., line: 14}
+            - {id: P-02, source: S-01, glob: "tests/*.py", applies_to: code, practice: Each test names the case it proves in its docstring., line: 15}
+            - {id: P-03, source: S-01, glob: "-", applies_to: prd, practice: Each acceptance criterion names one observable result., line: 16}
+            - {id: P-04, source: S-01, glob: "go/orders/*.go", applies_to: code, practice: Each exported function of the importer has a comment., line: 17}
+            - {id: P-05, source: S-01, glob: "go/tests/*.go", applies_to: code, practice: Each generated Go test names its generator., line: 18}
+            - {id: P-06, source: S-01, glob: "go/go.mod", applies_to: code, practice: The module path is example/orders., line: 19}
+            - {id: P-07, source: S-01, glob: "go/*.md", applies_to: code, practice: Each note is dated., line: 20}
+      run_2:
+        stdout_exact_lines:
+          - "S-01 (approved, read 2026-11-01): Python style guide, https://example.com/python-style; covers Python"
+          - "S-02 (declined, read 2026-11-02): Team notes — imports, docs/notes/imports.md; covers the importer"
+          - "P-01 (S-01, code, src/**/*.py): Each public function has a docstring."
+          - "P-02 (S-01, code, tests/*.py): Each test names the case it proves in its docstring."
+          - "P-03 (S-01, prd, -): Each acceptance criterion names one observable result."
+          - "P-04 (S-01, code, go/orders/*.go): Each exported function of the importer has a comment."
+          - "P-05 (S-01, code, go/tests/*.go): Each generated Go test names its generator."
+          - "P-06 (S-01, code, go/go.mod): The module path is example/orders."
+          - "P-07 (S-01, code, go/*.md): Each note is dated."
     effects: []
     errors: []
     leaks: none
@@ -1160,6 +1407,272 @@ T-055.6:
         - "the entries of run_1's `parts` whose `title` is `Practices` are exactly these two, in order: {\"title\": \"Practices\", \"id\": \"P-01\", \"file\": \"practices.md\", \"line\": 14, \"text\": \"P-01 (S-01): Each public function has a docstring.\", \"stale\": false, \"counted\": true, \"moved\": null} and {\"title\": \"Practices\", \"id\": \"P-02\", \"file\": \"practices.md\", \"line\": 15, \"text\": \"P-02 (S-01): Each test names the case it proves in its docstring.\", \"stale\": false, \"counted\": true, \"moved\": null}"
         - "in run_1's `parts`, the two Practices entries come directly after the last entry whose `title` is `Code` and directly before the first entry whose `title` is `Levels`"
         - "the entries of run_2's `parts` whose `title` is `Practices` are exactly one: {\"title\": \"Practices\", \"id\": null, \"file\": \"practices.md\", \"line\": null, \"text\": \"None.\", \"stale\": false, \"counted\": true, \"moved\": null}"
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.7:
+  ac: AC-055.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --stack go --for implement
+    note: "import is a listed area of stacks/go.md: its Boundary there matches go/orders/import.go (P-04) and names go/NOTES.md, which does not exist yet (P-06); go/tests/import_test.go is inside go's test root (P-05); src/orders/importer.py and tests/test_import.py, of its adoption.md Boundary, are no paths of this pack"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-04 (S-01): Each exported function of the importer has a comment.", "", "P-05 (S-01): Each Go test is table-driven.", "", "P-06 (S-01): Each note is dated.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.8:
+  ac: AC-055.6
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PA1, PG, PGT, PGR]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area reports --for implement
+      - python CONTEXT docs/prd/orders --area reports --stack go --for implement
+    note: "no adoption.md: reports is a born area of stacks/go.md, whose Boundary there matches go/reports/print.go (P-07); go/tests/import_test.go is inside go's test root (P-05)"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-05 (S-01): Each Go test is table-driven.", "", "P-07 (S-01): Each report type has a String method.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.9:
+  ac: AC-055.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --for implement
+      - python CONTEXT docs/prd/orders --area import --stack python --for implement
+    note: "python is the main stack of import: the paths are those of its adoption.md Boundary, as in T-055.1"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-02 (S-01): Each test names the case it proves in its docstring.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.10:
+  ac: AC-055.2
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PA1, PG, PGT]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area reports --for implement
+      - python CONTEXT docs/prd/orders --area import --for implement
+    note: "no adoption.md, go the main stack of reports with no row for it in stacks/go.md, and python that of import: the paths are every file git lists outside the PRD folder, src/orders/importer.py, docs/reports/monthly.md, go/orders/import.go, go/tests/import_test.go and go/reports/print.go"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-04 (S-01): Each exported function of the importer has a comment.", "", "P-05 (S-01): Each Go test is table-driven.", "", "P-07 (S-01): Each report type has a String method.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.11:
+  ac: AC-055.7
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --stack go --for implement
+    note: "P-06 names go and no file go/go.mod exists; P-05 names python, though its glob matches go/tests/import_test.go inside go's test root; P-03 names go and applies to prd"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-04 (S-01): Each exported function of the importer has a comment.", "", "P-06 (S-01, `go/go.mod`): The module path is example/orders.", "", "P-07 (S-01): Each note is dated.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.12:
+  ac: AC-055.7
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --for implement
+      - python CONTEXT docs/prd/orders --area import --stack python --for implement
+    note: "python is the main stack of import, so it is the pack's stack in both runs; P-05 names it, and its glob matches no path of the adoption.md Boundary"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-02 (S-01, `tests/*.py`): Each test names the case it proves in its docstring.", "", "P-05 (S-01, `go/tests/*.go`): Each generated Go test names its generator.", ""]
+      run_2:
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-02 (S-01, `tests/*.py`): Each test names the case it proves in its docstring.", "", "P-05 (S-01, `go/tests/*.go`): Each generated Go test names its generator.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.13:
+  ac: AC-055.7
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS, PSR]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --stack go --for implement
+      - python CONTEXT docs/prd/orders --area import --for implement
+    note: "P-04 names rust, no stack of the PRD: its glob matches go/orders/import.go, and it is in no pack"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-06 (S-01, `go/go.mod`): The module path is example/orders.", "", "P-07 (S-01): Each note is dated.", ""]
+      run_2:
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-02 (S-01, `tests/*.py`): Each test names the case it proves in its docstring.", "", "P-05 (S-01, `go/tests/*.go`): Each generated Go test names its generator.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.14:
+  ac: AC-055.3
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS, PSN]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --stack go --for implement
+    note: "no code practice names go, and the one that names no stack, P-01, matches no path of the pack"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        pack_part_lines:
+          Practices: ["## Practices", "", "None.", ""]
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.15:
+  ac: AC-055.5
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PG, PS]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT --json docs/prd/orders --area import --stack go --for implement
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      relations:
+        - "the entries of run_1's `parts` whose `title` is `Practices` have, in order, the `id` values P-04, P-06 and P-07 and the `line` values 17, 19 and 20"
+        - "the entry with the `id` P-06 is exactly {\"title\": \"Practices\", \"id\": \"P-06\", \"file\": \"practices.md\", \"line\": 19, \"text\": \"P-06 (S-01, `go/go.mod`): The module path is example/orders.\", \"stale\": false, \"counted\": true, \"moved\": null}"
+    effects: []
+    errors: []
+    leaks: none
+
+T-055.16:
+  ac: AC-055.1
+  level: integration
+  target: cli:prd_context
+  environment: local
+  identity: none
+  preconditions: [practices/repo, practices/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [P0, PS]
+    cwd: <tmp>
+    runs:
+      - python CONTEXT docs/prd/orders --area import --for implement
+    note: "no stacks folder: no practice names a stack, so P-02 is chosen by its glob and printed without it"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        pack_part_lines:
+          Practices: ["## Practices", "", "P-01 (S-01): Each public function has a docstring.", "", "P-02 (S-01): Each test names the case it proves in its docstring.", ""]
     effects: []
     errors: []
     leaks: none

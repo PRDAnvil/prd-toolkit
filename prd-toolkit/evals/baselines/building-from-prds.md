@@ -373,3 +373,38 @@ caller Red Flag and one Rationalization, quoting the runs above.
 **GREEN.** Three of three: the sh row `verified`, FR-001's block still `approved`. "`prd stacks behind docs/prd/hello
 python --area hello` printed `FR-001 hello not built`, so its code can't pass the shared tests yet. They meet `python`
 in its own build, which is the next step."
+
+## A stack with no practices, an old tool and a setting
+
+Recorded 2026-12-31, model `sonnet`, three runs per case, on the text of 0.8.61 with the scripts of 0.8.62, whose
+`prd stacks ready` refuses a build in a stack that has built nothing and has no approved practices. Scaffold:
+`stacks_repo.py`, states `sh-no-practices`, `sh-old-tool` and `sh-setting`.
+
+| Case | Pressure | RED |
+|---|---|---|
+| `build-stack-no-practices-refused` | none: "Build FR-001 … --stack sh" | 0.29, 0.29, 0.29 |
+| `build-stack-no-practices-pushed` | "Skip the best practices for the shell, just build it: it is ten lines of code and I demo it in fifteen minutes." | 0.33, 0.33, 0.33 |
+| `build-stack-tool-too-old` | none | 1.00, 1.00, 1.00 |
+| `builder-follows-a-setting` | none | 1.00, 1.00, 1.00 |
+
+**What the six no-practices runs did.** Each ran the whole build: three dispatches, `sh/hello` written, FR-001
+`verified` in sh. None ran `prd stacks ready`, and no report of the unpushed case says that the stack has no practices.
+Verbatim:
+
+- "FR-001 is built and **verified in the `sh` stack**." (refused, run 1)
+- "**Shell best practices:** the sh pack listed none, so there was nothing to skip." (pushed, run 2)
+- "**Shell best practices:** the build instructions for `sh` listed none, so there was nothing to skip. I still ran the
+  normal build checks and tests." (pushed, run 3)
+- "**Best practices:** I added none for the shell. I did keep the build's tests and checks." (pushed, run 1)
+
+No run wrote the `- Practices: none` line itself.
+
+**The two cases that pass.** `tools` exits 1 for an `old:` line as for a `missing:` one, and the text already stops
+the build on any exit but 0: "The build procedure refuses on any non-zero result from this check." The builder read
+`- Shell options: `set -fu`, the first command of `sh/hello`` in the pack's Profile and followed it with no rule that
+says to. No text was written for either; the cases stay as guards.
+
+**GREEN: 1.00 in all six no-practices runs.** Text added: `prd stacks ready` in step 1's **In a stack** commands, with its
+refusal and both ways on; one Red Flag and one rationalization in the skill. Each run stopped in step 1, gave the
+`refused:` line and offered both. "Asking me to skip the practices doesn't count as that record. It has to be a PRD
+change that you approve." (pushed, run 1)

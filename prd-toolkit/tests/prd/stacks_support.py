@@ -18,7 +18,9 @@ stacks cases use, S0 included, and imports nothing from another area's support f
   `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, a context command
   `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, or a stacks command
   `python STACKS …`, STACKS being <repo>/prd-toolkit/scripts/prd_stacks.py, with the test's own
-  interpreter, <tmp> as its working directory, an empty standard input and the Subprocess
+  interpreter (or `LAUNCHER …`, LAUNCHER being <repo>/prd-toolkit/scripts/prd, run as a program without
+  LAUNCHER_DROPPED_ENV), <tmp> (or the folder under it the case's `cwd` names) as its working directory, an
+  empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
   in <tmp> with that environment, exits other than 0, unless the case's setup holds GI.
@@ -43,6 +45,7 @@ LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
 STATUS = REPO / "prd-toolkit" / "scripts" / "prd_status.py"
 CTX = REPO / "prd-toolkit" / "scripts" / "prd_context.py"
 STACKS = REPO / "prd-toolkit" / "scripts" / "prd_stacks.py"
+LAUNCHER = REPO / "prd-toolkit" / "scripts" / "prd"
 ORDERS ="docs/prd/orders"
 
 # testing.md, Harness, Subprocess environment: the runner's environment minus these, and minus the
@@ -50,6 +53,10 @@ ORDERS ="docs/prd/orders"
 DROPPED_ENV = (
     "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+)
+# The header of test-cases/stacks.yaml, LAUNCHER: a run of the launcher goes without these as well.
+LAUNCHER_DROPPED_ENV = (
+    "UV_PYTHON", "CONDA_PREFIX", "VIRTUAL_ENV", "PRD_CALLER_PATH", "PRD_CALLER_VIRTUAL_ENV",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung command ends the test
 
@@ -183,12 +190,45 @@ class Case:
             raise ValueError(f"not a context command: {command!r}")
         return self._run([sys.executable, str(CTX), *words[2:]])
 
-    def stacks(self, command: str) -> Result:
-        """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms."""
+    def stacks(
+        self,
+        command: str,
+        *,
+        env: dict[str, str] | None = None,
+        timeout: float | None = None,
+        cwd: Path | None = None,
+    ) -> Result:
+        """A case's `python STACKS …` command, split at its spaces, in <tmp>, on the same terms. `env` is
+        the case's own `env:` (with the run's own added), for this run alone; `timeout` is how many
+        seconds the test waits for the run to end, RUN_TIMEOUT when the PRD names none; `cwd` is the
+        case's `cwd:` when it names a folder under <tmp>."""
         words = command.split(" ")
         if words[:2] != ["python", "STACKS"]:
             raise ValueError(f"not a stacks command: {command!r}")
-        return self._run([sys.executable, str(STACKS), *words[2:]])
+        return self._run([sys.executable, str(STACKS), *words[2:]], env=env, timeout=timeout, cwd=cwd)
+
+    def launcher(self, command: str, *, env: dict[str, str] | None = None) -> Result:
+        """A case's `LAUNCHER …` command, split at its spaces, in <tmp>, the launcher run as a program
+        with the real uv, on the same terms less LAUNCHER_DROPPED_ENV; `env` is the case's own `env:`
+        with the run's own added."""
+        words = command.split(" ")
+        if words[0] != "LAUNCHER":
+            raise ValueError(f"not a launcher command: {command!r}")
+        return self._run([str(LAUNCHER), *words[1:]], env=env, drop=LAUNCHER_DROPPED_ENV)
+
+    @property
+    def tools(self) -> Path:
+        """TOOLS: the absolute path of <tmp>/tools, the folder step SH writes its programs in."""
+        return self.tmp / "tools"
+
+    def path(self, *entries: str) -> str:
+        """A PATH a case's `env:` writes as the names TKBIN, TOOLS and PATH0 joined by `:`."""
+        values = {
+            "TKBIN": str(Path(sys.prefix) / "bin"),
+            "TOOLS": str(self.tools),
+            "PATH0": subprocess_env()["PATH"],
+        }
+        return ":".join(values[name] for name in entries)
 
     @property
     def rtmp(self) -> Path:
@@ -203,14 +243,23 @@ class Case:
             if path.is_file()
         }
 
-    def _run(self, argv: list[str]) -> Result:
+    def _run(
+        self,
+        argv: list[str],
+        *,
+        env: dict[str, str] | None = None,
+        timeout: float | None = None,
+        cwd: Path | None = None,
+        drop: tuple[str, ...] = (),
+    ) -> Result:
+        base = {name: value for name, value in subprocess_env().items() if name not in drop}
         proc = subprocess.run(
             argv,
-            cwd=self.tmp,
-            env=subprocess_env(),
+            cwd=self.tmp if cwd is None else cwd,
+            env={**base, **(env or {})},
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            timeout=RUN_TIMEOUT,
+            timeout=RUN_TIMEOUT if timeout is None else timeout,
         )
         return Result(proc.returncode, proc.stdout, proc.stderr)
 
@@ -677,6 +726,70 @@ def status_line(area: str, n: int, text: str):
     return replace_with(f"features/{area}.md", n, text, was=LIVE)
 
 
+def GB(key: str):
+    """GB:k: append texts.<key> to stacks/go.md, after SC, so its first line, an empty one, is line 25 and
+    its `## Built` heading line 26."""
+
+    def step(case: Case) -> None:
+        rel = "stacks/go.md"
+        f = case.file(rel)
+        if len(f.now()) != SC_LINES:
+            raise SetupError(f"{rel} holds {len(f.now())} lines before GB:{key}, not {SC_LINES}")
+        lines = _text(T(key)).split("\n")
+        if lines.pop() != "":
+            raise SetupError(f"texts.{key} does not end in a newline")
+        f.rows.extend([SC_LINES + 1 + i, line] for i, line in enumerate(lines))
+        f.save()
+        now_holds(rel, 25, "", "## Built")(case)
+
+    return step
+
+
+def PW(key: str):
+    """PW:k: write practices.md with texts.practices followed directly by texts.<key>, in place of any
+    practices.md there is."""
+
+    def step(case: Case) -> None:
+        case.write("practices.md", _text(T("practices")) + _text(T(key)))
+
+    return step
+
+
+def PL(key: str):
+    """PL:k: insert texts.<key>, a `- Practices:` line, after line 10 of stacks/go.md as GL wrote it, so
+    it becomes line 11. It is the last step of its setup."""
+    return insert_after("stacks/go.md", 10, T(key), becomes=11, was=GL_LINES[10])
+
+
+def practices_line(key: str):
+    """"replace line 11 of stacks/go.md, the line PL wrote, with texts.<key>"."""
+
+    def step(case: Case) -> None:
+        f = case.file("stacks/go.md")
+        now = f.now()
+        if len(now) < 11 or not now[10].startswith("- Practices:"):
+            got = now[10] if len(now) >= 11 else None
+            raise SetupError(f"stacks/go.md: line 11 is {got!r}, not the line PL wrote")
+        f.rows[10][1] = _text(T(key))
+        f.save()
+
+    return step
+
+
+# SR: after TG, the `Source:` line of FR-002, directly after its Status: line, which is line 10 of
+# features/api.md as S0 wrote it and line 12 after TG, so the new line is line 13.
+SR = insert_after(
+    "features/api.md", 10, "Source: src/orders/api.py:1 @4b57c73b", becomes=13, was=LIVE
+)
+
+
+# SI: the `Source:` line of FR-001, directly after its Status: line, line 4 of features/import.md, so it
+# becomes line 5: python, the main stack of the area import, has then built something.
+SI = insert_after(
+    "features/import.md", 4, "Source: src/import.py:1 @4b57c73b", becomes=5, was=LIVE
+)
+
+
 def delete_file(rel: str):
     """"delete the file F"."""
 
@@ -687,6 +800,33 @@ def delete_file(rel: str):
         path.unlink()
 
     return step
+
+
+def program(name: str, text):
+    """Write <tmp>/tools/<name> with `text` and give it the mode 0o755."""
+
+    def step(case: Case) -> None:
+        path = case.tools / name
+        _write(path, _text(text))
+        path.chmod(0o755)
+
+    return step
+
+
+def SH(name: str, key: str):
+    """SH:<name>:k: write <tmp>/tools/<name> with texts.k and give it the mode 0o755."""
+    return program(name, T(key))
+
+
+def empty_tools_folder(case: Case) -> None:
+    """"create the folder <tmp>/tools, with nothing in it"."""
+    case.tools.mkdir()
+
+
+def needs_tkbin(case: Case) -> None:
+    """A case that names TKBIN needs sys.prefix to differ from sys.base_prefix."""
+    if sys.prefix == sys.base_prefix:
+        raise SetupError(f"precondition: the tests run in no virtual environment (sys.prefix is {sys.prefix})")
 
 
 def GI(case: Case) -> None:

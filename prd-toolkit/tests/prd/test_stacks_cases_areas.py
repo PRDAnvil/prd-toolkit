@@ -1,6 +1,6 @@
 """stacks FR-573: a stack file's Areas table (test-cases/stacks.yaml)."""
 from stacks_support import (  # noqa: F401  (stacks_case: fixture)
-    ST, T, check, given, insert_after, replace, stacks_case, write_lines,
+    AM, ST, T, check, given, insert_after, replace, stacks_case, write_lines,
 )
 
 GO = "docs/prd/orders/stacks/go.md"
@@ -36,7 +36,7 @@ def test_area_is_no_area_of_the_prd(stacks_case):
     )
 
 
-@given(ST, insert_after("features/import.md", 2, "Target: stack go", "", becomes=3))
+@given(ST, AM("a_apart"), insert_after("features/import.md", 2, "Target: stack go", "", becomes=3))
 def test_area_has_the_files_stack_as_its_main_stack(stacks_case):
     """@prd T-573.3"""
     check(

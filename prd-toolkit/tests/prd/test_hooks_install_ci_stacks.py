@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from hooks_install_support import (
-    APPENDED, DEPLOY, GH, GL, GO_BUILD, GO_ROWS, GO_TOOLS, GOFMT_JOB, GOVET_JOB, N0E, ONCE, ORDERS_REL, ROW, STACKS,
+    APPENDED, DEPLOY, GH, GL, GO_ROWS, GO_TEST, GO_TOOLS, GOFMT_JOB, GOVET_JOB, N0E, ONCE, ORDERS_REL, ROW, STACKS,
     STD, SetupError, built, file_lines, given, hi_tmp, insert_after, insert_after_line_starting, lines_before,
     replace_line, run, step_run, write, yaml_at,
 )
@@ -153,27 +153,25 @@ def test_one_job_per_stack_and_level(built):
         {
             "jobs.test-unit.steps.2.run": "pytest tests/unit",
             "jobs.test-integration.steps.2.run": "pytest tests/integration",
-            "jobs.test-go-unit.steps.2.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-unit.steps.3.run": "go test -C go ./...",
-            "jobs.test-go-integration.steps.2.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-integration.steps.3.run": "pytest tests/integration --stack go",
+            "jobs.test-go-unit.steps.2.run": GO_TEST("unit"),
+            "jobs.test-go-integration.steps.2.run": GO_TEST("integration"),
         },
         {
             "jobs.prd-lint.steps": 4,
             "jobs.test-unit.steps": 3,
             "jobs.test-integration.steps": 3,
-            "jobs.test-go-unit.steps": 4,
-            "jobs.test-go-integration.steps": 4,
+            "jobs.test-go-unit.steps": 3,
+            "jobs.test-go-integration.steps": 3,
         })
     _assert_yaml(
         built / "b" / GITHUB,
         ["prd-lint", "prd-trace", "prd-check", "test-unit", "test-integration", "test-ada-unit", "test-go-unit",
          "test-go-integration"],
         {
-            "jobs.test-ada-unit.steps.2.run": "ada/run-tests",
-            "jobs.test-go-unit.steps.2.run": "go build -C go -o bin/orders ./cmd/orders",
+            "jobs.test-ada-unit.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders ada unit",
+            "jobs.test-go-unit.steps.2.run": GO_TEST("unit"),
         },
-        {"jobs.test-ada-unit.steps": 3, "jobs.test-go-unit.steps": 4})
+        {"jobs.test-ada-unit.steps": 3, "jobs.test-go-unit.steps": 3})
 
 
 # -- T-114.6 --
@@ -213,10 +211,7 @@ def test_no_job_for_a_level_without_build_gate_or_command(built):
     _assert_yaml(
         built / "b" / GITHUB,
         ["prd-lint", "prd-trace", "prd-check", "test-unit", "test-integration", "test-go-integration"],
-        {
-            "jobs.test-go-integration.steps.2.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-integration.steps.3.run": "pytest tests/integration --stack go",
-        })
+        {"jobs.test-go-integration.steps.2.run": GO_TEST("integration")})
     _assert_yaml(built / "c" / GITHUB,
                  ["prd-lint", "prd-trace", "prd-check", "test-unit", "test-integration"])
 
@@ -242,20 +237,18 @@ def test_stack_job_runs_the_projects_setup_then_its_own(built):
             "jobs.test-go-unit.steps.2.run": "touch ~/.npmrc",
             "jobs.test-go-unit.steps.3.run": "go version",
             "jobs.test-go-unit.steps.4.run": "go env GOPATH",
-            "jobs.test-go-unit.steps.5.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-unit.steps.6.run": "go test -C go ./...",
+            "jobs.test-go-unit.steps.5.run": GO_TEST("unit"),
             "jobs.test-go-integration.steps.2.run": "touch ~/.npmrc",
             "jobs.test-go-integration.steps.3.run": "go version",
             "jobs.test-go-integration.steps.4.run": "go env GOPATH",
-            "jobs.test-go-integration.steps.5.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-integration.steps.6.run": "pytest tests/integration --stack go",
+            "jobs.test-go-integration.steps.5.run": GO_TEST("integration"),
             "jobs.test-unit.steps.2.run": "touch ~/.npmrc",
             "jobs.test-unit.steps.3.run": "pytest tests/unit",
             "jobs.prd-lint.steps.2.run": "touch ~/.npmrc",
         },
         {
-            "jobs.test-go-unit.steps": 7,
-            "jobs.test-go-integration.steps": 7,
+            "jobs.test-go-unit.steps": 6,
+            "jobs.test-go-integration.steps": 6,
             "jobs.test-unit.steps": 4,
             "jobs.prd-lint.steps": 5,
         })
@@ -286,8 +279,7 @@ def test_main_stack_build_and_setup_reach_only_the_level_jobs(built):
             "jobs.test-integration.steps.2.run": "python --version",
             "jobs.test-integration.steps.3.run": "python -m compileall -q src",
             "jobs.test-integration.steps.4.run": "pytest tests/integration",
-            "jobs.test-go-unit.steps.2.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-unit.steps.3.run": "go test -C go ./...",
+            "jobs.test-go-unit.steps.2.run": GO_TEST("unit"),
             "jobs.test-deploy-staging.steps.2.run": "export PRD_ENV=staging TEST_ENV=staging; pytest tests/system",
         },
         {
@@ -296,7 +288,7 @@ def test_main_stack_build_and_setup_reach_only_the_level_jobs(built):
             "jobs.prd-lint.steps": 4,
             "jobs.prd-trace.steps": 3,
             "jobs.prd-check.steps": 3,
-            "jobs.test-go-unit.steps": 4,
+            "jobs.test-go-unit.steps": 3,
             "jobs.drift-production.steps": 3,
             "jobs.test-deploy-staging.steps": 3,
         })
@@ -331,7 +323,7 @@ def test_stack_job_with_a_taken_name_gains_a_number(built):
         {
             "jobs.test-unit-x.steps.2.run": "pytest tests/ux",
             "jobs.test-x.steps.2.run": "pytest tests/x",
-            "jobs.test-unit-x-2.steps.2.run": "pytest tests/x --stack unit",
+            "jobs.test-unit-x-2.steps.2.run": "sh .prd-toolkit/prd stacks test docs/prd/orders unit x",
         },
         {"jobs.test-unit-x-2.steps": 3})
 
@@ -376,8 +368,8 @@ def test_gitlab_stack_jobs_hold_the_stacks_setup(built):
         + _deep(GL("prd-check", [f"sh .prd-toolkit/prd change check docs/prd/orders {GL_RANGE}"]))
         + GL("test-unit", ["pytest tests/unit"])
         + GL("test-integration", ["pytest tests/integration"])
-        + _gl_setup(GL("test-go-unit", [GO_BUILD, "go test -C go ./..."]), setup)
-        + _gl_setup(GL("test-go-integration", [GO_BUILD, "pytest tests/integration --stack go"]), setup)[:-1])
+        + _gl_setup(GL("test-go-unit", [GO_TEST("unit")]), setup)
+        + _gl_setup(GL("test-go-integration", [GO_TEST("integration")]), setup)[:-1])
 
 
 @given(_setup_go_runner_setup)
@@ -392,8 +384,8 @@ def test_github_stack_jobs_hold_the_stacks_setup(built):
         + GH("prd-check", [f"sh .prd-toolkit/prd change check docs/prd/orders {GH_RANGE}"])
         + GH("test-unit", ["pytest tests/unit"])
         + GH("test-integration", ["pytest tests/integration"])
-        + GH("test-go-unit", ["go version", GO_BUILD, "go test -C go ./..."])
-        + GH("test-go-integration", ["go version", GO_BUILD, "pytest tests/integration --stack go"])[:-1])
+        + GH("test-go-unit", ["go version", GO_TEST("unit")])
+        + GH("test-go-integration", ["go version", GO_TEST("integration")])[:-1])
 
 
 # -- T-111.9 --
@@ -426,6 +418,33 @@ def test_check_ci_follows_a_tool_that_a_standards_row_starts_with(built):
     assert STALE_GITHUB in results["b"].stdout.splitlines()
     assert "stale: .github" not in results["c"].stdout
     assert "stale: .github" not in results["d"].stdout
+
+
+# -- T-111.10 --
+
+def _setup_111_10(tmp: Path) -> None:
+    for name in "abcd":
+        _repo_with_stacks(tmp / name)
+    for name in "abcd":
+        step_run(tmp, tmp / name, CI_GITHUB)
+    replace_line(_stack(tmp / "a", "go"), "- Build: `go build -C go -o bin/orders ./cmd/orders`",
+                 ["- Build: `go build -C go -trimpath -o bin/orders ./cmd/orders`"])
+    replace_line(_stack(tmp / "b", "go"), GO_UNIT_ROW, ["| unit | `go test -C go -race ./...` |"])
+    insert_after(_stack(tmp / "c", "go"), GO_TEST_ROOTS, "- Runner setup: `go version`")
+    replace_line(tmp / "d" / GITHUB, '      - run: "sh .prd-toolkit/prd stacks test docs/prd/orders go unit"',
+                 ['      - run: "go build -C go -o bin/orders ./cmd/orders"', '      - run: "go test -C go ./..."'])
+
+
+@given(_setup_111_10)
+def test_check_ci_ignores_a_second_stacks_build_and_level_commands(built):
+    """@prd T-111.10"""
+    results = {name: run(built, built / name, CHECK_CI) for name in "abcd"}
+    for name, result in results.items():
+        assert result.exit == 1, (name, result)
+    assert "stale: .github" not in results["a"].stdout
+    assert "stale: .github" not in results["b"].stdout
+    assert STALE_GITHUB in results["c"].stdout.splitlines()
+    assert STALE_GITHUB in results["d"].stdout.splitlines()
 
 
 # -- T-114.11 --
@@ -463,8 +482,7 @@ def test_standards_job_runs_the_projects_setup_then_the_stacks(built):
             "jobs.test-unit.steps.3.run": "pytest tests/unit",
             "jobs.test-go-unit.steps.2.run": "touch ~/.npmrc",
             "jobs.test-go-unit.steps.3.run": "go version",
-            "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-unit.steps.5.run": "go test -C go ./...",
+            "jobs.test-go-unit.steps.4.run": GO_TEST("unit"),
         },
         {
             "jobs.standards-1.steps": 5,
@@ -473,7 +491,7 @@ def test_standards_job_runs_the_projects_setup_then_the_stacks(built):
             "jobs.prd-trace.steps": 4,
             "jobs.prd-check.steps": 4,
             "jobs.test-unit.steps": 4,
-            "jobs.test-go-unit.steps": 6,
+            "jobs.test-go-unit.steps": 5,
         })
     gitlab = yaml.safe_load((built / GITLAB).read_bytes().decode("utf-8"))
     for at, value in {
@@ -558,14 +576,13 @@ def test_standards_job_takes_the_main_stacks_setup_and_no_build(built):
             "jobs.test-unit.steps.3.run": "python -m compileall -q src",
             "jobs.test-unit.steps.4.run": "pytest tests/unit",
             "jobs.test-go-unit.steps.2.run": "go version",
-            "jobs.test-go-unit.steps.3.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-unit.steps.4.run": "go test -C go ./...",
+            "jobs.test-go-unit.steps.3.run": GO_TEST("unit"),
         },
         {
             "jobs.standards-1.steps": 4,
             "jobs.standards-2.steps": 4,
             "jobs.test-unit.steps": 5,
-            "jobs.test-go-unit.steps": 5,
+            "jobs.test-go-unit.steps": 4,
             "jobs.prd-lint.steps": 4,
             "jobs.prd-trace.steps": 3,
             "jobs.prd-check.steps": 3,
@@ -609,13 +626,12 @@ def test_standards_job_takes_each_stacks_setup_by_name_once(built):
             "jobs.test-unit.steps.3.run": "pytest tests/unit",
             "jobs.test-go-unit.steps.2.run": "sh ci/install-go.sh",
             "jobs.test-go-unit.steps.3.run": "go version",
-            "jobs.test-go-unit.steps.4.run": "go build -C go -o bin/orders ./cmd/orders",
-            "jobs.test-go-unit.steps.5.run": "go test -C go ./...",
+            "jobs.test-go-unit.steps.4.run": GO_TEST("unit"),
         },
         {
             "jobs.standards-1.steps": 7,
             "jobs.test-unit.steps": 4,
-            "jobs.test-go-unit.steps": 6,
+            "jobs.test-go-unit.steps": 5,
             "jobs.prd-lint.steps": 4,
         })
 
@@ -662,8 +678,8 @@ def test_gitlab_standards_jobs_hold_the_stacks_setup(built):
         + _gl_setup(GL("standards-2", [GOVET_JOB]), setup)
         + GL("test-unit", ["pytest tests/unit"])
         + GL("test-integration", ["pytest tests/integration"])
-        + _gl_setup(GL("test-go-unit", [GO_BUILD, "go test -C go ./..."]), setup)
-        + _gl_setup(GL("test-go-integration", [GO_BUILD, "pytest tests/integration --stack go"]), setup)[:-1])
+        + _gl_setup(GL("test-go-unit", [GO_TEST("unit")]), setup)
+        + _gl_setup(GL("test-go-integration", [GO_TEST("integration")]), setup)[:-1])
 
 
 @given(_setup_go_standards)
@@ -680,5 +696,5 @@ def test_github_standards_jobs_hold_the_stacks_setup(built):
         + GH("standards-2", ["go version", GOVET_JOB])
         + GH("test-unit", ["pytest tests/unit"])
         + GH("test-integration", ["pytest tests/integration"])
-        + GH("test-go-unit", ["go version", GO_BUILD, "go test -C go ./..."])
-        + GH("test-go-integration", ["go version", GO_BUILD, "pytest tests/integration --stack go"])[:-1])
+        + GH("test-go-unit", ["go version", GO_TEST("unit")])
+        + GH("test-go-integration", ["go version", GO_TEST("integration")])[:-1])

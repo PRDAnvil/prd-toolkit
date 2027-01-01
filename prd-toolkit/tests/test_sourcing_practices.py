@@ -94,6 +94,29 @@ def test_skill_rules_carry_the_spec_sentences():
         assert s in rules, s
 
 
+def test_procedure_sources_practices_for_a_stack():
+    t = flat(RUN)
+    assert '<scripts>/prd context docs/prd/<slug> --area <area> --stack <stack>; echo "prd-context-exit=$?"' in t
+    assert "the targets are the areas that stack builds" in t
+    assert "In a PRD that has a `stacks/` folder, the practices table has a sixth column, `Stack`, after Practice." in t
+    assert "``| <label> | <source> | `<glob>` | code | <practice> | <stack> |``" in t
+    assert "Each practice row kept, its Stack cell included" in t
+
+
+def test_a_linter_that_takes_no_file_names_is_a_row_with_files_none():
+    t = flat(RUN).split("- **Standards rows** (§5).", 1)[1].split("- **Practices.**", 1)[0]
+    assert "is not left out and needs no wrapper" in t
+    assert "With `` `files: none` `` the command runs once, with no path, when a staged file matches the glob" in t
+    assert "``` `<command>` `files: none` ```" in t
+
+
+def test_inside_another_change_the_procedure_runs_no_pack_and_writes_nothing():
+    part = flat(RUN).split("**Inside another change.**", 1)[1].split("**You propose; the owner decides", 1)[0]
+    assert "Step 2 is skipped whole: no `prd context` runs" in part
+    assert "hand the kept rows to the caller" in part
+    assert "you edit nothing, claim no ID and install nothing" in part
+
+
 def test_skill_red_flags_and_rationalizations():
     t = SKILL.read_text(encoding="utf-8")
     flags = t.split("## Red Flags - STOP", 1)[1].split("## Common Rationalizations", 1)[0]

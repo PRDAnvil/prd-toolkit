@@ -9,7 +9,7 @@
 #   TRACE = <repo>/prd-toolkit/scripts/prd_trace.py      HOOK = <repo>/prd-toolkit/scripts/prd_git_hook.py
 #   A test file under prd-toolkit/tests/ builds each "@prd T-…" text below from parts (testing.md Layout).
 #   The steps a case names in its setup (N0E, TB, TU, TC9, TS, TL, TD, TA, TE, TEC, TK, TX, TM, TR, TV, SH, and the
-#   stack steps KS, KB, KL, KG, KC and KA, which write the texts of fixture trace/texts) are
+#   stack steps KS, KB, KL, KG, KC, KA and KR, which write the texts of fixture trace/texts) are
 #   testing.md's (Setup steps: the status-next step N0E and the trace steps); a step written `TS:x` takes the
 #   text after its colon as x.
 
@@ -2030,6 +2030,196 @@ T-587.5:
     command: python TRACE docs/prd/orders
   expect:
     output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.1:
+  ac: AC-597.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KR:`docs/`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: docs/ holds the PRD folder"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.2:
+  ac: AC-597.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KR:`docs/prd/orders`, `docs/prd/orders/test-cases/`, `docs/prd/orders/gotests/`, `.prd-toolkit/`, `.prd-toolkit/prdlint`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: .prd-toolkit/ is .prd-toolkit/"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: .prd-toolkit/prdlint is inside .prd-toolkit/"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: docs/prd/orders is the PRD folder"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: docs/prd/orders/gotests/ is inside the PRD folder"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: docs/prd/orders/test-cases/ is inside the PRD folder"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.3:
+  ac: AC-597.2
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL, "KB:l_built_unit", "KR:`docs/`, `go/tests/`", "write <tmp>/go/tests/import_test.go with the two lines `package orders` and `// @prd T-001.1`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: docs/ holds the PRD folder"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.4:
+  ac: AC-597.2
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, KL, "KB:l_built_unit", "KR:`docs/`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/features/import.md:8: status-current: FR-001 is verified in stack go but T-001.1 has no citing test"
+      - "docs/prd/orders/features/import.md:8: t-implemented: T-001.1 (FR-001) is cited by no test under the test roots of stack go; add `@prd T-001.1` to the test that proves it there"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: docs/ holds the PRD folder"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.5:
+  ac: AC-597.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KR:`gotests/`, `top/`", "in <tmp> make the symbolic link gotests to docs, and the symbolic link top to . (the repository root)"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output:
+      exit: 1
+      stdout_exact_lines:
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: gotests/ holds the PRD folder"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: top/ holds .prd-toolkit/"
+      - "docs/prd/orders/stacks/go.md:7: stack-test-root: Test roots: top/ holds the PRD folder"
+      stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.6:
+  ac: AC-597.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "KR:`docs-tests/`, `gotests/`", "write <tmp>/docs-tests/import_test.go with the two lines `package orders` and `// @prd T-001.1`, and make no folder gotests"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.7:
+  ac: AC-597.1
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, "in testing.md line 18 the text `Test roots: `tests/`` becomes `Test roots: `docs/``", KS, "append the line `- Test roots: `docs/`` to the end of stacks/python.md"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.8:
+  ac: AC-597.3
+  level: integration
+  target: "cli:prd_trace"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [N0E, KS, "delete the folder <tmp>/.git, then run git rev-parse --show-toplevel in <tmp> and end the test as an error, not a failure, when it exits 0", "write docs/prd/orders/tests/test_orders.py under <tmp> with the line `# @prd T-001.1`"]
+    cwd: "<tmp>"
+    command: python TRACE docs/prd/orders
+  expect:
+    output: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-597.9:
+  ac: AC-597.2
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/trace.py"
+  environment: local
+  identity: none
+  preconditions: [status-next/empty, trace/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    folder: "the scratch repository of T-597.3: <tmp>/docs/prd/orders/testing.md holds the text `@prd T-001.1`, and <tmp>/go/tests/import_test.go cites T-001.1 on its line 2"
+    call: "with prd the model the trace command loads for <tmp>/docs/prd/orders: trace.citations_in(prd, <tmp>, stack) for stack go; then the same call in the scratch repository of T-597.4, whose one test root for go is `docs/`"
+  expect:
+    output:
+      returns: "a mapping with the one key T-001.1, whose value is the list of the one pair (`go/tests/import_test.go`, 2); and an empty mapping"
     effects: []
     errors: []
     leaks: none

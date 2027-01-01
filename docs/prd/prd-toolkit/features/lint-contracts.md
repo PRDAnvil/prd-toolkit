@@ -4,7 +4,7 @@
 
 ### FR-170 Check each OpenAPI operation's PRD fields
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:131 @9961c9e
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:131 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:544 @8ab1fed3
 Flow: 1. validate the whole document with openapi-spec-validator → 2. for each item of `paths` and `webhooks`
       → 3. for each operation key: operationId, x-prd-ids, the three x- lists
@@ -24,7 +24,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-171 Require a content example on each OpenAPI response
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:173 @9961c9e
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:173 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:189 @9961c9e
 Acceptance (EARS):
 - AC-171.1 If an operation's `responses` is absent or not a mapping, the lint command shall report `contracts-valid` with `<METHOD> <path>: responses must be a mapping`, at the `responses` line, or, when the key is absent, at the line of the operation mapping's first key, and shall check none of that operation's responses.
@@ -38,7 +38,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-172 Require the asyncapi key of asyncapi.yaml
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:546 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:546 @6df7dcbd
 Acceptance (EARS):
 - AC-172.1 If `contracts/asyncapi.yaml` loads as a mapping with no top-level key `asyncapi`, the lint command shall report `contracts-valid` at line 1 of the file with `missing top-level key asyncapi`.
 - AC-172.2 When `contracts/asyncapi.yaml` holds the top-level key `asyncapi`, `contracts-valid` shall report no finding about the file's shape.
@@ -49,7 +49,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-173 Require the five field lines of each event in events.md
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:195 @9961c9e
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:195 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:559 @be2569a
 Acceptance (EARS):
 - AC-173.1 If a section of `contracts/events.md` that starts at a `### ` heading has no line that starts, at column 0, with `Trigger:`, `Payload:`, `Delivery:`, `Retries:` or `Failure:`, the lint command shall report `contracts-valid` at the heading's line with `event '<name>' has no <field>: line`, once for each missing field, in that order. `<name>` is the heading's text after `### `, with its surrounding white space and backticks removed.
@@ -62,7 +62,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-174 Check that schema.sql parses and describes every table and column
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:223 @9961c9e
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:223 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:256 @9961c9e
 Acceptance (EARS):
 - AC-174.1 If `contracts/schema.sql` is a file that sqlglot cannot parse in the dialect the front matter's `sql-dialect` names, or in sqlglot's default dialect when that key is absent or empty, the lint command shall report `contracts-valid` at line 1 of the file with `schema.sql does not parse (<dialect>): <the first line of the parser's message>`, `<dialect>` being the `sql-dialect` value or `default dialect`, and shall check nothing else in the file.
@@ -76,7 +76,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-175 Check each code of the error catalogue
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:264 @9961c9e
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:264 @6df7dcbd
 Acceptance (EARS):
 - AC-175.1 If a top-level key of `contracts/errors.yaml` is not a string matching `^[A-Z][A-Z0-9_]*$`, the lint command shall report `contracts-valid` at the key's line with `error code <key> must match ^[A-Z][A-Z0-9_]*$`, `<key>` written as Python's `repr` writes it.
 - AC-175.2 If a code's value is not a mapping, the lint command shall report `contracts-valid` at the code's line with `<code>: must be a mapping with meaning, when, status, message, log_level, retryable, metric`, and shall check that value no further.
@@ -90,7 +90,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-176 Check the roles and operations of permissions.yaml
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:282 @9961c9e
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:282 @6df7dcbd
 Acceptance (EARS):
 - AC-176.1 If the `roles` of `contracts/permissions.yaml` is absent or not a mapping, the lint command shall report `contracts-valid` with `roles must be a mapping of role to {identity}`, at the `roles` line, or at the file's first key line when the key is absent, and shall check the operations as if no role were defined.
 - AC-176.2 If a role's value is not a mapping, or its `identity` is absent or empty, the lint command shall report `contracts-valid` at the role's line with `role <role>: missing identity`.
@@ -107,7 +107,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-177 Check the row rules of permissions.yaml
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:318 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:318 @6df7dcbd
 Acceptance (EARS):
 - AC-177.1 When `row_rules` is absent or null, the lint command shall report no AC-177.2, AC-177.3 or AC-177.4 finding.
 - AC-177.2 If `row_rules` is present and not a list, the lint command shall report `contracts-valid` at its line with `row_rules must be a list`, and shall check no item.
@@ -120,7 +120,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-178 Check the settings of config.yaml
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:334 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:334 @6df7dcbd
 Acceptance (EARS):
 - AC-178.1 If the `settings` of `contracts/config.yaml` is absent or not a mapping, the lint command shall report `contracts-valid` with `settings must be a mapping of name to {type, default, environments, owner}`, at the `settings` line, or at the file's first key line when the key is absent, and shall check nothing else in the file.
 - AC-178.2 If a setting's value is not a mapping, the lint command shall report `contracts-valid` at the setting's line with `setting <name>: must be a mapping`.
@@ -133,7 +133,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-179 Check the tables and masking of data-classification.yaml
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:351 @be2569a
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:351 @6df7dcbd
 Acceptance (EARS):
 - AC-179.1 If the `tables` of `contracts/data-classification.yaml` is absent or not a mapping, the lint command shall report `contracts-valid` with `tables must be a mapping`, at the `tables` line, or at the file's first key line when the key is absent, and shall still check `masking`.
 - AC-179.2 If a table's value is not a mapping, the lint command shall report `contracts-valid` at the table's line with `table <table>: must be a mapping`.
@@ -149,7 +149,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-180 Check the shape of each dependency file
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:380 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:380 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:557 @8ab1fed3
 Acceptance (EARS):
 - AC-180.1 If a `.yaml` file directly in `contracts/dependencies/` loads as a mapping that lacks one of `sends`, `expects`, `auth`, `limits`, `mock` and `failures`, the lint command shall report `contracts-valid` at the file's first key line with `missing <key>`, once for each missing key, in that order.
@@ -164,7 +164,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-181 Resolve each section 7 custom type to its files and validator
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:451 @cb01a35
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:451 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:416 @be2569a
   prd-toolkit/scripts/prdlint/rules/contracts.py:504 @be2569a
 Acceptance (EARS):
@@ -179,7 +179,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-182 Run each custom type's validator and report its failure
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:496 @be2569a
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:496 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:489 @be2569a
 Acceptance (EARS):
 - AC-182.1 When a custom type has a command and at least one file, the lint command shall run the command, split into words as a POSIX shell splits them, with the type's files appended as arguments (paths relative to the PRD folder), with no shell and with the PRD folder as working directory, and shall report no finding for the type when the command exits 0.
@@ -197,7 +197,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-183 Check each backticked table.column against schema.sql
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:580 @701d5e7
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:580 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:44 @9961c9e
 Acceptance (EARS):
 - AC-183.1 Where `contracts/schema.sql` parses and holds at least one `CREATE TABLE`, if a code span on a line outside fenced code blocks of a Markdown file of the PRD folder other than errors.md holds exactly `<a>.<b>` once white space is removed from its ends (each name a letter or underscore followed by letters, digits or underscores), `<a>` is a table of schema.sql, and `<b>` is neither one of its columns, both compared as schema.sql writes them, case included, nor one of the file extensions `csv`, `tsv`, `sql`, `yaml`, `yml`, `json`, `md`, `txt`, `lkml`, `parquet`, `avro`, `orc`, `ndjson`, `jsonl`, `xml`, `xlsx`, `gz`, `zip`, `html`, `log`, `toml`, `ini`, `py`, `ts` and `js`, compared case included, the lint command shall report `schema-refs` at that line with `` `<a>.<b>`: table <a> has no column <b> ``, once for each such span.
@@ -210,7 +210,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-184 Report a cited error code the catalogue lacks
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:644 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:644 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:614 @8ab1fed3
 Acceptance (EARS):
 - AC-184.1 Where `contracts/errors.yaml` loads as a mapping, if a code the loader reads from a block's `Errors:` line is not a key of it, the lint command shall report `error-codes` at the Errors line with `error code <code> is not in contracts/errors.yaml`.
@@ -225,7 +225,7 @@ Traces: UJ-01; cli:prd_lint
 
 ### FR-185 Report a catalogued error code cited nowhere
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/contracts.py:653 @8ab1fed3
+Source: prd-toolkit/scripts/prdlint/rules/contracts.py:653 @6df7dcbd
   prd-toolkit/scripts/prdlint/rules/contracts.py:634 @8ab1fed3
 Acceptance (EARS):
 - AC-185.1 If a key of `contracts/errors.yaml` is cited by no source of AC-184.1 to AC-184.3, and no test case's `expect.errors` (a string, or a list of strings) names it, the lint command shall report `error-codes` at the key's line with `error code <code> is catalogued but cited nowhere`.

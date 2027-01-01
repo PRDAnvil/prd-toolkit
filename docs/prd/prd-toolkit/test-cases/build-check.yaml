@@ -79,6 +79,11 @@
 #        `See adoption.md.`; write docs/prd/orders/adoption.md with the five lines `# Adoption map`, an empty line,
 #        `| Area | State | Boundary |`, `|---|---|---|` and `` | import | adopted | `src/**` | ``; commit
 #        `an adoption map`; run `git tag -f base`
+#   BKB  append texts.l_reports to docs/prd/orders/stacks/go.md, whose last line is a row of its Areas table; commit
+#        `the area born in go`; run `git tag -f base`. After BKT and BKB reports is a born area of that file, with the
+#        Boundary `go/reports/**`, while the folder has no adoption.md.
+#   BG6  write go/reports/print.go with the line `package reports` and go/tests/x_test.go with the line
+#        `package tests`; append `y = 2` to src/app.py; commit `a round for reports`
 #   BG1  write go/cmd/orders/main.go with the line `package main` and go/internal/x_test.go with the line
 #        `package internal`; commit `a go round`
 #   BG2  write Makefile with the line `all:`; commit `a makefile`
@@ -1440,6 +1445,138 @@ T-595.11:
         exit: 2
         stdout: ""
         stderr_exact_lines: ["prd_build_check: stack 'python' is not a stack of this PRD"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.12:
+  ac: AC-595.1
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKT, BKR, BKB, BG6]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area reports
+    note: "go is the main stack of reports, a born area of stacks/go.md: go/reports/print.go matches its Boundary glob, go/tests/x_test.go lies in go's one test root, go/tests/, and src/app.py does neither"
+  expect:
+    output:
+      each_run:
+        exit: 1
+        stdout_exact_lines:
+        - "src/app.py: a build in stack go may edit only its Boundary for area reports and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.13:
+  ac: AC-595.3
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKT, BKR, BKB, BKA, BG6]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area reports
+    note: "BKA gives the folder an adoption.md, so reports is no born area and the check prints what --diff alone prints for this round, nothing; the check does not lint, so the row it leaves unread is not reported here"
+  expect:
+    output:
+      each_run: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.14:
+  ac: AC-595.6
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKT, BKB, BG6]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area reports
+    note: "go's one test root is go/, which holds all its code: go/reports/print.go is in the Boundary of reports, a born area, go/tests/x_test.go in no row's, and src/app.py in neither a row's nor the test root"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+        - "go/reports/print.go: a build in stack go for area import may not edit the Boundary of area reports"
+        - "src/app.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
+      run_2:
+        exit: 1
+        stdout_exact_lines:
+        - "src/app.py: a build in stack go may edit only its Boundary for area reports and its test roots"
+        stderr: ""
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.17:
+  ac: AC-595.6
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKT, BKB, BG1]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area reports
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "both files BG1 writes are in the Boundary of import, a listed area, and in the test root go/; the second is a Go unit test"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+        - "go/cmd/orders/main.go: a build in stack go for area reports may not edit the Boundary of area import"
+        - "go/internal/x_test.go: a build in stack go for area reports may not edit the Boundary of area import"
+        stderr: ""
+      run_2: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-595.18:
+  ac: AC-595.6
+  level: integration
+  target: "cli:prd_build_check"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, stacks/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [TP0, BK, BKT, BKR, BKB, BG6]
+    cwd: "<tmp>"
+    runs:
+    - python CHECK docs/prd/orders --diff base..HEAD --stack go --area import
+    note: "after BKR go's one test root is go/tests/, so go/reports/print.go lies in no test root: it gets the line that names its area, and no other"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+        - "go/reports/print.go: a build in stack go for area import may not edit the Boundary of area reports"
+        - "src/app.py: a build in stack go may edit only its Boundary for area import and its test roots"
+        stderr: ""
     effects: []
     errors: []
     leaks: none

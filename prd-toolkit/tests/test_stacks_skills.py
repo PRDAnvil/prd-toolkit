@@ -85,6 +85,21 @@ def test_preflight_takes_the_stack_s_pack_checks_its_tools_and_names_each_refusa
     assert "a second stack may build a requirement before the main stack has" in s
 
 
+def test_preflight_asks_whether_the_stack_may_start_before_anything_is_dispatched():
+    t = raw(RUN)
+    ready = f"   <scripts>/prd stacks ready docs/prd/<slug> <stack> --area <area>{GATE}\n"
+    assert t.count(ready) == 1 and t.index(ready) < t.index("3. **Dispatch the builder's round")
+    s = step(1)
+    assert "run these three, for the main stack too" in s
+    refusal = s.split("- `ready` exits other than `0`.", 1)[1].split("- `tools` exits other than `0`", 1)[0]
+    assert "The report gives each line verbatim and offers both ways on" in refusal
+    assert "`/prd-toolkit:prd-practices <stack>`" in refusal and "a `/prd-toolkit:prd-change` that records" in refusal
+    assert "A request to skip the practices, or to just build, is no recorded reason" in refusal
+    assert "you never write that line yourself" in refusal
+    skill = flat(BUILD)
+    assert "the sh pack listed none, so there was nothing to skip" in skill and "The request is not the record." in skill
+
+
 def test_every_prompt_of_a_build_in_a_stack_carries_the_stack_line_and_nothing_else_on_it():
     for path in (RUN, BUILD):
         assert "\n```\nStack: <stack>\n```\n" in raw(path), path.name
@@ -100,6 +115,8 @@ def test_the_round_s_check_takes_the_stack_and_the_area():
             '--sources <SNAP>/sources-<n>.txt; echo "prd-build-check-exit=$?"\n') in t
     s = step(3)
     assert "      <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots\n" in t
+    assert "      <path>: a build in stack <stack> for area <area> may not edit the Boundary of area <other>\n" in t
+    assert "even when it lies under a Test root" in " ".join(t.split())
     # a second stack's check has its own line, with no --sources (a run on the first wording passed `--sources /dev/null`)
     assert ('      <scripts>/prd build-check docs/prd/<slug> --diff <base>..prd-round/<area>-<n> --stack <stack> --area <area>; '
             'echo "prd-build-check-exit=$?"\n') in t

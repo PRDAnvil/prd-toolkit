@@ -182,9 +182,10 @@ def edit_cell(path: Path, lineno: int, column: int, before: str, after: str) -> 
 
 
 # Cell positions: a source row is ID, Title, Location, Covers, Read, Decision; a practice row is ID, Source,
-# Object (glob), Applies to, Practice; a section 5 row is Object (glob), Linter command, Rules live in, ...
+# Object (glob), Applies to, Practice and, in texts.stacked, Stack; a section 5 row is Object (glob),
+# Linter command, Rules live in, ...
 S_ID, S_READ, S_DECISION = 1, 5, 6
-P_ID, P_SOURCE, P_GLOB, P_APPLIES = 1, 2, 3, 4
+P_ID, P_SOURCE, P_GLOB, P_APPLIES, P_STACK = 1, 2, 3, 4, 6
 STD_RULES = 3
 
 
@@ -332,6 +333,86 @@ def PK3(tmp: Path) -> None:
     write_lines(Path(tmp) / "plug/prd-packs/demo5/pack.yaml", [
         "pack: demo5", "version: 1.0.0", _TOOLKIT, "description: A misspelt key.", "source: []",
     ])
+
+
+def _insert_after(path: Path, lineno: int, before: str, new: list[str]) -> None:
+    """Insert the lines `new` directly after line `lineno`, which must equal `before`."""
+    lines = _lines(path)
+    if lines[lineno - 1] != before:
+        raise SetupError(f"{path.name}:{lineno} is {lines[lineno - 1]!r}, not {before!r}")
+    lines[lineno:lineno] = new
+    _store(path, lines)
+
+
+def _append_text(path: Path, text: str, last_line_starts: str) -> None:
+    """Append `text` to a file that ends in a newline and whose last line starts with `last_line_starts`."""
+    now = path.read_bytes().decode("utf-8")
+    if not now.endswith("\n") or not now.splitlines()[-1].startswith(last_line_starts):
+        raise SetupError(f"{path.name} does not end in a line that starts {last_line_starts!r}")
+    if not text.endswith("\n"):
+        raise SetupError(f"the text to append to {path.name} does not end in a newline")
+    path.write_bytes((now + text).encode("utf-8"))
+
+
+def PG(tmp: Path) -> None:
+    texts = fixture("practices/texts.yaml")
+    prd_md = orders(tmp) / "prd.md"
+    _insert_after(prd_md, 2, "prd: orders", ["format: 3"])
+    language = "- Language: Python 3.12"
+    lines = _lines(prd_md)
+    if lines.count(language) != 1:
+        raise SetupError(f"prd.md holds the line {language!r} {lines.count(language)} times, not once")
+    _insert_after(prd_md, lines.index(language) + 1, language, ["- Main stack: python"])
+    write_text(orders(tmp) / "stacks" / "python.md", texts["stack_python"])
+    write_text(orders(tmp) / "stacks" / "go.md", texts["stack_go"])
+    _append_text(_pmd(tmp), texts["go_rows"], "| P-03 |")
+    write_lines(Path(tmp) / "go/orders/import.go", ["package orders"])
+    write_lines(Path(tmp) / "go/tests/import_test.go", ["package tests"])
+    write_lines(Path(tmp) / "go/reports/print.go", ["package reports"])
+
+
+def PGT(tmp: Path) -> None:
+    _insert_after(orders(tmp) / "features" / "reports.md", 2, "", ["Target: stack go", ""])
+
+
+def PGR(tmp: Path) -> None:
+    _append_text(orders(tmp) / "stacks" / "go.md", fixture("practices/texts.yaml")["l_go_reports"], "| import |")
+
+
+def PGL(tmp: Path) -> None:
+    path = orders(tmp) / "stacks" / "go.md"
+    unit = "| unit | `go test -C go ./...` |"
+    lines = _lines(path)
+    if lines.count(unit) != 1:
+        raise SetupError(f"go.md holds the line {unit!r} {lines.count(unit)} times, not once")
+    _insert_after(path, lines.index(unit) + 1, unit, ["| integration | `go test -C go ./tests/...` |"])
+
+
+def PS(tmp: Path) -> None:
+    write_text(_pmd(tmp), fixture("practices/texts.yaml")["stacked"])
+
+
+def PSR(tmp: Path) -> None:
+    """Line 17's Stack cell, two spaces between its last two `|`, becomes `rust` between those two spaces."""
+    lines = _lines(_pmd(tmp))
+    line = lines[16]
+    if not line.startswith("| P-04 |") or not line.endswith("|  |"):
+        raise SetupError(f"practices.md:17 is {line!r}, not the row of P-04 with an empty Stack cell")
+    lines[16] = line[: -len("  |")] + " rust |"
+    _store(_pmd(tmp), lines)
+
+
+def PSH(tmp: Path) -> None:
+    edit_cell(_pmd(tmp), 12, P_STACK, "Stack", "Notes")
+
+
+def PSN(tmp: Path) -> None:
+    lines = _lines(_pmd(tmp))
+    for lineno, pid in ((20, "P-07"), (19, "P-06"), (17, "P-04")):
+        if not lines[lineno - 1].startswith(f"| {pid} |"):
+            raise SetupError(f"practices.md:{lineno} is {lines[lineno - 1]!r}, not the row of {pid}")
+        del lines[lineno - 1]
+    _store(_pmd(tmp), lines)
 
 
 def setup(tmp: Path, *steps) -> None:

@@ -184,7 +184,7 @@ Traces: UJ-02; cli:prd_help; `prdlint/interface.py`
 
 ### FR-037 The catalogue it reads, and what the shipped one covers
 Status: verified
-Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @5d9bd782
+Source: prd-toolkit/scripts/prdlint/helpcat.py:39 @2cb596cd
 Acceptance (EARS):
 - AC-037.1 While the setting `PRD_HELP_DIR` is set and not empty, the help command shall read
   the catalogue from the folder that value names, the files `fields.yaml`, `commands.yaml` and
@@ -228,10 +228,30 @@ Acceptance (EARS):
   text of one or more characters.
 - AC-037.12 The shipped `commands.yaml` shall give its `build-check` entry a `usage` that holds
   `[--stack <stack> --area <area>]` and an exit code `2` text that holds `an unknown area or stack`.
+- AC-037.13 The `rules` list of the shipped `fields.yaml`'s `table.stack_areas` entry shall hold exactly one item that
+  starts with `Boundary is`, and that item shall be ``Boundary is one or more backticked globs, comma-separated. A glob may overlap one of the area's `adoption.md` Boundary, but `prd trace` reports a tracked file inside both.``
+- AC-037.14 The `rules` list of the shipped `fields.yaml`'s `table.practices` entry shall hold exactly one item that
+  starts with `Stack is`, and that item shall be ``Stack is an optional sixth column, read only in a PRD with a stacks folder: one configured stack, or empty or `-` for every stack.``
+- AC-037.15 The shipped `commands.yaml` shall give its `stacks` entry the outputs `old` and `unknown`, each with a text of
+  one or more characters, and an exit code `1` text that holds `missing, old or unknown`; and the `rules` list of
+  the shipped `fields.yaml`'s `file.stacks` entry shall hold exactly one item that holds
+  `Any other Profile key is a setting, a value the stack's code must hold.`
+- AC-037.16 The shipped `commands.yaml` shall give its `stacks` entry a usage that holds
+  `ready <prd folder> <stack> --area AREA`, the output `refused` with a text of one or more characters, and an exit
+  code `1` text that holds `ready`; the `rules` list of the shipped `fields.yaml`'s `file.stacks` entry shall hold
+  exactly one item that holds
+  `` `Practices` holds only `none (<reason>)`, the owner's decision that this stack's code needs no practices.``;
+  and the shipped `findings.yaml` shall give `stacks` a note, with a `fix` of one or more characters, whose
+  `message` is `Profile: Practices: must be 'none (<reason>)'; got '<text>'`.
+- AC-037.17 The shipped `commands.yaml` shall give its `stacks` entry a usage that holds
+  `test <prd folder> <stack> <level>`, the argument `level`, the outputs `nothing_built`, `running`, `cannot_start`,
+  `no_level_command` and `not_simple`, each argument and output with a text of one or more characters, an exit code
+  `1` text that holds `the exit code of the command that failed`, and an exit code `127` with a text of one or more
+  characters.
 Errors: -
-Edge cases: every key of `prd_brief` describes all four subcommands, and AC-341.2 reports a key that two entries cover, so `brief` covers them all and its subcommands none → AC-037.5; the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs)
-Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration], T-037.10 [integration], T-037.11 [integration], T-037.12 [integration]  (test-cases/help.yaml)
-Traces: cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml)
+Edge cases: the `table.stack_areas` text says what lint and trace do with two overlapping Boundaries (AC-573.5, AC-587.1), so a change to either rule changes it too → AC-037.13; every key of `prd_brief` describes all four subcommands, and AC-341.2 reports a key that two entries cover, so `brief` covers them all and its subcommands none → AC-037.5; the shipped catalogue may hold more entries than the listed keys → AC-037.3; a key writes `_` where the PRD's own YAML key has `-` (`case.known_failing` for `known-failing:`), and the entry's `rules` name the real spelling; `see` is the text of a heading of `references/prd-format.md`, a name for a reader, since that file is not vendored; the setting `PRD_HELP_FILE`, which named one catalogue file before this change, is not read, so a value left in the environment has no effect → AC-037.2; whether the shipped `commands.yaml` and `findings.yaml` describe everything `cli.yaml` lists is the docs script's coverage check (area site-docs)
+Tests: T-037.1 [integration], T-037.2 [integration], T-037.3 [integration], T-037.4 [integration], T-037.5 [integration], T-037.6 [integration], T-037.7 [integration], T-037.8 [integration], T-037.9 [integration], T-037.10 [integration], T-037.11 [integration], T-037.12 [integration], T-037.13 [integration], T-037.14 [integration], T-037.15 [integration], T-037.16 [integration], T-037.17 [integration]  (test-cases/help.yaml)
+Traces: FR-598; FR-599; cli:prd_help; setting `PRD_HELP_DIR` (contracts/config.yaml); FR-573; FR-587
 
 ### FR-038 Every lint rule carries a description
 Status: verified

@@ -56,4 +56,4 @@
 | trd | adopted | `prd-toolkit/scripts/prd_trd.py`, `prd-toolkit/scripts/prdlint/trd.py` |
 | edit-hook | adopted | `prd-toolkit/scripts/prd_edit_hook.py` |
 | site-docs | adopted | `scripts/site_docs.py` |
-| stacks | adopted | `prd-toolkit/scripts/prdlint/stacks.py`, `prd-toolkit/scripts/prdlint/rules/stacks.py`, `prd-toolkit/scripts/prd_stacks.py` |
+| stacks | adopted | `prd-toolkit/scripts/prdlint/stacks.py`, `prd-toolkit/scripts/prdlint/rules/stacks.py`, `prd-toolkit/scripts/prd_stacks.py`, `prd-toolkit/scripts/prdlint/projectrun.py` |

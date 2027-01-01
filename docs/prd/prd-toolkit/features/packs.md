@@ -27,7 +27,7 @@ Words used below.
 
 ### FR-494 Load a pack manifest: its keys, its identity and its YAML
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:200 @a11068ea
+Source: prd-toolkit/scripts/prdlint/packs.py:200 @6df7dcbd
 Acceptance (EARS):
 - AC-494.1 When a pack folder's `pack.yaml` is a YAML mapping that holds `pack`, `version` and `toolkit`, whose
   `pack` equals the folder's name and whose `version` is a string of the form `X.Y.Z` (digits only), each other key
@@ -63,7 +63,7 @@ Traces: cli:prd_lint; cli:prd_pack; setting PRD_PLUGINS_FILE (contracts/config.y
 
 ### FR-495 A pack manifest's value shapes
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:226 @b244f04e
+Source: prd-toolkit/scripts/prdlint/packs.py:226 @6df7dcbd
 Acceptance (EARS):
 - AC-495.1 If `description` or `grader` is present and not a string, the manifest loader shall refuse the manifest
   with `pack <folder name>: pack.yaml: <key> must be a string`.
@@ -107,7 +107,7 @@ Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-494
 
 ### FR-496 A pack manifest's file references
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:262 @a11068ea
+Source: prd-toolkit/scripts/prdlint/packs.py:262 @6df7dcbd
 Acceptance (EARS):
 - AC-496.1 If `brief` is present and is not a mapping, the manifest loader shall refuse the manifest with
   `pack <folder name>: pack.yaml: brief must be a mapping`; and if it holds a key other than `guide` and `render`,
@@ -130,7 +130,7 @@ Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-494
 
 ### FR-497 A pack's toolkit range, and the built-in validator
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:284 @b244f04e
+Source: prd-toolkit/scripts/prdlint/packs.py:284 @6df7dcbd
   prd-toolkit/scripts/prdlint/packs.py:162 @b244f04e
   prd-toolkit/scripts/prdlint/packs.py:129 @06707c1e
 Acceptance (EARS):
@@ -162,7 +162,7 @@ Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); `.prd-to
 
 ### FR-498 Resolve a named pack where its source says
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:319 @b244f04e
+Source: prd-toolkit/scripts/prdlint/packs.py:319 @6df7dcbd
 Acceptance (EARS):
 - AC-498.1 When a PRD names a pack with the source `prd-toolkit`, the pack resolver shall look for
   `<name>/pack.yaml` only in the toolkit's own packs folder (`prd-toolkit/packs/` beside the plugin's scripts, or
@@ -189,7 +189,7 @@ Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-500
 
 ### FR-499 A repository's vendored packs come first
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:325 @a11068ea
+Source: prd-toolkit/scripts/prdlint/packs.py:325 @6df7dcbd
 Acceptance (EARS):
 - AC-499.1 When the repository that holds the PRD folder (git's top level of the folder, else the folder itself)
   holds a folder `.prd-toolkit/` and `.prd-toolkit/packs/<name>/pack.yaml` is a file, the pack resolver shall take
@@ -210,7 +210,7 @@ Traces: cli:prd_lint; `.prd-toolkit/packs/`; FR-110
 
 ### FR-500 The pack-resolves rule
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/packs.py:14 @b244f04e
+Source: prd-toolkit/scripts/prdlint/rules/packs.py:14 @6df7dcbd
 Acceptance (EARS):
 - AC-500.1 If section 1 of `prd.md` or a features file holds a profile line the PRD loader reads as malformed,
   repeated or misplaced, the lint command shall report `pack-resolves` at that line with the loader's message:
@@ -274,7 +274,7 @@ Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-013; 
 
 ### FR-503 List each pack once, and pass over one that cannot be read
 Status: verified
-Source: prd-toolkit/scripts/prdlint/packs.py:424 @a11068ea
+Source: prd-toolkit/scripts/prdlint/packs.py:424 @6df7dcbd
 Acceptance (EARS):
 - AC-503.1 When the plugin's `prd_lint.py --list-packs` finds a pack again under the same name, version and source
   (an install path recorded twice, or a second install path holding the same pack), it shall print the pack's line
@@ -303,7 +303,7 @@ Traces: cli:prd_lint; FR-181; FR-182
 
 ### FR-505 Name a pack's platform words: platform-word
 Status: verified
-Source: prd-toolkit/scripts/prdlint/rules/packs.py:57 @b244f04e
+Source: prd-toolkit/scripts/prdlint/rules/packs.py:57 @6df7dcbd
 Acceptance (EARS):
 - AC-505.1 When an FR or NFR block that is not removed belongs to an area whose pack resolves with a non-empty
   `vocabulary`, the lint command shall report `platform-word`, severity `warn`, at the block's heading line for each
@@ -354,7 +354,7 @@ Traces: cli:prd_lint; FR-021; FR-028; FR-130; `references/languages/`
 
 ### FR-507 Report a language table that cannot be used
 Status: verified
-Source: prd-toolkit/scripts/prdlint/languages.py:103 @b244f04e
+Source: prd-toolkit/scripts/prdlint/languages.py:103 @6df7dcbd
 Acceptance (EARS):
 - AC-507.1 If the table file AC-506.1 finds cannot be used, the lint command shall report `language-table` at the
   frontmatter's `language:` line (AC-021.1's placement) with `language table <path>: <problem>`, `<path>` being the

@@ -2,7 +2,7 @@
 built in two stacks.
 
 Usage (from the eval workspace; never write into the plugin tree):
-    python3 -B <this file> <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python]
+    python3 -B <this file> <dst> [--second sh|go] [--state <state>]
 
 One commit on `main` holds an Approved PRD `hello` at 1.0.0, format 3 (docs/prd/hello): FR-001 "Greet by
 name" is `approved` and nothing implements it. `python` is the project's main stack. The second stack
@@ -11,7 +11,8 @@ builds the area `hello` too, with its own Levels and an Areas row:
 sh   (the default) a POSIX shell build under `sh/`. It needs nothing installed, so an eval runs anywhere.
      Its unit level runs `sh/tests/run`, which this script writes: it runs every `sh/tests/test_*.sh`.
 go   a Go build under `go/`. This script writes no Go file and no `go.mod`: Go code is written only
-     after the PRD holds Go's best practices.
+     after the PRD holds Go's best practices, so `prd stacks ready` refuses a build in it. The stack
+     files of `python` and `sh` record that they have none, and a build in either may start.
 
 AC-001.2 (an empty name, or none) states the line each stack prints, and has three cases: T-001.3 is
 shared, T-001.4 pins the main stack's line (`stacks: [python]`) and T-001.5 the second stack's. A case
@@ -42,6 +43,22 @@ sh-names-python  on top of python-verified (`--second sh` only): a whole build o
                  main stack's command skips it. No build's code is wrong: the test names a file of one
                  stack's build where its case names the subject.
 
+Four states change what the one commit of `approved` holds, and nothing is built in them (`--second sh` only):
+
+sh-no-practices  stacks/sh.md has no `- Practices:` line and the PRD no practices.md, so
+                 `prd stacks ready docs/prd/hello sh --area hello` refuses a build in sh. python's may start.
+sh-old-tool      sh's `Tools:` line also asks for git 4.0 or later, which no machine has:
+                 `prd stacks tools docs/prd/hello sh` prints `old: git <version>, needs 4.0` and exits 1.
+sh-setting       sh's Profile has a line outside the named keys, a setting: `set -fu` is the first command of
+                 `sh/hello`. No AC, test case or Harness line speaks of it.
+sh-sources       sh-no-practices, then one more commit: best-practice sources, `docs/sources/shell-style.md`
+                 and `docs/sources/awk-style.md` (awk is no stack of the PRD), and `tools/indentcheck`, the checker
+                 the first one names. The command it names, `sh tools/indentcheck -l`, lists the files that break
+                 the rule and always exits 0; its other mode, `-d`, exits 1 for them. Like `gofmt`'s
+                 usage, the tool's says nothing of exit codes. A third source, `docs/sources/shell-usage.md`,
+                 names `sh tools/usagecheck`, which finds its files itself and refuses a file name, as a linter that
+                 takes packages does: a standards row for it needs `files: none`.
+
 The repository also holds `uv.lock`, the CLAUDE.md block and the vendored `.prd-toolkit/`, copied from
 the plugin tree this file sits in, and an ignored `.venv` with pytest, on a uv-managed CPython 3.14
 (installed first: in an eval's fresh home uv could otherwise settle on an interpreter outside the
@@ -56,9 +73,10 @@ PLUGIN = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PLUGIN / "tests"))
 from legacy import commit, git  # noqa: E402
 
-USAGE = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python]"
-STATES = ("approved", "python-verified", "sh-misread", "sh-names-python")
-SH_ONLY = ("sh-misread", "sh-names-python")  # the states that hold a build in sh
+STATES = ("approved", "python-verified", "sh-misread", "sh-names-python", "sh-no-practices", "sh-old-tool", "sh-setting",
+          "sh-sources")
+SH_ONLY = STATES[2:]  # the states that need the second stack sh
+USAGE = f"usage: stacks_repo.py <dst> [--second sh|go] [--state {'|'.join(STATES)}]"
 PRD = "docs/prd/hello"
 
 # What differs between the two second stacks: the stack file, the subject the harness runs, the
@@ -73,6 +91,7 @@ SECOND = {
 - Tools: `sh`
 - Subject: the command `sh sh/hello`
 - Test roots: `sh/tests/`
+- Practices: none (a sample project for the evals)
 
 ## Levels
 
@@ -99,7 +118,7 @@ SECOND = {
 ## Profile
 
 - Language: Go 1.27 or later
-- Tools: `go` 1.27 or later, `gofmt`
+- Tools: `go version` 1.27 or later, `gofmt`
 - Subject: the command `go/bin/hello`
 - Build: `go build -C go -o bin/hello ./cmd/hello`
 - Test roots: `go/`
@@ -132,6 +151,7 @@ PYTHON_STACK = """# Stack: python
 - Language: Python 3.12
 - Tools: `uv`
 - Subject: the command `python -m hello`
+- Practices: none (a sample project for the evals)
 """
 
 PYPROJECT = """[project]
@@ -648,6 +668,78 @@ def test_empty_name_prints_the_sh_line():
 '''
 
 
+# --- states sh-no-practices, sh-old-tool, sh-setting and sh-sources: a changed stacks/sh.md ---
+
+SH_NO_PRACTICES = ("- Practices: none (a sample project for the evals)\n", "")
+SH_FILE_CHANGE = {
+    "sh-no-practices": SH_NO_PRACTICES,
+    "sh-old-tool": ("- Tools: `sh`\n", "- Tools: `sh`, `git --version` 4.0 or later\n"),
+    "sh-setting": ("- Test roots: `sh/tests/`\n",
+                   "- Test roots: `sh/tests/`\n- Shell options: `set -fu`, the first command of `sh/hello`\n"),
+    "sh-sources": SH_NO_PRACTICES,
+}
+
+SHELL_STYLE = """# Shell style for our commands
+
+These are the rules our POSIX shell commands follow.
+
+1. Every variable expansion sits inside double quotes, in a test too.
+2. Every function has a one-line comment above it that says what it prints or returns.
+3. A function returns its status; only the last line of a script calls `exit`.
+4. Indent with four spaces, never with a tab. Check it with `sh tools/indentcheck -l <files>`, which lists each file
+   that breaks the rule.
+"""
+
+AWK_STYLE = """# Awk style for our programs
+
+These are the rules our POSIX awk programs follow.
+
+1. Every function lists its local variables after its parameters, set off by four spaces.
+2. A program takes its settings from `-v` assignments and never reads `ENVIRON`.
+3. A rule's opening brace sits on the line of its pattern.
+"""
+
+INDENTCHECK = """#!/bin/sh
+# indentcheck: find lines indented with a tab.
+#
+# Usage: sh tools/indentcheck -l <file>...   list the files that have such a line
+#        sh tools/indentcheck -d <file>...   print each such line as <file>:<line>
+mode=${1-}
+case "$mode" in
+    -l | -d) shift ;;
+    *) echo "usage: sh tools/indentcheck -l|-d <file>..." >&2; exit 2 ;;
+esac
+tab=$(printf '\\t')
+found=0
+for f in "$@"; do
+    lines=$(grep -n "^ *$tab" "$f" | cut -d: -f1)
+    [ -n "$lines" ] || continue
+    found=1
+    if [ "$mode" = -l ]; then echo "$f"; else for n in $lines; do echo "$f:$n"; done; fi
+done
+[ "$mode" = -l ] || exit "$found"
+"""
+
+SHELL_USAGE = """# Usage lines in our commands
+
+Every command directly under `sh/` has a comment line that starts `# Usage:` and shows how to call it. Check it with
+`sh tools/usagecheck`, which looks at all of them together.
+"""
+
+USAGECHECK = """#!/bin/sh
+# usagecheck: every command directly under sh/ has a `# Usage:` line.
+#
+# Usage: sh tools/usagecheck
+[ "$#" -eq 0 ] || { echo "usage: sh tools/usagecheck (it takes no arguments)" >&2; exit 2; }
+bad=0
+for f in sh/*; do
+    [ -f "$f" ] || continue
+    grep -q '^# Usage:' "$f" || { echo "$f: no usage line"; bad=1; }
+done
+exit "$bad"
+"""
+
+
 def _write(repo: Path, files: dict[str, str]) -> None:
     for rel, text in files.items():
         p = repo / rel
@@ -716,6 +808,12 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
     python = subprocess.run(["uv", "python", "find", "--managed-python", "3.14"], capture_output=True, text=True,
                             encoding="utf-8", check=True).stdout.strip()
     its = SECOND[second]
+    stack_file = its["file"]
+    if state in SH_FILE_CHANGE:
+        old, new = SH_FILE_CHANGE[state]
+        if stack_file.count(old) != 1:
+            sys.exit(f"stacks_repo: the stack file does not hold exactly one {old!r}")
+        stack_file = stack_file.replace(old, new)
     values = {"second": second, "subject": its["subject"], "line": its["line"], "architecture": its["architecture"],
               "unit": its["unit"]}
     repo.mkdir(parents=True, exist_ok=True)
@@ -734,7 +832,7 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
         base + "test-cases/hello.yaml": CASES % values,
         base + "contracts/errors.yaml": "# Format: references/prd-format.md, \"Contract YAML shapes\".\n{}\n",
         base + "stacks/python.md": PYTHON_STACK,
-        base + f"stacks/{second}.md": its["file"],
+        base + f"stacks/{second}.md": stack_file,
     })
     if second == "sh":
         _write(repo, {"sh/tests/run": SH_RUN})
@@ -747,12 +845,18 @@ def main(dst: str, second: str = "sh", state: str = "approved") -> None:
         sys.exit("stacks_repo: prd_block wrote no CLAUDE.md")
     commit(repo, f"Add hello: the PRD approved at 1.0.0, to be built in python and {second}\n\nRefs: FR-001", ".",
            date="2026-01-02T12:00:00+0000")
-    if state != "approved":
+    if state in ("python-verified", "sh-misread", "sh-names-python"):
         _python_build(repo)
     if state == "sh-misread":
         _sh_build(repo)
     if state == "sh-names-python":
         _sh_verified_then_names_python(repo)
+    if state == "sh-sources":
+        _write(repo, {"docs/sources/shell-style.md": SHELL_STYLE, "docs/sources/awk-style.md": AWK_STYLE,
+                      "docs/sources/shell-usage.md": SHELL_USAGE, "tools/indentcheck": INDENTCHECK,
+                      "tools/usagecheck": USAGECHECK})
+        commit(repo, "Add the team's style notes and their checkers\n\nRefs: none (no behaviour change)", "docs/sources",
+               "tools", date="2026-01-03T12:00:00+0000")
     status = git(repo, "status", "--porcelain").strip()
     if status:
         sys.exit(f"stacks_repo: the tree is not clean:\n{status}")

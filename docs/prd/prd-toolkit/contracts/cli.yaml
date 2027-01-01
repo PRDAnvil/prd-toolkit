@@ -57,7 +57,7 @@ prd_lint:
     brief-question: "briefs/<name>.md, at the heading or the marker: question heading must be ### Q<n> <title> | question Q<n> repeats an earlier Q<n> | question Q<n> has no q marker | question Q<n>: an open marker cites no ID | question Q<n>: a noticed marker needs evidence or figures | question Q<n>: evidence '<value>' must be <path>:<line> or <path>:<first>-<last> | question Q<n>: figures=<Fn> names no figure (FR-356)"
     brief-pack-block: "briefs/<name>.md, at the line: pack block is not closed | pack block opened inside the pack block at line <n> | <!-- /pack --> closes no pack block | pack block names area '<area>', which is not a member area | pack block names pack '<pack>', but area '<area>' uses pack '<its pack>' | svg is not self-contained: <reason> (FR-357)"
     id-claimed: "<file>, at the definition, severity warn, format-2 PRD only: <ID> was never claimed on the ID ledger; take new IDs from prd change ids claim (FR-513)"
-    stacks: "prd.md, at the format line, the heading of section 1 or the Main stack line: stacks/ needs format: 3 in the frontmatter | format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack | prd.md, at the heading of section 1: stacks/ needs a '- Main stack: <stack>' line in section 1 | Main stack: needs a stacks/ folder | Main stack: must be a stack name: a lowercase letter, then lowercase letters, digits or hyphens | Main stack: repeated (first at line <n>); one Main stack: line per PRD (FR-569); prd.md or a features file, at the line that names the stack: stack <stack> has no file stacks/<stack>.md (FR-570); stacks/<name>, line 0: '<name>' is not a stack file; a stack file is stacks/<stack>.md, <stack> a lowercase letter, then lowercase letters, digits or hyphens; stacks/<stack>.md: heading must be '# Stack: <stack>' | unexpected section '## <title>' | Profile needs a '- Language: <text>' line | Profile line must be '- <Key>: <text>' | Profile: <Key>: repeated (first at line <n>) (FR-571); Deliverables header must be '| Deliverable | Step | Output | Runs on |' | deliverable '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens | deliverable '<name>' appears twice | deliverable <name>: Step must be one backticked command or none; got '<cell>' | deliverable <name>: Output must be one backticked path or glob; got '<cell>' (FR-572); Areas header must be '| Area | Boundary |' | area '<cell>' is not an area of this PRD | area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row | area '<area>' appears twice | area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>' (FR-573); Built header must be '| ID | Status | Digest | Commit |' | '<cell>' is not a requirement of an area this stack lists | <ID> appears twice | <ID>: Status '<cell>' is not one of built, verified, live | <ID>: Digest '<cell>' must be 12 hexadecimal digits (FR-574); operations.md, at the Variants header line, its heading line or the row: Variants header must be '| Variant | Stack | Deliverables | Needs |' | variant '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens | variant '<name>' appears twice | variant <name>: stack '<cell>' has no file stacks/<cell>.md | variant <name>: '<text>' is not a deliverable of stack <stack> (FR-578); stacks/<stack>.md, at the Levels heading, the header line or the row: Levels: <stack> is the project's main stack; its levels are testing.md's | Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |' | level '<cell>' is not a level of testing.md | level '<level>' appears twice | level <level>: Harness command must be one simple command in backticks; got '<cell>' | level <level>: Timeout '<cell>' is not a whole number of seconds of at least 1 | level <level>: Harness command is testing.md's own, so it would test the build of <main> (FR-582); stacks/<stack>.md, at the Profile line or the Profile heading: Profile: Build: must be one simple command in backticks; got '<text>' | Profile: Test roots: must be one or more backticked directories, comma-separated; got '<text>' | Profile: Test roots: '<entry>' is not a directory inside the repository | Profile: Test roots: '<entry>' overlaps testing.md's test root '<root>' | Profile: Runner setup: must be one or more backticked commands, comma-separated; got '<text>' | Profile needs a '- Subject: <text>' line: shared tests run against this stack's build | Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place (FR-583); a test-cases file, at the case's stacks: line: <T-id>: stacks: needs a stacks/ folder | <T-id>: stacks: must be a list of one or more stack names | <T-id>: stacks: <name> is not a stack of this PRD | <T-id>: stacks: <name> does not build the area <area> (FR-585); a test-cases file, at the case's level: line: <T-id>: level <level> has no row in the Levels of stack <stack> | a features file or nfr.md, at the criterion's line: <AC-id>: no test case applies to stack <stack> (FR-586)"
+    stacks: "prd.md, at the format line, the heading of section 1 or the Main stack line: stacks/ needs format: 3 in the frontmatter | format: 3 needs a stacks/ folder that holds a file stacks/<stack>.md for each stack | prd.md, at the heading of section 1: stacks/ needs a '- Main stack: <stack>' line in section 1 | Main stack: needs a stacks/ folder | Main stack: must be a stack name: a lowercase letter, then lowercase letters, digits or hyphens | Main stack: repeated (first at line <n>); one Main stack: line per PRD (FR-569); prd.md or a features file, at the line that names the stack: stack <stack> has no file stacks/<stack>.md (FR-570); stacks/<name>, line 0: '<name>' is not a stack file; a stack file is stacks/<stack>.md, <stack> a lowercase letter, then lowercase letters, digits or hyphens; stacks/<stack>.md: heading must be '# Stack: <stack>' | unexpected section '## <title>' | Profile needs a '- Language: <text>' line | Profile line must be '- <Key>: <text>' | Profile: <Key>: repeated (first at line <n>) (FR-571); Deliverables header must be '| Deliverable | Step | Output | Runs on |' | deliverable '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens | deliverable '<name>' appears twice | deliverable <name>: Step must be one backticked command or none; got '<cell>' | deliverable <name>: Output must be one backticked path or glob; got '<cell>' (FR-572); Areas header must be '| Area | Boundary |' | area '<cell>' is not an area of this PRD | area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row | area '<area>' appears twice | area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>' (FR-573); Built header must be '| ID | Status | Digest | Commit |' | '<cell>' is not a requirement of an area this stack lists | <ID> appears twice | <ID>: Status '<cell>' is not one of built, verified, live | <ID>: Digest '<cell>' must be 12 hexadecimal digits (FR-574); operations.md, at the Variants header line, its heading line or the row: Variants header must be '| Variant | Stack | Deliverables | Needs |' | variant '<cell>' is not a name: a lowercase letter, then lowercase letters, digits or hyphens | variant '<name>' appears twice | variant <name>: stack '<cell>' has no file stacks/<cell>.md | variant <name>: '<text>' is not a deliverable of stack <stack> (FR-578); stacks/<stack>.md, at the Levels heading, the header line or the row: Levels: <stack> is the project's main stack; its levels are testing.md's | Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |' | level '<cell>' is not a level of testing.md | level '<level>' appears twice | level <level>: Harness command must be one simple command in backticks; got '<cell>' | level <level>: Timeout '<cell>' is not a whole number of seconds of at least 1 | level <level>: Harness command is testing.md's own, so it would test the build of <main> (FR-582); stacks/<stack>.md, at the Profile line or the Profile heading: Profile: Build: must be one simple command in backticks; got '<text>' | Profile: Test roots: must be one or more backticked directories, comma-separated; got '<text>' | Profile: Test roots: '<entry>' is not a directory inside the repository | Profile: Test roots: '<entry>' overlaps testing.md's test root '<root>' | Profile: Runner setup: must be one or more backticked commands, comma-separated; got '<text>' | Profile: Practices: must be 'none (<reason>)'; got '<text>' | Profile needs a '- Subject: <text>' line: shared tests run against this stack's build | Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place (FR-583); a test-cases file, at the case's stacks: line: <T-id>: stacks: needs a stacks/ folder | <T-id>: stacks: must be a list of one or more stack names | <T-id>: stacks: <name> is not a stack of this PRD | <T-id>: stacks: <name> does not build the area <area> (FR-585); a test-cases file, at the case's level: line: <T-id>: level <level> has no row in the Levels of stack <stack> | a features file or nfr.md, at the criterion's line: <AC-id>: no test case applies to stack <stack> (FR-586)"
   registries_findings:
     registries_decision: "prd.md, at the row: standards Decision '<d>' is not one of enforced, declined, proposed | skills Decision '<d>' is not one of required, recommended, declined, proposed | standards row is still 'proposed' but the PRD is Approved | skills row is still 'proposed' but the PRD is Approved (FR-132)"
     registries_command: "prd.md, at the row: enforced standards row has no linter command ('<cell>'); put it in backticks | enforced linter command '<word>' is not on PATH (FR-133)"
@@ -353,8 +353,8 @@ prd_practices:
     "-h, --help": "print the help to stdout"
   output:
     source_line: "stdout: <id> (<decision>, read <read>): <title>, <location>; covers <covers>, one line per source in the table's order (FR-050)"
-    practice_line: "stdout: <id> (<source>, <applies to>, <glob>): <practice>, one line per practice in the table's order, after the source lines; with --paths, only the matching code practices and no source line (FR-050)"
-    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "practices", "sources": [{"id", "title", "location", "covers", "read", "decision", "line"}], "practices": [{"id", "source", "glob", "applies_to", "practice", "line"}]}; each value a string but line, a number (FR-051)'
+    practice_line: "stdout: <id> (<source>, <applies to>, <glob>): <practice>, one line per practice in the table's order, after the source lines; with --paths, only the matching code practices and no source line; a practice that names a stack has , <stack> after its glob (FR-050)"
+    json_document: 'stdout, --json: one line, {"interface": 1, "kind": "practices", "sources": [{"id", "title", "location", "covers", "read", "decision", "line"}], "practices": [{"id", "source", "glob", "applies_to", "practice", "line"}]}; each value a string but line, a number; in a PRD with a stacks folder each practice has one more key, stack, last: a string or null (FR-051)'
     json_error: 'stdout, --json on exit 2: one line, {"interface": 1, "kind": "practices", "error": <message>} (FR-052)'
     interface: "stdout, --interface: 1 (FR-051)"
     not_a_prd: "stderr: prd_practices: <resolved folder>: no prd.md, optionally followed by ; found <name>; the file name is lowercase prd.md (FR-052)"
@@ -373,6 +373,7 @@ prd_practices:
     practice_source: "practices.md: practice <id>: source '<source>' is not in the Sources table | practice <id>: source <source> is '<decision>', not approved (FR-049)"
     applies_to: "practices.md: practice <id>: Applies to '<value>' is not code or prd (FR-049)"
     code_glob: "practices.md: practice <id>: a code practice needs a glob in Object (glob) (FR-049)"
+    practice_stack: "practices.md: practice <id>: Stack '<stack>' is not a stack of this PRD (FR-049)"
     read_date: "practices.md: source <id>: Read '<read>' is not a date YYYY-MM-DD (FR-049)"
     standards_source: "prd.md: standards row names <S-id>, which is not in practices.md | standards row names <S-id>, which is '<decision>' in practices.md, not approved (FR-049)"
   exit_codes:
@@ -762,7 +763,7 @@ prd_trace:
     "--interface": "print the interface number 1; the folder is not read (FR-088)"
     "-h, --help": "print the help"
   output:
-    finding: "stdout: <path>:<line>: <rule>: <message>, the rule one of t-implemented, test-cites-live, commit-refs, status-current, known-failing-tags and stack-boundary (FR-082 to FR-087, FR-090, FR-587)"
+    finding: "stdout: <path>:<line>: <rule>: <message>, the rule one of t-implemented, test-cites-live, commit-refs, status-current, known-failing-tags, stack-boundary and stack-test-root (FR-082 to FR-087, FR-090, FR-587, FR-597)"
     json_document: 'stdout, --json: one line, {"interface": 1, "kind": "trace", "prd", "version", "dir", "errors", "warnings", "findings": [{"file", "line", "rule", "severity", "message"}]} (FR-088)'
     json_error: 'stdout, --json on exit 2: {"interface": 1, "kind": "trace", "error": <message>} (FR-088)'
     interface: "stdout, --interface: 1 (FR-088)"
@@ -877,7 +878,7 @@ prd_hooks:
     prd-lint: "sh .prd-toolkit/prd lint --ci <q>; sh .prd-toolkit/prd hooks check --ci <q>; with links.md, sh .prd-toolkit/prd links check --ci <q> (FR-114)"
     prd-trace: "sh .prd-toolkit/prd trace <q> --range <range>; range $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD on GitLab, ${{ github.event.pull_request.base.sha }}..HEAD on GitHub (FR-114, FR-116, FR-117)"
     test-<level>: "the build-gate level's Harness command, after the Build command of the project's main stack when its stack file has one (FR-114)"
-    test-<stack>-<level>: "for each stack with a Levels table other than the project's main stack, in stack-name order, one per build-gate level of that table: the stack's Build command when it has one, then the level's command (FR-114)"
+    test-<stack>-<level>: "for each stack with a Levels table other than the project's main stack, in stack-name order, one per build-gate level of that table: sh .prd-toolkit/prd stacks test <q> <stack> <level>, which runs the stack's Build command and the level's command when the job runs (FR-114, FR-599)"
     drift-<env>: "manual: sh .prd-toolkit/prd drift <q> --env <env> (FR-115)"
     test-deploy-<env>: "manual: export PRD_ENV=<env> TEST_ENV=<env>; <harness command>, one per level (FR-115)"
     secrets_line: "line 2 with a manual job and named secrets: # Manual jobs may need these secrets (operations.md Secrets): <names> (FR-118)"
@@ -917,7 +918,7 @@ prd_build_check:
   usage: "stderr: the usage line, then prd_build_check: give exactly one of --diff, --results (with --tids) or --stale (with --tids); --sources goes with --diff (FR-186)"
   tester_test: "stdout, one line per changed path that lies under a test root of testing.md (tests when it names none) and whose text at <base> or <head> cites a T-id of a level other than unit: <path> cites <T-ids>, a tester's test: the builder may not edit it; a changed path under no test root gets no such line (FR-074)"
   prd_folder: "stdout, --diff: <path>: the builder may not edit the PRD folder (FR-190)"
-  stack_files: "stdout, --diff with --stack and --area, <area> a listed area of <stack>'s file, after the tester_test and prd_folder lines and before every .prd-toolkit/ line, one line per changed path outside the row's Boundary, the stack's test roots, the PRD folder and .prd-toolkit/: <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots; with the main stack of <area>, the lines of --diff alone (FR-595)"
+  stack_files: "stdout, --diff with --stack and --area, <area> a listed area or a born area of <stack>'s file, after the tester_test and prd_folder lines and before every .prd-toolkit/ line, one line per changed path outside the row's Boundary, the stack's test roots, the PRD folder and .prd-toolkit/: <path>: a build in stack <stack> may edit only its Boundary for area <area> and its test roots; in its place, for a path outside the row's Boundary that lies in the Boundary of another listed or born area's row of that file, in a test root or not: <path>: a build in stack <stack> for area <area> may not edit the Boundary of area <other>; with the main stack of an <area> that is no born area, the lines of --diff alone (FR-595)"
   stack_usage: "stderr: the usage line, then prd_build_check: --stack needs --area | prd_build_check: --area needs --stack | prd_build_check: --stack and --area go with --diff (FR-595)"
   vendored_copy: "stdout, --diff, after every other --diff line, <head> holding no plugin directory or several: <path>: the builder may not edit the vendored .prd-toolkit/ copy (FR-191)"
   refresh: "stdout, --diff, <head> holding one plugin directory: <path>: differs from the plugin; refresh it with prd_hooks.py vendor, one per differing path of .prd-toolkit/, sorted (FR-192)"
@@ -1014,10 +1015,13 @@ prd_drift:
     1: "at least one finding, no tool error"
     2: "usage, a missing package, a folder that cannot be loaded, an unknown --env, a tool error, an internal error"
 prd_launcher:
-  # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069).
+  # The sh launcher prd-toolkit/scripts/prd and its vendored copy .prd-toolkit/prd, the same file (launcher, FR-069, FR-600).
   invocation: "prd-toolkit/scripts/prd <command> [arguments], or .prd-toolkit/prd <command> [arguments]; prd --version prints the toolkit's version"
   find: "first: uv python find --system \">=3.11,<3.15\", its stderr not shown (FR-069)"
   run: "then exec: uv run --quiet --no-project --project <here> --python <the path the find printed, or >=3.11,<3.15 when it exited other than 0 or printed nothing> --with-requirements <req> python <here>/prd_dispatch.py <command> [arguments], <req> <here>/requirements-publish.txt for publish or brief when that file exists, else <here>/requirements.txt (FR-069, FR-366)"
+  environment:
+    PRD_CALLER_PATH: "set for the run line when the command is stacks: the PATH the launcher was called with (FR-600)"
+    PRD_CALLER_VIRTUAL_ENV: "set for the run line when the command is stacks: the VIRTUAL_ENV the launcher was called with, empty when it was not set (FR-600)"
   output:
     no_uv: "stderr: prd: uv is not on PATH; install uv"
   exit_codes:
@@ -1026,7 +1030,7 @@ prd_launcher:
 prd_context:
   invocation: "uv run --script prd-toolkit/scripts/prd_context.py [--area AREA] [--req ID[,ID...]] [--stack STACK] [--for {decide,implement}] [--context N] [--json] [--interface] [prd_dir]; through the launcher, prd context"
   implement_parts: "Header, Stack, Glossary, Requirements, Code, Practices, Levels, Harness defaults, Rubric conventions, Cited, Upstream contracts, Known defects, Open questions, History; a part with nothing to hold is left out or holds None. as before; Practices only when the PRD folder holds practices.md, holding None. when no code practice matches, and with no practices.md the pack is unchanged (FR-055)"
-  practices_item: "text: <id> (<source>): <practice>, one item per matching code practice; JSON: a parts entry {\"title\": \"Practices\", \"id\", \"file\": \"practices.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null} (FR-055)"
+  practices_item: "text: <id> (<source>): <practice>, one item per matching code practice that names no stack, and <id> (<source>, `<glob>`): <practice>, one per code practice that names the pack's stack; JSON: a parts entry {\"title\": \"Practices\", \"id\", \"file\": \"practices.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null} (FR-055)"
   json_document: 'stdout, --json: one line, {"interface": 1, "kind": "context", "prd", "mode", "area", "ids", "parts": [<part entry>, …]}, the parts in the text pack''s order (FR-055); with --stack, "stack" directly after "area" (FR-581)'
   area_notes_part: "with --area, in either mode: the part Area notes, directly before Requirements, when the area's features file holds area notes (features/context-notes.md); text: ## Area notes, an empty line, the notes' lines, an empty line; JSON: a parts entry {\"title\": \"Area notes\", \"id\": null, \"file\": \"features/<area>.md\", \"line\", \"text\", \"stale\": false, \"counted\": true, \"moved\": null}; with no area notes the pack is as before (FR-072)"
   arguments:
@@ -1044,7 +1048,7 @@ prd_context:
     decide_parts: "Header, Stack, Glossary, Area notes, Requirements, Cited, Upstream contracts, Known defects, Open questions, History; a part with nothing to hold is left out or holds None. (FR-220)"
     repo_parts: "Header, Stack, Areas (FR-203)"
     header_prd_line: "PRD: <folder> version <version> mode <mode> (FR-203, FR-204)"
-    header_area_line: "Area: <area> (<state>; Boundary: <globs>) | (<state>) | (-) (FR-204); with --stack for a stack that is not the area's main stack, <globs> are those of the stack file's Areas row for the area, and <state> is - when adoption.md has no row for it (FR-594)"
+    header_area_line: "Area: <area> (<state>; Boundary: <globs>) | (<state>) | (-) (FR-204); with --stack for a stack that is not the area's main stack, and for a born area, <globs> are those of the stack file's Areas row for the area, and <state> is - when adoption.md has no row for it (FR-594)"
     header_size_line: "pack <n> bytes (~<k>k tokens, bytes / 4); prd.md <n>[; features/<area>.md <n>] (FR-204)"
     areas_line: "- <area> (<state>; Boundary: <globs>) | - <area> (<state>) | - <slug> (FR-203)"
     cited_missing_code: "<CODE>: not in contracts/errors.yaml (FR-210)"
@@ -1107,23 +1111,35 @@ prd_trd:
     1: "an --out path refused (FR-267)"
     2: "no prd.md, no git work tree, no commit, an --out file that cannot be written, or a usage error (FR-267)"
 prd_stacks:
-  # The stacks command (area stacks): the books of a build in a stack (FR-588 to FR-593).
-  invocation: "uv run --script prd-toolkit/scripts/prd_stacks.py tools <prd_dir> <stack> | behind <prd_dir> <stack> [--area AREA] | cases <prd_dir> <stack> | record <prd_dir> <stack> --status built|verified --commit SHA <ID>... | digest <prd_dir> <stack> <ID>; through the launcher, prd stacks"
+  # The stacks command (area stacks): the books of a build in a stack (FR-588 to FR-593) whether one may start (FR-598), and the run of a level's tests (FR-599).
+  invocation: "uv run --script prd-toolkit/scripts/prd_stacks.py tools <prd_dir> <stack> | behind <prd_dir> <stack> [--area AREA] | cases <prd_dir> <stack> | record <prd_dir> <stack> --status built|verified --commit SHA <ID>... | digest <prd_dir> <stack> <ID> | ready <prd_dir> <stack> --area AREA | test <prd_dir> <stack> <level>; through the launcher, prd stacks"
   arguments:
     prd_dir: "the PRD folder, one that has a stacks/ folder (FR-588)"
     stack: "a stack the PRD configures (FR-588)"
-    --area: "behind, as --area AREA: the requirements of that area alone, an area the stack builds (FR-590)"
+    --area: "behind, as --area AREA: the requirements of that area alone, an area the stack builds (FR-590); ready, required: the area a build is to start in, one the stack builds (FR-598)"
     --status: "record, as --status built or --status verified: the Status cell of the rows it writes (FR-592)"
     --commit: "record, as --commit SHA: the Commit cell of the rows it writes, 7 to 40 hexadecimal digits (FR-592)"
+    level: "test: a level the stack has a Harness command for (FR-599)"
     ID: "record: one or more UJ, FR or NFR IDs; digest: exactly one (FR-592, FR-593)"
     "-h, --help": "print the help to stdout"
+  environment:
+    PRD_CALLER_PATH: "tools and test: the PATH of the project's environment, as the launcher sets it; not set when the script is run without the launcher (FR-589, FR-599, FR-600)"
+    PRD_CALLER_VIRTUAL_ENV: "tools and test, read when PRD_CALLER_PATH is set: the VIRTUAL_ENV of the project's environment, empty for none (FR-589, FR-599, FR-600)"
   output:
-    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH (FR-589)"
+    missing: "stdout, tools: missing: <program>, one line per tool of the stack's Tools line that is not on the PATH of the project's environment (FR-589)"
+    old: "stdout, tools: old: <program> <version found>, needs <version>, one line per checked tool whose version is lower (FR-589)"
+    unknown: "stdout, tools: unknown: <program>, needs <version>, one line per checked tool whose version cannot be read (FR-589)"
     to_build: "stdout, behind: <ID> <area> <state>, <state> one of not built, behind and built (FR-590)"
     in_force: "stdout, cases: <T-id>, one line per test case in force for the stack (FR-591)"
     recorded: "stdout, record: recorded <ID> <status> <digest>, one line per ID (FR-592)"
     digest: "stdout, digest: the 12 hexadecimal digits of the requirement's digest in the stack (FR-593)"
-    area_not_built: "stderr, exit 1, behind: prd_stacks: stack <stack> does not build the area <area> (FR-590)"
+    refused: "stdout, ready: refused: <reason>, one line per reason why a build may not start (FR-598)"
+    nothing_built: "stdout, test: <stack> has built nothing yet; no test to run (FR-599)"
+    running: "stdout, test: $ <command>, before each command it starts (FR-599)"
+    cannot_start: "stderr, exit 127, test: prd_stacks: cannot start <command> (FR-599)"
+    no_level_command: "stderr, exit 2, test: prd_stacks: stack <stack> has no Harness command for the level <level> (FR-599)"
+    not_simple: "stderr, exit 2, test: prd_stacks: the Harness command of the level <level> is not one simple command: <command> (FR-599)"
+    area_not_built: "stderr, exit 1 from behind, exit 2 from ready: prd_stacks: stack <stack> does not build the area <area> (FR-590, FR-598)"
     not_a_requirement: "stderr, exit 1, record and digest: prd_stacks: <ID> is not a requirement of this PRD (FR-592, FR-593)"
     not_recorded: "stderr, exit 1, record: prd_stacks: <ID>: a removed block is not recorded, or prd_stacks: <ID>: an as-built block is not recorded (FR-592)"
     main_stack: "stderr, exit 1, record: prd_stacks: <ID>: <stack> is the main stack of the area <area>; its status is its Status: line (FR-592)"
@@ -1135,9 +1151,10 @@ prd_stacks:
     no_stacks_folder: "stderr, exit 2: prd_stacks: <resolved folder>: no stacks/ folder (FR-588)"
     unknown_stack: "stderr, exit 2: prd_stacks: stack '<stack>' is not a stack of this PRD (FR-588)"
   exit_codes:
-    0: "tools found every tool; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; --help"
-    1: "tools printed a missing: line; behind, record or digest refused (FR-589, FR-590, FR-592, FR-593)"
-    2: "usage, no prd.md, no stacks/ folder, a stack the PRD does not configure, or a --commit that is no SHA (FR-588, FR-592)"
+    0: "tools found every tool, each checked one new enough; behind and cases printed their lines, or none; record wrote its rows; digest printed the digest; ready printed no line; test ran nothing for a stack that has built nothing, or each command it ran exited 0; --help"
+    1: "tools printed a missing:, old: or unknown: line; ready printed a refused: line; behind, record or digest refused; test exits with the exit code of the command that failed, whatever it is, or 128 plus the signal's number (FR-589, FR-590, FR-592, FR-593, FR-598, FR-599)"
+    2: "usage, no prd.md, no stacks/ folder, a stack the PRD does not configure, a --commit that is no SHA, from ready an area the stack does not build, or from test a level the stack has no simple command for (FR-588, FR-592, FR-598, FR-599)"
+    127: "test: a command could not start (FR-599)"
 prd_edit_hook:
   # The Claude Code plugin hook in two tiers, prd-toolkit/scripts/prd_edit_hook.py, run from the plugin only (edit-hook, FR-278 to FR-280).
   invocation: "python3 prd-toolkit/scripts/prd_edit_hook.py post|stop, with Claude Code's hook input, one JSON object, on stdin; wired in prd-toolkit/hooks/hooks.json as PostToolUse (matcher Edit|Write|MultiEdit|NotebookEdit, timeout 5) and Stop (timeout 60) (FR-280)"

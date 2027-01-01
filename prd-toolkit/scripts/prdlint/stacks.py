@@ -4,18 +4,19 @@ A stack is a name and a file; this library knows the name of no language. `proje
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Levels,
 Deliverables, Areas and Built tables, with the findings the lint rule `stacks` reports for them. `variants` gives the
 variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that
-block one (FR-578, FR-579). `builds`, `builders`, `commands` and `roots` say which stacks build an area and with
-which test commands and test roots (FR-584), `applies` whether a test case applies to a stack (FR-585), and
-`case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586). `missing_tools`,
-`to_build`, `in_force` and `record` keep the books of a build in a stack, for the stacks command (FR-589 to FR-592)."""
+block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which stacks build an area,
+with which test commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a
+stack (FR-585), and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
+`missing_tools`, `tool_problems`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the
+stacks command (FR-589 to FR-592); `has_built` and `not_ready` say whether a build in a stack may start (FR-598)."""
 import hashlib
 import os
 import re
 import shlex
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import projectrun
 from .findings import Finding
 from .markdown import strip_code
 from .model import STACK_NAME, Prd, ReqBlock, TestCase
@@ -47,7 +48,10 @@ _FILE = re.compile(r"([a-z][a-z0-9-]*)\.md")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 _PROFILE_LINE = re.compile(r"^- ([A-Z][^:]*): (.*)$")  # AC-571.6: `- <Key>: <text>`
 _CODE_SPAN = re.compile(r"`([^`]+)`")  # a code span: the text between two backticks on one line
+_NEEDED = re.compile(r" +([0-9]+(?:\.[0-9]+)*) or later(?![^\W_])")  # after a checked tool's closing backtick (FR-589)
+_VERSIONS = (re.compile(rb"(?<![0-9])[0-9]+(?:\.[0-9]+)+"), re.compile(rb"[0-9]+"))  # AC-589.5: a run with a dot first
 _GLOBS = re.compile(r"`[^`]+`(?:\s*,\s*`[^`]+`)*")  # AC-573.5: code spans separated by a comma and any white space
+_NO_PRACTICES = re.compile(r"none \((.*\S.*)\)")  # AC-583.10: `none (<reason>)`, with a reason that is not blank
 _DIGEST = re.compile(r"[0-9a-f]{12}")
 _WHOLE = re.compile(r"[0-9]+")  # a whole number written in digits alone (AC-582.6)
 _TID = re.compile(r"T-\d+\.\d+")
@@ -72,6 +76,14 @@ class BuiltRow:
 
 
 @dataclass
+class Tool:
+    """One code span of a Tools line that holds a word."""
+    program: str  # its first word
+    text: str  # the text between the backticks
+    needs: str | None  # the version a checked tool needs; None for a span checked for its program alone (AC-589.3)
+
+
+@dataclass
 class Level:
     """One level of a stack: a row of its Levels table that names a level of testing.md, once (AC-582.8)."""
     command: str | None  # the text between the backticks of its Harness command cell; None when AC-582.5 reports it
@@ -89,13 +101,16 @@ class Stack:
     built: dict[str, BuiltRow] = field(default_factory=dict)  # requirement ID -> its Built row
     levels: dict[str, Level] | None = None  # AC-582.8: None with no Levels section, in the table's order otherwise
     tools: list[str] = field(default_factory=list)  # AC-583.9: the first word of each code span of the Tools line
+    tool_spans: list[Tool] = field(default_factory=list)  # the same code spans, each with the version it needs
     subject: str | None = None  # the text of the Subject line
     build: str | None = None  # the command of a Build line that gives no finding
     test_roots: list[str] | None = None  # the entries of the Test roots line, as written; None with no readable line
     runner_setup: list[str] = field(default_factory=list)  # the commands of a Runner setup line that gives no finding
+    no_practices: str | None = None  # AC-583.11: the reason of a Practices line that gives no finding
     profile_line: int | None = None  # the line of the `## Profile` heading; None when the file holds no such section
     levels_line: int | None = None  # the header line of the Levels table its levels are read from; None with none
-    boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed area -> its Boundary cell's code spans
+    boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed or born area -> its cell's code spans
+    born: dict[str, list[str]] = field(default_factory=dict)  # born area -> its Boundary globs; never in `areas`
 
 
 def is_name(text: str) -> bool:
@@ -262,6 +277,18 @@ def _span(cell: str) -> str | None:
     return m.group(1) if m else None
 
 
+def _tools(text: str) -> list[Tool]:
+    """The tools of a Tools line's text, in its order. A span is a checked tool when it holds two or more words and
+    `<version> or later` follows its closing backtick."""
+    out = []
+    for span in _CODE_SPAN.finditer(text):
+        words = span.group(1).split()
+        if words:
+            needed = _NEEDED.match(text, span.end()) if len(words) > 1 else None
+            out.append(Tool(words[0], span.group(1), needed.group(1) if needed else None))
+    return out
+
+
 class _Reader:
     """One stack file, read into a Stack, with its findings."""
 
@@ -336,9 +363,10 @@ class _Reader:
 
     def _build_lines(self) -> None:
         """The Profile lines a build in the stack reads, each the first line of its key, with their findings
-        (FR-583): Tools, Subject, Build, Test roots and Runner setup."""
+        (FR-583): Tools, Subject, Build, Test roots, Runner setup and Practices."""
         stack, profile, at = self.stack, self.stack.profile, self.profile_lines
-        stack.tools = [span.split()[0] for span in _CODE_SPAN.findall(profile.get("Tools", "")) if span.split()]
+        stack.tool_spans = _tools(profile.get("Tools", ""))
+        stack.tools = [tool.program for tool in stack.tool_spans]
         stack.subject = profile.get("Subject")
         text = profile.get("Build")
         if text is not None:
@@ -360,6 +388,13 @@ class _Reader:
                                                 f"comma-separated; got '{text}'")
             else:
                 stack.runner_setup = _CODE_SPAN.findall(text)
+        text = profile.get("Practices")
+        if text is not None:
+            m = _NO_PRACTICES.fullmatch(text)
+            if m is None:  # AC-583.10
+                self.report(at["Practices"], f"Profile: Practices: must be 'none (<reason>)'; got '{text}'")
+            else:
+                stack.no_practices = m.group(1).strip()
 
     def _test_roots(self, line: int, entries: list[str]) -> list[str]:
         """The entries of a Test roots line that name a directory inside the repository, as they are written and in
@@ -465,11 +500,12 @@ class _Reader:
             if twice:
                 self.report(n, f"area '{area}' appears twice")  # AC-573.4
                 continue
-            if main_stack(prd, area) == stack.name:  # AC-573.3
+            main = main_stack(prd, area) == stack.name
+            if main and (prd.adoption is not None or stack.name == project_main(prd)):  # AC-573.3
                 self.report(n, f"area '{area}' has {stack.name} as its main stack; its Boundary is its adoption.md row")
                 continue
             globs = _CODE_SPAN.findall(boundary) if _GLOBS.fullmatch(boundary) else []
-            stack.areas[area] = globs  # a listed area
+            (stack.born if main else stack.areas)[area] = globs  # a born area (AC-573.7), else a listed area
             stack.boundary_spans[area] = _CODE_SPAN.findall(boundary)  # AC-594.4: every code span, in the cell's order
             if not globs:  # AC-573.5; lint compares no Boundary cell with adoption.md
                 self.report(n, f"area {area}: Boundary must be one or more backticked globs, comma-separated; got '{boundary}'")
@@ -566,6 +602,22 @@ def roots(prd: Prd, stack: str) -> list[str]:
         return testing_roots(prd)
     other = load(prd)[0].get(stack)
     return list(other.test_roots or []) if other is not None else []
+
+
+def boundary(prd: Prd, stack: str, area: str) -> list[str] | None:
+    """The globs of an area's Boundary in a stack the PRD configures (AC-584.5): those of the area's row in the Areas
+    table of the stack's file for a listed or a born area of it, none for a cell AC-573.5 reports; else, when the
+    stack is the area's main stack, those of the area's adoption.md row. None in every other case."""
+    own = load(prd)[0].get(stack)
+    if own is None:
+        return None
+    for rows in (own.areas, own.born):
+        if area in rows:
+            return list(rows[area])
+    if main_stack(prd, area) != stack:
+        return None
+    row = next((r for r in prd.adoption or [] if r.area == area), None)
+    return list(row.boundary) if row is not None else None
 
 
 def case_area(case: TestCase) -> str:
@@ -960,12 +1012,59 @@ def blockers(prd: Prd, variant: Variant) -> list[tuple[str, str]]:
 
 
 def missing_tools(prd: Prd, stack: str) -> list[str]:
-    """The tools of a stack that are not on the PATH, in the order of its `Tools` line and each program once
-    (AC-589.2); none for a stack the PRD does not configure. A program is on the PATH when `shutil.which` finds it
-    in the environment of the call; no version is read or compared."""
+    """The tools of a stack that are not on the PATH of the project's environment, in the order of its `Tools` line
+    and each program once (AC-589.2); none for a stack the PRD does not configure. No version is read."""
     found = load(prd)[0].get(stack)
+    env = projectrun.environment()
     tools = found.tools if found is not None else []
-    return [tool for tool in dict.fromkeys(tools) if shutil.which(tool) is None]
+    return [tool for tool in dict.fromkeys(tools) if projectrun.find(tool, env) is None]
+
+
+def tool_problems(prd: Prd, stack: str, repo_root: Path) -> list[str]:
+    """The line of each tool of a stack that is missing, too old or of a version that cannot be read, in the order of
+    its `Tools` line and each line once (AC-589.7); none for a stack the PRD does not configure. A checked tool whose
+    program is on the PATH is run, from `repo_root` and in the project's environment."""
+    found = load(prd)[0].get(stack)
+    env = projectrun.environment()
+    lines = [_tool_problem(tool, repo_root, env) for tool in (found.tool_spans if found is not None else [])]
+    return list(dict.fromkeys(line for line in lines if line is not None))
+
+
+def _tool_problem(tool: Tool, repo_root: Path, env: dict[str, str]) -> str | None:
+    """The line AC-589.1 prints for one code span of a Tools line; None when it gives none."""
+    if projectrun.find(tool.program, env) is None:
+        return f"missing: {tool.program}"
+    if tool.needs is None:  # AC-589.3
+        return None
+    words = simple_command(f"`{tool.text}`")
+    printed = projectrun.output(words, repo_root, env) if words is not None else None
+    version = _version(*printed) if printed is not None else None
+    if version is None:  # AC-589.4
+        return f"unknown: {tool.program}, needs {tool.needs}"
+    if _parts(version) < _parts(tool.needs):
+        return f"old: {tool.program} {version}, needs {tool.needs}"
+    return None
+
+
+def _version(out: bytes, err: bytes) -> str | None:
+    """The version a tool printed: in its standard output, and in its standard error only when that holds no digit
+    (AC-589.5); None when neither holds one."""
+    for text in (out, err):
+        for pattern in _VERSIONS:
+            m = pattern.search(text)
+            if m:
+                return m.group().decode("ascii")
+    return None
+
+
+def _parts(version: str) -> list[tuple[int, str]]:
+    """A version as a key that compares part by part, each as a whole number of any length, and a missing part as 0:
+    a part is its digits' count and its digits without leading zeros (int() refuses a very long text), and the zero
+    parts at the end are left out."""
+    parts = [(len(digits), digits) for digits in (part.lstrip("0") for part in version.split("."))]
+    while parts and parts[-1] == (0, ""):
+        parts.pop()
+    return parts
 
 
 def status_word(block: ReqBlock) -> str:
@@ -1002,6 +1101,37 @@ def to_build(prd: Prd, stack: str, area: str | None = None) -> list[tuple[str, s
         if state is not None:
             out.append((block.id, its, state))
     return out
+
+
+def _has_built(prd: Prd, found: dict[str, Stack], stack: str) -> bool:
+    if stack not in found:
+        return False
+    return any(block.id in found[stack].built or (main_stack(prd, area_of(block)) == stack and bool(block.source))
+               for block in prd.blocks if status_word(block) != "removed")
+
+
+def has_built(prd: Prd, stack: str) -> bool:
+    """Has the stack built something: does its Built table hold a row for a block that is not removed, or does such a
+    block of an area whose main stack it is have a `Source:` line with text (AC-598.1)? False for a stack the PRD does
+    not configure."""
+    return _has_built(prd, load(prd)[0], stack)
+
+
+def not_ready(prd: Prd, stack: str, area: str) -> list[str]:
+    """The reasons why a build of the area in the stack may not start; none when it may (AC-598.2). The one reason
+    today is the stack's and the same for every area: it has built nothing, no `code` practice from an approved source
+    names it and its Profile gives no reason to have none."""
+    from . import practices  # here, not at the top: practices imports this module
+
+    found, _ = load(prd)
+    if _has_built(prd, found, stack) or (stack in found and found[stack].no_practices is not None):
+        return []
+    record = practices.load(prd)
+    approved = {source.id for source in record.sources if source.decision == "approved"}
+    if any(p.applies_to == "code" and p.stack == stack and p.source in approved for p in record.practices):
+        return []
+    return [f"stack {stack} has no approved practices; run /prd-toolkit:prd-practices for it, "
+            f"or record '- Practices: none (<reason>)' in {DIR}/{stack}.md"]
 
 
 def in_force(prd: Prd, stack: str) -> list[str]:

@@ -98,7 +98,7 @@ Traces: UJ-06; cli:prd_error; `prdlint/errors.py` new
 
 ### FR-065 The url part of a Target: line
 Status: verified
-Source: prd-toolkit/scripts/prdlint/model.py:266 @f0738c63
+Source: prd-toolkit/scripts/prdlint/model.py:266 @6df7dcbd
 Acceptance (EARS):
 - AC-065.1 Where a features file's `Target:` line holds one to four parts separated by commas, in
   the order `pack <name> <X.Y.Z> (<source>)`, `stack <stack>`, `output language <code>` and `url <address>`, each at most

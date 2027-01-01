@@ -929,6 +929,23 @@ T-293.4:
     errors: []
     leaks: none
 
+T-293.5:
+  ac: AC-293.5
+  level: integration
+  target: "code:prd-toolkit/commands/prd-practices.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-practices, 3))"
+  expect:
+    output:
+      holds:
+        - 'It may also name a stack of a PRD that has a `stacks/` folder: the targets are then the areas that stack builds, their packs are run for that stack, as step 2 of the procedure says, and each practice taken names the stack.'
+    effects: []
+    errors: []
+    leaks: none
+
 T-294.1:
   ac: AC-294.1
   level: integration

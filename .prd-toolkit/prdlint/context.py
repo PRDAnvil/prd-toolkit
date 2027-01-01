@@ -320,14 +320,16 @@ def _header(prd: Prd, area: str | None, mode: str, display: str, body: list[Item
             size += f"; features/{area}.md {feature.stat().st_size:,}"
         row = next((r for r in prd.adoption or [] if r.area == area), None)
         state = f"{row.state}; Boundary: {', '.join(row.boundary)}" if row and row.boundary else (row.state if row else "-")
-        if stack is not None and stacks.main_stack(prd, area) != stack:
-            # AC-594.4: the area's state, and the Boundary of the stack file's Areas row for the area
-            globs = stacks.load(prd)[0][stack].boundary_spans.get(area, [])
+        main = stacks.main_stack(prd, area)
+        own = stacks.load(prd)[0].get(stack if stack is not None else main)  # the file of the pack's stack
+        if own is not None and area in own.boundary_spans:
+            # AC-594.4: a listed or a born area of that file: the area's state, and the Boundary of its Areas row there
+            globs = own.boundary_spans[area]
             state = (row.state if row else "-") + (f"; Boundary: {', '.join(globs)}" if globs else "")
         lines.append(f"Area: {area} ({state})")
         lines.append(_profile_text(prd, area))
         if stack is not None:  # AC-581.1: between the profile line and the size line
-            lines.append(f"Stack: {stack} (main)" if stacks.main_stack(prd, area) == stack else f"Stack: {stack}")
+            lines.append(f"Stack: {stack} (main)" if main == stack else f"Stack: {stack}")
     return Item("Header", None, "prd.md", None, "\n".join(lines + [size]))
 
 
@@ -472,32 +474,47 @@ def _code(blocks: list[ReqBlock], area: str, root: Path, context: int, counted: 
     return items or [_none("Code", f"features/{area}.md")]
 
 
-def _area_paths(prd: Prd, area: str, root: Path) -> list[str]:
+def _area_paths(prd: Prd, area: str, root: Path, stack: str | None = None) -> list[str]:
     """The paths of an area (AC-055.2): each file git lists that a glob of its Boundary cell matches, and each glob
-    with no `*` and no `?` as a path; with no adoption.md, each file git lists outside the PRD folder and .prd-toolkit/."""
+    with no `*` and no `?` as a path; with no adoption.md, each file git lists outside the PRD folder and .prd-toolkit/.
+    For a listed or a born area of the file of `stack`, the pack's stack, the Boundary is the area's row there, and
+    each file git lists inside a test root of that stack is a path too (AC-055.6)."""
+    from .testerpaths import lies_under
     from .trace import glob_re, in_boundary
 
     r = _git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     listed = list(dict.fromkeys(p for p in r.stdout.split("\0") if p)) if r is not None and r.returncode == 0 else []
-    if prd.adoption is None:
+    own = stacks.load(prd)[0].get(stack) if stack is not None else None
+    if own is not None and (area in own.areas or area in own.born):  # AC-055.6
+        globs, roots = stacks.boundary(prd, stack, area), [stacks.root_path(r) for r in stacks.roots(prd, stack)]
+    elif prd.adoption is None:
         outside = in_boundary(prd, root)  # with no adoption map: outside the PRD folder and .prd-toolkit/
         return [p for p in listed if outside(p)]
-    row = next((a for a in prd.adoption if a.area == area), None)
-    if row is None:
-        return []
-    rxs = [glob_re(g) for g in row.boundary]
-    named = [g for g in row.boundary if "*" not in g and "?" not in g]
-    return list(dict.fromkeys([p for p in listed if any(rx.match(p) for rx in rxs)] + named))
+    else:
+        row = next((a for a in prd.adoption if a.area == area), None)
+        if row is None:
+            return []
+        globs, roots = row.boundary, []
+    rxs = [glob_re(g) for g in globs]
+    named = [g for g in globs if "*" not in g and "?" not in g]
+    return list(dict.fromkeys([p for p in listed if any(rx.match(p) for rx in rxs) or lies_under(p, roots)] + named))
 
 
-def _practices(prd: Prd, area: str, root: Path) -> list[Item]:
-    """The `code` practices whose glob matches a path of the area (AC-055.1); no part without practices.md."""
+def _practices(prd: Prd, area: str, root: Path, stack: str | None = None) -> list[Item]:
+    """The `code` practices that name no stack and whose glob matches a path of the area (AC-055.1) and, in a pack
+    whose stack is `stack`, those that name it, whatever their glob (AC-055.7); no part without practices.md."""
     from . import practices
 
     if practices.FILE not in prd.docs:
         return []
-    hits = practices.matching(practices.load(prd).practices, _area_paths(prd, area, root))
-    items = [Item("Practices", p.id, practices.FILE, p.line, f"{p.id} ({p.source}): {p.practice}") for p in hits]
+    found = practices.load(prd).practices
+    general = {p.line for p in practices.matching([p for p in found if p.stack is None], _area_paths(prd, area, root, stack))}
+    items = []
+    for p in found:
+        if p.line in general:
+            items.append(Item("Practices", p.id, practices.FILE, p.line, f"{p.id} ({p.source}): {p.practice}"))
+        elif p.stack is not None and p.stack == stack and p.applies_to == "code":
+            items.append(Item("Practices", p.id, practices.FILE, p.line, f"{p.id} ({p.source}, `{p.glob}`): {p.practice}"))
     return items or [_none("Practices", practices.FILE)]
 
 
@@ -591,7 +608,7 @@ def build_pack(prd: Prd, area: str | None, req: list[str] | None, mode: str = "d
     patterns = [_word(i) for i in sorted(ids | {ac.id for b in blocks for ac in b.acs})] + [_word(area)]
     code = _code(blocks, area, repo_root or prd.root, context, asked) if other is None else []  # AC-581.4: no Code part
     own_levels = of is not None and of != stacks.project_main(prd)  # AC-594.3: the levels of the pack's stack
-    implement = (code + _practices(prd, area, repo_root or prd.root) + (_stack_levels(prd, of) if own_levels else _levels(prd))
+    implement = (code + _practices(prd, area, repo_root or prd.root, of) + (_stack_levels(prd, of) if own_levels else _levels(prd))
                  + _harness(prd, area) + _rubrics(prd, area)) if mode == "implement" else []
     from . import contextnotes
     notes = contextnotes.part(prd, area)  # FR-072: directly before Requirements, none without area notes

@@ -305,7 +305,7 @@ One bullet line in `## 1. Metadata & stack` names the project's main stack:
 ## Profile
 
 - Language: Go 1.27 or later
-- Tools: `go` 1.27 or later, `gofmt`
+- Tools: `go version` 1.27 or later, `gofmt`
 - Subject: the command `go/bin/orders`
 - Build: `go build -C go -o bin/orders ./cmd/orders`
 - Test roots: `go/`
@@ -349,12 +349,17 @@ has no stacks folder no stack builds an area.
 - **Profile.** Each line that starts with `- ` is `- <Key>: <text>`: the key starts with a capital letter
   of `A` to `Z` and holds no `:`, the text is not empty, and a key appears once. `- Language: <text>` is
   required. The keys are
-  `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`;
-  lint accepts any other key of that form. A line that does not start with `- ` is prose. A build in the
-  stack reads five of them:
+  `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and
+  `Practices`; lint accepts any other key of that form. A Profile line with any other key is a
+  **setting**, a value the stack's code must hold, such as
+  ``- Module path: `example/hello`, in `go/go.mod` ``. A line that does not start with `- ` is prose. A
+  build in the stack reads six of the named keys:
   - `Tools`: the first word of each code span names a program the stack's build needs. Lint checks
     nothing in this line. In the generated CI file, a `standards-<n>` job whose linter command starts
-    with one of these words runs the stack's `Runner setup` commands first.
+    with one of these words runs the stack's `Runner setup` commands first. A code span of two or more
+    words with `<version> or later` after it has its version checked: `prd stacks tools` runs the span and
+    reports a version that is lower or that it cannot read. `` `go` 1.27 or later `` checks that `go` is
+    there and reads no version.
   - `Subject`: what a test runs to reach this stack's build of an area, in prose. A stack that has a
     level other than `unit` needs the line, and then the file of the project's main stack needs one too:
     shared tests run against either build.
@@ -364,6 +369,8 @@ has no stacks folder no stack builds an area.
     Each is inside the repository (not `.`, no leading `/`, no `..` part), and none equals, is inside
     or holds a test root of `testing.md`. A stack that has the level `unit` needs the line.
   - `Runner setup`: one or more backticked commands, comma-separated.
+  - `Practices`: only `none (<reason>)`, the owner's decision that this stack's code needs no practices
+    (see Practices before code).
 - **Levels.** One row per level the stack's tests run at, under the header
   `| Level | Harness command |` or `| Level | Harness command | Timeout |`. Level is a level of the
   Levels table of `testing.md`, once in the table; its Environment and Gate are those of its
@@ -378,11 +385,12 @@ has no stacks folder no stack builds an area.
   once in the table. Step is one backticked command, or `none`. Output is one backticked path or glob.
   Runs on is prose and is not checked. A file with no `## Deliverables` section has one deliverable,
   `code`, with no step.
-- **Areas.** One row per area the stack is a second language for, under the header `| Area | Boundary |`.
-  Area is `nfr` or an area of the PRD (`features/<area>.md`), once in the table. An area whose main stack
-  is this stack has no row: its code is under its `adoption.md` Boundary. Boundary is one or more
-  backticked globs, comma-separated. Trace compares it with the area's `adoption.md` Boundary (see What
-  trace and the commit rule read).
+- **Areas.** One row per area the stack is a second language for, or gives a Boundary to (below), under
+  the header `| Area | Boundary |`. Area is `nfr` or an area of the PRD (`features/<area>.md`), once in the
+  table. An area whose main stack is this stack has a row only when the PRD has no `adoption.md` and the
+  stack is not the project's main stack; that row gives the area's Boundary and nothing else. Boundary is
+  one or more backticked globs, comma-separated. Trace compares it with the area's `adoption.md` Boundary
+  (see What trace and the commit rule read).
 - **Built.** One row per requirement the stack has built, under the header
   `| ID | Status | Digest | Commit |`. ID is a UJ, FR or NFR of an area the Areas table lists, once in
   the table. Status is `built`, `verified` or `live`; a requirement of a listed area with no row is
@@ -420,11 +428,28 @@ reads `approved` and is not behind, and one whose `Status:` line says `removed` 
 that no longer matches is no lint finding. `prd status` prints, in its Stacks part, one line per stack and
 listed area with these counts, and `prd status --stack <stack>` prints one stack's lines alone.
 
+### Practices before code
+
+A stack that has built nothing may start a build only when a `code` practice from an approved source
+names it, or its Profile holds the line `- Practices: none (<reason>)`:
+`prd stacks ready <prd_dir> <stack> --area <area>` prints a `refused:` line and exits 1 when neither
+holds. The Stack column of `practices.md` names the stack a practice is for (see practices.md).
+
+### A stack's CI jobs
+
+In the generated CI file, each level of a stack other than the project's main stack whose `testing.md`
+row has the Gate `build` gets the job `test-<stack>-<level>`, which runs
+`prd stacks test <prd_dir> <stack> <level>`: the stack's `Build` command, when it has one, and then the
+level's Harness command. For a stack that has built nothing it runs neither and passes.
+
 ### What trace and the commit rule read
 
 Trace reads citations under the test roots of `testing.md` and of every stack file. For each stack that
 has built a requirement, a unit case is cited under that stack's own test roots, and a case of any other
 level under any root.
+
+A stack's test root that is, holds or lies inside the PRD folder or `.prd-toolkit/` is a trace finding,
+and trace takes no citation from it.
 
 The commit rule covers a stack file's Boundary for an adopted area, as it covers the area's own, that of
 its `adoption.md` row.
@@ -453,6 +478,7 @@ a stack file is reported at line 0:
   `Profile: Test roots: '<entry>' is not a directory inside the repository`,
   `Profile: Test roots: '<entry>' overlaps testing.md's test root '<root>'`,
   `Profile: Runner setup: must be one or more backticked commands, comma-separated; got '<text>'`,
+  `Profile: Practices: must be 'none (<reason>)'; got '<text>'`,
   `Profile needs a '- Subject: <text>' line: shared tests run against this stack's build` and
   `Profile needs a '- Test roots: <directories>' line: this stack's unit tests need their own place`
 - on its Levels section and table:
@@ -789,7 +815,14 @@ pack has no Practices part. The empty file is `templates/prd/practices.md`.
 ```
 
 Each table is the first pipe table under its level-2 heading, `## Sources` or `## Practices`; a
-heading or a table that is missing reads as no rows of that kind. The header row is not checked: the
+heading or a table that is missing reads as no rows of that kind.
+
+The Practices table may have a sixth column, headed `Stack`, which counts only in a PRD with a stacks
+folder: the one stack the practice is for. Empty, `-` or no column means every stack. A `code` practice
+that names a stack enters every implement pack for that stack, whether or not a file matches its glob,
+with its glob after its source; it enters no pack for another stack.
+
+The header row is not checked: the
 cells are read by position, in the orders above, so keep the columns in that order. A row is split as
 a section 5 row is (a `|` inside backticks does not end a cell), each cell is stripped, a missing cell
 reads as empty, and the cells after the last column are ignored. Backticks are removed from a

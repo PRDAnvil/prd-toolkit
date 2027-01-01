@@ -1,4 +1,5 @@
 """Trace rules: does the code side of a PRD keep up with it? Not lint rules; they are not in registry.RULES."""
+import os
 import re
 import subprocess
 from collections.abc import Callable, Iterable, Iterator
@@ -6,7 +7,7 @@ from pathlib import Path
 
 from . import stacks
 from .findings import Finding
-from .model import ADOPTION_FILE, AdoptionRow, Prd, ReqBlock, _adoption, gate_of
+from .model import ADOPTION_FILE, AdoptionRow, Prd, ReqBlock, _adoption, gate_of, git_toplevel
 
 TRACE_RULES = ("t-implemented", "test-cites-live", "commit-refs", "status-current", "known-failing-tags")
 
@@ -30,20 +31,18 @@ class BadRange(Exception):
 
 def _rel(prd: Prd, path: Path) -> str:
     """`path` relative to the PRD folder, so the CLI's usual prefix turns it into a cwd-relative path."""
-    import os
-
     return Path(os.path.relpath(path, prd.root)).as_posix()
 
 
 def _roots(prd: Prd, repo_root: Path) -> list[Path]:
     """Every path the command reads citations from: the test roots of testing.md, or `tests`, and the test roots of
-    each stack the PRD configures other than the project's main stack (AC-083.6)."""
+    each stack the PRD configures other than the project's main stack (AC-083.6), without those FR-597 reports."""
     roots = _shared_roots(prd, repo_root)
     found, _ = stacks.load(prd)  # no stack without a stacks folder
     main = stacks.project_main(prd)
     for name in sorted(found):
         if name != main:  # the main stack's roots are testing.md's; its file's Test roots line is not read
-            roots += own_roots(prd, repo_root, name, found)
+            roots += _read_roots(prd, repo_root, name, found)
     return roots
 
 
@@ -60,7 +59,42 @@ def own_roots(prd: Prd, repo_root: Path, stack: str | None, found: dict[str, sta
     if stack is not None and stack == stacks.project_main(prd):
         return _shared_roots(prd, repo_root)
     other = (stacks.load(prd)[0] if found is None else found).get(stack)
-    return [repo_root / stacks.root_path(entry.strip()) for entry in other.test_roots or []] if other is not None else []
+    return [_entry_path(repo_root, entry) for entry in other.test_roots or []] if other is not None else []
+
+
+def _entry_path(repo_root: Path, entry: str) -> Path:
+    """The path of an entry of a stack file's Test roots line, resolved against the repository root."""
+    return repo_root / stacks.root_path(entry.strip())
+
+
+def _met_folders(prd: Prd, repo_root: Path, entries: list[str]) -> list[tuple[str, str, str]]:
+    """AC-597.1: (entry, relation, folder) for each entry of a stack's Test roots line and each of the PRD folder and
+    `.prd-toolkit/` that it equals, holds or lies inside, the paths compared part by part with their symbolic links
+    followed. None when the PRD folder lies in no git checkout (AC-597.3)."""
+    folders = (("the PRD folder", _real(prd.root)), (".prd-toolkit/", _real(repo_root / ".prd-toolkit")))
+    met: list[tuple[str, str, str]] = []
+    for entry in entries:
+        root = _real(_entry_path(repo_root, entry))
+        for name, folder in folders:
+            relation = ("is" if root == folder else "holds" if root in folder.parents
+                        else "is inside" if folder in root.parents else None)
+            if relation:
+                met.append((entry, relation, name))
+    return met if met and git_toplevel(prd.root) is not None else []
+
+
+def _real(path: Path) -> Path:
+    """The path with its symbolic links followed; its parts that are not on disk stay as written."""
+    return Path(os.path.realpath(path))
+
+
+def _read_roots(prd: Prd, repo_root: Path, stack: str, found: dict[str, stacks.Stack]) -> list[Path]:
+    """The own roots of a stack that citations are read from: all but those FR-597 reports (AC-597.2)."""
+    roots = own_roots(prd, repo_root, stack, found)
+    if stack == stacks.project_main(prd) or stack not in found:
+        return roots
+    reported = {_entry_path(repo_root, entry) for entry, _, _ in _met_folders(prd, repo_root, found[stack].test_roots or [])}
+    return [root for root in roots if root not in reported]
 
 
 def _under(repo_root: Path, file: str, roots: list[Path]) -> bool:
@@ -123,8 +157,9 @@ def _within(repo_root: Path, cited: dict[str, list[tuple[str, int]]], roots: lis
 
 def citations_in(prd: Prd, repo_root: Path, stack: str) -> dict[str, list[tuple[str, int]]]:
     """T-id -> [(file relative to repo_root, line)] for every citation in a file under one of the stack's own roots,
-    as `citations` gives them for every path the command reads; empty for a stack that has no own root (AC-083.7)."""
-    roots = own_roots(prd, repo_root, stack)
+    as `citations` gives them for every path the command reads; empty for a stack that has no own root (AC-083.7).
+    No file is under a root FR-597 reports (AC-597.2)."""
+    roots = _read_roots(prd, repo_root, stack, stacks.load(prd)[0])
     return _within(repo_root, citations(prd, repo_root), roots) if roots else {}
 
 
@@ -395,7 +430,7 @@ def _not_applying(prd: Prd, repo_root: Path, found: dict[str, stacks.Stack], cit
     main = stacks.project_main(prd)
     shared = _shared_roots(prd, repo_root)
     for name in sorted(found):
-        roots = own_roots(prd, repo_root, name, found)
+        roots = _read_roots(prd, repo_root, name, found)
         if name == main or not roots:
             continue
         for tid, places in sorted(_within(repo_root, cited, roots).items()):
@@ -481,6 +516,31 @@ def _stack_boundary(prd: Prd, repo_root: Path, found: dict[str, stacks.Stack]) -
     return findings
 
 
+def _roots_line(text: str) -> int:
+    """The line of a stack file's text that gives the stack its test roots: the first `- Test roots: <text>` line of
+    the first `## Profile` section, as lint reads it (FR-571)."""
+    section = next(s for s in stacks._level2(stacks._lines(text)) if s.title == "Profile")
+    for ln in section.body:
+        m = stacks._PROFILE_LINE.match(ln.text) if ln.shown.startswith("- ") else None
+        if m and m.group(1) == "Test roots" and m.group(2).strip():
+            return ln.n
+    raise ValueError("no Test roots line")  # not reached: called only for a stack that has test roots
+
+
+def _stack_test_roots(prd: Prd, repo_root: Path, found: dict[str, stacks.Stack]) -> list[Finding]:
+    """AC-597.1: one finding for each entry of the Test roots line of a stack other than the project's main stack and
+    each of the PRD folder and `.prd-toolkit/` that it is, holds or lies inside."""
+    findings: list[Finding] = []
+    main, texts = stacks.project_main(prd), _stack_texts(prd)
+    for name in sorted(found):
+        met = _met_folders(prd, repo_root, found[name].test_roots or []) if name != main else []
+        if met:
+            line = _roots_line(texts[name])
+            findings += [Finding(found[name].file, line, "stack-test-root", f"Test roots: {entry} {relation} {folder}")
+                         for entry, relation, folder in met]
+    return findings
+
+
 def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]:
     scope = _in_scope(prd)
     cited = citations(prd, repo_root)
@@ -493,8 +553,9 @@ def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]
         """The citations under the stack's own roots; None for a stack with no own root, whose `unit` T-ids are
         then cited under any path the command reads."""
         if stack not in under:
-            roots = own_roots(prd, repo_root, stack, found)
-            under[stack] = _within(repo_root, cited, roots) if roots else None
+            # a stack whose every root FR-597 reports still has an own root: its citations there are none, not None
+            under[stack] = (_within(repo_root, cited, _read_roots(prd, repo_root, stack, found))
+                            if own_roots(prd, repo_root, stack, found) else None)
         return under[stack]
 
     known = {tid: b for b in prd.blocks for tid, _, _ in b.tests}
@@ -542,6 +603,7 @@ def run_trace(prd: Prd, repo_root: Path, rev_range: str | None) -> list[Finding]
             if entry is not None and not entry.open:
                 findings.append(Finding(where, line, "known-failing-tags", f"tags {tid} known-failing {eid}, which is resolved"))
     findings += _stack_boundary(prd, repo_root, found)
+    findings += _stack_test_roots(prd, repo_root, found)
 
     if rev_range:
         boundary_at = _boundary_at(prd, repo_root)

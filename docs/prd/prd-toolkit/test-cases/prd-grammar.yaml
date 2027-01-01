@@ -641,7 +641,7 @@ T-305.12:
   input: {read: REF(prd-format.md)}
   expect:
     output:
-      holds_flat: ['A PRD that has a `stacks/` folder is format 3', 'stacks/<stack>.md optional: one file per stack', '# Stack: <stack>', '- Main stack: <stack>', '## Profile', '## Deliverables', '## Areas', '## Built', '| Deliverable | Step | Output | Runs on |', '| Area | Boundary |', '| ID | Status | Digest | Commit |', '`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`', 'the rule `stacks`', '`stack <stack>`', 'Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order']
+      holds_flat: ['A PRD that has a `stacks/` folder is format 3', 'stacks/<stack>.md optional: one file per stack', '# Stack: <stack>', '- Main stack: <stack>', '## Profile', '## Deliverables', '## Areas', '## Built', '| Deliverable | Step | Output | Runs on |', '| Area | Boundary |', '| ID | Status | Digest | Commit |', '`Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and `Practices`', 'the rule `stacks`', '`stack <stack>`', 'Target: must be one or more of pack <name> <X.Y.Z> (<source>), stack <stack>, output language <code> and url <address>, comma-separated, in that order']
     effects: []
     errors: []
     leaks: none
@@ -713,6 +713,34 @@ T-305.17:
     output:
       holds_flat: ['Trace reads citations under the test roots of `testing.md` and of every stack file', "a unit case is cited under that stack's own test roots, and a case of any other level under any root", "The commit rule covers a stack file's Boundary for an adopted area", "A tracked file inside both a stack's Boundary for an area and the area's own is a trace finding"]
       lacks_flat: ['overlaps its adoption.md Boundary']
+    effects: []
+    errors: []
+    leaks: none
+T-305.18:
+  ac: AC-305.18
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["A stack's test root that is, holds or lies inside the PRD folder or `.prd-toolkit/` is a trace finding, and trace takes no citation from it"]
+    effects: []
+    errors: []
+    leaks: none
+T-305.19:
+  ac: AC-305.19
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["An area whose main stack is this stack has a row only when the PRD has no `adoption.md` and the stack is not the project's main stack; that row gives the area's Boundary and nothing else"]
     effects: []
     errors: []
     leaks: none
@@ -1107,6 +1135,65 @@ T-312.6:
   expect:
     output:
       lacks_flat: [unit level only]
+    effects: []
+    errors: []
+    leaks: none
+
+T-305.20:
+  ac: AC-305.20
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["The Practices table may have a sixth column, headed `Stack`, which counts only in a PRD with a stacks folder: the one stack the practice is for. Empty, `-` or no column means every stack.", "A `code` practice that names a stack enters every implement pack for that stack, whether or not a file matches its glob, with its glob after its source; it enters no pack for another stack."]
+    effects: []
+    errors: []
+    leaks: none
+
+T-305.21:
+  ac: AC-305.21
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["- Tools: `go version` 1.27 or later, `gofmt`", "A code span of two or more words with `<version> or later` after it has its version checked: `prd stacks tools` runs the span and reports a version that is lower or that it cannot read", "`` `go` 1.27 or later `` checks that `go` is there and reads no version", "A Profile line with any other key is a **setting**, a value the stack's code must hold, such as ``- Module path: `example/hello`, in `go/go.mod` ``"]
+      lacks_flat: ["- Tools: `go` 1.27 or later"]
+    effects: []
+    errors: []
+    leaks: none
+T-305.22:
+  ac: AC-305.22
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["`Practices`: only `none (<reason>)`, the owner's decision that this stack's code needs no practices", "A stack that has built nothing may start a build only when a `code` practice from an approved source names it, or its Profile holds the line `- Practices: none (<reason>)`: `prd stacks ready <prd_dir> <stack> --area <area>` prints a `refused:` line and exits 1 when neither holds"]
+    effects: []
+    errors: []
+    leaks: none
+T-305.23:
+  ac: AC-305.23
+  level: integration
+  target: code:prd-toolkit/references/prd-format.md
+  environment: local
+  identity: none
+  preconditions: []
+  input: {read: REF(prd-format.md)}
+  expect:
+    output:
+      holds_flat: ["In the generated CI file, each level of a stack other than the project's main stack whose `testing.md` row has the Gate `build` gets the job `test-<stack>-<level>`, which runs `prd stacks test <prd_dir> <stack> <level>`: the stack's `Build` command, when it has one, and then the level's Harness command. For a stack that has built nothing it runs neither and passes."]
     effects: []
     errors: []
     leaks: none

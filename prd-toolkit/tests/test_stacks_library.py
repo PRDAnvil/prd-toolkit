@@ -1,4 +1,5 @@
 """The stacks library (prdlint/stacks.py): the project's main stack, an area's main stack, and what a stack file holds."""
+import os
 import re
 from pathlib import Path
 
@@ -406,6 +407,18 @@ def test_load_gives_a_stack_the_profile_lines_a_build_reads(tmp_path):
     assert python.runner_setup == []
 
 
+def test_load_gives_a_stack_the_reason_of_its_practices_line_and_none_for_a_line_lint_reports(tmp_path):
+    """@prd T-583.14"""
+    texts, got = _texts(), []
+    for key in ("l_practices_bare", "l_practices_empty", "l_practices_yes", "l_practices_more", "l_practices_spike"):
+        folder = _two_areas(tmp_path / key / "docs/prd/orders")
+        setup = "- Runner setup: `go version`"
+        _set_line(folder / "stacks/go.md", 10, setup, [setup, texts[key]])
+        found, _ = stacks.load(model.load(folder))
+        got.append((found["go"].no_practices, found["python"].no_practices))
+    assert got == [(None, None), (None, None), (None, None), (None, None), ("a throwaway spike", None)]
+
+
 def test_builds_says_whether_a_stack_builds_an_area(tmp_path):
     """@prd T-584.1"""
     prd = model.load(_leveled(tmp_path / "first/docs/prd/orders"))
@@ -461,6 +474,27 @@ def test_roots_gives_a_stack_its_test_roots(tmp_path):
     assert stacks.roots(second, "go") == []
 
 
+def test_boundary_gives_the_globs_of_an_area_in_a_stack(tmp_path):
+    """@prd T-584.5"""
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    _append(folder / "stacks/go.md", _texts()["l_api"] + "\n")
+    api = folder / "features/api.md"
+    lines = api.read_text(encoding="utf-8").split("\n")
+    _write(api, "\n".join(lines[:2] + ["Target: stack go", ""] + lines[2:]))
+    pairs = [("go", "import"), ("go", "api"), ("python", "import"), ("rust", "import")]
+
+    prd = model.load(folder)  # no adoption.md: api is a born area of stacks/go.md
+    assert [stacks.boundary(prd, stack, area) for stack, area in pairs] == [
+        ["go/cmd/orders/**", "go/internal/**"], ["go/internal/api/**"], None, None]
+
+    _edit(folder / "prd.md", "Not applicable: new project.\n", "See adoption.md.\n")
+    _write(folder / "adoption.md",
+           f"# Adoption map\n\n| Area | State | Boundary |\n|---|---|---|\n{_texts()['a_api']}\n")
+    prd = model.load(folder)  # with an adoption.md api is no born area: its row there gives its Boundary
+    assert [stacks.boundary(prd, stack, area) for stack, area in pairs] == [
+        ["go/cmd/orders/**", "go/internal/**"], ["src/orders/api/**"], None, None]
+
+
 def test_applies_says_whether_a_test_case_applies_to_a_stack(tmp_path):
     """@prd T-585.7"""
     folder = _leveled(tmp_path / "docs/prd/orders")
@@ -502,6 +536,41 @@ def test_missing_tools_lists_each_tool_that_is_not_on_the_path_once_in_the_tools
     assert stacks.missing_tools(prd, "go") == ["no-such-program-xyz", "no-such-program-abc"]  # git is on the PATH
     assert stacks.missing_tools(prd, "python") == []  # its file holds no Tools line
     assert stacks.missing_tools(prd, "rust") == []  # no stack of the PRD
+
+
+def test_tool_problems_gives_the_lines_of_the_missing_and_the_old_tools_in_the_tools_lines_order(tmp_path, monkeypatch):
+    """@prd T-589.14"""
+    texts = _texts()
+    folder = _leveled(tmp_path / "docs/prd/orders")
+    _set_line(folder / "stacks/go.md", 6, "- Tools: `go` 1.27 or later, `gofmt`", [texts["l_tools_mixed"]])
+    for name, key in (("jdk", "sh_jdk"), ("go", "sh_go_old")):
+        _write(tmp_path / "tools" / name, texts[key])
+        (tmp_path / "tools" / name).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'tools'}{os.pathsep}{os.environ['PATH']}")
+    prd = model.load(folder)
+
+    assert stacks.tool_problems(prd, "go", tmp_path) == [
+        "missing: no-such-program-xyz", "old: go 1.25.4, needs 1.27"]  # jdk's 21 is new enough for 17
+    assert stacks.tool_problems(prd, "python", tmp_path) == []  # its file holds no Tools line
+    assert stacks.tool_problems(prd, "rust", tmp_path) == []  # no stack of the PRD
+
+
+def test_not_ready_gives_the_reason_a_build_may_not_start_until_the_stack_has_built_or_has_a_practice(tmp_path):
+    """@prd T-598.13"""
+    texts = _texts()
+    bare = _two_areas(tmp_path / "bare/docs/prd/orders")
+    built = _two_areas(tmp_path / "built/docs/prd/orders")
+    _append(built / "stacks/go.md", texts["built_one"])
+    practiced = _two_areas(tmp_path / "practiced/docs/prd/orders")
+    _write(practiced / "practices.md", texts["practices"] + texts["p_go"])
+
+    prds = [model.load(folder) for folder in (bare, built, practiced)]
+    assert [(stacks.not_ready(prd, "go", "import"), stacks.has_built(prd, "go")) for prd in prds] == [
+        (["stack go has no approved practices; run /prd-toolkit:prd-practices for it, "
+          "or record '- Practices: none (<reason>)' in stacks/go.md"], False),
+        ([], True),
+        ([], False)]
+    assert stacks.has_built(prds[0], "rust") is False  # no stack of the PRD
 
 
 def test_to_build_lists_the_blocks_a_stack_has_still_to_build_area_by_area(tmp_path):

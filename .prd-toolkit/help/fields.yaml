@@ -528,6 +528,7 @@
     - "Each ID is `P-` and two digits, once in the table."
     - "Source is an `S-nn` of the Sources table that is approved, or proposed while the PRD is not Approved."
     - "Applies to is `code` or `prd`; a code practice has a glob in Object (glob)."
+    - "Stack is an optional sixth column, read only in a PRD with a stacks folder: one configured stack, or empty or `-` for every stack."
   checked_by: [practices]
   see: practices.md
 
@@ -539,7 +540,9 @@
     - "`<stack>` is the stack's name: a lowercase letter, then lowercase letters, digits or hyphens. Any other entry of `stacks/` whose name does not start with `.` is a finding."
     - "A PRD that has a `stacks/` folder holds `format: 3` in its frontmatter and one `- Main stack: <stack>` line in section 1."
     - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only `## Profile` is required."
-    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code` and `Libraries`."
+    - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and `Practices`."
+    - "`Practices` holds only `none (<reason>)`, the owner's decision that this stack's code needs no practices."
+    - "Any other Profile key is a setting, a value the stack's code must hold."
     - "An area's main stack is the `stack <stack>` part of its `Target:` line, else the stack of the Main stack line. Each stack named needs its file."
   checked_by: [stacks]
   see: Stacks
@@ -558,13 +561,13 @@
 
 - key: table.stack_areas
   name: Areas table of a stack file
-  what: "The table under `## Areas` in a stack file, one row per area the stack is a second language for: Area and Boundary."
+  what: "The table under `## Areas` in a stack file, one row per area the stack is a second language for, and one for an area born in the stack: Area and Boundary."
   why: "It says which areas are also built in this stack and where that code lives, apart from the code of each area's main stack."
   rules:
     - "The header is `| Area | Boundary |`."
     - "Area is `nfr` or the name of a features file, `features/<area>.md`, once in the table."
-    - "An area whose main stack is this stack has no row: its Boundary is its `adoption.md` row."
-    - "Boundary is one or more backticked globs, comma-separated, none of which overlaps a glob of the area's `adoption.md` Boundary. Two globs overlap when the text of one before its first `*`, `?` or `[` starts with that text of the other."
+    - "An area whose main stack is this stack may have a row only when the PRD folder holds no `adoption.md` and this stack is not the project's main stack: the row then gives the area's Boundary. With an `adoption.md`, its Boundary is its row there."
+    - "Boundary is one or more backticked globs, comma-separated. A glob may overlap one of the area's `adoption.md` Boundary, but `prd trace` reports a tracked file inside both."
   checked_by: [stacks]
   see: Stacks
 

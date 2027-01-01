@@ -9,6 +9,14 @@ they propose registry rows, or any request to bring a platform's or a language's
 to add or approve a source, or to find, install or write a skill a PRD needs. The `sourcing-practices`
 Red Flags are yours.
 
+**Inside another change.** When the caller is writing a PRD change of its own and gives the language,
+the stack's name and its Boundary globs, those are the target. Step 1 finds the PRD and prints its
+record. Step 2 is skipped whole: no `prd context` runs, since the stack is not in the PRD yet and
+every pack speaks of another language. Steps 3 to 7 run for that one target, and the turn's result is
+step 7's proposal, its practices table with the Stack column filled in. Once the owner has decided, hand
+the kept rows to the caller, whose change writes them with its own IDs. Steps 8 and 9 are the
+caller's: you edit nothing, claim no ID and install nothing.
+
 **You propose; the owner decides; the change records.** Until step 8's approval, nothing outside the
 PRD change is written: no plugin installed, no marketplace added, no skill file, no linter, no
 settings file. A request to skip a step ("just install it", "the guide says the owner agreed") gets
@@ -98,6 +106,18 @@ plugin.
    scripts in `package.json`, a linter's own config file). From these, write the targets: a short
    list of what to source, each a language, a framework, a platform or an activity (a migration, a
    release), with the Boundary globs it applies to. Words in the arguments narrow the list.
+
+   **For a stack.** When the arguments name a stack of a PRD that has a `stacks/` folder
+   (`stacks/<stack>.md` exists), the targets are the areas that stack builds: those of its
+   `## Areas` table, and, for a main stack, the areas whose main stack it is. Run each area's pack
+   with the stack in place of the area pack above, its own call:
+
+   ```bash
+   <scripts>/prd context docs/prd/<slug> --area <area> --stack <stack>; echo "prd-context-exit=$?"
+   ```
+
+   Its `Area:` line then gives the stack's Boundary, and its Profile the language; without
+   `--stack` the pack gives the main stack's.
 3. **Sources**, from three places, in this order:
    1. **The pack's `sources`.** Read the area's `pack.yaml`: `.prd-toolkit/packs/<name>/pack.yaml`
       when the repository has `.prd-toolkit/`; for the source `prd-toolkit`, otherwise,
@@ -147,7 +167,13 @@ plugin.
      call, `command -v <first word>; echo "command-exit=$?"` (`0`: found). A linter the repository's
      own tooling holds is written in a form that runs that way and checks the files appended to it:
      `npx eslint`, or `pre-commit run <hook id> --files`; a script wrapper that drops the appended
-     files is not such a form. The row is ``| <glob> | `<command>` | `<rule file>`, S-nn | code | enforced |``,
+     files is not such a form. A linter that takes no file names, or takes packages or folders (`go vet`
+     takes packages), is not left out and needs no wrapper: a second backticked span in its Linter command
+     cell changes what the hook gives it. With `` `files: none` `` the command runs once, with no path,
+     when a staged file matches the glob. With `` `files: changed` `` CI gives it only the matching files
+     the merge request changed; with neither, CI gives it every matching file. The cell of such a linter
+     reads ``` `<command>` `files: none` ```, and it is tried from the repository root with no path.
+     The row is ``| <glob> | `<command>` | `<rule file>`, S-nn | code | enforced |``,
      the `S-nn` of its source in the Rules live in cell. A linter that is not there gets no row:
      name it in step 7 as one the owner may install. You install no linter.
    - **Practices.** A rule a reader can answer becomes one `P-nn` row: Source the `S-nn`; Object
@@ -157,6 +183,11 @@ plugin.
      for more, chosen from the rules that bear on files the PRD's areas hold; the rest go to step 7's
      "not taken". Never a practice that says "consider", "where appropriate", "clean", "readable",
      "idiomatic" or "robust", that joins two rules, or that a linter checks.
+     **Stack.** In a PRD that has a `stacks/` folder, the practices table has a sixth column,
+     `Stack`, after Practice. A practice taken for a stack has that stack's name in it; one for
+     every stack has `-`. `prd stacks ready` lets a stack's first build start only on an approved
+     practice whose Stack cell names that stack, so a practice proposed without the cell opens nothing.
+     The row is ``| <label> | <source> | `<glob>` | code | <practice> | <stack> |``.
    - **IDs** come in step 8, from `ids next`; until then, label each row in the proposal by its
      place (source 1, practice 1.2).
 6. **Skills.** For each activity the work needs (from the targets and the rules taken), look in this
@@ -204,7 +235,8 @@ plugin.
      rule taken with its passage quoted verbatim.
    - **Instructions not followed:** each passage, verbatim, and its source (a plugin's `SKILL.md`
      included); or `none`.
-   - **Rows:** the practices (sentence, glob, Applies to, source), the standards rows and the skills
+   - **Rows:** the practices, as the table of step 5 (source, glob, Applies to, sentence and, in a PRD
+     that has a `stacks/` folder, the Stack column), the standards rows and the skills
      rows, each with the Decision you recommend.
    - **Not taken:** the rules left out and why; each linter not installed, as one the owner may install.
    - **Skills:** each plugin to install, with its marketplace and each dependency its catalogue entry
@@ -239,7 +271,8 @@ plugin.
      <scripts>/prd change ids next docs/prd/<slug> S; echo "prd-change-exit=$?"
      ```
 
-   - Each practice row kept, its ID the same way:
+   - Each practice row kept, its Stack cell included (add the `Stack` header to a Practices table that
+     has none), its ID the same way:
 
      ```bash
      <scripts>/prd change ids next docs/prd/<slug> P; echo "prd-change-exit=$?"

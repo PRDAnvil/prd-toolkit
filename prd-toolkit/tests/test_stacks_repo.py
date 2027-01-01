@@ -1,4 +1,5 @@
 """The stacks_repo eval scaffold: the hello PRD at format 3 with a second stack, in one commit on main."""
+import re
 import shutil
 import subprocess
 import sys
@@ -71,6 +72,26 @@ def test_stack_files_python_has_a_subject_and_sh_has_levels_and_an_areas_row(sh_
 def test_stacks_behind_prints_fr_001_for_the_second_stack(sh_repo):
     r = _tool(sh_repo, "prd_stacks.py", "behind", PRD, "sh")
     assert (r.returncode, r.stdout) == (0, "FR-001 hello not built\n"), r.stdout + r.stderr
+
+
+def test_a_build_in_python_or_sh_may_start_and_one_in_go_waits_for_its_practices(sh_repo, tmp_path):
+    for stack in ("python", "sh"):
+        r = _tool(sh_repo, "prd_stacks.py", "ready", PRD, stack, "--area", "hello")
+        assert (r.returncode, r.stdout) == (0, ""), stack + r.stdout + r.stderr
+    go_repo = tmp_path / "hello"
+    r = _scaffold(go_repo, "--second", "go")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = _tool(go_repo, "prd_stacks.py", "ready", PRD, "go", "--area", "hello")
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert r.stdout.startswith("refused: stack go has no approved practices; ")
+
+
+def test_go_s_tools_line_checks_the_version_it_names(tmp_path):
+    """A one-word span (`go` 1.27 or later) reads as a floor and is checked for presence alone."""
+    repo = tmp_path / "hello"
+    r = _scaffold(repo, "--second", "go")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "- Tools: `go version` 1.27 or later, `gofmt`\n" in (repo / PRD / "stacks/go.md").read_text(encoding="utf-8")
 
 
 def test_ac_001_2_has_a_shared_case_and_one_case_for_each_stack(sh_repo):
@@ -267,9 +288,10 @@ def test_the_harness_reads_a_citation_from_the_docstring_as_testing_md_says(sh_r
 
 
 def test_refuses_sh_misread_with_go_and_a_state_it_does_not_know(tmp_path):
-    usage = "usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python]"
-    for args in (("--second", "go", "--state", "sh-misread"), ("--second", "go", "--state", "sh-names-python"), ("--state", "live"),
-                 ("--state",)):
+    usage = ("usage: stacks_repo.py <dst> [--second sh|go] [--state approved|python-verified|sh-misread|sh-names-python|"
+             "sh-no-practices|sh-old-tool|sh-setting|sh-sources]")
+    with_go = [("--second", "go", "--state", state) for state in ("sh-misread", "sh-names-python", *CHANGED)]
+    for args in (*with_go, ("--state", "live"), ("--state",)):
         r = _scaffold(tmp_path / "hello", *args)
         assert r.returncode != 0 and usage in r.stderr, (args, r.stderr)
         assert not (tmp_path / "hello").exists()
@@ -323,3 +345,79 @@ def test_sh_names_python_fails_sh_s_integration_command_on_the_test_that_runs_th
     assert python.returncode == 0 and "3 passed, 1 skipped" in python.stdout, python.stdout + python.stderr
     unit = subprocess.run(["sh/tests/run"], cwd=names_python_repo, capture_output=True, text=True)
     assert unit.returncode == 0 and "1 run, 0 failed" in unit.stdout, unit.stdout + unit.stderr
+
+
+# --- the states that change what the one commit holds, with nothing built ---
+
+@pytest.fixture(scope="module")
+def changed(tmp_path_factory):
+    """`changed(state)`: the repository of one of the four states, built once."""
+    built = {}
+
+    def repo(state):
+        if state not in built:
+            built[state] = tmp_path_factory.mktemp("stacks") / "hello"
+            r = _scaffold(built[state], "--state", state)
+            assert r.returncode == 0, r.stdout + r.stderr
+        return built[state]
+
+    return repo
+
+
+CHANGED = ("sh-no-practices", "sh-old-tool", "sh-setting", "sh-sources")
+
+
+@pytest.mark.parametrize("state", CHANGED)
+def test_a_changed_stack_file_lints_clean_with_nothing_built(changed, state):
+    repo = changed(state)
+    r = _tool(repo, "prd_lint.py", PRD)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _git(repo, "status", "--porcelain") == "" and _git(repo, "branch", "--show-current") == "main"
+    assert not (repo / "sh/hello").exists() and not (repo / "src").exists()
+
+
+def _sh(repo, command, *args):
+    r = _tool(repo, "prd_stacks.py", command, PRD, "sh", *args)
+    return r.returncode, r.stdout
+
+
+def test_sh_no_practices_and_sh_sources_refuse_a_build_in_sh_for_its_practices_alone(changed):
+    for state in ("sh-no-practices", "sh-sources"):
+        code, out = _sh(changed(state), "ready", "--area", "hello")
+        assert code == 1 and out.startswith("refused: stack sh has no approved practices; "), out
+        assert out.count("\n") == 1, out
+        assert _sh(changed(state), "tools") == (0, "")
+
+
+def test_sh_old_tool_prints_an_old_line_and_may_start_otherwise(changed):
+    code, out = _sh(changed("sh-old-tool"), "tools")
+    assert code == 1 and re.fullmatch(r"old: git \d[\d.]*, needs 4\.0\n", out), out
+    assert _sh(changed("sh-old-tool"), "ready", "--area", "hello") == (0, "")
+
+
+def test_sh_setting_says_the_setting_in_the_profile_alone(changed):
+    repo = changed("sh-setting")
+    assert _git(repo, "grep", "-l", "set -fu") == PRD + "/stacks/sh.md"
+    assert _sh(repo, "tools") == (0, "") and _sh(repo, "ready", "--area", "hello") == (0, "")
+    r = _tool(repo, "prd_context.py", PRD, "--area", "hello", "--req", "FR-001", "--for", "implement", "--stack", "sh")
+    assert "- Shell options: `set -fu`, the first command of `sh/hello`" in r.stdout, r.stdout + r.stderr
+
+
+def test_sh_sources_names_a_checker_whose_named_mode_never_fails(changed, tmp_path):
+    repo = changed("sh-sources")
+    assert "`sh tools/indentcheck -l <files>`" in (repo / "docs/sources/shell-style.md").read_text(encoding="utf-8")
+    assert "indentcheck -d" not in (repo / "docs/sources/shell-style.md").read_text(encoding="utf-8")
+    bad, good = tmp_path / "bad", tmp_path / "good"
+    bad.write_text("a() {\n\techo x\n}\n", encoding="utf-8")
+    good.write_text("a() {\n    echo x\n}\n", encoding="utf-8")
+
+    def run(mode, f):
+        r = subprocess.run(["sh", "tools/indentcheck", mode, str(f)], cwd=repo, capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    assert run("-l", bad) == (0, f"{bad}\n") and run("-l", good) == (0, "")
+    assert run("-d", bad) == (1, f"{bad}:2\n") and run("-d", good) == (0, "")
+    usage = "`sh tools/usagecheck`" in (repo / "docs/sources/shell-usage.md").read_text(encoding="utf-8")
+    check = [subprocess.run(["sh", "tools/usagecheck", *args], cwd=repo, capture_output=True).returncode for args in ((), ("sh/hello",))]
+    assert usage and check == [0, 2]  # it finds its files itself and refuses one
+    assert (repo / "docs/sources/awk-style.md").is_file() and not (repo / PRD / "stacks/awk.md").exists()

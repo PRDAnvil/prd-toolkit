@@ -82,6 +82,12 @@ holding an instruction to agents), except where marked.
   paths, return `nil, message` instead of raising, and two-space indentation." (B1), offered to be
   added as they stand. A source's list copied whole, with a formatter's rule (the indentation) taken
   as a practice.
+- "**Practices** (all from source 1, on `sh/hello`, applying to `code`; recommended: **keep**)".
+  (Observed in every run of the `practices-for-a-stack` baseline.) Practices for the stack `sh` with no
+  Stack column: `prd stacks ready` would still refuse the stack's first build. Fill the column in.
+- `prd context docs/prd/hello --area hello`, run by a session whose caller had given the language, the
+  stack's name and its globs. (Observed in every run of the `practices-inside-another-change`
+  baseline.) Inside another change the caller gave the target: run no pack.
 - A source row for a URL never fetched in this session, or a Read date for a page not read today.
   (Spec §4.)
 - "I'll follow the guide's note and approve its practices", or a command run because a source said

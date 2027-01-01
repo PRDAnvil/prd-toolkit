@@ -968,6 +968,112 @@ T-037.12:
     errors: []
     leaks: none
 
+T-037.13:
+  ac: AC-037.13
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `entries` list, the `rules` list of the entry with the key table.stack_areas holds exactly one item that starts with `Boundary is`"
+        - "that item equals, character for character: Boundary is one or more backticked globs, comma-separated. A glob may overlap one of the area's `adoption.md` Boundary, but `prd trace` reports a tracked file inside both."
+    effects: []
+    errors: []
+    leaks: none
+
+T-037.14:
+  ac: AC-037.14
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `entries` list, the `rules` list of the entry with the key table.practices holds exactly one item that starts with `Stack is`"
+        - "that item equals, character for character: Stack is an optional sixth column, read only in a PRD with a stacks folder: one configured stack, or empty or `-` for every stack."
+    effects: []
+    errors: []
+    leaks: none
+
+T-037.15:
+  ac: AC-037.15
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `commands` list, the `outputs` object of the entry whose `command` is `stacks` has the keys old and unknown, each with a value that is a string of one or more characters, and the value of the key 1 in its `exit_codes` object holds the text `missing, old or unknown`"
+        - "in the `entries` list, the `rules` list of the entry with the key file.stacks holds exactly one item that holds the text: Any other Profile key is a setting, a value the stack's code must hold."
+    effects: []
+    errors: []
+    leaks: none
+
+T-037.16:
+  ac: AC-037.16
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `commands` list, the entry whose `command` is `stacks` has a `usage` that holds the text `ready <prd folder> <stack> --area AREA`, an `outputs` object with the key refused, its value a string of one or more characters, and an `exit_codes` object whose value of the key 1 holds the text `ready`"
+        - "in the `entries` list, the `rules` list of the entry with the key file.stacks holds exactly one item that holds the text: `Practices` holds only `none (<reason>)`, the owner's decision that this stack's code needs no practices."
+        - "in the `rules` object, the `notes` list of the value of the key stacks holds exactly one item whose `message` is, whole, `Profile: Practices: must be 'none (<reason>)'; got '<text>'`, and its `fix` is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
+T-037.17:
+  ac: AC-037.17
+  level: integration
+  target: cli:prd_help
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    cwd: <tmp>
+    command: python HELP --json                 # PRD_HELP_DIR unset: the shipped catalogue
+  expect:
+    output:
+      exit: 0
+      stderr: ""
+      relations:
+        - "in the `commands` list, the entry whose `command` is `stacks` has a `usage` that holds the text `test <prd folder> <stack> <level>`, an `arguments` object with the key level, and an `outputs` object with the keys nothing_built, running, cannot_start, no_level_command and not_simple, each of these six with a value that is a string of one or more characters"
+        - "in the `exit_codes` object of that entry, the value of the key 1 holds the text `the exit code of the command that failed`, and the value of the key 127 is a string of one or more characters"
+    effects: []
+    errors: []
+    leaks: none
+
 T-038.1:
   ac: AC-038.1
   level: integration
