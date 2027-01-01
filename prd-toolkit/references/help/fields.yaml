@@ -524,7 +524,7 @@
   what: "The table under `## Practices` in `practices.md`, one row per practice: ID, Source, Object (glob), Applies to and Practice."
   why: "Each row ties one practice to its source and to the files it governs, which is how the implement context pack and `prd practices --paths` choose the practices for a change."
   rules:
-    - "Lint does not check the header row and reads the cells by position, so keep the columns in the order ID, Source, Object (glob), Applies to, Practice; a missing cell reads as empty."
+    - "Lint checks no heading but the sixth: in a PRD with a stacks folder, one that reads `stack` in another case, or in backticks, is a finding. The cells are read by position, so keep the columns in the order ID, Source, Object (glob), Applies to, Practice; a missing cell reads as empty."
     - "Each ID is `P-` and two digits, once in the table."
     - "Source is an `S-nn` of the Sources table that is approved, or proposed while the PRD is not Approved."
     - "Applies to is `code` or `prd`; a code practice has a glob in Object (glob)."
@@ -534,12 +534,12 @@
 
 - key: file.stacks
   name: Stack file
-  what: "A file `stacks/<stack>.md` in the PRD folder, one per stack: a language the PRD's areas can be built in, with its Profile and its optional Deliverables, Areas and Built tables."
+  what: "A file `stacks/<stack>.md` in the PRD folder, one per stack: a language the PRD's areas can be built in, with its Profile and its optional Deliverables, Areas, Components and Built tables."
   why: "A PRD may configure more than one language for its areas. The stack file records one language's tools, what its build yields, the areas it is a second language for and what it has built, while the requirements stay the same for every stack."
   rules:
     - "`<stack>` is the stack's name: a lowercase letter, then lowercase letters, digits or hyphens. Any other entry of `stacks/` whose name does not start with `.` is a finding."
     - "A PRD that has a `stacks/` folder holds `format: 3` in its frontmatter and one `- Main stack: <stack>` line in section 1."
-    - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any order; only `## Profile` is required."
+    - "The file's first level-1 heading is `# Stack: <stack>`. It holds the sections `## Profile`, `## Levels`, `## Deliverables`, `## Areas`, `## Components` and `## Built`, each at most once and in any order; only `## Profile` is required."
     - "Each Profile line that starts with `- ` is `- <Key>: <text>`, each key once, and `- Language: <text>` is required. The format reference names the keys `Language`, `Tools`, `Subject`, `Build`, `Test roots`, `Runner setup`, `Code`, `Libraries` and `Practices`."
     - "`Practices` holds only `none (<reason>)`, the owner's decision that this stack's code needs no practices."
     - "Any other Profile key is a setting, a value the stack's code must hold."
@@ -568,6 +568,20 @@
     - "Area is `nfr` or the name of a features file, `features/<area>.md`, once in the table."
     - "An area whose main stack is this stack may have a row only when the PRD folder holds no `adoption.md` and this stack is not the project's main stack: the row then gives the area's Boundary. With an `adoption.md`, its Boundary is its row there."
     - "Boundary is one or more backticked globs, comma-separated. A glob may overlap one of the area's `adoption.md` Boundary, but `prd trace` reports a tracked file inside both."
+  checked_by: [stacks]
+  see: Stacks
+
+- key: table.stack_components
+  name: Components table of a stack file
+  what: "The table under `## Components` in a stack file, one row per need, something an area's requirements rely on that the language must supply: Need, Answer, Where and Areas."
+  why: "One language's standard library has what another's lacks, such as a YAML reader. The table says what supplies each need in this stack, so every area that has the need is built on the same answer."
+  rules:
+    - "The header is `| Need | Answer | Where | Areas |`. The section is optional, and the file of the project's main stack may have it too."
+    - "Need is prose, never empty and compared as written. It may have more than one row, each for other areas: it is given once for each area."
+    - "Answer is `standard` (the language's own library), `library` (a named one, with its version) or `component` (an area of this PRD that supplies the need)."
+    - "Where is never empty: prose for `standard` and `library`, and for a component the name of an area this stack builds."
+    - "Areas is one or more areas this stack builds, comma-separated: those whose need it is."
+    - "A component may not rely on itself, directly or through others: each area of a component's row relies on that component."
   checked_by: [stacks]
   see: Stacks
 

@@ -196,6 +196,9 @@ platform-word:
 
 practices:
   why: "Agents follow the practices the PRD approves. A practice with a broken ID, an unapproved source or no glob is applied to the wrong code, or to none."
+  notes:
+    - message: "the sixth heading of the Practices table is '<cell>'; write Stack, or no practice names a stack"
+      fix: "Write the heading as `Stack`, with a capital S and no backticks. Under any other heading the column is not read, so each practice counts for every stack."
 
 production-gate:
   why: "A person must approve before anything changes production. Without a human step first, a deploy run would go to production on its own."
@@ -237,7 +240,7 @@ stacks:
     - message: "'<name>' is not a stack file; a stack file is stacks/<stack>.md, <stack> a lowercase letter, then lowercase letters, digits or hyphens"
       fix: "Rename the file to its stack's name in lowercase with `.md`, such as `stacks/go.md`, or move it out of `stacks/`. A folder in `stacks/` is not read."
     - message: "unexpected section '## <title>'"
-      fix: "A stack file holds `## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once. Rename or remove the section, or move its lines under one of the five."
+      fix: "A stack file holds `## Profile`, `## Levels`, `## Deliverables`, `## Areas`, `## Components` and `## Built`, each at most once. Rename or remove the section, or move its lines under one of the six."
     - message: "Profile needs a '- Language: <text>' line"
       fix: "Add a `## Profile` section with a `- Language: <text>` line, such as `- Language: Go 1.27 or later`."
     - message: "Profile: Practices: must be 'none (<reason>)'; got '<text>'"
@@ -246,6 +249,24 @@ stacks:
       fix: "Put the whole command in one pair of backticks, with a `|` inside it written `\\|`, or write `none` for a deliverable no command makes."
     - message: "area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row"
       fix: "Delete the row. An area may have a row in its main stack's file only when the PRD folder holds no adoption.md and that stack is not the project's main stack. With an adoption.md, the area's code is under its Boundary there."
+    - message: "Components header must be '| Need | Answer | Where | Areas |'"
+      fix: "Write the table under `## Components` with that header line, its four columns in that order, or delete the section. No row is read until the header is right."
+    - message: "Components: Need is empty"
+      fix: "Say in the Need cell what the areas rely on, such as `read YAML`, or delete the row."
+    - message: "need '<need>' appears twice for the area <area>"
+      fix: "Each area has one answer for a need. Delete one of the two entries, which may stand in the same Areas cell, or the row that is wrong. If they are two needs, word them differently."
+    - message: "need '<need>': Answer '<cell>' is not one of standard, library, component"
+      fix: "Write `standard` when the language's own library meets the need, `library` for a named one or `component` for an area of this PRD, in lowercase and without backticks."
+    - message: "need '<need>': Where is empty"
+      fix: "Name what meets the need: the part of the standard library, the library and its version, or the component's area."
+    - message: "need '<need>': component '<name>' is not an area this stack builds"
+      fix: "Write one area's name in Where, as its features file is named, without `.md`. If this stack does not build that area yet, add its row to the Areas table, or answer the need with `standard` or `library`."
+    - message: "need '<need>': Areas is empty"
+      fix: "Name the areas that have the need, comma-separated, or delete the row if none has it."
+    - message: "need '<need>': area '<entry>' is not an area this stack builds"
+      fix: "Correct the area's name, add its row to the file's Areas table, or take it out of the cell. An entry shown as `''` is a comma with nothing after it: delete the comma."
+    - message: "need '<need>': component <component> relies on itself: <areas>"
+      fix: "`<areas>` shows the circle, each area relying on the next. Break it at one step: take an area out of a component row's Areas cell, or answer that need with `standard` or `library`."
     - message: "'<cell>' is not a requirement of an area this stack lists"
       fix: "A Built row names a UJ, FR or NFR of an area in the file's Areas table. Add that area's row to the Areas table, correct the ID, or delete the row."
     - message: "<ID>: Digest '<cell>' must be 12 hexadecimal digits"
