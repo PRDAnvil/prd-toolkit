@@ -375,7 +375,59 @@ def NLV(tmp: Path) -> None:
     _set_index_status(folder / "prd.md", "live", None)
 
 
+def _deploy_text(key: str) -> str:
+    """The text at `key` of fixture deploy/texts, which steps NC1 and NC2 write."""
+    return yaml.safe_load((FIXTURES.parent / "deploy" / "texts.yaml").read_text(encoding="utf-8"))[key]
+
+
+def NC1(tmp: Path) -> None:
+    """Give the PRD a component born in go: the area `reader`, whose one block is FR-008, `verified`."""
+    folder = orders(tmp)
+    prd_md = folder / "prd.md"
+    lines = _read_lines(prd_md)
+    if lines[0] != "---" or "---" not in lines[1:]:
+        raise SetupError(f"{prd_md}: no frontmatter")
+    i = _one_line(lines, 1, lines.index("---", 1), "version: 1.0.0")
+    lines.insert(i + 1, "format: 3")
+    i = _one_line(lines, 0, len(lines), "- Language: Python 3.12")
+    lines.insert(i + 1, "- Main stack: python")
+
+    start, end = _section(lines, "## 11. Requirement index")
+    rows = [i for i in range(start, end) if lines[i].startswith("| FR-007 |")]
+    if len(rows) != 1:
+        raise SetupError(f"expected one Requirement index row FR-007, found {len(rows)}")
+    lines.insert(rows[0] + 1, "| FR-008 | Read a mapping | verified | features/reader.md | 1.0.0 |")
+
+    start, end = _section(lines, "## 14. Changelog")
+    head = _one_line(lines, start, end, "| Version | Date | Change | IDs |")
+    if lines[head + 1] != "|---|---|---|---|":
+        raise SetupError(f"the line after the section 14 header is {lines[head + 1]!r}, not its separator")
+    lines[head] = "| Version | Change no. | Date | Change | IDs |"
+    lines[head + 1] = "|---|---|---|---|---|"
+    prefix = "| 1.0.0 | 2026-11-01 |"
+    rows = [i for i in range(head + 2, end) if lines[i].startswith(prefix)]
+    if len(rows) != 1:
+        raise SetupError(f"expected one section 14 row starting {prefix!r}, found {len(rows)}")
+    lines[rows[0]] = "| 1.0.0 | - | 2026-11-01 |" + lines[rows[0]][len(prefix):]
+    _write_lines(prd_md, lines)
+
+    _write(folder / "stacks/python.md", _deploy_text("stack_python"))
+    _write(folder / "stacks/go.md", _deploy_text("stack_go"))
+    _write(folder / "features/reader.md", _deploy_text("reader"))
+    _write(folder / "test-cases/reader.yaml", _deploy_text("case_reader"))
+    _append_line(tmp / "tests/test_orders.py", "# " + AT_PRD + " T-008.1")
+
+
+def NC2(tmp: Path) -> None:
+    """After NC1: the Components table of stacks/go.md names `reader` as a component."""
+    go_md = orders(tmp) / "stacks/go.md"
+    if not go_md.is_file():
+        raise SetupError("NC2 runs after NC1: stacks/go.md is missing")
+    go_md.write_bytes(go_md.read_bytes() + _deploy_text("co_reader").encode("utf-8"))
+
+
 STEPS = {
+    "NC1": NC1, "NC2": NC2,
     "N0": N0, "N0E": N0E, "N0X": N0X, "NL1": NL1, "NL2": NL2, "NT1": NT1, "NT2": NT2,
     "NE1": NE1, "NE2": NE2, "NE3": NE3, "NQ1": NQ1, "NQ2": NQ2, "NQ3": NQ3, "NQ4": NQ4, "ND1": ND1, "NA1": NA1,
     "NR1": NR1, "NR2": NR2, "NR3": NR3, "NR4": NR4, "NR5": NR5, "NV2": NV2, "NB2": NB2, "NB3": NB3, "NLV": NLV,
@@ -386,10 +438,12 @@ STEPS = {
 def scratch(request, tmp_path) -> Path:
     """<tmp>: the scratch repository, built by the case's setup steps in the order it lists them."""
     for step in request.param:
-        STEPS[step](tmp_path)
+        (STEPS[step] if isinstance(step, str) else step)(tmp_path)
     return tmp_path
 
 
-def given_steps(*steps: str):
-    """Mark a test with its case's `setup:` list; the `scratch` fixture runs the steps."""
-    return pytest.mark.parametrize("scratch", [steps], indirect=True, ids=["+".join(steps)])
+def given_steps(*steps):
+    """Mark a test with its case's `setup:` list; the `scratch` fixture runs the steps. A step is a name of STEPS, or a
+    function of <tmp> for a step the case writes in words."""
+    label = "+".join(step if isinstance(step, str) else step.__name__ for step in steps)
+    return pytest.mark.parametrize("scratch", [steps], indirect=True, ids=[label])

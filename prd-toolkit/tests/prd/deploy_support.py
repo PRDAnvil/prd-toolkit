@@ -33,7 +33,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from status_next_support import NL1, NR1, NR2, NR3, NR4, NT1  # testing.md, Borrowed steps and helpers
+from status_next_support import NC1, NL1, NR1, NR2, NR3, NR4, NT1  # testing.md, Borrowed steps and helpers
 from tester_paths_support import TP0  # testing.md, Borrowed steps and helpers
 
 REPO = Path(__file__).resolve().parents[3]  # tests/prd/<file> -> tests -> prd-toolkit -> the repository root
@@ -833,6 +833,59 @@ def DK2(st):
             raise SetupError(f"{script.name} ORD exited {r.exit} after DK2:\n{r.stdout}{r.stderr}")
 
 
+def _must_pass(st: State, step: str, *scripts: Path) -> None:
+    for script in scripts:
+        r = st.run(f"python {script} ORD")
+        if r.exit != 0:
+            raise SetupError(f"{script.name} ORD exited {r.exit} after {step}:\n{r.stdout}{r.stderr}")
+
+
+READER = "ORD/features/reader.md"
+
+
+def DCG(st):
+    """A component born in go: the area reader, whose one block is FR-008, `verified`; no Components section yet."""
+    NC1(st.tmp)
+    st.commit("a component")
+    _must_pass(st, "DCG", LINT, TRACE)
+
+
+def DCT(key: str):
+    """DCT:<key>: append texts.<key>, a Components section, to ORD/stacks/go.md."""
+    def step(st):
+        st.append_text("ORD/stacks/go.md", texts()[key])
+        st.commit("components")
+        _must_pass(st, f"DCT:{key}", LINT)
+    return _step(f"DCT {key}", step)
+
+
+def DCS(word: str):
+    """DCS:<word>: FR-008's `Status:` line becomes `Status: <word>` and its index Status cell <word>'s first word; no
+    commit."""
+    def step(st):
+        lines = st._lines(READER)
+        hits = [i for i, line in enumerate(lines) if line.startswith("Status:")]
+        if len(hits) != 1 or not lines[hits[0] - 1].startswith("### FR-008 "):
+            raise SetupError(f"{READER}: expected one `Status:` line, under FR-008; found lines {hits}")
+        lines[hits[0]] = f"Status: {word}"
+        st._put(READER, lines)
+        st.index_cell("FR-008", "Status", word.split()[0])
+    return _step(f"DCS {word}", step)
+
+
+def DG8(st):
+    """A deploy-gate test case, T-008.2, of the component's FR-008, which no test cites."""
+    lines = st._lines(READER)
+    hits = [i for i, line in enumerate(lines) if line.startswith("Tests:")]
+    if len(hits) != 1:
+        raise SetupError(f"{READER}: expected one `Tests:` line, found {len(hits)}")
+    lines[hits[0]] = "Tests: T-008.1 [integration], T-008.2 [system]  (test-cases/reader.yaml)"
+    st._put(READER, lines)
+    st.append_text("ORD/test-cases/reader.yaml", texts()["case_t0082"])
+    st.commit("a deploy-gate test of the component")
+    _must_pass(st, "DG8", LINT)
+
+
 DST = must("python DEPLOY run ORD --until staging", 0, "DST")
 DHU = must("python DEPLOY run ORD", 3, "DHU")
 DFR = must("python DEPLOY run ORD", 4, "DFR")
@@ -956,6 +1009,7 @@ STEPS = {
     "DB1": DB1, "DR2": DR2, "DN1": DN1, "DH1": DH1, "DM1": DM1, "DM2": DM2, "DM3": DM3, "DM4": DM4, "DM5": DM5,
     "DT1": DT1, "DT2": DT2, "DT3": DT3, "DT4": DT4, "DG1": DG1, "DU1": DU1, "DW1": DW1, "DL1": DL1, "DL4": DL4,
     "DL2": DL2, "DL3": DL3, "DY1": DY1, "DY2": DY2, "DY4": DY4, "DY5": DY5, "DE0": DE0, "DK2": DK2,
+    "DCG": DCG, "DG8": DG8,
     "DST": DST, "DHU": DHU, "DHS": DHS, "DPR": DPR, "DFR": DFR, "DLV": DLV,
 }
 

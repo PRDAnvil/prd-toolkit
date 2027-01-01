@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from deploy_support import (DC, DE, DE2, DLV_for, KnownFailure, SetupError, append, commit, git,  # noqa: F401
+from deploy_support import (DC, DCS, DCT, DE, DE2, DLV_for, KnownFailure, SetupError, append, commit, git,  # noqa: F401
                             given, is_iso_utc, killed_in_setup, must, only_keys, runbook_digest, scratch, texts)
 
 OPS = "ORD/operations.md"
@@ -357,6 +357,50 @@ def test_a_by_hand_record_moves_no_status(scratch):
     r = scratch.run("python DEPLOY check ORD --run <ID> --diff <H>..HEAD")
     assert r.exit == 1
     assert r.stdout_lines == ["FR-003: a by-hand record moves no status"]
+
+
+@given("DP0", "DCG", DCT("co_reader"), "DPR", "DLV", DC("ROW(staging)", "ROW(production)"))
+def test_an_undeployed_component_stays_verified(scratch):
+    """@prd T-424.8"""
+    r = scratch.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
+    assert (r.exit, r.out, r.err) == (0, b"", b"")
+
+
+NOT_DEPLOYED = "FR-008: a component of stack go is not deployed; its status may not change"
+
+
+@given("DP0", "DCG", DCT("co_reader"), "DPR", "DLV", DCS("live (since 1.0.0)"), DC("ROW(staging)", "ROW(production)"))
+def test_an_undeployed_component_may_not_go_live(scratch):
+    """@prd T-424.9"""
+    r = scratch.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
+    assert r.exit == 1
+    assert r.stdout_lines == [NOT_DEPLOYED]
+
+
+@given("DP0", "DCG", DCT("co_reader"), DCS("built"), commit("reader built again"), "DPR", "DLV", DCS("verified"),
+       DC("ROW(staging)", "ROW(production)"))
+def test_an_undeployed_component_may_not_become_verified(scratch):
+    """@prd T-424.10"""
+    r = scratch.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
+    assert r.exit == 1
+    assert r.stdout_lines == [NOT_DEPLOYED]
+
+
+@given("DP0", "DCG", DCT("co_reader"), "DST", DCS("live (since 1.0.0)"), DC("ROW(staging)"))
+def test_an_undeployed_component_live_after_a_staging_run(scratch):
+    """@prd T-424.11"""
+    r = scratch.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
+    assert r.exit == 1
+    assert r.stdout_lines == ["FR-008: live after a run that did not finish production"]
+
+
+@given("DP0", "DCG", DCT("co_both"), "DPR", DC("ROW(staging)", "ROW(production)"))
+def test_a_component_of_the_main_stack_must_go_live(scratch):
+    """@prd T-424.12"""
+    r = scratch.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
+    assert r.exit == 1
+    assert r.stdout_lines == ["FR-002: still verified after a production finish",
+                              "FR-003: still verified after a production finish"]
 
 
 # -- FR-425: the failure's errors.md entry --
