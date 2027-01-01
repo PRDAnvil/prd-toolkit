@@ -12,7 +12,7 @@ table of `prd-toolkit/README.md` (FR-273). The unit tests `prd-toolkit/tests/tes
 plugin's skills and commands hold at least the number they name, except the newest one at a release.
 
 ### FR-281 The commands folder holds fourteen command files of one shape
-Status: approved
+Status: verified
 Source: prd-toolkit/commands/prd-adopt.md:2 @2b082aa
 Acceptance (EARS):
 - AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly fourteen tracked files: `prd-adopt.md`, `prd-brief.md`, `prd-build.md`,
@@ -336,7 +336,8 @@ Tests: T-367.1 [integration], T-367.2 [integration], T-367.3 [integration]  (tes
 Traces: `code:prd-toolkit/commands/prd-brief.md`; `cli:prd_brief`
 
 ### FR-603 The prd-stack command reads the stack procedure first and writes nothing before the owner has decided
-Status: approved
+Status: verified
+Source: prd-toolkit/commands/prd-stack.md:5 @1ba76d48
 Acceptance (EARS):
 - AC-603.1 The prd-stack command file's body's first line shall name the arguments as
   `[<PRD folder>] <stack> [<area> …]` before `$ARGUMENTS`.

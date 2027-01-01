@@ -441,7 +441,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-278 | Remind once per session when an edit lands where nothing is approved | verified | features/edit-hook.md |  |
 | FR-279 | Report lint's new findings at Stop for the PRD folders the session edited | verified | features/edit-hook.md |  |
 | FR-280 | The plugin wires the edit hook in both tiers | verified | features/edit-hook.md |  |
-| FR-281 | The commands folder holds fourteen command files of one shape | approved | features/commands.md |  |
+| FR-281 | The commands folder holds fourteen command files of one shape | verified | features/commands.md |  |
 | FR-282 | The prd-status and prd-context commands share one Which script paragraph | live | features/commands.md | 14.1.0 |
 | FR-283 | The prd-status command runs prd status once, unfiltered, and prints the report as it is | verified | features/commands.md |  |
 | FR-284 | The prd-context command maps its arguments to prd context options and prints the pack as it is | verified | features/commands.md |  |
@@ -741,7 +741,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-600 | The launcher gives the stacks command the environment it was called with | approved | features/launcher.md |  |
 | FR-601 | A stack file's Components table | verified | features/stacks.md |  |
 | FR-602 | The components a deploy leaves out | verified | features/stacks.md |  |
-| FR-603 | The prd-stack command reads the stack procedure first and writes nothing before the owner has decided | approved | features/commands.md |  |
+| FR-603 | The prd-stack command reads the stack procedure first and writes nothing before the owner has decided | verified | features/commands.md |  |
 
 ## 12. Assumptions index
 
