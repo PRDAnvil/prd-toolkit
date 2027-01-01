@@ -196,9 +196,6 @@ platform-word:
 
 practices:
   why: "Agents follow the practices the PRD approves. A practice with a broken ID, an unapproved source or no glob is applied to the wrong code, or to none."
-  notes:
-    - message: "the sixth heading of the Practices table is '<cell>'; write Stack, or no practice names a stack"
-      fix: "Write the heading as `Stack`, with a capital S and no backticks. Under any other heading the column is not read, so each practice counts for every stack."
 
 production-gate:
   why: "A person must approve before anything changes production. Without a human step first, a deploy run would go to production on its own."
@@ -249,8 +246,6 @@ stacks:
       fix: "Put the whole command in one pair of backticks, with a `|` inside it written `\\|`, or write `none` for a deliverable no command makes."
     - message: "area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row"
       fix: "Delete the row. An area may have a row in its main stack's file only when the PRD folder holds no adoption.md and that stack is not the project's main stack. With an adoption.md, the area's code is under its Boundary there."
-    - message: "Components header must be '| Need | Answer | Where | Areas |'"
-      fix: "Write the table under `## Components` with that header line, its four columns in that order, or delete the section. No row is read until the header is right."
     - message: "Components: Need is empty"
       fix: "Say in the Need cell what the areas rely on, such as `read YAML`, or delete the row."
     - message: "need '<need>' appears twice for the area <area>"
