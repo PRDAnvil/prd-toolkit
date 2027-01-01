@@ -1,12 +1,14 @@
-"""Stacks: the languages a PRD configures for its areas, one file `stacks/<stack>.md` each (FR-569 to FR-574).
+"""Stacks: the languages a PRD configures for its areas, one file `stacks/<stack>.md` each (FR-569 to FR-574,
+FR-601).
 
 A stack is a name and a file; this library knows the name of no language. `project_main` and `main_stack` give the
 main stack of the project and of an area, and `load` reads every stack file: its Profile, and its Levels,
-Deliverables, Areas and Built tables, with the findings the lint rule `stacks` reports for them. `variants` gives the
-variants the PRD offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that
-block one (FR-578, FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which stacks build an area,
-with which test commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a
-stack (FR-585), and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
+Deliverables, Areas, Components and Built tables, with the findings the lint rule `stacks` reports for them.
+`components_of` gives what supplies an area's needs in a stack (FR-601). `variants` gives the variants the PRD
+offers, the rows of the Variants table of `operations.md`, and `blockers` the requirements that block one (FR-578,
+FR-579). `builds`, `builders`, `commands`, `roots` and `boundary` say which stacks build an area, with which test
+commands and test roots and under which globs (FR-584), `applies` whether a test case applies to a stack (FR-585),
+and `case_findings` and `level_findings` give what lint reports for the test cases (FR-585, FR-586).
 `missing_tools`, `tool_problems`, `to_build`, `in_force` and `record` keep the books of a build in a stack, for the
 stacks command (FR-589 to FR-592); `has_built` and `not_ready` say whether a build in a stack may start (FR-598)."""
 import hashlib
@@ -24,7 +26,7 @@ from .model import STACK_NAME, Prd, ReqBlock, TestCase
 RULE = "stacks"
 DIR = "stacks"
 NAME_FORM = "a lowercase letter, then lowercase letters, digits or hyphens"
-SECTIONS = ("Profile", "Levels", "Deliverables", "Areas", "Built")
+SECTIONS = ("Profile", "Levels", "Deliverables", "Areas", "Components", "Built")
 LEVELS_HEADERS = (["Level", "Harness command"], ["Level", "Harness command", "Timeout"])
 LEVELS_HEADER_NEEDED = "Levels header must be '| Level | Harness command |' or '| Level | Harness command | Timeout |'"
 SUBJECT_NEEDED = "Profile needs a '- Subject: <text>' line: shared tests run against this stack's build"
@@ -32,6 +34,9 @@ ROOTS_NEEDED = "Profile needs a '- Test roots: <directories>' line: this stack's
 UNIT = "unit"  # the level whose tests are a stack's own (AC-582.7, AC-583.6, AC-583.8)
 DELIVERABLES_HEADER = ["Deliverable", "Step", "Output", "Runs on"]
 AREAS_HEADER = ["Area", "Boundary"]
+COMPONENTS_HEADER = ["Need", "Answer", "Where", "Areas"]
+COMPONENT = "component"  # the answer whose Where cell names an area (AC-601.6)
+ANSWERS = ("standard", "library", COMPONENT)
 BUILT_HEADER = ["ID", "Status", "Digest", "Commit"]
 BUILT_STATUSES = ("built", "verified", "live")
 STATUSES = ("live", "verified", "built", "approved")  # the statuses a Stacks line counts, in its order (AC-577.1)
@@ -76,6 +81,16 @@ class BuiltRow:
 
 
 @dataclass
+class Component:
+    """One row of a Components table that gives no finding: what supplies a need to some of a stack's areas (FR-601)."""
+    need: str
+    answer: str  # one of ANSWERS
+    where: str  # the Where cell as written; for the answer `component`, the area's name
+    areas: list[str]  # the areas whose need it is, in the cell's order
+    line: int  # the row's line in the stack file
+
+
+@dataclass
 class Tool:
     """One code span of a Tools line that holds a word."""
     program: str  # its first word
@@ -111,6 +126,7 @@ class Stack:
     levels_line: int | None = None  # the header line of the Levels table its levels are read from; None with none
     boundary_spans: dict[str, list[str]] = field(default_factory=dict)  # listed or born area -> its cell's code spans
     born: dict[str, list[str]] = field(default_factory=dict)  # born area -> its Boundary globs; never in `areas`
+    components: list[Component] | None = None  # AC-601.10: None with no Components section, in table order otherwise
 
 
 def is_name(text: str) -> bool:
@@ -155,6 +171,11 @@ def main_stack(prd: Prd, area: str) -> str | None:
     The area `nfr`, an area with no stack part, with no `Target:` line or with a malformed one takes the project's."""
     target = prd.targets.get(area) if area != "nfr" else None
     return target.stack if target is not None and target.stack else project_main(prd)
+
+
+def _is_area(prd: Prd, name: str) -> bool:
+    """Is the name an area of the PRD: `nfr`, or the name of a features file without `.md`?"""
+    return name == "nfr" or ("/" not in name and f"features/{name}.md" in prd.docs)
 
 
 def cells(line: str) -> list[str]:
@@ -277,6 +298,27 @@ def _span(cell: str) -> str | None:
     return m.group(1) if m else None
 
 
+def _bare(text: str) -> str:
+    """A name without the one pair of backticks it may stand in (FR-601)."""
+    span = _span(text)
+    return text if span is None else span
+
+
+def _way(relies: dict[str, list[str]], start: str, end: str) -> list[str] | None:
+    """The areas on the way from one area to another, both included, each relying on the next: a way with the fewest
+    areas, the first found when each area's components are taken in their order; None when there is none (AC-601.8)."""
+    ways = [[start]]
+    seen = {start}
+    for way in ways:  # grows while it is read: breadth first
+        if way[-1] == end:
+            return way
+        for area in relies.get(way[-1], []):
+            if area not in seen:
+                seen.add(area)
+                ways.append([*way, area])
+    return None
+
+
 def _tools(text: str) -> list[Tool]:
     """The tools of a Tools line's text, in its order. A span is a checked tool when it holds two or more words and
     `<version> or later` follows its closing backtick."""
@@ -317,6 +359,8 @@ class _Reader:
             self.stack.deliverables["code"] = Deliverable("code", None)  # AC-572.6
         if "Areas" in found:
             self._areas(found["Areas"])
+        if "Components" in found:
+            self._components(found["Components"])  # after the Areas table, which says what the stack builds
         if "Built" in found:
             self._built(found["Built"])
         return self.stack, self.findings
@@ -333,7 +377,7 @@ class _Reader:
 
     def _sections(self) -> dict[str, _Section]:
         """The file's sections by title, each from a level-2 heading line to the line before the next one; a title
-        that is none of the five, or one of them a second time, is reported and read as none of them (AC-571.4)."""
+        that is none of the six, or one of them a second time, is reported and read as none of them (AC-571.4)."""
         found: dict[str, _Section] = {}
         for section in _level2(self.lines):
             if section.title in SECTIONS and section.title not in found:
@@ -461,7 +505,7 @@ class _Reader:
 
     def _rows(self, section: _Section, title: str, header: list[str]) -> list[tuple[int, list[str]]]:
         """The rows of the section's table; none, with the header finding, when it holds no table or its header is
-        another (AC-572.1, AC-573.1, AC-574.1)."""
+        another (AC-572.1, AC-573.1, AC-574.1, AC-601.1)."""
         table = _table(section)
         if table is None or table.header != header:
             self.report(table.line if table else section.line, f"{title} header must be '| {' | '.join(header)} |'")
@@ -494,7 +538,7 @@ class _Reader:
         for n, (area, boundary) in self._rows(section, "Areas", AREAS_HEADER):
             twice = area in seen
             seen.add(area)
-            if area != "nfr" and ("/" in area or f"features/{area}.md" not in prd.docs):
+            if not _is_area(prd, area):
                 self.report(n, f"area '{area}' is not an area of this PRD")  # AC-573.2
                 continue
             if twice:
@@ -509,6 +553,55 @@ class _Reader:
             stack.boundary_spans[area] = _CODE_SPAN.findall(boundary)  # AC-594.4: every code span, in the cell's order
             if not globs:  # AC-573.5; lint compares no Boundary cell with adoption.md
                 self.report(n, f"area {area}: Boundary must be one or more backticked globs, comma-separated; got '{boundary}'")
+
+    def _builds(self, area: str) -> bool:
+        """Is the name an area of the PRD that this stack builds, its Areas table read?"""
+        return _is_area(self.prd, area) and (main_stack(self.prd, area) == self.stack.name or area in self.stack.areas)
+
+    def _components(self, section: _Section) -> None:
+        """The stack's components, one for each row of its Components table that gives no finding (FR-601)."""
+        self.stack.components = []
+        given: set[tuple[str, str]] = set()  # each need with each area an earlier entry gives it to
+        relies: dict[str, list[str]] = {}  # an area -> the components it relies on, in the table's order
+        for n, (need, answer, where, areas_cell) in self._rows(section, "Components", COMPONENTS_HEADER):
+            if not need:  # AC-601.2
+                self.report(n, "Components: Need is empty")
+                continue
+            before = len(self.findings)
+            areas = [_bare(entry.strip()) for entry in areas_cell.split(",")] if areas_cell else []
+            unbuilt = [area for area in areas if not self._builds(area)]
+            for area in areas:
+                if area in unbuilt:
+                    continue
+                if (need, area) in given:  # AC-601.3
+                    self.report(n, f"need '{need}' appears twice for the area {area}")
+                given.add((need, area))
+            if answer not in ANSWERS:  # AC-601.4
+                self.report(n, f"need '{need}': Answer '{answer}' is not one of {', '.join(ANSWERS)}")
+            if not where:  # AC-601.5
+                self.report(n, f"need '{need}': Where is empty")
+            elif answer == COMPONENT:
+                where = _bare(where)
+                if not self._builds(where):  # AC-601.6
+                    self.report(n, f"need '{need}': component '{where}' is not an area this stack builds")
+            if not areas:  # AC-601.7
+                self.report(n, f"need '{need}': Areas is empty")
+            for area in unbuilt:  # AC-601.7
+                self.report(n, f"need '{need}': area '{area}' is not an area this stack builds")
+            if answer == COMPONENT and len(self.findings) == before:
+                self._rely(n, need, where, areas, relies)
+            if len(self.findings) == before:
+                self.stack.components.append(Component(need, answer, where, areas, n))
+
+    def _rely(self, line: int, need: str, component: str, areas: list[str], relies: dict[str, list[str]]) -> None:
+        """Count each area of a row as relying on the row's component, but one that closes a circle (AC-601.8)."""
+        for area in areas:
+            way = _way(relies, component, area)
+            if way is None:
+                relies.setdefault(area, []).append(component)
+            else:
+                self.report(line, f"need '{need}': component {component} relies on itself: "
+                                  f"{' -> '.join([*way, component])}")
 
     def _built(self, section: _Section) -> None:
         listed: dict[str, list] = {}  # requirement ID -> its blocks in the areas this stack lists
@@ -540,7 +633,8 @@ class _Reader:
 
 
 def load(prd: Prd) -> tuple[dict[str, Stack], list[Finding]]:
-    """The stacks the PRD configures, by name, and the findings of FR-571 to FR-574, FR-582 and FR-583 for them."""
+    """The stacks the PRD configures, by name, and the findings of FR-571 to FR-574, FR-582, FR-583 and
+    FR-601 for them."""
     found: dict[str, Stack] = {}
     findings: list[Finding] = []
     for entry in entries(prd):
@@ -582,6 +676,13 @@ def builders(prd: Prd, area: str) -> list[str]:
     main = main_stack(prd, area)
     return ([main] if main is not None else []) + [name for name in sorted(found)
                                                    if name != main and area in found[name].areas]
+
+
+def components_of(prd: Prd, stack: str, area: str) -> list[Component]:
+    """The rows of a stack's Components table that give no finding and name the area, in the table's order; none for a
+    stack with no such section or one the PRD does not configure (AC-601.10)."""
+    own = load(prd)[0].get(stack)
+    return [row for row in (own.components if own is not None else None) or [] if area in row.areas]
 
 
 def commands(prd: Prd, stack: str) -> dict[str, str]:

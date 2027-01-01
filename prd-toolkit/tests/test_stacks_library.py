@@ -524,6 +524,47 @@ def _two_areas(folder: Path) -> Path:
     return folder
 
 
+def _with_components(folder: Path, key: str) -> Path:
+    """`_two_areas` with the Components section texts.<key> at the end of stacks/go.md, whose first row is line 30, and
+    with go the main stack of the area api, a born area of that file."""
+    _two_areas(folder)
+    _append(folder / "stacks/go.md", _texts()[key])
+    _set_line(folder / "features/api.md", 2, "", ["", "Target: stack go", ""])
+    return folder
+
+
+def _components(rows: list) -> list[tuple]:
+    return [(row.need, row.answer, row.where, row.areas, row.line) for row in rows]
+
+
+def test_load_gives_a_stack_its_components_and_components_of_those_of_one_area(tmp_path):
+    """@prd T-601.16"""
+    pairs = [("go", "import"), ("go", "api"), ("go", "nfr"), ("python", "import"), ("rust", "import")]
+
+    def read(key: str) -> tuple:
+        prd = model.load(_with_components(tmp_path / key / "docs/prd/orders", key))
+        found, _ = stacks.load(prd)
+        assert found["python"].components is None
+        return found["go"].components, [_components(stacks.components_of(prd, *pair)) for pair in pairs]
+
+    arguments = ("parse arguments", "standard", "`flag`", ["import"], 30)
+    html = ("write HTML", "library", "`github.com/example/html` v1.4.0", ["import", "api"], 31)
+    yaml_row = ("read YAML", "component", "api", ["import"], 32)
+    go, of = read("co_clean")
+    assert _components(go) == [arguments, html, yaml_row]
+    assert of == [[arguments, html, yaml_row], [html], [], [], []]
+
+    go, _ = read("co_twice")
+    assert [row.line for row in go] == [30, 31, 32]
+
+    go, _ = read("co_two")
+    assert [row.line for row in go] == [30, 31]
+
+    go, of = read("co_fifth")
+    assert go == []
+    assert of == [[], [], [], [], []]
+
+
 LIVE = "Status: live (since 1.0.0)"  # the Status: line of every block of fixture lint-cli/orders
 
 
