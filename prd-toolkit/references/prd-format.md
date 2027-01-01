@@ -329,6 +329,14 @@ One bullet line in `## 1. Metadata & stack` names the project's main stack:
 | Area | Boundary |
 |---|---|
 | import | `go/cmd/orders/**`, `go/internal/**` |
+| yaml | `go/yaml/**` |
+
+## Components
+
+| Need | Answer | Where | Areas |
+|---|---|---|---|
+| read command-line flags | standard | `flag` | import |
+| read YAML | component | yaml | import |
 
 ## Built
 
@@ -338,10 +346,11 @@ One bullet line in `## 1. Metadata & stack` names the project's main stack:
 ```
 
 The file's first level-1 heading is `# Stack: <stack>`, `<stack>` the file's own name. Its sections are
-`## Profile`, `## Levels`, `## Deliverables`, `## Areas` and `## Built`, each at most once and in any
-order; only `## Profile` is required, and any other level-2 heading is a finding. A section runs from its
-level-2 heading to the line before the next one. A line inside a fenced code block is no heading, list or
-table line. A stack file is a Markdown file of the PRD folder, so the prose rules check it as any other.
+`## Profile`, `## Levels`, `## Deliverables`, `## Areas`, `## Components` and `## Built`, each at most once
+and in any order; only `## Profile` is required, and any other level-2 heading is a finding. A section runs
+from its level-2 heading to the line before the next one. A line inside a fenced code block is no heading,
+list or table line. A stack file is a Markdown file of the PRD folder, so the prose rules check it as any
+other.
 
 A stack builds an area when it is the area's main stack or its Areas table lists the area. In a PRD that
 has no stacks folder no stack builds an area.
@@ -391,6 +400,15 @@ has no stacks folder no stack builds an area.
   stack is not the project's main stack; that row gives the area's Boundary and nothing else. Boundary is
   one or more backticked globs, comma-separated. Trace compares it with the area's `adoption.md` Boundary
   (see What trace and the commit rule read).
+- **Components.** One row per need, something an area's requirements rely on that the language must supply,
+  such as reading YAML, under the header `| Need | Answer | Where | Areas |`. Need is prose, compared as
+  written. Answer is `standard` (the language's own library), `library` (a named one, with its version) or
+  `component` (an area of this PRD that supplies the need). Where is prose for the first two, and for a
+  component the name of an area this stack builds; it is never empty. Areas is one or more areas this stack
+  builds, comma-separated: those whose need it is. An area's name may stand in backticks. A Need may have
+  more than one row, each for other areas: it is given once for each area. A component may not rely on
+  itself, directly or through others: each area of a component's row relies on that component. The file of
+  the project's main stack may have the section too.
 - **Built.** One row per requirement the stack has built, under the header
   `| ID | Status | Digest | Commit |`. ID is a UJ, FR or NFR of an area the Areas table lists, once in
   the table. Status is `built`, `verified` or `live`; a requirement of a listed area with no row is
@@ -498,6 +516,13 @@ a stack file is reported at line 0:
   `area '<area>' has <stack> as its main stack; its Boundary is its adoption.md row`,
   `area '<area>' appears twice` and
   `area <area>: Boundary must be one or more backticked globs, comma-separated; got '<cell>'`
+- on its Components table: `Components header must be '| Need | Answer | Where | Areas |'`,
+  `Components: Need is empty`, `need '<need>' appears twice for the area <area>`,
+  `need '<need>': Answer '<cell>' is not one of standard, library, component`,
+  `need '<need>': Where is empty`,
+  `need '<need>': component '<name>' is not an area this stack builds`,
+  `need '<need>': Areas is empty`, `need '<need>': area '<entry>' is not an area this stack builds` and
+  `need '<need>': component <component> relies on itself: <areas>`, `<areas>` the circle, joined by ` -> `
 - on its Built table: `Built header must be '| ID | Status | Digest | Commit |'`,
   `'<cell>' is not a requirement of an area this stack lists`, `<ID> appears twice`,
   `<ID>: Status '<cell>' is not one of built, verified, live` and
@@ -822,9 +847,9 @@ folder: the one stack the practice is for. Empty, `-` or no column means every s
 that names a stack enters every implement pack for that stack, whether or not a file matches its glob,
 with its glob after its source; it enters no pack for another stack.
 
-The header row is not checked: the
-cells are read by position, in the orders above, so keep the columns in that order. A row is split as
-a section 5 row is (a `|` inside backticks does not end a cell), each cell is stripped, a missing cell
+In a PRD with a stacks folder, a sixth heading that reads `stack` in another case, or in backticks, is a
+finding. No other heading is checked: the cells are read by position, in the orders above, so keep the
+columns in that order. A row is split as a section 5 row is (a `|` inside backticks does not end a cell), each cell is stripped, a missing cell
 reads as empty, and the cells after the last column are ignored. Backticks are removed from a
 source's ID, Location, Read and Decision and from a practice's ID, Source, Object (glob) and Applies
 to; Title, Covers and Practice are read as written.
@@ -859,7 +884,9 @@ Sources table that is `approved`, or `proposed` while the PRD is not `Approved`.
 The rule `practices` (severity `error`) reports, at the row's line: a malformed or repeated ID, a
 Decision that is none of the three, a `proposed` source on an `Approved` PRD, a practice whose Source is
 not in the table or not approved, an Applies to that is not `code` or `prd`, a `code` practice with no
-glob, a Read that is not a date, and a section 5 row that names a missing or unapproved source.
+glob, a Read that is not a date, and a section 5 row that names a missing or unapproved source. At the
+Practices table's header row it reports
+`the sixth heading of the Practices table is '<cell>'; write Stack, or no practice names a stack`.
 `prd practices docs/prd/<slug>` lists the sources and then the practices, every row included;
 `--paths <path> …` lists only the `code` practices whose glob matches one of the paths; `--json` prints
 `{"interface": 1, "kind": "practices", "sources": […], "practices": […]}`.
