@@ -745,6 +745,36 @@ def GB(key: str):
     return step
 
 
+def _components(rel: str, key: str, heading: int):
+    """Append texts.<key>, a text co_*, to F: an empty line, then `## Components`, which the step says is
+    line `heading` of F once it is done."""
+
+    def step(case: Case) -> None:
+        f = case.file(rel)
+        if len(f.now()) != heading - 2:
+            raise SetupError(f"{rel} holds {len(f.now())} lines before texts.{key}, not {heading - 2}")
+        lines = _text(T(key)).split("\n")
+        if lines.pop() != "":
+            raise SetupError(f"texts.{key} does not end in a newline")
+        f.rows.extend([None, line] for line in lines)
+        f.save()
+        now_holds(rel, heading - 1, "", "## Components", "")(case)
+
+    return step
+
+
+def GB_co(key: str, *, heading: int = 26):
+    """GB:k for a text co_*: append texts.<key> to stacks/go.md. Its `## Components` heading is line 26
+    after SC and line 25 after SL; a case that adds lines before it says where the heading stands."""
+    return _components("stacks/go.md", key, heading)
+
+
+def GP(key: str, *, heading: int = 8):
+    """GP:k: append texts.<key>, a text co_*, to stacks/python.md, which PS wrote with 6 lines, so its
+    `## Components` heading is line 8 unless the case adds lines before it."""
+    return _components("stacks/python.md", key, heading)
+
+
 def PW(key: str):
     """PW:k: write practices.md with texts.practices followed directly by texts.<key>, in place of any
     practices.md there is."""

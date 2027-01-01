@@ -4,7 +4,8 @@ from __future__ import annotations
 import pytest
 
 from practices_support import (
-    CONTEXT, LINT, ORDERS_REL, P0, PG, PGL, PRACTICES, PS, PSH, PSN, PSR, check, one_json_line, run, same, setup,
+    CONTEXT, LINT, ORDERS_REL, P0, PG, PGL, PRACTICES, PS, PSB, PSH, PSL, PSN, PSR, PSU, check, one_json_line, run,
+    same, setup,
 )
 
 SOURCES = [
@@ -99,6 +100,43 @@ def test_lint_ignores_the_column_with_no_stacks_folder(state):
 @steps(P0, PG, PGL, PS, PSR, PSH)
 def test_lint_ignores_a_sixth_column_with_another_header(state):
     """@prd T-049.17"""
+    r = run(state, LINT, ORDERS_REL)
+    check(r, exit=0, stderr="", stdout="")
+
+
+@steps(P0, PG, PGL, PS, PSR, PSL)
+def test_lint_reports_the_heading_in_lower_case(state):
+    """@prd T-049.18"""
+    r = run(state, LINT, ORDERS_REL)
+    check(r, exit=1, stderr="", stdout_exact_lines=[
+        "docs/prd/orders/practices.md:12: practices: the sixth heading of the Practices table is 'stack'; "
+        "write Stack, or no practice names a stack",
+    ])
+
+
+@steps(P0, PG, PGL, PS, PSU)
+def test_lint_reports_the_heading_in_capitals(state):
+    """@prd T-049.19"""
+    r = run(state, LINT, ORDERS_REL)
+    check(r, exit=1, stderr="", stdout_exact_lines=[
+        "docs/prd/orders/practices.md:12: practices: the sixth heading of the Practices table is 'STACK'; "
+        "write Stack, or no practice names a stack",
+    ])
+
+
+@steps(P0, PG, PGL, PS, PSB)
+def test_lint_reports_the_heading_in_backticks(state):
+    """@prd T-049.20"""
+    r = run(state, LINT, ORDERS_REL)
+    check(r, exit=1, stderr="", stdout_exact_lines=[
+        "docs/prd/orders/practices.md:12: practices: the sixth heading of the Practices table is '`Stack`'; "
+        "write Stack, or no practice names a stack",
+    ])
+
+
+@steps(P0, PS, PSL)
+def test_lint_ignores_the_heading_with_no_stacks_folder(state):
+    """@prd T-049.21"""
     r = run(state, LINT, ORDERS_REL)
     check(r, exit=0, stderr="", stdout="")
 

@@ -406,6 +406,18 @@ def PSH(tmp: Path) -> None:
     edit_cell(_pmd(tmp), 12, P_STACK, "Stack", "Notes")
 
 
+def PSL(tmp: Path) -> None:
+    edit_cell(_pmd(tmp), 12, P_STACK, "Stack", "stack")
+
+
+def PSU(tmp: Path) -> None:
+    edit_cell(_pmd(tmp), 12, P_STACK, "Stack", "STACK")
+
+
+def PSB(tmp: Path) -> None:
+    edit_cell(_pmd(tmp), 12, P_STACK, "Stack", "`Stack`")
+
+
 def PSN(tmp: Path) -> None:
     lines = _lines(_pmd(tmp))
     for lineno, pid in ((20, "P-07"), (19, "P-06"), (17, "P-04")):

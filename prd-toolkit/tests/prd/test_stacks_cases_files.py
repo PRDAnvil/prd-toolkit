@@ -1,6 +1,6 @@
 """stacks FR-571: a stack file's name, heading, sections and Profile (test-cases/stacks.yaml)."""
 from stacks_support import (  # noqa: F401  (stacks_case: fixture)
-    F3, MS, PY, S0, ST, append, check, given, replace, stacks_case, write_bytes, write_lines, write_text,
+    F3, MS, PY, S0, SC, ST, GB_co, append, check, given, replace, stacks_case, write_bytes, write_lines, write_text,
 )
 
 S = "docs/prd/orders/stacks"
@@ -114,3 +114,9 @@ def test_profile_key_repeated(stacks_case):
         exact_lines=[f"{GO}:7: stacks: Profile: Tools: repeated (first at line 6)"],
         stderr="",
     )
+
+
+@given(SC, GB_co("co_clean"), GB_co("co_component", heading=34))
+def test_components_section_held_a_second_time(stacks_case):
+    """@prd T-571.13"""
+    check(stacks_case.run(), exit=1, exact_lines=[f"{GO}:34: stacks: unexpected section '## Components'"], stderr="")
