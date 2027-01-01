@@ -6,13 +6,18 @@ Each file in `prd-toolkit/commands/` is a Claude Code slash command, `/prd-toolk
 and a short body of instructions that hands the run to a skill or a script. The requirements of this area state what
 each file instructs the agent to do; what the skill or script then does belongs to its own area.
 
-### FR-281 The commands folder holds thirteen command files of one shape
-Status: verified
+A build that adds a command file also gives it its place where the release area asks for one: the `description` of both
+manifests (FR-271), the `**Slash commands**` line of the root `README.md` (FR-271) and a row of the Commands and skills
+table of `prd-toolkit/README.md` (FR-273). The unit tests `prd-toolkit/tests/test_release_*.py` that count the
+plugin's skills and commands hold at least the number they name, except the newest one at a release.
+
+### FR-281 The commands folder holds fourteen command files of one shape
+Status: approved
 Source: prd-toolkit/commands/prd-adopt.md:2 @2b082aa
 Acceptance (EARS):
-- AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly thirteen tracked files: `prd-adopt.md`, `prd-brief.md`, `prd-build.md`,
+- AC-281.1 The folder `prd-toolkit/commands/` shall hold exactly fourteen tracked files: `prd-adopt.md`, `prd-brief.md`, `prd-build.md`,
   `prd-change-set.md`, `prd-change.md`, `prd-context.md`, `prd-deploy.md`, `prd-error.md`, `prd-new.md`, `prd-pack.md`,
-  `prd-practices.md`, `prd-publish.md` and `prd-status.md`.
+  `prd-practices.md`, `prd-publish.md`, `prd-stack.md` and `prd-status.md`.
 - AC-281.2 The command files shall each start with a line `---`, then exactly one frontmatter line, `description: ` and its
   value, then a line `---`; the value shall end with ` (prd-toolkit)` and hold neither `: ` nor ` #`.
 - AC-281.3 The command files shall each hold `$ARGUMENTS` exactly once in the body, the text after the
@@ -23,7 +28,7 @@ Acceptance (EARS):
   runs, its instructions shall tell the agent to find the one `docs/prd/*/prd.md` and, if there is more than one, to
   ask which PRD.
 Errors: -
-Edge cases: Claude Code lists each file as `/prd-toolkit:<stem>` and fills `$ARGUMENTS` with the words typed after it (outside this repo, not asserted); prd-practices finds the PRD its own way (AC-293.3); prd-new, prd-adopt and prd-change leave finding the PRD to their skill
+Edge cases: Claude Code lists each file as `/prd-toolkit:<stem>` and fills `$ARGUMENTS` with the words typed after it (outside this repo, not asserted); prd-practices and prd-stack find the PRD their own way (AC-293.3, AC-603.3); prd-new, prd-adopt and prd-change leave finding the PRD to their skill
 Tests: T-281.1 [integration], T-281.2 [integration], T-281.3 [integration], T-281.4 [integration], T-281.5 [integration]  (test-cases/commands.yaml)
 Traces: `code:prd-toolkit/commands`; FR-271; FR-273
 
@@ -329,3 +334,28 @@ Errors: -
 Edge cases: the command holds no `${CLAUDE_PLUGIN_ROOT}` path (the skill names the script); the skill is written outside this PRD (its adoption row is `not started`)
 Tests: T-367.1 [integration], T-367.2 [integration], T-367.3 [integration]  (test-cases/commands.yaml)
 Traces: `code:prd-toolkit/commands/prd-brief.md`; `cli:prd_brief`
+
+### FR-603 The prd-stack command reads the stack procedure first and writes nothing before the owner has decided
+Status: approved
+Acceptance (EARS):
+- AC-603.1 The prd-stack command file's body's first line shall name the arguments as
+  `[<PRD folder>] <stack> [<area> …]` before `$ARGUMENTS`.
+- AC-603.2 When the prd-stack command runs, its first step shall tell the agent to invoke the
+  prd-toolkit:adding-stacks skill first, that the skill's first instruction is a Read of
+  `${CLAUDE_PLUGIN_ROOT}/skills/adding-stacks/running-a-stack.md` whole (no offset, no limit) to make as its next tool
+  call, and to run no command, fetch no page and edit no file before it.
+- AC-603.3 When the prd-stack command runs, its instructions shall tell the agent that a first argument that names a
+  folder holding `prd.md` is the PRD folder, and otherwise to find the one `docs/prd/*/prd.md`, asking which PRD when
+  there is more than one; that the next argument is the stack, the name of its file `stacks/<stack>.md`; and that each
+  argument after it is an area of the PRD.
+- AC-603.4 When the prd-stack command is given no stack, its instructions shall tell the agent to ask for one; when it
+  is given no area, they shall tell the agent to list the PRD's areas and ask which, and never to choose them itself.
+- AC-603.5 When the prd-stack command runs, its instructions shall tell the agent to follow `running-a-stack.md`
+  exactly, starting and stopping where it says, and report as it says.
+- AC-603.6 When the prd-stack command runs, its instructions shall say that nothing outside a scratch directory is
+  written before the owner has decided every item, that the agent installs nothing, and that no fact about the language
+  comes from memory.
+Errors: -
+Edge cases: a stack the PRD already holds is named the same way, and the procedure extends it → AC-603.3; the procedure's own steps, the step a run starts at (a stack that already builds every named area), where it stops (a build that stops) and what it refuses are the adding-stacks skill's, outside this PRD (its adoption row is `not started`) → AC-603.5
+Tests: T-603.1 [integration], T-603.2 [integration], T-603.3 [integration], T-603.4 [integration], T-603.5 [integration], T-603.6 [integration]  (test-cases/commands.yaml)
+Traces: `code:prd-toolkit/commands/prd-stack.md`; FR-271; FR-273; FR-293

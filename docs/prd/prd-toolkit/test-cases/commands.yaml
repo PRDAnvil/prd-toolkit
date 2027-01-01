@@ -3,7 +3,7 @@
 #   <repo> is the repository root, found as in the testing.md paragraph on the release cases.
 #   A file is read from the checkout at <repo> as UTF-8.
 #   NAMES = prd-adopt, prd-brief, prd-build, prd-change-set, prd-change, prd-context, prd-deploy, prd-error, prd-new,
-#   prd-pack, prd-practices, prd-publish, prd-status.
+#   prd-pack, prd-practices, prd-publish, prd-stack, prd-status.
 #   CMD(<name>) = the text of <repo>/prd-toolkit/commands/<name>.md.
 #   FM(<name>) = the lines of CMD(<name>) after its first line, up to and not including the next line that is `---`.
 #   BODY(<name>) = the text of CMD(<name>) after that closing `---` line.
@@ -31,7 +31,7 @@ T-281.1:
     read: "the lines `git -C <repo> ls-files prd-toolkit/commands` prints, sorted"
   expect:
     output:
-      equals: [prd-toolkit/commands/prd-adopt.md, prd-toolkit/commands/prd-brief.md, prd-toolkit/commands/prd-build.md, prd-toolkit/commands/prd-change-set.md, prd-toolkit/commands/prd-change.md, prd-toolkit/commands/prd-context.md, prd-toolkit/commands/prd-deploy.md, prd-toolkit/commands/prd-error.md, prd-toolkit/commands/prd-new.md, prd-toolkit/commands/prd-pack.md, prd-toolkit/commands/prd-practices.md, prd-toolkit/commands/prd-publish.md, prd-toolkit/commands/prd-status.md]
+      equals: [prd-toolkit/commands/prd-adopt.md, prd-toolkit/commands/prd-brief.md, prd-toolkit/commands/prd-build.md, prd-toolkit/commands/prd-change-set.md, prd-toolkit/commands/prd-change.md, prd-toolkit/commands/prd-context.md, prd-toolkit/commands/prd-deploy.md, prd-toolkit/commands/prd-error.md, prd-toolkit/commands/prd-new.md, prd-toolkit/commands/prd-pack.md, prd-toolkit/commands/prd-practices.md, prd-toolkit/commands/prd-publish.md, prd-toolkit/commands/prd-stack.md, prd-toolkit/commands/prd-status.md]
     effects: []
     errors: []
     leaks: none
@@ -83,7 +83,7 @@ T-281.4:
     read: "for each <name> in NAMES: CMD(<name>)"
   expect:
     output:
-      lacks: ['re:(?<![:A-Za-z0-9_-])/prd-(new|adopt|change-set|change|build|error|deploy|status|context|publish|practices|pack)\b', 'uv run --script', '${CLAUDE_PLUGIN_ROOT}/scripts']
+      lacks: ['re:(?<![:A-Za-z0-9_-])/prd-(new|adopt|change-set|change|build|error|deploy|status|context|publish|practices|pack|brief|stack)\b', 'uv run --script', '${CLAUDE_PLUGIN_ROOT}/scripts']
     effects: []
     errors: []
     leaks: none
@@ -1066,6 +1066,112 @@ T-367.3:
       holds:
         - 'Never share the brief or its page: the owner shares them.'
         - 'Never edit the PRD from an answer without the owner''s yes.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-603.1:
+  ac: AC-603.1
+  level: integration
+  target: "code:prd-toolkit/commands/prd-stack.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(BODY(prd-stack))"
+  expect:
+    output:
+      body_starts_with: 'Add a language to a project that has a PRD, or extend one it has. Arguments, `[<PRD folder>] <stack> [<area> …]`: $ARGUMENTS'
+    effects: []
+    errors: []
+    leaks: none
+
+T-603.2:
+  ac: AC-603.2
+  level: integration
+  target: "code:prd-toolkit/commands/prd-stack.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-stack, 1))"
+  expect:
+    output:
+      starts_with: '1. Invoke the prd-toolkit:adding-stacks skill first.'
+      holds:
+        - 'Its first instruction is a Read of `${CLAUDE_PLUGIN_ROOT}/skills/adding-stacks/running-a-stack.md`, whole (no offset, no limit): make it your next tool call.'
+        - 'Run no command, fetch no page and edit no file before it.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-603.3:
+  ac: AC-603.3
+  level: integration
+  target: "code:prd-toolkit/commands/prd-stack.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-stack, 2))"
+  expect:
+    output:
+      holds:
+        - 'A first argument that names a folder holding `prd.md` is the PRD folder.'
+        - 'Otherwise find the one `docs/prd/*/prd.md`; if there is more than one, ask which PRD.'
+        - 'The next argument is the stack, the name of its file `stacks/<stack>.md`; each argument after it is an area of the PRD.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-603.4:
+  ac: AC-603.4
+  level: integration
+  target: "code:prd-toolkit/commands/prd-stack.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-stack, 3))"
+  expect:
+    output:
+      holds:
+        - 'With no stack named, ask for one.'
+        - 'With no area named, list the PRD''s areas and ask which; never choose them yourself.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-603.5:
+  ac: AC-603.5
+  level: integration
+  target: "code:prd-toolkit/commands/prd-stack.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-stack, 4))"
+  expect:
+    output:
+      holds:
+        - 'Follow `${CLAUDE_PLUGIN_ROOT}/skills/adding-stacks/running-a-stack.md` exactly, starting and stopping where it says, and report as it says.'
+    effects: []
+    errors: []
+    leaks: none
+
+T-603.6:
+  ac: AC-603.6
+  level: integration
+  target: "code:prd-toolkit/commands/prd-stack.md"
+  environment: local
+  identity: none
+  preconditions: []
+  input:
+    read: "flat(STEP(prd-stack, 4))"
+  expect:
+    output:
+      holds:
+        - 'Nothing outside a scratch directory is written before the owner has decided every item; you install nothing; and no fact about the language comes from memory.'
     effects: []
     errors: []
     leaks: none

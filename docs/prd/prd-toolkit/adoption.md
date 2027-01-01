@@ -26,6 +26,7 @@
 | commands | adopted | `prd-toolkit/commands/**` |
 | agents | not started | `prd-toolkit/agents/**` |
 | prd-grammar | adopted | `prd-toolkit/references/clarify-categories.md`, `prd-toolkit/references/contract-types.md`, `prd-toolkit/references/ears.md`, `prd-toolkit/references/quality-checklist.md`, `prd-toolkit/references/test-levels.md`, `prd-toolkit/references/prd-format.md`, `prd-toolkit/templates/prd/**` |
+| adding-stacks | not started | `prd-toolkit/skills/adding-stacks/**` |
 | adopting-prds | not started | `prd-toolkit/skills/adopting-prds/**` |
 | authoring-packs | not started | `prd-toolkit/skills/authoring-packs/**` |
 | authoring-prds | not started | `prd-toolkit/skills/authoring-prds/**` |
