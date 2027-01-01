@@ -95,8 +95,8 @@ A finding below names its file as every lint finding does (FR-002), and its line
 stands for an entry that is not read.
 
 ### FR-569 The stacks folder, format 3 and the Main stack line
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @1cda3a5f
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/stacks.py:13 @6df7dcbd
 Acceptance (EARS):
 - AC-569.1 If the PRD has a stacks folder and the `format` of its frontmatter is not `3`, the lint command shall
   report `stacks` at the frontmatter's `format:` line, or at line 1 of `prd.md` when the frontmatter holds no
@@ -127,8 +127,8 @@ Tests: T-569.1 [integration], T-569.2 [integration], T-569.3 [integration], T-56
 Traces: cli:prd_lint; FR-020; FR-568; `prdlint/model.py`
 
 ### FR-570 An area's main stack, and a stack that has no file
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:131 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:146 @6df7dcbd
 Acceptance (EARS):
 - AC-570.1 Where a features file's `Target:` line holds the part `stack <stack>`, `<stack>` a stack name, in the
   place AC-065.1 gives it, the PRD loader shall take that stack as the main stack of the file's area; an area whose
@@ -144,8 +144,8 @@ Tests: T-570.1 [unit], T-570.2 [integration], T-570.3 [integration], T-570.4 [in
 Traces: cli:prd_lint; FR-065; FR-501; `prdlint/model.py` _targets
 
 ### FR-571 A stack file's name, heading, sections and Profile
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:106 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:121 @6df7dcbd
 Acceptance (EARS):
 - AC-571.1 If an entry directly in `stacks/`, whose name does not start with `.`, is not a stack file, the lint
   command shall report `stacks` at `stacks/<name>`, line 0, with
@@ -176,8 +176,8 @@ Tests: T-571.1 [integration], T-571.2 [integration], T-571.3 [integration], T-57
 Traces: cli:prd_lint; FR-569; FR-026
 
 ### FR-572 A stack file's Deliverables table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:436 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:471 @6df7dcbd
 Acceptance (EARS):
 - AC-572.1 If a stack file's `## Deliverables` section holds a table whose header is not
   `| Deliverable | Step | Output | Runs on |`, or holds no table, the lint command shall report `stacks` at the
@@ -206,8 +206,8 @@ Tests: T-572.1 [integration], T-572.2 [integration], T-572.3 [integration], T-57
 Traces: cli:prd_lint; FR-571
 
 ### FR-573 A stack file's Areas table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:458 @965ee199
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:491 @6df7dcbd
 Acceptance (EARS):
 - AC-573.1 If a stack file's `## Areas` section holds a table whose header is not `| Area | Boundary |`, or holds
   no table, the lint command shall report `stacks` at the header line, or at the section's heading line when it
@@ -239,8 +239,8 @@ Tests: T-573.1 [integration], T-573.2 [integration], T-573.3 [integration], T-57
 Traces: cli:prd_lint; FR-570; FR-571; FR-024; FR-587
 
 ### FR-574 A stack file's Built table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:480 @965ee199
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:513 @6df7dcbd
 Acceptance (EARS):
 - AC-574.1 If a stack file's `## Built` section holds a table whose header is not
   `| ID | Status | Digest | Commit |`, or holds no table, the lint command shall report `stacks` at the header
@@ -362,8 +362,8 @@ Tests: T-577.1 [integration], T-577.2 [integration], T-577.3 [integration], T-57
 Traces: cli:prd_status; FR-223; FR-041; FR-576
 
 ### FR-578 The Variants table of operations.md
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:866 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:918 @6df7dcbd
 Acceptance (EARS):
 - AC-578.1 If the `## Variants` section of `operations.md` holds a table whose header is not
   `| Variant | Stack | Deliverables | Needs |`, or holds no table, the lint command shall report `stacks` at the
@@ -445,8 +445,8 @@ Tests: T-580.1 [integration], T-580.2 [integration], T-580.3 [integration], T-58
 Traces: cli:prd_status; FR-577; FR-578; FR-579; FR-234
 
 ### FR-581 The context pack for a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/context.py:562 @4ede5b85
+Status: verified
+Source: prd-toolkit/scripts/prdlint/context.py:579 @6df7dcbd
 Acceptance (EARS):
 - AC-581.1 When run with `--area <area>` and `--stack <stack>`, `<stack>` the area's main stack (FR-570) or a stack
   whose file lists the area (FR-573), the context command shall print in the Header part, between the profile line
@@ -494,8 +494,8 @@ Tests: T-581.1 [integration], T-581.2 [integration], T-581.3 [integration], T-58
 Traces: cli:prd_context; FR-204; FR-205; FR-208; FR-215; FR-221; FR-570; FR-573; FR-576
 
 ### FR-582 A stack file's Levels table
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:380 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:415 @6df7dcbd
 Acceptance (EARS):
 - AC-582.1 If the stack file of the project's main stack holds a `## Levels` section, the lint command shall report
   `stacks` at that heading line with `Levels: <stack> is the project's main stack; its levels are testing.md's`,
@@ -612,8 +612,8 @@ Tests: T-584.1 [unit], T-584.2 [unit], T-584.3 [unit], T-584.4 [unit], T-584.5 [
 Traces: FR-570; FR-573; FR-582; FR-583; `prdlint/stacks.py`
 
 ### FR-585 The stacks key of a test case
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:571 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:623 @6df7dcbd
 Acceptance (EARS):
 - AC-585.1 If a test case holds the key `stacks` and the PRD has no stacks folder, the lint command shall report
   `stacks` at the key's line in the test-cases file with `<T-id>: stacks: needs a stacks/ folder`, and shall give
@@ -635,8 +635,8 @@ Tests: T-585.1 [integration], T-585.2 [integration], T-585.3 [integration], T-58
 Traces: cli:prd_lint; FR-584; FR-569; FR-011
 
 ### FR-586 A stack's levels and the test cases that apply to it
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:612 @30801400
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:664 @6df7dcbd
 Acceptance (EARS):
 - AC-586.1 If a test case applies to a stack that has levels, its `level` is `unit` or a level whose Gate in
   `testing.md` is `build`, and the stack's levels do not hold that level, the lint command shall report `stacks`
@@ -652,8 +652,8 @@ Tests: T-586.1 [integration], T-586.2 [integration], T-586.3 [integration], T-58
 Traces: cli:prd_lint; FR-582; FR-584; FR-585; FR-149
 
 ### FR-588 The stacks command: what it takes and what it refuses
-Status: approved
-Source: prd-toolkit/scripts/prd_stacks.py:24 @2cb596cd
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:24 @6df7dcbd
 Acceptance (EARS):
 - AC-588.1 If the stacks command runs with no command, with a command other than `tools`, `behind`, `cases`,
   `record`, `digest`, `ready` and `test`, without `<prd_dir>` or without `<stack>`, with an option its command does not take, as `ready` without
@@ -672,8 +672,8 @@ Tests: T-588.1 [integration], T-588.2 [integration], T-588.3 [integration], T-58
 Traces: cli:prd_stacks; FR-569; FR-119; FR-098
 
 ### FR-589 The tools of a stack that are missing or too old
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1023 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1023 @6df7dcbd
 Acceptance (EARS):
 - AC-589.1 When `prd_stacks.py tools <prd_dir> <stack>` runs, the stacks command shall print on stdout
   `missing: <program>` for each of the stack's tools (AC-583.9) that is not on the PATH, and the lines AC-589.4 and
@@ -709,8 +709,8 @@ Tests: T-589.1 [integration], T-589.2 [integration], T-589.3 [integration], T-58
 Traces: cli:prd_stacks; FR-583; FR-588; FR-075; FR-600; E-222
 
 ### FR-590 The requirements a stack has still to build
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1075 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1075 @6df7dcbd
 Acceptance (EARS):
 - AC-590.1 The library shall take a UJ, FR or NFR block of a listed area of a stack's file as **to build** in that
   stack when the block's Status word is `approved`, `built`, `verified` or `live` and its status in the stack
@@ -735,8 +735,8 @@ Tests: T-590.1 [integration], T-590.2 [integration], T-590.3 [integration], T-59
 Traces: cli:prd_stacks; FR-576; FR-570; FR-573; FR-588
 
 ### FR-591 The test cases in force for a stack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1137 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1137 @6df7dcbd
 Acceptance (EARS):
 - AC-591.1 The library shall take a test case as **in force** for a stack when it applies to the stack (AC-585.5),
   a UJ, FR or NFR block lists its T-id among the T-ids of its `Tests:` line (AC-575.2), and either the stack is the
@@ -753,8 +753,8 @@ Tests: T-591.1 [integration], T-591.2 [integration], T-591.3 [integration], T-59
 Traces: cli:prd_stacks; FR-585; FR-576; FR-570; FR-588
 
 ### FR-592 Record what a stack has built
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1156 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1156 @6df7dcbd
 Acceptance (EARS):
 - AC-592.1 The library shall answer `stacks.record(prd_dir, prd, stack, status, commit, ids)`, `prd_dir` the PRD
   folder, with a list of refusals, one for each ID of `ids` that it refuses, in their order and each ID once:
@@ -791,8 +791,8 @@ Tests: T-592.1 [integration], T-592.2 [integration], T-592.3 [integration], T-59
 Traces: cli:prd_stacks; FR-574; FR-575; FR-576; FR-588
 
 ### FR-593 Print a requirement's digest in a stack
-Status: approved
-Source: prd-toolkit/scripts/prd_stacks.py:90 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:92 @6df7dcbd
 Acceptance (EARS):
 - AC-593.1 When `prd_stacks.py digest <prd_dir> <stack> <ID>` runs and a UJ, FR or NFR block has the ID, the stacks
   command shall print on stdout the block's digest in the stack (AC-575.4), its 12 characters on one line, and
@@ -842,8 +842,8 @@ Tests: T-594.1 [integration], T-594.2 [integration], T-594.3 [integration], T-59
 Traces: cli:prd_context; FR-204; FR-208; FR-218; FR-221; FR-570; FR-573; FR-575; FR-581; FR-584
 
 ### FR-598 Practices before code: whether a build in a stack may start
-Status: approved
-Source: prd-toolkit/scripts/prdlint/stacks.py:1106 @05f88dd5
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:1106 @6df7dcbd
 Acceptance (EARS):
 - AC-598.1 The library shall answer `stacks.has_built(prd, stack)` with `True` when the stack has built something, and
   with `False` when it has not or the PRD does not configure it.
@@ -866,8 +866,8 @@ Tests: T-598.1 [integration], T-598.2 [integration], T-598.3 [integration], T-59
 Traces: cli:prd_stacks; FR-048; FR-049; FR-576; FR-583; FR-584; FR-588; FR-590
 
 ### FR-599 Run a level's tests in a stack
-Status: approved
-Source: prd-toolkit/scripts/prd_stacks.py:108 @2cb596cd
+Status: verified
+Source: prd-toolkit/scripts/prd_stacks.py:108 @6df7dcbd
 Acceptance (EARS):
 - AC-599.1 While the stack has built nothing and neither AC-599.7 nor AC-599.8 holds, when
   `prd_stacks.py test <prd_dir> <stack> <level>` runs, the stacks command shall print on stdout the one line

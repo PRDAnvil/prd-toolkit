@@ -25,8 +25,8 @@ Words used below:
   AC-583.9).
 
 ### FR-097 Refuse a malformed hooks command line
-Status: approved
-Source: prd-toolkit/scripts/prd_hooks.py:21 @07f77b1
+Status: verified
+Source: prd-toolkit/scripts/prd_hooks.py:21 @6df7dcbd
 Acceptance (EARS):
 - AC-097.1 If `prd_hooks.py ci` is given both `--gitlab` and `--github`, or neither, the hooks command shall print
   `prd_hooks: ci needs exactly one of --gitlab or --github` on stderr, write no file and exit 2.
@@ -45,8 +45,8 @@ Tests: T-097.1 [integration], T-097.2 [integration], T-097.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-098 Install writes the vendored copy of the toolkit's files
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:216 @32b17128
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:216 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:75 @c21535cd
 Acceptance (EARS):
 - AC-098.1 When `prd_hooks.py install <prd_dir>` runs from the plugin in a git checkout that holds the PRD folder,
@@ -91,8 +91,8 @@ Tests: T-098.1 [integration], T-098.2 [integration], T-098.3 [integration], T-09
 Traces: cli:prd_hooks; cli:prd_launcher; FR-069
 
 ### FR-099 Install vendors the PRD's packs and records where each came from
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:111 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:111 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:129 @e8efb118
   prd-toolkit/scripts/prdlint/hooks.py:234 @e8efb118
 Acceptance (EARS):
@@ -117,8 +117,8 @@ Tests: T-099.1 [integration], T-099.2 [integration], T-099.3 [integration], T-09
 Traces: cli:prd_hooks
 
 ### FR-100 Install adds the judge record and the review verdict to .gitignore
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:150 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:150 @6df7dcbd
 Acceptance (EARS):
 - AC-100.1 When install runs from the plugin, it shall append to `.gitignore` at the top each of the lines
   `.prd-judge/` and `.prd-review.json`, in that order, that the file does not already hold as a line with white space
@@ -130,8 +130,8 @@ Tests: T-100.1 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-101 Install writes the hook shims where core.hooksPath is not set
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:338 @b300e4e0
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:338 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:348 @b300e4e0
 Acceptance (EARS):
 - AC-101.1 When install runs where `core.hooksPath` is not set, for each of `commit-msg` and `pre-commit`, in that
@@ -150,8 +150,8 @@ Tests: T-101.1 [integration], T-101.2 [integration], T-101.3 [integration]  (tes
 Traces: cli:prd_hooks; cli:git_hook_shims; FR-096
 
 ### FR-102 Install leaves a user's own hook alone and prints the line to add
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:299 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:299 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:261 @e8efb118
 Acceptance (EARS):
 - AC-102.1 If install runs where `core.hooksPath` is not set and a hook's file in `<hooks>` exists and is not the
@@ -169,8 +169,8 @@ Tests: T-102.1 [integration], T-102.2 [integration]  (test-cases/hooks-install.y
 Traces: cli:prd_hooks
 
 ### FR-103 The hook line runs the vendored launcher or skips a branch without it
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:261 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:261 @6df7dcbd
 Flow: 1. find the top → 2. copy without launcher: skip → 3. copy, launcher and PRD folder present: uv guard, then the launcher → 4. otherwise: skip
 Acceptance (EARS):
 - AC-103.1 When an sh hook that holds the hook line runs in a work tree whose top holds
@@ -194,8 +194,8 @@ Tests: T-103.1 [integration], T-103.2 [integration], T-103.3 [integration], T-10
 Traces: cli:prd_hooks; FR-096
 
 ### FR-104 Install refreshes the managed blocks and refuses a broken marker
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:321 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:321 @6df7dcbd
   prd-toolkit/scripts/prdlint/hooks.py:365 @e8efb118
 Acceptance (EARS):
 - AC-104.1 When install runs from the plugin, after the hook lines it shall write the managed blocks that
@@ -211,8 +211,8 @@ Tests: T-104.1 [integration], T-104.2 [integration]  (test-cases/hooks-install.y
 Traces: cli:prd_hooks
 
 ### FR-105 Install names a stale CI file and never rewrites it
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:358 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:358 @6df7dcbd
 Acceptance (EARS):
 - AC-105.1 When install runs and `.gitlab/prd-toolkit.yml` or `.github/workflows/prd-toolkit.yml` exists at the top
   with text other than what `prd_hooks.py ci` would write for the PRD now, install shall print, as its last stdout
@@ -236,8 +236,8 @@ Tests: T-106.1 [integration]  (test-cases/hooks-install.yaml)
 Traces: cli:prd_hooks
 
 ### FR-107 Vendor refreshes .prd-toolkit/ and writes nothing else
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:316 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:316 @6df7dcbd
   prd-toolkit/scripts/prd_hooks.py:77 @bcaad32
 Acceptance (EARS):
 - AC-107.1 When `prd_hooks.py vendor <prd_dir>` runs from the plugin in a git checkout, the hooks command shall write
@@ -256,8 +256,8 @@ Tests: T-107.1 [integration], T-107.2 [integration], T-107.3 [integration], T-10
 Traces: cli:prd_hooks
 
 ### FR-108 Check compares the vendored copy with the plugin
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:442 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:442 @6df7dcbd
 Acceptance (EARS):
 - AC-108.1 If `.prd-toolkit/` is absent at the top, `prd_hooks.py check <prd_dir>`, run from the plugin, shall print
   the one line `.prd-toolkit/ is missing; run prd_hooks.py install` and exit 1.
@@ -282,8 +282,8 @@ Tests: T-108.1 [integration], T-108.2 [integration], T-108.3 [integration], T-10
 Traces: cli:prd_hooks
 
 ### FR-109 Check reports a stale hook
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:473 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:473 @6df7dcbd
 Acceptance (EARS):
 - AC-109.1 When check runs and a hook file in `<hooks>` is the toolkit's own and is not the plugin's template for that
   hook filled as AC-101.1 says for some PRD folder path (one and the same path at every `{{prd}}`), check shall print
@@ -299,8 +299,8 @@ Tests: T-109.1 [integration], T-109.2 [integration], T-109.3 [integration]  (tes
 Traces: cli:prd_hooks; FR-070
 
 ### FR-110 Check reports a stale vendored pack
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:412 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:412 @6df7dcbd
 Acceptance (EARS):
 - AC-110.1 If a pack of AC-099.1 has no folder `.prd-toolkit/packs/<name>/`, check shall print
   `packs/<name>: missing; source <source> <version>; run prd_hooks.py install`, `<version>` being the version of the
@@ -347,8 +347,8 @@ Tests: T-111.1 [integration], T-111.2 [integration], T-111.3 [integration], T-11
 Traces: cli:prd_hooks; FR-068; FR-114
 
 ### FR-112 Uninstall removes only the toolkit's own hooks
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:499 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:499 @6df7dcbd
 Acceptance (EARS):
 - AC-112.1 When `prd_hooks.py uninstall <prd_dir>` runs where `core.hooksPath` is not set, for each of `commit-msg`
   and `pre-commit`, in that order, whose file in `<hooks>` is the toolkit's own, the hooks command shall delete the file
@@ -362,8 +362,8 @@ Tests: T-112.1 [integration], T-112.2 [integration]  (test-cases/hooks-install.y
 Traces: cli:prd_hooks; FR-070
 
 ### FR-113 CI writes the include file and refuses to overwrite a different one
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:689 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:691 @6df7dcbd
   prd-toolkit/scripts/prd_hooks.py:63 @bcaad32
 Acceptance (EARS):
 - AC-113.1 When `prd_hooks.py ci --github <prd_dir>` runs, the hooks command shall write
@@ -445,8 +445,8 @@ Tests: T-114.1 [integration], T-114.2 [integration], T-114.3 [integration], T-11
 Traces: cli:prd_hooks; FR-068; FR-569; FR-582; FR-583; FR-599
 
 ### FR-115 The manual drift and deploy-test jobs
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:623 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:625 @6df7dcbd
 Acceptance (EARS):
 - AC-115.1 When `ci` writes a CI file, the file shall hold, after the merge-gate jobs, these manual jobs:
   - `drift-<env>` for each environment of `operations.md`'s Environments table, in its order, that has a `## Drift`
@@ -511,8 +511,8 @@ Tests: T-117.1 [integration], T-117.2 [integration], T-117.3 [integration], T-11
 Traces: cli:prd_hooks
 
 ### FR-118 The CI file names the secrets the manual jobs may need
-Status: approved
-Source: prd-toolkit/scripts/prdlint/hooks.py:643 @e8efb118
+Status: verified
+Source: prd-toolkit/scripts/prdlint/hooks.py:645 @6df7dcbd
 Acceptance (EARS):
 - AC-118.1 When the jobs `ci` writes include a manual job and `operations.md`'s `## Secrets` section names one or more
   secrets, the CI file's second line shall be

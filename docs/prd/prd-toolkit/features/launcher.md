@@ -18,8 +18,8 @@ also hands on the PATH and the `VIRTUAL_ENV` it was called with (FR-600, E-222).
 `prd_hooks.py vendor`, so it behaves the same. No other file changes.
 
 ### FR-069 The launcher runs on a system Python when uv finds one
-Status: approved
-Source: prd-toolkit/scripts/prd:7 @4542366b
+Status: verified
+Source: prd-toolkit/scripts/prd:12 @6df7dcbd
 Acceptance (EARS):
 - AC-069.1 When the launcher runs, it shall first run `uv python find --system ">=3.11,<3.15"`, printing nothing
   that command writes on stdout or stderr, and when that command exits 0 and prints a path on stdout, the launcher
@@ -34,8 +34,8 @@ Tests: T-069.1 [integration], T-069.2 [integration], T-069.3 [integration]  (tes
 Traces: cli:prd_launcher; E-022; E-202
 
 ### FR-366 The launcher gives prd publish and prd brief the publish requirements
-Status: approved
-Source: prd-toolkit/scripts/prd:6 @51858afb
+Status: verified
+Source: prd-toolkit/scripts/prd:7 @6df7dcbd
 Acceptance (EARS):
 - AC-366.1 When the launcher runs with the command `publish` or `brief` and its folder holds the file
   `requirements-publish.txt`, it shall pass `<here>/requirements-publish.txt` as the one value of
@@ -48,7 +48,8 @@ Tests: T-366.1 [integration], T-366.2 [integration]  (test-cases/launcher.yaml)
 Traces: cli:prd_launcher; FR-069
 
 ### FR-600 The launcher gives the stacks command the environment it was called with
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prd:14 @6df7dcbd
 Acceptance (EARS):
 - AC-600.1 When the launcher runs with the command `stacks`, it shall exec the `uv run` line of FR-069 with two
   variables set in its environment: `PRD_CALLER_PATH` to the value of PATH the launcher was called with, and

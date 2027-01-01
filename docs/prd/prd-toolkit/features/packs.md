@@ -26,8 +26,8 @@ Words used below.
 - A **profile line** is section 1's `Pack:` or `Output language:` line, or a features file's `Target:` line.
 
 ### FR-494 Load a pack manifest: its keys, its identity and its YAML
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:200 @a11068ea
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:200 @6df7dcbd
 Acceptance (EARS):
 - AC-494.1 When a pack folder's `pack.yaml` is a YAML mapping that holds `pack`, `version` and `toolkit`, whose
   `pack` equals the folder's name and whose `version` is a string of the form `X.Y.Z` (digits only), each other key
@@ -62,8 +62,8 @@ Tests: T-494.1 [integration], T-494.2 [integration], T-494.3 [integration], T-49
 Traces: cli:prd_lint; cli:prd_pack; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-013; FR-056; FR-059
 
 ### FR-495 A pack manifest's value shapes
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:226 @b244f04e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:226 @6df7dcbd
 Acceptance (EARS):
 - AC-495.1 If `description` or `grader` is present and not a string, the manifest loader shall refuse the manifest
   with `pack <folder name>: pack.yaml: <key> must be a string`.
@@ -106,8 +106,8 @@ Tests: T-495.1 [integration], T-495.2 [integration], T-495.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-494
 
 ### FR-496 A pack manifest's file references
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:262 @a11068ea
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:262 @6df7dcbd
 Acceptance (EARS):
 - AC-496.1 If `brief` is present and is not a mapping, the manifest loader shall refuse the manifest with
   `pack <folder name>: pack.yaml: brief must be a mapping`; and if it holds a key other than `guide` and `render`,
@@ -129,8 +129,8 @@ Tests: T-496.1 [integration], T-496.2 [integration], T-496.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-494
 
 ### FR-497 A pack's toolkit range, and the built-in validator
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:284 @b244f04e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:284 @6df7dcbd
   prd-toolkit/scripts/prdlint/packs.py:162 @b244f04e
   prd-toolkit/scripts/prdlint/packs.py:129 @06707c1e
 Acceptance (EARS):
@@ -161,8 +161,8 @@ Tests: T-497.1 [integration], T-497.2 [integration], T-497.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); `.prd-toolkit/VERSION`; FR-494
 
 ### FR-498 Resolve a named pack where its source says
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:319 @b244f04e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:319 @6df7dcbd
 Acceptance (EARS):
 - AC-498.1 When a PRD names a pack with the source `prd-toolkit`, the pack resolver shall look for
   `<name>/pack.yaml` only in the toolkit's own packs folder (`prd-toolkit/packs/` beside the plugin's scripts, or
@@ -188,8 +188,8 @@ Tests: T-498.1 [integration], T-498.2 [integration], T-498.3 [integration], T-49
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-500
 
 ### FR-499 A repository's vendored packs come first
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:325 @a11068ea
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:325 @6df7dcbd
 Acceptance (EARS):
 - AC-499.1 When the repository that holds the PRD folder (git's top level of the folder, else the folder itself)
   holds a folder `.prd-toolkit/` and `.prd-toolkit/packs/<name>/pack.yaml` is a file, the pack resolver shall take
@@ -209,8 +209,8 @@ Tests: T-499.1 [integration], T-499.2 [integration], T-499.3 [integration], T-49
 Traces: cli:prd_lint; `.prd-toolkit/packs/`; FR-110
 
 ### FR-500 The pack-resolves rule
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/packs.py:14 @b244f04e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/packs.py:14 @6df7dcbd
 Acceptance (EARS):
 - AC-500.1 If section 1 of `prd.md` or a features file holds a profile line the PRD loader reads as malformed,
   repeated or misplaced, the lint command shall report `pack-resolves` at that line with the loader's message:
@@ -273,8 +273,8 @@ Tests: T-502.1 [integration], T-502.2 [integration], T-502.3 [integration]  (tes
 Traces: cli:prd_lint; setting PRD_PLUGINS_FILE (contracts/config.yaml); FR-013; FR-134
 
 ### FR-503 List each pack once, and pass over one that cannot be read
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:424 @a11068ea
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:424 @6df7dcbd
 Acceptance (EARS):
 - AC-503.1 When the plugin's `prd_lint.py --list-packs` finds a pack again under the same name, version and source
   (an install path recorded twice, or a second install path holding the same pack), it shall print the pack's line
@@ -302,8 +302,8 @@ Tests: T-504.1 [integration]  (test-cases/packs.yaml)
 Traces: cli:prd_lint; FR-181; FR-182
 
 ### FR-505 Name a pack's platform words: platform-word
-Status: approved
-Source: prd-toolkit/scripts/prdlint/rules/packs.py:57 @b244f04e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/rules/packs.py:57 @6df7dcbd
 Acceptance (EARS):
 - AC-505.1 When an FR or NFR block that is not removed belongs to an area whose pack resolves with a non-empty
   `vocabulary`, the lint command shall report `platform-word`, severity `warn`, at the block's heading line for each
@@ -353,8 +353,8 @@ Tests: T-506.1 [integration], T-506.2 [integration], T-506.3 [integration], T-50
 Traces: cli:prd_lint; FR-021; FR-028; FR-130; `references/languages/`
 
 ### FR-507 Report a language table that cannot be used
-Status: approved
-Source: prd-toolkit/scripts/prdlint/languages.py:103 @b244f04e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/languages.py:103 @6df7dcbd
 Acceptance (EARS):
 - AC-507.1 If the table file AC-506.1 finds cannot be used, the lint command shall report `language-table` at the
   frontmatter's `language:` line (AC-021.1's placement) with `language table <path>: <problem>`, `<path>` being the

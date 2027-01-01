@@ -281,8 +281,8 @@ Tests: T-055.1 [integration], T-055.2 [integration], T-055.3 [integration], T-05
 Traces: UJ-04; cli:prd_context; `prdlint/context.py` PARTS; FR-573; FR-584; FR-594
 
 ### FR-056 A pack's sources
-Status: approved
-Source: prd-toolkit/scripts/prdlint/packs.py:21 @689f4f5e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/packs.py:21 @6df7dcbd
 Acceptance (EARS):
 - AC-056.1 When a pack's `pack.yaml` holds the key `sources`, a list each of whose items is a mapping whose
   `title`, `location` and `covers` are strings, the manifest loader shall accept the manifest, so that
