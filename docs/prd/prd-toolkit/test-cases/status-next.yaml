@@ -12,7 +12,7 @@
 #   T-043.7 runs from <tmp> with `docs/prd/orders`. A Next sentence quotes a lint or trace finding with the
 #   path inside the PRD folder (`contracts/errors.yaml`) whatever the working directory.
 #   The setup steps (N0, NL1, ...) run in the order a case lists them. A case's preconditions name the
-#   fixtures its steps read: status-next/base or status-next/empty, and status-next/files.
+#   fixtures its steps read: status-next/base or status-next/empty, status-next/files, and deploy/texts for NC1.
 #   `next_part_lines` and `next_items_json` are the assertion keys testing.md defines (Harness, Assertions).
 
 T-040.1:
@@ -1348,6 +1348,132 @@ T-045.4:
           - {"part": "Next", "id": null, "text": "FR-005 is approved and not built.", "kind": "build", "ids": ["FR-005"], "area": "reports", "command": "/prd-toolkit:prd-build reports FR-005", "waits_on": "agent"}
           - {"part": "Next", "id": null, "text": "Area export is not adopted (extracted).", "kind": "adopt", "ids": [], "area": "export", "command": "/prd-toolkit:prd-adopt export", "waits_on": "agent"}
           - {"part": "Next", "id": null, "text": "Area audit is not adopted (not started).", "kind": "adopt", "ids": [], "area": "audit", "command": "/prd-toolkit:prd-adopt audit", "waits_on": "agent"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-045.5:
+  ac: AC-045.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: ["status-next/base", "status-next/files", "deploy/texts"]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: ["N0", "NC1", "NC2"]
+    cwd: ORDERS
+    runs:
+      - python STATUS .
+      - python STATUS --json .
+    note: "FR-008 of the undeployed component reader is verified too, and is not counted"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        next_part_lines:
+          - "## Next"
+          - ""
+          - "1. 1 requirement is verified and not live."
+          - "  run: /prd-toolkit:prd-deploy"
+          - "2. FR-002 is built and not verified."
+          - "  run: /prd-toolkit:prd-build import FR-002"
+          - "3. FR-001 is approved and not built."
+          - "  run: /prd-toolkit:prd-build import FR-001"
+          - "4. FR-005 is approved and not built."
+          - "  run: /prd-toolkit:prd-build reports FR-005"
+          - ""
+      run_2:
+        next_items_json:
+          - {"part": "Next", "id": null, "text": "1 requirement is verified and not live.", "kind": "deploy", "ids": ["FR-003"], "area": null, "command": "/prd-toolkit:prd-deploy", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-002 is built and not verified.", "kind": "verify", "ids": ["FR-002"], "area": "import", "command": "/prd-toolkit:prd-build import FR-002", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-001 is approved and not built.", "kind": "build", "ids": ["FR-001"], "area": "import", "command": "/prd-toolkit:prd-build import FR-001", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-005 is approved and not built.", "kind": "build", "ids": ["FR-005"], "area": "reports", "command": "/prd-toolkit:prd-build reports FR-005", "waits_on": "agent"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-045.6:
+  ac: AC-045.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: ["status-next/base", "status-next/files", "deploy/texts"]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: ["N0", "NC1", "NC2", "in `features/import.md` the line `Status: verified` under `### FR-003 Store a new order` becomes `Status: live (since 1.0.0)`, and in `prd.md` the Status cell of the FR-003 row under `## 11. Requirement index` becomes `live`"]
+    cwd: ORDERS
+    runs:
+      - python STATUS .
+      - python STATUS --json .
+    note: "FR-008 of the undeployed component reader is the only verified block, so there is no deploy item"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        next_part_lines:
+          - "## Next"
+          - ""
+          - "1. FR-002 is built and not verified."
+          - "  run: /prd-toolkit:prd-build import FR-002"
+          - "2. FR-001 is approved and not built."
+          - "  run: /prd-toolkit:prd-build import FR-001"
+          - "3. FR-005 is approved and not built."
+          - "  run: /prd-toolkit:prd-build reports FR-005"
+          - ""
+      run_2:
+        next_items_json:
+          - {"part": "Next", "id": null, "text": "FR-002 is built and not verified.", "kind": "verify", "ids": ["FR-002"], "area": "import", "command": "/prd-toolkit:prd-build import FR-002", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-001 is approved and not built.", "kind": "build", "ids": ["FR-001"], "area": "import", "command": "/prd-toolkit:prd-build import FR-001", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-005 is approved and not built.", "kind": "build", "ids": ["FR-005"], "area": "reports", "command": "/prd-toolkit:prd-build reports FR-005", "waits_on": "agent"}
+    effects: []
+    errors: []
+    leaks: none
+
+T-045.7:
+  ac: AC-045.1
+  level: integration
+  target: cli:prd_status
+  environment: local
+  identity: none
+  preconditions: ["status-next/base", "status-next/files", "deploy/texts"]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: ["N0", "NC1"]
+    cwd: ORDERS
+    runs:
+      - python STATUS .
+      - python STATUS --json .
+    note: "no Components table names reader, so it is no component and FR-008 counts"
+  expect:
+    output:
+      each_run:
+        exit: 0
+        stderr: ""
+      run_1:
+        next_part_lines:
+          - "## Next"
+          - ""
+          - "1. 2 requirements are verified and not live."
+          - "  run: /prd-toolkit:prd-deploy"
+          - "2. FR-002 is built and not verified."
+          - "  run: /prd-toolkit:prd-build import FR-002"
+          - "3. FR-001 is approved and not built."
+          - "  run: /prd-toolkit:prd-build import FR-001"
+          - "4. FR-005 is approved and not built."
+          - "  run: /prd-toolkit:prd-build reports FR-005"
+          - ""
+      run_2:
+        next_items_json:
+          - {"part": "Next", "id": null, "text": "2 requirements are verified and not live.", "kind": "deploy", "ids": ["FR-003", "FR-008"], "area": null, "command": "/prd-toolkit:prd-deploy", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-002 is built and not verified.", "kind": "verify", "ids": ["FR-002"], "area": "import", "command": "/prd-toolkit:prd-build import FR-002", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-001 is approved and not built.", "kind": "build", "ids": ["FR-001"], "area": "import", "command": "/prd-toolkit:prd-build import FR-001", "waits_on": "agent"}
+          - {"part": "Next", "id": null, "text": "FR-005 is approved and not built.", "kind": "build", "ids": ["FR-005"], "area": "reports", "command": "/prd-toolkit:prd-build reports FR-005", "waits_on": "agent"}
     effects: []
     errors: []
     leaks: none

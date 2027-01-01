@@ -2,6 +2,24 @@
 
 # deploy: the deploy runner, its close check and the drift check
 
+**A component takes no part in a deploy.** In a PRD with a stacks folder, a component may be born in another stack
+than the project's main one, such as a YAML reader in Go for a product that ships in Python. Its blocks' `Status:`
+lines speak of that stack, and no deploy ships its code. So a half-built one holds up no run, and a verified one is
+never marked `live`. An **undeployed component** in this area is an area that `stacks.undeployed_areas(prd)` gives
+(FR-602), and a block is **of** one when it stands in that area's features file. Lint and trace read the whole PRD,
+these blocks included.
+
+The close's rules are also in the caller's procedure, `skills/deploying-from-prds/running-a-deploy.md`, which lies in
+an area that is not adopted. This area's build edits it, with a unit test that pins the sentences, since they only
+repeat what pre-flight and the close check do:
+
+- step 2, where it says what pre-flight refuses: a `built` block of an undeployed component does not refuse a run;
+- step 3, where it moves every `verified` block to `live`: a block of an undeployed component keeps its status,
+  `verified` or other, and its index row, and it says how to know such a component: a `component` row of a
+  `stacks/<stack>.md` Components table names the area in its Where cell, and the `Target:` line of the area's
+  features file names a stack other than the one on the `- Main stack:` line of `prd.md`;
+- step 4, in the list of what `check` finds: a component that is not deployed and whose status moved.
+
 ### FR-393 Check the three packages before anything else
 Status: live (since 20.3.0)
 Source: prd-toolkit/scripts/prd_deploy.py:18 @51d1cd73
@@ -94,21 +112,22 @@ Tests: T-397.1 [integration], T-397.2 [integration], T-397.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-398 Refuse to start a run that fails pre-flight
-Status: live (since 20.3.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/deploy.py:70 @51d1cd73
 Acceptance (EARS):
 - AC-398.1 When `run` starts, the deploy command shall check, in this order, and keep one reason for each
   check that fails: `the tracked tree has changes` (git reports a change to a tracked file); `prd_lint has findings`
   (lint, as FR-001 runs it, has a finding of a severity other than `warn`); `prd_trace has findings` (trace
-  has a finding, as FR-087 defines them); and, for each block whose Status is `built`,
+  has a finding, as FR-087 defines them); and, for each block whose Status is `built` and that is of no
+  undeployed component,
   `<ID> is built; its tests have not passed (run /prd-toolkit:prd-build)`.
 - AC-398.2 If pre-flight keeps one reason or more (those of AC-398.1, FR-399 and FR-400, in that order), the
   deploy command shall print `refused: <reason>` on stdout for each, then
   `prd-deploy: refused step=0 run=none`, write no run log, run no step, and exit 1.
 Errors: -
-Edge cases: an untracked file is no change → AC-398.1; a finding of severity `warn` alone does not refuse → AC-398.1
-Tests: T-398.1 [integration], T-398.2 [integration]  (test-cases/deploy.yaml)
-Traces: cli:prd_deploy; FR-001; FR-087
+Edge cases: an untracked file is no change → AC-398.1; a finding of severity `warn` alone does not refuse → AC-398.1; a PRD with no stacks folder, or with no Components section in any stack file, has no undeployed component, so each `built` block refuses → AC-398.1; a `built` block of a component whose main stack is the project's refuses, though another stack builds the component too: the run ships its code → AC-398.1; a `built` block of an area born in another stack that no `component` row names refuses → AC-398.1; a lint or trace finding in a file of an undeployed component refuses like any other → AC-398.1
+Tests: T-398.1 [integration], T-398.2 [integration], T-398.3 [integration], T-398.4 [integration], T-398.5 [integration], T-398.6 [integration]  (test-cases/deploy.yaml)
+Traces: cli:prd_deploy; FR-001; FR-087; FR-602
 
 ### FR-399 Refuse a run whose links drift
 Status: verified
@@ -130,11 +149,11 @@ Tests: T-399.1 [integration], T-399.2 [integration], T-399.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-400 Refuse a production run that cannot go live
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/deploy.py:101 @4c0cbd47
 Acceptance (EARS):
 - AC-400.1 While the planned steps hold a step on a production environment, pre-flight shall keep, for each
-  verified block and each of its T-ids whose level's Gate is `deploy` and that no test cites (citations as
+  verified block that is of no undeployed component and each of its T-ids whose level's Gate is `deploy` and that no test cites (citations as
   FR-083 reads them), the reason `<ID>: <T-id> (deploy gate) has no citing test; it cannot go live`.
 - AC-400.2 Where `--until` stops before every production step, pre-flight shall keep no such reason.
 - AC-400.3 While the planned steps hold a step on a production environment and prd.md is format 2, pre-flight
@@ -142,9 +161,9 @@ Acceptance (EARS):
   `(major)`, the reason `§14 row <n> (<its Change no.>) has not landed; a production run needs a landed version: run prd change land`,
   `<n>` its position among the body rows, from 1.
 Errors: -
-Edge cases: a built block's deploy-gate T-ids are not checked here; AC-398.1 refuses a built block → AC-400.1
-Tests: T-400.1 [integration], T-400.2 [integration], T-400.3 [integration]  (test-cases/deploy.yaml)
-Traces: cli:prd_deploy; FR-083
+Edge cases: a built block's deploy-gate T-ids are not checked here; AC-398.1 refuses a built block → AC-400.1; a verified block of an undeployed component cannot go live, so its deploy-gate T-ids need no citing test here → AC-400.1
+Tests: T-400.1 [integration], T-400.2 [integration], T-400.3 [integration], T-400.4 [integration], T-400.5 [integration]  (test-cases/deploy.yaml)
+Traces: cli:prd_deploy; FR-083; FR-602
 
 ### FR-401 Start a run and its log
 Status: verified
@@ -596,13 +615,14 @@ Tests: T-423.1 [integration], T-423.2 [integration], T-423.3 [integration], T-42
 Traces: cli:prd_deploy
 
 ### FR-424 Check the close's status moves
-Status: live (since 20.3.0)
+Status: approved
 Source: prd-toolkit/scripts/prdlint/deploy.py:907 @51d1cd73
 Acceptance (EARS):
-- AC-424.1 When the run finished a production environment and each block moved from `verified` to
-  `live (since <version>)`, `<version>` the header's, `check` shall report nothing for the moves.
+- AC-424.1 When the run finished a production environment and each block of no undeployed component moved from
+  `verified` to `live (since <version>)`, `<version>` the header's, `check` shall report nothing for the moves.
 - AC-424.2 If the run finished a production environment, `check` shall report
-  `<ID>: still verified after a production finish` for each block still verified at `<head>`.
+  `<ID>: still verified after a production finish` for each block still verified at `<head>` that is of no undeployed
+  component.
 - AC-424.3 If a block's status or since changed, the run finished no production environment and the log is not a
   by-hand record, `check` shall report `<ID>: <status> after a run that did not finish production`.
 - AC-424.4 If a block's move after a production finish is other than verified to live, `check` shall report
@@ -613,10 +633,14 @@ Acceptance (EARS):
   `check` shall report `<ID>: the §11 index says <status> since <since>, the block says <status> since <since>`.
 - AC-424.7 If the log is a by-hand record and a block's status or since changed, `check` shall report
   `<ID>: a by-hand record moves no status`, in place of AC-424.3's line.
+- AC-424.8 If the run finished a production environment and the status or since of a block of an undeployed component
+  changed, `check` shall report `<ID>: a component of stack <stack> is not deployed; its status may not change`,
+  `<stack>` the main stack of the block's area, in place of AC-424.4's and AC-424.5's lines. `check` shall read which
+  areas are undeployed components, and their main stacks, from the PRD at the run's HEAD, `<base>`.
 Errors: -
-Edge cases: a changed §11 row with no block gets `<ID>: the §11 index row changed but the PRD has no block <ID>` (line 929), no case builds one → AC-424.6
-Tests: T-424.1 [integration], T-424.2 [integration], T-424.3 [integration], T-424.4 [integration], T-424.5 [integration], T-424.6 [integration], T-424.7 [integration]  (test-cases/deploy.yaml)
-Traces: cli:prd_deploy
+Edge cases: a changed §11 row with no block gets `<ID>: the §11 index row changed but the PRD has no block <ID>` (line 929), no case builds one → AC-424.6; a changed block of an undeployed component gets AC-424.3's line after a run that finished no production environment, AC-424.7's in a by-hand record, and AC-424.6's besides when its index row disagrees → AC-424.8; a component whose main stack is the project's moves to live like any block → AC-424.2; a close that edits a stack file or a `Target:` line is reported as any other change is (FR-426), and changes none of this → AC-424.8
+Tests: T-424.1 [integration], T-424.2 [integration], T-424.3 [integration], T-424.4 [integration], T-424.5 [integration], T-424.6 [integration], T-424.7 [integration], T-424.8 [integration], T-424.9 [integration], T-424.10 [integration], T-424.11 [integration], T-424.12 [integration]  (test-cases/deploy.yaml)
+Traces: cli:prd_deploy; FR-602
 
 ### FR-425 Check the close's errors.md entries
 Status: verified

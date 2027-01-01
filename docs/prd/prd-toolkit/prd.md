@@ -201,7 +201,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-042 | The order of the items, each listed once | verified | features/status-next.md |  |
 | FR-043 | Broken: what must be fixed before anything else is trusted | verified | features/status-next.md |  |
 | FR-044 | Waiting on you: the decisions only the owner can make | verified | features/status-next.md |  |
-| FR-045 | Work: furthest along first | verified | features/status-next.md |  |
+| FR-045 | Work: furthest along first | approved | features/status-next.md |  |
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
 | FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
@@ -543,9 +543,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-395 | Stop on a PRD folder the deploy command cannot load | live | features/deploy.md | 20.3.0 |
 | FR-396 | Plan a run without running it | live | features/deploy.md | 20.3.0 |
 | FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.3.0 |
-| FR-398 | Refuse to start a run that fails pre-flight | live | features/deploy.md | 20.3.0 |
+| FR-398 | Refuse to start a run that fails pre-flight | approved | features/deploy.md |  |
 | FR-399 | Refuse a run whose links drift | verified | features/deploy.md |  |
-| FR-400 | Refuse a production run that cannot go live | verified | features/deploy.md |  |
+| FR-400 | Refuse a production run that cannot go live | approved | features/deploy.md |  |
 | FR-401 | Start a run and its log | verified | features/deploy.md |  |
 | FR-402 | Run an agent step's Run and Check | verified | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
@@ -569,7 +569,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.3.0 |
 | FR-422 | Check a close commit's range | live | features/deploy.md | 20.3.0 |
 | FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.3.0 |
-| FR-424 | Check the close's status moves | live | features/deploy.md | 20.3.0 |
+| FR-424 | Check the close's status moves | approved | features/deploy.md |  |
 | FR-425 | Check the close's errors.md entries | verified | features/deploy.md |  |
 | FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.3.0 |
 | FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.3.0 |
@@ -740,6 +740,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-599 | Run a level's tests in a stack | approved | features/stacks.md |  |
 | FR-600 | The launcher gives the stacks command the environment it was called with | approved | features/launcher.md |  |
 | FR-601 | A stack file's Components table | verified | features/stacks.md |  |
+| FR-602 | The components a deploy leaves out | approved | features/stacks.md |  |
 
 ## 12. Assumptions index
 
@@ -930,3 +931,4 @@ None.
 | (minor) | CH-057 | 2026-12-31 | a Components row that names an area whose own Areas row gives a finding gets no second finding: an edge case of FR-601 said the opposite of what the term builds and AC-584.1 say, and a test case now holds it (issue #219, piece 3); dry run T-601.17, 0 open questions, 0 dismissed by quote | FR-601, T-601.17 |
 | (major) | CH-058 | 2027-01-01 | the help catalogue gives no note for the Components header message nor for the Practices heading message: the docs script can match neither to a message it reads, and its coverage check failed on both (AC-341.3; issue #219, piece 3); dry run T-037.18, T-037.19, 0 open questions, 0 dismissed by quote | FR-037, AC-037.18, AC-037.19, T-037.18, T-037.19 |
 | (minor) | CH-059 | 2027-01-01 | a stack tells a builder what its area relies on: prd stacks ready also refuses a build of an area while a component its Components table gives it is not verified in the stack (FR-598); a context pack ends its Stack part with the rows of that table that name the area, and an implement pack holds the requirements of the components the area itself relies on in a part Components (FR-594); the help catalogue describes both (issue #219, piece 3); dry run T-037.20, T-571.8, T-594.14 to T-594.21, T-598.14 to T-598.22, 0 open questions, 0 dismissed by quote (two setup steps an earlier dry run questioned are fixed) | FR-037, FR-055, FR-072, FR-199, FR-200, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-207, FR-210, FR-211, FR-212, FR-213, FR-215, FR-216, FR-217, FR-219, FR-220, FR-221, FR-571, FR-581, FR-588, FR-589, FR-590, FR-591, FR-592, FR-593, FR-594, FR-598, FR-599, FR-600, AC-037.20, AC-205.1, AC-220.1, AC-221.2, AC-581.2, AC-581.10, AC-594.1, AC-594.5, AC-594.6, AC-594.7, AC-598.2, AC-598.5, T-037.20, T-571.8, T-594.14, T-594.15, T-594.16, T-594.17, T-594.18, T-594.19, T-594.20, T-594.21, T-594.22, T-598.14, T-598.15, T-598.16, T-598.17, T-598.18, T-598.19, T-598.20, T-598.21, T-598.22, T-598.23 |
+| (minor) | CH-060 | 2027-01-01 | a component born in another stack than the project main one takes no part in a deploy: pre-flight does not wait for its built blocks or its deploy-gate tests, the close check asks for no move to live and reports one (FR-398, FR-400, FR-424), and prd status does not count it in the work to deploy (FR-045); the stacks library gives these areas (FR-602) (issue #219, piece 3); dry run T-045.5, T-045.6, T-045.7, T-398.3, T-398.4, T-398.5, T-398.6, T-400.4, T-400.5, T-424.8, T-424.9, T-424.10, T-424.11, T-424.12, 0 open questions, 0 dismissed by quote | FR-045, FR-398, FR-400, FR-424, FR-602, AC-045.1, AC-398.1, AC-400.1, AC-424.1, AC-424.2, AC-424.8, AC-602.1, T-045.5, T-045.6, T-045.7, T-398.3, T-398.4, T-398.5, T-398.6, T-400.4, T-400.5, T-424.8, T-424.9, T-424.10, T-424.11, T-424.12, T-602.1 |

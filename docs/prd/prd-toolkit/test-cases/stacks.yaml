@@ -5681,6 +5681,23 @@ T-598.23:
     errors: []
     leaks: none
 
+T-602.1:
+  ac: AC-602.1
+  level: unit
+  target: "code:prd-toolkit/scripts/prdlint/stacks.py"
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, stacks/texts]
+  input:
+    folder: "six folders, each built by the setup given: A, S0; B, SC, TG; C, SC, TG, GB:co_clean; D, SC, GB:co_clean; E, RD, GB:co_chain; F, RD, and then to stacks/python.md, which PS wrote, append an empty line, `## Areas`, an empty line, `| Area | Boundary |`, `|---|---|`, `| reader | `src/reader/**` |` and texts.co_reader"
+    call: "stacks.undeployed_areas(prd) for each folder, prd being the model the lint command loads for it"
+  expect:
+    output:
+      returns: "a set each time: A, empty (no stacks folder); B, empty (go is the main stack of api, and no stack file has a Components section); C, {api}; D, empty (api is a component of go, and python, the project's main stack, is its main stack); E, {reader, lines}: the component api keeps python; F, {reader}: the table of the project's main stack names it"
+    effects: []
+    errors: []
+    leaks: none
+
 T-599.1:
   ac: AC-599.1
   level: integration

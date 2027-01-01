@@ -59,6 +59,9 @@ Words used below.
   `component`, **names** the area it spells, with or without one pair of backticks around the whole name.
 - A **component** is an area that a row whose Answer is `component` names in its Where cell. An area **relies on**
   that component when an entry of the row's Areas cell names the area.
+- An **undeployed component** is a component whose main stack is not the project's main stack: it was born in another
+  stack, and only that stack has code for it. A component whose main stack is the project's is none, whatever other
+  stack builds it too.
 - A cell, or the text of a Profile line, is **one simple command in backticks** by error-replay's definition for a
   One test cell, read for that cell or that text; its **words** are the words that definition splits it into.
 - A stack **has levels** when the library gives it one or more levels (AC-582.8), and it **has a level** when
@@ -314,6 +317,19 @@ Errors: -
 Edge cases: the checks of a row are reported in the order of the criteria, and a row may give more than one finding, save after AC-601.2 → AC-601.3 to AC-601.8; two Needs are the same when their cells are equal as written, so `read YAML` and `Read YAML` are two needs → AC-601.3; the same Need in two rows for different areas is no finding, since two areas may meet one need in two ways → AC-601.3; `Library` is none of the three answers → AC-601.4; a name that is no area of the PRD is no area a stack builds, in the file of the project's main stack too, though an area with no `Target:` line takes the project's main stack (AC-570.1) → AC-601.6, AC-601.7; an area built only in another stack is none of this stack's → AC-601.6, AC-601.7; an area whose Areas row gives a finding of AC-573.3, or a second row that gives one of AC-573.4, is still an area the stack builds, so a row that names it gives no finding for that → AC-601.6, AC-601.7; a name is compared and printed without the pair of backticks it may stand in, so `` `import` `` and `import` are one entry → AC-601.3, AC-601.6, AC-601.7, AC-601.8; a comma with nothing after it leaves an empty entry, reported as `''` → AC-601.7; two rows that give one area the same component for two needs are no circle → AC-601.8; a section whose table has a header and no row names no need, which is no finding → AC-601.10; the description the rule `stacks` carries (FR-038) names the Components table among those it checks
 Tests: T-601.1 [integration], T-601.2 [integration], T-601.3 [integration], T-601.4 [integration], T-601.5 [integration], T-601.6 [integration], T-601.7 [integration], T-601.8 [integration], T-601.9 [integration], T-601.10 [integration], T-601.11 [integration], T-601.12 [integration], T-601.13 [integration], T-601.14 [integration], T-601.15 [integration], T-601.16 [unit], T-601.17 [integration]  (test-cases/stacks.yaml)
 Traces: cli:prd_lint; FR-570; FR-571; FR-573; FR-584
+
+### FR-602 The components a deploy leaves out
+Status: approved
+Acceptance (EARS):
+- AC-602.1 The library shall answer `stacks.undeployed_areas(prd)` with the set of the names of the undeployed
+  components: the `where` of each row with the answer `component` among the `components` (AC-601.10) of every stack
+  the PRD configures, the project's main stack included, when the main stack of that area (AC-570.1) is not the
+  project's main stack. It shall answer with an empty set for a PRD with no stacks folder and for one in which no
+  stack file has a Components section.
+Errors: -
+Edge cases: an area born in another stack that no `component` row names is no component, so it is not in the set → AC-602.1; a component that only another component relies on is in the set, as every component a row names is → AC-602.1; the Where cell of a `standard` or `library` row that spells an area's name names no component → AC-602.1; a row that lint reports is not read, and no deploy starts while lint reports one (AC-398.1) → AC-602.1; who uses it: pre-flight (FR-398, FR-400), the close check (FR-424) and the Next part of the status report (FR-045)
+Tests: T-602.1 [unit]  (test-cases/stacks.yaml)
+Traces: FR-570; FR-601; `prdlint/stacks.py`
 
 ### FR-575 A requirement's digest
 Status: verified

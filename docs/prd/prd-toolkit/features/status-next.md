@@ -145,11 +145,12 @@ Tests: T-044.1 [integration], T-044.2 [integration], T-044.3 [integration], T-04
 Traces: UJ-03; cli:prd_status; `prd gates list`
 
 ### FR-045 Work: furthest along first
-Status: verified
+Status: approved
 Source: prd-toolkit/scripts/prdlint/nextpart.py:156 @689f4f5e
 Acceptance (EARS):
 - AC-045.1 When `operations.md` names one or more environments in its Environments table and one or
-  more blocks have the status `verified`, the status command shall list one `deploy` item with the
+  more blocks outside the undeployed components (the areas `stacks.undeployed_areas(prd)` gives,
+  FR-602) have the status `verified`, the status command shall list one `deploy` item with the
   text `<N> requirements are verified and not live.`, or `1 requirement is verified and not live.`
   when `<N>` is 1, `<N>` counting those blocks, with the command `/prd-toolkit:prd-deploy`, `ids` the
   blocks' IDs in the PRD's order, `area` null and `waits_on` `agent`. When `operations.md` names no
@@ -174,9 +175,9 @@ Acceptance (EARS):
   with the text `Area <area> is not adopted (<state>).`, the command `/prd-toolkit:prd-adopt <area>`,
   `ids` empty, `area` the row's area and `waits_on` `agent`.
 Errors: -
-Edge cases: a block whose status is `live (since X.Y.Z)` is live and makes no item → AC-045.1; a block `as-built` or `removed` makes no item → AC-045.2, AC-045.3; the blocks of `nfr.md` count as the area `nfr`, which the Requirements part lists last, and `nfr` is an area the build command takes (`/prd-toolkit:prd-build nfr NFR-nnn`) → AC-045.2, AC-045.3; an `extracted` row has an adoption gate only while its answers file exists and is not marked done → AC-045.4
-Tests: T-045.1 [integration], T-045.2 [integration], T-045.3 [integration], T-045.4 [integration]  (test-cases/status-next.yaml)
-Traces: UJ-03; cli:prd_status
+Edge cases: a block whose status is `live (since X.Y.Z)` is live and makes no item → AC-045.1; a verified block of an undeployed component makes no item and is not counted, since no deploy takes it live; when nothing else waits, the one item is AC-046.1's → AC-045.1; its `built` and `approved` blocks make their items like any other's → AC-045.2, AC-045.3; a block `as-built` or `removed` makes no item → AC-045.2, AC-045.3; the blocks of `nfr.md` count as the area `nfr`, which the Requirements part lists last, and `nfr` is an area the build command takes (`/prd-toolkit:prd-build nfr NFR-nnn`) → AC-045.2, AC-045.3; an `extracted` row has an adoption gate only while its answers file exists and is not marked done → AC-045.4
+Tests: T-045.1 [integration], T-045.2 [integration], T-045.3 [integration], T-045.4 [integration], T-045.5 [integration], T-045.6 [integration], T-045.7 [integration]  (test-cases/status-next.yaml)
+Traces: UJ-03; cli:prd_status; FR-602
 
 ### FR-046 Nothing waits
 Status: verified

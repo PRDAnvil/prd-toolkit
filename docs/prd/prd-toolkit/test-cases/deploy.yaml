@@ -12,7 +12,7 @@
 #   step that fails, or does not find the line it is to change, ends the test as an error; "commit <m>" is
 #   `git add -A`, then `git commit -q -m <m>`. A run written as a mapping takes its `command`, `env` (added to
 #   that environment) and `background`.
-#   TP0, NR1, NR2, NR3, NR4 and NL1, NT1 are the steps of testing.md, Setup steps (Borrowed steps and helpers);
+#   TP0, NR1, NR2, NR3, NR4 and NL1, NT1, NC1 are the steps of testing.md, Setup steps (Borrowed steps and helpers);
 #   texts.<key> is the text at that key of fixture deploy/texts; a line `# @prd T-nnn.n` a step writes is built
 #   from parts ("@" + "prd"), as Layout says.
 #   LOGS = <tmp>/.git/prd-toolkit/deploys. R is os.path.realpath(<tmp>), written with `/`.
@@ -125,6 +125,16 @@
 #        table's second body row and prd.md's last line; commit `format 2`; then
 #        `python <repo>/prd-toolkit/scripts/prd_lint.py ORD` and `python <repo>/prd-toolkit/scripts/prd_trace.py ORD`
 #        must each exit 0
+#   DCG  NC1; commit `a component`; then `python <repo>/prd-toolkit/scripts/prd_lint.py ORD` and
+#        `python <repo>/prd-toolkit/scripts/prd_trace.py ORD` must each exit 0. The area reader, whose main stack is go,
+#        then holds FR-008, `verified` (its `Status:` line is line 6 of ORD/features/reader.md), and no stack file has a
+#        Components section
+#   DCT:<key>  append texts.<key> to ORD/stacks/go.md; commit `components`; prd_lint must still exit 0
+#   DCS:<word>  in ORD/features/reader.md the `Status:` line of FR-008 becomes `Status: <word>`, and in ORD/prd.md the
+#        Status cell of the FR-008 §11 row becomes the first word of `<word>`; no commit
+#   DG8  in ORD/features/reader.md the line that starts `Tests:` becomes
+#        `Tests: T-008.1 [integration], T-008.2 [system]  (test-cases/reader.yaml)`; append texts.case_t0082 to
+#        ORD/test-cases/reader.yaml; commit `a deploy-gate test of the component`; prd_lint must still exit 0
 
 T-393.1:
   ac: AC-393.1
@@ -602,6 +612,114 @@ T-398.2:
     errors: []
     leaks: none
 
+T-398.3:
+  ac: AC-398.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_reader", "DCS:built", commit `reader built again`]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    note: "the component reader, whose main stack is go, is built and every other block is verified or needs no check: the run starts"
+  expect:
+    output:
+      run_1:
+        exit: 0
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "prd-deploy: done step=2 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-398.4:
+  ac: AC-398.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_library", "DCS:built", commit `reader built again`]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    note: "the Components table spells reader in the Where cell of a library row alone, so reader is no component"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: FR-008 is built; its tests have not passed (run /prd-toolkit:prd-build)"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-398.5:
+  ac: AC-398.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DU1, DCG, "DCT:co_both", "DCS:built", commit `reader built again`]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    note: "the table names reader and import as components; python, the project's main stack, is the main stack of import, so its built FR-002 refuses and FR-008 does not"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: FR-002 is built; its tests have not passed (run /prd-toolkit:prd-build)"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
+T-398.6:
+  ac: AC-398.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCS:built", commit `reader built again`]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD --until staging
+    note: "a stacks folder and no Components section: nothing is a component"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: FR-008 is built; its tests have not passed (run /prd-toolkit:prd-build)"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
+      - "<tmp>/ran.log does not exist"
+    errors: []
+    leaks: none
+
 T-399.1:
   ac: AC-399.1
   level: integration
@@ -778,6 +896,60 @@ T-400.3:
       run_2: {exit: 0}
     effects:
       - "LOGS holds exactly one file ending in .jsonl, the log of the id run_2 prints after `run: `"
+    errors: []
+    leaks: none
+
+T-400.4:
+  ac: AC-400.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_reader", DG8]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+    note: "no test cites T-008.2, a deploy-gate case of the verified FR-008, and reader is an undeployed component"
+  expect:
+    output:
+      run_1:
+        exit: 3
+        stdout_exact_lines:
+          - "run: <RUN>"
+          - "step 1 agent staging: pass"
+          - "step 2 agent staging: pass"
+          - "step 3 human production: human"
+          - "prd-deploy: human step=3 run=<RUN>"
+    effects: []
+    errors: []
+    leaks: none
+
+T-400.5:
+  ac: AC-400.1
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_library", DG8]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY run ORD
+    note: "the same PRD with reader no component"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "refused: FR-008: T-008.2 (deploy gate) has no citing test; it cannot go live"
+          - "prd-deploy: refused step=0 run=none"
+    effects:
+      - "LOGS holds no file ending in .jsonl"
     errors: []
     leaks: none
 
@@ -2944,6 +3116,124 @@ T-424.7:
       run_1:
         exit: 1
         stdout_exact_lines: ["FR-003: a by-hand record moves no status"]
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.8:
+  ac: AC-424.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_reader", DPR, DLV, "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "FR-008 of the component reader is still verified, and FR-002 and FR-003 are live"
+  expect:
+    output:
+      run_1: {exit: 0, stdout: "", stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.9:
+  ac: AC-424.8
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_reader", DPR, DLV, "DCS:live (since 1.0.0)", "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "FR-008 moved from verified to live with the others"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "FR-008: a component of stack go is not deployed; its status may not change"
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.10:
+  ac: AC-424.8
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_reader", "DCS:built", commit `reader built again`, DPR, DLV, "DCS:verified", "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "FR-008 was built at the run's HEAD and is verified after the close: one line, neither AC-424.2's nor AC-424.4's"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "FR-008: a component of stack go is not deployed; its status may not change"
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.11:
+  ac: AC-424.3
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_reader", DST, "DCS:live (since 1.0.0)", "DC[ROW(staging)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "the run stopped at staging, so the line is the one every block gets"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "FR-008: live after a run that did not finish production"
+    effects: []
+    errors: []
+    leaks: none
+
+T-424.12:
+  ac: AC-424.2
+  level: integration
+  target: "cli:prd_deploy"
+  environment: local
+  identity: none
+  preconditions: [status-next/base, deploy/texts]
+  refs: ["testing.md#Setup steps"]
+  input:
+    setup: [DP0, DCG, "DCT:co_both", DPR, "DC[ROW(staging), ROW(production)]"]
+    cwd: "<tmp>"
+    runs:
+    - python DEPLOY check ORD --run <RUN> --diff <H>..HEAD
+    note: "the table names import as a component too, but python is its main stack: its blocks must go live, and FR-008 need not"
+  expect:
+    output:
+      run_1:
+        exit: 1
+        stdout_exact_lines:
+          - "FR-002: still verified after a production finish"
+          - "FR-003: still verified after a production finish"
     effects: []
     errors: []
     leaks: none

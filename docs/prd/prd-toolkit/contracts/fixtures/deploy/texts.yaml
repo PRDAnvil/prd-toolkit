@@ -213,3 +213,97 @@ failure_entry: |
   Diagnosis: -
   Resolution: -
   Recurrence of: -
+# A component born in go: the stack files, the features file and test case of the area reader, whose main stack is go,
+# a deploy-gate test case for it, and three Components tables to append to stack_go.
+stack_python: |
+  # Stack: python
+
+  ## Profile
+
+  - Language: Python 3.12
+  - Subject: the command `python3 tools/step.py`
+stack_go: |
+  # Stack: go
+
+  ## Profile
+
+  - Language: Go 1.27 or later
+  - Subject: the command `go/bin/reader`
+  - Test roots: `go/`
+
+  ## Levels
+
+  | Level | Harness command |
+  |---|---|
+  | unit | `go test -C go ./...` |
+  | integration | `pytest tests/integration --stack go` |
+  | judged | `pytest tests/judged --stack go` |
+
+  ## Areas
+
+  | Area | Boundary |
+  |---|---|
+  | reader | `go/internal/reader/**` |
+  | import | `go/cmd/import/**` |
+  | reports | `go/cmd/reports/**` |
+reader: |
+  # Reader
+
+  Target: stack go
+
+  ### FR-008 Read a mapping
+  Status: verified
+  Acceptance (EARS):
+  - AC-008.1 When `reader.Read` is given a mapping, the reader shall return its keys in the order of the text.
+  Errors: -
+  Tests: T-008.1 [integration]  (test-cases/reader.yaml)
+case_reader: |
+  T-008.1:
+    ac: AC-008.1
+    level: integration
+    target: code:reader.Read
+    environment: local
+    identity: none
+    preconditions: []
+    input: {text: "b: 1, a: 2"}
+    expect:
+      output: {keys: [b, a]}
+      effects: []
+      errors: []
+      leaks: none
+case_t0082: |
+  T-008.2:
+    ac: AC-008.1
+    level: system
+    target: code:reader.Read
+    environment: staging
+    identity: none
+    preconditions: []
+    input: {text: "b: 1, a: 2"}
+    expect:
+      output: {keys: [b, a]}
+      effects: []
+      errors: []
+      leaks: none
+co_reader: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | reader | import |
+co_both: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | component | `reader` | import |
+  | read orders | component | import | reports |
+co_library: |
+
+  ## Components
+
+  | Need | Answer | Where | Areas |
+  |---|---|---|---|
+  | read YAML | library | reader | import |
