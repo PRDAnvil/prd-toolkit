@@ -1303,6 +1303,23 @@ T-601.16:
     effects: []
     errors: []
     leaks: none
+T-601.17:
+  ac: AC-601.7
+  level: integration
+  target: cli:prd_lint
+  environment: local
+  identity: none
+  preconditions: [lint-cli/orders, lint-cli/plugins_superpowers, stacks/texts]
+  input:
+    setup: [SC, "append the line texts.l_import_twice to stacks/go.md, so it is line 25 and the area import has two rows", "GB:co_clean", "append to stacks/python.md these six lines, so they are its lines 7 to 12: an empty line, `## Areas`, an empty line, `| Area | Boundary |`, `|---|---|` and `| import | `src/orders/**` |`", "GP:co_main"]
+    cwd: <tmp>
+    command: python <repo>/prd-toolkit/scripts/prd_lint.py docs/prd/orders
+    note: "go still lists import by its first row, and python is still its main stack, so no row of either Components table gives a finding"
+  expect:
+    output: {exit: 1, stdout_exact_lines: ["docs/prd/orders/stacks/go.md:25: stacks: area 'import' appears twice", "docs/prd/orders/stacks/python.md:12: stacks: area 'import' has python as its main stack; its Boundary is its adoption.md row"], stderr: ""}
+    effects: []
+    errors: []
+    leaks: none
 T-575.1:
   ac: AC-575.1
   level: unit
