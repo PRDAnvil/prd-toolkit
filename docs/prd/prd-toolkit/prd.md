@@ -201,7 +201,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-042 | The order of the items, each listed once | verified | features/status-next.md |  |
 | FR-043 | Broken: what must be fixed before anything else is trusted | verified | features/status-next.md |  |
 | FR-044 | Waiting on you: the decisions only the owner can make | verified | features/status-next.md |  |
-| FR-045 | Work: furthest along first | approved | features/status-next.md |  |
+| FR-045 | Work: furthest along first | verified | features/status-next.md |  |
 | FR-046 | Nothing waits | verified | features/status-next.md |  |
 | FR-047 | A sentence ends with one full stop | verified | features/status-next.md |  |
 | UJ-04 | An owner records where good practice comes from, and a builder is given the practices that apply | verified | features/practices.md |  |
@@ -543,9 +543,9 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-395 | Stop on a PRD folder the deploy command cannot load | live | features/deploy.md | 20.3.0 |
 | FR-396 | Plan a run without running it | live | features/deploy.md | 20.3.0 |
 | FR-397 | Refuse a runbook the deploy command cannot plan | live | features/deploy.md | 20.3.0 |
-| FR-398 | Refuse to start a run that fails pre-flight | approved | features/deploy.md |  |
+| FR-398 | Refuse to start a run that fails pre-flight | verified | features/deploy.md |  |
 | FR-399 | Refuse a run whose links drift | verified | features/deploy.md |  |
-| FR-400 | Refuse a production run that cannot go live | approved | features/deploy.md |  |
+| FR-400 | Refuse a production run that cannot go live | verified | features/deploy.md |  |
 | FR-401 | Start a run and its log | verified | features/deploy.md |  |
 | FR-402 | Run an agent step's Run and Check | verified | features/deploy.md |  |
 | FR-403 | Run a tests step level by level | live | features/deploy.md | 20.3.0 |
@@ -569,7 +569,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-421 | Refuse a by-hand record | live | features/deploy.md | 20.3.0 |
 | FR-422 | Check a close commit's range | live | features/deploy.md | 20.3.0 |
 | FR-423 | Check the close's Deployed rows | live | features/deploy.md | 20.3.0 |
-| FR-424 | Check the close's status moves | approved | features/deploy.md |  |
+| FR-424 | Check the close's status moves | verified | features/deploy.md |  |
 | FR-425 | Check the close's errors.md entries | verified | features/deploy.md |  |
 | FR-426 | Refuse every other change in a close | live | features/deploy.md | 20.3.0 |
 | FR-427 | Refuse a drift call it cannot make | live | features/deploy.md | 20.3.0 |
@@ -740,7 +740,7 @@ Not applicable: command-line scripts and Claude Code skills; the published PRD p
 | FR-599 | Run a level's tests in a stack | approved | features/stacks.md |  |
 | FR-600 | The launcher gives the stacks command the environment it was called with | approved | features/launcher.md |  |
 | FR-601 | A stack file's Components table | verified | features/stacks.md |  |
-| FR-602 | The components a deploy leaves out | approved | features/stacks.md |  |
+| FR-602 | The components a deploy leaves out | verified | features/stacks.md |  |
 
 ## 12. Assumptions index
 

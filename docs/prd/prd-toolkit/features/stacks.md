@@ -319,7 +319,8 @@ Tests: T-601.1 [integration], T-601.2 [integration], T-601.3 [integration], T-60
 Traces: cli:prd_lint; FR-570; FR-571; FR-573; FR-584
 
 ### FR-602 The components a deploy leaves out
-Status: approved
+Status: verified
+Source: prd-toolkit/scripts/prdlint/stacks.py:696 @e5700e2c
 Acceptance (EARS):
 - AC-602.1 The library shall answer `stacks.undeployed_areas(prd)` with the set of the names of the undeployed
   components: the `where` of each row with the answer `component` among the `components` (AC-601.10) of every stack

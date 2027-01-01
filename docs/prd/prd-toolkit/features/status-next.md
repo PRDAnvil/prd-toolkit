@@ -145,8 +145,8 @@ Tests: T-044.1 [integration], T-044.2 [integration], T-044.3 [integration], T-04
 Traces: UJ-03; cli:prd_status; `prd gates list`
 
 ### FR-045 Work: furthest along first
-Status: approved
-Source: prd-toolkit/scripts/prdlint/nextpart.py:156 @689f4f5e
+Status: verified
+Source: prd-toolkit/scripts/prdlint/nextpart.py:156 @c7c1a4b7
 Acceptance (EARS):
 - AC-045.1 When `operations.md` names one or more environments in its Environments table and one or
   more blocks outside the undeployed components (the areas `stacks.undeployed_areas(prd)` gives,

@@ -112,8 +112,8 @@ Tests: T-397.1 [integration], T-397.2 [integration], T-397.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-398 Refuse to start a run that fails pre-flight
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:70 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:70 @9fc319b8
 Acceptance (EARS):
 - AC-398.1 When `run` starts, the deploy command shall check, in this order, and keep one reason for each
   check that fails: `the tracked tree has changes` (git reports a change to a tracked file); `prd_lint has findings`
@@ -149,8 +149,8 @@ Tests: T-399.1 [integration], T-399.2 [integration], T-399.3 [integration], T-39
 Traces: cli:prd_deploy
 
 ### FR-400 Refuse a production run that cannot go live
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:101 @4c0cbd47
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:102 @9fc319b8
 Acceptance (EARS):
 - AC-400.1 While the planned steps hold a step on a production environment, pre-flight shall keep, for each
   verified block that is of no undeployed component and each of its T-ids whose level's Gate is `deploy` and that no test cites (citations as
@@ -615,8 +615,8 @@ Tests: T-423.1 [integration], T-423.2 [integration], T-423.3 [integration], T-42
 Traces: cli:prd_deploy
 
 ### FR-424 Check the close's status moves
-Status: approved
-Source: prd-toolkit/scripts/prdlint/deploy.py:907 @51d1cd73
+Status: verified
+Source: prd-toolkit/scripts/prdlint/deploy.py:937 @9fc319b8
 Acceptance (EARS):
 - AC-424.1 When the run finished a production environment and each block of no undeployed component moved from
   `verified` to `live (since <version>)`, `<version>` the header's, `check` shall report nothing for the moves.
