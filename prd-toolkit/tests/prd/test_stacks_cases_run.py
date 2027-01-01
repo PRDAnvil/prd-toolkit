@@ -263,3 +263,32 @@ def test_main_stack_runs_once_it_has_built(stacks_case):  # noqa: F811
         ),
         stderr="",
     )
+
+
+@given(
+    SC,
+    GB("built_one"),
+    go_line(17, T("l_lv_python")),
+    SH("go", "sh_args"),
+    SH("python", "sh_caller_env"),
+    GI,
+)
+def test_launcher_runs_the_projects_python_in_the_callers_environment(stacks_case):  # noqa: F811
+    """@prd T-599.14"""
+    command = "LAUNCHER stacks test docs/prd/orders go integration"
+    env = _tools_path(stacks_case)
+    other = f"{stacks_case.tmp}/other"
+    before = f"$ {BUILD}\n{BUILD} in {stacks_case.rtmp}\n$ python -m orders_tests\n"
+    unset = "PRD_CALLER_PATH is not set; PRD_CALLER_VIRTUAL_ENV is not set"
+    check(
+        stacks_case.launcher(command, env=env),
+        exit=0,
+        stdout=f"{before}python -m orders_tests; VIRTUAL_ENV is not set; {unset}\n",
+        stderr="",
+    )
+    check(
+        stacks_case.launcher(command, env={**env, "VIRTUAL_ENV": other}),
+        exit=0,
+        stdout=f"{before}python -m orders_tests; VIRTUAL_ENV {other}; {unset}\n",
+        stderr="",
+    )

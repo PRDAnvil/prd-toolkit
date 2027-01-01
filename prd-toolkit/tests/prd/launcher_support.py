@@ -28,7 +28,10 @@ PLUGIN_JSON = REPO / "prd-toolkit" / ".claude-plugin" / "plugin.json"
 # Harness, Subprocess environment: removed from the runner's environment.
 _HARNESS_DROP = ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY")
 # Setup steps, launcher paragraph: removed as well for every run of a launcher case.
-_LAUNCHER_DROP = ("UV_PYTHON", "VIRTUAL_ENV", "CONDA_PREFIX", "UV_STUB_LOG", "UV_STUB_FIND", "UV_STUB_FIND_EXIT")
+_LAUNCHER_DROP = (
+    "UV_PYTHON", "VIRTUAL_ENV", "CONDA_PREFIX", "PRD_CALLER_PATH", "PRD_CALLER_VIRTUAL_ENV",
+    "UV_STUB_LOG", "UV_STUB_FIND", "UV_STUB_FIND_EXIT",
+)
 
 
 @dataclass
@@ -81,6 +84,15 @@ def LS0(tmp: Path) -> Path:
     stub = tmp / "bin" / "uv"
     stub.parent.mkdir(parents=True, exist_ok=True)
     stub.write_bytes(texts()["stub_uv"].encode("utf-8"))
+    os.chmod(stub, 0o755)
+    return stub
+
+
+def LS1(tmp: Path) -> Path:
+    """Step LS1: write texts.stub_uv_env to <tmp>/bin/uv and set its mode to 0o755."""
+    stub = tmp / "bin" / "uv"
+    stub.parent.mkdir(parents=True, exist_ok=True)
+    stub.write_bytes(texts()["stub_uv_env"].encode("utf-8"))
     os.chmod(stub, 0o755)
     return stub
 

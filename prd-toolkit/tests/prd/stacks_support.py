@@ -18,7 +18,8 @@ stacks cases use, S0 included, and imports nothing from another area's support f
   `python STATUS …`, STATUS being <repo>/prd-toolkit/scripts/prd_status.py, a context command
   `python CTX …`, CTX being <repo>/prd-toolkit/scripts/prd_context.py, or a stacks command
   `python STACKS …`, STACKS being <repo>/prd-toolkit/scripts/prd_stacks.py, with the test's own
-  interpreter, <tmp> (or the folder under it the case's `cwd` names) as its working directory, an
+  interpreter (or `LAUNCHER …`, LAUNCHER being <repo>/prd-toolkit/scripts/prd, run as a program without
+  LAUNCHER_DROPPED_ENV), <tmp> (or the folder under it the case's `cwd` names) as its working directory, an
   empty standard input and the Subprocess
   environment minus GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR, with PRD_PLUGINS_FILE
   as S0 set it; before the first step the fixture checks that `git rev-parse --show-toplevel`, run
@@ -44,6 +45,7 @@ LINT = REPO / "prd-toolkit" / "scripts" / "prd_lint.py"
 STATUS = REPO / "prd-toolkit" / "scripts" / "prd_status.py"
 CTX = REPO / "prd-toolkit" / "scripts" / "prd_context.py"
 STACKS = REPO / "prd-toolkit" / "scripts" / "prd_stacks.py"
+LAUNCHER = REPO / "prd-toolkit" / "scripts" / "prd"
 ORDERS ="docs/prd/orders"
 
 # testing.md, Harness, Subprocess environment: the runner's environment minus these, and minus the
@@ -51,6 +53,10 @@ ORDERS ="docs/prd/orders"
 DROPPED_ENV = (
     "PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PRD_LINT_CI", "PRD_HELP_DIR", "PRD_IDS_IDENTITY",
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+)
+# The header of test-cases/stacks.yaml, LAUNCHER: a run of the launcher goes without these as well.
+LAUNCHER_DROPPED_ENV = (
+    "UV_PYTHON", "CONDA_PREFIX", "VIRTUAL_ENV", "PRD_CALLER_PATH", "PRD_CALLER_VIRTUAL_ENV",
 )
 RUN_TIMEOUT = 300  # seconds; a harness choice, so a hung command ends the test
 
@@ -201,6 +207,15 @@ class Case:
             raise ValueError(f"not a stacks command: {command!r}")
         return self._run([sys.executable, str(STACKS), *words[2:]], env=env, timeout=timeout, cwd=cwd)
 
+    def launcher(self, command: str, *, env: dict[str, str] | None = None) -> Result:
+        """A case's `LAUNCHER …` command, split at its spaces, in <tmp>, the launcher run as a program
+        with the real uv, on the same terms less LAUNCHER_DROPPED_ENV; `env` is the case's own `env:`
+        with the run's own added."""
+        words = command.split(" ")
+        if words[0] != "LAUNCHER":
+            raise ValueError(f"not a launcher command: {command!r}")
+        return self._run([str(LAUNCHER), *words[1:]], env=env, drop=LAUNCHER_DROPPED_ENV)
+
     @property
     def tools(self) -> Path:
         """TOOLS: the absolute path of <tmp>/tools, the folder step SH writes its programs in."""
@@ -235,11 +250,13 @@ class Case:
         env: dict[str, str] | None = None,
         timeout: float | None = None,
         cwd: Path | None = None,
+        drop: tuple[str, ...] = (),
     ) -> Result:
+        base = {name: value for name, value in subprocess_env().items() if name not in drop}
         proc = subprocess.run(
             argv,
             cwd=self.tmp if cwd is None else cwd,
-            env={**subprocess_env(), **(env or {})},
+            env={**base, **(env or {})},
             stdin=subprocess.DEVNULL,
             capture_output=True,
             timeout=RUN_TIMEOUT if timeout is None else timeout,

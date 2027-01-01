@@ -1,6 +1,6 @@
 """`prd_stacks.py tools`: the versions of a stack's checked tools (FR-589).
 
-Cases: docs/prd/prd-toolkit/test-cases/stacks.yaml, T-589.5 to T-589.13.
+Cases: docs/prd/prd-toolkit/test-cases/stacks.yaml, T-589.5 to T-589.13 and T-589.15.
 """
 import os
 import sys
@@ -150,3 +150,20 @@ def test_environment_and_directory_of_a_checked_tool(stacks_case):
     GI(stacks_case)
     run_4 = stacks_case.stacks(TOOLS_GO, env=env)
     check(run_4, exit=1, stdout="old: here 3.0, needs 9.0\n", stderr="")
+
+
+@given(SL, tools_line("l_tools_python_version"), SH("python", "sh_python2"), SH("venv", "sh_venv"))
+def test_launcher_checks_the_projects_tools(stacks_case):
+    """@prd T-589.15"""
+    command = "LAUNCHER stacks tools docs/prd/orders go"
+    env = {"PATH": stacks_case.path("TOOLS", "PATH0")}
+
+    run_1 = stacks_case.launcher(command, env=env)
+    check(run_1, exit=1, stdout="old: python 2.7.18, needs 3.0\n", stderr="")
+
+    replace("stacks/go.md", 6, T("l_tools_venv"))(stacks_case)
+    run_2 = stacks_case.launcher(command, env=env)
+    check(run_2, exit=1, stdout="old: venv 1.0, needs 2.0\n", stderr="")
+
+    run_3 = stacks_case.launcher(command, env={**env, "VIRTUAL_ENV": f"{stacks_case.tmp}/other"})
+    check(run_3, exit=0, stdout="", stderr="")
