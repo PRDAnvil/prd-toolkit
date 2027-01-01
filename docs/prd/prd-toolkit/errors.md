@@ -3188,6 +3188,7 @@ Recurrence of: -
 ### E-222 through the launcher, prd stacks tools and prd stacks test use the toolkit's own Python in place of the project's
 Detected: 2026-12-31, final review of the 0.8.62 branch
 Classification: invalid requirement
+Confirmed: 2026-12-31, "yes, I confirm E-222 is an invalid requirement"
 Touches: FR-589, FR-599, FR-069
 Evidence: A project whose own python prints 2.7.1, with a second stack whose file holds the line
     - Tools: `python --version` 3.0 or later, `openapi-spec-validator`, `gh --version` 99 or later
