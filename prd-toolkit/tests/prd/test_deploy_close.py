@@ -377,8 +377,8 @@ def test_an_undeployed_component_may_not_go_live(scratch):
     assert r.stdout_lines == [NOT_DEPLOYED]
 
 
-@given("DP0", "DCG", DCT("co_reader"), DCS("built"), commit("reader built again"), "DPR", "DLV", DCS("verified"),
-       DC("ROW(staging)", "ROW(production)"))
+@given("DP0", "DCG", DCT("co_reader"), DCS("built"), commit("reader built again"), "DPR", "DLV",
+       DCS("verified (since 1.0.0)"), DC("ROW(staging)", "ROW(production)"))
 def test_an_undeployed_component_may_not_become_verified(scratch):
     """@prd T-424.10"""
     r = scratch.run("python DEPLOY check ORD --run <RUN> --diff <H>..HEAD")
