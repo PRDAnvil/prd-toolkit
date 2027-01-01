@@ -656,7 +656,7 @@ commands:
              prd_context_profile.header_profile_line, prd_context_profile.header_size_line,
              prd_context_profile.stack_pack_line, prd_context_profile.harness_defaults_part]
     details:
-      implement_parts: The parts of an implement pack, in order, header, stack, glossary, requirements, cited code, practices, levels, harness defaults, rubric conventions, cited contracts, upstream contracts, known defects, open questions and history.
+      implement_parts: The parts of an implement pack, in order, header, stack, glossary, requirements, components, cited code, practices, levels, harness defaults, rubric conventions, cited contracts, upstream contracts, known defects, open questions and history.
       practices_item: In an implement pack, each approved code practice that matches the area's files.
       json_document: With --json, the whole pack for a program, its parts in the text's order.
       area_notes_part: With --area, the area's own notes from its features file, just before its requirements.
@@ -711,7 +711,9 @@ commands:
       no_work_tree: --for implement needs the PRD in a git work tree.
       unknown_ids: No block defines these IDs. The line suggests the requirement's ID when you gave an AC or a test case, and names any error entry that does not exist.
       header_stack_line: With --stack, the Header line that names the stack, with `(main)` after it when it is the area's main stack.
-      stack_profile_item: With --stack, the last item of the Stack part, the Profile section of the stack's file as written.
+      stack_profile_item: With --stack, the item of the Stack part after those of prd.md, the Profile section of the stack's file as written.
+      stack_components_item: The last item of the Stack part when the file of the pack's stack has a Components table, the rows of that table that name the area, or `None for this area.` The pack's stack is the one --stack names, or else the area's main stack.
+      components_part: With --for implement, the requirements of each component the area itself relies on in the pack's stack, with their status in that stack and without their Tests and Source lines. The part is left out when there is none.
       stack_status_line: With --stack for a stack that is not the area's main stack, each requirement of an area the stack lists shows its status in that stack, with `(behind)` when the stack built an older text of it. The Source lines and the Code part are left out, since they cite the main stack's code.
       json_stack: With --json and --stack, the key `stack` comes directly after `area`, and the Profile item's entry names the stack's file and the line of its Profile heading.
       stack_needs_area: --stack needs --area. Name the area to pack for the stack.
@@ -786,7 +788,7 @@ commands:
       in_force: From cases, the ID of one test case in force for the stack. A case is in force when it applies to the stack and its requirement is in an area whose main stack this is, or is built, verified or live in the stack.
       recorded: From record, one requirement whose row was written into the Built table of the stack's file, with the status and the digest the row holds.
       digest: From digest, the 12 hexadecimal digits of the requirement's digest in the stack.
-      refused: From ready, one reason why a build in the stack may not start. The stack has built nothing, no code practice from an approved source names it, and its Profile has no `Practices` line with a reason. Run `/prd-toolkit:prd-practices` for the stack, or record the owner's reason to have none as `none (<reason>)` on that line.
+      refused: From ready, one reason why a build of the area in the stack may not start. The first is that the stack has built nothing, no code practice from an approved source names it, and its Profile has no `Practices` line with a reason. Run `/prd-toolkit:prd-practices` for the stack, or record the owner's reason to have none as `none (<reason>)` on that line. The others each name a component that the stack's Components table gives the area and that is not verified in the stack, with its requirements still to verify. Build that component in the stack first.
       nothing_built: From test, the stack has built nothing yet, so there is no test to run. No command was started, and the exit code is 0.
       running: From test, one command it is about to start, after a dollar sign. The stack's Build command comes first, when it has one, then the level's Harness command. What the command prints follows the line.
       cannot_start: From test, the command could not start, because its program was not found or the system refused to run it. Install the program, or make the script executable and give it a `#!` line.
