@@ -161,7 +161,8 @@ Mode: convert
 PRD: docs/prd/<slug>/
 Stack: <the project's main stack>
 T-ids (one per line, each with its test-case file):
-<every non-unit T-id of the chosen areas and of the components they rely on, that a test cites>
+<every non-unit T-id of the chosen areas and of the components they rely on, that a test cites
+and whose `stacks:` list, if any, names the stack to be added>
 ```
 
 The tester runs nothing, so the proof that the tests still test the same is yours, in this order. Each
@@ -179,13 +180,20 @@ is not in it, or stays in it. A `Build:` command that exits other than `0` stops
 
 1. **The main stack's full run is green**: every Levels command of testing.md whose gate is `build`.
    Keep each one's output and exit code in `<SNAP>`. A red run stops the round: convert no test that
-   fails. Then Grep `@prd\s+T-` in the test roots and keep the set of T-ids it finds.
+   fails. Then Grep `@prd\s+T-` in the test roots and keep the set of T-ids it finds. Keep also what
+   this prints for the prompt's T-ids, its own call (`<scripts>` as the calling procedure has it):
+   `<scripts>/prd build-check docs/prd/<slug> --stale --tids <T-id>,<T-id>; echo "prd-build-check-exit=$?"`.
+   Each `stale` line (exit `1`) is a test older than its case, and the round's commit hides it from that
+   command. Exit `2` is a tool error: fix the call.
 2. **Snapshot** (step 2 above), **dispatch**, and **check the state** (step 4) as for a write.
 3. **Judge the report** as a write's (step 5): no RESULTS, and one TESTS line per T-id. Read
    `git diff` of the test roots: a changed input, expected value or citation fails the round, whatever
    the report says, and so does a test that compares less than before, or with something else. A
    comparison that only reads the result as the helper returns it is the same comparison. A T-id whose
-   line is `none` stops the round too: that test cannot reach another build until a PRD change says how.
+   line is `none` stops the round too, unless that test **waits**: step 1's `--stale` printed it, and
+   `<scripts>/prd stacks behind docs/prd/<slug> <its area's main stack> --area <its area>` prints its
+   requirement. The main stack's next build then rewrites the test from its case, through the helper, and
+   that answers the tester's QUESTION on it. Every other `none` needs a PRD change that says how.
    When only the helper changed, every TESTS line is `already reaches the subject`, and the round goes on.
 4. **The same run again**, the same commands. It is equal when each has the same exit code, the same
    counts of passed, failed, skipped and expected failures, and the tests cite the set of T-ids step 1
@@ -197,7 +205,10 @@ is not in it, or stays in it. A `Build:` command that exits other than `0` stops
    when only the helper changed.
 
 When all five hold, commit the test roots, `Refs:` naming the requirements whose tests changed, or the
-prompt's requirements when only the helper did.
+prompt's requirements when only the helper did. When step 1's `--stale` printed any T-id, the message has
+one more paragraph above `Refs:`, which names them all, the converted ones too:
+`Rewrite at the next build: <T-id>, <T-id>`. The `write` round of the main stack's build rewrites them from
+their cases; until then only this line still tells which they are.
 
 **When a step fails or the round stops, put the test roots back first**, each command its own call. Take
 step 5's fault out if it is planted. Run `git restore -- <test root>` for each root, then the `git status`
@@ -206,7 +217,7 @@ so the round wrote it. The call must then print nothing. Without this the next t
 failed round's tests, keeps a value that round changed as the test's own, and reports that the test
 already reaches the subject.
 
-Then dispatch once more with the same prompt, from step 2; you edit no test. A red run in step 1, a
-failed `Build:`, a `none` line or a second round that fails ends the conversion: report the step, its
-output and the tester's QUESTIONS. A path the state check finds changed outside the test roots ends it
-too: report it, and restore nothing there.
+**Some failures end the conversion, with no second dispatch:** a red run in step 1, a failed `Build:`, a
+`none` line of a test that does not wait, and a path the state check finds changed outside the test roots
+(restore nothing there). So does a second round that fails. Report the step, its output and the tester's
+QUESTIONS. After any other failure, dispatch once more with the same prompt, from step 2; you edit no test.

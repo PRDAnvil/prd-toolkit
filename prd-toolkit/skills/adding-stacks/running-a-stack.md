@@ -69,12 +69,13 @@ own change, waiting for its approval: go to step 5's approval.
 
 - **`stacks/<stack>.md` lists every named area** in its `## Areas` table (or is that area's main stack): the change is made and
   approved. Say so in one line and start at step 6. No source is read, no gap analysed, nothing proposed again.
-- **It lists some of them:** steps 1 to 5 for the areas it does not list, keeping its Profile. The `Build` command and the
+- **This conversation holds step 4's proposal** (the owner answers it, or pastes it with the answers), for a new stack or for the
+  areas the stack file does not list: go to the end of step 4 with those decisions, whether the file is there or not. Nothing is
+  analysed again.
+- **It lists some of them, and there is no proposal:** steps 1 to 5 for the areas it does not list, keeping its Profile. The `Build` command and the
   `Subject` line must then serve the old and the new areas, an existing Components row that answers a new area's need gains
   that area, and step 3 runs only when an area's Boundary holds files no practice of this stack covers. Steps 6 and 7 take every
   named area.
-- **There is no such file, and this conversation holds step 4's proposal** (the owner answers it, or pastes it with the answers): go to the
-  end of step 4 with those decisions. Nothing is analysed again.
 - **There is no such file and no proposal:** step 1.
 
 ## 1. Setup
@@ -204,7 +205,8 @@ The approval is step 5 of `changing-prds`, and the owner's alone. After it, go o
 The shared tests must reach whichever build a run is for: those of the named areas, **and of every component they rely on, directly
 or through others** (the `component` rows of `stacks/<stack>.md`). A component the main stack builds too has tests already, and one
 that is left out starts the main build whatever stack the run is for, and passes there. Take the non-unit T-ids of all these areas
-that a test cites (Grep `@prd\s+T-` in the test roots of `testing.md`), and Read those tests and the helper the Harness names.
+that a test cites (Grep `@prd\s+T-` in the test roots of `testing.md`), but for one whose case has a `stacks:` list without this
+stack. Read those tests and the helper the Harness names.
 
 - **Every one reaches the program through the helper,** the test roots are committed, and **the helper gives this stack's subject
   for each of those areas**: the conversion is done. Say so in one line and go to step 7. No such T-id at all is the same.
@@ -212,6 +214,11 @@ that a test cites (Grep `@prd\s+T-` in the test roots of `testing.md`), and Read
   `${CLAUDE_PLUGIN_ROOT}/skills/testing-from-prds/dispatching.md` whole and run its **A convert round** for those T-ids, every step
   of it, its commit included. You edit no test and no helper. A helper written for two stacks does not know a third, though every
   test already goes through it.
+
+**A test may wait for the main stack's next build,** and only then: the conversion's commit names it
+(`git log --format='%h %B' --grep='^Rewrite at the next build:' -- <test root>`), and step 7's `behind` still prints its requirement
+for its area's main stack. That build rewrites it from its case, through the helper. When every other test and the helper are as
+above, the conversion is done but for those: say which, and go to step 7.
 
 **When that procedure ends without success, no build starts,** the main stack's included: a build's own tests would rest on tests
 nobody has proved. Report the step it ended at, the command's output, the tester's QUESTIONS, and what has to be settled: a red run
@@ -223,9 +230,11 @@ of the main stack goes to `/prd-toolkit:prd-error`, a test that cannot reach ano
 **Make the list.** Each command is its own call. `behind` prints `<ID> <area> <state>` for each requirement the stack has still to
 verify.
 
-1. **What the change revised, in its main stack.** For each area with a block in the change's §14 row:
-   `<scripts>/prd stacks behind docs/prd/<slug> <the area's main stack> --area <area>; echo "prd-stacks-exit=$?"`. Take the IDs that
-   row names. They come first: until the main stack has built them, its shared tests check the old rule.
+1. **What was revised since the stack was added, in its main stack.** Take every §14 row from the first that names the stack to the
+   last: a later change, such as one that settled a build that stopped, has a row of its own. For each area with a block in them:
+   `<scripts>/prd stacks behind docs/prd/<slug> <the area's main stack> --area <area>; echo "prd-stacks-exit=$?"`. Take the IDs those
+   rows name, and the requirement of each test that waits. They come first: until the main stack has built them, its shared tests
+   check the old rule.
 2. **The components** the named areas rely on, directly or through others (the `component` rows of `stacks/<stack>.md`), each before
    what relies on it: the same command with `<stack>` and the component's area.
 3. **The named areas,** the same command with `<stack>`.
@@ -235,6 +244,10 @@ those already done left out. When the owner asked to stop before the builds, the
 
 **Run them from the top.** Each is a whole `/prd-toolkit:prd-build`, all its steps and its close. After each, `behind` for that line
 must print none of its IDs; then the next one starts. Nothing of one build is folded into another.
+
+**No build in `<stack>` starts while a test waits** (step 6), a component's included: on the main build it would pass, whatever the
+new one does. After the main stack's builds, Read each of them. One that still does not reach the program through the helper stops
+the procedure, as a build that stops does. A list you leave to the owner says which build rewrites which test.
 
 **The first build that stops, stops the procedure.** Start no later build, not even one that looks independent, and settle nothing
 yourself: a question of a builder or a tester is the owner's, through `/prd-toolkit:prd-change`, and an error goes to

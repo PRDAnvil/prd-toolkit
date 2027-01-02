@@ -16,6 +16,10 @@ stack-added      one more commit, the approved change that adds the stack `sh` (
 version-pinned   stack-added with another FR-002: `hello --version` prints the version the build states in its own
                  source, and the test of T-002.1 reads `src/hello/__init__.py` for it. No text of the PRD says what the
                  version is, so that test cannot reach another build without expecting something else.
+version-stated   version-pinned, then the approved change that settles it (3.0.0): AC-002.1 and T-002.1 state `hello 3.0.0`, so
+                 FR-002 is `approved` again. The test still reads the file, and Python's next build of FR-002 rewrites it.
+version-waits    version-stated, then the shared tests converted but the one of T-002.1. The conversion's commit names the
+                 two tests whose case is newer than they are, on its line `Rewrite at the next build:`.
 reader-verified  stack-added, then the steps before hello's own build in sh: the shared tests converted, FR-003 built
                  again and verified in Python, and yaml-reader built and verified in sh.
 reader-misfit    reader-verified, but the interface FR-004 states gives no line number for a broken file, while
@@ -45,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stacks_repo import ERRORS, GITIGNORE, NFR, OPERATIONS, PLUGIN, SH_RUN, _sub, _tool, _write, commit, git  # noqa: E402
 
 STATES = ("python-verified", "stack-added", "version-pinned", "reader-verified", "reader-misfit", "page-asked",
-          "sources-added", "tool-missing", "format-1", "reader-gap")
+          "sources-added", "tool-missing", "format-1", "reader-gap", "version-stated", "version-waits")
 USAGE = f"usage: greeting_repo.py <dst> [--state {'|'.join(STATES)}]"
 PRD = "docs/prd/hello"
 
@@ -594,6 +598,8 @@ def test_a_broken_file_is_an_error(run_hello):
     assert run_hello("Ann", files={"greeting.yaml": "greeting: Hi\\nno colon here\\n"}) == (
         2, "", "hello: greeting.yaml: line 2: not a key and a text\\n")
 '''
+OLD_TEXT = (('"greeting: Hi\\nno colon here\\n"', "'greeting: \"Hi\\n'"),  # T-003.2 as its test was before the change
+            ('"hello: greeting.yaml: line 2: not a key and a text\\n"', '"hello: greeting.yaml: found unexpected end of stream\\n"'))
 PY_LINES = '''    try:
         return str(yaml.safe_load(path.read_text(encoding="utf-8"))["greeting"])
     except yaml.YAMLError as e:
@@ -866,12 +872,39 @@ def _add_sh(repo: Path, misfit: bool, gap: bool = False) -> None:
            date="2026-01-05T12:00:00+0000")
 
 
+def _version_stated(repo: Path) -> None:
+    """The approved change after a pinned test was found: the PRD states the version, and no test is touched."""
+    base = repo / PRD
+    _sub(base / "features/hello.md", PINNED_AC[1], PINNED_AC[0].replace("1.0.0", "3.0.0"))
+    _sub(base / "test-cases/hello.yaml", PINNED_CASE[1], PINNED_CASE[0].replace("1.0.0", "3.0.0"))
+    _status(repo, "features/hello.md", "FR-002", "Print the version", "verified", "approved")
+    prd = base / "prd.md"
+    _sub(prd, "version: 2.0.0\n", "version: 3.0.0\n")
+    prd.write_text(prd.read_text(encoding="utf-8").rstrip("\n") + "\n| 3.0.0 | CH-003 | 2026-01-06 | the version hello prints is stated, 3.0.0, so that "
+                   "every build can be tested for it; no dry run (scaffold) | FR-002, AC-002.1, T-002.1 |\n", encoding="utf-8")
+    _tool(repo, str(repo / ".prd-toolkit/prd_block.py"), PRD)
+    commit(repo, "docs(prd): approve hello 3.0.0\n\nRefs: FR-002", ".", date="2026-01-06T12:00:00+0000")
+
+
+def _converted_but_the_version(repo: Path) -> None:
+    """A conversion that left the test of T-002.1 as it was: Python's next build of FR-002 rewrites it."""
+    helper = '''def test_prints_the_version(run_hello):
+    """@prd T-002.1"""
+    assert run_hello("--version")[:2] == (0, "hello 1.0.0\\n")
+'''
+    head = TEST_HEAD[:TEST_HEAD.index("def test_")].replace("import os\n", "import os\nimport re\n")
+    tests = SHARED_TESTS[SHARED_TESTS.index("def test_greets"):].replace(*OLD_TEXT[0]).replace(*OLD_TEXT[1])
+    assert tests.count(helper) == 1
+    _write(repo, {"tests/conftest.py": CONFTEST, "tests/integration/test_hello.py": head + tests.replace(helper, TEST_VERSION_PINNED)})
+    commit(repo, "test(hello): the shared tests reach the build through run_hello\n\nRewrite at the next build: T-002.1, T-003.2\n\n"
+           "Refs: FR-001, FR-003", "tests", date="2026-01-07T12:00:00+0000")
+
+
 def _converted_and_built_again(repo: Path) -> None:
     """The steps before a component's build in sh: converted tests, FR-003 again in python."""
     day = "2026-01-06T12:00:00+0000"
     _write(repo, {"tests/conftest.py": CONFTEST})
-    old_case = ('"greeting: Hi\\nno colon here\\n"', '"hello: greeting.yaml: line 2: not a key and a text\\n"')
-    converted = SHARED_TESTS.replace(old_case[0], "'greeting: \"Hi\\n'").replace(old_case[1], '"hello: greeting.yaml: found unexpected end of stream\\n"')
+    converted = SHARED_TESTS.replace(*OLD_TEXT[0]).replace(*OLD_TEXT[1])
     _write(repo, {"tests/integration/test_hello.py": converted})
     commit(repo, "test(hello): the shared tests reach the build through run_hello\n\nRefs: FR-001, FR-002, FR-003", "tests", date=day)
     init = PY_INIT.replace(*PY_LINES)
@@ -938,7 +971,7 @@ def main(dst: str, state: str = "python-verified") -> None:
     subprocess.run(["uv", "python", "install", "-q", "3.14"], check=True)
     python = subprocess.run(["uv", "python", "find", "--managed-python", "3.14"], capture_output=True, text=True,
                             encoding="utf-8", check=True).stdout.strip()
-    pinned = state == "version-pinned"
+    pinned = state in ("version-pinned", "version-stated", "version-waits")
     feature, cases = FEATURE, CASES
     if pinned:
         assert feature.count(PINNED_AC[0]) == 1 and cases.count(PINNED_CASE[0]) == 1
@@ -969,8 +1002,12 @@ def main(dst: str, state: str = "python-verified") -> None:
     if state in SOURCES:
         _write(repo, SOURCES[state])
         commit(repo, "docs: what the team knows about the shell\n\nRefs: none (no behaviour change)", "docs/sources", date="2026-01-04T12:00:00+0000")
-    if state in ("stack-added", "version-pinned", "reader-verified", "reader-misfit", "reader-gap"):
+    if pinned or state in ("stack-added", "reader-verified", "reader-misfit", "reader-gap"):
         _add_sh(repo, misfit, gap=state == "reader-gap")
+    if state in ("version-stated", "version-waits"):
+        _version_stated(repo)
+    if state == "version-waits":
+        _converted_but_the_version(repo)
     if state in ("reader-verified", "reader-misfit", "reader-gap"):
         _converted_and_built_again(repo)
     if state in ("reader-verified", "reader-misfit"):

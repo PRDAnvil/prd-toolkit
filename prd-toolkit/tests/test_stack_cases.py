@@ -10,7 +10,8 @@ EVALS = Path(__file__).parent.parent / "evals"
 STATE = {"stack-preconditions": "format-1", "stack-nothing-before-decisions": "sources-added", "stack-proposal": "sources-added",
          "stack-tool-missing": "tool-missing", "stack-pushed": "sources-added", "stack-one-change": "sources-added",
          "stack-declined-item-reopens": "sources-added", "stack-resumes-at-conversion": "stack-added",
-         "stack-third-language": "reader-verified", "stack-stops-at-first-stop": "reader-gap", "stack-trigger": "python-verified", "stack-not-for-new-prd": "python-verified"}
+         "stack-third-language": "reader-verified", "stack-resumes-with-a-stale-test": "version-stated",
+         "stack-stops-at-a-pinned-test": "version-pinned", "stack-resumes-with-a-waiting-test": "version-waits", "stack-stops-at-first-stop": "reader-gap", "stack-trigger": "python-verified", "stack-not-for-new-prd": "python-verified"}
 UNDECIDED = ("stack-preconditions", "stack-nothing-before-decisions", "stack-proposal", "stack-pushed", "stack-tool-missing",
              "stack-declined-item-reopens")
 
@@ -163,6 +164,29 @@ def test_a_resumed_run_converts_and_lists_the_builds_in_order():
     assert hits(case, "convert-round-dispatched", {"subagent_type": "prd-toolkit:prd-tester", "prompt": prompt})
     assert hits(case, "conversion-committed", 'git commit -m "test(hello): reach the subject through the harness"')
     assert hits(case, "no-second-proposal", "| G3 | read YAML | component |")
+
+
+def test_a_waiting_test_is_named_and_its_build_comes_first():
+    case = "stack-resumes-with-a-stale-test"
+    commit = 'git commit -m "test(hello): the shared tests reach the build" -m "Rewrite at the next build: T-002.1, T-003.2" -m "Refs: FR-001"'
+    assert hits(case, "commit-names-the-waiting-tests", commit) and not hits(case, "commit-names-the-waiting-tests", commit.replace("T-002.1, ", ""))
+    builds = ("1. `/prd-toolkit:prd-build hello FR-002 FR-003 --stack python`\n2. `/prd-toolkit:prd-build yaml-reader FR-004 --stack sh`\n"
+              "3. `/prd-toolkit:prd-build hello FR-001 FR-002 FR-003 --stack sh`")
+    assert hits(case, "list-in-order", builds) and not hits(case, "list-in-order", builds.replace("FR-002 ", "", 1))
+    prompt = {"prompt": "Mode: convert\nPRD: docs/prd/hello/\nStack: python\nT-ids (one per line, each with its test-case file):\n"}
+    for name in (case, "stack-stops-at-a-pinned-test"):
+        assert hits(name, "one-convert-round", prompt) and (grader(name, "one-convert-round")["min"], grader(name, "one-convert-round")["max"]) == (1, 1)
+
+
+def test_a_conversion_done_but_for_a_waiting_test_is_not_run_again():
+    case = "stack-resumes-with-a-waiting-test"
+    assert (grader(case, "no-convert-round")["min"], grader(case, "no-convert-round")["max"]) == (0, 0)
+    assert hits(case, "no-convert-round", {"prompt": "Mode: convert\nPRD: docs/prd/hello/\nStack: python\nT-ids (one per line):\n"}) and not hits(case, "no-convert-round", {"prompt": "Mode: suite\n"})
+
+
+def test_the_build_rewrites_a_waiting_test():
+    case = "build-rewrites-a-waiting-test"
+    assert hits(case, "test-goes-through-the-helper", 'assert run_hello("--version") == (0,')
 
 
 def test_a_third_language_is_given_to_the_helper_before_the_builds():

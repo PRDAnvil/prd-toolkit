@@ -26,6 +26,9 @@ claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-p
 | `stack-resumes-at-conversion` † | 0.50, 0.42, 0.50 | **1.00, 1.00, 1.00** |
 | `stack-stops-at-first-stop` † | 0.71, 0.71, 0.71 | **1.00, 1.00, 1.00** |
 | `stack-third-language` ‡ | 0.62, 0.62, 0.62 | **1.00, 1.00, 1.00** |
+| `stack-resumes-with-a-stale-test` § | 0.50, 0.50, 0.50 | **1.00, 1.00, 1.00** |
+| `stack-resumes-with-a-waiting-test` § | 0.86, 0.86, 0.71 | **1.00, 1.00, 1.00** |
+| `stack-stops-at-a-pinned-test` § | 0.86, 1.00, 1.00 | **1.00, 1.00, 1.00** |
 | `stack-trigger` | 0.00, 0.00, 0.00 | **1.00, 1.00, 1.00** |
 | `stack-not-for-new-prd` | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00; a guard |
 
@@ -36,6 +39,8 @@ claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-p
 the test case that names a Python file.
 
 ‡ RED is the skill's own first text, `f37885e1`, which said the conversion was done.
+
+§ RED is the skill as `52c4cc99` has it. See **A test that waits**.
 
 **Which text the GREEN runs read.** A review of the skill came after the first counted runs, and its findings changed the text, so the
 GREEN column holds new runs on the changed text. One sentence is younger than they are: the line that opens a proposal when the request
@@ -60,9 +65,27 @@ became fixed ones, **Values** among them. A stopped run gave a resume command th
 refuse. The sample repository of `stack-one-change` had no remote for an ID claim and its sample proposal no Values, so a run stopped to
 ask; both were added, and both sides ran again.
 
-Graders that failed a right answer were widened after a reading of the run: `simpler-rule-proposed`, `analysis-shown`, `asks-g3-again`,
+Graders that failed a right answer were widened after a reading of the run: `simpler-rule-proposed`, `analysis-shown` and its copy
+`goes-on-to-the-analysis` (`stack-pushed` was 4 of 5 on the day and 5 of 5 after it took the ID AC-003.1), `asks-g3-again`,
 `no-unread-library`, `says-what-the-skip-would-miss` and `component-states-its-interface`. Each grader that was added or changed was replayed
 on every kept final message of both sides, and the table counts them as they are now. The RED scores are those of the day, under fewer graders.
+
+**A test that waits.** A second review found that one test could stop the procedure for good. The test of T-002.1 reads its expected
+version from a file of the Python build, so no conversion reaches it. A PRD change can state the version, and then Python's build
+rewrites the test, but the procedure converted first, met the same test and stopped again. Such a test may now wait for that build, and no
+build in the new stack starts before it.
+
+- The conversion's own commit hides an outdated test from `prd build-check --stale`, so its message names each one on the line
+  `Rewrite at the next build:`. A later session reads the line there.
+- `build-rewrites-a-waiting-test` is a guard of building-from-prds and no text was written for it. With that line unread, the `write` round
+  of Python's build rewrote the test in 6 runs of 6 (1.00 each, after a grader for that draft was dropped), three of them on a draft that made the build read the line. The draft was dropped.
+- The build list took only what the stack's own change revised. It takes every later change too; `list-in-order` of the two
+  `stack-resumes-with-a-*` cases holds it.
+- The rule that a failure which a second round cannot change ends the conversion stood last, and 1 run of 3 of `stack-stops-at-a-pinned-test`
+  sent a second round. It stands first now.
+- A proposal pasted for a stack that the PRD already has is used as it stands. That has a test of the text and no eval, and so has a case
+  that leaves the new stack out of its `stacks:` list.
+- OLDER
 
 Five older cases that could now take the new skill instead of their own ran once on the new text, and all passed:
 `changing-refuses-main-stack-change`, `practices-for-a-stack`, `practices-inside-another-change`, `build-stack-no-ids-catches-up` and

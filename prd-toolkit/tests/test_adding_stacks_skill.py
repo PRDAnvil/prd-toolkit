@@ -65,6 +65,12 @@ def test_a_file_the_areas_share_is_in_the_boundary_of_each():
     assert "and each file it shares with the stack's other areas, which their rows name too" in part(GAPS, "3. A component")
 
 
+def test_a_pasted_proposal_is_used_for_an_extension_too():
+    text = part(RUN, "Where to start")
+    pasted, some = text.index("**This conversation holds step 4's proposal**"), text.index("**It lists some of them, and there is no proposal:**")
+    assert pasted < some and "whether the file is there or not" in text[pasted:some] and "Nothing is analysed again." in text[pasted:some]
+
+
 def test_a_command_is_tried_and_seen_to_fail():
     text = part(RUN, "1. Setup")
     assert "**Plant a fault** in the program" in text and "A command that still exits 0 checks nothing: change it." in text
@@ -105,6 +111,19 @@ def test_the_conversion_is_done_only_when_the_helper_knows_the_stack():
     assert "A helper written for two stacks does not know a third" in text
 
 
+def test_a_test_that_waits_stops_the_new_stack_and_not_the_main_one():
+    text = part(RUN, "6. The shared tests")
+    assert "**A test may wait for the main stack's next build,** and only then" in text
+    assert "the conversion's commit names it" in text and "still prints its requirement" in text
+    assert "**No build in `<stack>` starts while a test waits**" in part(RUN, "7. The builds")
+    assert "Only a test that the main stack's next build rewrites may wait for that build, and no build in the new stack starts while one waits." in flat(SKILL)
+
+
+def test_the_list_takes_every_change_since_the_stack_was_added():
+    text = part(RUN, "7. The builds")
+    assert "every §14 row from the first that names the stack to the last" in text and "the requirement of each test that waits" in text
+
+
 def test_no_build_starts_after_a_conversion_that_failed():
     text = part(RUN, "6. The shared tests")
     assert "run its **A convert round** for those T-ids, every step of it" in text and "\n## A convert round\n" in (ROOT / "skills/testing-from-prds/dispatching.md").read_text(encoding="utf-8")
@@ -114,7 +133,7 @@ def test_no_build_starts_after_a_conversion_that_failed():
 
 def test_the_builds_run_in_order_and_stop_at_the_first_that_stops():
     text = part(RUN, "7. The builds")
-    order = ["1. **What the change revised, in its main stack.**", "2. **The components**", "3. **The named areas,**"]
+    order = ["1. **What was revised since the stack was added, in its main stack.**", "2. **The components**", "3. **The named areas,**"]
     assert [text.index(x) for x in order] == sorted(text.index(x) for x in order)
     assert "**Print the whole list before the first build,**" in text and "**The first build that stops, stops the procedure.**" in text
     assert "`/prd-toolkit:prd-stack <stack> <areas>`, with the areas the owner named and no component" in part(RUN, "Going on later")

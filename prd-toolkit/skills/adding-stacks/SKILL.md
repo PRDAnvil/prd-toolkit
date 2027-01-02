@@ -38,8 +38,9 @@ is built by its own `/prd-toolkit:prd-build`.
 6. **A refused row reopens the rows that rest on it.** You ask again; you find no way round it.
 7. **One change, one approval,** which holds what was decided. A value nobody decided is shown to the
    owner as one, never slipped in.
-8. **The shared tests are converted before any build,** and the first build that stops, stops the
-   procedure.
+8. **The shared tests are converted before any build.** Only a test that the main stack's next build
+   rewrites may wait for that build, and no build in the new stack starts while one waits. The first
+   build that stops, stops the procedure.
 
 ## Red Flags - STOP
 

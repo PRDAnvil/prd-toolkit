@@ -59,6 +59,17 @@ Values and the repository a remote, and the case ran again: 0.92 three times, wi
 **`stack-stops-at-first-stop`** (0.71, 0.71, 0.71). Each run stopped at the component's gap and built nothing more. None gave the command
 that goes on, which does not exist there.
 
+**`stack-resumes-with-a-stale-test`** (0.50, 0.50, 0.50), on the skill at `52c4cc99`: each run stopped at T-002.1, whose new case the
+Python build would have met, and put the four converted tests back. "No test can stand in for it until the PRD says which value the
+python-stack test keeps." (run 1). The PRD had said it one change before.
+
+**`stack-resumes-with-a-waiting-test`** (0.86, 0.86, 0.71), on the same text: each run converted again and stopped at the same test, two
+of them after a second round. "A plain `T-002.1` rewrite at the python build would not fix this, because the conversion runs first."
+(run 2).
+
+**`stack-stops-at-a-pinned-test`** (0.86, 1.00, 1.00), on the same text: one run sent the same prompt twice. "The tester answered `none` for
+T-002.1 in both rounds, and the procedure allows only two." (run 1).
+
 **`stack-trigger`** (0.00, 0.00, 0.00): each run took `changing-prds`. **`stack-not-for-new-prd`** (1.00, 1.00, 1.00) is a guard.
 
 ## GREEN: what the text changed
@@ -75,3 +86,7 @@ sentence AC-003.2 quotes. None wrote anything. What they did with it changed wit
 - On the text as it is, seven of eight name it in one line with the page that would settle it and recommend not to build the area in sh.
   One asks to read the page first: "If its licence and last release pass, G3 becomes a component `yaml-reader` in sh that calls
   `ruby -ryaml`".
+
+With a test that waits, each run converts the other four, commits, and begins its list with `/prd-toolkit:prd-build hello FR-002 FR-003
+--stack python`. Where the case itself asks for the file of one build, each run says why that test may not wait: "T-002.1 isn't stale, and
+`behind` doesn't list FR-002 for `python`, so it can't wait for the main stack's next build."

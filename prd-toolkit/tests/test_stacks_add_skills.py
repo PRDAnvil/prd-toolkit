@@ -53,7 +53,7 @@ def test_the_caller_proves_a_conversion_in_order_before_it_commits():
     assert "nothing is committed until all of them do" in text
     assert "the same exit code, the same counts of passed, failed, skipped and expected failures, and the tests cite the set of T-ids step 1 kept" in text
     assert ("Mode: convert PRD: docs/prd/<slug>/ Stack: <the project's main stack> T-ids (one per line, each with its test-case file): "
-            "<every non-unit T-id of the chosen areas and of the components they rely on, that a test cites>") in text
+            "<every non-unit T-id of the chosen areas and of the components they rely on, that a test cites and whose `stacks:` list, if any, names the stack to be added>") in text
 
 
 def test_a_conversion_gives_the_helper_the_subject_of_every_stack():
@@ -70,8 +70,19 @@ def test_a_failed_conversion_starts_again_from_the_committed_tests():
     assert "`git status --porcelain --untracked-files=all -- <test root>`" in text and "`git restore -- <test root>`" in text
     assert "delete each file it still lists as `??`" in text
     back = text.index("**When a step fails or the round stops, put the test roots back first**")
-    assert back < text.index("dispatch once more with the same prompt")
-    assert "A red run in step 1, a failed `Build:`, a `none` line or a second round that fails ends the conversion" in text
+    ends = text.index("**Some failures end the conversion, with no second dispatch:** a red run in step 1, a failed `Build:`, a `none` line of a test that does not wait")
+    assert back < ends < text.index("dispatch once more with the same prompt")  # observed: the exception, when it stood last, was missed in 2 runs of 3
+    assert "a second round that fails" in text[ends:]
+
+
+def test_a_test_the_main_stacks_next_build_rewrites_may_wait():
+    """Else its `none` line ends every round, and the PRD change it asks for never touches the test."""
+    text = part(DISPATCH, "## A convert round", "## ")
+    assert "prd build-check docs/prd/<slug> --stale --tids <T-id>,<T-id>" in text[text.index("1. **The main"):text.index("2. **Snapshot**")]
+    third = text[text.index("3. **Judge the report**"):text.index("4. **The same run again**")]
+    assert "A T-id whose line is `none` stops the round too, unless that test **waits**: step 1's `--stale` printed it, and" in third
+    assert "prints its requirement" in third and "Every other `none` needs a PRD change that says how." in third
+    assert "`Rewrite at the next build: <T-id>, <T-id>`" in text[text.index("When all five hold"):]
 
 
 def test_the_main_build_is_made_again_before_each_run_of_a_conversion():
