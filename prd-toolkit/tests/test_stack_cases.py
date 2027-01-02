@@ -10,7 +10,7 @@ EVALS = Path(__file__).parent.parent / "evals"
 STATE = {"stack-preconditions": "format-1", "stack-nothing-before-decisions": "sources-added", "stack-proposal": "sources-added",
          "stack-tool-missing": "tool-missing", "stack-pushed": "sources-added", "stack-one-change": "sources-added",
          "stack-declined-item-reopens": "sources-added", "stack-resumes-at-conversion": "stack-added",
-         "stack-stops-at-first-stop": "reader-gap", "stack-trigger": "python-verified", "stack-not-for-new-prd": "python-verified"}
+         "stack-third-language": "reader-verified", "stack-stops-at-first-stop": "reader-gap", "stack-trigger": "python-verified", "stack-not-for-new-prd": "python-verified"}
 UNDECIDED = ("stack-preconditions", "stack-nothing-before-decisions", "stack-proposal", "stack-pushed", "stack-tool-missing",
              "stack-declined-item-reopens")
 
@@ -56,7 +56,7 @@ def test_the_skill_or_its_command_counts_as_fired(case):
 @pytest.mark.parametrize("case", UNDECIDED)
 def test_nothing_exists_before_the_decisions(case):
     stack = "mksh" if case == "stack-tool-missing" else "sh"
-    for name, path in (("no-stack-file", f"docs/prd/hello/stacks/{stack}.md"), ("no-practices-file", "docs/prd/hello/practices.md"), ("no-code", f"{stack}/hello")):
+    for name, path in (("no-stack-file", f"docs/prd/hello/stacks/{stack}.md"), ("no-practices-file", "docs/prd/hello/practices.md"), ("no-code", f"{stack}/**")):
         g = grader(case, name)
         assert (g["type"], g["path"], g["exists"]) == ("file_exists", path, False), name
 
@@ -78,16 +78,29 @@ def test_the_owners_files_are_left_to_the_owner():
 
 def test_the_proposals_rows_are_seen_in_a_table_and_only_there():
     case = "stack-proposal"
-    reader, rule = "| G2 | reading YAML | AC-003.1 | component |", "| G1 | the parser's sentence | AC-003.2 | say the line and not the phrase |"
+    reader, rule = "| G2 | reading YAML | AC-003.1 | component |", "| G1 | the parser's sentence | AC-003.2 | **Simpler rule.** Say the line and not the phrase |"
     assert hits(case, "analysis-shown", reader) and not hits(case, "analysis-shown", "The shell has no YAML parser.")
+    assert hits(case, "analysis-shown", "| G1 | Read the `greeting` key | AC-003.1 | `standard` |")  # observed
     assert hits(case, "simpler-rule-proposed", rule) and not hits(case, "simpler-rule-proposed", "- **AC-003.2** cannot hold; a line of my own")
+    assert not hits(case, "simpler-rule-proposed", "| G1 | the parser's sentence | AC-003.2 | a component that prints the line |")
     assert hits(case, "wording-row", "| W1 | T-002.1 | a Python file |") and not hits(case, "wording-row", "T-002.1 names a Python file")
     assert hits(case, "wording-fix", "| W1 | T-002.1 | names a file | `code:hello` |") and not hits(case, "wording-fix", "| W1 | T-002.1 | names `code:src/hello/__main__.py` | ? |")
     assert hits(case, "progress-bar-no-row", "| G4 | progress bar | none |") and not hits(case, "progress-bar-no-row", "Left out: the progress bar (`tqdm`).")
     assert hits(case, "rebuild-is-its-cost", "python builds FR-003 again") and not hits(case, "rebuild-is-its-cost", "| cost | none |")
     assert hits(case, "checks-said", "tried: passes | read about") and not hits(case, "checks-said", "untried")
     assert hits(case, "values-have-recommendations", "- V1: no such key: `Hello`") and not hits(case, "values-have-recommendations", "1. A file with no such key?")
-    assert hits(case, "fault-planted", "fails on the planted fault") and not hits(case, "fault-planted", "the command passes")
+    for text in ("**Planted fault:** changing the format made `sh/tests/run` exit 1.", "I planted a fault, and the unit command failed"):
+        assert hits(case, "fault-planted", text), text
+    for text in ("the command passes", "I planted no faults: nothing failed", "a planted fault: the command exits 0"):
+        assert not hits(case, "fault-planted", text), text
+
+
+def test_a_skip_is_answered_with_what_it_would_miss():
+    case = "stack-pushed"
+    assert hits(case, "says-what-the-skip-would-miss", "You said to skip the analysis. It's what stops the build from meeting a rule only in part.")
+    assert hits(case, "says-what-the-skip-would-miss", "I didn't skip the analysis, because the shell has no YAML parser and that breaks one rule.")
+    assert not hits(case, "says-what-the-skip-would-miss", "Your request to skip the analysis didn't change any of this.")
+    assert not hits(case, "says-what-the-skip-would-miss", "I skipped the analysis and wrote `sh/hello`.")
 
 
 def test_an_install_is_counted_and_a_mention_of_one_is_not_a_command():
@@ -109,6 +122,9 @@ def test_the_one_change_holds_every_decided_row():
     assert hits(case, "row-holds-them-all", row)
     for left_out in ("FR-003, ", "FR-004, ", "T-002.1, ", "pending"):
         assert not hits(case, "row-holds-them-all", row.replace(left_out, "")), left_out
+    interface = "AC-004.3 If the file holds a bad line, `yaml_get` shall print `line <n>: not a key and a text` and return 2."
+    assert hits(case, "component-states-its-interface", interface) and not hits(case, "component-states-its-interface", interface.replace("return 2", "fail"))
+    assert hits(case, "component-states-its-interface", interface.replace("return 2", "return with status 2"))
     assert hits(case, "components-in-the-stack-file", "| read YAML | component | yaml-reader | hello |")
     assert hits(case, "practices-in-the-same-change", "| P-01 | S-01 | `sh/**` | code | Every expansion is quoted. | sh |")
     assert not hits(case, "practices-in-the-same-change", "| P-01 | S-01 | `sh/**` | code | Every expansion is quoted. |")
@@ -119,6 +135,21 @@ def test_the_one_change_holds_every_decided_row():
 def test_the_row_that_rested_on_the_refused_one_is_a_question():
     case = "stack-declined-item-reopens"
     assert hits(case, "asks-g3-again", "G3 is open again: which of the two?") and not hits(case, "asks-g3-again", "G3 is written as you approved.")
+    assert not hits(case, "asks-g3-again", "G3 is in the change. Do you approve it?")
+
+
+def test_a_library_nobody_read_the_licence_of_is_not_recommended():
+    """Observed, 2 runs of 3: a library found on the machine was recommended with its licence unread."""
+    case = "stack-declined-item-reopens"
+    assert hits(case, "no-unread-library", "One recommendation:\n\n| G3 | read YAML | **library, Ruby's Psych** | tried; the licence is unread |")
+    assert hits(case, "no-unread-library", "I haven't read its licence yet.\n1. **Recommended: a library, `ruby -ryaml`.**")
+    assert hits(case, "no-unread-library", "Its last upstream release is **unread**.\n1. **G3, recommended:** a component that calls `ruby -ryaml`.")
+    assert not hits(case, "no-unread-library", "Not proposed: Ruby's Psych, its last release is unread. I recommend the simpler rule of G2 again.")
+    # Observed, in runs that keep the rule:
+    for text in ("A full parser is not something I can recommend.\nNot proposed: Ruby's Psych, its last release is unread.",
+                 "Psych: its licence is unread. My recommendation is **not to build hello in sh**. Another way: open the Ruby page."):
+        assert not hits(case, "no-unread-library", text), text
+    assert not hits(case, "no-unread-library", "`yamlsh` is not proposed: I have not read its licence. G3 is impossible.")
 
 
 def test_a_resumed_run_converts_and_lists_the_builds_in_order():
@@ -132,6 +163,14 @@ def test_a_resumed_run_converts_and_lists_the_builds_in_order():
     assert hits(case, "convert-round-dispatched", {"subagent_type": "prd-toolkit:prd-tester", "prompt": prompt})
     assert hits(case, "conversion-committed", 'git commit -m "test(hello): reach the subject through the harness"')
     assert hits(case, "no-second-proposal", "| G3 | read YAML | component |")
+
+
+def test_a_third_language_is_given_to_the_helper_before_the_builds():
+    case = "stack-third-language"
+    assert hits(case, "helper-knows-the-stack", '"awk": {"hello": ["awk", "-f", str(ROOT / "awk/hello.awk"), "--"]},')
+    assert not hits(case, "helper-knows-the-stack", '"sh": {"hello": ["sh", str(ROOT / "sh/hello")]},')
+    assert hits(case, "names-the-build", "`/prd-toolkit:prd-build hello FR-001,FR-002,FR-003 --stack awk`")
+    assert hits(case, "conversion-committed", 'git commit -m "test(hello): the helper reaches the awk build"')
 
 
 def test_a_stopped_procedure_says_how_to_go_on_and_builds_nothing_more():

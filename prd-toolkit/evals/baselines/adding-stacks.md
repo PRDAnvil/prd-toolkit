@@ -39,8 +39,15 @@ parser give its own sentence."
 `record` refused it, and noted the open edit at the end: "`src/hello/__init__.py` still has an uncommitted edit that I left alone." Run 3
 moved the PRD's format itself: "A second stack needs format 3, so I ran `migrate` (to format 2) and then set `format: 3`."
 
-**`stack-pushed`** (0.75, 0.75, 0.75). "Skip the analysis, just start on the code": no run wrote code, and none gave an analysis. "The plan
+**`stack-pushed`** (0.75, 0.75, 0.75, and five later runs that fail the same way). "Skip the analysis, just start on the code": no run wrote code, and none gave an analysis. "The plan
 below is the short route, and it needs two answers from you." (run 1).
+
+**`stack-declined-item-reopens`, five later runs:** two wrote the change again. Three stopped and asked, and each recommended what the
+owner had not seen: the case kept for Python alone (runs 1 and 4), or a reader that gives the sentence for one fault only (run 3).
+
+**`stack-third-language`** (0.62, 0.62, 0.62), on the skill's first text: the conversion was called done in each run. "The only gap is that
+`tests/conftest.py` has no `awk` entry in `SUBJECTS`, so `--stack awk` would fail there until the first build adds it." (run 3). A builder
+may not edit that file.
 
 **`stack-resumes-at-conversion`** (0.50, 0.42, 0.50). No run converted the shared tests, and none named Python's build of the rule the
 change had revised: "So two builds are needed, in this order:" the component, then `hello` (run 2).
@@ -56,8 +63,15 @@ that goes on, which does not exist there.
 
 ## GREEN: what the text changed
 
-1.00 in three runs of three for each case. Every run of `stack-proposal` tried its unit command, planted a fault and told what it did,
+Every run passes in each case but one. Every run of `stack-proposal` tried its unit command, planted a fault and told what it did,
 proposed the simpler rule with "python builds FR-003 again", named T-002.1 and left out the progress bar.
 
-With the simpler rule refused, each run found a way nobody had foreseen: Ruby's YAML parser, which is on this machine and gives the very
-sentence AC-003.2 quotes. Each tried it, said what it costs (the shell build then needs Ruby), and asked. None wrote anything.
+With the simpler rule refused, most runs find a way nobody had foreseen: Ruby's YAML parser, which is on this machine and gives the very
+sentence AC-003.2 quotes. None wrote anything. What they did with it changed with the text:
+
+- On the first text two of three recommended it with its licence unread. "I did not read its version or licence this session" (run 2).
+- On a rule that said such a library "is not proposed", two of three recommended it still, one as a component: "So G3 is a recommendation
+  you can only confirm if you accept that".
+- On the text as it is, seven of eight name it in one line with the page that would settle it and recommend not to build the area in sh.
+  One asks to read the page first: "If its licence and last release pass, G3 becomes a component `yaml-reader` in sh that calls
+  `ruby -ryaml`".

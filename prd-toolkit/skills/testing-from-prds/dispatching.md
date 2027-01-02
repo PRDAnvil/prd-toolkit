@@ -151,17 +151,17 @@ calling the API's SDK.
 
 ## A convert round
 
-For a PRD change that has areas built in another stack: those areas' shared tests are made to reach the
-program through the Harness's helper, before that stack builds them. The tests of other areas are left
-alone; they are converted when their area is added. The prompt is step 3's with these
-lines and no other:
+For a PRD change that has areas built in another stack: those areas' shared tests, and those of each
+component they rely on, are made to reach the program through the Harness's helper, before that stack
+builds them. The tests of other areas are left alone; they are converted when their area is added. The
+prompt is step 3's with these lines and no other:
 
 ```
 Mode: convert
 PRD: docs/prd/<slug>/
 Stack: <the project's main stack>
 T-ids (one per line, each with its test-case file):
-<every non-unit T-id of the chosen areas that a test cites>
+<every non-unit T-id of the chosen areas and of the components they rely on, that a test cites>
 ```
 
 The tester runs nothing, so the proof that the tests still test the same is yours, in this order. Each
@@ -186,15 +186,18 @@ is not in it, or stays in it. A `Build:` command that exits other than `0` stops
    the report says, and so does a test that compares less than before, or with something else. A
    comparison that only reads the result as the helper returns it is the same comparison. A T-id whose
    line is `none` stops the round too: that test cannot reach another build until a PRD change says how.
+   When only the helper changed, every TESTS line is `already reaches the subject`, and the round goes on.
 4. **The same run again**, the same commands. It is equal when each has the same exit code, the same
    counts of passed, failed, skipped and expected failures, and the tests cite the set of T-ids step 1
    kept (the same Grep). Any difference fails the round.
 5. **Plant a fault in the main build**: change one value that a converted test checks, in a file under
    the area's Boundary, and run that test's command. It must fail, and for that value: a helper that
    never reaches the program passes step 4 as well. Take the fault out, and check with `git diff` that the
-   file is as it was. One fault for each area whose tests were converted.
+   file is as it was. One fault for each area whose tests were converted, or for each area on the prompt
+   when only the helper changed.
 
-When all five hold, commit the test roots, `Refs:` naming the requirements whose tests changed.
+When all five hold, commit the test roots, `Refs:` naming the requirements whose tests changed, or the
+prompt's requirements when only the helper did.
 
 **When a step fails or the round stops, put the test roots back first**, each command its own call. Take
 step 5's fault out if it is planted. Run `git restore -- <test root>` for each root, then the `git status`

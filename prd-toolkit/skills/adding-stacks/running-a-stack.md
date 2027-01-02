@@ -27,7 +27,9 @@ space): the plugin root is two directories above the skill's base directory (Cla
 skill" when the skill loads), and `<scripts>` is `<plugin root>/scripts`. Glob for `.prd-toolkit/prd*` once to decide. A script
 that is not found is a tool error: report it, never guess another path. When `.prd-toolkit/` holds no `prd_stacks.py`, the
 vendored copy predates 0.8.61: stop, and tell the user to run `prd_hooks.py install docs/prd/<slug>` from the plugin (the
-README's form) and commit `.prd-toolkit/`.
+README's form) and commit `.prd-toolkit/`. When `.prd-toolkit/` exists but holds no `prd`, the vendored copy predates 0.8.8: stop,
+and tell the user the same and, when `.github/workflows/prd-toolkit.yml` or `.gitlab/prd-toolkit.yml` exists, also to run
+`prd_hooks.py ci --<forge> --force docs/prd/<slug>` from the plugin and commit both together.
 
 **One command per Bash call, with literal paths.** The gate form `; echo "<name>-exit=$?"` is the one allowed tail.
 
@@ -60,8 +62,8 @@ Then Read the frontmatter, §1 and §14 of `docs/prd/<slug>/prd.md`, and Glob `d
 When one or more fail, the turn ends with one report that names **every** one that failed and what to do about each. Nothing
 else runs, and no part of the work that the failed ones would not touch is done first.
 
-An uncommitted PRD folder whose last §14 row ends `; pending` and whose `stacks/<stack>.md` is new is this procedure's own
-change, waiting for its approval: go to step 5's approval.
+An uncommitted PRD folder whose last §14 row ends `; pending` and whose `stacks/<stack>.md` is new or edited is this procedure's
+own change, waiting for its approval: go to step 5's approval.
 
 ## Where to start
 
@@ -87,7 +89,9 @@ no web tool and no source named, ask the owner for one and stop: you propose no 
   prints the version), `Subject` for each area, `Build` when the language has a build step, `Test roots`, `Runner setup`, and a
   line for each setting the code must hold.
 - The Levels: each level of `testing.md` at which the areas have a test case, with this stack's own command.
-- An Areas row with a Boundary for each area, none of them inside another's or inside the main stack's.
+- An Areas row with a Boundary for each area, with no file of the main stack's. **A file they share** (a build script, a module
+  file, a library of their own) is named in the Boundary row of **each** area and component that uses it: a build may edit its own
+  area's Boundary and the stack's test roots and nothing else, so a shared file in no row, or in one row alone, stops a build.
 
 **A PRD with no `stacks/` folder** also needs `format: 3`, the line `- Main stack: <name>` in §1, the main stack's own file
 (Language, Tools, Subject; what the PRD and the repository already say), and a Harness in `testing.md` that lets one shared test
@@ -108,8 +112,8 @@ tool, its own call.
    must refuse: `Build` exits other than 0. Take each out. A command that still exits 0 checks nothing: change it.
 3. With a `Build` command in the draft, also when one area is named: add a second area's program and run `Build` and the unit
    command again. The stack has one `Build` command and its areas are built one at a time, so it must succeed with one program
-   there and with two. Where the language's tool cannot do that, the command is a small script in the stack's Boundary that
-   builds what is there.
+   there and with two. Where the language's tool cannot do that, the command is a small script, a shared file, that builds
+   what is there.
 
 Each row of the setup says `tried`, with what the command did on the fault, or `read about`.
 
@@ -133,6 +137,9 @@ for the main stack's language alone gets that stack in its Stack cell: a row too
 line is `- Practices: none (<the owner's reason>)`.
 
 ## 4. The proposal
+
+**When the request asked to skip a step,** the message opens with one line on it:
+`You asked to skip <the step>; it found <what would have been missed>.`
 
 **One message, four tables**, then the parts that follow them. Each row has a label, what you recommend, and its cost:
 
@@ -187,19 +194,24 @@ One `/prd-toolkit:prd-change`, with one approval: follow `prd-toolkit:changing-p
 
 A value the decided rows still leave open takes what a decided row or the PRD supports, and the approval's message lists each one as
 a decision of its own (`changing-prds` step 1). One that changes what the main stack does today, or that only the owner knows, is
-asked before `record`. Two changes, one for the stack and one for the rest, are two approvals: put them back into one.
+asked before the first file of the change is edited: read the decided rows for such a value first. Two changes, one for the stack
+and one for the rest, are two approvals: put them back into one.
 
 The approval is step 5 of `changing-prds`, and the owner's alone. After it, go on to step 6, unless the owner asked to stop here.
 
 ## 6. The shared tests
 
-The chosen areas' shared tests must reach whichever build a run is for. Take the non-unit T-ids of those areas that a test cites
-(Grep `@prd\s+T-` in the test roots of `testing.md`) and Read those tests.
+The shared tests must reach whichever build a run is for: those of the named areas, **and of every component they rely on, directly
+or through others** (the `component` rows of `stacks/<stack>.md`). A component the main stack builds too has tests already, and one
+that is left out starts the main build whatever stack the run is for, and passes there. Take the non-unit T-ids of all these areas
+that a test cites (Grep `@prd\s+T-` in the test roots of `testing.md`), and Read those tests and the helper the Harness names.
 
-- **Every one reaches the program through the Harness's helper,** and the test roots are committed: the conversion is done. Say so
-  in one line and go to step 7. No such T-id at all is the same.
-- **Otherwise** Read `${CLAUDE_PLUGIN_ROOT}/skills/testing-from-prds/dispatching.md` whole and run its **A convert round** for
-  those T-ids, every step of it, its commit included. You edit no test.
+- **Every one reaches the program through the helper,** the test roots are committed, and **the helper gives this stack's subject
+  for each of those areas**: the conversion is done. Say so in one line and go to step 7. No such T-id at all is the same.
+- **Otherwise,** also when only the helper lacks something, Read
+  `${CLAUDE_PLUGIN_ROOT}/skills/testing-from-prds/dispatching.md` whole and run its **A convert round** for those T-ids, every step
+  of it, its commit included. You edit no test and no helper. A helper written for two stacks does not know a third, though every
+  test already goes through it.
 
 **When that procedure ends without success, no build starts,** the main stack's included: a build's own tests would rest on tests
 nobody has proved. Report the step it ended at, the command's output, the tester's QUESTIONS, and what has to be settled: a red run

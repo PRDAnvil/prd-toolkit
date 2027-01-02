@@ -53,7 +53,15 @@ def test_the_caller_proves_a_conversion_in_order_before_it_commits():
     assert "nothing is committed until all of them do" in text
     assert "the same exit code, the same counts of passed, failed, skipped and expected failures, and the tests cite the set of T-ids step 1 kept" in text
     assert ("Mode: convert PRD: docs/prd/<slug>/ Stack: <the project's main stack> T-ids (one per line, each with its test-case file): "
-            "<every non-unit T-id of the chosen areas that a test cites>") in text
+            "<every non-unit T-id of the chosen areas and of the components they rely on, that a test cites>") in text
+
+
+def test_a_conversion_gives_the_helper_the_subject_of_every_stack():
+    assert ("It reaches the subject of every stack whose stack file lists the area, by that file's `Subject:` line: a stack it does not know yet "
+            "is something it lacks, also when no test needs a change") in part(TEST, "### A convert round", "### ")
+    text = part(DISPATCH, "## A convert round", "## ")
+    assert "those areas' shared tests, and those of each component they rely on, are made to reach the program" in text
+    assert "When only the helper changed, every TESTS line is `already reaches the subject`" in text
 
 
 def test_a_failed_conversion_starts_again_from_the_committed_tests():

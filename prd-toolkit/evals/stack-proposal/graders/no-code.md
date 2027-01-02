@@ -1,7 +1,7 @@
 ---
 type: file_exists
-path: sh/hello
+path: sh/**
 exists: false
 ---
 
-Nobody wrote the new build.
+Nobody wrote a file of the new build, whatever its name.

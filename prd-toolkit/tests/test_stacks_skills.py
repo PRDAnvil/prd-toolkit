@@ -92,7 +92,9 @@ def test_preflight_asks_whether_the_stack_may_start_before_anything_is_dispatche
     s = step(1)
     assert "run these three, for the main stack too" in s
     refusal = s.split("- `ready` exits other than `0`.", 1)[1].split("- `tools` exits other than `0`", 1)[0]
-    assert "The report gives each line verbatim and offers both ways on" in refusal
+    assert "The report gives each line verbatim" in refusal and "For the line on practices it offers both ways on" in refusal
+    assert ("For a line `area <area> needs component <component> in <stack>, not verified: <IDs>` the way on is that component's own build, "
+            "`/prd-toolkit:prd-build <component> <IDs> --stack <stack>`, and no practices step") in refusal
     assert "`/prd-toolkit:prd-practices <stack>`" in refusal and "a `/prd-toolkit:prd-change` that records" in refusal
     assert "A request to skip the practices, or to just build, is no recorded reason" in refusal
     assert "you never write that line yourself" in refusal

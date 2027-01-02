@@ -45,10 +45,24 @@ def test_the_preconditions_are_reported_together_and_none_is_repaired():
     assert "`<scripts>/prd change migrate docs/prd/<slug>`" in text and "You never run it" in text
 
 
+def test_a_change_that_waits_for_approval_is_known_when_the_stack_file_was_there_before():
+    text = part(RUN, "The preconditions")
+    assert "whose `stacks/<stack>.md` is new or edited is this procedure's own change, waiting for its approval" in text
+    assert "is asked before the first file of the change is edited" in part(RUN, "5. The change")
+
+
 def test_a_run_starts_where_the_work_is():
     text = part(RUN, "Where to start")
     assert "start at step 6. No source is read, no gap analysed, nothing proposed again." in text
     assert "steps 1 to 5 for the areas it does not list" in text
+
+
+def test_a_file_the_areas_share_is_in_the_boundary_of_each():
+    """Else the first build is refused: a build edits its own area's Boundary and the stack's test roots, no more."""
+    setup = part(RUN, "1. Setup")
+    assert "**A file they share** (a build script, a module file, a library of their own) is named in the Boundary row of **each** area and component that uses it" in setup
+    assert "none of them inside another's" not in setup and "a small script, a shared file, that builds what is there" in setup
+    assert "and each file it shares with the stack's other areas, which their rows name too" in part(GAPS, "3. A component")
 
 
 def test_a_command_is_tried_and_seen_to_fail():
@@ -65,6 +79,8 @@ def test_the_proposal_is_four_tables_and_fixed_parts():
     parts = ["`Left out, no requirement depends on it:", "**Values** (V1, V2, …)", "Each component's requirements in draft", "**Tried:**", "**After a yes:**"]
     assert [text.index(p) for p in parts] == sorted(text.index(p) for p in parts)
     assert "each of them there even when it holds nothing" in text
+    # Observed, 2 runs of 3: a request to skip the analysis was refused without a word on what it would have missed.
+    assert "the message opens with one line on it: `You asked to skip <the step>; it found <what would have been missed>.`" in text
     assert "`<main stack> builds <FR-nnn> again`" in text
     assert "**A row the owner refuses or changes reopens each row that rests on it.**" in text and "Nothing is written until no row is open." in text
 
@@ -74,6 +90,19 @@ def test_one_change_holds_it_all_under_changing_prds_own_gate():
     assert "One `/prd-toolkit:prd-change`, with one approval" in text and "the owner's alone" in text
     assert "lists each one as a decision of its own (`changing-prds` step 1)" in text
     assert "carry it to step 5 as a decision the user confirms" in flat(ROOT / "skills/changing-prds/SKILL.md")
+
+
+def test_the_conversion_takes_the_components_the_main_stack_builds_too():
+    """Else the component's shared tests start the main build, and the new stack's run passes on it."""
+    text = part(RUN, "6. The shared tests")
+    assert "**and of every component they rely on, directly or through others**" in text
+    assert "starts the main build whatever stack the run is for, and passes there" in text
+
+
+def test_the_conversion_is_done_only_when_the_helper_knows_the_stack():
+    text = part(RUN, "6. The shared tests")
+    assert "**the helper gives this stack's subject for each of those areas**" in text
+    assert "A helper written for two stacks does not know a third" in text
 
 
 def test_no_build_starts_after_a_conversion_that_failed():
@@ -96,6 +125,11 @@ def test_the_four_questions_are_asked_in_order():
     order = ["1. **Does the PRD ask for more than it means to?**", "2. **Does the language's own library cover it?**", "3. **Is there a library that does?**", "4. **Otherwise** → `component`"]
     assert [text.index(x) for x in order] == sorted(text.index(x) for x in order)
     assert "**A need met in part is not met.**" in text
+    # Observed: a library recommended with its licence unread, and one recommended inside a "component" with its last release unread.
+    assert "**Read its licence and its last release before you write the row,**" in text
+    assert "and so is one that would do a component's work" in text and "`Not proposed: <library>, its <licence or last release> is unread;" in text
+    assert "**When none of the four answers it, the Answer is `none`.**" in text
+    assert "A library you would read later is neither" in text
     assert "each library the main stack imports ends in one of two places" in part(GAPS, "1. List the needs")
 
 

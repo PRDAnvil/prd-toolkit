@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^\|[^\n]*(?:\bYAML\b|greeting\.yaml)[^\n]*\|'
+pattern: '^\|[^\n]*(?:\bYAML\b|greeting\.yaml|AC-003\.1)[^\n]*\|'
 flags: m
 match: contains
 target: last_message

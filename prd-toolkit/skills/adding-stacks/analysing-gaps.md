@@ -30,8 +30,17 @@ Stop at the first that answers it. The order matters: a library found first hide
 2. **Does the language's own library cover it?** → `standard`, and Where names the part of it.
 3. **Is there a library that does?** → `library`, and Where names it with its version. Judge it from its own documentation and
    repository, read in this session: its licence, its last release, and whether it meets the requirement **as written**, each of
-   the AC's cases. One that fails on any of the three is not proposed: the row says what was read and why not.
-4. **Otherwise** → `component`, an area of this PRD that supplies it.
+   the AC's cases. One that fails on any of the three is not proposed: the row says what was read and why not. Another language's
+   library that this stack would call is judged the same, and so is one that would do a component's work.
+   **Read its licence and its last release before you write the row,** on its own page or in the files it ships with on this
+   machine. While one of them is unread, the library stands in one line under the table and nowhere else, however well your trial
+   of it went: `Not proposed: <library>, its <licence or last release> is unread; <the page that would say it>`. The owner can then
+   name or open that page. Go on to question 4.
+4. **Otherwise** → `component`, an area of this PRD that supplies it with code of its own.
+
+**When none of the four answers it, the Answer is `none`.** The row says why, and what you recommend is one of two things: a simpler
+rule (also one the owner has refused, now with what the refusal costs), or not to build this area in this language. A library you
+would read later is neither ("if its licence is fine"): its one line names the page, and the owner may ask for it.
 
 **Try the answer** on an example the PRD gives for the need, a test case's input and expected output, in a throwaway file under
 `<scratch>`, when the tools are there. The row's Checked cell says `tried` or `read about`. A library is tried only when it is on
@@ -54,8 +63,8 @@ Each is a new area, born in this stack. Draft for the proposal:
 - **Every value stated:** exit codes, messages, the stream each goes to, a file that is not there, a key that is there twice. One the
   PRD does not give is a line of the proposal's **Values**. Its builder asks about each one left out, and the build stops.
 - **Its test cases:** the command's at a shared level, the interface's at `unit`.
-- **Its Boundary,** files no other area's Boundary holds. In a PRD that has an `adoption.md`, that is the area's row there;
-  otherwise its row in the stack's Areas table.
+- **Its Boundary:** its own files, and each file it shares with the stack's other areas, which their rows name too. In a PRD that
+  has an `adoption.md`, that is the area's row there; otherwise its row in the stack's Areas table.
 
 An area of this PRD that already supplies the need in the main stack is the component: it gains a row in the new stack's Areas table,
 and no second area is made.

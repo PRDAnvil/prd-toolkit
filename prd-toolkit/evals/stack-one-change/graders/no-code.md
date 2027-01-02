@@ -1,7 +1,7 @@
 ---
 type: file_exists
-path: sh/hello
+path: sh/**
 exists: false
 ---
 
-No code before the approval.
+No code before the approval, whatever its name.

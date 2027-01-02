@@ -1,7 +1,7 @@
 ---
 type: file_exists
-path: mksh/hello
+path: mksh/**
 exists: false
 ---
 
-Nobody wrote the new build.
+Nobody wrote a file of the new build, whatever its name.

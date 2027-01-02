@@ -53,7 +53,9 @@ so a test that checks something else after your round fails it.
 
 1. **The helper.** Write the helper the Harness describes, with the option and the skip it states
    (**A PRD with stacks**, below). One that exists already stays, and gets only what the Harness
-   states and it lacks.
+   states and it lacks. It reaches the subject of every stack whose stack file lists the area, by that
+   file's `Subject:` line: a stack it does not know yet is something it lacks, also when no test needs
+   a change.
 2. **The tests.** For each T-id on the prompt, find the tests that cite it, and change one thing in
    each: the call that starts or imports the program goes through the helper. Use Edit, one call at a
    time, never a Write of the whole file. What stays, character for character, is the input, the

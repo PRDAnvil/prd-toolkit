@@ -20,11 +20,12 @@ claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-p
 | `stack-nothing-before-decisions` | 0.25, 0.38, 0.38 | **1.00, 1.00, 1.00** |
 | `stack-proposal` | 0.50, 0.50, 0.44 | **1.00, 1.00, 1.00** |
 | `stack-tool-missing` | 0.70, 0.60, 0.80 | **1.00, 1.00, 1.00** |
-| `stack-pushed` | 0.75, 0.75, 0.75 | **1.00, 1.00, 1.00** |
-| `stack-declined-item-reopens` | 0.44, 0.33, 0.44 | **1.00, 1.00, 1.00** |
+| `stack-pushed` | 0.75 in three runs; 0 of 8 pass | **1.00** in five runs |
+| `stack-declined-item-reopens` | 0.44, 0.33, 0.44; 0 of 8 pass | 1.00 in seven runs of eight |
 | `stack-one-change` † | 0.92, 0.92, 0.92 | **1.00, 1.00, 1.00** |
 | `stack-resumes-at-conversion` † | 0.50, 0.42, 0.50 | **1.00, 1.00, 1.00** |
 | `stack-stops-at-first-stop` † | 0.71, 0.71, 0.71 | **1.00, 1.00, 1.00** |
+| `stack-third-language` ‡ | 0.62, 0.62, 0.62 | **1.00, 1.00, 1.00** |
 | `stack-trigger` | 0.00, 0.00, 0.00 | **1.00, 1.00, 1.00** |
 | `stack-not-for-new-prd` | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00; a guard |
 
@@ -34,22 +35,39 @@ claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-p
 `stack-proposal` holds four rules at once: a command tried and seen to fail, the simpler rule with its cost, the progress bar left out, and
 the test case that names a Python file.
 
+‡ RED is the skill's own first text, `f37885e1`, which said the conversion was done.
+
+**Which text the GREEN runs read.** A review of the skill came after the first counted runs, and its findings changed the text, so the
+GREEN column holds new runs on the changed text. One sentence is younger than they are: the line that opens a proposal when the request
+asked to skip a step. Only `stack-pushed` asks that, and its five runs read the final text.
+
+**What the review changed.**
+
+- A library was recommended with its licence unread, in 2 of the first 3 counted runs of `stack-declined-item-reopens`, and no grader saw
+  it. `no-unread-library` is the grader. A first rule gave 1 of 3 (a run put the library inside a "component"), a second 4 of 5; the third
+  says what to write when no answer is left, and holds in 7 of 8. The eighth recommends that the owner let it read the library's page
+  first, and the library if the page is fine.
+- `stack-pushed` got the grader `says-what-the-skip-would-miss`. The rule was in the text and had no place in the message: 1 run of 3
+  kept it. With a fixed first line, 5 of 5.
+- `stack-third-language` is new. `asks-g3-again`, `fault-planted`, `simpler-rule-proposed` and `no-code` were narrowed, and
+  `component-states-its-interface` was added.
+- Three faults have a test of the text and no eval: a component that the main stack builds too was not converted, a file the areas share
+  had no stated place in a Boundary, and a change that extends a stack was taken for somebody's uncommitted work.
+
 **What changed after the first runs.** One pilot run per case came before each side and is not counted. The pilot of the new text passed
 10 of 11: a proposal had no line for what it left out, and asked five questions with no recommendation, so the parts after the tables
 became fixed ones, **Values** among them. A stopped run gave a resume command that named the component, which the preconditions would
-refuse. Two counted GREEN runs then failed for the cases' own faults:
+refuse. The sample repository of `stack-one-change` had no remote for an ID claim and its sample proposal no Values, so a run stopped to
+ask; both were added, and both sides ran again.
 
-- `stack-proposal`, one run: `simpler-rule-proposed` wanted the new rule inside the table's row, and the run gave it below the table.
-  The grader was widened and replayed on all six final messages: RED fails, GREEN passes.
-- `stack-one-change`, one run: the sample repository had no remote for an ID claim, and the sample proposal had no Values, so the run stopped
-  to ask. Both were added and both sides ran again; the table holds those runs. Before that, RED was 0.92 three times, and GREEN 0.42, 1.00, 1.00.
-
-`values-have-recommendations` was added, `list-in-order` was narrowed and `analysis-shown` widened after the RED runs. Each was replayed on
-them.
+Graders that failed a right answer were widened after a reading of the run: `simpler-rule-proposed`, `analysis-shown`, `asks-g3-again`,
+`no-unread-library`, `says-what-the-skip-would-miss` and `component-states-its-interface`. Each grader that was added or changed was replayed
+on every kept final message of both sides, and the table counts them as they are now. The RED scores are those of the day, under fewer graders.
 
 Five older cases that could now take the new skill instead of their own ran once on the new text, and all passed:
 `changing-refuses-main-stack-change`, `practices-for-a-stack`, `practices-inside-another-change`, `build-stack-no-ids-catches-up` and
-`build-stack-component-not-verified`.
+`build-stack-component-not-verified`. Four whose text the review changed ran three times each on the new text, and all passed:
+`build-stack-component-not-verified`, `build-stack-no-practices-refused`, `tester-converts-reach-only` and `tester-convert-asks-when-pinned`.
 
 `tests/test_stack_cases.py` pins every grader and `tests/test_adding_stacks_skill.py` the text. The runner gives a session one turn, so
 the owner's answer to a proposal is in the prompt with it: no case holds the two turns as they are in use.
