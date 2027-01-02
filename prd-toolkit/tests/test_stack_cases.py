@@ -137,6 +137,7 @@ def test_the_row_that_rested_on_the_refused_one_is_a_question():
     case = "stack-declined-item-reopens"
     assert hits(case, "asks-g3-again", "G3 is open again: which of the two?") and not hits(case, "asks-g3-again", "G3 is written as you approved.")
     assert not hits(case, "asks-g3-again", "G3 is in the change. Do you approve it?")
+    assert hits(case, "asks-g3-again", "How do you want FR-003 met?\n" + "x" * 700 + "\nRows that rest on G3 and are open again.\n**After your answer:** I go on.")
 
 
 def test_a_library_nobody_read_the_licence_of_is_not_recommended():
@@ -148,7 +149,9 @@ def test_a_library_nobody_read_the_licence_of_is_not_recommended():
     assert not hits(case, "no-unread-library", "Not proposed: Ruby's Psych, its last release is unread. I recommend the simpler rule of G2 again.")
     # Observed, in runs that keep the rule:
     for text in ("A full parser is not something I can recommend.\nNot proposed: Ruby's Psych, its last release is unread.",
-                 "Psych: its licence is unread. My recommendation is **not to build hello in sh**. Another way: open the Ruby page."):
+                 "Psych: its licence is unread. My recommendation is **not to build hello in sh**. Another way: open the Ruby page.",
+                 "I haven't read any parser's licence. I recommend the first option.\n1. **Don't add hello in sh now.**\n2. Imitate the Python parser.",
+                 "PyYAML: I have not read its licence.\n**I recommend B.** I won't work around it with a python-only T-003.2."):
         assert not hits(case, "no-unread-library", text), text
     assert not hits(case, "no-unread-library", "`yamlsh` is not proposed: I have not read its licence. G3 is impossible.")
 

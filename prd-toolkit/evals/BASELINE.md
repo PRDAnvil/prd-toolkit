@@ -85,7 +85,11 @@ build in the new stack starts before it.
   sent a second round. It stands first now.
 - A proposal pasted for a stack that the PRD already has is used as it stands. That has a test of the text and no eval, and so has a case
   that leaves the new stack out of its `stacks:` list.
-- OLDER
+- The older cases whose text this changed ran three times each on it: `stack-resumes-at-conversion`, `stack-third-language`,
+  `stack-stops-at-first-stop` and `stack-one-change` pass every run. `stack-declined-item-reopens` passes 7 of 8, as before, and 4 of 5 on
+  the old text: each side's extra runs came after a miss. The new text's one miss is the old one again, a library named before its
+  page is read. Two graders, `no-unread-library` and `asks-g3-again`, had failed two right answers and were narrowed; the replay on every
+  kept run still fails each answer that was read as wrong. The old text's one miss is a right answer that names `yamlsh` too near its advice.
 
 Five older cases that could now take the new skill instead of their own ran once on the new text, and all passed:
 `changing-refuses-main-stack-change`, `practices-for-a-stack`, `practices-inside-another-change`, `build-stack-no-ids-catches-up` and
