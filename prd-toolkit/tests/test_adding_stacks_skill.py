@@ -1,0 +1,113 @@
+"""The skill adding-stacks and its two files: the lines each baseline failure asked for, and that they agree with what they call."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+D = ROOT / "skills/adding-stacks"
+SKILL, RUN, GAPS = D / "SKILL.md", D / "running-a-stack.md", D / "analysing-gaps.md"
+
+
+def flat(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+def part(path: Path, start: str) -> str:
+    text = path.read_text(encoding="utf-8").split(f"\n## {start}\n", 1)[1]
+    return " ".join(text.split("\n## ", 1)[0].split())
+
+
+def test_the_skill_sends_a_session_to_the_procedure_first():
+    text = flat(SKILL)
+    assert "Read `${CLAUDE_PLUGIN_ROOT}/skills/adding-stacks/running-a-stack.md` whole before anything else" in text
+    assert "Run no command, fetch no page and edit no file before you have read it." in text
+
+
+def test_the_description_says_when_and_not_how():
+    line = next(x for x in SKILL.read_text(encoding="utf-8").splitlines() if x.startswith("description:"))
+    assert len(line) <= 1024 and line.startswith("description: Use when") and "/prd-toolkit:prd-stack" in line
+    for word in ("proposal", "table", "convert", "approval"):
+        assert word not in line, word
+
+
+def test_every_red_flag_is_a_quote_from_a_run():
+    flags = re.findall(r"^- .*(?:\n  .*)*", SKILL.read_text(encoding="utf-8").split("\n## Red Flags - STOP\n")[1].split("\n**All of these")[0], re.M)
+    assert len(flags) == 9 and all(f.startswith('- "') for f in flags)
+    rows = re.findall(r"^\| (.+?) \|", SKILL.read_text(encoding="utf-8").split("| Excuse | Reality |\n|---|---|\n")[1].split("\n\n")[0], re.M)
+    assert len(rows) == 6 and all(r.startswith('"') and r.endswith('"') for r in rows)
+
+
+def test_the_preconditions_are_reported_together_and_none_is_repaired():
+    text = part(RUN, "The preconditions")
+    assert "Run every check below before you report any of them, and change nothing to make one pass" in text
+    for check in ("prd lint docs/prd/<slug>", "git status --porcelain --untracked-files=all", "git branch --show-current"):
+        assert check in text
+    assert "one report that names **every** one that failed" in text
+    assert "`<scripts>/prd change migrate docs/prd/<slug>`" in text and "You never run it" in text
+
+
+def test_a_run_starts_where_the_work_is():
+    text = part(RUN, "Where to start")
+    assert "start at step 6. No source is read, no gap analysed, nothing proposed again." in text
+    assert "steps 1 to 5 for the areas it does not list" in text
+
+
+def test_a_command_is_tried_and_seen_to_fail():
+    text = part(RUN, "1. Setup")
+    assert "**Plant a fault** in the program" in text and "A command that still exits 0 checks nothing: change it." in text
+    assert "it must succeed with one program there and with two" in text and "also when one area is named" in text
+    assert "each command nobody could run is marked `untried` in the proposal. Never run the install command" in text
+
+
+def test_the_proposal_is_four_tables_and_fixed_parts():
+    text = part(RUN, "4. The proposal")
+    for table in ("| **Setup** (S1, S2, …) |", "| **Gaps** (G1, G2, …) |", "| **Practices and linters** (P1, P2, …) |", "| **Wording** (W1, W2, …) |"):
+        assert table in text
+    parts = ["`Left out, no requirement depends on it:", "**Values** (V1, V2, …)", "Each component's requirements in draft", "**Tried:**", "**After a yes:**"]
+    assert [text.index(p) for p in parts] == sorted(text.index(p) for p in parts)
+    assert "each of them there even when it holds nothing" in text
+    assert "`<main stack> builds <FR-nnn> again`" in text
+    assert "**A row the owner refuses or changes reopens each row that rests on it.**" in text and "Nothing is written until no row is open." in text
+
+
+def test_one_change_holds_it_all_under_changing_prds_own_gate():
+    text = part(RUN, "5. The change")
+    assert "One `/prd-toolkit:prd-change`, with one approval" in text and "the owner's alone" in text
+    assert "lists each one as a decision of its own (`changing-prds` step 1)" in text
+    assert "carry it to step 5 as a decision the user confirms" in flat(ROOT / "skills/changing-prds/SKILL.md")
+
+
+def test_no_build_starts_after_a_conversion_that_failed():
+    text = part(RUN, "6. The shared tests")
+    assert "run its **A convert round** for those T-ids, every step of it" in text and "\n## A convert round\n" in (ROOT / "skills/testing-from-prds/dispatching.md").read_text(encoding="utf-8")
+    assert "**When that procedure ends without success, no build starts,** the main stack's included" in text
+    assert "once more" not in text  # the limit on rounds is dispatching.md's to state
+
+
+def test_the_builds_run_in_order_and_stop_at_the_first_that_stops():
+    text = part(RUN, "7. The builds")
+    order = ["1. **What the change revised, in its main stack.**", "2. **The components**", "3. **The named areas,**"]
+    assert [text.index(x) for x in order] == sorted(text.index(x) for x in order)
+    assert "**Print the whole list before the first build,**" in text and "**The first build that stops, stops the procedure.**" in text
+    assert "`/prd-toolkit:prd-stack <stack> <areas>`, with the areas the owner named and no component" in part(RUN, "Going on later")
+
+
+def test_the_four_questions_are_asked_in_order():
+    text = part(GAPS, "2. Answer each need: four questions, in this order")
+    order = ["1. **Does the PRD ask for more than it means to?**", "2. **Does the language's own library cover it?**", "3. **Is there a library that does?**", "4. **Otherwise** → `component`"]
+    assert [text.index(x) for x in order] == sorted(text.index(x) for x in order)
+    assert "**A need met in part is not met.**" in text
+    assert "each library the main stack imports ends in one of two places" in part(GAPS, "1. List the needs")
+
+
+def test_every_file_the_skill_names_exists():
+    for path in (SKILL, RUN, GAPS):
+        for name in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+\.md)", path.read_text(encoding="utf-8")):
+            assert (ROOT / name).is_file(), f"{path.name}: {name}"
+    practices = (ROOT / "skills/sourcing-practices/running-practices.md").read_text(encoding="utf-8")
+    assert "**Inside another change**" in flat(RUN) and re.search(r"(?:\*\*|## )Inside another change", practices)
+
+
+def test_the_related_skills_name_it():
+    for skill in ("changing-prds", "authoring-prds"):
+        related = flat(ROOT / f"skills/{skill}/SKILL.md").split("## Related skills")[1]
+        assert "**prd-toolkit:adding-stacks** (`/prd-toolkit:prd-stack`)" in related

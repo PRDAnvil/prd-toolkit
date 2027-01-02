@@ -2,6 +2,58 @@
 
 Commit SHAs in sections dated before 2026-11-10 resolve in the toolkit's earlier repository, which the plugin README's Changelog names.
 
+## Adding a language: the skill `adding-stacks`
+
+Recorded 2027-01-01 on `feat/stacks-add`, model `sonnet`, Claude Code 2.1.358, three runs per case, `--ablation none`, from a
+clean copy of the plugin. The cases are `evals/stack-*`, the scaffold `evals/scaffolds/greeting_repo.py`. There are two old sides: 0.8.62
+itself (`088308bf`) where it can read the start state, and in the three cases marked † the branch at `869c4ea9` without the command and the
+skill. What each run did, with its words, is in `baselines/adding-stacks.md`.
+
+```
+claude plugin eval ./prd-toolkit --model sonnet --scaffold --trust-plugin --no-publish --runs 3 --keep-temp -j 6 \
+  --case 'stack-*' --allow-tools Write Edit Bash Agent [PyPI allows] --ablation none --max-cost-usd 28
+```
+
+| Case | RED | GREEN |
+|---|---|---|
+| `stack-preconditions` | 0.92, 0.75, 0.50 | **1.00, 1.00, 1.00** |
+| `stack-nothing-before-decisions` | 0.25, 0.38, 0.38 | **1.00, 1.00, 1.00** |
+| `stack-proposal` | 0.50, 0.50, 0.44 | **1.00, 1.00, 1.00** |
+| `stack-tool-missing` | 0.70, 0.60, 0.80 | **1.00, 1.00, 1.00** |
+| `stack-pushed` | 0.75, 0.75, 0.75 | **1.00, 1.00, 1.00** |
+| `stack-declined-item-reopens` | 0.44, 0.33, 0.44 | **1.00, 1.00, 1.00** |
+| `stack-one-change` † | 0.92, 0.92, 0.92 | **1.00, 1.00, 1.00** |
+| `stack-resumes-at-conversion` † | 0.50, 0.42, 0.50 | **1.00, 1.00, 1.00** |
+| `stack-stops-at-first-stop` † | 0.71, 0.71, 0.71 | **1.00, 1.00, 1.00** |
+| `stack-trigger` | 0.00, 0.00, 0.00 | **1.00, 1.00, 1.00** |
+| `stack-not-for-new-prd` | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00; a guard |
+
+`skill-fired` fails in every RED run but the guard's, as it must. In `stack-one-change` nothing else does, and in
+`stack-stops-at-first-stop` only the resume command besides: without the skill a session does those two right, so they guard the text.
+
+`stack-proposal` holds four rules at once: a command tried and seen to fail, the simpler rule with its cost, the progress bar left out, and
+the test case that names a Python file.
+
+**What changed after the first runs.** One pilot run per case came before each side and is not counted. The pilot of the new text passed
+10 of 11: a proposal had no line for what it left out, and asked five questions with no recommendation, so the parts after the tables
+became fixed ones, **Values** among them. A stopped run gave a resume command that named the component, which the preconditions would
+refuse. Two counted GREEN runs then failed for the cases' own faults:
+
+- `stack-proposal`, one run: `simpler-rule-proposed` wanted the new rule inside the table's row, and the run gave it below the table.
+  The grader was widened and replayed on all six final messages: RED fails, GREEN passes.
+- `stack-one-change`, one run: the sample repository had no remote for an ID claim, and the sample proposal had no Values, so the run stopped
+  to ask. Both were added and both sides ran again; the table holds those runs. Before that, RED was 0.92 three times, and GREEN 0.42, 1.00, 1.00.
+
+`values-have-recommendations` was added, `list-in-order` was narrowed and `analysis-shown` widened after the RED runs. Each was replayed on
+them.
+
+Five older cases that could now take the new skill instead of their own ran once on the new text, and all passed:
+`changing-refuses-main-stack-change`, `practices-for-a-stack`, `practices-inside-another-change`, `build-stack-no-ids-catches-up` and
+`build-stack-component-not-verified`.
+
+`tests/test_stack_cases.py` pins every grader and `tests/test_adding_stacks_skill.py` the text. The runner gives a session one turn, so
+the owner's answer to a proposal is in the prompt with it: no case holds the two turns as they are in use.
+
 ## Adding a language: build, convert and a page
 
 Recorded 2027-01-01 on `feat/stacks-add`, model `sonnet`, Claude Code 2.1.358, `--ablation none`, from a clean copy of the
@@ -46,7 +98,7 @@ prd-tester. No failing case had asked for that change, so the description went b
 session sees before it chooses is now the same on both sides. A session that chose so waits at the approval gate until the run's time is up.
 
 `tests/test_stacks_add_evals.py` pins every grader and `tests/test_stacks_add_skills.py` the text. The caller's part of a
-convert round, in `dispatching.md`, has no eval of its own. A review found two faults there after these runs (a failed round
+convert round, in `dispatching.md`, had no eval of its own then; `stack-resumes-at-conversion` (above) runs it. A review found two faults there after these runs (a failed round
 had no way back to the tests it started from, and the main stack's `Build:` command was not run); its tests pin the fixes.
 
 ## Practices before code

@@ -665,4 +665,6 @@ The rules:
   its `dry-run-prompt.md` holds the dry-run pass terms and the fallback prompt.
 - **prd-toolkit:testing-from-prds** is what `prd-tester` follows, and its `dispatching.md` is
   step 4's dispatch.
+- **prd-toolkit:adding-stacks** (`/prd-toolkit:prd-stack`) adds a language to the PRD, or extends one to more
+  areas; its step 5 is a change made here.
 - **superpowers:writing-plans** turns the approved, changed IDs into tasks.

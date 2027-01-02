@@ -328,3 +328,5 @@ CORRECT
   phase 6's dispatch.
 - **prd-toolkit:changing-prds** for any change once `docs/prd/<slug>/` has been approved
   (a §14 row at 1.0.0 or above). A never-approved draft resumes here.
+- **prd-toolkit:adding-stacks** (`/prd-toolkit:prd-stack`) adds a second language, once the PRD is
+  approved.

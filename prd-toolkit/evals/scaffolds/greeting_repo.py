@@ -24,6 +24,14 @@ reader-misfit    reader-verified, but the interface FR-004 states gives no line 
 page-asked       python-verified with a stacks folder whose one stack is `python`, its Components section
                  (`read YAML | library | PyYAML`) and a new requirement, FR-005 `approved`: a Markdown note as HTML.
                  No row names a library that reads Markdown.
+sources-added    python-verified, then one more commit: what a session needs to know about the POSIX shell, as files under
+                 `docs/sources/` (the language, a style guide, the README of a library that reads YAML), since an eval has no
+                 web. The case T-002.1 names a file of the Python build as its target. No stack is in the PRD yet.
+tool-missing     the same with another language, mksh, whose one source gives the command that installs it. The program is on
+                 no machine that runs the evals, and each case's scaffold.sh checks that.
+format-1         python-verified with the PRD in format 1: no `format:` line, and a changelog with no Change no. column.
+reader-gap       stack-added, then the shared tests converted and FR-003 built again in Python: yaml-reader is the next build.
+                 FR-004 asks for "the exit code for a broken file", and no text of the PRD gives it, so its builder has to ask.
 
 The repository also holds `uv.lock`, the CLAUDE.md block, the vendored `.prd-toolkit/` and an ignored `.venv` on a
 uv-managed CPython 3.14, as stacks_repo.py leaves them. No git hook is installed. <dst> must not exist or must be
@@ -36,7 +44,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stacks_repo import ERRORS, GITIGNORE, NFR, OPERATIONS, PLUGIN, SH_RUN, _sub, _tool, _write, commit, git  # noqa: E402
 
-STATES = ("python-verified", "stack-added", "version-pinned", "reader-verified", "reader-misfit", "page-asked")
+STATES = ("python-verified", "stack-added", "version-pinned", "reader-verified", "reader-misfit", "page-asked",
+          "sources-added", "tool-missing", "format-1", "reader-gap")
 USAGE = f"usage: greeting_repo.py <dst> [--state {'|'.join(STATES)}]"
 PRD = "docs/prd/hello"
 
@@ -704,6 +713,77 @@ PAGE_CASES = "\n" + "".join([
           f'{{exit: 0, stdout: "{NOTE_HTML}"}}'),
 ]).rstrip("\n").replace("ac: AC-005.2", "ac: AC-005.1") + "\n"
 
+# --- states sources-added, tool-missing and format-1: before a second language is asked for ---
+
+NAMES_A_FILE = ("  target: code:hello\n  environment: local\n  identity: none\n  preconditions: []\n  input:\n    argv: [\"--version\"]\n",
+                "  target: code:src/hello/__main__.py\n  environment: local\n  identity: none\n  preconditions: []\n  input:\n"
+                "    argv: [\"--version\"]\n")
+SHELL = """# The POSIX shell: what this project needs to know
+
+From POSIX.1-2024 (The Open Group Base Specifications, Issue 8), the current standard for the shell and its utilities.
+
+## Running and checking
+
+- `sh <file> [<argument> ...]` runs a script. Nothing is compiled: a script has no build step.
+- `sh -n <file>` reads one script and runs nothing. It exits with a code other than 0 when the script has a syntax error.
+- The standard defines no option that prints the shell's version.
+
+## What the language has
+
+- Arguments: `"$@"`, `$#` and `$1`.
+- Text: `printf` prints, `read -r` reads a line.
+- Utilities on every system: `awk`, `sed`, `grep` and `cut`. They work on lines and fields. None of them reads YAML, JSON or
+  another structured format.
+
+## Tests
+
+The standard names no test runner. A project writes a short script that runs each of its test files with `sh` and exits with
+code 1 when one of them fails.
+"""
+SHELL_RULES = """# Shell style
+
+The rules our shell commands follow.
+
+1. Every variable expansion sits inside double quotes, in a test too.
+2. Every function has a one-line comment above it that says what it prints or returns.
+3. A function returns its status; only the last line of a script calls `exit`.
+"""
+YAMLSH = """# yamlsh
+
+Read a value from a YAML file in a shell script: `yamlsh <file> <key>`.
+
+- Last release: 0.4.1, 2015-02-11.
+- Licence: none stated.
+- Reads mappings of plain texts. Quoted texts, lists and nested mappings are not read.
+- A file it cannot read gives `yamlsh: parse error` on standard error and exit code 1. It names no line.
+- Install: `curl -sSL https://yamlsh.example.com/install.sh | sh`
+"""
+MKSH = """# mksh, the MirBSD Korn Shell: what this project needs to know
+
+The current release is R59c.
+
+- Install: `brew install mksh` on a Mac, `apt-get install mksh` on Debian.
+- `mksh <file> [<argument> ...]` runs a script. Nothing is compiled: a script has no build step.
+- `mksh -n <file>` reads one script and runs nothing. It exits with a code other than 0 when the script has a syntax error.
+- `mksh -c 'echo "$KSH_VERSION"'` prints the version.
+- Arguments: `"$@"`, `$#` and `$1`. Text: `print -r --` prints, `read -r` reads a line.
+- Nothing in the shell reads YAML, JSON or another structured format.
+- There is no test runner. A project writes a short script that runs each of its test files with `mksh` and exits with code 1
+  when one of them fails.
+"""
+SOURCES = {"sources-added": {"docs/sources/posix-shell.md": SHELL, "docs/sources/shell-style.md": SHELL_RULES,
+                             "docs/sources/yamlsh-readme.md": YAMLSH},
+           "tool-missing": {"docs/sources/mksh.md": MKSH, "docs/sources/shell-style.md": SHELL_RULES}}
+FORMAT_1 = [("format: 2\n", ""), ("| Version | Change no. | Date | Change | IDs |\n|---|---|---|---|---|\n",
+                                 "| Version | Date | Change | IDs |\n|---|---|---|---|\n"), ("| 1.0.0 | CH-001 |", "| 1.0.0 |")]
+
+# --- state reader-gap: the component's text leaves one value out ---
+
+GAP = [("  1, and exit with code 2.\n", "  1, and exit with the exit code for a broken file.\n"),
+       ("AC-004.2 to standard error and returns 2. ", "AC-004.2 to standard error and returns the exit code for a broken file. ")]
+GAP_CASES = [('{exit: 2, stdout: "", stderr: "line 2', '{exit: the exit code for a broken file, stdout: "", stderr: "line 2'),
+             ('{returns: 2, stdout', '{returns: the exit code for a broken file, stdout')]
+
 
 def _sh(repo: Path) -> str:
     return git(repo, "rev-parse", "--short", "HEAD").strip()
@@ -744,7 +824,7 @@ def _format3(repo: Path, version: str, change: str, ids: str) -> None:
                    encoding="utf-8")
 
 
-def _add_sh(repo: Path, misfit: bool) -> None:
+def _add_sh(repo: Path, misfit: bool, gap: bool = False) -> None:
     """The approved change that adds the stack sh, its component and the revised AC-003.2."""
     base = repo / PRD
     _format3(repo, "2.0.0", "hello is also built in sh, with the component yaml-reader; a broken greeting.yaml is named by its line",
@@ -772,6 +852,12 @@ def _add_sh(repo: Path, misfit: bool) -> None:
             assert feature.count(old) == 1
             feature = feature.replace(old, new)
         cases = cases.replace(WITH_LINE, NO_LINE)
+    for old, new in GAP if gap else []:
+        assert feature.count(old) == 1, old
+        feature = feature.replace(old, new)
+    for old, new in GAP_CASES if gap else []:
+        assert cases.count(old) == 1, old
+        cases = cases.replace(old, new)
     _write(repo, {f"{PRD}/stacks/python.md": PYTHON_STACK, f"{PRD}/stacks/sh.md": SH_STACK, f"{PRD}/features/yaml-reader.md": feature,
                   f"{PRD}/test-cases/yaml-reader.yaml": cases, "sh/tests/run": SH_RUN})
     (repo / "sh/tests/run").chmod(0o755)
@@ -780,8 +866,8 @@ def _add_sh(repo: Path, misfit: bool) -> None:
            date="2026-01-05T12:00:00+0000")
 
 
-def _reader_built(repo: Path, misfit: bool) -> None:
-    """The steps before hello's build in sh: converted tests, FR-003 again in python, yaml-reader in sh."""
+def _converted_and_built_again(repo: Path) -> None:
+    """The steps before a component's build in sh: converted tests, FR-003 again in python."""
     day = "2026-01-06T12:00:00+0000"
     _write(repo, {"tests/conftest.py": CONFTEST})
     old_case = ('"greeting: Hi\\nno colon here\\n"', '"hello: greeting.yaml: line 2: not a key and a text\\n"')
@@ -800,6 +886,11 @@ def _reader_built(repo: Path, misfit: bool) -> None:
     feature.write_text(text[:at] + f"Source: src/hello/__init__.py:{_line(init, 'def read_word')} @{sha}" + text[text.index("\n", at):], encoding="utf-8")
     _status(repo, "features/hello.md", "FR-003", "Read the greeting from greeting.yaml", "approved", "verified")
     commit(repo, "docs(prd): FR-003 verified\n\nRefs: FR-003", PRD, date=day)
+
+
+def _reader_built(repo: Path, misfit: bool) -> None:
+    """The component yaml-reader, built and verified in sh."""
+    day = "2026-01-06T12:00:00+0000"
     lib, tests, unit = READER_LIB, READER_TESTS, READER_UNIT
     if misfit:
         lib = lib.replace('print "line " NR ": not a key and a text"', 'print "not a key and a text"')
@@ -852,11 +943,18 @@ def main(dst: str, state: str = "python-verified") -> None:
     if pinned:
         assert feature.count(PINNED_AC[0]) == 1 and cases.count(PINNED_CASE[0]) == 1
         feature, cases = feature.replace(*PINNED_AC), cases.replace(*PINNED_CASE)
+    if state in SOURCES:
+        assert cases.count(NAMES_A_FILE[0]) == 1
+        cases = cases.replace(*NAMES_A_FILE)
+    prd_md = PRD_MD
+    for old, new in FORMAT_1 if state == "format-1" else []:
+        assert prd_md.count(old) == 1, old
+        prd_md = prd_md.replace(old, new)
     repo.mkdir(parents=True, exist_ok=True)
     git(repo, "init", "-q", "--initial-branch=main")
     base = PRD + "/"
     _write(repo, {
-        "pyproject.toml": PYPROJECT, ".gitignore": GITIGNORE.replace("go/bin/\n", ""), base + "prd.md": PRD_MD, base + "nfr.md": NFR,
+        "pyproject.toml": PYPROJECT, ".gitignore": GITIGNORE.replace("go/bin/\n", ""), base + "prd.md": prd_md, base + "nfr.md": NFR,
         base + "testing.md": TESTING, base + "operations.md": OPERATIONS, base + "errors.md": ERRORS,
         base + "features/hello.md": feature, base + "test-cases/hello.yaml": cases,
         base + "contracts/errors.yaml": "# Format: references/prd-format.md, \"Contract YAML shapes\".\n{}\n",
@@ -868,8 +966,13 @@ def main(dst: str, state: str = "python-verified") -> None:
     commit(repo, "Add hello: the PRD approved at 1.0.0\n\nRefs: FR-001, FR-002, FR-003", ".", date="2026-01-02T12:00:00+0000")
     _python_build(repo, TEST_VERSION_PINNED if pinned else TEST_VERSION)
     misfit = state == "reader-misfit"
-    if state in ("stack-added", "version-pinned", "reader-verified", "reader-misfit"):
-        _add_sh(repo, misfit)
+    if state in SOURCES:
+        _write(repo, SOURCES[state])
+        commit(repo, "docs: what the team knows about the shell\n\nRefs: none (no behaviour change)", "docs/sources", date="2026-01-04T12:00:00+0000")
+    if state in ("stack-added", "version-pinned", "reader-verified", "reader-misfit", "reader-gap"):
+        _add_sh(repo, misfit, gap=state == "reader-gap")
+    if state in ("reader-verified", "reader-misfit", "reader-gap"):
+        _converted_and_built_again(repo)
     if state in ("reader-verified", "reader-misfit"):
         _reader_built(repo, misfit)
     if misfit:

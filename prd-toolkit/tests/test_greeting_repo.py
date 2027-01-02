@@ -17,8 +17,8 @@ def test_greeting_repo_refuses_a_non_empty_destination(tmp_path):
     assert [p.name for p in tmp_path.iterdir()] == ["x.txt"]
 
 
-def test_greeting_repo_refuses_an_unknown_state_and_names_the_six(tmp_path):
+def test_greeting_repo_refuses_an_unknown_state_and_names_them_all(tmp_path):
     r = _run(tmp_path / "new", "--state", "nope")
     assert r.returncode != 0 and not (tmp_path / "new").exists()
     assert r.stderr == ("usage: greeting_repo.py <dst> [--state python-verified|stack-added|version-pinned|reader-verified|"
-                        "reader-misfit|page-asked]\n")
+                        "reader-misfit|page-asked|sources-added|tool-missing|format-1|reader-gap]\n")
