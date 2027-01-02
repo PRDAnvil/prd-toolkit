@@ -79,6 +79,8 @@ build in the new stack starts before it.
   `Rewrite at the next build:`. A later session reads the line there.
 - `build-rewrites-a-waiting-test` is a guard of building-from-prds and no text was written for it. With that line unread, the `write` round
   of Python's build rewrote the test in 6 runs of 6 (1.00 each, after a grader for that draft was dropped), three of them on a draft that made the build read the line. The draft was dropped.
+- The GREEN runs of `stack-resumes-with-a-stale-test` and `stack-stops-at-a-pinned-test` read that draft too. The final text differs from it
+  in the dropped paragraph of the build procedure and in one reworded sentence of the convert round. They were not run again.
 - The build list took only what the stack's own change revised. It takes every later change too; `list-in-order` of the two
   `stack-resumes-with-a-*` cases holds it.
 - The rule that a failure which a second round cannot change ends the conversion stood last, and 1 run of 3 of `stack-stops-at-a-pinned-test`
@@ -88,7 +90,8 @@ build in the new stack starts before it.
 - The older cases whose text this changed ran three times each on it: `stack-resumes-at-conversion`, `stack-third-language`,
   `stack-stops-at-first-stop` and `stack-one-change` pass every run. `stack-declined-item-reopens` passes 7 of 8, as before, and 4 of 5 on
   the old text: each side's extra runs came after a miss. The new text's one miss is the old one again, a library named before its
-  page is read. Two graders, `no-unread-library` and `asks-g3-again`, had failed two right answers and were narrowed; the replay on every
+  page is read. Two graders had failed two right
+  answers: `no-unread-library` was narrowed and `asks-g3-again` takes one more closing line; the replay on every
   kept run still fails each answer that was read as wrong. The old text's one miss is a right answer that names `yamlsh` too near its advice.
 
 Five older cases that could now take the new skill instead of their own ran once on the new text, and all passed:
